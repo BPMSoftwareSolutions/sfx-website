@@ -79,7 +79,9 @@
     { "selector": ".dg-figure", "purpose": "The Learning Studio: the figure a stop control belongs to" },
     { "selector": "svg.dg", "purpose": "The Learning Studio: the animated drawing whose clock the stop control, its closed Reveal flow and its flow picker drive" },
     { "selector": "[data-flow-reveal]", "purpose": "The Learning Studio: the Reveal flow around a diagram, whose animation pauses while it is closed" },
-    { "selector": ".dg-pick-input", "purpose": "The Learning Studio: the flow picker's radios, each restarting the animation from its path's beginning" }
+    { "selector": ".dg-pick-input", "purpose": "The Learning Studio: the flow picker's radios, each restarting the animation from its path's beginning" },
+    { "selector": "details.wb-ls-details", "purpose": "The Learning Studio: a module, a brief or a competency disclosure that a link to inside it opens, so the target is visible" },
+    { "selector": ".wb-ls-page", "purpose": "The Learning Studio: a studio page, where a link into a disclosure opens the disclosure it lands in" }
   ],
   "toggledClasses": [
     { "class": "wb-float", "styledIn": "/css/workbench.css", "purpose": "An open menu whose popover is fixed in the viewport, so no sidebar or scroll area clips it" },

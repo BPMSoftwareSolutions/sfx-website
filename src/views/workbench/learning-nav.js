@@ -7,7 +7,7 @@
  * and the project page's, so it imports neither.
  */
 import { html, raw } from '../../lib/html.js';
-import { learningCopy, learningCatalog } from '../../content/workbench.js';
+import { learningCopy, learningCatalog, learningReferences } from '../../content/workbench.js';
 import { icon } from './icons.js';
 import { paths } from './menus.js';
 import { fill } from './copy.js';
@@ -17,44 +17,66 @@ const C = learningCopy;
 /** @type {any} */
 const K = learningCatalog;
 
+/**
+ * A reference's name wherever it is listed (content/workbench-learning-references): its title, after its product when the
+ * title does not name it ("Terraform: Tests"). The palette and the studio's pages share it.
+ * @param {string} id
+ */
+export function referenceLabel(id) {
+  const r = /** @type {any} */ (learningReferences.references.get(id));
+  return r.title.toLowerCase().includes(r.product.toLowerCase()) ? r.title : `${r.product}: ${r.title}`;
+}
+
 /** The project that hosts the studio (content/workbench-learning project). @type {string} */
 export const learningProject = C.project;
 
-/** @typedef {'catalog'|'path'|'course'|'cases'|'lab'|'review'} Entry */
+/**
+ * An entry's key: the page's own (a course of lesson briefs is course:<id>); course is the interactive course, the
+ * location of its lesson, its source reader and Analyze code.
+ * @typedef {'catalog'|'path'|'course'|`course:${string}`|'cases'|'lab'|'review'} Entry
+ */
+
+/** The one interactive-lesson course (its lesson is in the palette; its entry is the course's location pages'). @type {any} */
+export const interactiveCourse = K.courses.find((/** @type {any} */ c) => c.maturity === 'interactive-lesson');
 
 /**
- * The studio's entries in the sidebar's order: each its title, glyph and page. The glyphs are none a rail destination
- * or a network tab uses, so a glyph keeps meaning one place.
+ * The studio's entries in the sidebar's order: each its title, glyph and page. The path and every course sit inside
+ * the catalog (inCatalog); the practice entries follow. The glyphs are none a rail destination or a network tab uses,
+ * so a glyph keeps meaning one place. A course's title is its sidebar name; its full title is the palette's.
  * @param {string} id the hosting project
- * @returns {{entry: Entry, title: string, icon: string, href: string}[]}
+ * @returns {{entry: Entry, title: string, full: string, icon: string, href: string, inCatalog: boolean}[]}
  */
 export const studioEntries = (id) => [
-  { entry: 'catalog', title: C.nav.catalog, icon: 'catalog', href: paths.learning(id) },
-  { entry: 'path', title: K.path.title, icon: 'stages', href: paths.learningPath(id, K.path.id) },
-  { entry: 'course', title: K.course.title, icon: 'learning', href: paths.learningCourse(id, K.course.id) },
-  { entry: 'cases', title: K.clinic.title, icon: 'advisory', href: paths.learningCases(id) },
-  { entry: 'lab', title: K.lab.title, icon: 'release', href: paths.learningLab(id, K.lab.id) },
-  { entry: 'review', title: K.review.title, icon: 'checklist', href: paths.learningReview(id, K.review.id) },
+  { entry: 'catalog', title: C.nav.catalog, full: C.nav.catalog, icon: 'catalog', href: paths.learning(id), inCatalog: false },
+  { entry: 'path', title: K.path.title, full: K.path.title, icon: 'stages', href: paths.learningPath(id, K.path.id), inCatalog: true },
+  ...K.courses.map((/** @type {any} */ c) => ({ entry: c === interactiveCourse ? 'course' : `course:${c.id}`, title: c.navTitle, full: c.title, icon: c.icon, href: paths.learningCourse(id, c.id), inCatalog: true })),
+  { entry: 'cases', title: K.clinic.title, full: K.clinic.title, icon: 'advisory', href: paths.learningCases(id), inCatalog: false },
+  { entry: 'lab', title: K.lab.title, full: K.lab.title, icon: 'release', href: paths.learningLab(id, K.lab.id), inCatalog: false },
+  { entry: 'review', title: K.review.title, full: K.review.title, icon: 'checklist', href: paths.learningReview(id, K.review.id), inCatalog: false },
 ];
 
 /** The hosting project's fold says what it holds. @param {string} name */
 export const studioFoldLabel = (name) => fill(C.nav.fold, { project: name });
 
 /**
- * The studio's entries in the hosting project's row, above its conversations: the page's own entry is current, and
- * the entry a page sits inside (the course, on its lesson) is its location.
+ * The studio's entries in the hosting project's row, above its conversations: the catalog, then the path and every course
+ * inside it, then the practice entries. The page's own entry is current, and the entry a page sits inside (the course,
+ * on its lesson; the catalog, on a reference) is its location.
  * @param {string} id @param {{kind: string, id?: string, entry?: string, inside?: boolean}} where
  */
 export function studioRows(id, where) {
   const here = where.kind === 'project' && where.id === id ? where : null;
-  return html`<nav class="wb-ls-side" aria-label="${C.nav.label}">${studioEntries(id).map((e) => {
+  /** @param {ReturnType<typeof studioEntries>[number]} e */
+  const row = (e) => {
     const current = here?.entry === e.entry ? raw(here.inside ? ' aria-current="location"' : ' aria-current="page"') : '';
     return html`<a class="wb-ls-side-row" href="${e.href}"${current}>${icon(e.icon, 'wb-i-xs')}<span>${e.title}</span></a>`;
-  })}</nav>`;
+  };
+  const entries = studioEntries(id);
+  return html`<nav class="wb-ls-side" aria-label="${C.nav.label}">${row(entries[0])}<div class="wb-ls-side-group" role="group" aria-label="${C.nav.catalog}">${entries.filter((e) => e.inCatalog).map(row)}</div>${entries.slice(1).filter((e) => !e.inCatalog).map(row)}</nav>`;
 }
 
 /**
- * The palette's Learning Studio group: every entry and the interactive lesson, when this viewer sees the hosting
+ * The palette's Learning Studio group: every entry (each course by its full title) and the interactive lesson, when this viewer sees the hosting
  * project (so its roles carry over). The palette draws it after the workbench's own groups.
  * @param {any} d @param {(href: string, ic: string, label: string, hint?: string, cls?: string) => unknown} item
  * @param {(label: string, items: unknown[]) => unknown} group
@@ -62,10 +84,12 @@ export function studioRows(id, where) {
 export function learningPalette(d, item, group) {
   const p = d.nav.projects.find((/** @type {any} */ x) => x.id === learningProject);
   if (!p) return '';
-  const { lesson } = K.course;
+  const { lesson } = interactiveCourse;
   return group(C.nav.label, [
-    ...studioEntries(p.id).map((e) => item(e.href, e.icon, e.title, C.nav.label)),
-    item(paths.learningLesson(p.id, K.course.id, lesson.id), 'inspect', fill(C.nav.lesson, { lesson: lesson.id, title: lesson.title }), K.course.title),
+    ...studioEntries(p.id).map((e) => item(e.href, e.icon, e.full, C.nav.label)),
+    item(paths.learningLesson(p.id, interactiveCourse.id, lesson.id), 'inspect', fill(C.nav.lesson, { lesson: lesson.id, title: lesson.title }), interactiveCourse.title),
+    // Every reference opens in the studio's reader, as the design's palette lists them.
+    ...[...learningReferences.references.keys()].map((r) => item(paths.learningReference(p.id, r), 'basis', referenceLabel(r), C.kickers.reference)),
   ]);
 }
 

@@ -22,6 +22,14 @@
  * a script the code reads as it always did. Analyze code (v0.8) draws a file's published investigation in five views,
  * with the code behind each claim under Reveal code.
  *
+ * Courses (designs/sidefx-learning-studio-enterprise-v04): the catalog draws every course the catalog declares, Spring
+ * Bootcamp (the interactive-lesson course, with the lesson, the source reader and Analyze code) first and then the courses of
+ * lesson briefs. A briefs course's page draws its modules (mechanisms, competencies, what teams gain, the references it uses
+ * and its briefs, each labeled a brief and never linked as a lesson), its worked labs in their empty state and each
+ * module's diagram. A reference opens in the studio's own reader: its provenance, what it can and cannot support and the
+ * exact excerpt the content keeps, with a way back to the course it was opened from. The principal path's crosswalk
+ * lists, for each competency, where every course practices it.
+ *
  * Teaching diagrams (designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): the catalog places a diagram under a
  * course module, on the lesson's Explore tab and in the lab, each in a closed Reveal flow. The figure is the animated SVG
  * (src/lib/learning-diagram.js, drawn at the theme's page scale through its width and height, with no style of its own),
@@ -36,11 +44,11 @@ import { html, raw, cx } from '../../lib/html.js';
 import { renderMarkdown } from '../../lib/markdown.js';
 import { compileHints, termPattern } from '../../lib/code-hints.js';
 import { renderDiagram } from '../../lib/learning-diagram.js';
-import { learningCopy, learningCatalog, learningHints } from '../../content/workbench.js';
+import { learningCopy, learningCatalog, learningHints, learningReferences } from '../../content/workbench.js';
 import { learningSourcePolicy, sourceLanguage, fenceLanguage, languageById } from '../../policy/learning-source.js';
 import { diagramKit, learningDiagrams } from '../../policy/learning-diagram.js';
 import { workbenchPage, crumb, pageTitle, paths } from './shell.js';
-import { studioEntries } from './learning-nav.js';
+import { studioEntries, interactiveCourse, referenceLabel } from './learning-nav.js';
 import { icon } from './icons.js';
 import { ui, fill } from './copy.js';
 
@@ -48,9 +56,13 @@ import { ui, fill } from './copy.js';
 const C = learningCopy;
 /** @type {any} */
 const K = learningCatalog;
+/** The interactive-lesson course (Spring Bootcamp): its lesson, source reader and investigations. @type {any} */
+const S = interactiveCourse;
+/** Every course by id. @type {Map<string, any>} */
+const courseById = new Map(K.courses.map((/** @type {any} */ c) => [c.id, c]));
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
-/** @typedef {'catalog'|'path'|'course'|'lesson'|'source'|'analysis'|'cases'|'lab'|'review'} Screen */
+/** @typedef {'catalog'|'path'|'course'|'lesson'|'source'|'analysis'|'cases'|'lab'|'review'|'reference'} Screen */
 /** @typedef {import('../../lib/source-syntax.js').SyntaxToken} SyntaxToken */
 /** @typedef {import('../../policy/learning-source.js').SourceLanguage} SourceLanguage */
 /** @typedef {{name: string, path: string, digest: string, state: 'ok'|'held'|'missing', text?: string}} DrawnFile */
@@ -72,18 +84,18 @@ const textLink = (href, text) => html`<a class="wb-ls-link" href="${href}">${tex
 /** A link out of the workbench (noopener noreferrer, as the workbench's other outbound links). @param {string} href @param {unknown} text */
 const outLink = (href, text) => html`<a class="wb-ls-link" href="${href}" rel="noopener noreferrer">${text}${icon('arrow-right', 'wb-i-xs')}</a>`;
 /**
- * A disclosure: a module, a stage, a case.
- * @param {unknown} title @param {unknown} body @param {{group?: string, open?: boolean, meta?: unknown, heading?: boolean}} [o]
+ * A disclosure: a module, a stage, a case. With an id, a link to it lands on it.
+ * @param {unknown} title @param {unknown} body @param {{id?: string, group?: string, open?: boolean, meta?: unknown, heading?: boolean}} [o]
  */
-const disclosure = (title, body, o = {}) => html`<details class="wb-ls-details"${o.group ? html` name="${o.group}"` : ''}${o.open ? raw(' open') : ''}>
+const disclosure = (title, body, o = {}) => html`<details class="wb-ls-details"${o.id ? html` id="${o.id}"` : ''}${o.group ? html` name="${o.group}"` : ''}${o.open ? raw(' open') : ''}>
     <summary>${icon('chev-right', 'wb-i-xs')}${o.heading ? html`<h3 class="wb-ls-summary-h">${title}</h3>` : html`<span>${title}</span>`}${o.meta ? html`<small>${o.meta}</small>` : ''}</summary><div class="wb-ls-detail">${body}</div>
   </details>`;
 /** Labels and values side by side, as the incident view's lists. @param {[unknown, unknown][]} items */
 const pairs = (items) => html`<dl class="wb-ls-pairs">${items.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>`;
 /** @param {{title: string, text: string}[]} items */
 const titled = (items) => pairs(items.map((x) => [x.title, x.text]));
-/** @param {string} href @param {string} glyph @param {unknown} title @param {unknown} text @param {string} color */
-const card = (href, glyph, title, text, color) => html`<a class="wb-proj-card wb-pc-${color}" href="${href}"><span class="wb-pc-ico">${icon(glyph)}</span><div><b>${title}</b><span>${text}</span></div>${icon('arrow-right', 'wb-i-sm')}</a>`;
+/** @param {string} href @param {string} glyph @param {unknown} title @param {unknown} text @param {string} color @param {unknown} [meta] */
+const card = (href, glyph, title, text, color, meta) => html`<a class="wb-proj-card wb-pc-${color}" href="${href}"><span class="wb-pc-ico">${icon(glyph)}</span><div><b>${title}</b><span>${text}</span>${meta ? html`<span class="wb-ls-card-meta">${meta}</span>` : ''}</div>${icon('arrow-right', 'wb-i-sm')}</a>`;
 /** @param {unknown} label @param {unknown} body */
 const reasoning = (label, body) => html`<details class="wb-ls-rationale"><summary>${icon('chev-right', 'wb-i-xs')}<span>${label}</span></summary>${body}</details>`;
 /** A situation in paragraphs: a pull request, an exercise input. @param {string[]} paragraphs */
@@ -121,16 +133,16 @@ const glossary = compileHints(learningHints, Object.fromEntries(Object.entries(l
   .map(([id, profile]) => [id, { ignoreCase: Boolean(profile.grammar?.ignoreCase) }])));
 
 /** The lesson's terms by id. @type {Map<string, any>} */
-const termById = new Map(K.course.lesson.terms.map((/** @type {any} */ t) => [t.id, t]));
+const termById = new Map(S.lesson.terms.map((/** @type {any} */ t) => [t.id, t]));
 
 /** The lesson's terms, each label as the source spells it, matched whole: in Explore, each opens its card. */
-const terms = termPattern(K.course.lesson.terms.map((/** @type {any} */ t) => [t.label, t.id]));
+const terms = termPattern(S.lesson.terms.map((/** @type {any} */ t) => [t.label, t.id]));
 
 /**
  * The lesson's notes by line of the lesson file (lesson.context): there, a tooltip explains a term in the lesson's own
  * words. Drawn only on lines of that file whose bytes matched its digest: the course's pinned revision.
  */
-const notes = new Map(Object.entries(/** @type {Record<string, string[]>} */ (K.course.lesson.context))
+const notes = new Map(Object.entries(/** @type {Record<string, string[]>} */ (S.lesson.context))
   .map(([line, ids]) => [Number(line), termPattern(ids.map((id) => [termById.get(id).label, id]))]));
 
 /**
@@ -278,7 +290,7 @@ const editorPanel = (body) => html`<div class="wb-ls-panel wb-ls-code wb-ls-file
  * @param {{hints: PageHints, code: Record<string, any>, from?: string}} o the page's tooltips, the code its ids name, and the activity a reader link returns to
  */
 function reveal(d, ids, context, o) {
-  const R = K.course;
+  const R = S;
   const figures = ids.map((id) => {
     const x = o.code[id];
     if (x.kind !== 'pinned') {
@@ -331,14 +343,14 @@ function exercise({ id, action, fields, exercise: x, chosen, code }) {
  * A studio page in the workbench: the breadcrumb follows the route (Projects, the project, its catalog, the course)
  * and ends at the page; a lesson's tabs, the course's source and Analyze code share the course's breadcrumb. A page
  * whose code carries tooltips draws them once, after its content.
- * @param {PageContext} ctx @param {{screen: Screen, entry: string, inside?: boolean, glyph: string, title: string, body: unknown, hints?: PageHints}} o
+ * @param {PageContext} ctx @param {{screen: Screen, entry: string, inside?: boolean, glyph: string, title: string, crumbTitle?: string, body: unknown, hints?: PageHints}} o
  */
-function frame(ctx, { screen, entry, inside, glyph, title, body, hints }) {
+function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, body, hints }) {
   const d = /** @type {any} */ (ctx.data);
   const p = d.project;
   const catalogEntry = studioEntries(p.id)[0];
   const inCourse = screen === 'lesson' || screen === 'source' || screen === 'analysis';
-  const top = html`${crumb(paths.projects(), 'folders', ui.side.projects)}${crumb(paths.project(p.id), 'folder', p.name, `wb-pc-${p.color}`)}${screen === 'catalog' ? '' : crumb(catalogEntry.href, catalogEntry.icon, catalogEntry.title)}${inCourse ? crumb(paths.learningCourse(p.id, K.course.id), 'learning', K.course.title) : ''}${pageTitle(glyph, title)}`;
+  const top = html`${crumb(paths.projects(), 'folders', ui.side.projects)}${crumb(paths.project(p.id), 'folder', p.name, `wb-pc-${p.color}`)}${screen === 'catalog' ? '' : crumb(catalogEntry.href, catalogEntry.icon, catalogEntry.title)}${inCourse ? crumb(paths.learningCourse(p.id, S.id), S.icon, S.title) : ''}${pageTitle(glyph, crumbTitle ?? title)}`;
   return workbenchPage(ctx, {
     title: `${title} · ${p.name} · ${ui.brand}`,
     where: { kind: 'project', id: p.id, entry, ...(inside ? { inside: true } : {}) },
@@ -390,6 +402,26 @@ function flowReveal(placed, section, context) {
 
 /* ------------------------------------------------------------------ the catalog */
 
+/** A course's lesson briefs, all its modules. @param {any} c */
+const briefsOf = (c) => c.modules.flatMap((/** @type {any} */ m) => m.briefs);
+/** The lesson briefs the briefs courses declare. */
+const briefTotal = K.courses.reduce((/** @type {number} */ n, /** @type {any} */ c) => n + (c.maturity === 'briefs' ? briefsOf(c).length : 0), 0);
+
+/** The label that says a module's briefs are briefs and no lesson: its words say what one is, never a lesson. */
+const briefTag = () => html`<span class="wb-tag wb-tag-muted wb-ls-maturity" data-maturity="brief" title="${C.course.briefTitle}">${C.course.brief}</span>`;
+
+/**
+ * A course's card in the catalog, each saying truthfully what it has: Spring Bootcamp its investigations and the one
+ * interactive lesson; a briefs course the lesson briefs it has written (with the Brief label) and its worked labs.
+ * @param {string} project @param {any} c @param {string} color
+ */
+function courseCard(project, c, color) {
+  const meta = c.maturity === 'briefs'
+    ? html`${briefTag()}<span class="wb-muted">${fill(C.catalog.courseMeta, { briefs: String(briefsOf(c).length), labs: C.catalog.labsNone })}</span>`
+    : html`<span class="wb-muted">${fill(C.catalog.springMeta, { lessons: String(c.modules.reduce((/** @type {number} */ n, /** @type {any} */ m) => n + m.lessons.length, 0)), lesson: c.lesson.id })}</span>`;
+  return card(paths.learningCourse(project, c.id), c.icon, c.title, c.maturity === 'briefs' ? codeText(c.card) : c.card, color, meta);
+}
+
 /** @param {PageContext} ctx */
 export function catalogPage(ctx) {
   const d = /** @type {any} */ (ctx.data);
@@ -401,11 +433,11 @@ export function catalogPage(ctx) {
       <div class="wb-soon-copy">
         <h2 id="wb-ls-featured">${K.path.title}</h2>
         <p>${K.path.summary}</p>
-        <div class="wb-row">${button(paths.learningPath(p.id, K.path.id), C.catalog.explore, true)}${button(paths.learningLesson(p.id, K.course.id, K.course.lesson.id), fill(C.lesson.open, { lesson: K.course.lesson.id }))}</div>
+        <div class="wb-row">${button(paths.learningPath(p.id, K.path.id), C.catalog.explore, true)}${button(paths.learningLesson(p.id, S.id, S.lesson.id), fill(C.lesson.open, { lesson: S.lesson.id }))}</div>
       </div>
       <ol class="wb-ls-stages" aria-label="${C.path.progression}">${K.path.stages.map((/** @type {any} */ s) => html`<li>${s.label}</li>`)}</ol>
     </section>
-    ${section(C.catalog.course, html`<div class="wb-proj-cards">${card(paths.learningCourse(p.id, K.course.id), 'learning', K.course.title, K.course.card, color)}</div>`)}
+    ${section(C.catalog.courses, html`<div class="wb-proj-cards wb-ls-course-cards">${K.courses.map((/** @type {any} */ c) => courseCard(p.id, c, color))}</div>`, fill(C.catalog.coursesNote, { courses: String(K.courses.length), briefs: String(briefTotal) }))}
     ${section(C.catalog.practice, html`<div class="wb-proj-cards">
       ${card(paths.learningCases(p.id), 'advisory', K.clinic.title, K.clinic.card, color)}
       ${card(paths.learningLab(p.id, K.lab.id), 'release', K.lab.title, K.lab.card, color)}
@@ -422,22 +454,85 @@ export function pathPage(ctx) {
   const d = /** @type {any} */ (ctx.data);
   const p = d.project;
   const P = K.path;
+  /**
+   * Where each course practices a competency: Spring's lessons that declare it, and the modules of each briefs course
+   * that do, each linking its place in the course.
+   * @param {string} pe
+   */
+  const practice = (pe) => html`<ul class="wb-ls-crosswalk">${K.courses.map((/** @type {any} */ c) => {
+    const here = c.maturity === 'briefs'
+      ? c.modules.filter((/** @type {any} */ m) => m.competencies.includes(pe)).map((/** @type {any} */ m) => html`<a class="wb-tag wb-tag-muted wb-ls-chip" href="${paths.learningCourse(p.id, c.id)}#module-${m.id}" title="${m.title}">${m.id}<span class="visually-hidden"> ${m.title}</span></a>`)
+      : c.modules.flatMap((/** @type {any} */ m) => m.lessons.filter((/** @type {any} */ l) => l.competencies.includes(pe)).map((/** @type {any} */ l) => html`<code class="wb-tag wb-tag-muted wb-ls-chip">${l.id}</code>`));
+    return here.length ? html`<li><a href="${paths.learningCourse(p.id, c.id)}">${c.title}</a><span class="wb-ls-chips">${here}</span></li>` : '';
+  })}</ul>`;
   const body = html`
     ${head('stages', C.kickers.path, P.title, P.lede)}
     ${section(C.path.progression, html`<div class="wb-ls-stack">${P.stages.map((/** @type {any} */ s, /** @type {number} */ i) => disclosure(s.label, pairs([[C.path.outcome, s.outcome], [C.path.evidence, s.evidence], [C.path.guardrail, s.guardrail]]), { group: 'progression', open: i === 0, meta: fill(C.path.stage, { n: String(i + 1) }) }))}</div>`)}
-    ${section(C.path.competencies, html`<div class="wb-ls-stack">${P.competencies.map((/** @type {any} */ c) => disclosure(c.title, html`<p>${c.question}</p><p class="wb-muted">${c.antiPattern}</p>`, { group: 'competency', meta: c.id }))}</div>`)}
+    ${section(C.path.competencies, html`<div class="wb-ls-stack">${P.competencies.map((/** @type {any} */ c, /** @type {number} */ i) => disclosure(c.title, html`<p>${c.question}</p><p class="wb-muted">${c.antiPattern}</p><h4 class="wb-ls-sub">${C.path.practice}</h4>${practice(c.id)}`, { id: `competency-${c.id}`, group: 'competency', meta: c.id, open: i === 0, heading: true }))}</div>`)}
     ${section(C.path.demonstrations, html`<div class="wb-ls-stack">${P.demonstrations.map((/** @type {any} */ x) => disclosure(x.title, pairs([[C.path.outcome, x.expectedOutcome], [C.path.proof, x.proofRequired], [C.path.competencies, x.competencies.join(', ')]]), { group: 'demonstration', meta: x.id }))}</div>`, C.path.noneRecorded)}
-    ${onward(button(paths.learning(p.id), C.path.back), button(paths.learningCourse(p.id, K.course.id), fill(C.path.next, { course: K.course.title }), true))}`;
+    ${onward(button(paths.learning(p.id), C.path.back), button(paths.learningCourse(p.id, S.id), fill(C.path.next, { course: S.title }), true))}`;
   return frame(ctx, { screen: 'path', entry: 'path', glyph: 'stages', title: P.title, body });
 }
 
 /* ------------------------------------------------------------------ a course */
 
-/** @param {PageContext} ctx */
+/**
+ * A course: the interactive one (Spring Bootcamp) with its lesson and its files, or a course of lesson briefs.
+ * @param {PageContext} ctx
+ */
 export function coursePage(ctx) {
   const d = /** @type {any} */ (ctx.data);
+  const c = courseById.get(d.course);
+  return c.maturity === 'briefs' ? briefsCoursePage(ctx, c) : interactiveCoursePage(ctx);
+}
+
+/**
+ * A course of lesson briefs: what is written, its worked labs (none yet), and every module with its mechanisms,
+ * competencies, what product teams gain, the references it uses (each opens in the reader), its diagram in a closed Reveal
+ * flow and its briefs. A brief is labeled a brief and links nowhere: it is an obligation, not a lesson.
+ * @param {PageContext} ctx @param {any} c
+ */
+function briefsCoursePage(ctx, c) {
+  const d = /** @type {any} */ (ctx.data);
   const p = d.project;
-  const R = K.course;
+  const figures = new Map(d.figures.map((/** @type {{module: string, diagram: string}} */ f) => [f.module, f]));
+  const competency = new Map(K.path.competencies.map((/** @type {any} */ x) => [x.id, x.title]));
+  const count = briefsOf(c).length;
+  const body = html`
+    ${head(c.icon, C.kickers.course, c.title, codeText(c.lede))}
+    <div class="wb-ls-intro wb-ls-course-intro">
+      <section class="wb-ls-panel" aria-label="${C.course.overview}">${pairs([
+        [C.course.audience, c.audience],
+        [C.course.prerequisites, c.prerequisites.join(' · ')],
+        [C.course.outcome, codeText(c.outcome)],
+        [C.course.status, html`${briefTag()} ${fill(C.course.statusText, { briefs: String(count), modules: String(c.modules.length) })}`],
+      ])}</section>
+      <section class="wb-ls-panel wb-ls-context" aria-labelledby="wb-ls-labs-h"><h2 id="wb-ls-labs-h">${C.course.labs}</h2>
+        <p class="wb-ls-none" data-empty="labs"><b>${C.course.noLabs}</b><span class="wb-muted">${C.course.noLabsText}</span></p>
+      </section>
+    </div>
+    ${section(C.course.outline, html`<div class="wb-ls-stack">${c.modules.map((/** @type {any} */ m, /** @type {number} */ i) => disclosure(m.title, html`
+        ${pairs([
+          [C.course.mechanisms, codeText(m.mechanisms)],
+          [C.course.competencies, m.competencies.map((/** @type {string} */ x) => `${x} ${competency.get(x)}`).join(' · ')],
+          [C.course.benefit, codeText(m.downstreamTeamBenefit)],
+          ...(m.references.length ? [/** @type {[unknown, unknown]} */ ([C.course.references, html`<span class="wb-ls-inline-links">${m.references.map((/** @type {string} */ r) => html`<a href="${paths.withQuery(paths.learningReference(p.id, r), { from: `course:${c.id}` })}">${referenceLabel(r)}</a>`)}</span>`])] : []),
+        ])}
+        ${figures.has(m.id) ? flowReveal(figures.get(m.id), `module:${m.id}`, m.title) : ''}
+        ${m.briefs.map((/** @type {any} */ b) => html`<article class="wb-ls-lesson-row" id="brief-${b.id.replace('.', '-')}" data-brief="${b.id}">
+          <h3><code>${b.id}</code> ${codeText(b.title)} ${briefTag()}</h3>
+          <p class="wb-ls-question">${codeText(b.learnerQuestion)}</p>
+          ${pairs([[C.course.investigate, codeText(b.investigation)], [C.course.counterexample, codeText(b.failureCounterexample)], [C.course.bring, codeText(b.evidenceObligation)]])}
+        </article>`)}`, { id: `module-${m.id}`, group: 'modules', open: i === 0, meta: fill(C.course.module, { id: m.id }) }))}</div>`, fill(C.course.briefCounts, { modules: String(c.modules.length), briefs: String(count) }))}
+    ${onward(button(paths.learning(p.id), C.course.backCatalog), '')}`;
+  return frame(ctx, { screen: 'course', entry: `course:${c.id}`, glyph: c.icon, title: c.title, body });
+}
+
+/** @param {PageContext} ctx */
+function interactiveCoursePage(ctx) {
+  const d = /** @type {any} */ (ctx.data);
+  const p = d.project;
+  const R = S;
   const lessonHref = paths.learningLesson(p.id, R.id, R.lesson.id);
   const figures = new Map(d.figures.map((/** @type {{module: string, diagram: string}} */ f) => [f.module, f]));
   const lessons = R.modules.reduce((/** @type {number} */ n, /** @type {any} */ m) => n + m.lessons.length, 0);
@@ -459,7 +554,7 @@ export function coursePage(ctx) {
         </article>`)}
       `, { group: 'modules', open: m.lessons.some((/** @type {any} */ l) => l.id === R.lesson.id), meta: fill(C.course.module, { id: m.id }) }))}</div>`, fill(C.course.counts, { modules: String(R.modules.length), lessons: String(lessons) }))}
     ${onward(button(paths.learningPath(p.id, K.path.id), C.course.back), button(lessonHref, fill(C.course.start, { lesson: R.lesson.id }), true))}`;
-  return frame(ctx, { screen: 'course', entry: 'course', glyph: 'learning', title: R.title, body });
+  return frame(ctx, { screen: 'course', entry: 'course', glyph: R.icon, title: R.title, body });
 }
 
 /* ------------------------------------------------------------------ a course's source, in the reader */
@@ -471,7 +566,7 @@ export function coursePage(ctx) {
  * @param {any} d @param {DrawnFile & {text: string}} file @param {PageHints} hints
  */
 function documentBody(d, file, hints) {
-  const R = K.course;
+  const R = S;
   const revision = `https://github.com/${R.source.repository}/blob/${R.source.revision}/`;
   const declared = new Map(R.source.files.map((/** @type {any} */ f) => [f.path, nameOf(f.path)]));
   /** @param {string} s */
@@ -495,7 +590,7 @@ function documentBody(d, file, hints) {
 export function sourcePage(ctx) {
   const d = /** @type {any} */ (ctx.data);
   const p = d.project;
-  const R = K.course;
+  const R = S;
   /** @type {DrawnFile} */
   const file = d.file;
   const language = sourceLanguage(file.path);
@@ -540,7 +635,7 @@ const LENSES = /** @type {const} */ ([['explain', 'explanation'], ['smells', 'fi
 export function analysisPage(ctx) {
   const d = /** @type {any} */ (ctx.data);
   const p = d.project;
-  const R = K.course;
+  const R = S;
   const A = R.analyses.find((/** @type {any} */ a) => a.file === d.file.path);
   const W = C.analysis;
   const hints = pageHints();
@@ -597,7 +692,7 @@ const TABS = /** @type {const} */ ([['explore', 'inspect'], ['predict', 'hypothe
 export function lessonPage(ctx) {
   const d = /** @type {any} */ (ctx.data);
   const p = d.project;
-  const R = K.course;
+  const R = S;
   const L = R.lesson;
   const base = paths.learningLesson(p.id, R.id, L.id);
   /** @param {string} tab */
@@ -772,4 +867,57 @@ export function reviewPage(ctx) {
     ${section(C.review.independent, html`<div class="wb-ls-panel"><p>${V.independent}</p></div>`)}
     ${onward(button(paths.learningLab(p.id, K.lab.id), C.review.back), button(paths.learningPath(p.id, K.path.id), C.review.next, true))}`;
   return frame(ctx, { screen: 'review', entry: 'review', glyph: 'checklist', title: V.title, body });
+}
+
+/* ------------------------------------------------------------------ a published reference, in the studio's own reader */
+
+/** The reference reader's words. @type {any} */
+const W = C.reference;
+
+/** A reference's short name for the breadcrumb: an RFC by its number, a long title cut at its first clause. @param {string} id */
+function referenceCrumb(id) {
+  const label = referenceLabel(id);
+  const rfc = /^RFC \d+/.exec(label);
+  return rfc ? rfc[0] : label.length <= 28 ? label : label.split(/ incorporating|: | — /)[0].slice(0, 40);
+}
+
+/**
+ * A published reference in the studio's own reader (designs/sidefx-learning-studio-enterprise-v04): who publishes it, its
+ * kind, the address as an outbound link (provenance, never how the Studio shows it), the day it was checked, what it can
+ * and cannot support, the exact excerpt the content keeps with its section and date or a statement that none is kept, and
+ * every module that uses it. Back returns to the course it was opened from, else to the catalog.
+ * @param {PageContext} ctx
+ */
+export function referencePage(ctx) {
+  const d = /** @type {any} */ (ctx.data);
+  const p = d.project;
+  const r = /** @type {any} */ (learningReferences.references.get(d.reference));
+  const url = new URL(r.address);
+  const tag = html`<span class="wb-tag wb-tag-orchid wb-ls-evidence-tag" data-evidence="framework-standard" title="${W.evidence.proves}">${icon('basis', 'wb-i-xs')}${W.evidence.label}</span>`;
+  const x = r.excerpt;
+  // A numbered section says its number; a named one (a documentation page's heading) is said once.
+  const quote = x ? html`<blockquote class="wb-ls-quote" cite="${x.url}">${x.quote.map((/** @type {string} */ q) => html`<p>${q}</p>`)}<footer class="wb-ls-meta">${/^\d/.test(x.section)
+    ? html`${fill(W.excerptMeta, { section: x.section, date: x.retrieved })} · ${x.heading}`
+    : html`${x.heading} · ${fill(W.excerptMetaNamed, { date: x.retrieved })}`}</footer></blockquote>` : '';
+  const citedBy = K.courses.flatMap((/** @type {any} */ c) => (c.maturity === 'briefs' ? c.modules.filter((/** @type {any} */ m) => m.references.includes(r.id)).map((/** @type {any} */ m) => ({ c, m })) : []));
+  const from = d.from ? courseById.get(d.from) : undefined;
+  const back = from ? button(paths.learningCourse(p.id, from.id), W.backCourse) : button(paths.learning(p.id), W.backCatalog);
+  const body = html`
+    ${head('basis', C.kickers.reference, referenceLabel(r.id), r.summary)}
+    <div class="wb-ls-status">${tag}<span class="wb-muted">${W.forms[r.form]} · ${r.publisher}</span></div>
+    <div class="wb-ls-intro">
+      <section class="wb-ls-panel" aria-labelledby="wb-ls-prov-h"><h2 id="wb-ls-prov-h" class="wb-ls-panel-h">${W.provenance}</h2>${pairs([
+        [W.publisher, r.publisher],
+        [W.form, W.forms[r.form]],
+        [W.address, outLink(r.address, url.host + url.pathname)],
+        [W.checked, fill(W.checkedText, { date: learningReferences.checked })],
+      ])}</section>
+      <section class="wb-ls-panel" aria-labelledby="wb-ls-limits-h"><h2 id="wb-ls-limits-h" class="wb-ls-panel-h">${W.limits}</h2>${pairs([[W.supports, codeText(r.supports)], [W.cannot, codeText(r.cannot)]])}</section>
+    </div>
+    ${section(W.excerpt, x
+    ? html`<figure class="wb-ls-evidence" data-evidence="framework-standard"><figcaption class="wb-ls-evidence-meta">${tag}<b>${x.heading}</b>${outLink(x.url, /^\d/.test(x.section) ? fill(W.openSection, { section: x.section }) : W.openPublisher)}</figcaption>${quote}</figure>`
+    : html`<p class="wb-ls-none" data-empty="excerpt">${icon('info', 'wb-i-sm')}<span>${W.noExcerpt}</span></p>`)}
+    ${section(W.citedBy, html`<div class="wb-ls-panel"><ul class="wb-ls-sources">${citedBy.map(({ c, m }) => html`<li><a href="${paths.learningCourse(p.id, c.id)}#module-${m.id}"><code>${m.id}</code> ${m.title}</a> <span class="wb-muted">${c.title}</span></li>`)}</ul></div>`)}
+    ${onward(back, outLink(r.address, W.openDocument))}`;
+  return frame(ctx, { screen: 'reference', entry: 'catalog', inside: true, glyph: 'basis', title: referenceLabel(r.id), crumbTitle: referenceCrumb(r.id), body });
 }

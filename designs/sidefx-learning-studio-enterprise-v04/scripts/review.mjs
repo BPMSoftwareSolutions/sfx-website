@@ -25,6 +25,8 @@ const manifest = await json('MANIFEST.json');
 const CUR = await curriculum();
 const indexed = await officialSources();
 /** @type {any} */ const K = learningCatalog;
+/** The interactive-lesson course (Spring Bootcamp), the first of the catalog's courses. */
+const SPRING_COURSE = K.courses.find((c) => c.maturity === 'interactive-lesson');
 const labs = new Map();
 for (const l of view.labs) labs.set(l.id, await json(`data/labs/${l.id}.json`));
 const websiteRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: website, encoding: 'utf8' }).trim();
@@ -49,7 +51,7 @@ const tab = (l, t) => l.tabs.find((x) => x.tab === t).file;
 const courseOf = (id) => CUR.paths.find((c) => c.id === id);
 const briefCount = (c) => c.modules.reduce((n, m) => n + m.lessons.length, 0);
 const totalBriefs = CUR.paths.reduce((n, c) => n + briefCount(c), 0);
-const springLessons = K.course.modules.reduce((n, m) => n + m.lessons.length, 0);
+const springLessons = SPRING_COURSE.modules.reduce((n, m) => n + m.lessons.length, 0);
 const pe = Array.from({ length: 7 }, (_, i) => `PE-0${i + 1}`);
 
 const figure = (name, caption, link, phone = false) => {
@@ -117,7 +119,7 @@ const handoff = [
 ];
 
 const crosswalk = html`<table><thead><tr><th>Course</th>${pe.map((p) => html`<th>${p}</th>`)}</tr></thead><tbody>
-  <tr><td>${K.course.title}</td>${pe.map((p) => { const ids = K.course.modules.filter((m) => m.lessons.some((l) => l.competencies.includes(p))).map((m) => m.id); return html`<td>${ids.length ? ids.join(' ') : '—'}</td>`; })}</tr>
+  <tr><td>${SPRING_COURSE.title}</td>${pe.map((p) => { const ids = SPRING_COURSE.modules.filter((m) => m.lessons.some((l) => l.competencies.includes(p))).map((m) => m.id); return html`<td>${ids.length ? ids.join(' ') : '—'}</td>`; })}</tr>
   ${CUR.paths.map((c) => html`<tr><td>${c.title}</td>${pe.map((p) => { const ids = c.modules.filter((m) => m.competencies.includes(p)).map((m) => m.id); return html`<td>${ids.length ? ids.join(' ') : '—'}</td>`; })}</tr>`)}
 </tbody></table>`;
 
@@ -320,7 +322,7 @@ footer.end { padding: 36px 0 60px; color: var(--muted); font-size: 13.5px; }
 <section id="coverage"><div class="wrap">
   <h2>Coverage</h2>
   <div class="table-scroll"><table><thead><tr><th>Course</th><th>Modules</th><th>Lessons</th><th>Worked labs</th><th>Audience</th></tr></thead><tbody>
-    <tr><td>${K.course.title}</td><td>${K.course.modules.length}</td><td>${springLessons} investigations (existing)</td><td>lesson ${K.course.lesson.id}</td><td>${K.course.audience}</td></tr>
+    <tr><td>${SPRING_COURSE.title}</td><td>${SPRING_COURSE.modules.length}</td><td>${springLessons} investigations (existing)</td><td>lesson ${SPRING_COURSE.lesson.id}</td><td>${SPRING_COURSE.audience}</td></tr>
     ${CUR.paths.map((c) => html`<tr><td>${c.title}</td><td>${c.modules.length}</td><td>${briefCount(c)} lesson briefs</td><td>${[...overlay.courses[c.id].labs, ...overlay.courses[c.id].sharedLabs].map((id) => { const l = labs.get(id); return l ? `Lab ${l.number}${overlay.courses[c.id].sharedLabs.includes(id) ? ' (by reference)' : ''}` : id; }).join(', ') || '—'}</td><td>${c.audience}</td></tr>`)}
   </tbody></table></div>
   <h3>Where each competency is practiced</h3>

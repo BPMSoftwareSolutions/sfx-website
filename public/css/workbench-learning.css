@@ -312,3 +312,36 @@
 .dg-figure:has(.dg-pick-input[value="5"]:checked) .dg-part[data-on~="5"],
 .dg-figure:has(.dg-pick-input[value="6"]:checked) .dg-part[data-on~="6"]{opacity:1}
 @media (prefers-reduced-motion:reduce){.dg-motion{display:none !important}.dg-part{transition:none}}
+
+/* Courses of lesson briefs and the reference reader (designs/sidefx-learning-studio-enterprise-v04 scripts/expansion.css;
+ * src/views/workbench/learning.js). Only workbench tokens and the learning stylesheet's sizes; a maturity or an evidence label is
+ * the workbench's own .wb-tag with a glyph and words, never a color alone. */
+.wb-ls-evidence-tag,.wb-ls-maturity{flex:none;cursor:default}
+.wb-ls-evidence-tag .wb-i{width:12px;height:12px}
+.wb-proj-card .wb-tag{font-size:10.5px}
+.wb-ls-card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.wb-ls-course-cards .wb-proj-card b{white-space:normal}
+.wb-ls-lesson-row h3 .wb-ls-maturity{margin-left:6px;vertical-align:2px}
+.wb-ls-question{font-size:14px;color:var(--text)}
+.wb-ls-course-intro{align-items:start}
+.wb-ls-none{display:grid;gap:4px;padding:10px 0;font-size:13.5px}
+.wb-ls-none b{flex:none}
+p.wb-ls-none{display:flex;align-items:flex-start;gap:8px}
+.wb-ls-inline-links{display:flex;flex-wrap:wrap;gap:4px 14px}
+.wb-ls-inline-links a{color:var(--accent-light);text-decoration:underline;text-underline-offset:3px}
+.wb-ls-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px;font-size:13px}
+.wb-ls-panel-h{margin-bottom:8px;font-size:14px}
+.wb-ls-sub{margin:12px 0 6px;font-size:13px;color:var(--muted)}
+.wb-ls-quote{margin:10px 0;padding:10px 14px;border-left:2px solid var(--accent-2);background:var(--panel-2);border-radius:0 10px 10px 0;font-size:13.5px}
+.wb-ls-quote p + p{margin-top:6px}
+.wb-ls-quote footer{margin-top:8px}
+.wb-ls-crosswalk{display:grid;gap:8px;list-style:none;padding:0;font-size:13px}
+.wb-ls-crosswalk li{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:8px;align-items:baseline}
+.wb-ls-crosswalk li > a{color:var(--accent-light);text-decoration:underline;text-underline-offset:3px}
+.wb-ls-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+a.wb-ls-chip{text-decoration:none}
+a.wb-ls-chip:hover{color:var(--text);border-color:var(--line-2)}
+@container (max-width:600px){
+  .wb-ls-crosswalk li{grid-template-columns:minmax(0,1fr)}
+  .wb-ls-actions .wb-btn{white-space:normal;min-width:0;max-width:100%;height:auto}
+}

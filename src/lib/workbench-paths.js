@@ -29,7 +29,7 @@ export const SERVICE_LEVELS_TABS = Object.freeze(['objectives', 'signals', 'meas
 export const RUN_TABS = Object.freeze(['summary', 'turns', 'evidence', 'timing', 'data', 'orchestration']);
 /** A project id (contracts/content/workbench-projects.schema.json). */
 export const PROJECT_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
-/** A learning path's, course's, lab's or review's id (contracts/content/workbench-learning-catalog.schema.json slug). */
+/** A learning path's, course's, lab's, review's or reference's id (contracts/content/workbench-learning-catalog.schema.json slug). */
 export const LEARNING_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 /** A lesson as its address spells it: the course's number with the dot as a hyphen (04.2 is 04-2; lessonId). */
 export const LESSON_SLUG = /^[0-9]{2}-[0-9]{1,2}$/;
@@ -56,6 +56,7 @@ export const SOURCE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/;
  *   | {kind: 'learning-review', id: string, review: string}
  *   | {kind: 'learning-source', id: string, course: string, name: string}
  *   | {kind: 'learning-analysis', id: string, course: string, name: string}
+ *   | {kind: 'learning-reference', id: string, reference: string}
  *   | {kind: 'projects'}
  *   | {kind: 'capabilities'}
  *   | {kind: 'network'}
@@ -119,6 +120,8 @@ export function workbenchPaths(base) {
     learningSource: (id, course, name) => `${base}/p/${id}/learning/courses/${course}/source/${name}`,
     /** Analyze code: a course file's published investigation (designs/learning-studio v0.8). @param {string} id @param {string} course @param {string} name */
     learningAnalysis: (id, course, name) => `${base}/p/${id}/learning/courses/${course}/source/${name}/analysis`,
+    /** A published reference in the studio's own reader (designs/sidefx-learning-studio-enterprise-v04). @param {string} id @param {string} reference */
+    learningReference: (id, reference) => `${base}/p/${id}/learning/references/${reference}`,
     projects: () => `${base}/projects`,
     capabilities: () => `${base}/capabilities`,
     network: () => `${base}/network`,
@@ -268,6 +271,7 @@ function learningRoute(id, rest) {
     if (what === 'courses') return { kind: 'learning-course', id, course: slug };
     if (what === 'labs') return { kind: 'learning-lab', id, lab: slug };
     if (what === 'reviews') return { kind: 'learning-review', id, review: slug };
+    if (what === 'references') return { kind: 'learning-reference', id, reference: slug };
     return null;
   }
   if (rest.length === 4 && what === 'courses' && sub === 'lessons' && LESSON_SLUG.test(lesson)) {

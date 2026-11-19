@@ -32,6 +32,8 @@ const json = async (file) => JSON.parse(await readFile(file, 'utf8'));
 const out = join(design, 'screens');
 /** @type {any} */ const C = learningCopy;
 /** @type {any} */ const K = learningCatalog;
+/** The interactive-lesson course (Spring Bootcamp), the first of the catalog's courses. */
+const SPRING_COURSE = K.courses.find((c) => c.maturity === 'interactive-lesson');
 
 /* ------------------------------------------------------------------ hold, load and check */
 
@@ -108,7 +110,7 @@ const projectData = await json(join(website, 'src/content/workbench-projects.jso
 const projects = projectData.projects.filter((p) => !p.roles).map((p) => ({ ...p, count: 0, conversations: [] }));
 const project = projects.find((p) => p.id === learningProject);
 const pid = project.id;
-const SPRING = K.course.id;
+const SPRING = SPRING_COURSE.id;
 const R = {
   projects: paths.projects(),
   project: paths.project(pid),
@@ -144,7 +146,7 @@ const files = new Map([
     [R.lesson(lab.course, lab.id, 'predict', 'assessment'), `lab-${lab.id}-predict-assessment.html`],
   ]),
   // Spring Bootcamp's interactive lesson and source reader: the existing design draws them, by reference.
-  ...TABS.map(([tab]) => [R.lesson(SPRING, K.course.lesson.id, tab), '../../learning-studio/' + ({ explore: 'lesson', check: 'assessment' }[tab] ?? tab) + '.html']),
+  ...TABS.map(([tab]) => [R.lesson(SPRING, SPRING_COURSE.lesson.id, tab), '../../learning-studio/' + ({ explore: 'lesson', check: 'assessment' }[tab] ?? tab) + '.html']),
 ]);
 const springSourcePrefix = `${paths.learningCourse(pid, SPRING)}/source/`;
 const fileOf = (/** @type {string} */ route) => files.get(route);
@@ -172,6 +174,8 @@ function localize(markup) {
 
 const data = {
   project,
+  course: SPRING,
+  figures: [],
   nav: { projects, pinned: [], groups: [], archivedCount: 0 },
   network: { state: 'unknown' },
   composer: { maxChars: 4000 },
@@ -187,11 +191,11 @@ const ctx = (route) => ({
 const STYLES = ['/css/workbench-machinery.css', '/css/workbench-learning.css', '/css/expansion.css'];
 
 const candidate = (/** @type {string} */ id) => courses.find((c) => c.id === id);
-const courseTitle = (/** @type {string} */ id) => (id === SPRING ? K.course.title : candidate(id)?.title ?? id);
+const courseTitle = (/** @type {string} */ id) => (id === SPRING ? SPRING_COURSE.title : candidate(id)?.title ?? id);
 const navRows = () => [
   { entry: 'catalog', title: C.nav.catalog, icon: 'catalog', href: R.catalog, child: false },
   { entry: 'path', title: K.path.title, icon: 'stages', href: R.path, child: true },
-  { entry: 'course:' + SPRING, title: K.course.title, icon: 'learning', href: R.course(SPRING), child: true },
+  { entry: 'course:' + SPRING, title: SPRING_COURSE.title, icon: 'learning', href: R.course(SPRING), child: true },
   ...courses.map((c) => ({ entry: 'course:' + c.id, title: overlay.courses[c.id].navTitle, icon: overlay.courses[c.id].icon, href: R.course(c.id), child: true })),
   { entry: 'cases', title: K.clinic.title, icon: 'advisory', href: R.cases, child: false },
   { entry: 'lab', title: K.lab.title, icon: 'release', href: R.modernization, child: false },
@@ -215,7 +219,7 @@ function paletteGroup() {
     html`<a class="wb-pal-item" href="${href}" role="option" id="wb-pal-ls-${String(n++)}" tabindex="-1" aria-selected="false" data-wb-pal="${`${label} ${hint ?? ''}`.toLowerCase()}">${icon(glyph, 'wb-i-sm')}<span class="wb-pal-t">${label}</span>${hint ? html`<span class="wb-pal-hint">${hint}</span>` : ''}</a>`;
   return html`<div class="wb-pal-grp" role="group" aria-label="${X.nav.palette}"><p class="wb-pal-group" aria-hidden="true">${X.nav.palette}</p>
     ${navRows().map((r) => item(r.href, r.icon, r.child && r.entry.startsWith('course:') ? courseTitle(r.entry.slice(7)) : r.title, C.nav.label))}
-    ${item(R.lesson(SPRING, K.course.lesson.id), 'inspect', fill(C.nav.lesson, { lesson: K.course.lesson.id, title: K.course.lesson.title }), K.course.title)}
+    ${item(R.lesson(SPRING, SPRING_COURSE.lesson.id), 'inspect', fill(C.nav.lesson, { lesson: SPRING_COURSE.lesson.id, title: SPRING_COURSE.lesson.title }), SPRING_COURSE.title)}
     ${labList.map((lab) => item(R.lesson(lab.course, lab.id), 'inspect', fill(X.nav.lab, { nn: lab.number, title: lab.title }), courseTitle(lab.course)))}
     ${item(R.caseStudy, 'ledger', X.nav.caseStudy, C.nav.label)}
     ${[...references.values()].map((r) => item(R.reference(r.id), 'basis', refLabel(r), X.nav.reference))}
@@ -642,7 +646,7 @@ function courseScreen(course) {
 /* ------------------------------------------------------------------ the catalog */
 
 const briefTotal = courses.reduce((n, c) => n + c.modules.reduce((k, m) => k + m.lessons.length, 0), 0);
-const springLessons = K.course.modules.reduce((n, m) => n + m.lessons.length, 0);
+const springLessons = SPRING_COURSE.modules.reduce((n, m) => n + m.lessons.length, 0);
 
 function catalogScreen() {
   const labsLine = (n) => (n === 0 ? X.catalog.labsNone : n === 1 ? X.catalog.labsOne : fill(X.catalog.labsMany, { n: String(n) }));
@@ -653,12 +657,12 @@ function catalogScreen() {
       <div class="wb-soon-copy">
         <h2 id="wb-ls-featured">${K.path.title}</h2>
         <p>${K.path.summary}</p>
-        <div class="wb-row">${button(R.path, C.catalog.explore, true)}${button(R.lesson(SPRING, K.course.lesson.id), fill(C.lesson.open, { lesson: K.course.lesson.id }))}${firstLab ? button(R.lesson(firstLab.course, firstLab.id), X.catalog.openLab) : ''}</div>
+        <div class="wb-row">${button(R.path, C.catalog.explore, true)}${button(R.lesson(SPRING, SPRING_COURSE.lesson.id), fill(C.lesson.open, { lesson: SPRING_COURSE.lesson.id }))}${firstLab ? button(R.lesson(firstLab.course, firstLab.id), X.catalog.openLab) : ''}</div>
       </div>
       <ol class="wb-ls-stages" aria-label="${C.path.progression}">${K.path.stages.map((/** @type {any} */ s) => html`<li>${s.label}</li>`)}</ol>
     </section>
     ${section(X.catalog.courses, html`<div class="wb-proj-cards lx-course-cards">
-      ${card(R.course(SPRING), 'learning', K.course.title, K.course.card, html`<span class="wb-muted">${fill(X.catalog.springMeta, { lessons: String(springLessons), lesson: K.course.lesson.id })}</span>`)}
+      ${card(R.course(SPRING), 'learning', SPRING_COURSE.title, SPRING_COURSE.card, html`<span class="wb-muted">${fill(X.catalog.springMeta, { lessons: String(springLessons), lesson: SPRING_COURSE.lesson.id })}</span>`)}
       ${courses.map((c) => {
         const o = overlay.courses[c.id];
         const n = c.modules.reduce((k, m) => k + m.lessons.length, 0);
@@ -681,11 +685,11 @@ function catalogScreen() {
 
 function pathScreen() {
   const P = K.path;
-  const springBy = (pe) => K.course.modules.flatMap((m) => m.lessons.filter((l) => l.competencies.includes(pe)).map((l) => l.id));
+  const springBy = (pe) => SPRING_COURSE.modules.flatMap((m) => m.lessons.filter((l) => l.competencies.includes(pe)).map((l) => l.id));
   const practice = (pe) => {
     const spring = springBy(pe);
     return html`<ul class="lx-crosswalk">
-      ${spring.length ? html`<li><a href="${R.course(SPRING)}">${K.course.title}</a><span class="lx-chips">${spring.map((id) => html`<code class="wb-tag wb-tag-muted lx-chip">${id}</code>`)}</span></li>` : ''}
+      ${spring.length ? html`<li><a href="${R.course(SPRING)}">${SPRING_COURSE.title}</a><span class="lx-chips">${spring.map((id) => html`<code class="wb-tag wb-tag-muted lx-chip">${id}</code>`)}</span></li>` : ''}
       ${courses.map((c) => {
         const mods = c.modules.filter((m) => m.competencies.includes(pe));
         return mods.length ? html`<li><a href="${R.course(c.id)}">${c.title}</a><span class="lx-chips">${mods.map((m) => html`<a class="wb-tag wb-tag-muted lx-chip" href="${R.course(c.id)}#module-${m.id}" title="${m.title}">${m.id}<span class="visually-hidden"> ${m.title}</span></a>`)}</span></li>` : '';
@@ -697,7 +701,7 @@ function pathScreen() {
     ${section(C.path.progression, html`<div class="wb-ls-stack">${P.stages.map((s, i) => disclosure(s.label, pairs([[C.path.outcome, s.outcome], [C.path.evidence, s.evidence], [C.path.guardrail, s.guardrail]]), { group: 'progression', open: i === 0, meta: fill(C.path.stage, { n: String(i + 1) }) }))}</div>`)}
     ${section(C.path.competencies, html`<div class="wb-ls-stack">${P.competencies.map((c, i) => disclosure(c.title, html`<p>${c.question}</p><p class="wb-muted">${c.antiPattern}</p><h4 class="lx-sub">${X.path.practice}</h4>${practice(c.id)}`, { group: 'competency', meta: c.id, open: i === 0, id: `competency-${c.id}`, heading: true }))}</div>`)}
     ${section(C.path.demonstrations, html`<div class="wb-ls-stack">${P.demonstrations.map((x) => disclosure(x.title, pairs([[C.path.outcome, x.expectedOutcome], [C.path.proof, x.proofRequired], [C.path.competencies, x.competencies.join(', ')]]), { group: 'demonstration', meta: x.id }))}</div>`, C.path.noneRecorded)}
-    ${onward(button(R.catalog, C.path.back), button(R.course(SPRING), fill(C.path.next, { course: K.course.title }), true))}`;
+    ${onward(button(R.catalog, C.path.back), button(R.course(SPRING), fill(C.path.next, { course: SPRING_COURSE.title }), true))}`;
   return frame({ route: R.path, entry: 'path', trail: [[R.catalog, 'catalog', C.nav.catalog]], glyph: 'stages', title: P.title, body, screen: 'path' });
 }
 
@@ -802,10 +806,10 @@ pages.set('project.html', appPage(renderProject(ctx(R.project)).toString(), {}, 
 // Spring Bootcamp: each module's diagram, in a closed Reveal flow under the module's outcome (DIAGRAMS.md 6).
 let springModule = 0;
 const springCourse = appCoursePage(ctx(R.course(SPRING))).toString().replace(/<p class="wb-ls-module-outcome">[\s\S]*?<\/p>/g, (outcome) => {
-  const m = K.course.modules[springModule++];
+  const m = SPRING_COURSE.modules[springModule++];
   return outcome + diagramReveal('spring-module:' + m.id, m.title).toString();
 });
-if (springModule !== K.course.modules.length) throw new Error('The Spring course modules differ from the course outline.');
+if (springModule !== SPRING_COURSE.modules.length) throw new Error('The Spring course modules differ from the course outline.');
 pages.set('course-spring-bootcamp.html', appPage(springCourse, { entry: 'course:' + SPRING }));
 pages.set('incident-clinic.html', appPage(casesPage(ctx(R.cases)).toString(), { entry: 'cases' }));
 const modernize = diagramReveal('practice:modernize', K.lab.title).toString();
@@ -830,7 +834,7 @@ const view = {
   project: { id: pid, route: R.project },
   navigation: navRows().map(({ entry, title, href, child }) => ({ entry, title, route: href, inCatalog: child })),
   courses: [
-    { id: SPRING, title: K.course.title, route: R.course(SPRING), file: 'course-spring-bootcamp.html', maturity: 'interactive-lesson', lessons: springLessons, labs: [] },
+    { id: SPRING, title: SPRING_COURSE.title, route: R.course(SPRING), file: 'course-spring-bootcamp.html', maturity: 'interactive-lesson', lessons: springLessons, labs: [] },
     ...courses.map((c) => ({
       id: c.id, title: c.title, route: R.course(c.id), file: `course-${c.id}.html`, maturity: 'briefs',
       modules: c.modules.length, briefs: c.modules.reduce((n, m) => n + m.lessons.length, 0),

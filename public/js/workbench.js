@@ -545,6 +545,20 @@
     if (lsHash) lsChoose(lsHash, lsTerms.filter(function (t) { return t.getAttribute('data-wb-ls-term') === lsHash; })[0] || null, false);
   }
 
+  // A link to a module, a brief or a competency lands inside a disclosure: open the ones around the target (and the target
+  // itself when it is one), so the reader sees what the link promised. Without this script the anchor still scrolls there.
+  if (doc.querySelector('.wb-ls-page')) {
+    var lsOpenTarget = function () {
+      var id = decodeURIComponent(window.location.hash.slice(1));
+      var target = id ? doc.getElementById(id) : null;
+      if (!target || !target.closest('details.wb-ls-details')) return;
+      for (var node = target; node; node = node.parentElement) if (node.tagName === 'DETAILS') node.open = true;
+      target.scrollIntoView({ block: 'start' });
+    };
+    lsOpenTarget();
+    window.addEventListener('hashchange', lsOpenTarget);
+  }
+
   // The studio's code tooltips (designs/learning-studio v0.9): every term the server drew carries a reference to an entry
   // the page draws once. One tooltip moves between terms: on hover with a pointer, on a tap, and from the keyboard, where
   // F2 enters a code block's terms, Left and Right move between them and Escape returns to the block. A source term in

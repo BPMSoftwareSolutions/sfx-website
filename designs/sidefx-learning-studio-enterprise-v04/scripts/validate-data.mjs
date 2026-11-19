@@ -218,7 +218,7 @@ async function main() {
     // The units a source holds, for the sources diagrams are drawn from; null where any unit the file names will do.
     const unitsOf = (source) => {
       if (source === 'specs/curriculum.json') return new Set(briefs.keys());
-      if (source === '../../../src/content/workbench-learning-catalog.json') return new Set(catalog.course.modules.flatMap((m) => m.lessons.map((l) => l.id)).concat(['lab', ...catalog.lab.options.map((o) => slug(o.title))]));
+      if (source === '../../../src/content/workbench-learning-catalog.json') return new Set(catalog.courses.find((c) => c.maturity === 'interactive-lesson').modules.flatMap((m) => m.lessons.map((l) => l.id)).concat(['lab', ...catalog.lab.options.map((o) => slug(o.title))]));
       if (source === 'specs/retail-settlement.feature') return new Set([...feature.matchAll(/@scenario:([a-z-]+)/g)].map((m) => m[1]));
       if (source === 'data/case-study.json') return new Set([...caseStudy.people.map((p) => slug(p.role)), ...caseStudy.invariants.map((v) => v.id)]);
       const lab = /^data\/labs\/([a-z0-9-]+)\.json$/.exec(source);
@@ -269,7 +269,7 @@ async function main() {
       ...[...labs.keys()].map((id) => 'lab:' + id),
       ...['people', 'invariants', 'follow', 'providers', 'scenarios'].map((k) => 'case:' + k),
       ...[...modules.keys()].map((id) => 'module:' + id),
-      ...catalog.course.modules.map((m) => 'spring-module:' + m.id),
+      ...catalog.courses.find((c) => c.maturity === 'interactive-lesson').modules.map((m) => 'spring-module:' + m.id),
       'spring-lesson:04.2', 'practice:modernize', 'practice:capstone',
       ...catalog.clinic.cases.map((c) => 'practice:incident-' + c.id),
     ];

@@ -5,9 +5,9 @@
  * through the contract-validating data loader, and every diagram the studio declares
  * (content/workbench-learning-diagram, src/content/workbench-learning-diagrams/<id>.json). At startup each diagram is
  * laid out and linted by src/lib/learning-diagram.js, and every reference is checked against the catalog: a diagram's
- * units are lessons the course declares (or the lab), a flow traces one of them, and a module, the lesson and the lab
- * place only diagrams that exist, offering flows they have. Any violation stops the server at startup with every one
- * listed, as src/policy/learning-source.js compiles its grammars; nothing is drawn from a diagram that breaks the standard.
+ * units are lessons of the interactive course, briefs of a briefs course, or the lab; a flow traces one of them; and a
+ * module, the lesson and the lab place only diagrams that exist, offering flows they have. Any violation stops the
+ * server at startup with every one listed, as src/policy/learning-source.js compiles its grammars; nothing is drawn from a diagram that breaks the standard.
  */
 import fs from 'node:fs';
 import { loadData } from '../lib/data.js';
@@ -43,7 +43,8 @@ export const diagramKit = Object.freeze({
 function loadDiagrams(catalog, kit) {
   /** @type {string[]} */
   const problems = [];
-  const lessons = new Set(catalog.course.modules.flatMap((/** @type {any} */ m) => m.lessons.map((/** @type {any} */ l) => l.id)));
+  const interactive = catalog.courses.find((/** @type {any} */ c) => c.maturity === 'interactive-lesson');
+  const units = new Set(catalog.courses.flatMap((/** @type {any} */ c) => c.modules.flatMap((/** @type {any} */ m) => (c.maturity === 'briefs' ? m.briefs : m.lessons).map((/** @type {any} */ l) => l.id))));
   /** @type {Map<string, LearningDiagram>} */
   const byId = new Map();
   const files = fs.readdirSync(new URL(`../${FOLDER}/`, import.meta.url)).filter((name) => name.endsWith('.json')).sort();
@@ -54,7 +55,7 @@ function loadDiagrams(catalog, kit) {
     if (file !== `${spec.id}.json`) problems.push(`${at}: its id is ${spec.id}, so the file is named ${spec.id}.json`);
     for (const issue of lintDiagram(spec, kit)) problems.push(`${at}: ${issue}`);
     for (const unit of spec.derivedFrom.units) {
-      if (unit !== 'lab' && !lessons.has(unit)) problems.push(`${at}: it draws unit ${unit}, which the course does not declare`);
+      if (unit !== 'lab' && !units.has(unit)) problems.push(`${at}: it draws unit ${unit}, which no course declares`);
     }
     for (const flow of spec.flows ?? []) {
       if (flow.unit !== undefined && !spec.derivedFrom.units.includes(flow.unit)) problems.push(`${at}: flow ${flow.id} traces ${flow.unit}, which the diagram does not draw`);
@@ -70,8 +71,8 @@ function loadDiagrams(catalog, kit) {
     placed.add(id);
     if (!files.includes(`${id}.json`)) problems.push(`${where} places diagram ${id}, which is not declared`);
   };
-  for (const m of catalog.course.modules) if (m.diagram) place(`module ${m.id}`, m.diagram);
-  const lesson = catalog.course.lesson;
+  for (const c of catalog.courses) for (const m of c.modules) if (m.diagram) place(`module ${m.id}`, m.diagram);
+  const lesson = interactive.lesson;
   if (lesson.diagram) {
     place(`lesson ${lesson.id}`, lesson.diagram.id);
     const have = new Set((byId.get(lesson.diagram.id)?.spec.flows ?? []).map((/** @type {any} */ f) => f.id));

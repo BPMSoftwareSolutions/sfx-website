@@ -124,6 +124,13 @@ export const learningCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent
 export const learningCatalog = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-learning-catalog.json')));
 
 /**
+ * The published references the Learning Studio opens in its own reader (content/workbench-learning-references;
+ * designs/sidefx-learning-studio-enterprise-v04): each reference by id, in file order, with the date they were checked.
+ * @type {{checked: string, references: ReadonlyMap<string, any>}}
+ */
+export const learningReferences = (({ checked, references }) => Object.freeze({ checked, references: new Map(references.map((/** @type {any} */ r) => [r.id, Object.freeze(r)])) }))(loadContent('workbench-learning-references.json'));
+
+/**
  * The course source the image retains for the Learning Studio's reader (content/workbench-learning-sources): each file's
  * exact text under the digest of its bytes, checked against the catalog's declared digests before anything draws it.
  * @type {Readonly<Record<string, string>>}

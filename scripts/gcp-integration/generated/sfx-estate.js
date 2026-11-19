@@ -5,9 +5,9 @@
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcp_infrastructure_apply_request = validate1258;
 const schema1805 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json","title":"Estate contract gcp-infrastructure-apply-request.v1","description":"The input of the estate capability apply-gcp-infrastructure-plan, as the estate declares it (flight F2, 2026-11-12, from scripts/gcp-integration/capabilities/apply-gcp-infrastructure-plan.dsl). Its validation keywords are the declared schema exactly: scripts/gcp-integration/capabilities/build.mjs derives the declared text from this file (without $schema, $id and annotations) and checks it against the DSL it was flown from. The GCP tooling validates every apply request against it before the request is written or sent.","examples":[{"workspace":"sidefx-514513-development","planDigest":"uHvBkHl7FQTimnvsGsNk67NcVYhzalnuzGu7+acULH4=","credentialReference":"gcp-sidefx-514513-infrastructure"}],"type":"object","additionalProperties":false,"required":["workspace","planDigest","credentialReference"],"properties":{"workspace":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,62}$"},"planDigest":{"type":"string","pattern":"^[A-Za-z0-9+/]{43}=$"},"credentialReference":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"storeLocator":{"const":"%LOCALAPPDATA%\\sfx\\vault"}}};
-const pattern903 = new RegExp("^[a-z0-9][a-z0-9-]{0,62}$", "u");
+const pattern904 = new RegExp("^[a-z0-9][a-z0-9-]{0,62}$", "u");
 const pattern17 = new RegExp("^[A-Za-z0-9+/]{43}=$", "u");
-const pattern944 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._-]*$", "u");
+const pattern945 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._-]*$", "u");
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 
 function validate1258(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -67,7 +67,7 @@ errors++;
 if(data.workspace !== undefined){
 let data0 = data.workspace;
 if(typeof data0 === "string"){
-if(!pattern903.test(data0)){
+if(!pattern904.test(data0)){
 const err4 = {instancePath:instancePath+"/workspace",schemaPath:"#/properties/workspace/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,62}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,62}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -137,7 +137,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern944.test(data2)){
+if(!pattern945.test(data2)){
 const err10 = {instancePath:instancePath+"/credentialReference",schemaPath:"#/properties/credentialReference/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -190,7 +190,7 @@ validate1258.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcp_infrastructure_plan_request = validate1259;
 const schema1804 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json","title":"Estate contract gcp-infrastructure-plan-request.v1","description":"The input of the estate capability plan-gcp-infrastructure, as the estate declares it (flight F2, 2026-11-12, from scripts/gcp-integration/capabilities/plan-gcp-infrastructure.dsl). Its validation keywords are the declared schema exactly: scripts/gcp-integration/capabilities/build.mjs derives the declared text from this file (without $schema, $id and annotations) and checks it against the DSL it was flown from. The GCP tooling validates every plan request against it before the request is written or sent, the not-pattern on configuration included: the estate's admission does not enforce `not` (docs/gcp-integration/records/2026-11-12-opentofu-guard-finding.md), so this repository itself refuses a configuration with a line that sets credentials or access_token.","examples":[{"workspace":"sidefx-514513-development","configuration":"terraform {\n  backend \"gcs\" {\n    bucket = \"sidefx-bucket\"\n    prefix = \"environments/development\"\n  }\n}\n","credentialReference":"gcp-sidefx-514513-infrastructure"}],"type":"object","additionalProperties":false,"required":["workspace","configuration","credentialReference"],"properties":{"workspace":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,62}$"},"configuration":{"type":"string","minLength":1,"maxLength":1048576,"not":{"pattern":"(^|\\n)[ \\t]*(credentials|access_token)[ \\t]*="}},"credentialReference":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"storeLocator":{"const":"%LOCALAPPDATA%\\sfx\\vault"}}};
-const pattern1185 = new RegExp("(^|\\n)[ \\t]*(credentials|access_token)[ \\t]*=", "u");
+const pattern1186 = new RegExp("(^|\\n)[ \\t]*(credentials|access_token)[ \\t]*=", "u");
 
 function validate1259(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json" */;
@@ -249,7 +249,7 @@ errors++;
 if(data.workspace !== undefined){
 let data0 = data.workspace;
 if(typeof data0 === "string"){
-if(!pattern903.test(data0)){
+if(!pattern904.test(data0)){
 const err4 = {instancePath:instancePath+"/workspace",schemaPath:"#/properties/workspace/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,62}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,62}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -276,7 +276,7 @@ let data1 = data.configuration;
 const _errs6 = errors;
 const _errs7 = errors;
 if(typeof data1 === "string"){
-if(!pattern1185.test(data1)){
+if(!pattern1186.test(data1)){
 const err6 = {};
 if(vErrors === null){
 vErrors = [err6];
@@ -365,7 +365,7 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(!pattern944.test(data2)){
+if(!pattern945.test(data2)){
 const err13 = {instancePath:instancePath+"/credentialReference",schemaPath:"#/properties/credentialReference/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -427,11 +427,11 @@ const schema1986 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]
 const schema1993 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$"};
 const schema2000 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"};
 const func80 = Object.prototype.hasOwnProperty;
-const pattern1322 = new RegExp("^[a-z0-9][a-z0-9.:-]*$", "u");
+const pattern1323 = new RegExp("^[a-z0-9][a-z0-9.:-]*$", "u");
 const pattern140 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
 const pattern76 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
 const pattern234 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$", "u");
-const pattern757 = new RegExp("^[A-Z][A-Z0-9_]{0,79}$", "u");
+const pattern758 = new RegExp("^[A-Z][A-Z0-9_]{0,79}$", "u");
 const pattern50 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
 const schema1995 = {"type":"object","additionalProperties":false,"required":["kind","label","value"],"properties":{"kind":{"enum":["signal","source","record","trace","flight","run","digest","state"]},"label":{"$ref":"#/$defs/text"},"value":{"$ref":"#/$defs/text"},"owner":{"$ref":"#/$defs/principal","$comment":"Whose run a run reference is, so the workbench links it only for its owner (RI11)."}},"$comment":"One fact a statement, an effect or a finding rests on (4.3 rule 2): a source’s identity, a run, a digest, a record or a state."};
 const schema1998 = {"$ref":"#/$defs/uuid","$comment":"A person’s principal id."};
@@ -1137,7 +1137,7 @@ vErrors.push(err30);
 }
 errors++;
 }
-if(!pattern1322.test(data12)){
+if(!pattern1323.test(data12)){
 const err31 = {instancePath:instancePath+"/communicationId",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.:-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.:-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err31];
@@ -1773,7 +1773,7 @@ errors++;
 if(data31.kind !== undefined){
 let data32 = data31.kind;
 if(typeof data32 === "string"){
-if(!pattern757.test(data32)){
+if(!pattern758.test(data32)){
 const err85 = {instancePath:instancePath+"/statements/" + i3+"/kind",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err85];
@@ -1963,7 +1963,7 @@ export const validate_incident_impact = validate1265;
 const schema2001 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/incident-impact/v1.json","title":"Estate record incident-impact.v1","description":"Which capabilities, consumers and obligations a condition affects (plan 3.2), produced by resolve-incident-impact. RI8: the severity is answered here, with at least one criterion. RI7: each obligation’s state keeps threatened, met, late and missed apart. RI15: its cohort. A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).","examples":[{"contractId":"incident-impact.v1","impactId":"6d1a9c3e-8f5b-4a2d-b7e0-3c4f9a1e8d62","cohort":"SERVICE","conditionId":"4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28","assessedAt":"2026-12-03T19:16:18.402Z","assessedBy":{"capability":"resolve-incident-impact","run":"1f8d3b6a-9e2c-4d75-a0b4-c6e1f9d3a527"},"graph":{"nodes":[{"id":"svc","label":"Executive financial review","kind":"SERVICE","state":"AFFECTED"},{"id":"cap-prepare","label":"prepare-executive-review","kind":"CAPABILITY","state":"NOT_AFFECTED"},{"id":"cap-render","label":"render-markdown-html-page","kind":"CAPABILITY","state":"AFFECTED"},{"id":"prov","label":"jvm-page-renderer","kind":"PROVIDER","state":"AFFECTED"},{"id":"wl","label":"sfx-renderer · sfx-development","kind":"WORKLOAD","state":"UNAVAILABLE"}],"edges":[{"from":"svc","to":"cap-prepare"},{"from":"svc","to":"cap-render"},{"from":"cap-render","to":"prov"},{"from":"prov","to":"wl"}]},"obligations":[{"obligationId":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","service":"executive-financial-review","deadline":"2026-12-03T19:16:05.214Z","state":"THREATENED","at":"2026-12-03T19:15:52.611Z","owner":"8c2f5e17-4b90-4d3a-a6e1-0f7d9b2c5e48"}],"consumers":[{"id":"sfx-website","label":"The workbench","requests":1}],"severity":{"code":"S3","criteria":[{"criterion":"One obligation threatened","basis":"1 request of the executive financial review in its render step"},{"criterion":"Retained work is safe","basis":"The analysis is kept by digest; nothing has to be generated again"},{"criterion":"A delegated recovery exists","basis":"Protocol renderer-unavailable-during-render r1 permits a restart; the route’s own recovery repeats the render from the kept review"}]},"digest":"sha256:669d6d1217b5807f342b6319f1086f42cbaecc3d6852aa05e00a0eaf7027a919"}],"type":"object","additionalProperties":false,"required":["contractId","impactId","cohort","conditionId","assessedAt","assessedBy","graph","obligations","severity"],"properties":{"contractId":{"const":"incident-impact.v1"},"impactId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"},"cohort":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort"},"conditionId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"},"assessedAt":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"},"assessedBy":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/by"},"graph":{"type":"object","additionalProperties":false,"required":["nodes","edges"],"properties":{"nodes":{"type":"array","maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["id","label","kind","state"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId"},"label":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"},"kind":{"enum":["SERVICE","CAPABILITY","PROVIDER","WORKLOAD","CONSUMER"]},"state":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code"}}}},"edges":{"type":"array","uniqueItems":true,"maxItems":400,"items":{"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId"},"to":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId"}}}}}},"obligations":{"type":"array","maxItems":1000,"items":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/obligation"}},"consumers":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["id","label","requests"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"},"label":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"},"requests":{"type":"integer","minimum":0}}}},"severity":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/severity"},"digest":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"}}};
 const schema1811 = {"type":"string","minLength":1,"maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*$","$comment":"A declared id: a service, a source, a protocol, a scenario, a profile. A source is an identifier as answered, never an enum (4.3)."};
 const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;});
-const pattern958 = new RegExp("^[a-z0-9][a-z0-9.-]*$", "u");
+const pattern959 = new RegExp("^[a-z0-9][a-z0-9.-]*$", "u");
 const schema2006 = {"type":"object","additionalProperties":false,"required":["capability","run"],"properties":{"capability":{"$ref":"#/$defs/capabilityId"},"run":{"$ref":"#/$defs/uuid"}},"$comment":"The capability run that produced the record."};
 const schema2007 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[a-z0-9][a-z0-9.-]*$"};
 
@@ -2033,7 +2033,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern958.test(data0)){
+if(!pattern959.test(data0)){
 const err5 = {instancePath:instancePath+"/capability",schemaPath:"#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -2359,7 +2359,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern1322.test(data2)){
+if(!pattern1323.test(data2)){
 const err16 = {instancePath:instancePath+"/obligationId",schemaPath:"#/$defs/recordId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.:-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.:-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -2429,7 +2429,7 @@ vErrors.push(err21);
 }
 errors++;
 }
-if(!pattern958.test(data4)){
+if(!pattern959.test(data4)){
 const err22 = {instancePath:instancePath+"/service",schemaPath:"#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
@@ -2673,7 +2673,7 @@ errors++;
 if(data.code !== undefined){
 let data0 = data.code;
 if(typeof data0 === "string"){
-if(!pattern757.test(data0)){
+if(!pattern758.test(data0)){
 const err3 = {instancePath:instancePath+"/code",schemaPath:"#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -3232,7 +3232,7 @@ vErrors.push(err28);
 }
 errors++;
 }
-if(!pattern1322.test(data9)){
+if(!pattern1323.test(data9)){
 const err29 = {instancePath:instancePath+"/graph/nodes/" + i0+"/id",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.:-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.:-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -3315,7 +3315,7 @@ errors++;
 if(data8.state !== undefined){
 let data12 = data8.state;
 if(typeof data12 === "string"){
-if(!pattern757.test(data12)){
+if(!pattern758.test(data12)){
 const err36 = {instancePath:instancePath+"/graph/nodes/" + i0+"/state",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err36];
@@ -3433,7 +3433,7 @@ vErrors.push(err45);
 }
 errors++;
 }
-if(!pattern1322.test(data15)){
+if(!pattern1323.test(data15)){
 const err46 = {instancePath:instancePath+"/graph/edges/" + i1+"/from",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.:-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.:-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err46];
@@ -3478,7 +3478,7 @@ vErrors.push(err49);
 }
 errors++;
 }
-if(!pattern1322.test(data16)){
+if(!pattern1323.test(data16)){
 const err50 = {instancePath:instancePath+"/graph/edges/" + i1+"/to",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.:-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.:-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err50];
@@ -3670,7 +3670,7 @@ vErrors.push(err64);
 }
 errors++;
 }
-if(!pattern958.test(data21)){
+if(!pattern959.test(data21)){
 const err65 = {instancePath:instancePath+"/consumers/" + i4+"/id",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err65];
@@ -3836,7 +3836,7 @@ validate1265.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_incident_learning = validate1273;
 const schema2028 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/incident-learning/v1.json","title":"Estate record incident-learning.v1","description":"Findings and candidate corrections from retained evidence (plan 3.2), produced by resolve-incident-learning. Each finding rests on at least one piece of evidence. RI14: a hypothesis that did not hold stays as NOT_HELD with its rehearsal and result; PROMOTED requires its rehearsal and its change, whose closure is PROMISE_CLOSED: nothing becomes a rule by being seen twice. RI15: its cohort. A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).","examples":[{"contractId":"incident-learning.v1","learningId":"c1e7f3a9-5b2d-4c86-9e0a-d4b8f2c6e173","cohort":"SERVICE","incidents":["5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58"],"resolvedAt":"2026-12-10T15:40:00.000Z","resolvedBy":{"capability":"resolve-incident-learning","run":"4a7d0c3f-6e9b-4b25-8d1f-c3e6a9d2f580"},"findings":[{"findingId":"F1","statement":"The renderer becomes unavailable when concurrent renders pass its tested envelope (4 per process): the JVM heap reaches the container’s memory limit and the container is OOMKilled.","layer":"The provider’s operating envelope","seenIn":[{"kind":"INCIDENT","id":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58"},{"kind":"REHEARSAL","id":"f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529"}],"evidence":[{"kind":"trace","label":"Cloud Logging · LogEntry","value":"Pod sfx-renderer-7d9c5b-x2kq8 · container sfx-renderer · OOMKilled · insertId 1x9k3a7f2b8c"},{"kind":"trace","label":"Cloud Trace","value":"trace projects/sidefx-514513/traces/4bf92f3577b34da6a3ce929d0e0e4736 · span 00f067aa0ba902b7"},{"kind":"digest","label":"JVM capture","value":"sha256:6a1d4f7b0e3c9a2d5f8b1e4c7a0d3f6b9e2c5a8d1f4b7e0c3a6d9f2b5e8c1a47"},{"kind":"digest","label":"Tested profile","value":"sha256:cf4fa1c4d0ae7db9ec485a1d474858474f449eb23d2efe9367378d132484a390"}],"digest":"sha256:c37e1c08fb1b63f375a35f96dda57fe605b5944934830fa799ce2cef4915ada3"}],"hypotheses":[{"hypothesisId":"H1","statement":"Raise the heap share from 60% to 75% of the container limit","author":{"kind":"MODEL","name":"A model (ask-model)"},"state":"NOT_HELD","rehearsal":"4e8a2c6f-9b1d-4f37-a5e0-c3d7b9f1e286","result":"Still unavailable at 6 concurrent renders: the heap reached its new limit 40 s later","digest":"sha256:8ea26a19102ee0b5ecc258db7a5c3bb77bf4ad252ab52ffe2498c75ec08e6b91"},{"hypothesisId":"H2","statement":"Refuse renders past 4 per process by name (RENDER_CAPACITY_EXCEEDED), so the route waits instead of the process failing","author":{"kind":"PERSON","name":"Sidney Jones"},"state":"PROMOTED","rehearsal":"7b3f9d1e-6c4a-4a52-8e07-f1c5a3e9d640","result":"At 6 concurrent renders: 2 refused by name and repeated by the route, 0 unavailable, every page delivered within its deadline","change":{"planDigest":"sha256:de9030b8d8822bdedf65471bd0731eec093d0946de1ce10659557341a6ebc489","approvedBy":"Sidney Jones","statement":"Approve the renderer profile change at this digest.","run":"2c6e9a3f-d1b7-4e85-9f02-b8a4e6c1d357","closure":"PROMISE_CLOSED","closureDigest":"sha256:1df5ac472115e2f0de6803ed659d50d784c1f25ab8efc82745df56a4bb95dc33","at":"2026-12-10T14:12:44.000Z","profile":"sha256:764b8de7e82d762c80373bdabce39ff2c94291fa70d2d158be7cfb5fd16b1001"},"digest":"sha256:e68db31f86663e14079d581076205c714b2d9f00f880c2add65cabfd48a5e94e"}],"candidateCorrections":["Refuse renders past the tested envelope by name (H2)"],"nextFlight":{"profile":"sha256:764b8de7e82d762c80373bdabce39ff2c94291fa70d2d158be7cfb5fd16b1001","statement":"The next flight starts with renderer profile r3: renders past 4 per process are refused by name"},"digest":"sha256:3bc5bbe60d3a6bf00b804f648faaa5bd4f348496cdb7207bc40e7d2f0ea1d668"}],"type":"object","additionalProperties":false,"required":["contractId","learningId","cohort","incidents","resolvedAt","resolvedBy","findings","hypotheses"],"properties":{"contractId":{"const":"incident-learning.v1"},"learningId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"},"cohort":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort"},"incidents":{"type":"array","uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"},"maxItems":100},"resolvedAt":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"},"resolvedBy":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/by"},"findings":{"type":"array","maxItems":50,"items":{"type":"object","additionalProperties":false,"required":["findingId","statement","seenIn","evidence"],"properties":{"findingId":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$"},"statement":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"},"layer":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"},"seenIn":{"type":"array","uniqueItems":true,"maxItems":50,"items":{"type":"object","additionalProperties":false,"required":["kind","id"],"properties":{"kind":{"enum":["INCIDENT","REHEARSAL"]},"id":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"}}}},"evidence":{"type":"array","minItems":1,"maxItems":20,"items":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/evidenceRef"}},"digest":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"}}}},"hypotheses":{"type":"array","maxItems":50,"items":{"type":"object","additionalProperties":false,"required":["hypothesisId","statement","author","state"],"properties":{"hypothesisId":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$"},"statement":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"},"author":{"type":"object","additionalProperties":false,"required":["kind","name"],"properties":{"kind":{"enum":["MODEL","PERSON"]},"name":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"}}},"state":{"enum":["PROPOSED","REHEARSING","HELD","NOT_HELD","PROMOTED"]},"rehearsal":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"},"result":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"},"change":{"type":"object","additionalProperties":false,"required":["planDigest","approvedBy","statement","run","closure","closureDigest","at"],"properties":{"planDigest":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"},"approvedBy":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/personName"},"statement":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"},"run":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"},"closure":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code"},"closureDigest":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"},"at":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"},"profile":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"}}},"digest":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"}},"allOf":[{"if":{"properties":{"state":{"enum":["HELD","NOT_HELD"]}}},"then":{"required":["rehearsal","result"]}},{"if":{"properties":{"state":{"const":"PROMOTED"}}},"then":{"required":["rehearsal","result","change"],"properties":{"change":{"type":"object","properties":{"closure":{"const":"PROMISE_CLOSED"}}}}},"$comment":"RI14: promoted only through the governed change, closed."}]}},"candidateCorrections":{"type":"array","maxItems":50,"items":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"}},"nextFlight":{"type":"object","additionalProperties":false,"required":["statement"],"properties":{"profile":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"},"statement":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"}}},"digest":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"}}};
-const pattern1366 = new RegExp("^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$", "u");
+const pattern1367 = new RegExp("^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$", "u");
 
 function validate1274(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -3904,7 +3904,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern958.test(data0)){
+if(!pattern959.test(data0)){
 const err5 = {instancePath:instancePath+"/capability",schemaPath:"#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -4475,7 +4475,7 @@ errors++;
 if(data8.findingId !== undefined){
 let data9 = data8.findingId;
 if(typeof data9 === "string"){
-if(!pattern1366.test(data9)){
+if(!pattern1367.test(data9)){
 const err26 = {instancePath:instancePath+"/findings/" + i2+"/findingId",schemaPath:"#/properties/findings/items/properties/findingId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err26];
@@ -5056,7 +5056,7 @@ errors++;
 if(data20.hypothesisId !== undefined){
 let data25 = data20.hypothesisId;
 if(typeof data25 === "string"){
-if(!pattern1366.test(data25)){
+if(!pattern1367.test(data25)){
 const err70 = {instancePath:instancePath+"/hypotheses/" + i6+"/hypothesisId",schemaPath:"#/properties/hypotheses/items/properties/hypothesisId/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err70];
@@ -5539,7 +5539,7 @@ errors++;
 if(data33.closure !== undefined){
 let data38 = data33.closure;
 if(typeof data38 === "string"){
-if(!pattern757.test(data38)){
+if(!pattern758.test(data38)){
 const err112 = {instancePath:instancePath+"/hypotheses/" + i6+"/change/closure",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err112];
@@ -6024,7 +6024,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern958.test(data1)){
+if(!pattern959.test(data1)){
 const err4 = {instancePath:instancePath+"/service",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -6907,7 +6907,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern1322.test(data2)){
+if(!pattern1323.test(data2)){
 const err16 = {instancePath:instancePath+"/obligationId",schemaPath:"#/$defs/recordId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.:-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.:-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -6977,7 +6977,7 @@ vErrors.push(err21);
 }
 errors++;
 }
-if(!pattern958.test(data4)){
+if(!pattern959.test(data4)){
 const err22 = {instancePath:instancePath+"/service",schemaPath:"#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
@@ -7220,7 +7220,7 @@ errors++;
 if(data.code !== undefined){
 let data0 = data.code;
 if(typeof data0 === "string"){
-if(!pattern757.test(data0)){
+if(!pattern758.test(data0)){
 const err3 = {instancePath:instancePath+"/code",schemaPath:"#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -7677,7 +7677,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern958.test(data0)){
+if(!pattern959.test(data0)){
 const err5 = {instancePath:instancePath+"/capability",schemaPath:"#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -8512,7 +8512,7 @@ errors++;
 if(data19.code !== undefined){
 let data20 = data19.code;
 if(typeof data20 === "string"){
-if(!pattern757.test(data20)){
+if(!pattern758.test(data20)){
 const err53 = {instancePath:instancePath+"/invariant/code",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err53];
@@ -8704,7 +8704,7 @@ vErrors.push(err69);
 }
 errors++;
 }
-if(!pattern958.test(data24)){
+if(!pattern959.test(data24)){
 const err70 = {instancePath:instancePath+"/service",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err70];
@@ -9252,7 +9252,7 @@ errors++;
 if(data43.state !== undefined){
 let data44 = data43.state;
 if(typeof data44 === "string"){
-if(!pattern757.test(data44)){
+if(!pattern758.test(data44)){
 const err107 = {instancePath:instancePath+"/stateHistory/" + i1+"/state",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err107];
@@ -10218,7 +10218,7 @@ vErrors.push(err179);
 }
 errors++;
 }
-if(!pattern958.test(data69)){
+if(!pattern959.test(data69)){
 const err180 = {instancePath:instancePath+"/protocol/id",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err180];
@@ -10657,7 +10657,7 @@ errors++;
 if(data75.kind !== undefined){
 let data78 = data75.kind;
 if(typeof data78 === "string"){
-if(!pattern757.test(data78)){
+if(!pattern758.test(data78)){
 const err212 = {instancePath:instancePath+"/timeline/" + i9+"/kind",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err212];
@@ -11695,7 +11695,7 @@ vErrors.push(err29);
 }
 errors++;
 }
-if(!pattern958.test(data7)){
+if(!pattern959.test(data7)){
 const err30 = {instancePath:instancePath+"/service",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -12294,7 +12294,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern958.test(data0)){
+if(!pattern959.test(data0)){
 const err5 = {instancePath:instancePath+"/capability",schemaPath:"#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -12490,7 +12490,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern958.test(data1)){
+if(!pattern959.test(data1)){
 const err9 = {instancePath:instancePath+"/observation",schemaPath:"#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -12787,7 +12787,7 @@ vErrors.push(err18);
 }
 errors++;
 }
-if(!pattern958.test(data2)){
+if(!pattern959.test(data2)){
 const err19 = {instancePath:instancePath+"/protocolId",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -12940,7 +12940,7 @@ vErrors.push(err31);
 }
 errors++;
 }
-if(!pattern958.test(data7)){
+if(!pattern959.test(data7)){
 const err32 = {instancePath:instancePath+"/service",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err32];
@@ -13248,7 +13248,7 @@ vErrors.push(err54);
 }
 errors++;
 }
-if(!pattern958.test(data15)){
+if(!pattern959.test(data15)){
 const err55 = {instancePath:instancePath+"/permittedActs/" + i0+"/capability",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err55];
@@ -13409,7 +13409,7 @@ vErrors.push(err68);
 }
 errors++;
 }
-if(!pattern958.test(data20)){
+if(!pattern959.test(data20)){
 const err69 = {instancePath:instancePath+"/permittedActs/" + i0+"/delegation/profile",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err69];
@@ -14773,7 +14773,7 @@ vErrors.push(err29);
 }
 errors++;
 }
-if(!pattern958.test(data7)){
+if(!pattern959.test(data7)){
 const err30 = {instancePath:instancePath+"/service",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -15212,7 +15212,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern958.test(data0)){
+if(!pattern959.test(data0)){
 const err5 = {instancePath:instancePath+"/capability",schemaPath:"#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -15752,7 +15752,7 @@ vErrors.push(err34);
 }
 errors++;
 }
-if(!pattern958.test(data11)){
+if(!pattern959.test(data11)){
 const err35 = {instancePath:instancePath+"/protocol/id",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err35];
@@ -16247,7 +16247,7 @@ vErrors.push(err70);
 }
 errors++;
 }
-if(!pattern1322.test(data23)){
+if(!pattern1323.test(data23)){
 const err71 = {instancePath:instancePath+"/acts/" + i0+"/actId",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.:-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.:-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err71];
@@ -16337,7 +16337,7 @@ vErrors.push(err78);
 }
 errors++;
 }
-if(!pattern958.test(data25)){
+if(!pattern959.test(data25)){
 const err79 = {instancePath:instancePath+"/acts/" + i0+"/capability",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err79];
@@ -16978,7 +16978,7 @@ vErrors.push(err133);
 }
 errors++;
 }
-if(!pattern958.test(data43)){
+if(!pattern959.test(data43)){
 const err134 = {instancePath:instancePath+"/handover/capability",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err134];
@@ -17220,7 +17220,7 @@ vErrors.push(err154);
 }
 errors++;
 }
-if(!pattern958.test(data50)){
+if(!pattern959.test(data50)){
 const err155 = {instancePath:instancePath+"/proposals/" + i3+"/author/id",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err155];
@@ -18213,7 +18213,7 @@ vErrors.push(err36);
 }
 errors++;
 }
-if(!pattern1322.test(data13)){
+if(!pattern1323.test(data13)){
 const err37 = {instancePath:instancePath+"/actId",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.:-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.:-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err37];
@@ -18341,7 +18341,7 @@ vErrors.push(err47);
 }
 errors++;
 }
-if(!pattern958.test(data17)){
+if(!pattern959.test(data17)){
 const err48 = {instancePath:instancePath+"/capability",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err48];
@@ -18585,7 +18585,7 @@ vErrors.push(err65);
 }
 errors++;
 }
-if(!pattern958.test(data23)){
+if(!pattern959.test(data23)){
 const err66 = {instancePath:instancePath+"/authority/profile",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err66];
@@ -19079,7 +19079,7 @@ vErrors.push(err106);
 }
 errors++;
 }
-if(!pattern1322.test(data35)){
+if(!pattern1323.test(data35)){
 const err107 = {instancePath:instancePath+"/flight/recording",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.:-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.:-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err107];
@@ -19207,7 +19207,7 @@ const _errs132 = errors;
 let valid46 = false;
 const _errs133 = errors;
 if(typeof data37 === "string"){
-if(!pattern757.test(data37)){
+if(!pattern758.test(data37)){
 const err115 = {instancePath:instancePath+"/flight/verdict",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err115];
@@ -19271,7 +19271,7 @@ const _errs139 = errors;
 let valid48 = false;
 const _errs140 = errors;
 if(typeof data38 === "string"){
-if(!pattern757.test(data38)){
+if(!pattern758.test(data38)){
 const err119 = {instancePath:instancePath+"/flight/closure",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err119];
@@ -19888,7 +19888,7 @@ errors++;
 if(data51.code !== undefined){
 let data52 = data51.code;
 if(typeof data52 === "string"){
-if(!pattern757.test(data52)){
+if(!pattern758.test(data52)){
 const err166 = {instancePath:instancePath+"/refusal/code",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err166];
@@ -20096,7 +20096,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern958.test(data1)){
+if(!pattern959.test(data1)){
 const err9 = {instancePath:instancePath+"/observation",schemaPath:"#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -20717,7 +20717,7 @@ vErrors.push(err38);
 }
 errors++;
 }
-if(!pattern1322.test(data15)){
+if(!pattern1323.test(data15)){
 const err39 = {instancePath:instancePath+"/physical/act",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/recordId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.:-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.:-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err39];
@@ -20909,7 +20909,7 @@ vErrors.push(err53);
 }
 errors++;
 }
-if(!pattern958.test(data19)){
+if(!pattern959.test(data19)){
 const err54 = {instancePath:instancePath+"/observation/capability",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err54];
@@ -21068,7 +21068,7 @@ vErrors = null;
 if(data17.checks !== undefined){
 let data23 = data17.checks;
 if(typeof data23 === "string"){
-if(!pattern757.test(data23)){
+if(!pattern758.test(data23)){
 const err66 = {instancePath:instancePath+"/observation/checks",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err66];
@@ -21207,7 +21207,7 @@ vErrors = null;
 if(data17.finding !== undefined){
 let data27 = data17.finding;
 if(typeof data27 === "string"){
-if(!pattern757.test(data27)){
+if(!pattern758.test(data27)){
 const err76 = {instancePath:instancePath+"/observation/finding",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err76];
@@ -21510,7 +21510,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern958.test(data1)){
+if(!pattern959.test(data1)){
 const err9 = {instancePath:instancePath+"/source",schemaPath:"#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -21673,7 +21673,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern958.test(data0)){
+if(!pattern959.test(data0)){
 const err5 = {instancePath:instancePath+"/capability",schemaPath:"#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -22135,7 +22135,7 @@ vErrors.push(err26);
 }
 errors++;
 }
-if(!pattern958.test(data8)){
+if(!pattern959.test(data8)){
 const err27 = {instancePath:instancePath+"/service",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -22403,7 +22403,7 @@ return errors === 0;
 validate1372.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema2300 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/service-signal/v1.json","title":"Estate record service-signal.v1","description":"One observation from one source, kept as the source gave it (plan 3.2, 3.3), produced by observe-service-condition through the estate’s admitted receiver. RI1: its identity is required with its source, the source’s own identity for it, its kind (one of three) and its payload’s digest; the estate makes the identity from the source and the source’s identity (the observation’s admission key, RI13), which no schema can check. RI13: notifications is an integer of at least 1, so repeats are counted on one signal, never multiplied. RI15: its cohort. A correlation proves nothing (proves const false). A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).","examples":[{"contractId":"service-signal.v1","signalId":"2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16","cohort":"SERVICE","kind":"PHYSICAL","source":"cloud-monitoring","sourceIdentity":"0.nf2k7c4r1x9d","service":"executive-financial-review","observedAt":"2026-12-03T19:15:40.000Z","lastNotifiedAt":"2026-12-03T19:17:40.000Z","notifications":3,"payloadDigest":"sha256:ec2ea6a58125f41d268753a42d92f469093392c5837509a5d4ccd54665990714","takenAs":"INCIDENT","conditionId":"4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","asGiven":{"version":"1.2","incident":{"incident_id":"0.nf2k7c4r1x9d","scoping_project_id":"sidefx-514513","policy_name":"Renderer workload unavailable","condition_name":"Available replicas below 1 for 30 s","resource_type_display_name":"Kubernetes Container","resource":{"type":"k8s_container","labels":{"project_id":"sidefx-514513","location":"us-east4","cluster_name":"sfx-development","namespace_name":"default","container_name":"sfx-renderer"}},"state":"open","started_at":1796325340,"ended_at":null,"summary":"Available replicas for sfx-renderer in sfx-development is below the threshold of 1 for 30 s."}},"transport":{"topic":"projects/sidefx-514513/topics/sfx-monitoring-alerts","subscription":"projects/sidefx-514513/subscriptions/estate-receiver","delivery":"pull","messages":[{"messageId":"17289934560112871","publishTime":"2026-12-03T19:15:40.000Z"},{"messageId":"17289934560119044","publishTime":"2026-12-03T19:16:40.000Z"},{"messageId":"17289934560125317","publishTime":"2026-12-03T19:17:40.000Z"}]},"correlation":{"with":["9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79"],"basis":"The same service and the same step: the renderer’s workload and the render step of a run whose page is not established","proves":false}},{"contractId":"service-signal.v1","signalId":"9f6c2a14-3d7e-4b81-a5c0-8e2f1d6b4a79","cohort":"SERVICE","kind":"SERVICE","source":"sidefx-estate","sourceIdentity":"run:c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845#render-markdown-html-page","service":"executive-financial-review","observedAt":"2026-12-03T19:15:52.611Z","lastNotifiedAt":"2026-12-03T19:15:52.611Z","notifications":1,"payloadDigest":"sha256:9b85baf2dc0f0a335a0568929bd1bc638e078f2bce4d8a4d981eea8643729a66","takenAs":"INCIDENT","conditionId":"4c8e1f3a-6b2d-4d97-a0e5-9f7c3b1d5e28","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58","asGiven":{"run":"c4e1b7a2-58d3-4f09-9a6e-2b71d0f3e845","step":"render-markdown-html-page","stepEstablished":false,"analysisKept":"sha256:57dafa549e1a31709f24b1e1e6eec08e8c770a2a633478059938ffa478fef6d4","deadline":"2026-12-03T19:16:05.214Z"},"correlation":{"with":["2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16"],"basis":"The render step waits on the renderer whose workload Cloud Monitoring reports unavailable","proves":false}},{"contractId":"service-signal.v1","signalId":"7e40b2c9-1a5d-4e6f-8b3c-0d9f2a6e5c81","cohort":"SERVICE","kind":"PROVIDER","source":"service-health","sourceIdentity":"projects/sidefx-514513/locations/global/events/cf7a2b91-4e3d-4c5a-9b80-1d6e2f4a7c35","service":"executive-financial-review","observedAt":"2026-12-03T19:18:20.000Z","lastNotifiedAt":"2026-12-03T19:18:20.000Z","notifications":1,"payloadDigest":"sha256:f11b5b098cbda37462232b374139483b698439985811faaf80d4da6dcdb7c4e3","takenAs":"MAY_AFFECT","asGiven":{"name":"projects/sidefx-514513/locations/global/events/cf7a2b91-4e3d-4c5a-9b80-1d6e2f4a7c35","title":"Google Kubernetes Engine: elevated error rates","category":"INCIDENT","state":"ACTIVE","detailedState":"CONFIRMED","relevance":"RELATED","eventImpacts":[{"product":{"productName":"Google Kubernetes Engine"},"location":{"locationName":"us-east4"}}],"updateTime":"2026-12-03T19:18:20.000Z"},"correlation":{"with":["2a7d9e51-6c04-4f3b-9d82-b1e5a07c3f16"],"basis":"The same product and region as the renderer’s workload. The estate’s own evidence does not establish that it affected the service","proves":false}},{"contractId":"service-signal.v1","signalId":"e1b5c8d2-9f30-4a67-b2e4-6c1d8a0f3b95","cohort":"SERVICE","kind":"PHYSICAL","source":"cloud-monitoring","sourceIdentity":"0.nd8r3k6w2p5m","service":"executive-financial-review","observedAt":"2026-12-03T16:02:00.000Z","lastNotifiedAt":"2026-12-03T16:02:00.000Z","notifications":1,"payloadDigest":"sha256:2e7c91d04b6a8f35e1c7d9a2b04f6e8c3a5d7b9e1f0c2a4d6b8e0f1a3c5e7d92","takenAs":"TREND","asGiven":{"version":"1.2","incident":{"incident_id":"0.nd8r3k6w2p5m","scoping_project_id":"sidefx-514513","policy_name":"Renderer p95 render time above 9 s","condition_name":"p95 over 10 min above 9 s","resource_type_display_name":"Kubernetes Container","resource":{"type":"k8s_container","labels":{"project_id":"sidefx-514513","location":"us-east4","cluster_name":"sfx-development","namespace_name":"default","container_name":"sfx-renderer"}},"state":"closed","started_at":1796313720,"ended_at":1796314440}}}],"type":"object","additionalProperties":false,"required":["contractId","signalId","cohort","kind","source","sourceIdentity","service","observedAt","notifications","payloadDigest","takenAs"],"properties":{"contractId":{"const":"service-signal.v1"},"signalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"},"cohort":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort"},"kind":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/signalKind"},"source":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"},"sourceIdentity":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/sourceIdentity"},"service":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"},"observedAt":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"},"lastNotifiedAt":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"},"notifications":{"type":"integer","minimum":1,"$comment":"RI13: how many notifications repeated this one signal."},"payloadDigest":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"},"takenAs":{"enum":["INCIDENT","MAY_AFFECT","TREND","NO_RESPONSE_REQUIRED"],"$comment":"What the estate took the signal as. A provider-reported event may affect a service until the estate’s own evidence establishes that it does (3.3)."},"conditionId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"},"incidentId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"},"asGiven":{"type":"object","$comment":"The source’s payload as it gave it, verbatim."},"transport":{"type":"object","additionalProperties":false,"required":["topic","subscription","delivery","messages"],"properties":{"topic":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/sourceIdentity"},"subscription":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/sourceIdentity"},"delivery":{"enum":["pull","push"]},"messages":{"type":"array","maxItems":1000,"items":{"type":"object","additionalProperties":false,"required":["messageId","publishTime"],"properties":{"messageId":{"type":"string","minLength":1,"maxLength":100,"pattern":"^[0-9A-Za-z_-]+$"},"publishTime":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"}}},"$comment":"Each delivery’s own identity: none is the signal’s, nor the incident’s (RI13)."}}},"correlation":{"type":"object","additionalProperties":false,"required":["with","basis","proves"],"properties":{"with":{"type":"array","uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"}},"basis":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"},"proves":{"const":false,"$comment":"Two signals can be correlated without either proving the other (3.3)."}}}},"if":{"properties":{"takenAs":{"const":"INCIDENT"}}},"then":{"required":["conditionId","incidentId"],"$comment":"A signal taken as an incident names its condition and its incident: explicit links (RI1)."}};
-const pattern1581 = new RegExp("^[0-9A-Za-z_-]+$", "u");
+const pattern1582 = new RegExp("^[0-9A-Za-z_-]+$", "u");
 
 function validate1381(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/external/sfx-estate/service-signal/v1.json" */;
@@ -22689,7 +22689,7 @@ vErrors.push(err22);
 }
 errors++;
 }
-if(!pattern958.test(data5)){
+if(!pattern959.test(data5)){
 const err23 = {instancePath:instancePath+"/source",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err23];
@@ -22779,7 +22779,7 @@ vErrors.push(err30);
 }
 errors++;
 }
-if(!pattern958.test(data7)){
+if(!pattern959.test(data7)){
 const err31 = {instancePath:instancePath+"/service",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err31];
@@ -23207,7 +23207,7 @@ vErrors.push(err66);
 }
 errors++;
 }
-if(!pattern1581.test(data22)){
+if(!pattern1582.test(data22)){
 const err67 = {instancePath:instancePath+"/transport/messages/" + i0+"/messageId",schemaPath:"#/properties/transport/properties/messages/items/properties/messageId/pattern",keyword:"pattern",params:{pattern: "^[0-9A-Za-z_-]+$"},message:"must match pattern \""+"^[0-9A-Za-z_-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err67];
@@ -24905,7 +24905,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern958.test(data0)){
+if(!pattern959.test(data0)){
 const err5 = {instancePath:instancePath+"/capability",schemaPath:"#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -25192,7 +25192,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern958.test(data2)){
+if(!pattern959.test(data2)){
 const err16 = {instancePath:instancePath+"/profileId",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -25300,7 +25300,7 @@ vErrors.push(err24);
 }
 errors++;
 }
-if(!pattern958.test(data6)){
+if(!pattern959.test(data6)){
 const err25 = {instancePath:instancePath+"/service",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err25];
@@ -25555,7 +25555,7 @@ vErrors.push(err46);
 }
 errors++;
 }
-if(!pattern958.test(data13)){
+if(!pattern959.test(data13)){
 const err47 = {instancePath:instancePath+"/delegations/" + i0+"/capability",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err47];
@@ -28219,7 +28219,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern958.test(data1)){
+if(!pattern959.test(data1)){
 const err4 = {instancePath:instancePath+"/scenarioId",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -28761,7 +28761,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern958.test(data1)){
+if(!pattern959.test(data1)){
 const err10 = {instancePath:instancePath+"/scenarioId",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -29162,7 +29162,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern958.test(data0)){
+if(!pattern959.test(data0)){
 const err9 = {instancePath:instancePath+"/scenarioId",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -29251,7 +29251,7 @@ validate1406.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 const schema2376 = {"type":"object","additionalProperties":false,"required":["rehearsalId","scenarioId","at","run","retainedAt","recordDigest","record"],"properties":{"rehearsalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"},"scenarioId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"},"at":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"},"run":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/runId"},"retainedAt":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/retainedAt"},"recordDigest":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/recordDigest"},"record":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/reliability-rehearsal/v1.json"}}};
 const schema2380 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/reliability-rehearsal/v1.json","title":"Estate record reliability-rehearsal.v1","description":"An admitted disturbance run in a confined environment, with the circuit it was predicted to produce and the one it did (plan 3.2), produced by rehearse-reliability-scenario. RI15: its cohort is REHEARSAL, always, so its incident is never counted with real ones. Its confinement is required (FE5). A rehearsal that tested a hypothesis says whether it held (RI14). A proposal of docs/incident-operations-plan.md (3.2, 4.2, 7.6), not declared to the estate: its unit declares it with its build, and closes only after it reads its record back and validates it against this contract as flown (tool-validator, 7.6). Its examples are the design’s sample records (designs/incident-operations/js/records.js, DS3).","examples":[{"contractId":"reliability-rehearsal.v1","rehearsalId":"f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529","cohort":"REHEARSAL","scenario":"renderer-unavailable-during-render","scenarioRevision":1,"at":"2026-11-26T16:00:00.000Z","confinement":{"where":"Its own namespace, sfx-rehearsal (a ResourceQuota and a NetworkPolicy), with its own Deployment sfx-renderer-rehearsal, in sfx-development","window":"30 minutes, no pilot request admitted","requests":"Six reference reviews by digest, admitted by the rehearsal"},"disturbance":"Fault injection: six concurrent renders against one renderer process (its tested envelope is 4)","hypothesis":null,"predicted":[{"step":"SIGNAL","line":"A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established"},{"step":"CONDITION","line":"The service is classified degraded from both signals"},{"step":"INCIDENT","line":"One incident is established, severity 3, with its owner"},{"step":"RESPONSE","line":"The protocol applies; the restart runs under its delegation"},{"step":"ADVISORY","line":"The affected person is told: delayed, retained, working"},{"step":"RECOVERY","line":"The Deployment’s replica is ready; recovery stays unverified"},{"step":"RESTORATION","line":"A new review renders through the route; restoration verified"}],"recorded":[{"step":"SIGNAL","line":"A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established","at":"+30 s","verdict":"AS_PREDICTED"},{"step":"CONDITION","line":"The service is classified degraded from both signals","at":"+41 s","verdict":"AS_PREDICTED"},{"step":"INCIDENT","line":"One incident is established, severity 3, with its owner","at":"+46 s","verdict":"AS_PREDICTED"},{"step":"RESPONSE","line":"The protocol applies; the restart runs under its delegation","at":"+58 s","verdict":"AS_PREDICTED"},{"step":"ADVISORY","line":"The affected person is told: delayed, retained, working","at":"+61 s","verdict":"AS_PREDICTED"},{"step":"RECOVERY","line":"The Deployment’s replica is ready; recovery stays unverified","at":"+134 s","verdict":"AS_PREDICTED"},{"step":"RESTORATION","line":"A new review renders through the route; restoration verified","at":"+165 s","verdict":"AS_PREDICTED"}],"verdict":"HELD","run":"c8e2a6f0-4d9b-4b13-a7c5-e1f3d8b2a649","digest":"sha256:785f23f91c9fec9042555b1a9af2a5434eb85aaa894e5751d38975de3d3c41ec"},{"contractId":"reliability-rehearsal.v1","rehearsalId":"4e8a2c6f-9b1d-4f37-a5e0-c3d7b9f1e286","cohort":"REHEARSAL","scenario":"renderer-unavailable-during-render","scenarioRevision":1,"at":"2026-12-08T16:00:00.000Z","confinement":{"where":"Its own namespace, sfx-rehearsal (a ResourceQuota and a NetworkPolicy), with its own Deployment sfx-renderer-rehearsal, in sfx-development","window":"30 minutes, no pilot request admitted","requests":"Six reference reviews by digest, admitted by the rehearsal"},"disturbance":"Fault injection: six concurrent renders against one renderer process (its tested envelope is 4)","hypothesis":"H1","predicted":[{"step":"SIGNAL","line":"A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established"},{"step":"CONDITION","line":"The service is classified degraded from both signals"},{"step":"INCIDENT","line":"One incident is established, severity 3, with its owner"},{"step":"RESPONSE","line":"The protocol applies; the restart runs under its delegation"},{"step":"ADVISORY","line":"The affected person is told: delayed, retained, working"},{"step":"RECOVERY","line":"The Deployment’s replica is ready; recovery stays unverified"},{"step":"RESTORATION","line":"A new review renders through the route; restoration verified"}],"recorded":[{"step":"SIGNAL","line":"A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established","at":"+70 s","verdict":"AS_PREDICTED"},{"step":"CONDITION","line":"The service is classified degraded from both signals","at":"+81 s","verdict":"AS_PREDICTED"},{"step":"INCIDENT","line":"One incident is established, severity 3, with its owner","at":"+86 s","verdict":"AS_PREDICTED"},{"step":"RESPONSE","line":"The protocol applies; the restart runs under its delegation","at":"+97 s","verdict":"AS_PREDICTED"},{"step":"ADVISORY","line":"The affected person is told: delayed, retained, working","at":"+101 s","verdict":"AS_PREDICTED"},{"step":"RECOVERY","line":"The workload became unavailable again 40 s after it was ready","at":"+182 s","verdict":"DEVIATED"},{"step":"RESTORATION","line":"Not reached: no review rendered through the route","at":null,"verdict":"NOT_REACHED"}],"verdict":"DEVIATED","run":"6d0a4e8c-2f7b-4e91-b3c5-d9a1f7e3c802","digest":"sha256:281fe3486720019659f94ae08889e3f85b8b3c39c94052850a96b1b4f0e43189","hypothesisResult":"NOT_HELD"},{"contractId":"reliability-rehearsal.v1","rehearsalId":"7b3f9d1e-6c4a-4a52-8e07-f1c5a3e9d640","cohort":"REHEARSAL","scenario":"renderer-unavailable-during-render","scenarioRevision":1,"at":"2026-12-09T16:00:00.000Z","confinement":{"where":"Its own namespace, sfx-rehearsal (a ResourceQuota and a NetworkPolicy), with its own Deployment sfx-renderer-rehearsal, in sfx-development","window":"30 minutes, no pilot request admitted","requests":"Six reference reviews by digest, admitted by the rehearsal"},"disturbance":"Fault injection: six concurrent renders against one renderer process (its tested envelope is 4)","hypothesis":"H2","predicted":[{"step":"SIGNAL","line":"A Cloud Monitoring alert opens (available replicas below 1); the estate reports the render step not established"},{"step":"CONDITION","line":"The service is classified degraded from both signals"},{"step":"INCIDENT","line":"One incident is established, severity 3, with its owner"},{"step":"RESPONSE","line":"The protocol applies; the restart runs under its delegation"},{"step":"ADVISORY","line":"The affected person is told: delayed, retained, working"},{"step":"RECOVERY","line":"The Deployment’s replica is ready; recovery stays unverified"},{"step":"RESTORATION","line":"A new review renders through the route; restoration verified"}],"recorded":[{"step":"SIGNAL","line":"No signal: two renders were refused by name and repeated by the route","at":null,"verdict":"DEVIATED"},{"step":"CONDITION","line":"The service stayed within its objective","at":"+0 s","verdict":"DEVIATED"},{"step":"INCIDENT","line":"No incident was established","at":null,"verdict":"NOT_REACHED"}],"verdict":"HELD","run":"9e3b7f1d-5a2c-4d68-8b04-e6c2a9f5d371","digest":"sha256:4528eab09941a718f758ce68def7171fb3f5f8863d5da9b83796c7e1204a89e2","hypothesisResult":"HELD","note":"Deviation is the hypothesis holding: the predicted circuit was the failure’s, and the failure did not occur"}],"type":"object","additionalProperties":false,"required":["contractId","rehearsalId","cohort","scenario","scenarioRevision","at","confinement","disturbance","hypothesis","predicted","recorded","verdict","run"],"properties":{"contractId":{"const":"reliability-rehearsal.v1"},"rehearsalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"},"cohort":{"const":"REHEARSAL"},"scenario":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"},"scenarioRevision":{"type":"integer","minimum":1},"at":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/instant"},"confinement":{"type":"object","additionalProperties":false,"required":["where","window","requests"],"properties":{"where":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"},"window":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"},"requests":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"}}},"disturbance":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"},"hypothesis":{"anyOf":[{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$"},{"type":"null"}]},"predicted":{"type":"array","maxItems":20,"items":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/predictedStep"}},"recorded":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["step","line","at","verdict"],"properties":{"step":{"enum":["SIGNAL","CONDITION","INCIDENT","RESPONSE","ADVISORY","RECOVERY","RESTORATION"]},"line":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"},"at":{"anyOf":[{"type":"string","pattern":"^\\+[0-9]{1,6} s$"},{"type":"null"}]},"verdict":{"enum":["AS_PREDICTED","DEVIATED","NOT_REACHED"]}}}},"verdict":{"enum":["HELD","DEVIATED","NOT_RUN"]},"run":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"},{"type":"null"}]},"digest":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/digest"},"hypothesisResult":{"enum":["HELD","NOT_HELD"]},"note":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/text"}},"if":{"properties":{"hypothesis":{"type":"string"}}},"then":{"required":["hypothesisResult"]}};
-const pattern1640 = new RegExp("^\\+[0-9]{1,6} s$", "u");
+const pattern1641 = new RegExp("^\\+[0-9]{1,6} s$", "u");
 
 function validate1423(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -29651,7 +29651,7 @@ vErrors.push(err22);
 }
 errors++;
 }
-if(!pattern958.test(data4)){
+if(!pattern959.test(data4)){
 const err23 = {instancePath:instancePath+"/scenario",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err23];
@@ -29966,7 +29966,7 @@ const _errs42 = errors;
 let valid11 = false;
 const _errs43 = errors;
 if(typeof data12 === "string"){
-if(!pattern1366.test(data12)){
+if(!pattern1367.test(data12)){
 const err50 = {instancePath:instancePath+"/hypothesis",schemaPath:"#/properties/hypothesis/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err50];
@@ -30189,7 +30189,7 @@ const _errs61 = errors;
 let valid18 = false;
 const _errs62 = errors;
 if(typeof data19 === "string"){
-if(!pattern1640.test(data19)){
+if(!pattern1641.test(data19)){
 const err67 = {instancePath:instancePath+"/recorded/" + i1+"/at",schemaPath:"#/properties/recorded/items/properties/at/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^\\+[0-9]{1,6} s$"},message:"must match pattern \""+"^\\+[0-9]{1,6} s$"+"\""};
 if(vErrors === null){
 vErrors = [err67];
@@ -30602,7 +30602,7 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(!pattern958.test(data1)){
+if(!pattern959.test(data1)){
 const err12 = {instancePath:instancePath+"/scenarioId",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -31354,7 +31354,7 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(!pattern958.test(data1)){
+if(!pattern959.test(data1)){
 const err12 = {instancePath:instancePath+"/scenarioId",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -31548,7 +31548,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern958.test(data0)){
+if(!pattern959.test(data0)){
 const err9 = {instancePath:instancePath+"/scenarioId",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -32390,7 +32390,7 @@ errors++;
 if(data6.kind !== undefined){
 let data7 = data6.kind;
 if(typeof data7 === "string"){
-if(!pattern757.test(data7)){
+if(!pattern758.test(data7)){
 const err19 = {instancePath:instancePath+"/statements/" + i0+"/kind",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -33591,7 +33591,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern958.test(data1)){
+if(!pattern959.test(data1)){
 const err4 = {instancePath:instancePath+"/service",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -34562,7 +34562,7 @@ vErrors.push(err36);
 }
 errors++;
 }
-if(!pattern958.test(data7)){
+if(!pattern959.test(data7)){
 const err37 = {instancePath:instancePath+"/service",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err37];
@@ -34765,7 +34765,7 @@ errors++;
 if(data.verification !== undefined){
 let data15 = data.verification;
 if(typeof data15 === "string"){
-if(!pattern757.test(data15)){
+if(!pattern758.test(data15)){
 const err52 = {instancePath:instancePath+"/verification",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err52];
@@ -34810,7 +34810,7 @@ vErrors.push(err55);
 }
 errors++;
 }
-if(!pattern958.test(data16)){
+if(!pattern959.test(data16)){
 const err56 = {instancePath:instancePath+"/reportedBy",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err56];
@@ -35040,7 +35040,7 @@ vErrors.push(err13);
 }
 errors++;
 }
-if(!pattern958.test(data3)){
+if(!pattern959.test(data3)){
 const err14 = {instancePath:instancePath+"/service",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -35734,7 +35734,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern958.test(data0)){
+if(!pattern959.test(data0)){
 const err5 = {instancePath:instancePath+"/capability",schemaPath:"#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -36043,7 +36043,7 @@ vErrors.push(err17);
 }
 errors++;
 }
-if(!pattern958.test(data3)){
+if(!pattern959.test(data3)){
 const err18 = {instancePath:instancePath+"/service",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -36326,7 +36326,7 @@ vErrors.push(err40);
 }
 errors++;
 }
-if(!pattern958.test(data14)){
+if(!pattern959.test(data14)){
 const err41 = {instancePath:instancePath+"/objectives/" + i0+"/objective",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err41];
@@ -36921,7 +36921,7 @@ const _errs83 = errors;
 let valid21 = false;
 const _errs84 = errors;
 if(typeof data30 === "string"){
-if(!pattern757.test(data30)){
+if(!pattern758.test(data30)){
 const err90 = {instancePath:instancePath+"/badOutcomes/" + i1+"/outcome",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err90];

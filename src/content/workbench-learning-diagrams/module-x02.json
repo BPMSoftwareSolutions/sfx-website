@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "module-x02",
+  "kind": "teaching-example",
+  "derivedFrom": { "units": ["X02.1", "X02.2"] },
+  "title": "One Contract, Many Clients",
+  "subtitle": ["Client", "Provider", "Runtimes"],
+  "groups": [
+    { "id": "accepted", "label": "Async call", "icon": "clock", "nodes": ["client", "provider", "remote"] },
+    { "id": "contract-group", "label": "One provider contract", "icon": "document", "nodes": ["python", "contract", "typescript"], "caption": "Provide consistent capability access without demanding identical toolchains." }
+  ],
+  "nodes": [
+    { "id": "client", "label": "Client", "icon": "terminal", "at": [0, 0] },
+    { "id": "provider", "label": "Provider", "icon": "server", "at": [0, 1] },
+    { "id": "remote", "label": "Remote operation", "icon": "globe", "at": [0, 2] },
+    { "id": "python", "label": "Python runtime", "icon": "terminal", "at": [1, 0], "lines": ["Python", "runtime"] },
+    { "id": "contract", "label": "JSON Schema contract", "lines": ["JSON Schema", "contract"], "icon": "document", "at": [1, 1] },
+    { "id": "typescript", "label": "TypeScript runtime", "icon": "terminal", "at": [1, 2], "lines": ["TypeScript", "runtime"] }
+  ],
+  "edges": [
+    { "id": "call", "from": "client", "to": "provider" },
+    { "id": "effect", "from": "provider", "to": "remote" },
+    { "id": "respond", "from": "provider", "to": "contract", "label": { "text": "Provider response", "icon": "bolt" } },
+    { "id": "to-python", "from": "contract", "to": "python" },
+    { "id": "to-typescript", "from": "contract", "to": "typescript" }
+  ],
+  "notes": [
+    { "node": "remote", "label": "client vs remote cancel", "icon": "alert" },
+    { "node": "contract", "label": "shared negative corpus", "icon": "scale" }
+  ],
+  "flows": [
+    { "id": "x02-1", "label": "X02.1 One provider contract, many clients", "unit": "X02.1", "edges": ["respond", "to-python", "to-typescript"] },
+    { "id": "x02-2", "label": "X02.2 Async does not make external effects safe", "unit": "X02.2", "edges": ["call", "effect"] }
+  ]
+}

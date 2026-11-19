@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/query/workbench-learning/v2.json",
+  "$id": "https://www.sidefx.io/contracts/query/workbench-learning/v3.json",
   "title": "Query parameters of the Learning Studio",
-  "description": "What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist; ?from the activity a course file was opened from in the source reader, which its way back returns to. Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.",
-  "$comment": "Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues). v2 (designs/learning-studio v0.6): from, for the source reader.",
+  "description": "What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist; ?from the activity a course file was opened from in the source reader, or the course a published reference was opened from in the reference reader, which its way back returns to. Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.",
+  "$comment": "Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues). v2 (designs/learning-studio v0.6): from, for the source reader. v3 (designs/sidefx-learning-studio-enterprise-v04): from also names the course a published reference was opened from (course:<id>), which the reference reader's way back returns to; the server keeps it only when it is a declared course.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -38,15 +38,24 @@
       "$comment": "The review dimensions marked on the capstone checklist; coverage only, nothing graded."
     },
     "from": {
-      "enum": [
-        "explore",
-        "predict",
-        "compare",
-        "explain",
-        "check",
-        "course"
+      "anyOf": [
+        {
+          "enum": [
+            "explore",
+            "predict",
+            "compare",
+            "explain",
+            "check",
+            "course"
+          ]
+        },
+        {
+          "type": "string",
+          "maxLength": 70,
+          "pattern": "^course:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        }
       ],
-      "$comment": "Where a course file was opened from: a lesson's tab (explore is the lesson's own path) or the course outline. Without it the reader returns to where the course cites the file."
+      "$comment": "Where a course file was opened from: a lesson's tab (explore is the lesson's own path) or the course outline. Without it the reader returns to where the course cites the file. In the reference reader: course:<id>, the course page it was opened from."
     }
   },
   "examples": [
@@ -69,6 +78,9 @@
     },
     {
       "from": "check"
+    },
+    {
+      "from": "course:gcp-platform-engineering"
     }
   ]
 }

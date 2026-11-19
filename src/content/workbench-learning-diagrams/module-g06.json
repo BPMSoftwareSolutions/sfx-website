@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "module-g06",
+  "kind": "teaching-example",
+  "derivedFrom": { "units": ["G06.1", "G06.2", "G06.3"] },
+  "title": "Terraform Resource Governance",
+  "subtitle": ["Drift", "Tests", "Modules"],
+  "groups": [
+    { "id": "plan", "label": "Change and review", "icon": "document", "nodes": ["team", "module", "plan", "record"] },
+    { "id": "real", "label": "Real infrastructure", "icon": "cloud", "nodes": ["test", "approval", "resources"] },
+    { "id": "direct", "label": "Direct change", "icon": "browser", "nodes": ["console"] }
+  ],
+  "nodes": [
+    { "id": "team", "label": "Product team", "icon": "users", "at": [0, 0] },
+    { "id": "module", "label": "Reusable module", "icon": "package", "at": [0, 1] },
+    { "id": "plan", "label": "Terraform plan", "icon": "document", "at": [0, 2] },
+    { "id": "record", "label": "Decision record", "lines": ["Decision record"], "icon": "file", "tone": "violet", "at": [0, 3] },
+    { "id": "test", "label": "Terraform test", "icon": "terminal", "at": [1, 1] },
+    { "id": "approval", "label": "Explicit approval", "icon": "check-circle", "at": [1, 2] },
+    { "id": "resources", "label": "Cloud resources", "icon": "cloud", "tone": "violet", "at": [1, 3] },
+    { "id": "console", "label": "Console edit", "icon": "browser", "at": [2, 3] }
+  ],
+  "edges": [
+    { "id": "request", "from": "team", "to": "module" },
+    { "id": "plan", "from": "module", "to": "plan" },
+    { "id": "reconcile", "from": "record", "to": "plan" },
+    { "id": "drift", "from": "resources", "to": "record", "label": { "text": "Observed drift", "icon": "eye" } },
+    { "id": "fix", "from": "console", "to": "resources" },
+    { "id": "test", "from": "test", "to": "approval" },
+    { "id": "apply", "from": "approval", "to": "resources" }
+  ],
+  "notes": [
+    { "node": "module", "label": "unsafe inputs rejected", "icon": "shield-check" },
+    { "node": "test", "label": "real resources created?", "icon": "alert" }
+  ],
+  "flows": [
+    { "id": "g06-1", "unit": "G06.1", "label": "G06.1 Who owns the infrastructure state?", "edges": ["fix", "drift", "reconcile"] },
+    { "id": "g06-2", "unit": "G06.2", "label": "G06.2 Test without building the cloud", "edges": ["test", "apply"] },
+    { "id": "g06-3", "unit": "G06.3", "label": "G06.3 Create a safe reusable module", "edges": ["request", "plan"] }
+  ]
+}

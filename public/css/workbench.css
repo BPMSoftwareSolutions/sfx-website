@@ -175,6 +175,9 @@
 .wb-ls-side-row[aria-current]{opacity:1}
 .wb-ls-side-row[aria-current="page"]{background:rgba(255,255,255,.07)}
 .wb-ls-side-row[aria-current] .wb-i{color:var(--accent-3)}
+/* the path and every course sit inside the catalog row */
+.wb-ls-side-group{display:grid;gap:1px}
+.wb-ls-side-group .wb-ls-side-row{padding-left:28px}
 .wb-proj.wb-drop-ok>.wb-proj-link{background:rgba(var(--pc-rgb),.13);box-shadow:inset 0 0 0 1px rgba(var(--pc-rgb),.75),0 0 0 4px rgba(var(--pc-rgb),.12),0 12px 30px -12px rgba(var(--pc-rgb),.6)}
 .wb-proj.wb-drop-ok>.wb-proj-link{padding-right:12px}
 .wb-proj.wb-drop-ok>.wb-proj-link::after{content:attr(data-wb-drop-label);flex:none;margin-left:auto;padding-left:8px;font-size:11.5px;font-weight:600;white-space:nowrap;color:var(--pc);animation:wb-fade-in .2s backwards}

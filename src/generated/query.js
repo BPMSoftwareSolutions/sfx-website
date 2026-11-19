@@ -823,13 +823,14 @@ validate893.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false}
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_workbench_learning = validate894;
-const schema1167 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/workbench-learning/v2.json","title":"Query parameters of the Learning Studio","description":"What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist; ?from the activity a course file was opened from in the source reader, which its way back returns to. Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.","$comment":"Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues). v2 (designs/learning-studio v0.6): from, for the source reader.","type":"object","additionalProperties":false,"properties":{"tab":{"enum":["predict","compare","explain","check"],"$comment":"A lesson's tab; Explore is the lesson's own path (src/lib/workbench-paths.js LESSON_TABS)."},"answer":{"type":"string","pattern":"^[0-5]$","$comment":"The index of the answer chosen: an exercise declares at most six answers."},"case":{"type":"string","pattern":"^[A-Z]-[0-9]{2}$","$comment":"The incident clinic's case whose form was checked."},"covered":{"type":"array","minItems":1,"maxItems":9,"uniqueItems":true,"items":{"type":"string","pattern":"^R[1-9]$"},"$comment":"The review dimensions marked on the capstone checklist; coverage only, nothing graded."},"from":{"enum":["explore","predict","compare","explain","check","course"],"$comment":"Where a course file was opened from: a lesson's tab (explore is the lesson's own path) or the course outline. Without it the reader returns to where the course cites the file."}},"examples":[{"tab":"predict","answer":"1"},{"tab":"compare"},{"case":"R-01","answer":"0"},{"covered":["R1","R3"]},{"from":"check"}]};
+const schema1167 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/query/workbench-learning/v3.json","title":"Query parameters of the Learning Studio","description":"What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist; ?from the activity a course file was opened from in the source reader, or the course a published reference was opened from in the reference reader, which its way back returns to. Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.","$comment":"Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues). v2 (designs/learning-studio v0.6): from, for the source reader. v3 (designs/sidefx-learning-studio-enterprise-v04): from also names the course a published reference was opened from (course:<id>), which the reference reader's way back returns to; the server keeps it only when it is a declared course.","type":"object","additionalProperties":false,"properties":{"tab":{"enum":["predict","compare","explain","check"],"$comment":"A lesson's tab; Explore is the lesson's own path (src/lib/workbench-paths.js LESSON_TABS)."},"answer":{"type":"string","pattern":"^[0-5]$","$comment":"The index of the answer chosen: an exercise declares at most six answers."},"case":{"type":"string","pattern":"^[A-Z]-[0-9]{2}$","$comment":"The incident clinic's case whose form was checked."},"covered":{"type":"array","minItems":1,"maxItems":9,"uniqueItems":true,"items":{"type":"string","pattern":"^R[1-9]$"},"$comment":"The review dimensions marked on the capstone checklist; coverage only, nothing graded."},"from":{"anyOf":[{"enum":["explore","predict","compare","explain","check","course"]},{"type":"string","maxLength":70,"pattern":"^course:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"}],"$comment":"Where a course file was opened from: a lesson's tab (explore is the lesson's own path) or the course outline. Without it the reader returns to where the course cites the file. In the reference reader: course:<id>, the course page it was opened from."}},"examples":[{"tab":"predict","answer":"1"},{"tab":"compare"},{"case":"R-01","answer":"0"},{"covered":["R1","R3"]},{"from":"check"},{"from":"course:gcp-platform-engineering"}]};
 const pattern691 = new RegExp("^[0-5]$", "u");
 const pattern692 = new RegExp("^[A-Z]-[0-9]{2}$", "u");
 const pattern693 = new RegExp("^R[1-9]$", "u");
+const pattern694 = new RegExp("^course:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "u");
 
 function validate894(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/query/workbench-learning/v2.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/query/workbench-learning/v3.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate894.evaluated;
@@ -1002,8 +1003,11 @@ errors++;
 }
 if(data.from !== undefined){
 let data5 = data.from;
+const _errs18 = errors;
+let valid4 = false;
+const _errs19 = errors;
 if(!((((((data5 === "explore") || (data5 === "predict")) || (data5 === "compare")) || (data5 === "explain")) || (data5 === "check")) || (data5 === "course"))){
-const err12 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/enum",keyword:"enum",params:{allowedValues: schema1167.properties.from.enum},message:"must be equal to one of the allowed values"};
+const err12 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema1167.properties.from.anyOf[0].enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -1012,15 +1016,73 @@ vErrors.push(err12);
 }
 errors++;
 }
-}
-}
-else {
-const err13 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+var _valid0 = _errs19 === errors;
+valid4 = valid4 || _valid0;
+const _errs20 = errors;
+if(typeof data5 === "string"){
+if(func1(data5) > 70){
+const err13 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf/1/maxLength",keyword:"maxLength",params:{limit: 70},message:"must NOT have more than 70 characters"};
 if(vErrors === null){
 vErrors = [err13];
 }
 else {
 vErrors.push(err13);
+}
+errors++;
+}
+if(!pattern694.test(data5)){
+const err14 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf/1/pattern",keyword:"pattern",params:{pattern: "^course:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},message:"must match pattern \""+"^course:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"+"\""};
+if(vErrors === null){
+vErrors = [err14];
+}
+else {
+vErrors.push(err14);
+}
+errors++;
+}
+}
+else {
+const err15 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf/1/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err15];
+}
+else {
+vErrors.push(err15);
+}
+errors++;
+}
+var _valid0 = _errs20 === errors;
+valid4 = valid4 || _valid0;
+if(!valid4){
+const err16 = {instancePath:instancePath+"/from",schemaPath:"#/properties/from/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err16];
+}
+else {
+vErrors.push(err16);
+}
+errors++;
+}
+else {
+errors = _errs18;
+if(vErrors !== null){
+if(_errs18){
+vErrors.length = _errs18;
+}
+else {
+vErrors = null;
+}
+}
+}
+}
+}
+else {
+const err17 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err17];
+}
+else {
+vErrors.push(err17);
 }
 errors++;
 }
@@ -1051,16 +1113,16 @@ const schema1188 = {"enum":["all","not-fulfilled","failed","not-kept","running"]
 const schema1189 = {"type":"string","pattern":"^(?:root|[1-9][0-9]{0,15})$","$comment":"One executed capability of a run: root, the run's own capability, or the cursor of the call that reached it. The Orchestration tab's open and steps (query/workbench) name one."};
 const func80 = Object.prototype.hasOwnProperty;
 const pattern146 = new RegExp("^t[0-9a-z]{10}$", "u");
-const pattern695 = new RegExp("^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(?:0|[1-9][0-9]{0,8})\\.r(?:0|[1-9][0-9]{0,2})$", "u");
+const pattern696 = new RegExp("^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(?:0|[1-9][0-9]{0,8})\\.r(?:0|[1-9][0-9]{0,2})$", "u");
 const pattern342 = new RegExp("^[a-z0-9][a-z0-9._-]{0,99}$", "u");
 const pattern506 = new RegExp("^[1-9][0-9]?\\.[1-9][0-9]?$", "u");
-const pattern699 = new RegExp("^[\\p{L}\\p{N} ._:/'’&()+,-]+$", "u");
+const pattern700 = new RegExp("^[\\p{L}\\p{N} ._:/'’&()+,-]+$", "u");
 const pattern175 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$", "u");
 const pattern222 = new RegExp("^c[0-9]{1,4}$", "u");
 const pattern223 = new RegExp("^b[0-9]{1,4}$", "u");
-const pattern703 = new RegExp("^(?:0|[1-9][0-9]{0,3})$", "u");
+const pattern704 = new RegExp("^(?:0|[1-9][0-9]{0,3})$", "u");
 const pattern141 = new RegExp("^c[0-9a-z]{12}$", "u");
-const pattern705 = new RegExp("^(?:root|[1-9][0-9]{0,15})$", "u");
+const pattern706 = new RegExp("^(?:root|[1-9][0-9]{0,15})$", "u");
 const schema1178 = {"anyOf":[{"$ref":"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/runTab"},{"const":"orchestration"}],"$comment":"v2: a run page's tabs: operations-defs runTab (7.8) and orchestration (docs/compose-orchestration-plan.md 7.4), declared here once for the query, the page and the copy."};
 const schema1179 = {"enum":["summary","turns","evidence","timing","data"],"$comment":"A run page's tabs (7.8 ?tab=)."};
 
@@ -1269,7 +1331,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern695.test(data2)){
+if(!pattern696.test(data2)){
 const err9 = {instancePath:instancePath+"/sample",schemaPath:"https://www.sidefx.io/contracts/workbench/operations-defs/v1.json#/$defs/keptRecordRef/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(?:0|[1-9][0-9]{0,8})\\.r(?:0|[1-9][0-9]{0,2})$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\\.(?:0|[1-9][0-9]{0,8})\\.r(?:0|[1-9][0-9]{0,2})$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -1557,7 +1619,7 @@ vErrors.push(err28);
 }
 errors++;
 }
-if(!pattern699.test(data9)){
+if(!pattern700.test(data9)){
 const err29 = {instancePath:instancePath+"/q",schemaPath:"#/properties/q/pattern",keyword:"pattern",params:{pattern: "^[\\p{L}\\p{N} ._:/'’&()+,-]+$"},message:"must match pattern \""+"^[\\p{L}\\p{N} ._:/'’&()+,-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -1721,7 +1783,7 @@ errors++;
 if(data.step !== undefined){
 let data18 = data.step;
 if(typeof data18 === "string"){
-if(!pattern703.test(data18)){
+if(!pattern704.test(data18)){
 const err42 = {instancePath:instancePath+"/step",schemaPath:"#/properties/step/pattern",keyword:"pattern",params:{pattern: "^(?:0|[1-9][0-9]{0,3})$"},message:"must match pattern \""+"^(?:0|[1-9][0-9]{0,3})$"+"\""};
 if(vErrors === null){
 vErrors = [err42];
@@ -1832,7 +1894,7 @@ errors++;
 if(data.open !== undefined){
 let data23 = data.open;
 if(typeof data23 === "string"){
-if(!pattern705.test(data23)){
+if(!pattern706.test(data23)){
 const err51 = {instancePath:instancePath+"/open",schemaPath:"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/executionKey/pattern",keyword:"pattern",params:{pattern: "^(?:root|[1-9][0-9]{0,15})$"},message:"must match pattern \""+"^(?:root|[1-9][0-9]{0,15})$"+"\""};
 if(vErrors === null){
 vErrors = [err51];
@@ -1857,7 +1919,7 @@ errors++;
 if(data.steps !== undefined){
 let data24 = data.steps;
 if(typeof data24 === "string"){
-if(!pattern705.test(data24)){
+if(!pattern706.test(data24)){
 const err53 = {instancePath:instancePath+"/steps",schemaPath:"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/executionKey/pattern",keyword:"pattern",params:{pattern: "^(?:root|[1-9][0-9]{0,15})$"},message:"must match pattern \""+"^(?:root|[1-9][0-9]{0,15})$"+"\""};
 if(vErrors === null){
 vErrors = [err53];
@@ -1882,7 +1944,7 @@ errors++;
 if(data.derive !== undefined){
 let data25 = data.derive;
 if(typeof data25 === "string"){
-if(!pattern705.test(data25)){
+if(!pattern706.test(data25)){
 const err55 = {instancePath:instancePath+"/derive",schemaPath:"https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/executionKey/pattern",keyword:"pattern",params:{pattern: "^(?:root|[1-9][0-9]{0,15})$"},message:"must match pattern \""+"^(?:root|[1-9][0-9]{0,15})$"+"\""};
 if(vErrors === null){
 vErrors = [err55];
@@ -2134,10 +2196,10 @@ export const schemas = {
   },
   "workbench-learning": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://www.sidefx.io/contracts/query/workbench-learning/v2.json",
+    "$id": "https://www.sidefx.io/contracts/query/workbench-learning/v3.json",
     "title": "Query parameters of the Learning Studio",
-    "description": "What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist; ?from the activity a course file was opened from in the source reader, which its way back returns to. Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.",
-    "$comment": "Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues). v2 (designs/learning-studio v0.6): from, for the source reader.",
+    "description": "What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist; ?from the activity a course file was opened from in the source reader, or the course a published reference was opened from in the reference reader, which its way back returns to. Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.",
+    "$comment": "Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues). v2 (designs/learning-studio v0.6): from, for the source reader. v3 (designs/sidefx-learning-studio-enterprise-v04): from also names the course a published reference was opened from (course:<id>), which the reference reader's way back returns to; the server keeps it only when it is a declared course.",
     "type": "object",
     "additionalProperties": false,
     "properties": {
@@ -2172,15 +2234,24 @@ export const schemas = {
         "$comment": "The review dimensions marked on the capstone checklist; coverage only, nothing graded."
       },
       "from": {
-        "enum": [
-          "explore",
-          "predict",
-          "compare",
-          "explain",
-          "check",
-          "course"
+        "anyOf": [
+          {
+            "enum": [
+              "explore",
+              "predict",
+              "compare",
+              "explain",
+              "check",
+              "course"
+            ]
+          },
+          {
+            "type": "string",
+            "maxLength": 70,
+            "pattern": "^course:[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          }
         ],
-        "$comment": "Where a course file was opened from: a lesson's tab (explore is the lesson's own path) or the course outline. Without it the reader returns to where the course cites the file."
+        "$comment": "Where a course file was opened from: a lesson's tab (explore is the lesson's own path) or the course outline. Without it the reader returns to where the course cites the file. In the reference reader: course:<id>, the course page it was opened from."
       }
     },
     "examples": [
@@ -2203,6 +2274,9 @@ export const schemas = {
       },
       {
         "from": "check"
+      },
+      {
+        "from": "course:gcp-platform-engineering"
       }
     ]
   },

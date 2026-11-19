@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/learning-view/v4.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-view/v5.json",
   "title": "Learning Studio: view data",
   "description": "The data the Learning Studio's views receive (page-context v32: workbench-learning and workbench-learning-*; designs/learning-studio v0.9): the shell's token, nav and network, the project that hosts the studio, and each page's own state: which path, course, lesson, lab, review or investigated file, a lesson's open tab, the answer a person chose in a GET form, the review dimensions marked, and the course files a page draws lines of, each with its state and, only when its bytes matched its declared digest, its text. What the studio teaches is declared content (content/workbench-learning-catalog) the views draw as it is; the chrome's words are content/workbench-learning's.",
-  "$comment": "No member is a learner record: nothing here is kept, scored, graded or counted, and no answer is anything but the index of a declared answer for the one request that chose it. v2 (designs/learning-studio v0.6 and v0.7): the source reader (source) and the files the lesson draws its sections and Reveal code from (lesson sources). v3 (designs/learning-studio v0.8): Analyze code (analysis), a file's published investigation and the files its Reveal code draws lines of. The code tooltips need no view data: a view resolves them from declared content (content/workbench-learning-hints and the lesson's notes) as it draws the code. v4 (designs/sidefx-learning-studio-enterprise-v04 diagrams): the diagrams the course (figures), the lesson's Explore tab and the lab place (figure).",
+  "$comment": "No member is a learner record: nothing here is kept, scored, graded or counted, and no answer is anything but the index of a declared answer for the one request that chose it. v2 (designs/learning-studio v0.6 and v0.7): the source reader (source) and the files the lesson draws its sections and Reveal code from (lesson sources). v3 (designs/learning-studio v0.8): Analyze code (analysis), a file's published investigation and the files its Reveal code draws lines of. The code tooltips need no view data: a view resolves them from declared content (content/workbench-learning-hints and the lesson's notes) as it draws the code. v4 (designs/sidefx-learning-studio-enterprise-v04 diagrams): the diagrams the course (figures), the lesson's Explore tab and the lab place (figure). v5 (designs/sidefx-learning-studio-enterprise-v04 courses): course is any declared course (the interactive one or a course of lesson briefs), its figures keyed by the course's own module ids; reference, a published reference in the studio's own reader and the course it was opened from.",
   "$defs": {
     "project": {
       "type": "object",
@@ -34,7 +34,7 @@
       "$comment": "The project that hosts the studio (content/workbench-learning project)."
     },
     "slug": {
-      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v4.json#/$defs/slug"
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v5.json#/$defs/slug"
     },
     "catalog": {
       "type": "object",
@@ -126,7 +126,7 @@
           "$comment": "The diagram each module places, in module order; a module that places none has no entry."
         }
       },
-      "$comment": "workbench-learning-course: a course, by its declared id."
+      "$comment": "workbench-learning-course: a course, by its declared id (the interactive course or a course of lesson briefs)."
     },
     "lesson": {
       "type": "object",
@@ -158,7 +158,7 @@
           "$ref": "#/$defs/slug"
         },
         "lesson": {
-          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v4.json#/$defs/lessonId"
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v5.json#/$defs/lessonId"
         },
         "tab": {
           "enum": [
@@ -191,7 +191,7 @@
           "minProperties": 1,
           "maxProperties": 48,
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v4.json#/$defs/sourcePath"
+            "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v5.json#/$defs/sourcePath"
           },
           "additionalProperties": {
             "$ref": "#/$defs/file"
@@ -340,10 +340,10 @@
           "$comment": "The file’s own name, unique in its course: the reader’s address."
         },
         "path": {
-          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v4.json#/$defs/sourcePath"
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v5.json#/$defs/sourcePath"
         },
         "digest": {
-          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v4.json#/$defs/digest"
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v5.json#/$defs/digest"
         },
         "state": {
           "enum": [
@@ -462,7 +462,7 @@
           "minProperties": 1,
           "maxProperties": 48,
           "propertyNames": {
-            "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v4.json#/$defs/sourcePath"
+            "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v5.json#/$defs/sourcePath"
           },
           "additionalProperties": {
             "$ref": "#/$defs/file"
@@ -472,6 +472,39 @@
       },
       "$comment": "workbench-learning-analysis: Analyze code, the published investigation of one declared course file."
     },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "project",
+        "reference"
+      ],
+      "properties": {
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/networkState"
+        },
+        "project": {
+          "$ref": "#/$defs/project"
+        },
+        "reference": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v5.json#/$defs/referenceId"
+        },
+        "from": {
+          "$ref": "#/$defs/slug",
+          "$comment": "The course the reader was opened from (?from=course:<id>), only when it is a declared course; absent otherwise, and the way back is the catalog."
+        }
+      },
+      "$comment": "workbench-learning-reference: a published reference (content/workbench-learning-references) in the studio's own reader."
+    },
     "figure": {
       "type": "object",
       "additionalProperties": false,
@@ -480,7 +513,7 @@
       ],
       "properties": {
         "diagram": {
-          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v4.json#/$defs/diagramId"
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v5.json#/$defs/diagramId"
         },
         "flows": {
           "type": "array",
@@ -488,7 +521,7 @@
           "maxItems": 6,
           "uniqueItems": true,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v4.json#/$defs/diagramFlowId"
+            "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v5.json#/$defs/diagramFlowId"
           },
           "$comment": "The flows offered, in order, the first picked; absent where every flow of the diagram is offered."
         }
@@ -505,10 +538,10 @@
       "properties": {
         "module": {
           "type": "string",
-          "pattern": "^[0-9]{2}$"
+          "pattern": "^(?:[0-9]{2}|[GIRMX][0-9]{2})$"
         },
         "diagram": {
-          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v4.json#/$defs/diagramId"
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v5.json#/$defs/diagramId"
         }
       },
       "$comment": "The diagram a course module places under its outcome."

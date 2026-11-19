@@ -9,15 +9,15 @@ const schema1193 = {"type":"string","maxLength":260,"pattern":"^(?:[A-Za-z0-9-]+
 const schema1194 = {"type":"string","maxLength":1024,"pattern":"^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?(?:\\s*,\\s*(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?)*$"};
 const schema1196 = {"type":"string","maxLength":2048,"pattern":"^[\\x21-\\x7e]+$"};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern708 = new RegExp("^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$", "u");
-const pattern709 = new RegExp("^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?(?:\\s*,\\s*(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?)*$", "u");
-const pattern711 = new RegExp("^[A-Za-z]+(?:\\s*,\\s*[A-Za-z]+)*$", "u");
-const pattern712 = new RegExp("^[0-9A-Za-z:.\\[\\]%_-]+(?:\\s*,\\s*[0-9A-Za-z:.\\[\\]%_-]+)*$", "u");
-const pattern713 = new RegExp("^[\\x21-\\x7e]+$", "u");
-const pattern715 = new RegExp("^[\\x20-\\x7e]+$", "u");
-const pattern716 = new RegExp("^[0-9]{1,15}$", "u");
-const pattern717 = new RegExp("^[^\\x00-\\x1f\\x7f]*$", "u");
-const pattern720 = new RegExp("^[\\x20-\\x7e]*$", "u");
+const pattern709 = new RegExp("^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$", "u");
+const pattern710 = new RegExp("^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?(?:\\s*,\\s*(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?)*$", "u");
+const pattern712 = new RegExp("^[A-Za-z]+(?:\\s*,\\s*[A-Za-z]+)*$", "u");
+const pattern713 = new RegExp("^[0-9A-Za-z:.\\[\\]%_-]+(?:\\s*,\\s*[0-9A-Za-z:.\\[\\]%_-]+)*$", "u");
+const pattern714 = new RegExp("^[\\x21-\\x7e]+$", "u");
+const pattern716 = new RegExp("^[\\x20-\\x7e]+$", "u");
+const pattern717 = new RegExp("^[0-9]{1,15}$", "u");
+const pattern718 = new RegExp("^[^\\x00-\\x1f\\x7f]*$", "u");
+const pattern721 = new RegExp("^[\\x20-\\x7e]*$", "u");
 
 function validate899(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/request/headers/v2.json" */;
@@ -44,7 +44,7 @@ vErrors.push(err0);
 }
 errors++;
 }
-if(!pattern708.test(data0)){
+if(!pattern709.test(data0)){
 const err1 = {instancePath:instancePath+"/host",schemaPath:"#/$defs/host/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$"},message:"must match pattern \""+"^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$"+"\""};
 if(vErrors === null){
 vErrors = [err1];
@@ -79,7 +79,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern709.test(data1)){
+if(!pattern710.test(data1)){
 const err4 = {instancePath:instancePath+"/x-forwarded-host",schemaPath:"#/$defs/hostList/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?(?:\\s*,\\s*(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?)*$"},message:"must match pattern \""+"^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?(?:\\s*,\\s*(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?)*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -114,7 +114,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern708.test(data2)){
+if(!pattern709.test(data2)){
 const err7 = {instancePath:instancePath+"/disguised-host",schemaPath:"#/$defs/host/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$"},message:"must match pattern \""+"^(?:[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]{1,5})?$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -149,7 +149,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern711.test(data3)){
+if(!pattern712.test(data3)){
 const err10 = {instancePath:instancePath+"/x-forwarded-proto",schemaPath:"#/properties/x-forwarded-proto/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z]+(?:\\s*,\\s*[A-Za-z]+)*$"},message:"must match pattern \""+"^[A-Za-z]+(?:\\s*,\\s*[A-Za-z]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -184,7 +184,7 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(!pattern712.test(data4)){
+if(!pattern713.test(data4)){
 const err13 = {instancePath:instancePath+"/x-forwarded-for",schemaPath:"#/properties/x-forwarded-for/pattern",keyword:"pattern",params:{pattern: "^[0-9A-Za-z:.\\[\\]%_-]+(?:\\s*,\\s*[0-9A-Za-z:.\\[\\]%_-]+)*$"},message:"must match pattern \""+"^[0-9A-Za-z:.\\[\\]%_-]+(?:\\s*,\\s*[0-9A-Za-z:.\\[\\]%_-]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -219,7 +219,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern713.test(data5)){
+if(!pattern714.test(data5)){
 const err16 = {instancePath:instancePath+"/origin",schemaPath:"#/$defs/printable2048/pattern",keyword:"pattern",params:{pattern: "^[\\x21-\\x7e]+$"},message:"must match pattern \""+"^[\\x21-\\x7e]+$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -254,7 +254,7 @@ vErrors.push(err18);
 }
 errors++;
 }
-if(!pattern713.test(data6)){
+if(!pattern714.test(data6)){
 const err19 = {instancePath:instancePath+"/referer",schemaPath:"#/properties/referer/pattern",keyword:"pattern",params:{pattern: "^[\\x21-\\x7e]+$"},message:"must match pattern \""+"^[\\x21-\\x7e]+$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -289,7 +289,7 @@ vErrors.push(err21);
 }
 errors++;
 }
-if(!pattern715.test(data7)){
+if(!pattern716.test(data7)){
 const err22 = {instancePath:instancePath+"/content-type",schemaPath:"#/properties/content-type/pattern",keyword:"pattern",params:{pattern: "^[\\x20-\\x7e]+$"},message:"must match pattern \""+"^[\\x20-\\x7e]+$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
@@ -314,7 +314,7 @@ errors++;
 if(data["content-length"] !== undefined){
 let data8 = data["content-length"];
 if(typeof data8 === "string"){
-if(!pattern716.test(data8)){
+if(!pattern717.test(data8)){
 const err24 = {instancePath:instancePath+"/content-length",schemaPath:"#/properties/content-length/pattern",keyword:"pattern",params:{pattern: "^[0-9]{1,15}$"},message:"must match pattern \""+"^[0-9]{1,15}$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -349,7 +349,7 @@ vErrors.push(err26);
 }
 errors++;
 }
-if(!pattern717.test(data9)){
+if(!pattern718.test(data9)){
 const err27 = {instancePath:instancePath+"/user-agent",schemaPath:"#/properties/user-agent/pattern",keyword:"pattern",params:{pattern: "^[^\\x00-\\x1f\\x7f]*$"},message:"must match pattern \""+"^[^\\x00-\\x1f\\x7f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -384,7 +384,7 @@ vErrors.push(err29);
 }
 errors++;
 }
-if(!pattern715.test(data10)){
+if(!pattern716.test(data10)){
 const err30 = {instancePath:instancePath+"/authorization",schemaPath:"#/properties/authorization/pattern",keyword:"pattern",params:{pattern: "^[\\x20-\\x7e]+$"},message:"must match pattern \""+"^[\\x20-\\x7e]+$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -419,7 +419,7 @@ vErrors.push(err32);
 }
 errors++;
 }
-if(!pattern715.test(data11)){
+if(!pattern716.test(data11)){
 const err33 = {instancePath:instancePath+"/if-none-match",schemaPath:"#/properties/if-none-match/pattern",keyword:"pattern",params:{pattern: "^[\\x20-\\x7e]+$"},message:"must match pattern \""+"^[\\x20-\\x7e]+$"+"\""};
 if(vErrors === null){
 vErrors = [err33];
@@ -454,7 +454,7 @@ vErrors.push(err35);
 }
 errors++;
 }
-if(!pattern720.test(data12)){
+if(!pattern721.test(data12)){
 const err36 = {instancePath:instancePath+"/accept-encoding",schemaPath:"#/properties/accept-encoding/pattern",keyword:"pattern",params:{pattern: "^[\\x20-\\x7e]*$"},message:"must match pattern \""+"^[\\x20-\\x7e]*$"+"\""};
 if(vErrors === null){
 vErrors = [err36];
@@ -489,7 +489,7 @@ vErrors.push(err38);
 }
 errors++;
 }
-if(!pattern720.test(data13)){
+if(!pattern721.test(data13)){
 const err39 = {instancePath:instancePath+"/cookie",schemaPath:"#/properties/cookie/pattern",keyword:"pattern",params:{pattern: "^[\\x20-\\x7e]*$"},message:"must match pattern \""+"^[\\x20-\\x7e]*$"+"\""};
 if(vErrors === null){
 vErrors = [err39];

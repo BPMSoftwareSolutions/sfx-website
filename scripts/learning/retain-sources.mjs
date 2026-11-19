@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Retain a course's pinned source in the image (designs/learning-studio, INTEGRATION.md v0.6): for every file the
- * Learning Studio's catalog declares (content/workbench-learning-catalog course.source.files), read its exact bytes at
+ * Learning Studio's catalog declares (content/workbench-learning-catalog, the interactive course's source.files), read its exact bytes at
  * the course's pinned revision from a local checkout of the course's repository, resolve its qualified digest from
  * those bytes, and write the retained objects by digest (src/content/workbench-learning-sources.json) and each file's
  * digest into the catalog. A digest is never typed by hand: it is resolved here from the bytes the reader will draw.
@@ -25,7 +25,7 @@ const POLICY = path.join(ROOT, 'src/policy/learning-source.json');
 const checkout = path.resolve(process.argv[2] ?? path.join(ROOT, '../sfx-springboot'));
 const catalog = JSON.parse(fs.readFileSync(CATALOG, 'utf8'));
 const { maxBytes } = JSON.parse(fs.readFileSync(POLICY, 'utf8'));
-const { revision, files } = catalog.course.source;
+const { revision, files } = catalog.courses.find((/** @type {any} */ c) => c.maturity === 'interactive-lesson').source;
 
 /** @type {Record<string, string>} */
 const objects = {};

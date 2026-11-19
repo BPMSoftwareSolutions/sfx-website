@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "module-i04",
+  "kind": "teaching-example",
+  "derivedFrom": { "units": ["I04.1", "I04.2", "I04.3"] },
+  "title": "Sign-in and API Authorization",
+  "subtitle": ["Sign-in", "Tokens", "API access"],
+  "groups": [
+    { "id": "sign-in", "label": "Sign-in", "detail": "(OpenID Connect)", "icon": "lock", "nodes": ["user", "auth", "client"] },
+    { "id": "api", "label": "API access", "icon": "layers", "nodes": ["gateway", "resource", "batch"] }
+  ],
+  "nodes": [
+    { "id": "user", "label": "User", "icon": "user", "at": [0, 0] },
+    { "id": "auth", "label": "Authorization server", "icon": "shield-lock", "at": [0, 1] },
+    { "id": "client", "label": "Client", "icon": "browser", "at": [0, 2] },
+    { "id": "gateway", "label": "Apigee gateway", "icon": "nodes", "at": [1, 2] },
+    { "id": "resource", "label": "Resource server", "icon": "cube", "at": [1, 1] },
+    { "id": "batch", "label": "Batch state", "icon": "database", "tone": "violet", "at": [1, 0] }
+  ],
+  "edges": [
+    { "id": "sign-in", "from": "user", "to": "auth" },
+    { "id": "code", "from": "auth", "to": "client" },
+    { "id": "token", "from": "client", "to": "gateway", "label": { "text": "API bearer token", "icon": "key" } },
+    { "id": "forward", "from": "gateway", "to": "resource" },
+    { "id": "approve", "from": "resource", "to": "batch" }
+  ],
+  "notes": [
+    { "node": "auth", "label": "code bound to this transaction", "icon": "lock" },
+    { "node": "gateway", "label": "token checks", "icon": "shield-check" },
+    { "node": "resource", "label": "role and ownership decisions", "icon": "key" }
+  ],
+  "flows": [
+    { "id": "i04-1", "label": "I04.1 Who authenticated, and who may act?", "unit": "I04.1", "edges": ["sign-in", "code", "token", "forward", "approve"] },
+    { "id": "i04-2", "label": "I04.2 Protect the code flow", "unit": "I04.2", "edges": ["sign-in", "code"] },
+    { "id": "i04-3", "label": "I04.3 Who validates the token?", "unit": "I04.3", "edges": ["token", "forward"] }
+  ]
+}

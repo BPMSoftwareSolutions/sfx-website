@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "module-g05",
+  "kind": "teaching-example",
+  "derivedFrom": { "units": ["G05.1", "G05.2", "G05.3"] },
+  "title": "Report Evidence in Cloud Storage",
+  "subtitle": ["Identity", "Recovery", "Access"],
+  "groups": [
+    { "id": "verify", "label": "Write and verify", "icon": "check-circle", "nodes": ["writer", "object", "reader", "reference"] },
+    { "id": "versioning", "label": "Object Versioning", "icon": "layers", "nodes": ["noncurrent"] },
+    { "id": "access", "label": "Access", "icon": "shield-lock", "nodes": ["iam", "operator"] }
+  ],
+  "nodes": [
+    { "id": "writer", "label": "Report writer", "icon": "user", "at": [0, 0] },
+    { "id": "object", "label": "Report object", "icon": "bucket", "tone": "violet", "at": [0, 1] },
+    { "id": "reader", "label": "Reader", "icon": "eye", "at": [0, 2] },
+    { "id": "reference", "label": "Recorded reference", "icon": "document", "tone": "violet", "at": [0, 3] },
+    { "id": "noncurrent", "label": "Noncurrent version", "icon": "layers", "tone": "violet", "at": [1, 1] },
+    { "id": "iam", "label": "IAM policy", "icon": "key", "at": [1, 2] },
+    { "id": "operator", "label": "Operator", "icon": "user", "at": [1, 3] }
+  ],
+  "edges": [
+    { "id": "write", "from": "writer", "to": "object" },
+    { "id": "read", "from": "object", "to": "reader" },
+    { "id": "compare", "from": "reader", "to": "reference" },
+    { "id": "keep", "from": "object", "to": "noncurrent", "label": { "text": "Replace or delete", "icon": "undo" } },
+    { "id": "revoke", "from": "operator", "to": "iam" },
+    { "id": "access", "from": "iam", "to": "reader" }
+  ],
+  "notes": [
+    { "node": "reference", "label": "exact-byte identity", "icon": "check-circle" },
+    { "node": "noncurrent", "label": "bucket deletion covered?", "icon": "alert" },
+    { "node": "iam", "label": "propagation delay", "icon": "clock" }
+  ],
+  "flows": [
+    { "id": "g05-1", "unit": "G05.1", "label": "G05.1 Preserve the exact report", "edges": ["write", "read", "compare"] },
+    { "id": "g05-2", "unit": "G05.2", "label": "G05.2 Delete, restore and retain", "edges": ["keep"] },
+    { "id": "g05-3", "unit": "G05.3", "label": "G05.3 Permissions are not object consistency", "edges": ["write", "read", "revoke", "access"] }
+  ]
+}

@@ -5,7 +5,7 @@
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_validation_corpus = validate1644;
 const schema2821 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/authoring/validation-corpus/v2.json","title":"Validation qualification corpus","description":"The cases a qualification of the declared-schema evaluation (docs/authoring-conformance-plan.md 6.1) requires, listed independently of the case documents and of both implementations (test/fixtures/authoring-validation-corpus.json, a manifest source). Each entry names a case document of test/fixtures/authoring-cases and the proof cases it must evaluate. observed/authoring-validation-corpus fails when a listed case is missing, not imported, skipped, unevaluated, without an expectation or its provenance, or unexpectedly unsupported. The pinned corpus revision is the commit the evaluation profile names (policy/authoring-evaluation corpus.commit): the manifest states the same commit and the observation fails when they differ. The manifest is generated from the pinned corpus by scripts/authoring/import-validation-suite.mjs for the suite-derived cases; the specification-derived adversarial cases are listed by hand.","type":"object","additionalProperties":false,"required":["corpus","cases","id"],"properties":{"$schema":{"type":"string"},"corpus":{"type":"object","additionalProperties":false,"required":["name","commit"],"properties":{"name":{"const":"JSON-Schema-Test-Suite"},"commit":{"type":"string","pattern":"^[0-9a-f]{40}$"}}},"cases":{"type":"array","minItems":1,"x-uniqueBy":"caseId","items":{"type":"object","additionalProperties":false,"required":["caseId","proofs"],"properties":{"caseId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"},"proofs":{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":200},"$comment":"The proof case names the case document must evaluate (workbench/authoring-defs case name)."}}}},"id":{"type":"string","minLength":1,"description":"Identity referenced by each member case in corpora. Membership is checked in both directions."}}};
-const pattern1241 = new RegExp("^[0-9a-f]{40}$", "u");
+const pattern1242 = new RegExp("^[0-9a-f]{40}$", "u");
 const pattern27 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 
@@ -125,7 +125,7 @@ errors++;
 if(data1.commit !== undefined){
 let data3 = data1.commit;
 if(typeof data3 === "string"){
-if(!pattern1241.test(data3)){
+if(!pattern1242.test(data3)){
 const err9 = {instancePath:instancePath+"/corpus/commit",schemaPath:"#/properties/corpus/properties/commit/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{40}$"},message:"must match pattern \""+"^[0-9a-f]{40}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];

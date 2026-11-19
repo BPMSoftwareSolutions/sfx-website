@@ -52,7 +52,7 @@
       "carries": "The Learning Studio's pages under its project: declared content, a lesson's tabs, GET-form feedback, course source drawn only when its bytes match its digest, investigations, code tooltips and teaching diagrams. Nothing kept or graded.",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v4.json",
+          "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v5.json",
           "enforcedBy": [
             "observed"
           ]
@@ -179,7 +179,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/query/workbench-learning/v2.json",
+          "schema": "https://www.sidefx.io/contracts/query/workbench-learning/v3.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
@@ -214,7 +214,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v33.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v34.json",
           "enforcedBy": [
             "observed"
           ]
@@ -1066,14 +1066,14 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-learning/v4.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning/v5.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v4.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v5.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
@@ -1094,7 +1094,14 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v1.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v2.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-references/v1.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"

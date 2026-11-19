@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "module-i01",
+  "kind": "teaching-example",
+  "derivedFrom": { "units": ["I01.1", "I01.2", "I01.3"] },
+  "title": "API Request and Outcome",
+  "subtitle": ["Contract", "Receipt", "Outcome"],
+  "groups": [
+    { "id": "call", "label": "Call the API", "icon": "terminal", "nodes": ["client", "contract", "service"] },
+    { "id": "outcome", "label": "Receipt and outcome", "icon": "refresh", "nodes": ["status", "record", "reconcile"], "caption": "Do not use HTTP status as business fulfillment evidence." }
+  ],
+  "nodes": [
+    { "id": "client", "label": "Client", "icon": "terminal", "at": [0, 0] },
+    { "id": "contract", "label": "API contract", "icon": "document", "at": [0, 1] },
+    { "id": "service", "label": "Service", "icon": "cube", "at": [0, 2] },
+    { "id": "status", "label": "Status inquiry", "icon": "eye", "at": [1, 1] },
+    { "id": "record", "label": "Request record", "icon": "database", "tone": "violet", "at": [1, 2] },
+    { "id": "reconcile", "label": "Reconciliation", "icon": "refresh", "tone": "violet", "at": [1, 3] }
+  ],
+  "edges": [
+    { "id": "request", "from": "client", "to": "contract" },
+    { "id": "deliver", "from": "contract", "to": "service" },
+    { "id": "accept", "from": "service", "to": "record", "label": { "text": "202 Accepted", "icon": "bolt" } },
+    { "id": "reconcile", "from": "record", "to": "reconcile" },
+    { "id": "inquire", "from": "record", "to": "status" },
+    { "id": "answer", "from": "status", "to": "client" }
+  ],
+  "notes": [
+    { "node": "contract", "label": "breaking changes refused", "icon": "shield-check" },
+    { "node": "status", "label": "can be uncertain", "icon": "alert" },
+    { "node": "record", "label": "request recorded", "icon": "database" },
+    { "node": "reconcile", "label": "fulfillment evidence", "icon": "check-circle" }
+  ],
+  "flows": [
+    { "id": "i01-1", "label": "I01.1 What does 202 Accepted mean?", "unit": "I01.1", "edges": ["request", "deliver", "accept", "reconcile"] },
+    { "id": "i01-2", "label": "I01.2 Change a schema without breaking a caller", "unit": "I01.2", "edges": ["request", "deliver"] },
+    { "id": "i01-3", "label": "I01.3 Timeouts and ambiguity", "unit": "I01.3", "edges": ["request", "deliver", "accept", "inquire", "answer"] }
+  ]
+}

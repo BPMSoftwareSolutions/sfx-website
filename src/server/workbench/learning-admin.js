@@ -1,15 +1,23 @@
 // @ts-check
 /**
  * The Learning Studio's routes under the project that hosts it (/p/{id}/learning and below; designs/learning-studio):
- * the catalog, a learning path, a course, its source reader, its interactive lesson and the lesson's tabs, the
- * incident clinic, a modernization lab and a capstone review. src/server/workbench/admin.js has already run the admin
+ * the catalog, a learning path, a course (the interactive one, or a course of lesson briefs), the interactive course's
+ * source reader, its interactive lesson and the lesson's tabs, the incident clinic, a modernization lab, a capstone
+ * review and a published reference in the studio's own reader. src/server/workbench/admin.js has already run the admin
  * gate (role workbench) and the method guard (GET and HEAD only), and answered 404 for a project this viewer can't see.
  *
  * Every page draws declared content (content/workbench-learning-catalog). The only state is the request's own: a
  * lesson's open tab (?tab=), the answer a person chose in a GET form (?answer=, and ?case= in the clinic), the review
- * dimensions marked (?covered=) and the activity a source file was opened from (?from=), read through
+ * dimensions marked (?covered=) and the activity a source file was opened from, or the course a reference was opened
+ * from (?from=), read through
  * query/workbench-learning and checked against the content; anything not declared is ignored. Nothing is stored,
  * logged, scored or sent: viewing reads no store and calls no API.
+ *
+ * Courses of lesson briefs and references (designs/sidefx-learning-studio-enterprise-v04): the catalog declares each
+ * course's modules, their briefs and the references they use by id (content/workbench-learning-references). Every
+ * reference a module names exists, and a reference the reader opens is a declared one; the reader's way back is the
+ * course it was opened from, when that is a declared course, else the catalog. Nothing here reads a publisher: the
+ * address is provenance, and the excerpt is the declared one.
  *
  * Course source (INTEGRATION.md v0.6): a file is read only if the course declares it, from the one object the image
  * retains under its declared digest (content/workbench-learning-sources), and its bytes are checked against that digest
@@ -40,7 +48,7 @@ import { schemas as querySchemas, validators as queryValidators } from '../../ge
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/learning-sources.js').RetainedSource} RetainedSource */
 /** @typedef {import('../../lib/source-syntax.js').SyntaxToken} SyntaxToken */
-/** @typedef {'learning'|'learning-path'|'learning-course'|'learning-lesson'|'learning-cases'|'learning-lab'|'learning-review'|'learning-source'|'learning-analysis'} LearningKind */
+/** @typedef {'learning'|'learning-path'|'learning-course'|'learning-lesson'|'learning-cases'|'learning-lab'|'learning-review'|'learning-source'|'learning-analysis'|'learning-reference'} LearningKind */
 /**
  * @typedef {{kind: 'learning', id: string}
  *   | {kind: 'learning-path', id: string, path: string}
@@ -50,7 +58,8 @@ import { schemas as querySchemas, validators as queryValidators } from '../../ge
  *   | {kind: 'learning-lab', id: string, lab: string}
  *   | {kind: 'learning-review', id: string, review: string}
  *   | {kind: 'learning-source', id: string, course: string, name: string}
- *   | {kind: 'learning-analysis', id: string, course: string, name: string}} LearningRoute
+ *   | {kind: 'learning-analysis', id: string, course: string, name: string}
+ *   | {kind: 'learning-reference', id: string, reference: string}} LearningRoute
  */
 /**
  * @typedef {{
@@ -63,6 +72,9 @@ import { schemas as querySchemas, validators as queryValidators } from '../../ge
 /** @param {{kind: string}} route @returns {route is LearningRoute} */
 export const isLearningRoute = (route) => route.kind === 'learning' || route.kind.startsWith('learning-');
 
+/** Where the source reader's way back may return to: a lesson's tab, or the course outline (contracts/query/workbench-learning from). */
+const SOURCE_FROM = new Set(['explore', ...LESSON_TABS, 'course']);
+
 /** The longest pinned excerpt the lesson reveals, in lines (designs/learning-studio lesson-code). */
 const EXCERPT_LINES = 24;
 
@@ -72,6 +84,36 @@ const lineCount = (text) => (text.endsWith('\n') ? text.slice(0, -1) : text).spl
 /** The code ids an investigation's claims reveal, in order. @param {any} a @returns {string[]} */
 const analysisRefs = (a) => [...a.flow, ...a.findings, ...a.solid, ...a.proof, ...a.alternatives].flatMap((/** @type {{code: string[]}} */ x) => x.code);
 
+/** The one interactive-lesson course: the lesson, the source reader and Analyze code are its alone. @param {any} catalog */
+const interactiveOf = (catalog) => catalog.courses.find((/** @type {any} */ c) => c.maturity === 'interactive-lesson');
+
+/**
+ * Check the courses of lesson briefs against the published references once: a module that names a reference nobody
+ * declares, a brief numbered outside its module, or an id used twice is wrong content, and the server does not start
+ * with it.
+ * @param {any} catalog @param {ReadonlyMap<string, any>} references
+ */
+function checkBriefCourses(catalog, references) {
+  /** @type {string[]} */
+  const problems = [];
+  const seen = new Set();
+  /** @param {string} id @param {string} what */
+  const once = (id, what) => { if (seen.has(id)) problems.push(`${what} ${id} is declared twice`); seen.add(id); };
+  for (const c of catalog.courses) {
+    once(c.id, 'course');
+    if (c.maturity !== 'briefs') continue;
+    for (const m of c.modules) {
+      once(m.id, `module (in ${c.id})`);
+      for (const b of m.briefs) {
+        once(b.id, 'brief');
+        if (!b.id.startsWith(`${m.id}.`)) problems.push(`brief ${b.id} is not numbered under its module ${m.id}`);
+      }
+      for (const r of m.references) if (!references.has(r)) problems.push(`module ${m.id} uses reference ${r}, which is not declared`);
+    }
+  }
+  if (problems.length) throw new Error(`Learning Studio content:\n${problems.map((p) => `  ${p}`).join('\n')}`);
+}
+
 /**
  * Check the catalog's references once, against itself and the retained files: a course whose lesson names a file it
  * does not declare, a code reference it does not define, or lines a retained file does not have is wrong content, and
@@ -80,7 +122,7 @@ const analysisRefs = (a) => [...a.flow, ...a.findings, ...a.solid, ...a.proof, .
  * @param {(path: string) => {classify: (text: string) => SyntaxToken[][]}} languageOf
  */
 function checkReferences(catalog, files, languages, languageOf) {
-  const { course } = catalog;
+  const course = interactiveOf(catalog);
   const { lesson } = course;
   /** @param {string} what @param {boolean} holds */
   const must = (what, holds) => { if (!holds) throw new Error(`Learning Studio content: ${what}`); };
@@ -150,16 +192,20 @@ function checkReferences(catalog, files, languages, languageOf) {
  *   sourcePolicy: {maxBytes: number, languages: Record<string, {grammar?: {ignoreCase?: boolean}}>},
  *   languageOf: (path: string) => {classify: (text: string) => SyntaxToken[][]},
  *   hints: import('../../lib/code-hints.js').Glossary,
+ *   references: {checked: string, references: ReadonlyMap<string, any>},
  *   renderPage: (req: Req, res: Res, url: URL, viewer: Viewer, kind: LearningKind, page: {title: string, description: string}, data: Record<string, any>) => unknown,
  *   notFound: (req: Req, res: Res, url: URL) => unknown,
  * }} deps
  *   catalog and copy: content/workbench-learning-catalog and content/workbench-learning; sources: the retained objects
  *   (content/workbench-learning-sources); sourcePolicy: policy/learning-source, and languageOf the language it reads a
- *   path in; hints: the code tooltips' glossary (content/workbench-learning-hints). All handed in by the composition
+ *   path in; hints: the code tooltips' glossary (content/workbench-learning-hints); references: the published references (content/workbench-learning-references). All handed in by the composition
  *   root: server modules never import content.
  */
-export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, languageOf, hints, renderPage, notFound }) {
-  const { course } = catalog;
+export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, languageOf, hints, references, renderPage, notFound }) {
+  const course = interactiveOf(catalog);
+  /** Every course by id. */
+  const courses = new Map(catalog.courses.map((/** @type {any} */ c) => [c.id, c]));
+  checkBriefCourses(catalog, references.references);
   const files = retainSources({ files: course.source.files, objects: sources, maxBytes: sourcePolicy.maxBytes });
   checkReferences(catalog, files, Object.keys(sourcePolicy.languages), languageOf);
   // The glossary names only the reader's languages, and every term that spans tokens has its entry.
@@ -178,8 +224,8 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
     return [a.file, Object.fromEntries([...new Set([a.file, ...pinned])].map((p) => [p, drawn(/** @type {RetainedSource} */ (files.get(p)))]))];
   }));
 
-  /** The diagram each course module places, in module order. */
-  const moduleFigures = course.modules.filter((/** @type {any} */ m) => m.diagram).map((/** @type {any} */ m) => ({ module: m.id, diagram: m.diagram }));
+  /** The diagram each module of a course places, in module order. @param {any} c */
+  const moduleFigures = (c) => c.modules.filter((/** @type {any} */ m) => m.diagram).map((/** @type {any} */ m) => ({ module: m.id, diagram: m.diagram }));
 
   /** @param {URL} url */
   const queryOf = (url) => readQueryValues(/** @type {any} */ (querySchemas)['workbench-learning'], /** @type {any} */ (queryValidators)['workbench-learning'], url.searchParams);
@@ -207,13 +253,22 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
         return show('learning', copy.pages.learning.title);
       case 'learning-path':
         return route.path === catalog.path.id ? show('learning-path', catalog.path.title, { path: route.path }) : notFound(req, res, url);
-      case 'learning-course':
-        return route.course === course.id ? show('learning-course', course.title, { course: route.course, figures: moduleFigures }) : notFound(req, res, url);
+      case 'learning-course': {
+        const shown = courses.get(route.course);
+        return shown ? show('learning-course', shown.title, { course: shown.id, figures: moduleFigures(shown) }) : notFound(req, res, url);
+      }
+      case 'learning-reference': {
+        const reference = references.references.get(route.reference);
+        if (!reference) return notFound(req, res, url);
+        // Back to the course it was opened from (?from=course:<id>), when that is a declared course; else to the catalog.
+        const from = typeof q.from === 'string' && q.from.startsWith('course:') ? q.from.slice('course:'.length) : undefined;
+        return show('learning-reference', reference.title, { reference: reference.id, ...(from && courses.has(from) ? { from } : {}) });
+      }
       case 'learning-source': {
         const file = route.course === course.id ? byName.get(route.name) : undefined;
         if (!file) return notFound(req, res, url);
         // Back to the activity the file was opened from; without one, to where the course cites it.
-        const from = typeof q.from === 'string' ? q.from : file.path === course.lesson.file ? 'explore' : tests.has(file.path) ? 'check' : 'course';
+        const from = typeof q.from === 'string' && SOURCE_FROM.has(q.from) ? q.from : file.path === course.lesson.file ? 'explore' : tests.has(file.path) ? 'check' : 'course';
         return show('learning-source', file.name, { course: course.id, file: drawn(file), from });
       }
       case 'learning-analysis': {

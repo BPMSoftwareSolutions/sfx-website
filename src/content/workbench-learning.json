@@ -37,6 +37,10 @@
     "learning-analysis": {
       "title": "Analyze code",
       "description": "Follow a method through the pinned source, check what the tests show and compare ways to refactor it."
+    },
+    "learning-reference": {
+      "title": "Reference",
+      "description": "Read what a published source says, where it comes from and what it can and can’t support."
     }
   },
   "nav": {
@@ -44,7 +48,7 @@
     "fold": "Show the learning and conversations in {project}",
     "catalog": "Learning catalog",
     "lesson": "Lesson {lesson} · {title}",
-    "card": "The principal engineering path, Spring Bootcamp and practice labs.",
+    "card": "The principal engineering path, six courses and practice labs.",
     "section": "Learning",
     "sectionNote": "Paths, courses and practice"
   },
@@ -55,12 +59,17 @@
     "lesson": "{course} · Lesson {lesson}",
     "practice": "Practice",
     "source": "Course source",
-    "analysis": "Analyze code"
+    "analysis": "Analyze code",
+    "reference": "Reference"
   },
   "catalog": {
     "lede": "Read real code and incident reports, then decide what you’d change and how you’d test it.",
     "explore": "Explore the path",
-    "course": "Course",
+    "courses": "Courses",
+    "coursesNote": "{courses} courses · {briefs} new lesson briefs",
+    "springMeta": "{lessons} investigations · lesson {lesson} is interactive",
+    "courseMeta": "{briefs} lesson briefs · {labs}",
+    "labsNone": "no worked lab yet",
     "practice": "Practice",
     "planned": "Planned paths",
     "plannedNote": "No lessons written yet"
@@ -76,7 +85,8 @@
     "noneRecorded": "None recorded yet",
     "proof": "What to bring",
     "back": "Back to the catalog",
-    "next": "Open {course}"
+    "next": "Open {course}",
+    "practice": "Where you’ll practice it"
   },
   "course": {
     "overview": "Course overview",
@@ -93,7 +103,20 @@
     "pressure": "Why this matters",
     "competencies": "Competencies",
     "back": "Principal engineering path",
-    "start": "Start lesson {lesson}"
+    "start": "Start lesson {lesson}",
+    "briefCounts": "{modules} modules · {briefs} lesson briefs",
+    "brief": "Lesson brief",
+    "briefTitle": "Lesson brief: a question, what to investigate, a counterexample and what to bring back. It isn’t an interactive lesson yet.",
+    "status": "What’s written",
+    "statusText": "{briefs} lesson briefs across {modules} modules. Each names a question, what to investigate, a counterexample and what to bring back. None of them is an interactive lesson yet.",
+    "labs": "Worked labs",
+    "noLabs": "No worked lab yet",
+    "noLabsText": "So far, this course has lesson briefs only. A worked lab here would use the same five activities as the others.",
+    "mechanisms": "Mechanisms",
+    "benefit": "What product teams gain",
+    "references": "References",
+    "counterexample": "Counterexample",
+    "backCatalog": "Back to the catalog"
   },
   "lesson": {
     "open": "Open lesson {lesson}",
@@ -308,5 +331,35 @@
     "draft": "Your review decision",
     "placeholder": "Tell a teammate what you’d choose, what has to stay true and how you’d check it.",
     "kept": "Your draft stays on this page until you leave."
+  },
+  "reference": {
+    "provenance": "Where this comes from",
+    "publisher": "Publisher",
+    "address": "Address",
+    "checked": "Checked",
+    "checkedText": "{date}. Check that it hasn’t changed before a course ships or a lab runs.",
+    "form": "Kind",
+    "supports": "What it can support",
+    "cannot": "What it can’t support",
+    "limits": "What it can and can’t support",
+    "excerpt": "Excerpt",
+    "excerptMeta": "Section {section} · read {date}",
+    "excerptMetaNamed": "Read {date}",
+    "noExcerpt": "No excerpt is kept for this reference yet. The summary above was written for this course and doesn’t quote the publisher. Read the full text at the publisher.",
+    "openPublisher": "Open at the publisher",
+    "openSection": "Open section {section} at the publisher",
+    "openDocument": "Open the full document at the publisher",
+    "citedBy": "Where the courses use it",
+    "backCatalog": "Back to the catalog",
+    "backCourse": "Back to the course",
+    "forms": {
+      "standard": "Standard",
+      "specification": "Specification",
+      "provider-documentation": "Provider documentation"
+    },
+    "evidence": {
+      "label": "Published reference",
+      "proves": "What a standard requires or what a provider documents."
+    }
   }
 }

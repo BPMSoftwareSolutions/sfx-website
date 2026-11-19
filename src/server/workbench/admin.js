@@ -187,6 +187,7 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   learningSourcePolicy: {maxBytes: number, languages: Record<string, {grammar?: {ignoreCase?: boolean}}>},
  *   learningSourceLanguage: (path: string) => {classify: (text: string) => import('../../lib/source-syntax.js').SyntaxToken[][]},
  *   learningHints: import('../../lib/code-hints.js').Glossary,
+ *   learningReferences: {checked: string, references: ReadonlyMap<string, any>},
  *   projects: readonly WorkbenchProject[],
  *   services: readonly import('../../content/workbench.js').WorkbenchService[],
  *   providers: readonly import('../../content/workbench.js').WorkbenchProvider[],
@@ -309,6 +310,7 @@ export function createWorkbenchAdmin(deps) {
     sourcePolicy: deps.learningSourcePolicy,
     languageOf: deps.learningSourceLanguage,
     hints: deps.learningHints,
+    references: deps.learningReferences,
     renderPage: (req, res, url, viewer, kind, page, data) => render(req, res, url, viewer, kind, data, { page }),
     notFound: (req, res, url) => renderer.notFound(req, res, url),
   });

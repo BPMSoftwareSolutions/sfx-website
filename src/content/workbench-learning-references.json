@@ -1,0 +1,238 @@
+{
+  "$schema": "../../contracts/editor/content/workbench-learning-references.schema.json",
+  "checked": "2026-11-18",
+  "references": [
+    {
+      "id": "gke-autopilot",
+      "title": "GKE Autopilot overview",
+      "product": "GKE",
+      "publisher": "Google Cloud",
+      "form": "provider-documentation",
+      "summary": "This is Google’s overview of GKE Autopilot, the mode in which Google manages your nodes, scaling and security settings, and provisions compute based on your Kubernetes manifests. Read it when you’re deciding whether a workload belongs on Autopilot; it also explains how billing changes when Pods select specific hardware.",
+      "address": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview",
+      "supports": "GKE Autopilot's operational model, resource and workload constraints",
+      "cannot": "Your workload's SLO, cost or need for Kubernetes"
+    },
+    {
+      "id": "gke-best-practices",
+      "title": "Best practices for GKE",
+      "product": "GKE",
+      "publisher": "Google Cloud",
+      "form": "provider-documentation",
+      "summary": "This is Google’s consolidated list of GKE best practices for designing, building and operating applications, grouped into AI and ML workloads, cost optimization, databases, networking, operations, reliability and scalability, and security. Each entry is a short summary with a link to the full guide, so read it to find the guidance that applies before you design or review a cluster.",
+      "address": "https://docs.cloud.google.com/kubernetes-engine/docs/best-practices",
+      "supports": "Published Kubernetes/GKE design considerations",
+      "cannot": "A particular cluster is secure or resilient"
+    },
+    {
+      "id": "gke-workload-identity",
+      "title": "About Workload Identity Federation for GKE",
+      "product": "GKE",
+      "publisher": "Google Cloud",
+      "form": "provider-documentation",
+      "summary": "This is Google’s explanation of Workload Identity Federation for GKE, which lets you give each application in a cluster its own identity for calling Google Cloud APIs, without service account key files. Read it when a Pod needs a Google Cloud service: it shows how the GKE metadata server intercepts credential requests, and it notes that turning the feature on doesn’t grant your workloads any additional IAM permissions, so you still create the IAM allow policies that grant access.",
+      "address": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity",
+      "supports": "GKE workload federation and identity boundary",
+      "cannot": "Correct IAM grants for a specific tenant or application"
+    },
+    {
+      "id": "apigee-oauth",
+      "title": "OAuthV2 policy",
+      "product": "Apigee",
+      "publisher": "Google Cloud",
+      "form": "provider-documentation",
+      "summary": "This is Apigee’s reference for the `OAuthV2` policy, the main policy for setting up OAuth 2.0 endpoints on Apigee: it issues authorization codes and access tokens, and it verifies and refreshes tokens. Read it when you need to know what an operation such as `VerifyAccessToken` checks before it lets a request through, which errors it returns and which flow variables it sets.",
+      "address": "https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/oauthv2-policy",
+      "supports": "Apigee OAuthV2 token policy capabilities",
+      "cannot": "Validating every external issuer's JWT or domain authorization"
+    },
+    {
+      "id": "apigee-quota",
+      "title": "Quota policy",
+      "product": "Apigee",
+      "publisher": "Google Cloud",
+      "form": "provider-documentation",
+      "summary": "This is Apigee’s reference for the `Quota` policy, which counts the requests an API proxy accepts over an interval and rejects further calls once the limit is reached, until the counter resets. Read it when you set limits per app, developer or API product; the page also says not to use `Quota` to shield against traffic spikes, which is what the `SpikeArrest` policy is for.",
+      "address": "https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy",
+      "supports": "Quota policy, counters and limits; difference from SpikeArrest",
+      "cannot": "Real traffic behavior absent a qualified deployment"
+    },
+    {
+      "id": "spanner-transactions",
+      "title": "Transactions overview",
+      "product": "Spanner",
+      "publisher": "Google Cloud",
+      "form": "provider-documentation",
+      "summary": "This is Google’s overview of Spanner transactions: the read-write, read-only and partitioned DML types, how isolation and locking work, and why a read-write transaction can abort and need a retry. Read it before you rely on a transaction when two writers can change the same data at once, and note its scope: a read-write transaction is confined to a single database.",
+      "address": "https://docs.cloud.google.com/spanner/docs/transactions",
+      "supports": "Spanner transaction models and isolation guarantees",
+      "cannot": "Atomicity with an external HTTP API"
+    },
+    {
+      "id": "spanner-emulator",
+      "title": "Emulate Spanner locally",
+      "product": "Spanner",
+      "publisher": "Google Cloud",
+      "form": "provider-documentation",
+      "summary": "This is Google’s guide to the Spanner emulator, an in-memory stand-in that offers the same APIs as Spanner for local development and testing, not production, and loses all its state on restart. Read its limitations before you trust a local result: it has no authentication or IAM, its performance and scalability don’t compare to production, and each read-write transaction locks the entire database.",
+      "address": "https://docs.cloud.google.com/spanner/docs/emulator",
+      "supports": "Local testing API, emulator limitations",
+      "cannot": "Cloud IAM, real latency, production concurrency/performance",
+      "excerpt": {
+        "section": "Limitations",
+        "heading": "Limitations and differences",
+        "quote": [
+          "The emulator doesn't support the following:",
+          "TLS/HTTPS, authentication, Identity and Access Management (IAM), permissions, or roles.",
+          "The emulator also differs from the Spanner production service in the following ways:",
+          "The emulator's performance and scalability don't compare to the production service."
+        ],
+        "retrieved": "2026-11-18",
+        "url": "https://docs.cloud.google.com/spanner/docs/emulator#limitations"
+      }
+    },
+    {
+      "id": "memorystore",
+      "title": "Memorystore",
+      "product": "Memorystore",
+      "publisher": "Google Cloud",
+      "form": "provider-documentation",
+      "summary": "This is the landing page for Memorystore, Google’s fully managed service for the open source caches Valkey, Redis and Memcached. Start here to find the documentation for one product: it lists Memorystore for Valkey, Redis Cluster, Redis and the deprecated Memcached offering, but it doesn’t compare them.",
+      "address": "https://docs.cloud.google.com/memorystore/docs",
+      "supports": "Valkey, Redis/cluster products and managed-cache choices",
+      "cannot": "Cache as authoritative financial state or full inter-product compatibility"
+    },
+    {
+      "id": "storage-consistency",
+      "title": "Cloud Storage consistency",
+      "product": "Cloud Storage",
+      "publisher": "Google Cloud",
+      "form": "provider-documentation",
+      "summary": "This is Google’s account of when a change in Cloud Storage becomes visible to the next request. Read it before code depends on reading back what it just wrote: object reads after a write or delete, and bucket and object listings, are strongly consistent, but granting or revoking access typically takes about a minute and sometimes several minutes longer, and a publicly cached object can stay stale until its cache lifetime expires.",
+      "address": "https://docs.cloud.google.com/storage/docs/consistency",
+      "supports": "Strong object read/write/listing guarantees, eventual IAM change propagation",
+      "cannot": "Global transactional consistency with a database"
+    },
+    {
+      "id": "storage-versioning",
+      "title": "Object Versioning",
+      "product": "Cloud Storage",
+      "publisher": "Google Cloud",
+      "form": "provider-documentation",
+      "summary": "This is Google’s description of Object Versioning: when you replace or delete an object’s live version, Cloud Storage keeps it as a noncurrent version, identified by its generation number, unless your request named that generation number. Read it to see what versioning can and can’t recover: the page recommends soft delete instead to protect against permanent data loss, and it says versioning doesn’t protect against deleting the bucket.",
+      "address": "https://docs.cloud.google.com/storage/docs/object-versioning",
+      "supports": "Object-version protection and limitations",
+      "cannot": "Recovery from bucket deletion by versioning alone"
+    },
+    {
+      "id": "terraform-tests",
+      "title": "Tests",
+      "product": "Terraform",
+      "publisher": "HashiCorp",
+      "form": "provider-documentation",
+      "summary": "This is HashiCorp’s page on the testing framework behind `terraform test`, available from Terraform v1.6.0: test files, `run` blocks, assertions, expected failures and, from v1.7.0, mocked provider data. Read it before you run a test against a real cloud project: by default each `run` block performs a full `apply` and creates real infrastructure, which Terraform attempts to destroy when the test file finishes; setting `command = plan` in a block tells Terraform not to create new infrastructure for it.",
+      "address": "https://developer.hashicorp.com/terraform/language/tests",
+      "supports": "`terraform test`, plan/apply behavior, mocks",
+      "cannot": "Evidence of no cloud effect unless the actual test mode is known",
+      "excerpt": {
+        "section": "Integration or Unit",
+        "heading": "Integration or Unit testing",
+        "quote": [
+          "By default, tests within Terraform create real infrastructure and can run assertions and validations against that infrastructure.",
+          "By default, each run block executes with command = apply instructing Terraform to execute a complete apply operation against your configuration.",
+          "Replacing the command value with command = plan instructs Terraform to not create new infrastructure for this run block."
+        ],
+        "retrieved": "2026-11-18",
+        "url": "https://developer.hashicorp.com/terraform/language/tests#integration-or-unit-testing"
+      }
+    },
+    {
+      "id": "helm-upgrade",
+      "title": "Using Helm",
+      "product": "Helm",
+      "publisher": "Helm project",
+      "form": "provider-documentation",
+      "summary": "This is the Helm project’s guide to everyday Helm commands: finding and installing charts, then upgrading, rolling back and uninstalling a release. Read it to see how every install, upgrade and rollback adds a numbered revision to a release, what `--wait` checks before it marks a release successful, and why a release that was uninstalled can no longer be rolled back.",
+      "address": "https://helm.sh/docs/intro/using_helm/",
+      "supports": "Helm release, upgrade and rollback behavior",
+      "cannot": "Reversal of DB changes or external business effects"
+    },
+    {
+      "id": "cloud-build",
+      "title": "Build configuration file schema",
+      "product": "Cloud Build",
+      "publisher": "Google Cloud",
+      "form": "provider-documentation",
+      "summary": "This is Google’s reference for the Cloud Build config file, written in YAML or JSON: build steps and their order, timeouts, substitutions, secrets, the service account, logging, images and artifacts. Read it when you write or review a build; with `requestedVerifyOption` set to `VERIFIED`, for example, a build is marked `SUCCESS` only if attestations and provenance are generated.",
+      "address": "https://docs.cloud.google.com/build/docs/build-config-file-schema",
+      "supports": "Cloud Build pipeline steps and provenance options",
+      "cannot": "Validated runtime security or the deployed application's SLO"
+    },
+    {
+      "id": "cloud-deploy",
+      "title": "Overview of Cloud Deploy",
+      "product": "Cloud Deploy",
+      "publisher": "Google Cloud",
+      "form": "provider-documentation",
+      "summary": "This is Google’s overview of Cloud Deploy, a managed service that delivers an application through a defined sequence of target environments. Read it to learn how delivery pipelines, targets, releases and rollouts fit together, how promotion and approvals work, and what a rollback means in Cloud Deploy: a new rollout of the last release that deployed successfully.",
+      "address": "https://docs.cloud.google.com/deploy/docs/overview",
+      "supports": "Release, promotion, rollout, approval and rollback model",
+      "cannot": "Recovery of irreversibly committed external work"
+    },
+    {
+      "id": "oauth-bcp",
+      "title": "RFC 9700: Best Current Practice for OAuth 2.0 Security",
+      "product": "OAuth 2.0",
+      "publisher": "IETF",
+      "form": "standard",
+      "summary": "This is the IETF’s current best practice for OAuth 2.0 security, which updates the security advice in RFCs 6749, 6750 and 6819 and deprecates some modes it considers less secure or insecure. Read it when you build or review an OAuth client or authorization server, and read its requirement words closely: public clients MUST use PKCE, while for confidential clients PKCE is RECOMMENDED.",
+      "address": "https://www.rfc-editor.org/rfc/rfc9700.html",
+      "supports": "Current OAuth 2.0 security BCP, including PKCE/redirect protections and token replay",
+      "cannot": "A live IdP's configuration, identity or domain authorization",
+      "excerpt": {
+        "section": "2.1.1",
+        "heading": "Authorization Code Grant",
+        "quote": [
+          "Clients MUST prevent authorization code injection attacks (see Section 4.5) and misuse of authorization codes using one of the following options:",
+          "Public clients MUST use PKCE [RFC7636] to this end, as motivated in Section 4.5.3.1.",
+          "For confidential clients, the use of PKCE [RFC7636] is RECOMMENDED, as it provides strong protection against misuse and injection of authorization codes as described in Section 4.5.3.1."
+        ],
+        "retrieved": "2026-11-18",
+        "url": "https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1"
+      }
+    },
+    {
+      "id": "oidc-core",
+      "title": "OpenID Connect Core 1.0 incorporating errata set 2",
+      "product": "OpenID Connect",
+      "publisher": "OpenID Foundation",
+      "form": "specification",
+      "summary": "This is the OpenID Foundation’s core OpenID Connect specification, which adds an identity layer on top of OAuth 2.0 so a client can verify who the end user is, based on the authentication an authorization server performed. Read it when you need to know what an ID Token contains, how a client must validate one, and what the UserInfo endpoint returns.",
+      "address": "https://openid.net/specs/openid-connect-core-1_0.html",
+      "supports": "OIDC login/ID-token meaning and validation",
+      "cannot": "Use of ID tokens as generic authorization bearer tokens",
+      "excerpt": {
+        "section": "2",
+        "heading": "ID Token",
+        "quote": [
+          "The primary extension that OpenID Connect makes to OAuth 2.0 to enable End-Users to be Authenticated is the ID Token data structure.",
+          "The ID Token is a security token that contains Claims about the Authentication of an End-User by an Authorization Server when using a Client, and potentially other requested Claims.",
+          "The ID Token is represented as a JSON Web Token (JWT) [JWT]."
+        ],
+        "retrieved": "2026-11-18",
+        "url": "https://openid.net/specs/openid-connect-core-1_0.html#IDToken"
+      }
+    },
+    {
+      "id": "otel-conventions",
+      "title": "Semantic Conventions",
+      "product": "OpenTelemetry",
+      "publisher": "OpenTelemetry",
+      "form": "specification",
+      "summary": "This is OpenTelemetry’s short overview of semantic conventions: common names for kinds of operations and data, so that code, libraries and platforms describe their telemetry the same way. Read it as a starting point; the conventions themselves are on the pages it links to for traces, metrics, logs, profiles and resources.",
+      "address": "https://opentelemetry.io/docs/concepts/semantic-conventions/",
+      "supports": "Common telemetry naming conventions",
+      "cannot": "That a trace was recorded or a customer's transaction fulfilled"
+    }
+  ]
+}
