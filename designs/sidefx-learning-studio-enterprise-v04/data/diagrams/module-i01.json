@@ -13,7 +13,7 @@
     { "id": "client", "label": "Client", "icon": "terminal", "at": [0, 0] },
     { "id": "contract", "label": "API contract", "icon": "document", "at": [0, 1] },
     { "id": "service", "label": "Service", "icon": "cube", "at": [0, 2] },
-    { "id": "status", "label": "Request status", "icon": "eye", "at": [1, 1] },
+    { "id": "status", "label": "Status inquiry", "icon": "eye", "at": [1, 1] },
     { "id": "record", "label": "Request record", "icon": "database", "tone": "violet", "at": [1, 2] },
     { "id": "reconcile", "label": "Reconciliation", "icon": "refresh", "tone": "violet", "at": [1, 3] }
   ],
@@ -28,7 +28,7 @@
   "notes": [
     { "node": "contract", "label": "breaking changes refused", "icon": "shield-check" },
     { "node": "status", "label": "can be uncertain", "icon": "alert" },
-    { "node": "record", "label": "nonduplicating retry", "icon": "lock" },
+    { "node": "record", "label": "request recorded", "icon": "database" },
     { "node": "reconcile", "label": "fulfillment evidence", "icon": "check-circle" }
   ],
   "flows": [

@@ -15,12 +15,12 @@
     { "id": "client", "label": "Client", "icon": "browser", "at": [0, 2] },
     { "id": "gateway", "label": "Apigee gateway", "icon": "nodes", "at": [1, 2] },
     { "id": "resource", "label": "Resource server", "icon": "cube", "at": [1, 1] },
-    { "id": "batch", "label": "Batch", "icon": "database", "tone": "violet", "at": [1, 0] }
+    { "id": "batch", "label": "Batch state", "icon": "database", "tone": "violet", "at": [1, 0] }
   ],
   "edges": [
     { "id": "sign-in", "from": "user", "to": "auth" },
     { "id": "code", "from": "auth", "to": "client" },
-    { "id": "token", "from": "client", "to": "gateway", "label": { "text": "Access token, not ID token", "icon": "key" } },
+    { "id": "token", "from": "client", "to": "gateway", "label": { "text": "API bearer token", "icon": "key" } },
     { "id": "forward", "from": "gateway", "to": "resource" },
     { "id": "approve", "from": "resource", "to": "batch" }
   ],

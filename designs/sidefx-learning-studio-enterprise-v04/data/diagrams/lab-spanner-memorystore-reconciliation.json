@@ -4,27 +4,28 @@
   "kind": "teaching-example",
   "derivedFrom": { "source": "data/labs/spanner-memorystore-reconciliation.json", "section": "explore", "units": ["spanner-claim", "cache-entry"] },
   "title": "Settlement Claim & Status Cache",
-  "subtitle": ["Callers", "Transaction", "Partner", "Cache"],
-  "description": "Two clients submit the same settlement batch to the application, which claims it in Spanner inside a read-write transaction. Only after the commit does the call go to the settlement partner, whose reply can be lost. The application also caches status reads in Memorystore, a copy that can be out of date. The partner call, the partner’s reply and the cache stay outside the transaction: Spanner’s guarantees cover Spanner data.",
+  "subtitle": ["Callers", "Application", "Stores", "Partner"],
+  "description": "Two clients submit the same settlement batch to the application. The application records the attempt in Spanner, in a short read-write transaction, before it makes the remote call. After the commit it calls the settlement partner, whose reply can be lost. It also caches status reads in Memorystore, a copy that can be out of date.",
   "groups": [
-    { "id": "callers", "label": "Callers", "icon": "users", "nodes": ["clients", "application"] },
-    { "id": "transaction", "label": "Read-write transaction", "icon": "lock", "nodes": ["spanner"] },
-    { "id": "outside", "label": "Outside the transaction", "icon": "alert", "nodes": ["cache", "partner"], "caption": "Spanner’s guarantees cover Spanner data." }
+    { "id": "callers", "label": "Callers", "icon": "users", "nodes": ["clients"] },
+    { "id": "application", "label": "Application and its stores", "icon": "database", "nodes": ["spanner", "application", "cache"] },
+    { "id": "remote", "label": "Remote partner", "icon": "globe", "nodes": ["partner"] }
   ],
   "nodes": [
-    { "id": "clients", "label": "Two clients", "icon": "users", "at": [0, 0] },
-    { "id": "application", "label": "Application", "icon": "cube", "at": [0, 1] },
-    { "id": "spanner", "label": "Spanner", "icon": "database", "tone": "violet", "at": [0, 2] },
-    { "id": "cache", "label": "Memorystore cache", "icon": "chip", "tone": "violet", "at": [1, 1] },
-    { "id": "partner", "label": "Settlement partner", "icon": "globe", "at": [1, 2] }
+    { "id": "clients", "label": "Two clients", "icon": "users", "at": [0, 1] },
+    { "id": "spanner", "label": "Spanner", "icon": "database", "tone": "violet", "at": [1, 0] },
+    { "id": "application", "label": "Application", "icon": "cube", "at": [1, 1] },
+    { "id": "cache", "label": "Memorystore cache", "icon": "bolt", "tone": "violet", "at": [1, 2] },
+    { "id": "partner", "label": "Settlement partner", "icon": "globe", "at": [2, 1] }
   ],
   "edges": [
     { "id": "submit", "from": "clients", "to": "application" },
     { "id": "claim", "from": "application", "to": "spanner" },
-    { "id": "call", "from": "spanner", "to": "partner", "label": { "text": "Call after commit", "icon": "bolt" } },
+    { "id": "call", "from": "application", "to": "partner", "label": { "text": "Call after commit", "icon": "bolt" } },
     { "id": "copy", "from": "application", "to": "cache" }
   ],
   "notes": [
+    { "node": "spanner", "label": "short read-write transaction", "icon": "lock" },
     { "node": "cache", "label": "copy can be out of date", "icon": "clock" },
     { "node": "partner", "label": "reply can be lost", "icon": "alert" }
   ],

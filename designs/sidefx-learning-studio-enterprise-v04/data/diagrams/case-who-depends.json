@@ -9,7 +9,7 @@
   "groups": [
     { "id": "submit", "label": "Submit a batch", "icon": "shield-check", "nodes": ["operator", "contract", "admission", "claim"] },
     { "id": "confirm", "label": "Confirm and read", "icon": "refresh", "nodes": ["operations", "status", "reconcile", "partner"], "caption": "For any status shown, the team needs the partner, batch, execution and evidence that support it." },
-    { "id": "integrate", "label": "Integration", "icon": "terminal", "nodes": ["developer"], "detail": "(transport or provider)" }
+    { "id": "integrate", "label": "Integration", "icon": "terminal", "nodes": ["developer"] }
   ],
   "nodes": [
     { "id": "operator", "label": "Store operator", "icon": "user", "at": [0, 0] },

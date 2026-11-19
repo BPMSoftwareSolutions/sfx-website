@@ -7,32 +7,32 @@
   "subtitle": ["Build", "Release", "Exception"],
   "groups": [
     { "id": "build", "label": "Build", "icon": "gear", "nodes": ["source", "workflow", "dependencies"] },
-    { "id": "exception", "label": "Exception decision", "icon": "clock", "nodes": ["record"] },
-    { "id": "release", "label": "Release", "icon": "package", "nodes": ["artifact", "deployment", "policy"] }
+    { "id": "release", "label": "Release", "icon": "package", "nodes": ["artifact", "policy", "deployment"] },
+    { "id": "exception", "label": "Exception decision", "icon": "clock", "nodes": ["record", "overdue"] }
   ],
   "nodes": [
     { "id": "source", "label": "Source revision", "icon": "branch", "at": [0, 0] },
     { "id": "workflow", "label": "Build workflow", "icon": "gear", "at": [0, 1] },
     { "id": "dependencies", "label": "Dependencies", "icon": "layers", "at": [0, 2] },
-    { "id": "record", "label": "Exception record", "icon": "document", "at": [0, 3] },
     { "id": "artifact", "label": "Signed artifact", "icon": "package", "at": [1, 1] },
-    { "id": "deployment", "label": "Deployment", "icon": "cloud", "at": [1, 2] },
-    { "id": "policy", "label": "Policy check", "icon": "shield-check", "at": [1, 3] }
+    { "id": "policy", "label": "Policy check", "icon": "shield-check", "at": [1, 2] },
+    { "id": "deployment", "label": "Deployment", "icon": "cloud", "at": [1, 3] },
+    { "id": "record", "label": "Exception record", "icon": "document", "at": [2, 1] },
+    { "id": "overdue", "label": "Overdue test", "icon": "clock", "at": [2, 2] }
   ],
   "edges": [
     { "id": "commit", "from": "source", "to": "workflow" },
     { "id": "pull", "from": "dependencies", "to": "workflow" },
     { "id": "build", "from": "workflow", "to": "artifact" },
-    { "id": "deploy", "from": "artifact", "to": "deployment" },
-    { "id": "exempt", "from": "record", "to": "policy", "label": { "text": "Expiring exception", "icon": "clock" } },
-    { "id": "gate", "from": "policy", "to": "deployment" }
+    { "id": "check", "from": "artifact", "to": "policy" },
+    { "id": "deploy", "from": "policy", "to": "deployment" },
+    { "id": "expire", "from": "record", "to": "overdue" }
   ],
   "notes": [
-    { "node": "artifact", "label": "signed, not vulnerability-free", "icon": "alert" },
-    { "node": "policy", "label": "automated overdue test", "icon": "clock" }
+    { "node": "record", "label": "owner and reassessment trigger", "icon": "clock" }
   ],
   "flows": [
-    { "id": "m02-2", "label": "M02.2 Can the team trust a build?", "unit": "M02.2", "edges": ["commit", "pull", "build", "deploy", "gate"] },
-    { "id": "m02-3", "label": "M02.3 Handle exceptions without hidden drift", "unit": "M02.3", "edges": ["exempt", "gate"] }
+    { "id": "m02-2", "label": "M02.2 Can the team trust a build?", "unit": "M02.2", "edges": ["commit", "pull", "build", "check", "deploy"] },
+    { "id": "m02-3", "label": "M02.3 Handle exceptions without hidden drift", "unit": "M02.3", "edges": ["expire"] }
   ]
 }

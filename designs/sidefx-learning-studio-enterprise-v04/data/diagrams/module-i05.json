@@ -8,20 +8,20 @@
   "groups": [
     { "id": "storage", "label": "Storage access", "icon": "key", "nodes": ["workload", "identity", "storage"] },
     { "id": "telemetry", "label": "Telemetry", "icon": "eye", "nodes": ["traces"] },
-    { "id": "settlement", "label": "Settlement", "icon": "shield-check", "nodes": ["service", "data"] }
+    { "id": "settlement", "label": "Settlement", "icon": "shield-check", "nodes": ["data", "service"] }
   ],
   "nodes": [
     { "id": "workload", "label": "GKE workload", "icon": "cube", "at": [0, 1] },
     { "id": "identity", "label": "Workload identity", "icon": "key", "at": [0, 2] },
     { "id": "storage", "label": "Cloud Storage", "icon": "bucket", "tone": "violet", "at": [0, 3] },
-    { "id": "traces", "label": "Traces and audit logs", "icon": "eye", "at": [1, 0] },
+    { "id": "traces", "label": "Traces and audit logs", "icon": "eye", "at": [1, 2] },
     { "id": "service", "label": "Settlement service", "icon": "server", "at": [1, 1] },
-    { "id": "data", "label": "Settlement data", "icon": "database", "tone": "violet", "at": [1, 2] }
+    { "id": "data", "label": "Settlement data", "icon": "database", "tone": "violet", "at": [1, 0] }
   ],
   "edges": [
     { "id": "credential", "from": "workload", "to": "identity" },
     { "id": "access", "from": "identity", "to": "storage" },
-    { "id": "call", "from": "workload", "to": "service", "label": { "text": "Call from inside the cluster", "icon": "bolt" } },
+    { "id": "call", "from": "workload", "to": "service", "label": { "text": "Inside the cluster", "icon": "bolt" } },
     { "id": "write", "from": "service", "to": "data" },
     { "id": "record", "from": "service", "to": "traces" }
   ],
@@ -29,7 +29,7 @@
     { "node": "identity", "label": "no embedded keys", "icon": "lock" },
     { "node": "storage", "label": "limited IAM grants", "icon": "shield-check" },
     { "node": "traces", "label": "secrets redacted", "icon": "eye" },
-    { "node": "service", "label": "network is not permission", "icon": "key" }
+    { "node": "service", "label": "one check per boundary", "icon": "key" }
   ],
   "flows": [
     { "id": "i05-1", "label": "I05.1 Stop shipping credentials with containers", "unit": "I05.1", "edges": ["credential", "access"] },

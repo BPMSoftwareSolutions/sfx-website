@@ -17,7 +17,7 @@
     { "id": "competitor", "label": "Competing caller", "icon": "user", "at": [1, 0] },
     { "id": "claim", "label": "Durable claim", "icon": "database", "tone": "violet", "at": [1, 1] },
     { "id": "partner", "label": "Settlement partner", "icon": "globe", "at": [1, 2] },
-    { "id": "cache", "label": "Cache entry", "icon": "layers", "tone": "violet", "at": [2, 0] },
+    { "id": "cache", "label": "Cache entry", "icon": "bolt", "tone": "violet", "at": [2, 0] },
     { "id": "status", "label": "Status and evidence", "icon": "eye", "at": [2, 1] },
     { "id": "reconcile", "label": "Reconciliation", "icon": "refresh", "tone": "violet", "at": [2, 2] }
   ],

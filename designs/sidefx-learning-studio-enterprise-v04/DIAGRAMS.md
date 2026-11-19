@@ -27,6 +27,8 @@ Never a diagram per item. A unit whose question has no path through the system g
 
 Every diagram names its source (`derivedFrom`): a lab and its path figure, or a source file and the units in it the diagram orchestrates. It draws only components, crossings, checks and limits those units' text, code or standard state. It adds no technical claim. It is a teaching example: it shows no run, no measurement and no deployment.
 
+It never answers the question its unit asks. A brief that asks which system decides whether a batch is settled gets no "source of truth" note; a lab that asks what Ready proved gets no note saying what it proved. Where a check is the learner's to find, the note marks the place with the question ("effect reversed?"), or there is no note.
+
 ## 4. Its parts have one job each
 
 | Part | Is | Never |
@@ -35,7 +37,7 @@ Every diagram names its source (`derivedFrom`): a lab and its path figure, or a 
 | Edge | Something crossing between two nodes, in the order the source teaches. | A dependency map, or arrows that cross cards. |
 | Edge label | Only where the crossing itself is the lesson (“Authenticated API request”). Only on a drop between rows or the staircase. | A caption for every arrow. |
 | Group | A boundary or owner, labeled (“Authentication”, “Confirm and read”). At most four, each in one row. | Decoration. |
-| Note | Hangs under the node where a check or guarantee lives (“meaning stays fixed”). At most one per node and four per diagram, a few words each. | A paragraph. |
+| Note | Hangs under the node where a check or guarantee lives (“meaning stays fixed”), or asks the question the learner has to settle there (“effect reversed?”). At most one per node and four per diagram, a few words each. | A paragraph, or the answer a unit asks for. |
 | Caption | One plain sentence from the source. | A second explanation of the lesson. |
 | Flow | One unit's path, named as the unit is (“Store operator”, “G03.1 The claim must commit first”). At most six. | A unit with no path. |
 | Tone | Violet marks where state is kept. | A highlight. |

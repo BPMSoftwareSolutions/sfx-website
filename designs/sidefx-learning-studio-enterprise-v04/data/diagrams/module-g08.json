@@ -12,7 +12,7 @@
   "nodes": [
     { "id": "build", "label": "Cloud Build", "icon": "gear", "at": [0, 0] },
     { "id": "digest", "label": "Image digest", "icon": "package", "at": [0, 1] },
-    { "id": "release", "label": "Release", "icon": "layers", "at": [0, 2] },
+    { "id": "release", "label": "Cloud Deploy release", "icon": "layers", "at": [0, 2], "lines": ["Cloud Deploy", "release"] },
     { "id": "staging", "label": "Staging", "icon": "server", "at": [0, 3] },
     { "id": "partner", "label": "Settlement partner", "icon": "globe", "at": [1, 1] },
     { "id": "production", "label": "Production", "icon": "server", "at": [1, 2] },
@@ -28,9 +28,9 @@
     { "id": "accepted", "from": "production", "to": "partner" }
   ],
   "notes": [
-    { "node": "digest", "label": "artifact, not config", "icon": "alert" },
+    { "node": "digest", "label": "config inspected separately", "icon": "alert" },
     { "node": "gate", "label": "deterministic checks", "icon": "check-circle" },
-    { "node": "partner", "label": "still holds request", "icon": "alert" }
+    { "node": "partner", "label": "unreversed effects?", "icon": "alert" }
   ],
   "flows": [
     { "id": "g08-1", "unit": "G08.1", "label": "G08.1 Build once, promote deliberately", "edges": ["build", "release", "deploy", "verify", "promote"] },

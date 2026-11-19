@@ -4,12 +4,12 @@
   "kind": "teaching-example",
   "derivedFrom": { "source": "../../src/content/workbench-learning-catalog.json", "section": "00 Follow a real enterprise request", "units": ["00.1", "00.2", "00.3"] },
   "title": "Follow a Real Enterprise Request",
-  "subtitle": ["Callers", "Consumer", "Host", "Evidence"],
+  "subtitle": ["Callers", "Consumer", "Execution", "Records"],
   "groups": [
     { "id": "callers", "label": "Callers", "icon": "users", "nodes": ["browser", "desktop", "test"] },
     { "id": "consumer", "label": "Consumer", "icon": "cube", "nodes": ["web", "proxy", "service"] },
     { "id": "execution", "label": "Execution", "icon": "cloud", "nodes": ["host"] },
-    { "id": "records", "label": "Records and evidence", "icon": "database", "nodes": ["database", "evidence"] }
+    { "id": "records", "label": "Records", "icon": "database", "nodes": ["database", "evidence"] }
   ],
   "nodes": [
     { "id": "browser", "label": "Browser", "icon": "browser", "at": [0, 0] },
@@ -27,20 +27,20 @@
     { "id": "dispatch", "from": "web", "to": "proxy" },
     { "id": "open", "from": "desktop", "to": "proxy" },
     { "id": "enter", "from": "proxy", "to": "service" },
-    { "id": "construct", "from": "test", "to": "service", "label": { "text": "Constructed with new", "icon": "alert" } },
+    { "id": "construct", "from": "test", "to": "service", "label": { "text": "Built with new", "icon": "alert" } },
     { "id": "lookup", "from": "service", "to": "database" },
     { "id": "run-read", "from": "service", "to": "host" },
-    { "id": "output-read", "from": "evidence", "to": "host" }
+    { "id": "retain", "from": "host", "to": "evidence" }
   ],
   "notes": [
     { "node": "web", "label": "delivery only", "icon": "route" },
     { "node": "proxy", "label": "authorization, transactions", "icon": "shield-check" },
     { "node": "database", "label": "looked up by owner", "icon": "user" },
-    { "node": "evidence", "label": "transport only", "icon": "alert" }
+    { "node": "evidence", "label": "validated receipt", "icon": "check-circle" }
   ],
   "flows": [
     { "id": "00-1", "unit": "00.1", "label": "00.1 Map the source and ownership", "edges": ["browse", "dispatch", "open", "enter", "lookup"] },
-    { "id": "00-2", "unit": "00.2", "label": "00.2 Understand the Spring entry point", "edges": ["dispatch", "enter", "construct"] },
-    { "id": "00-3", "unit": "00.3", "label": "00.3 Classify claims and evidence", "edges": ["run-read", "output-read"] }
+    { "id": "00-2", "unit": "00.2", "label": "00.2 Understand the Spring entry point", "edges": ["construct", "dispatch", "enter"] },
+    { "id": "00-3", "unit": "00.3", "label": "00.3 Classify claims and evidence", "edges": ["run-read", "retain"] }
   ]
 }

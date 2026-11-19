@@ -7,23 +7,23 @@
   "subtitle": ["Claim", "Isolation", "Emulator"],
   "description": "Two callers compete to move a claim from READY to SUBMITTING in Spanner; the remote provider is invoked outside that transaction. A report reads Spanner through a read-only snapshot or a stale read. Contract tests run against the Spanner emulator, which leaves IAM and production contention unproven.",
   "groups": [
-    { "id": "read-only", "label": "Read-only work", "icon": "eye", "nodes": ["report"] },
-    { "id": "read-write", "label": "Read-write work", "icon": "lock", "nodes": ["callers", "spanner"] },
+    { "id": "read-only", "label": "Read-only work", "icon": "eye", "nodes": ["report"], "detail": "(snapshot or stale read)" },
+    { "id": "read-write", "label": "Read-write work", "icon": "lock", "nodes": ["spanner", "callers"] },
     { "id": "outside", "label": "Outside the transaction", "icon": "globe", "nodes": ["provider"] },
     { "id": "local-testing", "label": "Local testing", "icon": "terminal", "nodes": ["tests", "emulator"] }
   ],
   "nodes": [
-    { "id": "report", "label": "Report", "icon": "document", "at": [0, 1] },
-    { "id": "callers", "label": "Two callers", "icon": "users", "at": [1, 0] },
-    { "id": "spanner", "label": "Spanner", "icon": "database", "tone": "violet", "at": [1, 1] },
+    { "id": "report", "label": "Report", "icon": "document", "at": [0, 0] },
+    { "id": "callers", "label": "Two callers", "icon": "users", "at": [1, 1] },
+    { "id": "spanner", "label": "Spanner", "icon": "database", "tone": "violet", "at": [1, 0] },
     { "id": "provider", "label": "Remote provider", "icon": "globe", "at": [1, 2] },
     { "id": "tests", "label": "Contract tests", "icon": "terminal", "at": [2, 0] },
     { "id": "emulator", "label": "Spanner emulator", "icon": "chip", "at": [2, 1] }
   ],
   "edges": [
     { "id": "compete", "from": "callers", "to": "spanner" },
-    { "id": "invoke", "from": "spanner", "to": "provider" },
-    { "id": "read", "from": "spanner", "to": "report", "label": { "text": "Snapshot or stale read", "icon": "clock" } },
+    { "id": "invoke", "from": "callers", "to": "provider" },
+    { "id": "read", "from": "spanner", "to": "report" },
     { "id": "test", "from": "tests", "to": "emulator" }
   ],
   "notes": [

@@ -29,7 +29,7 @@
   ],
   "notes": [
     { "node": "reference", "label": "exact-byte identity", "icon": "check-circle" },
-    { "node": "noncurrent", "label": "bucket deletion not covered", "icon": "alert" },
+    { "node": "noncurrent", "label": "bucket deletion covered?", "icon": "alert" },
     { "node": "iam", "label": "propagation delay", "icon": "clock" }
   ],
   "flows": [

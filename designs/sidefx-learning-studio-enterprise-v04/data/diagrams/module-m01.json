@@ -19,7 +19,7 @@
   "edges": [
     { "id": "call", "from": "consumers", "to": "seam" },
     { "id": "legacy", "from": "seam", "to": "erp" },
-    { "id": "switch", "from": "seam", "to": "new-read", "label": { "text": "Traffic switch", "icon": "route" } },
+    { "id": "switch", "from": "seam", "to": "new-read", "label": { "text": "Shadow read, then switch", "icon": "route" } },
     { "id": "legacy-schema", "from": "erp", "to": "schema" },
     { "id": "new-schema", "from": "new-read", "to": "schema" }
   ],
@@ -28,7 +28,7 @@
     { "node": "schema", "label": "expand, then contract", "icon": "layers" }
   ],
   "flows": [
-    { "id": "m01-1", "label": "M01.1 Keep the useful legacy system", "unit": "M01.1", "edges": ["call", "legacy", "legacy-schema"] },
+    { "id": "m01-1", "label": "M01.1 Keep the useful legacy system", "unit": "M01.1", "edges": ["call", "legacy"] },
     { "id": "m01-2", "label": "M01.2 Compare before switching", "unit": "M01.2", "edges": ["legacy", "switch"] },
     { "id": "m01-3", "label": "M01.3 Cut over without losing rollback", "unit": "M01.3", "edges": ["call", "switch", "new-schema", "legacy", "legacy-schema"] }
   ]

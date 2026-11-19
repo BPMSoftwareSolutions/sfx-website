@@ -11,9 +11,9 @@
   ],
   "nodes": [
     { "id": "user", "label": "User request", "icon": "user", "at": [0, 0] },
-    { "id": "service", "label": "Service", "icon": "cube", "at": [0, 1] },
+    { "id": "service", "label": "Java/C# service", "icon": "cube", "at": [0, 1] },
     { "id": "claim", "label": "Local claim", "icon": "database", "tone": "violet", "at": [0, 2] },
-    { "id": "effect", "label": "External effect", "icon": "globe", "at": [0, 3] },
+    { "id": "effect", "label": "Send", "icon": "globe", "at": [0, 3] },
     { "id": "task", "label": "Scheduled task", "icon": "clock", "at": [1, 1] },
     { "id": "scopes", "label": "Permitted scopes", "icon": "key", "at": [1, 2] }
   ],
@@ -26,8 +26,8 @@
   ],
   "notes": [
     { "node": "claim", "label": "commit before send", "icon": "lock" },
-    { "node": "effect", "label": "Java and C# agree", "icon": "scale" },
-    { "node": "scopes", "label": "denied after sign-out", "icon": "x-circle" }
+    { "node": "effect", "label": "identical outcomes", "icon": "scale" },
+    { "node": "scopes", "label": "negative test after sign-out", "icon": "x-circle" }
   ],
   "flows": [
     { "id": "x01-1", "label": "X01.1 Same obligation, different transaction syntax", "unit": "X01.1", "edges": ["claim", "send"] },

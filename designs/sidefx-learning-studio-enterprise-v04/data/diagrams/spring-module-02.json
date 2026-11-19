@@ -4,10 +4,10 @@
   "kind": "teaching-example",
   "derivedFrom": { "source": "../../src/content/workbench-learning-catalog.json", "section": "02 Spring MVC and presentation contracts", "units": ["02.1", "02.2", "02.3", "02.4"] },
   "title": "Spring MVC and Presentation Contracts",
-  "subtitle": ["Request", "Rendered response", "Downstream"],
+  "subtitle": ["Request", "Response", "Downstream"],
   "groups": [
     { "id": "request", "label": "Request", "icon": "route", "nodes": ["browser", "controller", "service", "gateway"] },
-    { "id": "response", "label": "Rendered response", "icon": "document", "nodes": ["renderer", "model"] },
+    { "id": "response", "label": "Response", "icon": "document", "nodes": ["renderer", "model"] },
     { "id": "downstream", "label": "Downstream", "icon": "layers", "nodes": ["database", "host"] }
   ],
   "nodes": [
@@ -29,11 +29,6 @@
     { "id": "model", "from": "controller", "to": "model" },
     { "id": "render", "from": "model", "to": "renderer" },
     { "id": "respond", "from": "renderer", "to": "browser" }
-  ],
-  "notes": [
-    { "node": "renderer", "label": "escapes markup", "icon": "shield-check" },
-    { "node": "database", "label": "compare-and-set", "icon": "check-circle" },
-    { "node": "host", "label": "no additional admission", "icon": "x-circle" }
   ],
   "flows": [
     { "id": "02-1", "unit": "02.1", "label": "02.1 Controller, model and redirect", "edges": ["request", "call", "store", "send", "admit", "model", "render", "respond"] },

@@ -16,20 +16,16 @@
     { "id": "client", "label": "Client app", "icon": "browser", "at": [1, 0] },
     { "id": "proxy", "label": "Apigee API proxy", "lines": ["Apigee API proxy"], "icon": "nodes", "at": [1, 1] },
     { "id": "backend", "label": "Current backend", "icon": "server", "at": [1, 2] },
-    { "id": "settlement", "label": "Settlement", "icon": "database", "tone": "violet", "at": [1, 3] }
+    { "id": "settlement", "label": "Settlement", "icon": "document", "at": [1, 3] }
   ],
   "edges": [
     { "id": "request", "from": "client", "to": "proxy" },
     { "id": "forward", "from": "proxy", "to": "backend" },
-    { "id": "read", "from": "backend", "to": "settlement" },
+    { "id": "reach", "from": "backend", "to": "settlement" },
     { "id": "rebind", "from": "proxy", "to": "new-backend" }
   ],
-  "notes": [
-    { "node": "proxy", "label": "token checks and limits", "icon": "shield-check" },
-    { "node": "backend", "label": "domain permission", "icon": "key" }
-  ],
   "flows": [
-    { "id": "g02-1", "label": "G02.1 What belongs at the API gateway?", "unit": "G02.1", "edges": ["request", "forward", "read"] },
+    { "id": "g02-1", "label": "G02.1 What belongs at the API gateway?", "unit": "G02.1", "edges": ["request", "forward", "reach"] },
     { "id": "g02-2", "label": "G02.2 Rate limit without hiding overload", "unit": "G02.2", "edges": ["request", "forward"] },
     { "id": "g02-3", "label": "G02.3 Change the provider behind a stable API", "unit": "G02.3", "edges": ["forward", "rebind"] }
   ]

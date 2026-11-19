@@ -14,7 +14,7 @@
     { "id": "mvc", "label": "MVC fixture", "icon": "check-circle", "at": [0, 0] },
     { "id": "persistence", "label": "Persistence fixture", "icon": "check-circle", "at": [0, 1] },
     { "id": "wire", "label": "Wire fixture", "icon": "check-circle", "at": [0, 2] },
-    { "id": "web", "label": "Web adapter", "icon": "browser", "at": [1, 0] },
+    { "id": "web", "label": "Web adapter", "icon": "nodes", "at": [1, 0] },
     { "id": "workbench", "label": "WorkbenchService", "lines": ["Workbench", "Service"], "icon": "cube", "at": [1, 1] },
     { "id": "gateway", "label": "HostGateway", "icon": "route", "at": [1, 2] },
     { "id": "database", "label": "Consumer database", "icon": "database", "tone": "violet", "at": [2, 1] },
@@ -30,9 +30,9 @@
     { "id": "request", "from": "gateway", "to": "host" }
   ],
   "notes": [
-    { "node": "web", "label": "public APIs only", "icon": "layers" },
+    { "node": "web", "label": "public service APIs", "icon": "layers" },
     { "node": "database", "label": "H2 in memory in tests", "icon": "alert" },
-    { "node": "host", "label": "owns domain decisions", "icon": "scale" }
+    { "node": "host", "label": "no live admission in tests", "icon": "alert" }
   ],
   "flows": [
     { "id": "06-1", "label": "06.1 Spring Modulith module boundaries", "unit": "06.1", "edges": ["call", "send"] },

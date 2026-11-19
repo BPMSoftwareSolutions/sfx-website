@@ -35,7 +35,7 @@
   ],
   "flows": [
     { "id": "04-1", "unit": "04.1", "label": "04.1 JdbcClient, Flyway and local consistency", "edges": ["write"] },
-    { "id": "04-2", "unit": "04.2", "label": "04.2 TransactionTemplate versus proxy interception", "edges": ["enter", "transact", "commit", "send", "admit"] },
+    { "id": "04-2", "unit": "04.2", "label": "04.2 TransactionTemplate versus proxy interception", "edges": ["approve", "enter", "transact", "commit", "send", "admit"] },
     { "id": "04-3", "unit": "04.3", "label": "04.3 Compare-and-set protects intent", "edges": ["approve", "enter", "transact", "commit"] },
     { "id": "04-4", "unit": "04.4", "label": "04.4 The remote effect cannot be rolled back", "edges": ["send", "admit"] },
     { "id": "04-5", "unit": "04.5", "label": "04.5 Concurrent approval and transaction isolation", "edges": ["approve", "enter", "transact", "commit", "send"] }

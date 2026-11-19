@@ -8,7 +8,7 @@
   "groups": [
     { "id": "canonical", "label": "Canonical boundary", "icon": "layers", "nodes": ["legacy", "mapping", "canonical"] },
     { "id": "reconciliation", "label": "Reconcile", "icon": "refresh", "nodes": ["ledger"] },
-    { "id": "partner", "label": "Simulated or live", "icon": "route", "nodes": ["live", "contract", "simulator"] }
+    { "id": "partner", "label": "Partner side", "icon": "route", "nodes": ["live", "contract", "simulator"] }
   ],
   "nodes": [
     { "id": "legacy", "label": "Legacy systems", "icon": "server", "at": [0, 0] },

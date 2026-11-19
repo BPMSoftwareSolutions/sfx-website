@@ -4,7 +4,7 @@
   "kind": "teaching-example",
   "derivedFrom": { "source": "../../src/content/workbench-learning-catalog.json", "section": "03 Spring Security and identity", "units": ["03.1", "03.2", "03.3", "03.4"] },
   "title": "Spring Security and Identity",
-  "subtitle": ["HTTP checks", "Method security", "Ownership", "Host identity"],
+  "subtitle": ["Callers", "Upstream", "Consumer"],
   "groups": [
     { "id": "callers", "label": "Callers", "icon": "users", "nodes": ["browser", "inprocess"] },
     { "id": "upstream", "label": "Upstream", "icon": "cloud", "nodes": ["host"] },
@@ -28,9 +28,6 @@
     { "id": "admit", "from": "service", "to": "host", "label": { "text": "Per-call bearer", "icon": "key" } }
   ],
   "notes": [
-    { "node": "filters", "label": "shared HTTP checks", "icon": "shield-check" },
-    { "node": "proxy", "label": "method security", "icon": "lock" },
-    { "node": "service", "label": "checks ownership", "icon": "user" },
     { "node": "identity", "label": "live Host recheck", "icon": "refresh" }
   ],
   "flows": [

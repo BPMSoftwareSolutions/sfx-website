@@ -4,28 +4,27 @@
   "kind": "teaching-example",
   "derivedFrom": { "source": "../../src/content/workbench-learning-catalog.json", "section": "01 Java 21 and Spring dependency injection", "units": ["01.1", "01.2", "01.3", "01.4"] },
   "title": "Java 21 and Spring Dependency Injection",
-  "subtitle": ["Host transport", "Injected beans", "JDBC"],
+  "subtitle": ["Host transport", "Injected beans", "Datasource"],
   "groups": [
     { "id": "transport", "label": "Host transport", "icon": "route", "nodes": ["worker", "gateway", "host", "response"] },
     { "id": "beans", "label": "Injected beans", "icon": "package", "nodes": ["service", "template", "manager"] },
-    { "id": "jdbc", "label": "JDBC", "icon": "database", "nodes": ["jdbc", "database"] }
+    { "id": "datasource", "label": "Datasource", "icon": "database", "nodes": ["jdbc", "database"] }
   ],
   "nodes": [
     { "id": "worker", "label": "Desktop worker", "icon": "terminal", "at": [0, 0] },
     { "id": "gateway", "label": "HostGateway", "icon": "route", "at": [0, 1] },
     { "id": "host", "label": "Host", "icon": "server", "at": [0, 2] },
     { "id": "response", "label": "HostResponse", "icon": "document", "at": [0, 3] },
-    { "id": "service", "label": "WorkbenchService", "lines": ["Workbench", "Service"], "icon": "cube", "at": [1, 1] },
-    { "id": "template", "label": "TransactionTemplate", "lines": ["Transaction", "Template"], "icon": "layers", "at": [1, 2] },
-    { "id": "manager", "label": "Transaction manager", "lines": ["Transaction", "manager"], "icon": "gear", "at": [1, 3] },
-    { "id": "jdbc", "label": "JdbcClient", "icon": "chip", "at": [2, 2] },
-    { "id": "database", "label": "Consumer database", "icon": "database", "tone": "violet", "at": [2, 3] }
+    { "id": "service", "label": "WorkbenchService", "lines": ["Workbench", "Service"], "icon": "cube", "at": [1, 0] },
+    { "id": "template", "label": "TransactionTemplate", "lines": ["Transaction", "Template"], "icon": "layers", "at": [1, 1] },
+    { "id": "manager", "label": "Transaction manager", "lines": ["Transaction", "manager"], "icon": "gear", "at": [1, 2] },
+    { "id": "jdbc", "label": "JdbcClient", "icon": "chip", "at": [2, 0] },
+    { "id": "database", "label": "Consumer database", "icon": "database", "tone": "violet", "at": [2, 1] }
   ],
   "edges": [
     { "id": "follow", "from": "worker", "to": "gateway" },
     { "id": "stream", "from": "gateway", "to": "host" },
     { "id": "respond", "from": "host", "to": "response" },
-    { "id": "call", "from": "service", "to": "gateway" },
     { "id": "transact", "from": "service", "to": "template" },
     { "id": "manage", "from": "template", "to": "manager" },
     { "id": "connect", "from": "manager", "to": "database" },
@@ -33,10 +32,9 @@
     { "id": "update", "from": "jdbc", "to": "database" }
   ],
   "notes": [
-    { "node": "host", "label": "may keep running", "icon": "alert" },
-    { "node": "response", "label": "exact response bytes", "icon": "lock" },
-    { "node": "template", "label": "final, still mutable", "icon": "alert" },
-    { "node": "database", "label": "one shared datasource", "icon": "check-circle" }
+    { "node": "gateway", "label": "bounded, read-only stream", "icon": "lock" },
+    { "node": "response", "label": "body, text, digest", "icon": "document" },
+    { "node": "template", "label": "REQUIRES_NEW at construction", "icon": "gear" }
   ],
   "flows": [
     { "id": "01-1", "unit": "01.1", "label": "01.1 private, final and object identity", "edges": ["transact", "manage"] },

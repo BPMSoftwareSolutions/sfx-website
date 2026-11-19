@@ -3,7 +3,7 @@
   "date": "2026-11-18",
   "status": "DRAFT_NOT_ADMITTED",
   "sourceSnapshots": {
-    "sfx-website": "2c029417faa4d9e074356553cd3e357f0f373f66",
+    "sfx-website": "f15f7b2a2c2d02e933e6fa46ac0c02b3b489eb5c",
     "sfx-springboot": "607713693aaf1c1b07edf671294db7158c9dafbd"
   },
   "files": [
@@ -14,8 +14,8 @@
     },
     {
       "path": "designs/learning-studio/assessment.html",
-      "bytes": 235263,
-      "sha256": "f83b7aaf00bb4c7eae7e0b8440f53fd1dff3f0af21a463b896901dae50ca45e2"
+      "bytes": 213836,
+      "sha256": "7821e4f23c4064489b4ad67a3e4d1a0e2b787e3198d4ccd805980252d5acb338"
     },
     {
       "path": "designs/learning-studio/code-analysis.json",
@@ -39,13 +39,13 @@
     },
     {
       "path": "designs/learning-studio/CODE-REVELATION-CONTRACT.md",
-      "bytes": 24556,
-      "sha256": "bd5f62723f9d6f714dc815abeb59c7f5207514844ca68f8133af6069ee14f092"
+      "bytes": 24623,
+      "sha256": "287f696c31598fed9aeabb31b7984fbd61c5ad7ec360868a1a5c5b65cb7007c1"
     },
     {
       "path": "designs/learning-studio/compare.html",
-      "bytes": 379951,
-      "sha256": "32529938cb0184d8eb1801fd36c67a3bbafb0625b76cd7a4085b5b6baaf8ef40"
+      "bytes": 325954,
+      "sha256": "959ee324dd1f613ecc42c37c4306c874de9092ab700ad5f7e276297a310afca3"
     },
     {
       "path": "designs/learning-studio/contracts/code-analysis.draft.schema.json",
@@ -119,8 +119,8 @@
     },
     {
       "path": "designs/learning-studio/course.html",
-      "bytes": 190532,
-      "sha256": "cac97ad191c4822252c53cd73c9327794a98ffa6469373391bb843229042f66d"
+      "bytes": 579913,
+      "sha256": "77bb5aa33ded0cdf0427e74b396cd6f61dfaac4e606055eaa6d9f347235e2b44"
     },
     {
       "path": "designs/learning-studio/COURSE.md",
@@ -139,8 +139,8 @@
     },
     {
       "path": "designs/learning-studio/explain.html",
-      "bytes": 124529,
-      "sha256": "bb1fc697999b5f079bc54822a3617d25a7a122d1df47a767ac093934c6990d5a"
+      "bytes": 118170,
+      "sha256": "789fd12650648279aed94d5e3798107beed7e8f8b2986e71714d2c19d2bad10e"
     },
     {
       "path": "designs/learning-studio/incident-cases.json",
@@ -149,8 +149,8 @@
     },
     {
       "path": "designs/learning-studio/incident.html",
-      "bytes": 95482,
-      "sha256": "ed1d6ef190406088d0a817764ed709102bba113b97cea9a02fc301e49ffb8681"
+      "bytes": 88659,
+      "sha256": "fd58cd7f74b67c7a9b9ebd037d91be8914d727f289306ffaffcebd4f603a472f"
     },
     {
       "path": "designs/learning-studio/index-v0.2.html",
@@ -184,13 +184,13 @@
     },
     {
       "path": "designs/learning-studio/lesson.html",
-      "bytes": 144818,
-      "sha256": "c56fad1b466d04c78d530cf88c9a9e0418997f76a70f7116c6ae3061f55864f6"
+      "bytes": 210477,
+      "sha256": "9c62c6ec954c0435203745ff7c7772ab47755a63ce20714870fd900ee046ac6e"
     },
     {
       "path": "designs/learning-studio/modernize.html",
-      "bytes": 82735,
-      "sha256": "de21c6b66d945e24fc6f4fbaadaacfc4b461ea4be72a6ff4017cb0a3ef0150ef"
+      "bytes": 111980,
+      "sha256": "ce09d33827ec51f580e7f18b280c56c708435b0b275b3a0adfe8802fdb1c3a29"
     },
     {
       "path": "designs/learning-studio/outside.html",
@@ -204,8 +204,8 @@
     },
     {
       "path": "designs/learning-studio/predict.html",
-      "bytes": 165507,
-      "sha256": "f27cf38dc6dcd6c31adf359f1364665e088f30cd742d40c613c5d1f13f69c0c6"
+      "bytes": 146833,
+      "sha256": "2fbb35f1f6f37a540fa2b9b525987f9c828d250dbf2f98286731197edd9f11ed"
     },
     {
       "path": "designs/learning-studio/preview-compare.png",
@@ -619,8 +619,8 @@
     },
     {
       "path": "designs/learning-studio/README.md",
-      "bytes": 8123,
-      "sha256": "ebb8de3b78156066e393bb4b37395984fa66199f6bafc2438b1dcd3a41a88011"
+      "bytes": 8101,
+      "sha256": "0dfddc2dc1f29a4a48ae54793e4c8aac9fb2ee905fd54dcf40d6e5717b46acac"
     },
     {
       "path": "designs/learning-studio/RELIABILITY-CASES.md",
@@ -629,8 +629,8 @@
     },
     {
       "path": "designs/learning-studio/review.html",
-      "bytes": 81790,
-      "sha256": "72e338cd1692843d6da3a719d77462c0b1a491a2edcbbf132f1f844214d48eca"
+      "bytes": 79494,
+      "sha256": "160075ed55fa63bc1622c4eeda1017dccb0ea9bad0dc2ee2cbf392e6853ed6c9"
     },
     {
       "path": "designs/learning-studio/screen-facts.json",
@@ -649,8 +649,8 @@
     },
     {
       "path": "designs/learning-studio/scripts/lesson-code.mjs",
-      "bytes": 3852,
-      "sha256": "a411d72702d654cc2e26088eb00a962f4939d5827ae645c34f46d964b1fa804d"
+      "bytes": 2907,
+      "sha256": "a644cfa432dddfb85020bfe52e6ef2aab3e6f0881be65e8e725d6a4966cccbdf"
     },
     {
       "path": "designs/learning-studio/scripts/observe.py",
@@ -659,13 +659,13 @@
     },
     {
       "path": "designs/learning-studio/scripts/render-design.mjs",
-      "bytes": 14229,
-      "sha256": "5742a26cec4c34fa8d5e02128a135fc432e7bd7ded706c2babb3f92447f82db6"
+      "bytes": 14243,
+      "sha256": "f2441e9979549eeedd42b8950735474ff92c3302b779dd543a7fcde717df73f8"
     },
     {
       "path": "designs/learning-studio/scripts/screens.mjs",
-      "bytes": 29758,
-      "sha256": "d2ee61add21ec86afb1cd0099ec79052edaee4210633aebcc54d0dd9075d19bb"
+      "bytes": 29368,
+      "sha256": "9396001a946d8b647024bf1944ccaf8ccbf531f669f53c07eceb84f5d1c9d3a3"
     },
     {
       "path": "designs/learning-studio/scripts/source-editor.mjs",
@@ -689,8 +689,8 @@
     },
     {
       "path": "designs/learning-studio/scripts/verify-design.mjs",
-      "bytes": 9934,
-      "sha256": "901d619bf710613323bd02d3f23eb229d056369b5da6ce658cb545e5fc54cdd0"
+      "bytes": 10822,
+      "sha256": "c0ae8356c0064623d21f1877c0966c96759dc54d29cf61046c95d4f8a389204f"
     },
     {
       "path": "designs/learning-studio/source-reader.json",
@@ -809,8 +809,8 @@
     },
     {
       "path": "designs/learning-studio/source/WorkbenchService.java.analysis.html",
-      "bytes": 411848,
-      "sha256": "707ff182dd40dc45916689d85cb9ff0d24c986a2cee7cedf03e1d274f38c3cab"
+      "bytes": 351794,
+      "sha256": "ae79f0d420f60028caa0ae06513db11d46c1b20cec46c8114ec6de77996f4e20"
     },
     {
       "path": "designs/learning-studio/source/WorkbenchService.java.html",
@@ -825,7 +825,7 @@
     {
       "path": "designs/learning-studio/studio-view.json",
       "bytes": 3013,
-      "sha256": "2a0da4fc6e47cd3cb5dd65691201744ad9ea792ac6b08f74a0cd563870b1b866"
+      "sha256": "75303814e2f240dff222d64540429669b636df0403c4a5a2c1845894dbbda886"
     },
     {
       "path": "designs/learning-studio/studio.css",
