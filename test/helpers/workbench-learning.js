@@ -20,15 +20,18 @@
  * (in a lesson and in Analyze code) draw them as held and missing. Undeclared ids and a project that does not host the
  * studio answer 404; a hostile query draws the page and no feedback. Every expectation comes from the content
  * (content/workbench-learning-catalog, content/workbench-learning, content/workbench-learning-hints), the retained source
- * (content/workbench-learning-sources), the reader's policy and the paths, never typed by hand. Nothing the studio does
+ * (content/workbench-learning-sources), the reader's policy, the diagrams (content/workbench-learning-diagram,
+ * policy/learning-diagram-theme) and the paths, never typed by hand. Nothing the studio does
  * admits a run or stores anything: the crawl asserts it against the fake API and the store.
  */
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT_DIR } from '../../src/config.js';
 import { defaultViewLoader } from '../../src/app.js';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { learningSourcePolicy } from '../../src/policy/learning-source.js';
+import { diagramKit, learningDiagrams } from '../../src/policy/learning-diagram.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { readQueryValues } from '../../src/lib/validate.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
@@ -239,6 +242,97 @@ function hintsOf(html) {
   return out;
 }
 
+/* ------------------------------------------------------------------ teaching diagrams */
+
+/** The teaching diagram figure's words. @type {any} */
+const G = C.diagram;
+/** The stylesheet the studio's pages load, as the app serves it. */
+const STYLESHEET = '/css/workbench-learning.css';
+const css = fs.readFileSync(path.join(PUBLIC_DIR, STYLESHEET), 'utf8');
+/** Where the catalog places a diagram, and the page that draws it. @type {{section: string, diagram: string, flows: string[] | undefined, context: string, page: string}[]} */
+const placements = [
+  ...R.modules.filter((/** @type {any} */ m) => m.diagram).map((/** @type {any} */ m) => ({ section: `module:${m.id}`, diagram: m.diagram, flows: undefined, context: m.title, page: 'course' })),
+  ...(L.diagram ? [{ section: `lesson:${L.id}`, diagram: L.diagram.id, flows: L.diagram.flows, context: L.title, page: 'explore' }] : []),
+  ...(K.lab.diagram ? [{ section: `lab:${K.lab.id}`, diagram: K.lab.diagram, flows: undefined, context: K.lab.title, page: 'lab' }] : []),
+];
+/** Which page a path is where diagrams are placed (the course, the lesson's Explore, also for a tab it does not declare, the lab), or ''. @param {string} at */
+function pageOf(at) {
+  const u = new URL(at, 'http://localhost');
+  if (u.pathname === paths.learningCourse(P, R.id)) return 'course';
+  if (u.pathname === LESSON) { const tab = u.searchParams.get('tab') ?? ''; return TABS.includes(tab) ? tab : 'explore'; }
+  if (u.pathname === paths.learningLab(P, K.lab.id)) return 'lab';
+  return '';
+}
+const REVEAL_END = '</figure></div></details>';
+/** Every Reveal flow a page draws: its section, whether it is open, and its html to the end of its figure. @param {string} html */
+function revealFlows(html) {
+  return [...html.matchAll(/<details class="dg-reveal" data-flow-reveal( open)? data-section="([^"]*)">/g)].map((m) => {
+    const end = html.indexOf(REVEAL_END, m.index);
+    return { section: decode(m[2]), open: Boolean(m[1]), html: end < 0 ? '' : html.slice(m.index, end + REVEAL_END.length) };
+  });
+}
+
+/**
+ * What a placed diagram draws, measured from the content against the standard: whether it is in a closed Reveal flow
+ * named for what it is for (placed); an image with its own title and description, labeled a teaching example and
+ * animated, with no style of its own (described); one Trace radio per offered flow in order, the first checked, when it
+ * has several (flows); a dot for every edge of every flow and a stop control (motion); and a text version of every group,
+ * every offered flow's steps and every note (text).
+ * @param {{section: string, diagram: string, flows: string[] | undefined, context: string}} p @param {{open: boolean, html: string}} drawn
+ */
+function figureFacts(p, drawn) {
+  const spec = /** @type {any} */ (learningDiagrams.get(p.diagram)).spec;
+  const flows = spec.flows ?? [{ id: 'flow', label: spec.title, edges: spec.flow }];
+  const offered = p.flows ? p.flows.map((id) => flows.find((/** @type {any} */ x) => x.id === id)) : flows;
+  /** @param {string} id */
+  const label = (id) => spec.nodes.find((/** @type {any} */ n) => n.id === id).label;
+  /** @param {string} s */
+  const escaped = (s) => s.replace(/&/g, '&amp;');
+  const h = drawn.html;
+  const svg = element(h, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, 'svg');
+  const ids = /aria-labelledby="([^"]+) ([^"]+)"/.exec(svg);
+  const desc = ids ? textOf((new RegExp(`<desc id="${ids[2]}">([\\s\\S]*?)</desc>`).exec(svg) ?? [])[1] ?? '') : '';
+  const text = element(h, /<details class="dg-text">/, 'details');
+  const said = textOf(text);
+  const radios = [...h.matchAll(/<input type="radio" class="dg-pick-input" name="[^"]+" value="(\d+)"( checked)?>/g)];
+  const dots = flows.reduce((/** @type {number} */ n, /** @type {any} */ x) => n + x.edges.length, 0) * (diagramKit.theme.motion.dot.trail + 1);
+  return {
+    placed: !drawn.open && h.includes(`<span class="visually-hidden"> ${G.revealFor.replace('{context}', p.context)}</span>`) && textOf(h.slice(0, h.indexOf('</summary>'))).includes(G.reveal)
+      && h.includes(`data-evidence="teaching-example" data-diagram="${p.diagram}" data-section="${p.section}"`),
+    described: Boolean(ids) && /role="img"/.test(svg) && svg.includes(`<title id="${ids?.[1]}">${escaped(spec.title)}</title>`)
+      && desc.length > 0 && spec.nodes.every((/** @type {any} */ n) => desc.includes(n.label)) && !/<style[\s>]|\sstyle=/.test(svg)
+      && h.includes(`<span class="dg-tag">${G.tag}</span><b>${escaped(spec.title)}</b><span class="dg-meta">${G.animated}</span>`),
+    flows: flows.length > 1
+      ? radios.length === offered.length && offered.every((/** @type {any} */ x, /** @type {number} */ i) => Number(radios[i][1]) === flows.indexOf(x) + 1 && Boolean(radios[i][2]) === (i === 0) && h.includes(`<span>${escaped(x.label)}</span></label>`))
+        && (svg.match(/class="dg-part" data-on="/g) ?? []).length > 0
+      : radios.length === 0 && !/class="dg-part"/.test(svg),
+    motion: (svg.match(/<animateMotion /g) ?? []).length === dots && h.includes('<input type="checkbox" class="dg-stop-input" data-dg-motion>') && h.includes(G.stop) && h.includes(G.motionNote),
+    text: text.length > 0 && spec.groups.every((/** @type {any} */ g) => said.includes(g.label)) && (spec.notes ?? []).every((/** @type {any} */ n) => said.includes(n.label))
+      && offered.every((/** @type {any} */ x) => (flows.length < 2 || said.includes(x.label)) && x.edges.every((/** @type {string} */ id) => {
+        const e = spec.edges.find((/** @type {any} */ y) => y.id === id);
+        return said.includes(G.step.replace('{from}', label(e.from)).replace('{to}', label(e.to)));
+      })),
+  };
+}
+
+/**
+ * The stylesheet a page that draws a diagram loads declares the face the diagrams are measured in (normal and italic,
+ * from files the app serves), draws the drawing's text in the theme's family, stops the motion under reduced motion and
+ * shows the picked flow of every flow number a diagram draws.
+ * @param {string} html
+ */
+function fontAndRulesHold(html) {
+  /** @param {string} style */
+  const face = (style) => new RegExp(`@font-face\\{font-family:${diagramKit.metrics.family};font-style:${style};[^}]*url\\('([^']+)'\\)`).exec(css);
+  const files = ['normal', 'italic'].map((s) => face(s)?.[1]);
+  const numbers = [...new Set([...learningDiagrams.values()].flatMap((d) => (d.spec.flows ?? [1]).map((/** @type {unknown} */ _, /** @type {number} */ i) => i + 1)))];
+  return hrefs(html).some((x) => x.split('?')[0] === STYLESHEET)
+    && files.every((x) => x !== undefined && fs.existsSync(path.join(PUBLIC_DIR, x)))
+    && css.includes(`.dg text{font-family:${diagramKit.theme.font.family};`) && diagramKit.theme.font.family.startsWith(diagramKit.metrics.family)
+    && css.includes('@media (prefers-reduced-motion:reduce){.dg-motion{display:none !important}')
+    && numbers.every((n) => css.includes(`.dg-figure:has(.dg-pick-input[value="${n}"]:checked) .dg-flow[data-flow="${n}"]`) && css.includes(`.dg-figure:has(.dg-pick-input[value="${n}"]:checked) .dg-part[data-on~="${n}"]`));
+}
+
 /**
  * Views that record what they draw. @param {(key: string, ctx: any) => void} [record]
  */
@@ -268,9 +362,12 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   const { cookie } = await signIn(app);
   const b = workbenchBrowser(app, fetchFor(app), { cookie });
   /** @param {string} label @param {string} at @param {number} [status] */
+  /** Every page the walk fetched, by address, for the facts about where diagrams are drawn. @type {Map<string, string>} */
+  const pages = new Map();
   const get = async (label, at, status = 200) => {
     const res = await b.get(label, at.split('#')[0]);
     assert.equal(res.status, status, `${label}: status`);
+    if (status === 200) pages.set(at.split('#')[0], res.text);
     return res;
   };
   const admissionsBefore = fake.admissions.length;
@@ -630,6 +727,25 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   // Terms carried tooltips in Explore, on every tab's Reveal code, in the reader's code and documents, and in Analyze
   // code; lesson notes and terms that span tokens were drawn.
   fact('tooltipSurfaces', Object.values(surfaces).every((n) => n > 0));
+
+  // Teaching diagrams: every page walked draws exactly the diagrams the catalog places on it, each as the standard asks,
+  // and no Reveal code holds one; every declared diagram is drawn as often as it is placed.
+  for (const [at, markup] of pages) {
+    const drawn = revealFlows(markup);
+    const here = placements.filter((p) => p.page === pageOf(at));
+    fact('diagramsPlaced', drawn.length === here.length && (markup.match(/class="dg-figure"/g) ?? []).length === drawn.length && revealsOf(markup).every((r) => r.figures.every((x) => !x.includes('dg-figure'))));
+    for (const p of here) {
+      const x = drawn.find((y) => y.section === p.section);
+      const measured = x ? figureFacts(p, x) : { placed: false, described: false, flows: false, motion: false, text: false };
+      for (const k of /** @type {const} */ (['placed', 'described', 'flows', 'motion', 'text'])) fact(k === 'placed' ? 'diagramsPlaced' : `diagrams${k[0].toUpperCase()}${k.slice(1)}`, measured[k]);
+    }
+    if (here.length) fact('diagramsFont', fontAndRulesHold(markup));
+  }
+  for (const id of learningDiagrams.keys()) {
+    const sections = new Set([...pages].flatMap(([, markup]) => revealFlows(markup)).filter((x) => x.html.includes(`data-diagram="${id}"`)).map((x) => x.section));
+    fact('diagramsPlaced', sections.size === placements.filter((p) => p.diagram === id).length);
+  }
+  for (const k of ['diagramsPlaced', 'diagramsDescribed', 'diagramsFlows', 'diagramsMotion', 'diagramsText', 'diagramsFont']) assert.ok(k in facts, `the walk measured ${k}`);
 
   // Nothing the studio does admits a run or stores a conversation.
   fact('nothingKept', fake.admissions.length === admissionsBefore && (await app.content.list('workbench')).length === 0);

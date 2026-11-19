@@ -1,0 +1,88 @@
+// @ts-check
+/**
+ * The Learning Studio's teaching diagrams (designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): the visual
+ * theme (policy/learning-diagram-theme) and the face's recorded metrics (policy/learning-diagram-metrics), each loaded
+ * through the contract-validating data loader, and every diagram the studio declares
+ * (content/workbench-learning-diagram, src/content/workbench-learning-diagrams/<id>.json). At startup each diagram is
+ * laid out and linted by src/lib/learning-diagram.js, and every reference is checked against the catalog: a diagram's
+ * units are lessons the course declares (or the lab), a flow traces one of them, and a module, the lesson and the lab
+ * place only diagrams that exist, offering flows they have. Any violation stops the server at startup with every one
+ * listed, as src/policy/learning-source.js compiles its grammars; nothing is drawn from a diagram that breaks the standard.
+ */
+import fs from 'node:fs';
+import { loadData } from '../lib/data.js';
+import { learningCatalog } from '../content/workbench.js';
+import { lintDiagram, steps } from '../lib/learning-diagram.js';
+
+/** The folder the declared diagrams live in, under src/content. */
+const FOLDER = 'content/workbench-learning-diagrams';
+
+/** @typedef {import('../lib/learning-diagram.js').DiagramKit} DiagramKit */
+/**
+ * @typedef {{
+ *   id: string, title: string, spec: any,
+ *   steps: {groups: {label: string, detail: string | null, nodes: string[], caption: string | null}[], flows: {id: string, label: string, steps: {from: string, to: string, label: string | null}[]}[], notes: {node: string, label: string}[]},
+ * }} LearningDiagram
+ */
+
+/** @param {any} data */
+const withoutSchema = (data) => (({ $schema, ...rest }) => rest)(data);
+
+/** The theme and the metrics every diagram draws with. @type {DiagramKit} */
+export const diagramKit = Object.freeze({
+  theme: Object.freeze(withoutSchema(loadData('policy/learning-diagram-theme.json'))),
+  metrics: Object.freeze(withoutSchema(loadData('policy/learning-diagram-metrics.json'))),
+});
+
+/**
+ * Load every declared diagram, lay each out and lint it, and check every reference against the catalog. Throws with
+ * every violation listed.
+ * @param {any} catalog @param {DiagramKit} kit
+ * @returns {ReadonlyMap<string, LearningDiagram>} by id, in file order
+ */
+function loadDiagrams(catalog, kit) {
+  /** @type {string[]} */
+  const problems = [];
+  const lessons = new Set(catalog.course.modules.flatMap((/** @type {any} */ m) => m.lessons.map((/** @type {any} */ l) => l.id)));
+  /** @type {Map<string, LearningDiagram>} */
+  const byId = new Map();
+  const files = fs.readdirSync(new URL(`../${FOLDER}/`, import.meta.url)).filter((name) => name.endsWith('.json')).sort();
+  for (const file of files) {
+    const spec = withoutSchema(loadData(`${FOLDER}/${file}`));
+    const at = `src/${FOLDER}/${file}`;
+    const before = problems.length;
+    if (file !== `${spec.id}.json`) problems.push(`${at}: its id is ${spec.id}, so the file is named ${spec.id}.json`);
+    for (const issue of lintDiagram(spec, kit)) problems.push(`${at}: ${issue}`);
+    for (const unit of spec.derivedFrom.units) {
+      if (unit !== 'lab' && !lessons.has(unit)) problems.push(`${at}: it draws unit ${unit}, which the course does not declare`);
+    }
+    for (const flow of spec.flows ?? []) {
+      if (flow.unit !== undefined && !spec.derivedFrom.units.includes(flow.unit)) problems.push(`${at}: flow ${flow.id} traces ${flow.unit}, which the diagram does not draw`);
+    }
+    if (problems.length === before) byId.set(spec.id, Object.freeze({ id: spec.id, title: spec.title, spec, steps: steps(spec, kit) }));
+  }
+
+  // Every placement names a diagram that exists, and the flows the lesson offers are the diagram's own.
+  /** @type {Set<string>} */
+  const placed = new Set();
+  /** @param {string} where @param {string} id */
+  const place = (where, id) => {
+    placed.add(id);
+    if (!files.includes(`${id}.json`)) problems.push(`${where} places diagram ${id}, which is not declared`);
+  };
+  for (const m of catalog.course.modules) if (m.diagram) place(`module ${m.id}`, m.diagram);
+  const lesson = catalog.course.lesson;
+  if (lesson.diagram) {
+    place(`lesson ${lesson.id}`, lesson.diagram.id);
+    const have = new Set((byId.get(lesson.diagram.id)?.spec.flows ?? []).map((/** @type {any} */ f) => f.id));
+    for (const flow of lesson.diagram.flows) if (byId.has(lesson.diagram.id) && !have.has(flow)) problems.push(`lesson ${lesson.id} offers flow ${flow}, which ${lesson.diagram.id} does not have`);
+  }
+  if (catalog.lab.diagram) place('the lab', catalog.lab.diagram);
+  for (const file of files) if (!placed.has(file.slice(0, -'.json'.length))) problems.push(`src/${FOLDER}/${file}: no module, lesson or lab places it`);
+
+  if (problems.length) throw new Error(`Learning Studio diagrams:\n${problems.map((p) => `  ${p}`).join('\n')}`);
+  return byId;
+}
+
+/** Every declared diagram, by id: laid out and linted, its references checked. */
+export const learningDiagrams = loadDiagrams(learningCatalog, diagramKit);

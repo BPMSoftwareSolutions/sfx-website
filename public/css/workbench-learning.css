@@ -5,7 +5,7 @@
  * breakpoints. The studio's sidebar entries are in workbench.css (every page draws the sidebar). Every size is one the
  * workbench already uses: 15px for a panel's heading (.wb-section-h h2), 14px for a title (.wb-proj-card b), 13px for
  * a list's value and 12.5px for its label (.wb-inc-dl), 12px for a code section's name, and 13px mono for source.
- * Every class is prefixed wb-ls-. No inline styles anywhere (CSP): a line's indentation is a class.
+ * Every class is prefixed wb-ls- (a teaching diagram's, at the end, dg-, as in the design). No inline styles anywhere (CSP): a line's indentation is a class.
  * Source (designs/learning-studio v0.6): one editor for every excerpt and file, its tokens in the workbench's shared
  * palette (wb-ls-syn-<role>, one color per role the declared grammar gives), its whitespace kept, indentation guides at
  * the language's tab stops (wb-ls-tab-2, wb-ls-tab-4) and the cited line marked when it is the page's target. */
@@ -245,3 +245,70 @@
 @container (max-width:560px){
   .wb-ls-pairs > div{grid-template-columns:minmax(0,1fr);gap:2px}
 }
+
+/* Teaching diagrams (designs/sidefx-learning-studio-enterprise-v04 scripts/diagram-reveal.css; src/views/workbench/learning.js,
+ * src/lib/learning-diagram.js). The drawing carries no style of its own (CSP style-src 'self'): its type, its parts'
+ * transition, its reduced-motion rule and the picked flow's display are here. The face is the one the metrics were
+ * recorded from (public/fonts, policy/learning-diagram-metrics). */
+@font-face{font-family:Inter;font-style:normal;font-weight:400 700;font-display:swap;src:url('/fonts/inter-latin.woff2') format('woff2')}
+@font-face{font-family:Inter;font-style:italic;font-weight:400 700;font-display:swap;src:url('/fonts/inter-latin-italic.woff2') format('woff2')}
+
+/* The closed "Reveal flow" that holds a diagram. */
+.dg-reveal{min-width:0;margin:10px 0 0}
+.dg-reveal > summary{display:inline-flex;align-items:center;gap:6px;color:var(--accent-light);font-size:13px;cursor:pointer;list-style:none;padding:4px 0}
+.dg-reveal > summary::-webkit-details-marker{display:none}
+.dg-reveal > summary .wb-i{transition:transform .15s}
+.dg-reveal[open] > summary .wb-i{transform:rotate(90deg)}
+.dg-reveal > summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.dg-reveal-body{margin-top:8px}
+
+/* The figure: what it is, the flow picker, the drawing, the stop control and the text version. */
+.dg-figure{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;margin:0}
+.dg-cap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}
+.dg-tag{display:inline-flex;align-items:center;padding:2px 8px;border:1px solid var(--line-2);border-radius:999px;color:var(--muted);font-size:12px}
+.dg-meta,.dg-hint,.dg-muted{color:var(--muted);font-size:12.5px}
+.dg-picks{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;padding:0;border:0;min-width:0}
+.dg-picks legend{float:left;margin-right:4px;color:var(--muted);font-size:12.5px}
+.dg-pick{position:relative;display:inline-flex;align-items:center;min-height:30px;padding:4px 11px;border:1px solid var(--line-2);border-radius:999px;color:var(--text);font-size:12.5px;cursor:pointer;max-width:100%}
+.dg-pick span{overflow-wrap:anywhere}
+.dg-pick input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.dg-pick:hover{border-color:var(--accent-light)}
+.dg-pick:has(input:checked){border-color:var(--accent);background:rgba(var(--accent-rgb),.18);color:var(--text)}
+.dg-pick:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.dg-frame{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#0b101a;min-width:0}
+.dg-frame:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dg-frame svg{display:block;max-width:100%;height:auto}
+@media (max-width:767px){.dg-frame svg{max-width:none}}
+.dg-tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.dg-stop{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--text);cursor:pointer}
+.dg-stop input{width:15px;height:15px;accent-color:var(--accent)}
+.dg-text > summary{display:inline-flex;align-items:center;gap:6px;color:var(--accent-light);font-size:13px;cursor:pointer;list-style:none}
+.dg-text > summary::-webkit-details-marker{display:none}
+.dg-text[open] > summary .wb-i{transform:rotate(90deg)}
+.dg-text-body{display:grid;gap:8px;margin-top:8px;font-size:13.5px}
+.dg-text-body p{margin:0}
+.dg-steps{margin:0;padding-left:22px;display:grid;gap:3px}
+.dg-flow-name{margin-top:4px}
+
+/* The drawing's own rules: its type, the parts' transition, the motion's reduced-motion rule. */
+.dg{display:block}
+.dg text{font-family:Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;font-kerning:normal;text-rendering:geometricPrecision}
+.dg-part{transition:opacity .3s}
+
+/* Motion: the stop control hides it (a script also pauses the clock); one flow shows at a time, the rest dims. */
+.dg-figure:has(.dg-stop-input:checked) .dg-motion{display:none !important}
+.dg-figure:has(.dg-pick-input:checked) .dg-flow{display:none}
+.dg-figure:has(.dg-pick-input:checked) .dg-part{opacity:.3}
+.dg-figure:has(.dg-pick-input[value="1"]:checked) .dg-flow[data-flow="1"],
+.dg-figure:has(.dg-pick-input[value="2"]:checked) .dg-flow[data-flow="2"],
+.dg-figure:has(.dg-pick-input[value="3"]:checked) .dg-flow[data-flow="3"],
+.dg-figure:has(.dg-pick-input[value="4"]:checked) .dg-flow[data-flow="4"],
+.dg-figure:has(.dg-pick-input[value="5"]:checked) .dg-flow[data-flow="5"],
+.dg-figure:has(.dg-pick-input[value="6"]:checked) .dg-flow[data-flow="6"]{display:inline}
+.dg-figure:has(.dg-pick-input[value="1"]:checked) .dg-part[data-on~="1"],
+.dg-figure:has(.dg-pick-input[value="2"]:checked) .dg-part[data-on~="2"],
+.dg-figure:has(.dg-pick-input[value="3"]:checked) .dg-part[data-on~="3"],
+.dg-figure:has(.dg-pick-input[value="4"]:checked) .dg-part[data-on~="4"],
+.dg-figure:has(.dg-pick-input[value="5"]:checked) .dg-part[data-on~="5"],
+.dg-figure:has(.dg-pick-input[value="6"]:checked) .dg-part[data-on~="6"]{opacity:1}
+@media (prefers-reduced-motion:reduce){.dg-motion{display:none !important}.dg-part{transition:none}}

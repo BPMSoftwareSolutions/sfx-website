@@ -6,6 +6,9 @@
   "type": "string",
   "enum": [
     "card",
+    "dg",
+    "dg-figure",
+    "dg-pick-input",
     "door-composer",
     "door-input",
     "door-send",

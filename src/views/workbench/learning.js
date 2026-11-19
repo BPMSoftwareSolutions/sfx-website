@@ -22,14 +22,23 @@
  * a script the code reads as it always did. Analyze code (v0.8) draws a file's published investigation in five views,
  * with the code behind each claim under Reveal code.
  *
+ * Teaching diagrams (designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): the catalog places a diagram under a
+ * course module, on the lesson's Explore tab and in the lab, each in a closed Reveal flow. The figure is the animated SVG
+ * (src/lib/learning-diagram.js, drawn at the theme's page scale through its width and height, with no style of its own),
+ * a Trace picker when the diagram has several flows (one radio per offered flow: the stylesheet shows the picked flow's
+ * dot and dims what is off its path, with no script), a stop control, and a text version of every offered flow. The
+ * script only pauses the animation's clock (public/js/workbench.js).
+ *
  * What the studio teaches is declared content (content/workbench-learning-catalog), drawn as it is; the chrome's
  * words are content/workbench-learning's. ctx.data: contracts/workbench/learning-view.schema.json.
  */
 import { html, raw, cx } from '../../lib/html.js';
 import { renderMarkdown } from '../../lib/markdown.js';
 import { compileHints, termPattern } from '../../lib/code-hints.js';
+import { renderDiagram } from '../../lib/learning-diagram.js';
 import { learningCopy, learningCatalog, learningHints } from '../../content/workbench.js';
 import { learningSourcePolicy, sourceLanguage, fenceLanguage, languageById } from '../../policy/learning-source.js';
+import { diagramKit, learningDiagrams } from '../../policy/learning-diagram.js';
 import { workbenchPage, crumb, pageTitle, paths } from './shell.js';
 import { studioEntries } from './learning-nav.js';
 import { icon } from './icons.js';
@@ -339,6 +348,46 @@ function frame(ctx, { screen, entry, inside, glyph, title, body, hints }) {
   });
 }
 
+/* ------------------------------------------------------------------ teaching diagrams */
+
+/** The teaching diagram figure's words. @type {any} */
+const G = C.diagram;
+/** A diagram's SVG by id prefix and id, drawn once: pure and deterministic. @type {Map<string, string>} */
+const drawn = new Map();
+/** @param {string} id @param {string} prefix */
+function drawing(id, prefix) {
+  const key = `${prefix}|${id}`;
+  if (!drawn.has(key)) drawn.set(key, renderDiagram(/** @type {any} */ (learningDiagrams.get(id)).spec, diagramKit, { idPrefix: prefix, scale: diagramKit.theme.page.scale }));
+  return /** @type {string} */ (drawn.get(key));
+}
+
+/**
+ * A closed "Reveal flow" holding a diagram the catalog places: the figure (what it is, the Trace picker, the drawing, the
+ * stop control and the text version of every offered flow). The first offered flow is picked; a flow's number is its
+ * place among the diagram's own, which the stylesheet's picking and the drawing's data-on share.
+ * @param {{diagram: string, flows?: string[]}} placed @param {string} section where it is placed (a stable name) @param {string} context what the disclosure is for, for a reader of the page by its headings
+ */
+function flowReveal(placed, section, context) {
+  const diagram = /** @type {import('../../policy/learning-diagram.js').LearningDiagram} */ (learningDiagrams.get(placed.diagram));
+  const text = diagram.steps;
+  const all = text.flows.map((flow, i) => ({ ...flow, n: i + 1 }));
+  const shown = placed.flows ? placed.flows.map((id) => all.find((flow) => flow.id === id)).filter((flow) => flow !== undefined) : all;
+  const several = all.length > 1;
+  const prefix = `dg-${section.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
+  const figure = html`<figure class="dg-figure" data-evidence="teaching-example" data-diagram="${diagram.id}" data-section="${section}">
+    <figcaption class="dg-cap"><span class="dg-tag">${G.tag}</span><b>${diagram.title}</b><span class="dg-meta">${G.animated}</span></figcaption>
+    ${several ? html`<fieldset class="dg-picks"><legend>${G.trace}</legend>${shown.map((flow, i) => html`<label class="dg-pick"><input type="radio" class="dg-pick-input" name="${prefix}-flow" value="${String(flow.n)}"${i === 0 ? raw(' checked') : ''}><span>${flow.label}</span></label>`)}</fieldset>` : ''}
+    <div class="dg-frame" tabindex="0" role="region" aria-label="${diagram.title}">${raw(drawing(diagram.id, prefix))}</div>
+    <div class="dg-tools"><label class="dg-stop"><input type="checkbox" class="dg-stop-input" data-dg-motion> ${G.stop}</label><span class="dg-hint">${G.motionNote}</span></div>
+    <details class="dg-text"><summary>${icon('chev-right', 'wb-i-xs')}<span>${G.text}</span></summary><div class="dg-text-body">
+      ${text.groups.map((g) => html`<p><b>${g.label}${g.detail ? ` ${g.detail}` : ''}:</b> ${g.nodes.join(', ')}.${g.caption ? html` <span class="dg-muted">${g.caption}</span>` : ''}</p>`)}
+      ${shown.map((flow) => html`${several ? html`<p class="dg-flow-name"><b>${flow.label}</b></p>` : ''}<ol class="dg-steps">${flow.steps.map((s) => html`<li>${fill(G.step, { from: s.from, to: s.to })}${s.label ? html` <span class="dg-muted">(${s.label})</span>` : ''}</li>`)}</ol>`)}
+      ${text.notes.length ? html`<p>${text.notes.map((n, i) => html`${i ? ' ' : ''}<b>${n.node}:</b> ${n.label}.`)}</p>` : ''}
+    </div></details>
+  </figure>`;
+  return html`<details class="dg-reveal" data-flow-reveal data-section="${section}"><summary>${icon('chev-right', 'wb-i-xs')}<span>${G.reveal}<span class="visually-hidden"> ${fill(G.revealFor, { context })}</span></span></summary><div class="dg-reveal-body">${figure}</div></details>`;
+}
+
 /* ------------------------------------------------------------------ the catalog */
 
 /** @param {PageContext} ctx */
@@ -390,6 +439,7 @@ export function coursePage(ctx) {
   const p = d.project;
   const R = K.course;
   const lessonHref = paths.learningLesson(p.id, R.id, R.lesson.id);
+  const figures = new Map(d.figures.map((/** @type {{module: string, diagram: string}} */ f) => [f.module, f]));
   const lessons = R.modules.reduce((/** @type {number} */ n, /** @type {any} */ m) => n + m.lessons.length, 0);
   const body = html`
     ${head('learning', C.kickers.course, R.title, R.lede)}
@@ -399,6 +449,7 @@ export function coursePage(ctx) {
     </div>
     ${section(C.course.outline, html`<div class="wb-ls-stack">${R.modules.map((/** @type {any} */ m) => disclosure(m.title, html`
         <p class="wb-ls-module-outcome">${m.outcome}</p>
+        ${figures.has(m.id) ? flowReveal(figures.get(m.id), `module:${m.id}`, m.title) : ''}
         ${m.lessons.map((/** @type {any} */ l) => html`<article class="wb-ls-lesson-row">
           <h3><code>${l.id}</code> ${l.title}</h3>
           ${l.id === R.lesson.id ? button(lessonHref, C.course.openInteractive) : ''}
@@ -576,6 +627,7 @@ export function lessonPage(ctx) {
       const lines = file.text === undefined ? null : fileLines(/** @type {any} */ (file));
       const gap = html`<span class="wb-ls-gap"><span aria-hidden="true">…</span><span class="visually-hidden">${C.lesson.explore.gap}</span></span>`;
       return html`${section(C.lesson.explore.pullRequest, scenario(L.case), C.lesson.explore.pullRequestNote)}
+      ${d.figure ? flowReveal(d.figure, `lesson:${L.id}`, L.title) : ''}
       <section id="wb-ls-explore" aria-labelledby="wb-ls-explore-h">
         <div class="wb-section-h"><h2 id="wb-ls-explore-h">${C.lesson.explore.heading}</h2>${textLink(reader(L.file, L.sections[0].ranges[0].first), C.lesson.explore.full)}</div>
         <div class="wb-ls-source">
@@ -680,6 +732,7 @@ export function labPage(ctx) {
   const body = html`
     ${head('release', C.kickers.practice, B.title, B.lede)}
     <div class="wb-ls-primary"><p class="wb-note wb-note-quiet">${icon('info', 'wb-i-sm')}<span>${B.note}</span></p></div>
+    ${d.figure ? flowReveal(d.figure, `lab:${B.id}`, B.title) : ''}
     ${section(C.lab.promise, html`<div class="wb-ls-two">
       <div class="wb-ls-panel"><h3>${B.promise.title}</h3><p>${B.promise.text}</p></div>
       <div class="wb-ls-panel"><h3>${B.boundary.title}</h3><p>${B.boundary.text}</p></div>

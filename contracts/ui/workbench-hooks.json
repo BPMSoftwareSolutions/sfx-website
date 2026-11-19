@@ -74,7 +74,12 @@
     { "selector": "[data-wb-ls-hint-text]", "purpose": "The Learning Studio: where the tooltip shows the entry's explanation" },
     { "selector": "[data-wb-ls-hint]", "purpose": "The Learning Studio: a code term (a button, or a source term's link in Explore) and the entry it references" },
     { "selector": "[data-wb-ls-editor]", "purpose": "The Learning Studio: a code block whose terms F2, Left and Right browse" },
-    { "selector": ".wb-ls-line:target [data-wb-ls-hint]", "purpose": "The Learning Studio: F2 starts at the cited line's first term" }
+    { "selector": ".wb-ls-line:target [data-wb-ls-hint]", "purpose": "The Learning Studio: F2 starts at the cited line's first term" },
+    { "selector": "[data-dg-motion]", "purpose": "The Learning Studio: a teaching diagram's stop control, whose script pauses the animation's clock with it" },
+    { "selector": ".dg-figure", "purpose": "The Learning Studio: the figure a stop control belongs to" },
+    { "selector": "svg.dg", "purpose": "The Learning Studio: the animated drawing whose clock the stop control, its closed Reveal flow and its flow picker drive" },
+    { "selector": "[data-flow-reveal]", "purpose": "The Learning Studio: the Reveal flow around a diagram, whose animation pauses while it is closed" },
+    { "selector": ".dg-pick-input", "purpose": "The Learning Studio: the flow picker's radios, each restarting the animation from its path's beginning" }
   ],
   "toggledClasses": [
     { "class": "wb-float", "styledIn": "/css/workbench.css", "purpose": "An open menu whose popover is fixed in the viewport, so no sidebar or scroll area clips it" },

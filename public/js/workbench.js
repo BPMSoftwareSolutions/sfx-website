@@ -7,7 +7,7 @@
  * turn's progress revision or observation state changes, fetching this page again and swapping in that turn's
  * running card as the server rendered it: docs/gcp-integration-plan.md GD9); Check now as an immediate poll; the
  * review panel's tablist keys, Esc and the phone sheet; the front door's draft in the new-objective composer;
- * Enter to send. No markup is built from strings and no style is inline: classes and CSSOM custom properties only
+ * Enter to send; the Learning Studio's teaching diagrams' animation pausing with their stop control and Reveal flow. No markup is built from strings and no style is inline: classes and CSSOM custom properties only
  * (CSP). Every selector is a literal, so the hooks the test suite extracts are all the hooks there are:
  * contracts/ui/workbench-hooks.json declares exactly those.
  */
@@ -704,6 +704,29 @@
       else form.submit();
     });
   }
+
+  /* ------------------------------------------ the studio's teaching diagrams */
+  // A diagram's stop control (public/css/workbench-learning.css hides the motion when it is checked, and one flow shows at a
+  // time without a script): here the animation's clock pauses too, so the flow resumes where it stopped, and it pauses
+  // while its Reveal flow is closed. Picking another flow starts its path from the beginning. A device that asks for less
+  // motion starts with it stopped.
+  list(doc.querySelectorAll('[data-dg-motion]')).forEach(function (box) {
+    var figure = box.closest('.dg-figure');
+    var svg = figure && figure.querySelector('svg.dg');
+    if (!svg || !svg.pauseAnimations) return;
+    var disclosure = box.closest('[data-flow-reveal]');
+    var preference = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    if (preference && preference.matches) box.checked = true;
+    var sync = function () {
+      if (box.checked || (preference && preference.matches) || (disclosure && !disclosure.open)) svg.pauseAnimations();
+      else svg.unpauseAnimations();
+    };
+    list(figure.querySelectorAll('.dg-pick-input')).forEach(function (pick) { pick.addEventListener('change', function () { svg.setCurrentTime(0); }); });
+    box.addEventListener('change', sync);
+    if (disclosure) disclosure.addEventListener('toggle', sync);
+    if (preference) preference.addEventListener('change', sync);
+    sync();
+  });
 
   /* -------------------------------------------------------------- live runs */
   function duration(seconds) {

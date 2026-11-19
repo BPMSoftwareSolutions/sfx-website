@@ -1,0 +1,338 @@
+{
+  "$schema": "../../contracts/editor/policy/learning-diagram-theme.schema.json",
+  "font": {
+    "family": "Inter, 'Segoe UI', system-ui, -apple-system, sans-serif"
+  },
+  "canvas": {
+    "size": [
+      1672,
+      941
+    ],
+    "background": [
+      "#11161f",
+      "#0e131d",
+      "#0b101a"
+    ],
+    "grid": {
+      "x0": 26,
+      "dx": 98.375,
+      "y0": 26,
+      "dy": 66.15,
+      "color": "#c9d6ff",
+      "opacity": 0.03,
+      "width": 1
+    }
+  },
+  "header": {
+    "icon": {
+      "x": 61,
+      "y": 60,
+      "size": 59
+    },
+    "divider": {
+      "x": 150.5,
+      "y1": 61,
+      "y2": 121,
+      "color": "#9aa7c0",
+      "width": 1.3
+    },
+    "title": {
+      "x": 179.8,
+      "baseline": 87.6,
+      "size": 43.4,
+      "weight": 600,
+      "color": "#f6f7fa"
+    },
+    "subtitle": {
+      "x": 181.6,
+      "baseline": 125.6,
+      "size": 21.5,
+      "weight": 500,
+      "color": "#a3aec3",
+      "letterSpacing": 2.5,
+      "separatorGap": 27.3
+    }
+  },
+  "group": {
+    "radius": 22,
+    "stroke": "#4f6688",
+    "width": 1.6,
+    "dash": [
+      7,
+      6
+    ],
+    "padTop": {
+      "md": 51,
+      "lg": 57.5
+    },
+    "padSide": {
+      "md": 32.5,
+      "lg": 46.5
+    },
+    "padBottom": 38,
+    "captionGap": 40.5,
+    "captionBottom": 32.5
+  },
+  "groupLabel": {
+    "height": 50,
+    "radius": 12,
+    "inset": 45,
+    "padLeft": 24,
+    "padRight": 26,
+    "iconSize": 31,
+    "gap": 21,
+    "size": 23.8,
+    "weight": 700,
+    "detailWeight": 400,
+    "detailSize": 22.4,
+    "color": "#ffffff",
+    "detailColor": "#e8edf7",
+    "fill": [
+      "#1d3159",
+      "#15264b"
+    ],
+    "stroke": [
+      "#93b6ec",
+      "#4a7bcb"
+    ],
+    "strokeWidth": 1.6,
+    "icon": "#86c2ff"
+  },
+  "node": {
+    "radius": 14,
+    "strokeWidth": 2,
+    "weight": 600,
+    "color": "#f8f9fc",
+    "sizes": {
+      "md": {
+        "height": 97,
+        "minWidth": 250,
+        "padX": 34,
+        "gap": 68,
+        "iconSize": 56,
+        "text": 24.8,
+        "lineHeight": 32,
+        "iconGap": 28,
+        "iconStroke": 1.55
+      },
+      "lg": {
+        "height": 110,
+        "minWidth": 296,
+        "padX": 58,
+        "gap": 91,
+        "iconSize": 62,
+        "text": 26.9,
+        "lineHeight": 33.5,
+        "iconGap": 30.5,
+        "iconStroke": 1.68
+      }
+    },
+    "tones": {
+      "blue": {
+        "fill": [
+          "#1d2b45",
+          "#162239",
+          "#101a2c"
+        ],
+        "stroke": [
+          "#c6f1ff",
+          "#6eacee",
+          "#5889cc",
+          "#79adef"
+        ],
+        "icon": "#63b8ff",
+        "inner": "#2f69c8",
+        "glow": "#3d8ef0"
+      },
+      "cyan": {
+        "fill": [
+          "#162a40",
+          "#122135",
+          "#0e192c"
+        ],
+        "stroke": [
+          "#c8f3ff",
+          "#78bff0",
+          "#55a6ee",
+          "#6cb6f6"
+        ],
+        "icon": "#5ec4ff",
+        "inner": "#1d5fc0",
+        "glow": "#2f98f5"
+      },
+      "violet": {
+        "fill": [
+          "#21244b",
+          "#191c3a",
+          "#12142e"
+        ],
+        "stroke": [
+          "#dcc0ff",
+          "#958bec",
+          "#7376d6",
+          "#8c98fb"
+        ],
+        "icon": "#6f9fff",
+        "inner": "#5547c8",
+        "glow": "#7a6cf0"
+      }
+    },
+    "shadow": {
+      "color": "#02040a",
+      "blur": 3,
+      "opacity": 0.7
+    },
+    "glow": {
+      "blur": 9,
+      "opacity": 0.16
+    },
+    "twoLineLift": 2
+  },
+  "edge": {
+    "color": "#3aa4f8",
+    "width": 3.2,
+    "radius": 18,
+    "inset": 2,
+    "glow": {
+      "color": "#2f8ff0",
+      "width": 9,
+      "opacity": 0.22,
+      "blur": 3
+    },
+    "head": {
+      "length": 17,
+      "width": 21,
+      "notch": 3.5
+    }
+  },
+  "edgeLabel": {
+    "height": 51,
+    "padLeft": 30,
+    "padRight": 30,
+    "iconSize": 29,
+    "gap": 23,
+    "size": 20.6,
+    "weight": 500,
+    "color": "#f5f8fd",
+    "fill": [
+      "#1a2559",
+      "#131b45"
+    ],
+    "stroke": [
+      "#5b80c0",
+      "#6aa1ea"
+    ],
+    "strokeWidth": 1.6,
+    "icon": [
+      "#bfe6ff",
+      "#3c95f2"
+    ],
+    "leader": {
+      "color": "#3f74c6",
+      "width": 2.2,
+      "dash": [
+        5.5,
+        4
+      ]
+    },
+    "junction": {
+      "radius": 5,
+      "fill": "#3b8cec"
+    },
+    "cap": {
+      "radius": 3.6
+    }
+  },
+  "note": {
+    "height": 61.5,
+    "radius": 14,
+    "padLeft": 25,
+    "padRight": 24,
+    "iconSize": 40,
+    "gap": 19,
+    "size": 23.2,
+    "weight": 400,
+    "color": "#e3e8f2",
+    "fill": [
+      "#172a4d",
+      "#112142"
+    ],
+    "stroke": [
+      "#9dcfee",
+      "#3e6db4"
+    ],
+    "strokeWidth": 1.6,
+    "icon": "#80c3ff",
+    "leader": {
+      "color": "#a9d5fb",
+      "width": 2,
+      "dash": [
+        10,
+        4.6
+      ],
+      "gapTop": 8,
+      "gapBottom": 7
+    },
+    "offset": 67
+  },
+  "caption": {
+    "size": 18.6,
+    "weight": 400,
+    "style": "italic",
+    "color": "#a8b7d0"
+  },
+  "icons": {
+    "stroke": 1.55
+  },
+  "motion": {
+    "speed": 360,
+    "dwell": 0.5,
+    "rest": 1.6,
+    "dot": {
+      "radius": 8,
+      "core": "#f0faff",
+      "color": "#5cc0ff",
+      "halo": 24,
+      "trail": 2
+    },
+    "pulse": {
+      "color": "#9fdcff",
+      "width": 3.5,
+      "blur": 7
+    }
+  },
+  "auto": {
+    "top": 227,
+    "topBare": 70,
+    "left": 44.5,
+    "right": 34.5,
+    "bottom": 93.5,
+    "tierGap": 65.5,
+    "gutter": 97,
+    "channelInset": 24,
+    "labelLift": 3,
+    "labelOffset": [
+      42,
+      51.5
+    ],
+    "junctionDrop": 19.75,
+    "labelMargin": 14,
+    "captionBelow": 39.5,
+    "captionAbove": 33.5,
+    "groupGap": 46,
+    "noteInset": 16,
+    "pillClearance": 30,
+    "elbowDrop": 34,
+    "elbowStagger": 16,
+    "elbowChannel": 104,
+    "emptyColumn": 160,
+    "minWidth": 900,
+    "maxNodeWidth": {
+      "md": 340,
+      "lg": 360
+    }
+  },
+  "page": {
+    "scale": 0.6
+  }
+}

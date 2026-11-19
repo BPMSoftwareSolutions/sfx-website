@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "spring-module-04",
+  "kind": "teaching-example",
+  "derivedFrom": { "units": ["04.1", "04.2", "04.3", "04.4", "04.5"] },
+  "title": "JDBC, Transactions and Distributed Effects",
+  "subtitle": ["Approval", "Local transaction", "Host call"],
+  "groups": [
+    { "id": "approval", "label": "Approval", "icon": "check-circle", "nodes": ["approvers", "proxy", "service", "template"] },
+    { "id": "remote", "label": "Host call", "icon": "cloud", "nodes": ["host", "gateway"], "caption": "A local transaction can never undo a remote admission." },
+    { "id": "local", "label": "Local transaction", "icon": "lock", "nodes": ["drafts", "database"], "caption": "Flyway manages the relational schema." }
+  ],
+  "nodes": [
+    { "id": "approvers", "label": "Approvers", "icon": "users", "at": [0, 0] },
+    { "id": "proxy", "label": "Spring proxy", "icon": "shield-check", "at": [0, 1] },
+    { "id": "service", "label": "WorkbenchService", "lines": ["Workbench", "Service"], "icon": "cube", "at": [0, 2] },
+    { "id": "template", "label": "TransactionTemplate", "lines": ["Transaction", "Template"], "icon": "layers", "at": [0, 3] },
+    { "id": "host", "label": "Host", "icon": "server", "at": [1, 0] },
+    { "id": "gateway", "label": "HostGateway", "icon": "route", "at": [1, 1] },
+    { "id": "drafts", "label": "Draft service", "icon": "document", "at": [1, 2] },
+    { "id": "database", "label": "Consumer database", "icon": "database", "tone": "violet", "at": [1, 3] }
+  ],
+  "edges": [
+    { "id": "approve", "from": "approvers", "to": "proxy" },
+    { "id": "enter", "from": "proxy", "to": "service" },
+    { "id": "transact", "from": "service", "to": "template" },
+    { "id": "commit", "from": "template", "to": "database", "label": { "text": "Claim commit", "icon": "lock" } },
+    { "id": "send", "from": "service", "to": "gateway" },
+    { "id": "admit", "from": "gateway", "to": "host" },
+    { "id": "write", "from": "drafts", "to": "database" }
+  ],
+  "notes": [
+    { "node": "gateway", "label": "one send, no replay", "icon": "shield-check" },
+    { "node": "database", "label": "compare-and-set", "icon": "check-circle" }
+  ],
+  "flows": [
+    { "id": "04-1", "unit": "04.1", "label": "04.1 JdbcClient, Flyway and local consistency", "edges": ["write"] },
+    { "id": "04-2", "unit": "04.2", "label": "04.2 TransactionTemplate versus proxy interception", "edges": ["approve", "enter", "transact", "commit", "send", "admit"] },
+    { "id": "04-3", "unit": "04.3", "label": "04.3 Compare-and-set protects intent", "edges": ["approve", "enter", "transact", "commit"] },
+    { "id": "04-4", "unit": "04.4", "label": "04.4 The remote effect cannot be rolled back", "edges": ["send", "admit"] },
+    { "id": "04-5", "unit": "04.5", "label": "04.5 Concurrent approval and transaction isolation", "edges": ["approve", "enter", "transact", "commit", "send"] }
+  ]
+}

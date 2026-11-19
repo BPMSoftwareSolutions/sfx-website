@@ -12,11 +12,12 @@ const CSS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..',
 
 /**
  * Class names a stylesheet defines rules for (any selector mentioning `.name`). Declaration values never
- * contain `.letter…` tokens in this codebase, so a token scan is exact enough.
+ * contain `.letter…` tokens in this codebase, except a file's extension inside url(...), which is dropped first, so a
+ * token scan is exact enough.
  * @param {string} css
  */
 export function cssClasses(css) {
-  return [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]);
+  return [...css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '').matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]);
 }
 
 export const cssClassNames = [

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v32.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v33.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -1731,7 +1731,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v3.json#/$defs/catalog"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v4.json#/$defs/catalog"
           }
         }
       }
@@ -1763,7 +1763,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v3.json#/$defs/path"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v4.json#/$defs/path"
           }
         }
       }
@@ -1795,7 +1795,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v3.json#/$defs/course"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v4.json#/$defs/course"
           }
         }
       }
@@ -1827,7 +1827,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v3.json#/$defs/lesson"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v4.json#/$defs/lesson"
           }
         }
       }
@@ -1859,7 +1859,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v3.json#/$defs/cases"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v4.json#/$defs/cases"
           }
         }
       }
@@ -1891,7 +1891,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v3.json#/$defs/lab"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v4.json#/$defs/lab"
           }
         }
       }
@@ -1923,7 +1923,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v3.json#/$defs/review"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v4.json#/$defs/review"
           }
         }
       }
@@ -1955,7 +1955,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v3.json#/$defs/source"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v4.json#/$defs/source"
           }
         }
       }
@@ -1987,7 +1987,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v3.json#/$defs/analysis"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v4.json#/$defs/analysis"
           }
         }
       }

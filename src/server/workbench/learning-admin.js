@@ -21,6 +21,10 @@
  * course.analyses), under the same route, project and gate as the file, drawing the same retained bytes. A declared file
  * without one is 404 here; the reader draws its unavailable state and stays readable.
  *
+ * Teaching diagrams (designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): the catalog places a diagram by id under
+ * a course module, on the lesson's Explore tab (with the flows it offers) and in the lab; this hands the page what it
+ * places, and the view draws it. Every placed diagram and flow exists (src/policy/learning-diagram.js checks it at startup).
+ *
  * Code tooltips (INTEGRATION.md v0.9): the glossary (content/workbench-learning-hints) is checked against the reader's
  * languages once, here, and the lesson's notes (lesson.context) against the lesson file: each note's term stands on its
  * line outside a comment or a string.
@@ -174,6 +178,9 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
     return [a.file, Object.fromEntries([...new Set([a.file, ...pinned])].map((p) => [p, drawn(/** @type {RetainedSource} */ (files.get(p)))]))];
   }));
 
+  /** The diagram each course module places, in module order. */
+  const moduleFigures = course.modules.filter((/** @type {any} */ m) => m.diagram).map((/** @type {any} */ m) => ({ module: m.id, diagram: m.diagram }));
+
   /** @param {URL} url */
   const queryOf = (url) => readQueryValues(/** @type {any} */ (querySchemas)['workbench-learning'], /** @type {any} */ (queryValidators)['workbench-learning'], url.searchParams);
 
@@ -201,7 +208,7 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
       case 'learning-path':
         return route.path === catalog.path.id ? show('learning-path', catalog.path.title, { path: route.path }) : notFound(req, res, url);
       case 'learning-course':
-        return route.course === course.id ? show('learning-course', course.title, { course: route.course }) : notFound(req, res, url);
+        return route.course === course.id ? show('learning-course', course.title, { course: route.course, figures: moduleFigures }) : notFound(req, res, url);
       case 'learning-source': {
         const file = route.course === course.id ? byName.get(route.name) : undefined;
         if (!file) return notFound(req, res, url);
@@ -220,7 +227,7 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
         const tab = typeof q.tab === 'string' && LESSON_TABS.includes(q.tab) ? q.tab : 'explore';
         const exercise = tab === 'predict' ? course.lesson.predict : tab === 'check' ? course.lesson.check : null;
         const choice = exercise ? choiceOf(exercise, q.answer) : undefined;
-        return show('learning-lesson', course.lesson.title, { course: course.id, lesson: course.lesson.id, tab, sources: lessonSources, ...(choice === undefined ? {} : { answered: { choice } }) });
+        return show('learning-lesson', course.lesson.title, { course: course.id, lesson: course.lesson.id, tab, sources: lessonSources, ...(tab === 'explore' && course.lesson.diagram ? { figure: { diagram: course.lesson.diagram.id, flows: course.lesson.diagram.flows } } : {}), ...(choice === undefined ? {} : { answered: { choice } }) });
       }
       case 'learning-cases': {
         const answered = catalog.clinic.cases.find((/** @type {any} */ c) => c.id === q.case);
@@ -228,7 +235,7 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
         return show('learning-cases', catalog.clinic.title, choice === undefined ? {} : { answered: { case: answered.id, choice } });
       }
       case 'learning-lab':
-        return route.lab === catalog.lab.id ? show('learning-lab', catalog.lab.title, { lab: route.lab }) : notFound(req, res, url);
+        return route.lab === catalog.lab.id ? show('learning-lab', catalog.lab.title, { lab: route.lab, ...(catalog.lab.diagram ? { figure: { diagram: catalog.lab.diagram } } : {}) }) : notFound(req, res, url);
       case 'learning-review': {
         const { review } = catalog;
         if (route.review !== review.id) return notFound(req, res, url);

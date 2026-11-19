@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-learning/v3.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-learning/v4.json",
   "title": "Learning Studio copy",
   "description": "Every word of the Learning Studio's chrome (src/content/workbench-learning.json; designs/learning-studio v0.9): the project that hosts it, each page's title and description, the sidebar's and the palette's words, the kickers, each page's headings, labels, notes and buttons, the Reveal code disclosure and its provenance labels, the source reader's words, states and language names, Analyze code's views and labels, and the code tooltips' kinds and keyboard help. The chrome only: what the studio teaches (paths, the course, the lesson, its investigations, the cases, the lab and the review) is content/workbench-learning-catalog's, and what a code term means is content/workbench-learning-hints'. A {name} in a message is filled with a value.",
-  "$comment": "v2 (designs/learning-studio v0.5 to v0.7): the course's investigations, the worked lab's sections, Reveal code (reveal) and the source reader (reader, the page learning-source). v3 (v0.8 and v0.9): Analyze code (analysis, the page learning-analysis, the reader's way to it and its unavailable state), the PowerShell profile's name and the code tooltips (hints).",
+  "$comment": "v2 (designs/learning-studio v0.5 to v0.7): the course's investigations, the worked lab's sections, Reveal code (reveal) and the source reader (reader, the page learning-source). v3 (v0.8 and v0.9): Analyze code (analysis, the page learning-analysis, the reader's way to it and its unavailable state), the PowerShell profile's name and the code tooltips (hints). v4 (diagrams): the teaching diagram figure and its closed Reveal flow (diagram).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -22,6 +22,7 @@
     "lab",
     "review",
     "hints",
+    "diagram",
     "analysis"
   ],
   "properties": {
@@ -1044,6 +1045,9 @@
         }
       }
     },
+    "diagram": {
+      "$ref": "#/$defs/diagram"
+    },
     "analysis": {
       "type": "object",
       "additionalProperties": false,
@@ -1250,6 +1254,51 @@
       "maxLength": 600,
       "pattern": "^[^\\u0000-\\u0009\\u000b-\\u001f\\u007f]*$",
       "$comment": "One message: no control character except a line break."
+    },
+    "diagram": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tag",
+        "animated",
+        "trace",
+        "stop",
+        "motionNote",
+        "text",
+        "step",
+        "reveal",
+        "revealFor"
+      ],
+      "properties": {
+        "tag": {
+          "$ref": "#/$defs/words"
+        },
+        "animated": {
+          "$ref": "#/$defs/words"
+        },
+        "trace": {
+          "$ref": "#/$defs/words"
+        },
+        "stop": {
+          "$ref": "#/$defs/words"
+        },
+        "motionNote": {
+          "$ref": "#/$defs/words"
+        },
+        "text": {
+          "$ref": "#/$defs/words"
+        },
+        "step": {
+          "$ref": "#/$defs/words"
+        },
+        "reveal": {
+          "$ref": "#/$defs/words"
+        },
+        "revealFor": {
+          "$ref": "#/$defs/words"
+        }
+      },
+      "$comment": "The teaching diagram figure (designs/sidefx-learning-studio-enterprise-v04 data/copy.json diagram): its tag, the picker, the stop control and its note, the text version (step: {from} to {to}) and the Reveal flow disclosure (revealFor: {context})."
     }
   }
 }

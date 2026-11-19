@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "spring-module-06",
+  "kind": "teaching-example",
+  "derivedFrom": { "units": ["06.1", "06.2", "06.3", "06.4"] },
+  "title": "What Each Test Can See",
+  "subtitle": ["Modules", "Fixtures", "Evidence", "Deployment"],
+  "groups": [
+    { "id": "tests", "label": "Repository tests", "icon": "check-circle", "nodes": ["mvc", "persistence", "wire"] },
+    { "id": "modules", "label": "Consumer modules", "icon": "layers", "nodes": ["web", "workbench", "gateway"] },
+    { "id": "resources", "label": "Resources and authority", "icon": "server", "nodes": ["database", "host"], "caption": "Deployment still needs evidence for the resources and authority it will actually use." }
+  ],
+  "nodes": [
+    { "id": "mvc", "label": "MVC fixture", "icon": "check-circle", "at": [0, 0] },
+    { "id": "persistence", "label": "Persistence fixture", "icon": "check-circle", "at": [0, 1] },
+    { "id": "wire", "label": "Wire fixture", "icon": "check-circle", "at": [0, 2] },
+    { "id": "web", "label": "Web adapter", "icon": "nodes", "at": [1, 0] },
+    { "id": "workbench", "label": "WorkbenchService", "lines": ["Workbench", "Service"], "icon": "cube", "at": [1, 1] },
+    { "id": "gateway", "label": "HostGateway", "icon": "route", "at": [1, 2] },
+    { "id": "database", "label": "Consumer database", "icon": "database", "tone": "violet", "at": [2, 1] },
+    { "id": "host", "label": "Host", "icon": "server", "at": [2, 2] }
+  ],
+  "edges": [
+    { "id": "mvc-in", "from": "mvc", "to": "web" },
+    { "id": "persistence-in", "from": "persistence", "to": "workbench" },
+    { "id": "wire-in", "from": "wire", "to": "gateway" },
+    { "id": "call", "from": "web", "to": "workbench" },
+    { "id": "send", "from": "workbench", "to": "gateway" },
+    { "id": "commit", "from": "workbench", "to": "database" },
+    { "id": "request", "from": "gateway", "to": "host" }
+  ],
+  "notes": [
+    { "node": "web", "label": "public service APIs", "icon": "layers" },
+    { "node": "database", "label": "H2 in memory in tests", "icon": "alert" },
+    { "node": "host", "label": "no live admission in tests", "icon": "alert" }
+  ],
+  "flows": [
+    { "id": "06-1", "label": "06.1 Spring Modulith module boundaries", "unit": "06.1", "edges": ["call", "send"] },
+    { "id": "06-2", "label": "06.2 Choose the right test boundary", "unit": "06.2", "edges": ["mvc-in", "persistence-in", "commit", "wire-in", "request"] },
+    { "id": "06-3", "label": "06.3 Contract tests vs execution evidence", "unit": "06.3", "edges": ["wire-in", "request"] },
+    { "id": "06-4", "label": "06.4 When a passing build proves too little", "unit": "06.4", "edges": ["call", "commit", "send", "request"] }
+  ]
+}

@@ -277,6 +277,7 @@
         "id": "00",
         "title": "Follow a real enterprise request",
         "outcome": "Follow a request from the screen to the service that owns it. Show what each system can prove about the result.",
+        "diagram": "spring-module-00",
         "lessons": [
           {
             "id": "00.1",
@@ -331,6 +332,7 @@
         "id": "01",
         "title": "Java 21 and Spring dependency injection",
         "outcome": "Use Java’s object rules to explain what Spring injects and what can change at runtime.",
+        "diagram": "spring-module-01",
         "lessons": [
           {
             "id": "01.1",
@@ -399,6 +401,7 @@
         "id": "02",
         "title": "Spring MVC and presentation contracts",
         "outcome": "Follow Spring MVC from request binding to the rendered response. Keep the rules shared by web and desktop in the service that owns them.",
+        "diagram": "spring-module-02",
         "lessons": [
           {
             "id": "02.1",
@@ -467,6 +470,7 @@
         "id": "03",
         "title": "Spring Security and identity",
         "outcome": "Work out who the caller is, what they may do, whether their session is current and what evidence shows the action happened.",
+        "diagram": "spring-module-03",
         "lessons": [
           {
             "id": "03.1",
@@ -537,6 +541,7 @@
         "id": "04",
         "title": "JDBC, transactions and distributed effects",
         "outcome": "Predict what a local Spring transaction can make durable and what you still need to learn from the Host.",
+        "diagram": "spring-module-04",
         "lessons": [
           {
             "id": "04.1",
@@ -623,6 +628,7 @@
         "id": "05",
         "title": "Host integration, retry and streaming",
         "outcome": "Predict which Host calls can retry, how long they can wait and what evidence survives a failed response.",
+        "diagram": "spring-module-05",
         "lessons": [
           {
             "id": "05.1",
@@ -693,6 +699,7 @@
         "id": "06",
         "title": "Modulith, tests and architecture conformance",
         "outcome": "Test whether the code, its service contracts and the evidence shown to users all respect the declared boundaries.",
+        "diagram": "spring-module-06",
         "lessons": [
           {
             "id": "06.1",
@@ -762,6 +769,7 @@
         "id": "07",
         "title": "Operations, runtime profiles and JavaFX",
         "outcome": "Show what process health, dependency readiness and the user’s own workflow each tell you.",
+        "diagram": "spring-module-07",
         "lessons": [
           {
             "id": "07.1",
@@ -912,6 +920,16 @@
         "You’re reviewing a pull request that moves the guarded UPDATE into a private helper marked @Transactional(REQUIRES_NEW). The public approve() method still uses NOT_SUPPORTED and calls the helper on this. The tests pass with the default connection pool. The author says the annotation preserves the original transaction.",
         "Start with one staged row in READY at version 7 with digest D. Have two callers use the same authorized session. Pause the fake Host when the request arrives so you can check the row from a separate connection at READ COMMITTED, with auto-commit on for that reader. The schedules below are predictions you can test."
       ],
+      "diagram": {
+        "id": "spring-module-04",
+        "flows": [
+          "04-2",
+          "04-1",
+          "04-3",
+          "04-4",
+          "04-5"
+        ]
+      },
       "sections": [
         {
           "title": "How the call gets into the service",
@@ -1909,6 +1927,7 @@
     "card": "Compare four options for one reversible change.",
     "lede": "A legacy PHP portal and a Spring app both show account history. Compare four ways to change the read while keeping the same access rules and results for customers.",
     "note": "Hypothetical exercise · A legacy PHP portal and a Spring consumer share this read.",
+    "diagram": "practice-modernize",
     "promise": {
       "title": "Account history remains correct",
       "text": "Customers should see the same records they’re allowed to read and the same error states, even if you roll back the change."

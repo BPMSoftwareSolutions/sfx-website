@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v3.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v4.json",
   "title": "Learning Studio catalog",
   "description": "What the Learning Studio teaches (src/content/workbench-learning-catalog.json; designs/learning-studio v0.9): the principal engineering path; the Spring Bootcamp course with every lesson's investigation (its setup, task and evidence to bring) and the files it reads, each bound to the course's repository, pinned revision, path and qualified content digest; the one interactive lesson as a code review (its pull request, the source sections it quotes by line range, its terms, references, exercises, the two paths it compares with their connection profiles and failure schedules, the code behind each answer, lane and criterion, and the lesson notes its pinned terms carry on their lines); the investigations the course publishes for its files (Analyze code); the incident clinic's cases with their sources and exercise inputs; the modernization lab; the capstone review; and the planned paths. Declared content: drawn as it is, nothing computed from it but the feedback for an answer a person chose.",
-  "$comment": "Nothing here is a learner record: no progress, score, grade or credential. Source text is never copied here: a section or a pinned excerpt names lines of a declared file, read from the retained object its digest names (content/workbench-learning-sources), checked before it is drawn. Digests are resolved from the exact bytes by scripts/learning/retain-sources.mjs. Cross-references (a lesson's sources and every pinned path are declared files, every code reference is declared, an excerpt's lines exist, a lesson note's term stands on its line, an investigation's file is declared and its code is the lesson's or its own) are checked once at startup (src/server/workbench/learning-admin.js). v3 (designs/learning-studio v0.8 and v0.9): course.analyses, the investigations Analyze code draws for a file, and lesson.context, the lesson notes the code tooltips show on the lesson file's lines.",
+  "$comment": "Nothing here is a learner record: no progress, score, grade or credential. Source text is never copied here: a section or a pinned excerpt names lines of a declared file, read from the retained object its digest names (content/workbench-learning-sources), checked before it is drawn. Digests are resolved from the exact bytes by scripts/learning/retain-sources.mjs. Cross-references (a lesson's sources and every pinned path are declared files, every code reference is declared, an excerpt's lines exist, a lesson note's term stands on its line, an investigation's file is declared and its code is the lesson's or its own) are checked once at startup (src/server/workbench/learning-admin.js). v3 (designs/learning-studio v0.8 and v0.9): course.analyses, the investigations Analyze code draws for a file, and lesson.context, the lesson notes the code tooltips show on the lesson file's lines. v4 (diagrams, designs/sidefx-learning-studio-enterprise-v04): a module, the lesson and the lab name the teaching diagram they place by id (and, for the lesson, the flows it offers); the loader checks each exists.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -313,6 +313,10 @@
                   },
                   "$comment": "An investigation: the situation, what to trace and the evidence to bring back, the declared files to read, and its principal pressure."
                 }
+              },
+              "diagram": {
+                "$ref": "#/$defs/diagramId",
+                "$comment": "The module's teaching diagram (content/workbench-learning-diagram), drawn under its outcome in a closed Reveal flow. Absent where the module has no system to show (DIAGRAMS.md 1 and 6)."
               }
             }
           }
@@ -811,6 +815,30 @@
                 ]
               },
               "$comment": "The code behind the lesson's explanations, by id: a pinned excerpt of a declared file, or an example the lesson authors and labels."
+            },
+            "diagram": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "flows"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/diagramId"
+                },
+                "flows": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/diagramFlowId"
+                  },
+                  "$comment": "The diagram's flows the lesson offers, in order; the first is picked."
+                }
+              },
+              "$comment": "The teaching diagram the lesson's Explore tab offers in a closed Reveal flow, and the flows of it the lesson offers (a module's diagram shows the flow of each of its lessons)."
             }
           }
         },
@@ -1058,6 +1086,10 @@
           "items": {
             "$ref": "#/$defs/pair"
           }
+        },
+        "diagram": {
+          "$ref": "#/$defs/diagramId",
+          "$comment": "The lab's teaching diagram (content/workbench-learning-diagram), drawn in a closed Reveal flow before the page's actions."
         }
       }
     },
@@ -1668,6 +1700,20 @@
         }
       },
       "$comment": "v3 (designs/learning-studio v0.8): one investigation of a declared file, drawn by Analyze code in five views (explain, smells, solid, quality, refactor) with the code behind each claim under Reveal code."
+    },
+    "diagramId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "$comment": "The id of a diagram declared in content/workbench-learning-diagram; the loader (src/policy/learning-diagram.js) checks it exists."
+    },
+    "diagramFlowId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "$comment": "The id of a flow of the diagram it is offered with; the loader checks it exists."
     }
   }
 }
