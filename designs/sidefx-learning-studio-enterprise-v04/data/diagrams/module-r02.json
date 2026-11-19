@@ -32,12 +32,12 @@
   "notes": [
     { "node": "code", "label": "CPU profile", "icon": "gauge" },
     { "node": "gc", "label": "pause timeline", "icon": "clock" },
-    { "node": "thread-dump", "label": "lock or I/O waits", "icon": "lock" },
+    { "node": "thread-dump", "label": "lock, I/O or executor", "icon": "lock" },
     { "node": "store", "label": "access, retention", "icon": "shield-check" }
   ],
   "flows": [
     { "id": "r02-1", "label": "R02.1 High CPU is not automatically a GC problem", "unit": "R02.1", "edges": ["run", "allocate", "collect"] },
     { "id": "r02-2", "label": "R02.2 Requests blocked without high CPU", "unit": "R02.2", "edges": ["dump-threads", "correlate"] },
-    { "id": "r02-3", "label": "R02.3 Diagnose growth without leaking customer data", "unit": "R02.3", "edges": ["allocate", "dump-heap", "protect"] }
+    { "id": "r02-3", "label": "R02.3 Diagnose growth without leaking customer data", "unit": "R02.3", "edges": ["dump-heap", "protect"] }
   ]
 }

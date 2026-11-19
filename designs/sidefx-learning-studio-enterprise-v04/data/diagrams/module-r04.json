@@ -2,7 +2,7 @@
   "$schema": "../../contracts/diagram.draft.schema.json",
   "id": "module-r04",
   "kind": "teaching-example",
-  "derivedFrom": { "source": "specs/curriculum.json", "section": "R04 Resilience patterns and observability", "units": ["R04.1", "R04.2", "R04.3"] },
+  "derivedFrom": { "source": "specs/curriculum.json", "section": "R04 Resilience patterns and observability", "units": ["R04.1", "R04.2", "R04.3"], "system": { "source": "LEARNING-ARCHITECTURE.md", "section": "A target-neutral topology for teaching" } },
   "title": "Resilience Patterns and Observability",
   "subtitle": ["Retry", "Bulkhead", "Tracing"],
   "groups": [
@@ -18,7 +18,7 @@
     { "id": "analytics", "label": "Analytics provider", "icon": "cloud", "at": [1, 0] },
     { "id": "bulkhead", "label": "Bulkhead", "icon": "layers", "at": [1, 1] },
     { "id": "trace", "label": "Request trace", "icon": "eye", "at": [1, 2] },
-    { "id": "receipt", "label": "Evidence receipt", "icon": "document", "at": [1, 3] }
+    { "id": "receipt", "label": "Evidence receipts", "icon": "document", "at": [1, 3] }
   ],
   "edges": [
     { "id": "request", "from": "client", "to": "api" },
@@ -31,8 +31,7 @@
   ],
   "notes": [
     { "node": "client", "label": "unknown result", "icon": "clock" },
-    { "node": "database", "label": "no duplicate effect", "icon": "lock" },
-    { "node": "analytics", "label": "circuit breaker", "icon": "bolt" },
+    { "node": "database", "label": "idempotency boundary", "icon": "lock" },
     { "node": "trace", "label": "no secrets", "icon": "shield-check" }
   ],
   "flows": [
