@@ -1,0 +1,33 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "fixture-two-tier",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "diagrams/fixtures/README.md", "units": ["fixture"] },
+  "title": "Claim Before the Partner Call",
+  "subtitle": ["Callers", "Claim", "Partner", "Status"],
+  "groups": [
+    { "id": "submit", "label": "Submission", "icon": "lock", "nodes": ["callers", "service", "claim"], "caption": "Both callers read version 7; only one guarded update can commit." },
+    { "id": "after", "label": "After the Commit", "icon": "layers", "nodes": ["partner", "status", "cache"] }
+  ],
+  "nodes": [
+    { "id": "callers", "label": "Two callers", "icon": "users" },
+    { "id": "service", "label": "Settlement service", "icon": "cube" },
+    { "id": "claim", "label": "Spanner claim", "icon": "database", "tone": "violet" },
+    { "id": "partner", "label": "Partner API", "icon": "globe" },
+    { "id": "status", "label": "Status read", "icon": "eye" },
+    { "id": "cache", "label": "Memorystore", "icon": "chip" }
+  ],
+  "edges": [
+    { "id": "submit", "from": "callers", "to": "service" },
+    { "id": "commit", "from": "service", "to": "claim" },
+    { "id": "send", "from": "claim", "to": "partner", "label": { "text": "Send after commit", "icon": "bolt" } },
+    { "id": "ask", "from": "partner", "to": "status" },
+    { "id": "lookup", "from": "status", "to": "cache" }
+  ],
+  "notes": [
+    { "node": "partner", "label": "reply lost", "icon": "alert" },
+    { "node": "status", "label": "uncertain, not settled", "icon": "shield-check" },
+    { "node": "cache", "label": "older status", "icon": "clock" }
+  ],
+  "flow": ["submit", "commit", "send", "ask", "lookup"]
+}

@@ -35,6 +35,12 @@ const verified = (() => {
 const kb = (n) => (n >= 1024 ? `${(n / 1024).toFixed(1)} KB` : `${n} B`);
 const shot2 = (name, caption) => (existsSync(join(design, 'preview/diagrams', name + '.png')) ? html`<div class="shots"><figure><img src="preview/diagrams/${name}.png" alt="${caption}" loading="lazy"><figcaption>${caption}</figcaption></figure></div>` : '');
 const frames = [600, 1500, 2600, 3600, 5200, 6000].filter((t) => existsSync(join(design, 'preview/diagrams', `frame-${t}.png`)));
+const placed = existsSync(join(design, 'data/diagram-placements.json')) ? (() => {
+  const P = JSON.parse(readFileSync(join(design, 'data/diagram-placements.json'), 'utf8')).sections;
+  const ids = new Set(P.filter((p) => p.diagram).map((p) => p.diagram));
+  const flows = [...ids].reduce((n, id) => n + (JSON.parse(readFileSync(join(design, 'data/diagrams', id + '.json'), 'utf8')).flows?.length ?? 1), 0);
+  return { diagrams: ids.size, served: P.filter((p) => p.diagram).length, none: P.filter((p) => p.none).length, flows };
+})() : null;
 const fid = existsSync(join(design, 'preview/diagrams/fidelity.json')) ? (() => { const f = JSON.parse(readFileSync(join(design, 'preview/diagrams/fidelity.json'), 'utf8')); return `${f.mean} px on average (worst ${f.worst} px)`; })() : null;
 const shot = (name, device = 'desktop') => (existsSync(join(design, 'preview', `${name}-${device}.png`)) ? `preview/${name}-${device}.png` : null);
 const S = (file) => `screens/${file}`;
@@ -219,7 +225,7 @@ footer.end { padding: 36px 0 60px; color: var(--muted); font-size: 13.5px; }
   <h1>Five new courses, one way to teach them</h1>
   <p class="lede">The Learning Studio grows from one course to six without a second framework. The five new courses are lesson briefs with five worked labs, drawn by the same catalog, course page and five-activity lesson. Every code excerpt, standard, example and result says what kind of evidence it is.</p>
   <p class="meta"><b>DRAFT_NOT_ADMITTED</b> · 18 November 2026 · website <code>${websiteRevision.slice(0, 7)}</code> · Spring source <code>${springRevision.slice(0, 7)}</code> · handoff package bytes checked against <code>MANIFEST.json</code> (${Object.keys(manifest.files).length} files) · screen facts ${verified ? html`<span class="status ok">all ${facts.facts.length} hold</span>` : html`<span class="status no">not all hold: run scripts/verify.mjs</span>`}</p>
-  <nav class="toc" aria-label="On this page"><a href="#look">What to look at</a><a href="#changed">What changes</a><a href="#journey">The journey</a><a href="#evidence">Evidence labels</a><a href="#coverage">Coverage</a><a href="#contracts">Contracts</a><a href="#cost">Cost</a><a href="#infographics">Infographics</a><a href="#gates">Acceptance gates</a><a href="#package">Found in the package</a><a href="#handoff">Implementation handoff</a><a href="#build">Rebuild and check</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#look">What to look at</a><a href="#changed">What changes</a><a href="#journey">The journey</a><a href="#evidence">Evidence labels</a><a href="#coverage">Coverage</a><a href="#contracts">Contracts</a><a href="#cost">Cost</a><a href="#infographics">Diagrams</a><a href="#gates">Acceptance gates</a><a href="#package">Found in the package</a><a href="#handoff">Implementation handoff</a><a href="#build">Rebuild and check</a></nav>
   <div class="ask" id="look">
     <div>
       <h2>What to look at</h2>
@@ -358,8 +364,11 @@ footer.end { padding: 36px 0 60px; color: var(--muted); font-size: 13.5px; }
 </div></section>
 
 <section id="infographics"><div class="wrap">
-  <h2>Infographics from learning material</h2>
-  <p class="sub">A lab's sketch becomes a declared diagram (<a href="data/diagrams/request-authorization-architecture.json">data/diagrams/</a>, held by <a href="contracts/diagram.draft.schema.json">its contract</a>). One theme, measured from your reference image (<a href="data/diagram-theme.json">diagram-theme.json</a>), draws every diagram with the same type, colors, cards, pills, arrows, dashes and grid. The renderer (<a href="scripts/diagram.mjs">scripts/diagram.mjs</a>) writes SVG that animates: a dot travels each arrow of the flow in order, and each card and note lights as it arrives. Reduced motion hides the motion, and the lab's figure has a control that stops it.</p>
+  <h2>Diagrams from learning material</h2>
+  <p class="sub">Every diagram meets <a href="DIAGRAMS.md">the diagram standard</a>. A section's related units share one orchestrated diagram of the system they act on, each unit a named path through it: the case's people and scenarios, a module's briefs, a Spring module's investigations. The learner picks a path, its dot runs, and what is off it dims. One theme, measured from your reference image (<a href="data/diagram-theme.json">diagram-theme.json</a>), draws them all; the renderer (<a href="scripts/diagram.mjs">scripts/diagram.mjs</a>) lays each out on a grid, lints it and writes SVG. Reduced motion hides the motion, and each figure has a control that stops it.</p>
+  ${placed ? html`<p>${String(placed.diagrams)} diagrams serve ${String(placed.served)} sections, offering ${String(placed.flows)} named paths; ${String(placed.none)} sections have none, each with its reason, in <a href="data/diagram-placements.json">the placements</a>. A code excerpt never carries one.</p>` : ''}
+  ${existsSync(join(design, 'preview/diagrams/sheets/all.png')) ? html`<div class="shots"><figure><img src="preview/diagrams/sheets/all.png" alt="Every placed diagram, still, with its lint result" loading="lazy"><figcaption>Every placed diagram, still, with its lint result (<code>diagram.mjs --sheet</code>)</figcaption></figure></div>` : ''}
+  <h3>Lab 01, against your reference</h3>
   ${shot2('fidelity-pair', 'Your reference (top) and the generator’s output (bottom), drawn with the reference’s routing')}
   <p>Measured on 31 elements (text, icons, pills and arrows): the generator's output lands within ${fid ? fid : 'a few'} of the reference. The largest gap is the reference's own lettering in one note, which no real font reproduces.</p>
   <h3>One deliberate difference in the lab's version</h3>
@@ -367,9 +376,10 @@ footer.end { padding: 36px 0 60px; color: var(--muted); font-size: 13.5px; }
   ${shot2('request-authorization-architecture', 'The lab’s diagram, still')}
   ${frames.length ? html`<div class="frames">${frames.map((f) => html`<figure><img src="preview/diagrams/frame-${f}.png" alt="The flow at ${f} milliseconds" loading="lazy" width="836" height="471"><figcaption>${(f / 1000).toFixed(1)} s</figcaption></figure>`)}</div>` : ''}
   <h3>Make one</h3>
-  <pre>node designs/sidefx-learning-studio-enterprise-v04/scripts/diagram.mjs data/diagrams/&lt;id&gt;.json --png
+  <pre>node designs/sidefx-learning-studio-enterprise-v04/scripts/diagram.mjs --lint data/diagrams/&lt;id&gt;.json
+node designs/sidefx-learning-studio-enterprise-v04/scripts/diagram.mjs --sheet preview/diagrams/sheets/&lt;name&gt;.png data/diagrams/&lt;id&gt;.json
 node designs/sidefx-learning-studio-enterprise-v04/scripts/diagram-fidelity.mjs</pre>
-  <p class="muted">A diagram names the lab figure it draws (derivedFrom), and that figure stays its text version. Unpinned diagrams lay themselves out with the same rules the reference follows: tiers of cards, notes under their card, straight arrows between neighbours and routed ones between tiers.</p>
+  <p class="muted">A diagram names what it draws (derivedFrom): a lab's path figure, which stays its text version, or the units of a source it orchestrates. Diagrams other than lab 01 lay themselves out on the reference's grid: rows of cards, notes under their card, straight arrows between neighbours, drops between rows and the staircase.</p>
 </div></section>
 
 <section id="gates"><div class="wrap">

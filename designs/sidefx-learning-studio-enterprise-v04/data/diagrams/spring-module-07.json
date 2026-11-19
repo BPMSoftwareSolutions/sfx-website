@@ -1,0 +1,44 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "spring-module-07",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "../../src/content/workbench-learning-catalog.json", "section": "07 Operations, runtime profiles and JavaFX", "units": ["07.1", "07.2", "07.3", "07.4"] },
+  "title": "The Shared Service at Runtime",
+  "subtitle": ["Profiles", "Readiness", "Executor", "Presentation"],
+  "groups": [
+    { "id": "presentation", "label": "Presentation", "icon": "eye", "nodes": ["desktop", "browser"] },
+    { "id": "service", "label": "Shared service", "icon": "cube", "nodes": ["executor", "workbench", "gateway"] },
+    { "id": "operations", "label": "Operations", "icon": "gauge", "nodes": ["readiness"] },
+    { "id": "resources", "label": "Resources", "icon": "database", "nodes": ["database", "host"], "caption": "Use profiles to vary resources across environments while keeping one implementation." }
+  ],
+  "nodes": [
+    { "id": "desktop", "label": "JavaFX desktop", "icon": "layers", "at": [0, 0] },
+    { "id": "browser", "label": "Browser", "icon": "browser", "at": [0, 1] },
+    { "id": "executor", "label": "Task executor", "icon": "queue", "at": [1, 0] },
+    { "id": "workbench", "label": "WorkbenchService", "lines": ["Workbench", "Service"], "icon": "cube", "at": [1, 1] },
+    { "id": "gateway", "label": "HostGateway", "icon": "route", "at": [1, 2] },
+    { "id": "readiness", "label": "Actuator readiness", "icon": "check-circle", "at": [2, 0] },
+    { "id": "database", "label": "Consumer database", "icon": "database", "tone": "violet", "at": [2, 1] },
+    { "id": "host", "label": "Host", "icon": "server", "at": [2, 2] }
+  ],
+  "edges": [
+    { "id": "dispatch", "from": "desktop", "to": "executor" },
+    { "id": "run", "from": "executor", "to": "workbench" },
+    { "id": "request", "from": "browser", "to": "workbench" },
+    { "id": "send", "from": "workbench", "to": "gateway" },
+    { "id": "body", "from": "gateway", "to": "host", "label": { "text": "Open response bodies", "icon": "clock" } },
+    { "id": "query", "from": "workbench", "to": "database" },
+    { "id": "check", "from": "readiness", "to": "database" }
+  ],
+  "notes": [
+    { "node": "executor", "label": "bounded pool and queue", "icon": "gauge" },
+    { "node": "readiness", "label": "db, not the Host", "icon": "database" },
+    { "node": "database", "label": "file-backed by default", "icon": "file" }
+  ],
+  "flows": [
+    { "id": "07-1", "label": "07.1 Configuration, profiles and resource policies", "unit": "07.1", "edges": ["request", "query"] },
+    { "id": "07-2", "label": "07.2 Actuator and the readiness contract", "unit": "07.2", "edges": ["check", "request", "query"] },
+    { "id": "07-3", "label": "07.3 Executor bounds and shutdown", "unit": "07.3", "edges": ["dispatch", "run", "send", "body"] },
+    { "id": "07-4", "label": "07.4 Shared service, different presentation", "unit": "07.4", "edges": ["request", "dispatch", "run"] }
+  ]
+}

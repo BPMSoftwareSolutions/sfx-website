@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-enterprise-v04/contracts/diagram-placements.draft.schema.json",
+  "title": "Where learning diagrams appear (draft design contract, not admitted)",
+  "description": "data/diagram-placements.json: every section of the previews a diagram could serve, and what serves it: one diagram (with the flows it offers, the first picked) or nothing and why. Kinds of content that never carry a diagram are listed once. DIAGRAMS.md section 6 is the rule this record keeps.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "never", "sections"],
+  "properties": {
+    "$schema": { "const": "../contracts/diagram-placements.draft.schema.json" },
+    "never": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["where", "why"],
+        "properties": {
+          "where": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "why": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 80,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["section", "page"],
+        "properties": {
+          "section": {
+            "type": "string",
+            "pattern": "^(lab|case|module|spring-module|spring-lesson|practice):[A-Za-z0-9][A-Za-z0-9.-]*$",
+            "description": "lab:<lab id> (its Explore activity), case:<people|invariants|follow|providers|scenarios>, module:<module id>, spring-module:<NN>, spring-lesson:<id>, practice:<modernize|incident-<case id>|capstone>."
+          },
+          "page": { "type": "string", "minLength": 1, "maxLength": 80, "description": "The screen and section, in words." },
+          "diagram": { "$ref": "#/$defs/slug" },
+          "flows": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/slug" },
+            "description": "The diagram's flows this section offers, in order; the first is picked. All of them when absent."
+          },
+          "open": { "type": "boolean", "description": "Drawn open in the section rather than in a closed Reveal flow." },
+          "none": { "$ref": "#/$defs/text", "description": "Why this section has no diagram." }
+        },
+        "oneOf": [
+          { "required": ["diagram"], "not": { "required": ["none"] } },
+          { "required": ["none"], "not": { "anyOf": [{ "required": ["diagram"] }, { "required": ["flows"] }, { "required": ["open"] }] } }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 64 },
+    "text": { "type": "string", "minLength": 1, "maxLength": 400, "pattern": "^\\S(?:[\\s\\S]*\\S)?$" }
+  }
+}

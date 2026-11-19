@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "module-g04",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "specs/curriculum.json", "section": "G04 Memorystore and derived state", "units": ["G04.1", "G04.2", "G04.3"] },
+  "title": "Memorystore and Derived State",
+  "subtitle": ["Authority", "Outage", "Provider"],
+  "description": "A service reads a Valkey cache aside the authoritative transaction store. A cached status can be outdated; the store stays the source of truth. When the cache fails, the service falls back to the store under a bound. A Redis profile is compared with the Valkey profile before a swap.",
+  "groups": [
+    { "id": "provider-swap", "label": "Provider swap", "icon": "refresh", "nodes": ["redis"] },
+    { "id": "cache-aside", "label": "Cache-aside", "icon": "layers", "nodes": ["store", "service", "valkey"] }
+  ],
+  "nodes": [
+    { "id": "redis", "label": "Redis", "icon": "bolt", "at": [0, 2] },
+    { "id": "store", "label": "Transaction store", "icon": "database", "tone": "violet", "at": [1, 0] },
+    { "id": "service", "label": "Service", "icon": "cube", "at": [1, 1] },
+    { "id": "valkey", "label": "Valkey", "icon": "bolt", "at": [1, 2] }
+  ],
+  "edges": [
+    { "id": "lookup", "from": "service", "to": "valkey" },
+    { "id": "read", "from": "service", "to": "store" },
+    { "id": "swap", "from": "service", "to": "redis" }
+  ],
+  "notes": [
+    { "node": "store", "label": "source of truth", "icon": "check-circle" },
+    { "node": "service", "label": "bounded fallback", "icon": "gauge" },
+    { "node": "valkey", "label": "can be outdated", "icon": "alert" }
+  ],
+  "flows": [
+    { "id": "g04-1", "label": "G04.1 The cache disagrees with the database", "unit": "G04.1", "edges": ["lookup", "read"] },
+    { "id": "g04-2", "label": "G04.2 Cache outage under load", "unit": "G04.2", "edges": ["read"] },
+    { "id": "g04-3", "label": "G04.3 Choosing a managed cache", "unit": "G04.3", "edges": ["lookup", "swap"] }
+  ]
+}

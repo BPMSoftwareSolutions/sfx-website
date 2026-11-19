@@ -1,0 +1,32 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "lab-spanner-memorystore-reconciliation",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "data/labs/spanner-memorystore-reconciliation.json", "section": "explore", "units": ["spanner-claim", "cache-entry"] },
+  "title": "Settlement Claim & Status Cache",
+  "subtitle": ["Callers", "Transaction", "Partner", "Cache"],
+  "description": "Two clients submit the same settlement batch to the application, which claims it in Spanner inside a read-write transaction. Only after the commit does the call go to the settlement partner, whose reply can be lost. The application also caches status reads in Memorystore, a copy that can be out of date. The partner call, the partner’s reply and the cache stay outside the transaction: Spanner’s guarantees cover Spanner data.",
+  "groups": [
+    { "id": "callers", "label": "Callers", "icon": "users", "nodes": ["clients", "application"] },
+    { "id": "transaction", "label": "Read-write transaction", "icon": "lock", "nodes": ["spanner"] },
+    { "id": "outside", "label": "Outside the transaction", "icon": "alert", "nodes": ["cache", "partner"], "caption": "Spanner’s guarantees cover Spanner data." }
+  ],
+  "nodes": [
+    { "id": "clients", "label": "Two clients", "icon": "users", "at": [0, 0] },
+    { "id": "application", "label": "Application", "icon": "cube", "at": [0, 1] },
+    { "id": "spanner", "label": "Spanner", "icon": "database", "tone": "violet", "at": [0, 2] },
+    { "id": "cache", "label": "Memorystore cache", "icon": "chip", "tone": "violet", "at": [1, 1] },
+    { "id": "partner", "label": "Settlement partner", "icon": "globe", "at": [1, 2] }
+  ],
+  "edges": [
+    { "id": "submit", "from": "clients", "to": "application" },
+    { "id": "claim", "from": "application", "to": "spanner" },
+    { "id": "call", "from": "spanner", "to": "partner", "label": { "text": "Call after commit", "icon": "bolt" } },
+    { "id": "copy", "from": "application", "to": "cache" }
+  ],
+  "notes": [
+    { "node": "cache", "label": "copy can be out of date", "icon": "clock" },
+    { "node": "partner", "label": "reply can be lost", "icon": "alert" }
+  ],
+  "flow": ["submit", "claim", "call", "copy"]
+}

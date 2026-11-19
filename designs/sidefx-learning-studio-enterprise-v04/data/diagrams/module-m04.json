@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "module-m04",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "specs/curriculum.json", "section": "M04 Capability sovereignty and evidence", "units": ["M04.1", "M04.2", "M04.3"] },
+  "title": "Meaning and Provider Boundary",
+  "subtitle": ["Meaning", "Provider", "Evidence"],
+  "groups": [
+    { "id": "meaning", "label": "Meaning", "icon": "lock", "nodes": ["consumers", "contract", "check", "truth"] },
+    { "id": "provider-side", "label": "Provider", "icon": "route", "nodes": ["adapter", "provider"] }
+  ],
+  "nodes": [
+    { "id": "consumers", "label": "Consumers", "icon": "users", "at": [0, 0] },
+    { "id": "contract", "label": "Capability contract", "icon": "document", "at": [0, 1] },
+    { "id": "check", "label": "Result check", "icon": "shield-check", "at": [0, 2] },
+    { "id": "truth", "label": "Source of truth", "icon": "database", "tone": "violet", "at": [0, 3] },
+    { "id": "adapter", "label": "Provider adapter", "icon": "route", "at": [1, 1] },
+    { "id": "provider", "label": "Provider", "icon": "globe", "at": [1, 2] }
+  ],
+  "edges": [
+    { "id": "use", "from": "consumers", "to": "contract" },
+    { "id": "bind", "from": "contract", "to": "adapter" },
+    { "id": "call", "from": "adapter", "to": "provider" },
+    { "id": "respond", "from": "provider", "to": "check", "label": { "text": "API response", "icon": "bolt" } },
+    { "id": "record", "from": "check", "to": "truth" }
+  ],
+  "notes": [
+    { "node": "adapter", "label": "no authorization here", "icon": "lock" },
+    { "node": "provider", "label": "can change", "icon": "refresh" }
+  ],
+  "flows": [
+    { "id": "m04-1", "label": "M04.1 Who owns the meaning of the capability?", "unit": "M04.1", "edges": ["bind", "call", "respond", "record"] },
+    { "id": "m04-2", "label": "M04.2 Review a semantic change instead of chasing a diff", "unit": "M04.2", "edges": ["use", "bind", "call"] },
+    { "id": "m04-3", "label": "M04.3 Cross-apply to discover hidden assumptions", "unit": "M04.3", "edges": ["bind", "call", "respond"] }
+  ]
+}

@@ -38,7 +38,6 @@
       "As you open each piece of evidence, notice which question it answers. Is this token acceptable? Or may this caller perform this operation on this store’s batch?"
     ],
     "path": "request-path",
-    "diagram": "request-authorization-architecture",
     "reveals": [
       {
         "title": "Published specification: RFC 9700",

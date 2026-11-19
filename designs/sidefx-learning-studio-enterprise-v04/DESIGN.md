@@ -17,20 +17,24 @@ The Learning Studio goes from one course to six inside the existing Workbench sh
 - **Case study.** Retail Settlement & Reconciliation: who depends on it, eight invariants and the briefs that test them, the target-neutral path, candidate providers and the six scenarios.
 - **Principal path.** Each of PE-01 to PE-07 lists where the courses practice it.
 
-## Infographics
+## Diagrams
 
-A lab's sketch can be drawn as an infographic in the visual system of the reference image in [diagrams/reference/](diagrams/reference/). The diagram is data ([data/diagrams/](data/diagrams/), held by [its contract](contracts/diagram.draft.schema.json)): groups, cards, arrows, notes and the order the flow animates in. One theme ([data/diagram-theme.json](data/diagram-theme.json)), measured from the reference, gives every diagram the same type, colors, cards, pills, arrows, dashes and grid. [scripts/diagram.mjs](scripts/diagram.mjs) draws SVG and lays text out from Inter's recorded metrics ([scripts/diagram-metrics.mjs](scripts/diagram-metrics.mjs)). A glowing dot travels each arrow of the flow in order, and each card and its note light as it arrives. Reduced motion hides the motion; on the lab page a checkbox stops it without a script, and a text version lists the same steps beside the lab's original sketch.
+Every diagram meets [the diagram standard](DIAGRAMS.md). A section's related units share one orchestrated diagram of the system they act on, and each unit is a named path through it: the case's three people, its six scenarios, a module's briefs, a Spring module's investigations. The learner picks a path, its dot runs, and what is off it dims. A code excerpt never carries a diagram.
 
-[scripts/diagram-fidelity.mjs](scripts/diagram-fidelity.mjs) draws the lab's diagram with the reference's routing and measures 31 elements against the reference ([preview/diagrams/fidelity.json](preview/diagrams/fidelity.json)). The lab's own version differs in one connector. The reference draws the authenticated API request into the Spring service, and the lab's sketch sends it through Apigee, so the lab's diagram routes it into Apigee.
+A diagram is data ([data/diagrams/](data/diagrams/), held by [its contract](contracts/diagram.draft.schema.json)): groups, cards on a grid, arrows, notes and the named flows. One theme ([data/diagram-theme.json](data/diagram-theme.json)), measured from the reference image in [diagrams/reference/](diagrams/reference/), gives every diagram the same type, colors, cards, pills, arrows, dashes and grid. [scripts/diagram.mjs](scripts/diagram.mjs) lays it out, lints it and draws SVG, with text laid out from Inter's recorded metrics ([scripts/diagram-metrics.mjs](scripts/diagram-metrics.mjs)). Where each one appears, or why a section has none, is recorded in [data/diagram-placements.json](data/diagram-placements.json); [scripts/diagram-reveal.mjs](scripts/diagram-reveal.mjs) draws the figure (its path picker, a stop control and a text version) for both previews. Reduced motion hides the motion, and the stop control works without a script.
+
+[scripts/diagram-fidelity.mjs](scripts/diagram-fidelity.mjs) draws lab 01's diagram with the reference's routing and measures 31 elements against the reference ([preview/diagrams/fidelity.json](preview/diagrams/fidelity.json)). The lab's own version differs in one connector. The reference draws the authenticated API request into the Spring service, and the lab's sketch sends it through Apigee, so the lab's diagram routes it into Apigee.
 
 ```powershell
+node designs/sidefx-learning-studio-enterprise-v04/scripts/diagram.mjs --check
+node designs/sidefx-learning-studio-enterprise-v04/scripts/diagram.mjs --sheet preview/diagrams/sheets/all.png data/diagrams/<id>.json
 node designs/sidefx-learning-studio-enterprise-v04/scripts/diagram.mjs data/diagrams/<id>.json --png --frames 600,1500,2600
 node designs/sidefx-learning-studio-enterprise-v04/scripts/diagram-fidelity.mjs
 ```
 
 ## Pages the expansion leaves alone
 
-Projects, the project page, Spring Bootcamp's course page, the incident clinic, the modernization lab and the capstone review are the app's own page modules. They're drawn here unchanged, so the expanded sidebar shows on them. Spring's lesson 04.2 and its source reader open in [the existing Learning Studio design](../learning-studio/index.html).
+Projects, the project page, Spring Bootcamp's course page, the incident clinic, the modernization lab and the capstone review are the app's own page modules. They're drawn here unchanged, so the expanded sidebar shows on them, except that each Spring module and the modernization lab gain their diagram's closed Reveal flow where a placement names one. Spring's lesson 04.2 and its source reader open in [the existing Learning Studio design](../learning-studio/index.html).
 
 ## Files
 
@@ -44,7 +48,9 @@ Projects, the project page, Spring Bootcamp's course page, the incident clinic, 
 | `data/case-study.json` | The shared case's people, invariants and providers |
 | `data/copy.json` | The screens' own words (the built Studio's words are read from the app) |
 | `data/source-languages.json` | Proposed XML, SQL, HCL and Gherkin profiles for the reader's one classifier |
-| `data/diagrams/*.json`, `data/diagram-theme.json`, `data/diagram-font-metrics.json` | Infographics, their visual system, and Inter's recorded metrics |
+| `data/diagrams/*.json`, `data/diagram-theme.json`, `data/diagram-font-metrics.json` | Diagrams, their visual system, and Inter's recorded metrics |
+| `data/diagram-placements.json` | Where each diagram appears, and why a section has none |
+| `DIAGRAMS.md` | The standard every diagram meets |
 | `diagrams/reference/` | The reference image, its routing override and the regions the fidelity check measures |
 | `contracts/*.draft.schema.json` | The draft contracts the data, the view and the crawl are held to |
 | `screen-facts.json` | What a crawl must observe on the rendered pages; each fact has a check in `scripts/verify.mjs` |

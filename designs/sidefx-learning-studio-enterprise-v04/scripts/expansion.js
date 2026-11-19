@@ -22,14 +22,25 @@
     }
   }
 
-  // An infographic's stop control: the stylesheet hides the motion when it is checked; here the clock pauses too, so
-  // the flow resumes where it stopped. A device that asks for less motion starts with it stopped.
-  doc.querySelectorAll('[data-lx-motion]').forEach(function (box) {
-    var svg = box.closest('.lx-diagram') && box.closest('.lx-diagram').querySelector('svg');
+  // A diagram's stop control (diagram-reveal.css hides the motion when it is checked): here the clock pauses too, so the
+  // flow resumes where it stopped, and it pauses while its Reveal flow is closed. A device that asks for less motion
+  // starts with it stopped.
+  doc.querySelectorAll('[data-dg-motion]').forEach(function (box) {
+    var figure = box.closest('.dg-figure');
+    var svg = figure && figure.querySelector('svg.dg');
     if (!svg || !svg.pauseAnimations) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) box.checked = true;
-    var sync = function () { if (box.checked) svg.pauseAnimations(); else svg.unpauseAnimations(); };
+    var disclosure = box.closest('[data-flow-reveal]');
+    var preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (preference.matches) box.checked = true;
+    var sync = function () {
+      if (box.checked || preference.matches || (disclosure && !disclosure.open)) svg.pauseAnimations();
+      else svg.unpauseAnimations();
+    };
+    // Picking another flow starts its path from the beginning.
+    figure.querySelectorAll('.dg-pick-input').forEach(function (pick) { pick.addEventListener('change', function () { svg.setCurrentTime(0); }); });
     box.addEventListener('change', sync);
+    if (disclosure) disclosure.addEventListener('toggle', sync);
+    preference.addEventListener('change', sync);
     sync();
   });
 
@@ -66,7 +77,7 @@
       if (el.closest('dialog, .wb-sprite, [hidden], details:not([open]) > :not(summary)')) continue;
       var box = el.getBoundingClientRect();
       if (box.width && box.right > width + 1 && getComputedStyle(el).position !== 'fixed') {
-        var scroller = el.parentElement && el.parentElement.closest('pre, .wbm-tabs, .wb-ls-code-body, .lx-diagram-frame');
+        var scroller = el.parentElement && el.parentElement.closest('pre, .wbm-tabs, .wb-ls-code-body, .dg-frame');
         if (!scroller) wide.push((el.tagName.toLowerCase()) + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : '') + ' right=' + Math.round(box.right));
       }
     }

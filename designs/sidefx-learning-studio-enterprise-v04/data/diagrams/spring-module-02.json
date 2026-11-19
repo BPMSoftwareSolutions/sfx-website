@@ -1,0 +1,44 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "spring-module-02",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "../../src/content/workbench-learning-catalog.json", "section": "02 Spring MVC and presentation contracts", "units": ["02.1", "02.2", "02.3", "02.4"] },
+  "title": "Spring MVC and Presentation Contracts",
+  "subtitle": ["Request", "Rendered response", "Downstream"],
+  "groups": [
+    { "id": "request", "label": "Request", "icon": "route", "nodes": ["browser", "controller", "service", "gateway"] },
+    { "id": "response", "label": "Rendered response", "icon": "document", "nodes": ["renderer", "model"] },
+    { "id": "downstream", "label": "Downstream", "icon": "layers", "nodes": ["database", "host"] }
+  ],
+  "nodes": [
+    { "id": "browser", "label": "Browser", "icon": "browser", "at": [0, 0] },
+    { "id": "controller", "label": "WorkbenchController", "lines": ["Workbench", "Controller"], "icon": "nodes", "at": [0, 1] },
+    { "id": "service", "label": "WorkbenchService", "lines": ["Workbench", "Service"], "icon": "cube", "at": [0, 2] },
+    { "id": "gateway", "label": "HostGateway", "icon": "route", "at": [0, 3] },
+    { "id": "renderer", "label": "HTML renderer", "icon": "document", "at": [1, 0] },
+    { "id": "model", "label": "Model", "icon": "layers", "at": [1, 1] },
+    { "id": "database", "label": "Consumer database", "icon": "database", "tone": "violet", "at": [1, 2] },
+    { "id": "host", "label": "Host", "icon": "server", "at": [1, 3] }
+  ],
+  "edges": [
+    { "id": "request", "from": "browser", "to": "controller" },
+    { "id": "call", "from": "controller", "to": "service" },
+    { "id": "send", "from": "service", "to": "gateway" },
+    { "id": "admit", "from": "gateway", "to": "host" },
+    { "id": "store", "from": "service", "to": "database" },
+    { "id": "model", "from": "controller", "to": "model" },
+    { "id": "render", "from": "model", "to": "renderer" },
+    { "id": "respond", "from": "renderer", "to": "browser" }
+  ],
+  "notes": [
+    { "node": "renderer", "label": "escapes markup", "icon": "shield-check" },
+    { "node": "database", "label": "compare-and-set", "icon": "check-circle" },
+    { "node": "host", "label": "no additional admission", "icon": "x-circle" }
+  ],
+  "flows": [
+    { "id": "02-1", "unit": "02.1", "label": "02.1 Controller, model and redirect", "edges": ["request", "call", "store", "send", "admit", "model", "render", "respond"] },
+    { "id": "02-2", "unit": "02.2", "label": "02.2 Contract admission before delivery", "edges": ["request", "call", "store"] },
+    { "id": "02-3", "unit": "02.3", "label": "02.3 HTML rendering vs domain execution", "edges": ["call", "model", "render", "respond"] },
+    { "id": "02-4", "unit": "02.4", "label": "02.4 MockMvc across boundaries", "edges": ["request", "call", "model"] }
+  ]
+}

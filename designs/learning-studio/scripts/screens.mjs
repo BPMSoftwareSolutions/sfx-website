@@ -1,4 +1,5 @@
 import { sourceLine, sourceTerms } from './source-editor.mjs';
+import { diagramReveal } from '../../sidefx-learning-studio-enterprise-v04/scripts/diagram-reveal.mjs';
 
 // The Learning Studio's screens, drawn with the Workbench's own page language (src/views/pages): a kicker, the title and
 // a lede in .wb-page-head; .wb-section-h sections; .wb-proj-card links; the OV3 network's section tabs (a nav of
@@ -160,6 +161,7 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
     </div>
     ${section('Course outline', html`<div class="ls-stack">${course.modules.map((module) => disclosure(module.title, html`
         <p class="ls-module-outcome">${module.outcome}</p>
+        ${diagramReveal('spring-module:' + module.id, module.title)}
         ${module.lessons.map((item) => {
           const mapping = crosswalk.get(item.id);
           const [setup, task, evidence] = investigations[item.id];
@@ -181,6 +183,7 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
   const explore = () => html`
     ${lessonHead('explore')}
     ${section('The pull request', scenario(lab.case), 'Code review exercise')}
+    ${diagramReveal('spring-lesson:04.2', lesson.title)}
     <section id="explore" aria-labelledby="explore-heading">
       <div class="wb-section-h"><h2 id="explore-heading">Inspect the source</h2>${outLink(reader.href(sourcePath, '#L' + sourceSections[0].excerpts[0].firstLine), 'Read full source')}</div>
       <div class="ls-source-layout">
@@ -299,6 +302,7 @@ export function screenViews({ html, raw, icon, path, course, cases, assignment, 
   const modernize = () => html`
     ${head('release', 'Practice', 'Modernization lab', 'A legacy PHP portal and a Spring app both show account history. Compare four ways to change the read while keeping the same access rules and results for customers.')}
     <div class="ls-primary-panel">${note('Practice scenario')}</div>
+    ${diagramReveal('practice:modernize', 'Compare the account-history reads')}
     ${section('What customers can count on', html`<div class="ls-two">
       <div class="ls-panel"><h3>Account history remains correct</h3><p>Customers should see the same records they’re allowed to read and the same error states, even if you roll back the change.</p></div>
       <div class="ls-panel"><h3>Versioned read boundary</h3><p>The team that owns account history defines what the records mean and who can see them. Both implementations have to pass the same contract checks.</p></div>

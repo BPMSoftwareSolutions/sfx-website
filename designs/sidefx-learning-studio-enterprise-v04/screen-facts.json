@@ -136,7 +136,18 @@
         "B05",
         "C01"
       ],
-      "observable": "Where a lab declares an infographic, Explore draws it as an image with its own title and description, labeled a teaching example. A dot travels each edge of its flow in order. Reduced motion hides the motion, a checkbox stops it without a script, and a text version lists the same steps beside the lab’s original sketch."
+      "observable": "Where its placement names one, a lab’s diagram stands open in Explore, its path figure (when the lab has one) the last part of the diagram’s text version. No other lab activity draws a diagram."
+    },
+    {
+      "id": "all-diagrams",
+      "screen": "all",
+      "gates": [
+        "A05",
+        "B01",
+        "B05",
+        "C01"
+      ],
+      "observable": "Every section data/diagram-placements.json gives a diagram draws that diagram, and a section placed with none draws none. Each is an image with its own title and description, labeled a teaching example, with one radio per placed flow when it has several, a dot on every edge of every flow, a stop control, its motion hidden under reduced motion, and a text version naming every placed flow’s steps; it stands open where placed open and otherwise sits in a closed Reveal flow. No code reveal holds a diagram."
     },
     {
       "id": "lab-predict-get",

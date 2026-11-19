@@ -4,35 +4,363 @@
   "title": "The infographic visual system (draft design contract, not admitted)",
   "description": "Every color, size, radius, dash, effect and motion setting the infographic renderer draws with, measured from its reference image. Diagrams carry no visual values of their own, so every learning infographic looks like one family. In the website this becomes a policy file (src/policy/*.json), never literals in code.",
   "type": "object",
-  "required": ["$schema", "font", "canvas", "header", "group", "groupLabel", "node", "edge", "edgeLabel", "note", "caption", "icons", "motion"],
+  "required": [
+    "$schema",
+    "font",
+    "canvas",
+    "header",
+    "group",
+    "groupLabel",
+    "node",
+    "edge",
+    "edgeLabel",
+    "note",
+    "caption",
+    "icons",
+    "motion",
+    "auto",
+    "page"
+  ],
   "properties": {
-    "$schema": { "const": "../contracts/diagram-theme.draft.schema.json" },
-    "font": {
-      "type": "object", "additionalProperties": false, "required": ["family", "stylesheet"],
-      "properties": { "family": { "type": "string", "minLength": 1 }, "stylesheet": { "type": "string", "format": "uri" } }
+    "$schema": {
+      "const": "../contracts/diagram-theme.draft.schema.json"
     },
-    "canvas": { "type": "object", "required": ["size", "background", "grid"] },
-    "header": { "type": "object", "required": ["icon", "divider", "title", "subtitle"] },
-    "group": { "type": "object", "required": ["radius", "stroke", "width", "dash"] },
-    "groupLabel": { "type": "object", "required": ["height", "radius", "size", "weight", "fill", "stroke"] },
-    "node": {
-      "type": "object", "required": ["radius", "strokeWidth", "weight", "color", "sizes", "tones", "twoLineLift"],
+    "font": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family",
+        "stylesheet"
+      ],
       "properties": {
-        "sizes": { "type": "object", "required": ["md", "lg"], "additionalProperties": { "type": "object", "required": ["height", "minWidth", "padX", "gap", "iconSize", "text", "lineHeight", "iconGap"] } },
-        "tones": { "type": "object", "required": ["blue", "cyan", "violet"], "additionalProperties": { "type": "object", "required": ["fill", "stroke", "icon", "inner", "glow"], "properties": { "fill": { "type": "array", "minItems": 3, "maxItems": 3 }, "stroke": { "type": "array", "minItems": 4, "maxItems": 4 } } } }
+        "family": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stylesheet": {
+          "type": "string",
+          "format": "uri"
+        }
       }
     },
-    "edge": { "type": "object", "required": ["color", "width", "radius", "inset", "glow", "head"] },
-    "edgeLabel": { "type": "object", "required": ["height", "size", "weight", "fill", "stroke", "leader", "junction", "cap"] },
-    "note": { "type": "object", "required": ["height", "radius", "size", "weight", "fill", "stroke", "leader", "offset"] },
-    "caption": { "type": "object", "required": ["size", "weight", "style", "color"] },
-    "icons": { "type": "object", "required": ["stroke"] },
-    "motion": {
-      "type": "object", "required": ["speed", "dwell", "rest", "dot", "pulse"],
+    "canvas": {
+      "type": "object",
+      "required": [
+        "size",
+        "background",
+        "grid"
+      ]
+    },
+    "header": {
+      "type": "object",
+      "required": [
+        "icon",
+        "divider",
+        "title",
+        "subtitle"
+      ]
+    },
+    "group": {
+      "type": "object",
+      "required": [
+        "radius",
+        "stroke",
+        "width",
+        "dash"
+      ]
+    },
+    "groupLabel": {
+      "type": "object",
+      "required": [
+        "height",
+        "radius",
+        "size",
+        "weight",
+        "fill",
+        "stroke"
+      ]
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "radius",
+        "strokeWidth",
+        "weight",
+        "color",
+        "sizes",
+        "tones",
+        "twoLineLift"
+      ],
       "properties": {
-        "speed": { "type": "number", "minimum": 60, "maximum": 2000, "description": "Diagram units per second the dot travels." },
-        "dwell": { "type": "number", "minimum": 0, "maximum": 3, "description": "Seconds the dot spends passing through a node." },
-        "rest": { "type": "number", "minimum": 0, "maximum": 6, "description": "Seconds between the end of the flow and its next start." }
+        "sizes": {
+          "type": "object",
+          "required": [
+            "md",
+            "lg"
+          ],
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "height",
+              "minWidth",
+              "padX",
+              "gap",
+              "iconSize",
+              "text",
+              "lineHeight",
+              "iconGap"
+            ]
+          }
+        },
+        "tones": {
+          "type": "object",
+          "required": [
+            "blue",
+            "cyan",
+            "violet"
+          ],
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "fill",
+              "stroke",
+              "icon",
+              "inner",
+              "glow"
+            ],
+            "properties": {
+              "fill": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "stroke": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4
+              }
+            }
+          }
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "color",
+        "width",
+        "radius",
+        "inset",
+        "glow",
+        "head"
+      ]
+    },
+    "edgeLabel": {
+      "type": "object",
+      "required": [
+        "height",
+        "size",
+        "weight",
+        "fill",
+        "stroke",
+        "leader",
+        "junction",
+        "cap"
+      ]
+    },
+    "note": {
+      "type": "object",
+      "required": [
+        "height",
+        "radius",
+        "size",
+        "weight",
+        "fill",
+        "stroke",
+        "leader",
+        "offset"
+      ]
+    },
+    "caption": {
+      "type": "object",
+      "required": [
+        "size",
+        "weight",
+        "style",
+        "color"
+      ]
+    },
+    "icons": {
+      "type": "object",
+      "required": [
+        "stroke"
+      ]
+    },
+    "motion": {
+      "type": "object",
+      "required": [
+        "speed",
+        "dwell",
+        "rest",
+        "dot",
+        "pulse"
+      ],
+      "properties": {
+        "speed": {
+          "type": "number",
+          "minimum": 60,
+          "maximum": 2000,
+          "description": "Diagram units per second the dot travels."
+        },
+        "dwell": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "Seconds the dot spends passing through a node."
+        },
+        "rest": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 6,
+          "description": "Seconds between the end of the flow and its next start."
+        }
+      }
+    },
+    "auto": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The grid a diagram without pinned geometry is laid out on (scripts/diagram.mjs layoutGrid): margins, the channel between rows, where a label sits beside its run, the space between groups, and the widest a card may grow; measured from the reference where it shows them.",
+      "required": [
+        "top",
+        "topBare",
+        "left",
+        "right",
+        "bottom",
+        "tierGap",
+        "gutter",
+        "channelInset",
+        "labelLift",
+        "labelOffset",
+        "junctionDrop",
+        "labelMargin",
+        "captionBelow",
+        "captionAbove",
+        "groupGap",
+        "elbowDrop",
+        "elbowStagger",
+        "elbowChannel",
+        "emptyColumn",
+        "minWidth",
+        "maxNodeWidth",
+        "noteInset",
+        "pillClearance"
+      ],
+      "properties": {
+        "top": {
+          "type": "number"
+        },
+        "topBare": {
+          "type": "number"
+        },
+        "left": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        },
+        "bottom": {
+          "type": "number"
+        },
+        "tierGap": {
+          "type": "number"
+        },
+        "gutter": {
+          "type": "number"
+        },
+        "channelInset": {
+          "type": "number"
+        },
+        "labelLift": {
+          "type": "number"
+        },
+        "labelOffset": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          }
+        },
+        "junctionDrop": {
+          "type": "number"
+        },
+        "labelMargin": {
+          "type": "number"
+        },
+        "captionBelow": {
+          "type": "number"
+        },
+        "captionAbove": {
+          "type": "number"
+        },
+        "groupGap": {
+          "type": "number"
+        },
+        "elbowDrop": {
+          "type": "number"
+        },
+        "elbowStagger": {
+          "type": "number"
+        },
+        "elbowChannel": {
+          "type": "number"
+        },
+        "emptyColumn": {
+          "type": "number"
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 320
+        },
+        "maxNodeWidth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "md",
+            "lg"
+          ],
+          "properties": {
+            "md": {
+              "type": "number"
+            },
+            "lg": {
+              "type": "number"
+            }
+          }
+        },
+        "noteInset": {
+          "type": "number",
+          "description": "The least space between a note and its group's outline."
+        },
+        "pillClearance": {
+          "type": "number",
+          "description": "The least space kept between a group's label pill and an edge's label pill, where the group's top edge has room."
+        }
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scale"
+      ],
+      "description": "How a page draws a diagram: at this fraction of its own units, so type is one size across diagrams; a narrower panel shrinks it, a phone scrolls it.",
+      "properties": {
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        }
       }
     }
   }

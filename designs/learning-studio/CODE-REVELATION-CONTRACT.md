@@ -234,3 +234,9 @@ Use one tooltip for the editor wherever the Studio shows source, examples or pro
 Author terms in [the glossary](code-hints.json) using [the draft schema](contracts/code-hints.draft.schema.json). Match a lesson note to its pinned source and line. For other tokens, look up the language and spelling, then try the shared glossary. Where the grammar can only tell you the role, label the tooltip **Syntax guide** and point the reader to the declaration or import. Only a known declaration can establish a type, method or annotation’s identity. Words inside comments and strings keep their original syntax coloring.
 
 Use the same renderer for published excerpts, full files, Markdown fences, comparisons and Reveal code. Keep the source text, original line numbers and evidence labels intact. Load the glossary once and put only term references in the editor markup.
+
+## 13. Reveal flow
+
+Diagrams meet [the diagram standard](../sidefx-learning-studio-enterprise-v04/DIAGRAMS.md). A code excerpt never carries one: the excerpt is explained by its note and its term cards.
+
+Each module has one orchestrated diagram of the system its investigations act on, in a closed **Reveal flow** under the module's outcome. Each investigation with a path through that system is a named flow; the learner picks one and the diagram dims what is off its path. Lesson 04.2 shows module 04's diagram with its own path picked first. Where a module's diagram sits, or why it has none, is recorded in [the placements](../sidefx-learning-studio-enterprise-v04/data/diagram-placements.json). The owner, 2026-11-19: “We need orchestration. Like this one should have been one orchestrated diagram.”

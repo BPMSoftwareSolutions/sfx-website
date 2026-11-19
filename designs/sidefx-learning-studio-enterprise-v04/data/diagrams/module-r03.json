@@ -1,0 +1,42 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "module-r03",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "specs/curriculum.json", "section": "R03 Kubernetes operations and network diagnosis", "units": ["R03.1", "R03.2", "R03.3"] },
+  "title": "Kubernetes Operations and Network Diagnosis",
+  "subtitle": ["Hops", "Resources", "Restarts"],
+  "groups": [
+    { "id": "path", "label": "Request path", "icon": "route", "nodes": ["dns", "gateway", "service", "endpoints"] },
+    { "id": "runtime", "label": "Resources and restarts", "icon": "server", "nodes": ["hpa", "scheduler", "node", "pod"] }
+  ],
+  "nodes": [
+    { "id": "dns", "label": "DNS", "icon": "globe", "at": [0, 0] },
+    { "id": "gateway", "label": "Gateway", "icon": "route", "at": [0, 1] },
+    { "id": "service", "label": "Service", "icon": "funnel", "at": [0, 2] },
+    { "id": "endpoints", "label": "Endpoints", "icon": "queue", "at": [0, 3] },
+    { "id": "hpa", "label": "HPA", "icon": "gauge", "at": [1, 0] },
+    { "id": "scheduler", "label": "Scheduler", "icon": "gear", "at": [1, 1] },
+    { "id": "node", "label": "Node", "icon": "server", "at": [1, 2] },
+    { "id": "pod", "label": "Pod", "icon": "cube", "at": [1, 3] }
+  ],
+  "edges": [
+    { "id": "resolve", "from": "dns", "to": "gateway" },
+    { "id": "forward", "from": "gateway", "to": "service" },
+    { "id": "select", "from": "service", "to": "endpoints" },
+    { "id": "reach", "from": "endpoints", "to": "pod" },
+    { "id": "scale", "from": "hpa", "to": "scheduler" },
+    { "id": "place", "from": "scheduler", "to": "node" },
+    { "id": "run", "from": "node", "to": "pod" }
+  ],
+  "notes": [
+    { "node": "service", "label": "selector must match", "icon": "funnel" },
+    { "node": "scheduler", "label": "CPU requests", "icon": "gauge" },
+    { "node": "node", "label": "CPU limits", "icon": "alert" },
+    { "node": "pod", "label": "liveness probe", "icon": "check-circle" }
+  ],
+  "flows": [
+    { "id": "r03-1", "label": "R03.1 A request never reaches the Pod", "unit": "R03.1", "edges": ["resolve", "forward", "select", "reach"] },
+    { "id": "r03-2", "label": "R03.2 A rollout causes resource starvation", "unit": "R03.2", "edges": ["scale", "place", "run"] },
+    { "id": "r03-3", "label": "R03.3 Why did the Pod restart?", "unit": "R03.3", "edges": ["run"] }
+  ]
+}

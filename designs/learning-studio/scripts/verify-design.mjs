@@ -64,6 +64,21 @@ for(const screen of expected){
 }
 const investigation=read('code-analysis.json');
 const analysisPage=fs.readFileSync(path.join(root,view.analysis.file),'utf8');
+const coursePage=fs.readFileSync(path.join(root,'course.html'),'utf8');
+// Diagrams (../sidefx-learning-studio-enterprise-v04/DIAGRAMS.md): one per module where its placement names one, never one
+// per investigation, never inside a code reveal, and nothing left of the earlier per-step flows.
+const placements=new Map(JSON.parse(fs.readFileSync(path.join(root,'../sidefx-learning-studio-enterprise-v04/data/diagram-placements.json'),'utf8')).sections.map((p)=>[p.section,p]));
+for(const [section,p] of placements){
+ if(!/^spring-(module|lesson):/.test(section)) continue;
+ const page=section.startsWith('spring-lesson:')?fs.readFileSync(path.join(root,'lesson.html'),'utf8'):coursePage;
+ const drawn=page.includes(`<details class="dg-reveal" data-flow-reveal data-section="${section}">`);
+ assert(drawn===Boolean(p.diagram),p.diagram?`${section} does not draw ${p.diagram}`:`${section} is placed with none but draws a diagram`);
+}
+for(const [, investigation] of coursePage.matchAll(/data-investigation="[^"]*">([\s\S]*?)<\/article>/g)) assert(!investigation.includes('class="dg-figure"'),'An investigation carries its own diagram');
+for(const page of [analysisPage,...view.screens.map(({file})=>fs.readFileSync(path.join(root,file),'utf8'))]){
+ for(const [reveal] of page.matchAll(/<details class="ls-rationale ls-code-reveal">[\s\S]*?<\/details>/g)) assert(!reveal.includes('class="dg-figure"'),'A code reveal holds a diagram');
+ assert(!/wb-flow-|data-flow-pair/.test(page),'A per-step flow from the earlier design remains');
+}
 const readerName=path.basename(investigation.subject.path)+'.html';
 const pinnedReader=fs.readFileSync(path.join(root,'source',readerName),'utf8');
 assert(review.includes(`href="${view.analysis.file}"`),'Review cannot reach the code investigation');

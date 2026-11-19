@@ -1,0 +1,35 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "module-m01",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "specs/curriculum.json", "section": "M01 Incremental modernization", "units": ["M01.1", "M01.2", "M01.3"] },
+  "title": "Modernizing the Settlement Read",
+  "subtitle": ["Legacy read", "New read", "Schema"],
+  "groups": [
+    { "id": "existing", "label": "Existing read", "icon": "server", "nodes": ["consumers", "seam", "erp"] },
+    { "id": "compatibility", "label": "Schema compatibility", "icon": "layers", "nodes": ["new-read", "schema"], "caption": "Modernize expensive responsibilities without stranding existing systems." }
+  ],
+  "nodes": [
+    { "id": "consumers", "label": "Consumers", "icon": "users", "at": [0, 0] },
+    { "id": "seam", "label": "Strangler seam", "icon": "route", "at": [0, 1] },
+    { "id": "erp", "label": "ERP settlement read", "lines": ["ERP", "settlement read"], "icon": "server", "at": [0, 2] },
+    { "id": "new-read", "label": "New read", "icon": "cube", "at": [1, 1] },
+    { "id": "schema", "label": "Schema", "icon": "database", "tone": "violet", "at": [1, 2] }
+  ],
+  "edges": [
+    { "id": "call", "from": "consumers", "to": "seam" },
+    { "id": "legacy", "from": "seam", "to": "erp" },
+    { "id": "switch", "from": "seam", "to": "new-read", "label": { "text": "Traffic switch", "icon": "route" } },
+    { "id": "legacy-schema", "from": "erp", "to": "schema" },
+    { "id": "new-schema", "from": "new-read", "to": "schema" }
+  ],
+  "notes": [
+    { "node": "new-read", "label": "only approved variance", "icon": "scale" },
+    { "node": "schema", "label": "expand, then contract", "icon": "layers" }
+  ],
+  "flows": [
+    { "id": "m01-1", "label": "M01.1 Keep the useful legacy system", "unit": "M01.1", "edges": ["call", "legacy", "legacy-schema"] },
+    { "id": "m01-2", "label": "M01.2 Compare before switching", "unit": "M01.2", "edges": ["legacy", "switch"] },
+    { "id": "m01-3", "label": "M01.3 Cut over without losing rollback", "unit": "M01.3", "edges": ["call", "switch", "new-schema", "legacy", "legacy-schema"] }
+  ]
+}

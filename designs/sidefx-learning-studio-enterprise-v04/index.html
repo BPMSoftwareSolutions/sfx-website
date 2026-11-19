@@ -120,7 +120,7 @@ footer.end { padding: 36px 0 60px; color: var(--muted); font-size: 13.5px; }
         <li>Standards open in the Studio; the publisher's page is provenance.</li>
         <li>Assessment mode opens code and reasoning only after an answer.</li>
         <li>Google Cloud Reliability Engineering leaves the planned list: two new courses cover it.</li>
-        <li>Infographics are data: one theme measured from your reference image draws every one.</li>
+        <li>Open Reveal flow beside code, course investigations and case-study scenarios.</li>
       </ul>
     </div>
   </div>
@@ -287,17 +287,18 @@ footer.end { padding: 36px 0 60px; color: var(--muted); font-size: 13.5px; }
 
 <section id="infographics"><div class="wrap">
   <h2>Infographics from learning material</h2>
-  <p class="sub">A lab's sketch becomes a declared diagram (<a href="data/diagrams/request-authorization-architecture.json">data/diagrams/</a>, held by <a href="contracts/diagram.draft.schema.json">its contract</a>). One theme, measured from your reference image (<a href="data/diagram-theme.json">diagram-theme.json</a>), draws every diagram with the same type, colors, cards, pills, arrows, dashes and grid. The renderer (<a href="scripts/diagram.mjs">scripts/diagram.mjs</a>) writes SVG that animates: a dot travels each arrow of the flow in order, and each card and note lights as it arrives. Reduced motion hides the motion, and the lab's figure has a control that stops it.</p>
+  <p class="sub">Open <b>Reveal flow</b> beside code or a scenario to follow what happens. A marker traces the arrows as each step lights up. Start with the <a href="screens/case-study.html">retail case study</a>, a <a href="screens/course-spring-bootcamp.html">Spring investigation</a> or <a href="screens/lab-apigee-oauth-trust-boundary.html#wb-ls-explore">Lab 01’s architecture diagram</a>.</p>
+  <p>The compact diagrams use <a href="data/flows.json">authored flow steps</a>. The larger Lab 01 diagram keeps its <a href="data/diagrams/request-authorization-architecture.json">node and edge layout</a>. Both have a stop control and honor reduced motion.</p>
   <div class="shots"><figure><img src="preview/diagrams/fidelity-pair.png" alt="Your reference (top) and the generator’s output (bottom), drawn with the reference’s routing" loading="lazy"><figcaption>Your reference (top) and the generator’s output (bottom), drawn with the reference’s routing</figcaption></figure></div>
   <p>Measured on 31 elements (text, icons, pills and arrows): the generator's output lands within 1.36 px on average (worst 9 px) of the reference. The largest gap is the reference's own lettering in one note, which no real font reproduces.</p>
   <h3>One deliberate difference in the lab's version</h3>
-  <p>Your reference draws the authenticated API request straight into the Spring service. Read with a moving dot, that says the browser skips Apigee. Your sketch and the lab say the opposite (<code>browser/client -&gt; Apigee API proxy -&gt; Spring service</code>), so the lab's diagram routes that one connector into Apigee. Everything else is the reference. To draw the reference's routing, set <code>edges[client-gateway].to</code> to <code>spring</code>, as <a href="diagrams/reference/request-authorization-architecture.overrides.json">the fidelity check</a> does.</p>
+  <p>In the lab, the client sends the request to Apigee. Apigee runs its token and traffic checks before forwarding the request to Spring, which decides domain permissions.</p>
   <div class="shots"><figure><img src="preview/diagrams/request-authorization-architecture.png" alt="The lab’s diagram, still" loading="lazy"><figcaption>The lab’s diagram, still</figcaption></figure></div>
   <div class="frames"><figure><img src="preview/diagrams/frame-600.png" alt="The flow at 600 milliseconds" loading="lazy" width="836" height="471"><figcaption>0.6 s</figcaption></figure><figure><img src="preview/diagrams/frame-1500.png" alt="The flow at 1500 milliseconds" loading="lazy" width="836" height="471"><figcaption>1.5 s</figcaption></figure><figure><img src="preview/diagrams/frame-2600.png" alt="The flow at 2600 milliseconds" loading="lazy" width="836" height="471"><figcaption>2.6 s</figcaption></figure><figure><img src="preview/diagrams/frame-3600.png" alt="The flow at 3600 milliseconds" loading="lazy" width="836" height="471"><figcaption>3.6 s</figcaption></figure><figure><img src="preview/diagrams/frame-5200.png" alt="The flow at 5200 milliseconds" loading="lazy" width="836" height="471"><figcaption>5.2 s</figcaption></figure><figure><img src="preview/diagrams/frame-6000.png" alt="The flow at 6000 milliseconds" loading="lazy" width="836" height="471"><figcaption>6.0 s</figcaption></figure></div>
   <h3>Make one</h3>
   <pre>node designs/sidefx-learning-studio-enterprise-v04/scripts/diagram.mjs data/diagrams/&lt;id&gt;.json --png
 node designs/sidefx-learning-studio-enterprise-v04/scripts/diagram-fidelity.mjs</pre>
-  <p class="muted">A diagram names the lab figure it draws (derivedFrom), and that figure stays its text version. Unpinned diagrams lay themselves out with the same rules the reference follows: tiers of cards, notes under their card, straight arrows between neighbours and routed ones between tiers.</p>
+  <p class="muted">The Lab 01 diagram names its source sketch by reference. Its text alternative follows the same edges as the animation.</p>
 </div></section>
 
 <section id="gates"><div class="wrap">

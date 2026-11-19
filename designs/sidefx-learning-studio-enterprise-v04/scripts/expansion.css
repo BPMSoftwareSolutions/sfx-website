@@ -28,9 +28,9 @@
 .lx-quote p + p{margin-top:6px}
 .lx-quote footer{margin-top:8px}
 .lx-rests{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
-.lx-retain{display:grid;gap:10px;list-style:none;padding:0}
+.lx-retain{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;list-style:none;padding:0}
 .lx-retain li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px;font-size:13.5px}
-.lx-retain li > span:last-child{flex:1 1 260px;min-width:0}
+.lx-retain li > span:last-child{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
 .lx-legend > div{grid-template-columns:max-content minmax(0,1fr);column-gap:14px}
 .lx-legend dt{display:flex;align-items:center}
 .lx-panel-h{margin-bottom:8px;font-size:14px}
@@ -98,17 +98,7 @@ a.lx-chip:hover{color:var(--text);border-color:var(--line-2)}
 @media (max-width:600px){
   .lx-crosswalk li{grid-template-columns:minmax(0,1fr)}
   .lx-side-group .wb-ls-side-row{padding-left:24px}
+  .wb-ls-actions .wb-btn{white-space:normal;min-width:0;max-width:100%;height:auto}
 }
 
-/* An infographic: the drawing at the panel's width, its stop control, and its text version. */
-.lx-diagram{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .lx-diagram-item{margin-bottom:14px}
-.lx-diagram-frame{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
-.lx-diagram-frame svg{display:block;width:100%;height:auto}
-@media (max-width:767px){.lx-diagram-frame svg{min-width:720px}}
-.lx-diagram:has(.lx-motion-stop:checked) .dg-motion{display:none}
-.lx-diagram-tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
-.lx-motion{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--text);cursor:pointer}
-.lx-motion input{width:15px;height:15px;accent-color:var(--accent)}
-.lx-diagram-text{display:grid;gap:8px;margin-top:8px;font-size:13.5px}
-.lx-diagram-text p{margin:0}

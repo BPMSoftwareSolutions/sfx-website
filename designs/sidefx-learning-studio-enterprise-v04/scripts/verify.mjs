@@ -53,6 +53,10 @@ const labFiles = (lab) => [...lab.tabs.map((t) => t.file), lab.assessment.file];
 const studioPages = [...pages.keys()].filter((f) => !['outside.html', 'projects.html', 'project.html'].includes(f));
 const tabFile = (lab, tab) => lab.tabs.find((t) => t.tab === tab).file;
 
+const placements = new Map(JSON.parse(readFileSyncSafe(join(design, 'data/diagram-placements.json'), 'utf8')).sections.map((p) => [p.section, p]));
+const figureOf = (markup, section) => between(markup, new RegExp(`<figure class="dg-figure"[^>]*data-section="${section.replace(/[.]/g, '\\.')}"`), '</figure>');
+const insideReveal = (markup, section) => new RegExp(`<details class="dg-reveal" data-flow-reveal data-section="${section.replace(/[.]/g, '\\.')}">`).test(markup);
+
 const problems = [];
 const expect = (ok, where, message) => { if (!ok) problems.push(`${where}: ${message}`); };
 
@@ -275,31 +279,64 @@ const checks = {
     }
   },
   'lab-diagram'() {
-    const theme = JSON.parse(readFileSyncSafe(join(design, 'data/diagram-theme.json')));
+    // A lab's placed diagram stands open in Explore, its path figure as the last part of its text version.
     for (const lab of view.labs) {
-      const d = labData.get(lab.id);
-      if (!d.explore.diagram) continue;
+      const p = placements.get('lab:' + lab.id);
+      if (!p?.diagram) continue;
       const f = tabFile(lab, 'explore');
-      const fig = between(page(f), /<figure class="wb-ls-evidence lx-diagram"/, '</figure>');
-      expect(fig, f, 'the declared infographic is not drawn');
+      const fig = figureOf(page(f), p.section);
+      expect(fig && !insideReveal(page(f), p.section), f, 'the lab diagram is not drawn open in Explore');
+      const d = labData.get(lab.id);
+      if (fig && d.explore.path) expect(has(fig, X.diagram.sketch), f, 'the text version lacks the lab’s path figure');
+      for (const tab of lab.tabs.filter((t) => t.tab !== 'explore')) expect(!page(tab.file).includes('class="dg-figure"'), tab.file, 'a lab activity other than Explore draws a diagram');
+    }
+  },
+  'all-diagrams'() {
+    const theme = JSON.parse(readFileSyncSafe(join(design, 'data/diagram-theme.json')));
+    const files = {
+      lab: (k) => tabFile(view.labs.find((l) => l.id === k), 'explore'),
+      case: () => 'case-study.html',
+      module: (k) => `course-${CUR.paths.find((c) => c.modules.some((m) => m.id === k)).id}.html`,
+      'spring-module': () => 'course-spring-bootcamp.html',
+      practice: (k) => ({ modernize: 'modernization-lab.html', capstone: 'capstone-review.html' })[k] ?? 'incident-clinic.html',
+    };
+    for (const p of placements.values()) {
+      const [kind, key] = p.section.split(/:(.*)/s);
+      if (!files[kind]) continue;
+      const f = files[kind](key);
+      const fig = figureOf(page(f), p.section);
+      if (!p.diagram) { expect(!fig, f, `${p.section} is placed with none but draws a diagram`); continue; }
+      expect(fig, f, `${p.section} does not draw ${p.diagram}`);
       if (!fig) continue;
-      expect(/data-evidence="teaching-example"/.test(fig) && all(fig, /class="wb-tag[^"]*lx-evidence" data-evidence="teaching-example"/g).length === 1, f, 'the infographic is not labeled as a teaching example');
+      const spec = JSON.parse(readFileSyncSafe(join(design, 'data/diagrams', p.diagram + '.json')));
+      const flows = spec.flows ?? [{ id: 'flow', label: spec.title, edges: spec.flow }];
+      const offered = p.flows ? p.flows.map((id) => flows.find((x) => x.id === id)) : flows;
+      expect(/data-evidence="teaching-example"/.test(fig) && /data-evidence="teaching-example"[^>]*>|class="dg-tag"/.test(fig.slice(fig.indexOf('<figcaption'))), f, `${p.section} is not labeled a teaching example`);
       const svg = between(fig, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, '</svg>') ?? '';
       const ids = /aria-labelledby="([^"]+) ([^"]+)"/.exec(svg);
-      expect(/role="img"/.test(svg) && ids && svg.includes(`<title id="${ids[1]}">`) && svg.includes(`<desc id="${ids[2]}">`), f, 'the infographic has no accessible name and description');
-      expect(svg.includes('@media (prefers-reduced-motion:reduce){.dg-motion{display:none}}') && svg.includes('<g class="dg-motion" aria-hidden="true">'), f, 'reduced motion does not stop the animation');
-      expect(/<input type="checkbox" class="lx-motion-stop" data-lx-motion>/.test(fig), f, 'no control stops the animation');
-      const spec = JSON.parse(readFileSyncSafe(join(design, 'data/diagrams', d.explore.diagram + '.json')));
-      expect(all(svg, /<animateMotion /g).length === spec.flow.length * (theme.motion.dot.trail + 1), f, 'not every edge of the flow carries its dot');
-      const text = between(fig, /<div class="lx-diagram-text">/, '</div>') ?? '';
-      for (const e of spec.flow) { const edge = spec.edges.find((x) => x.id === e); const name = (id) => spec.nodes.find((n) => n.id === id).label; expect(has(text, X.diagram.step.replace('{from}', name(edge.from)).replace('{to}', name(edge.to))), f, `the text version lacks ${e}`); }
-      expect(page(f).includes(`href="${theme.font.stylesheet.replaceAll('&', '&amp;')}"`), f, 'the page does not load the infographic’s font');
+      expect(/role="img"/.test(svg) && ids && svg.includes(`<title id="${ids[1]}">`) && svg.includes(`<desc id="${ids[2]}">`), f, `${p.section}: the diagram has no accessible name and description`);
+      expect(svg.includes('@media (prefers-reduced-motion:reduce){.dg-motion{display:none}}'), f, `${p.section}: reduced motion does not stop the animation`);
+      expect(/<input type="checkbox" class="dg-stop-input" data-dg-motion>/.test(fig), f, `${p.section}: no control stops the animation`);
+      const dots = flows.reduce((n, x) => n + x.edges.length, 0) * (theme.motion.dot.trail + 1);
+      expect(all(svg, /<animateMotion /g).length === dots, f, `${p.section}: not every edge of every flow carries its dot`);
+      const picks = all(fig, /<input type="radio" class="dg-pick-input" name="[^"]+" value="(\d+)"/g).map((m) => Number(m[1]));
+      expect(flows.length > 1 ? picks.length === offered.length && offered.every((x) => picks.includes(flows.indexOf(x) + 1)) : picks.length === 0, f, `${p.section}: the picker does not offer exactly the placed flows`);
+      const text = between(fig, /<details class="dg-text">/, '</details>') ?? '';
+      const name = (id) => spec.nodes.find((n) => n.id === id).label;
+      for (const x of offered) for (const e of x.edges) { const edge = spec.edges.find((y) => y.id === e); expect(has(text, X.diagram.step.replace('{from}', name(edge.from)).replace('{to}', name(edge.to))), f, `${p.section}: the text version lacks ${x.id} / ${e}`); }
+      expect(Boolean(p.open) === !insideReveal(page(f), p.section), f, `${p.section} is ${p.open ? 'not drawn open' : 'not in a closed Reveal flow'}`);
+      expect(page(f).includes(`href="${theme.font.stylesheet.replaceAll('&', '&amp;')}"`), f, 'the page does not load the diagrams’ font');
+    }
+    // No code reveal holds a diagram, and nothing of the old per-step flows remains.
+    for (const [f, markup] of pages) {
+      for (const [reveal] of all(markup, /<details class="wb-ls-rationale wb-ls-reveal">[\s\S]*?<\/details>/g)) expect(!reveal.includes('class="dg-figure"'), f, 'a code reveal holds a diagram');
+      expect(!/wb-flow-|data-flow-pair/.test(markup), f, 'a per-step flow from the earlier design remains');
     }
   },
   'lab-compare-lanes'() {
     for (const lab of view.labs) {
       const f = tabFile(lab, 'compare');
-      const steps = all(page(f), /<li class="wb-ls-step[^"]*" id="wb-ls-step-(\d+)">([\s\S]*?)<\/li>\s*(?=<li class="wb-ls-step|<\/ol>)/g);
+      const steps = all(page(f), /<li class="wb-ls-step[^"]*" id="wb-ls-step-(\d+)">([\s\S]*?)<\/li>\s*(?=<li class="wb-ls-step|<\/ol>\s*<p class="wb-note)/g);
       expect(steps.length >= 2, f, 'fewer than two rows');
       for (const [, n, body] of steps) {
         expect(all(body, /<div class="wb-ls-track">/g).length === 2, f, `row ${n} lacks a lane`);
@@ -370,7 +407,8 @@ const checks = {
       expect(block && v.briefs.every((b) => block.includes(`#brief-${b.replace('.', '-')}"`)), 'case', `invariant ${v.id} incomplete`);
     }
     expect(caseData.providers.every((x) => has(p, x.name)), 'case', 'a provider is missing');
-    expect(all(p, /<details class="wb-ls-details" name="scenario"/g).length === 6, 'case', 'not six scenarios');
+    const scenarios = all(p, /<details class="wb-ls-details" id="scenario-[a-z-]+" name="scenario"/g);
+    expect(scenarios.length === 6, 'case', 'not six linkable scenarios');
     expect(has(p, X.case.scenariosNote), 'case', 'scenarios not labeled');
     const legend = between(p, /<dl class="wb-ls-pairs lx-legend">/, '</dl>') ?? '';
     expect(KINDS.every((k) => legend.includes(`data-evidence="${k}"`)), 'case', 'legend lacks a kind');

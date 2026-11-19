@@ -242,11 +242,16 @@
     "practice": "Where you’ll practice it"
   },
   "diagram": {
+    "tag": "Teaching example",
     "animated": "Animated",
+    "trace": "Trace",
     "stop": "Stop the animation",
-    "motionNote": "The dot follows the request arrow by arrow. It doesn’t move when your device asks for less motion.",
+    "motionNote": "The dot follows the picked path arrow by arrow. It doesn’t move when your device asks for less motion.",
     "text": "Read it as text",
     "step": "{from} to {to}",
-    "sketch": "The lab’s original sketch"
+    "sketch": "The lab’s original sketch",
+    "topology": "The topology as the case’s architecture notes draw it",
+    "reveal": "Reveal flow",
+    "revealFor": "for {context}"
   }
 }

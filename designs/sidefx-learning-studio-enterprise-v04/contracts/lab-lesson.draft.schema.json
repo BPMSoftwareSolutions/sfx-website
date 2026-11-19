@@ -128,10 +128,6 @@
           "items": {
             "$ref": "#/$defs/term"
           }
-        },
-        "diagram": {
-          "$ref": "#/$defs/slug",
-          "description": "An infographic of the path (data/diagrams/<id>.json, contracts/diagram.draft.schema.json), drawn by scripts/diagram.mjs in place of the path figure, which stays as its text version."
         }
       }
     },

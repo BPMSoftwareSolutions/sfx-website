@@ -1,0 +1,43 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "spring-module-05",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "../../src/content/workbench-learning-catalog.json", "section": "05 Host integration, retry and streaming", "units": ["05.1", "05.2", "05.3", "05.4"] },
+  "title": "Host Calls and Run Streams",
+  "subtitle": ["Integration", "Retry", "Streaming"],
+  "groups": [
+    { "id": "calls", "label": "Bounded calls", "icon": "route", "nodes": ["workbench", "gateway", "restclient", "host"] },
+    { "id": "observe", "label": "Run observation", "icon": "eye", "nodes": ["cancel", "window", "sse", "run"], "caption": "A canceled observation does not cancel estate execution." }
+  ],
+  "nodes": [
+    { "id": "workbench", "label": "WorkbenchService", "lines": ["Workbench", "Service"], "icon": "cube", "at": [0, 0] },
+    { "id": "gateway", "label": "HostGateway", "icon": "route", "at": [0, 1] },
+    { "id": "restclient", "label": "RestClient", "icon": "globe", "at": [0, 2] },
+    { "id": "host", "label": "Host", "icon": "server", "at": [0, 3] },
+    { "id": "run", "label": "Host run", "icon": "gear", "tone": "violet", "at": [1, 3] },
+    { "id": "sse", "label": "SSE connection", "icon": "queue", "at": [1, 2] },
+    { "id": "window", "label": "Observation window", "icon": "browser", "at": [1, 1] },
+    { "id": "cancel", "label": "Stream cancellation", "icon": "x-circle", "at": [1, 0] }
+  ],
+  "edges": [
+    { "id": "call", "from": "workbench", "to": "gateway" },
+    { "id": "attempt", "from": "gateway", "to": "restclient" },
+    { "id": "request", "from": "restclient", "to": "host" },
+    { "id": "admit", "from": "host", "to": "run", "label": { "text": "Admitted run", "icon": "bolt" } },
+    { "id": "events", "from": "run", "to": "sse" },
+    { "id": "frames", "from": "sse", "to": "window" },
+    { "id": "close", "from": "window", "to": "cancel" }
+  ],
+  "notes": [
+    { "node": "gateway", "label": "retry per operation", "icon": "refresh" },
+    { "node": "restclient", "label": "redirects refused", "icon": "lock" },
+    { "node": "sse", "label": "event, time, idle limits", "icon": "gauge" },
+    { "node": "cancel", "label": "stops the local read", "icon": "eye" }
+  ],
+  "flows": [
+    { "id": "05-1", "label": "05.1 RestClient transport design", "unit": "05.1", "edges": ["call", "attempt", "request"] },
+    { "id": "05-2", "label": "05.2 Retry policy is not a blanket default", "unit": "05.2", "edges": ["call", "attempt", "request", "admit"] },
+    { "id": "05-3", "label": "05.3 SSE and bounded observation", "unit": "05.3", "edges": ["events", "frames"] },
+    { "id": "05-4", "label": "05.4 Cancellation is not revocation of execution", "unit": "05.4", "edges": ["admit", "events", "frames", "close"] }
+  ]
+}

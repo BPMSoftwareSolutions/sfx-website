@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "module-g08",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "specs/curriculum.json", "section": "G08 CI/CD and delivery governance", "units": ["G08.1", "G08.2", "G08.3"] },
+  "title": "Build and Promotion Path",
+  "subtitle": ["Identity", "Gates", "Rollback"],
+  "groups": [
+    { "id": "build", "label": "Build and stage", "icon": "package", "nodes": ["build", "digest", "release", "staging"] },
+    { "id": "production", "label": "Production and partner", "icon": "server", "nodes": ["partner", "production", "gate"] }
+  ],
+  "nodes": [
+    { "id": "build", "label": "Cloud Build", "icon": "gear", "at": [0, 0] },
+    { "id": "digest", "label": "Image digest", "icon": "package", "at": [0, 1] },
+    { "id": "release", "label": "Release", "icon": "layers", "at": [0, 2] },
+    { "id": "staging", "label": "Staging", "icon": "server", "at": [0, 3] },
+    { "id": "partner", "label": "Settlement partner", "icon": "globe", "at": [1, 1] },
+    { "id": "production", "label": "Production", "icon": "server", "at": [1, 2] },
+    { "id": "gate", "label": "Promotion gate", "lines": ["Promotion gate"], "icon": "shield-check", "at": [1, 3] }
+  ],
+  "edges": [
+    { "id": "build", "from": "build", "to": "digest" },
+    { "id": "release", "from": "digest", "to": "release" },
+    { "id": "deploy", "from": "release", "to": "staging" },
+    { "id": "verify", "from": "staging", "to": "gate" },
+    { "id": "promote", "from": "gate", "to": "production" },
+    { "id": "rollback", "from": "release", "to": "production", "label": { "text": "Rollback", "icon": "undo" } },
+    { "id": "accepted", "from": "production", "to": "partner" }
+  ],
+  "notes": [
+    { "node": "digest", "label": "artifact, not config", "icon": "alert" },
+    { "node": "gate", "label": "deterministic checks", "icon": "check-circle" },
+    { "node": "partner", "label": "still holds request", "icon": "alert" }
+  ],
+  "flows": [
+    { "id": "g08-1", "unit": "G08.1", "label": "G08.1 Build once, promote deliberately", "edges": ["build", "release", "deploy", "verify", "promote"] },
+    { "id": "g08-2", "unit": "G08.2", "label": "G08.2 Stop a bad rollout", "edges": ["verify", "promote"] },
+    { "id": "g08-3", "unit": "G08.3", "label": "G08.3 The release that failed after success", "edges": ["rollback", "accepted"] }
+  ]
+}

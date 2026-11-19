@@ -1,0 +1,80 @@
+# Learning diagrams: the standard
+
+Every diagram in the Learning Studio meets this standard. The owner, 2026-11-19, on diagrams an agent produced without one: “the agent just threw some shit together with no discipline or real methodology.” And, on three **Reveal flow** buttons under one section's three roles: “We need orchestration. Like this one should have been one orchestrated diagram.” Each rule below is enforced by a contract, the linter or a check before a diagram ships.
+
+## 1. A diagram earns its place
+
+A diagram shows the system the learner is studying. It names the actors and components, the boundaries between them, the order things cross those boundaries, and the place each check or guarantee lives. It answers the question a paragraph answers badly: *what talks to what, in what order, and where does it stop being safe?*
+
+It never draws:
+
+- the learner's study steps (“Identify → Compare → Choose”). The brief already lists them as text.
+- a list of sentences in boxes.
+- a code excerpt again. An excerpt is explained by its note and its term cards. The lab's diagram shows the protocol the code implements, once.
+- a history the source doesn't state, such as the causes of a real incident.
+
+When a section has no system to show, it has no diagram. The placement record says why (§6).
+
+## 2. One section, one orchestrated diagram
+
+When a section holds related units (a case's roles, its scenarios, a module's briefs, a module's investigations), they share **one** diagram of the system they act on. Each unit is a **flow**: a named path through that diagram. The page shows one flow at a time, picked by name, and dims what is off it. The dot travels only the picked path.
+
+Never a diagram per item. A unit whose question has no path through the system gets no flow; the diagram still shows the system it asks about.
+
+[data/diagrams/case-who-depends.json](data/diagrams/case-who-depends.json) is the model: the store operator, the operations team and the integration developer placed on one settlement system, each with their own path.
+
+## 3. It says only what its source says
+
+Every diagram names its source (`derivedFrom`): a lab and its path figure, or a source file and the units in it the diagram orchestrates. It draws only components, crossings, checks and limits those units' text, code or standard state. It adds no technical claim. It is a teaching example: it shows no run, no measurement and no deployment.
+
+## 4. Its parts have one job each
+
+| Part | Is | Never |
+| --- | --- | --- |
+| Node | A thing: an actor, service, store, artifact or boundary component. One to three words, at most two lines. | A verb phrase, a sentence or a step of study. |
+| Edge | Something crossing between two nodes, in the order the source teaches. | A dependency map, or arrows that cross cards. |
+| Edge label | Only where the crossing itself is the lesson (“Authenticated API request”). Only on a drop between rows or the staircase. | A caption for every arrow. |
+| Group | A boundary or owner, labeled (“Authentication”, “Confirm and read”). At most four, each in one row. | Decoration. |
+| Note | Hangs under the node where a check or guarantee lives (“meaning stays fixed”). At most one per node and four per diagram, a few words each. | A paragraph. |
+| Caption | One plain sentence from the source. | A second explanation of the lesson. |
+| Flow | One unit's path, named as the unit is (“Store operator”, “G03.1 The claim must commit first”). At most six. | A unit with no path. |
+| Tone | Violet marks where state is kept. | A highlight. |
+
+## 5. One grid, one visual system, one motion
+
+A diagram holds 3 to 9 nodes on a grid of at most three rows and four cards a row. A node's cell is declared (`at: [row, column]`) or follows its group's order. Edges are orthogonal and never cross a card: along a row between neighbours, straight down between rows in one column, the reference's staircase from a row's last card to the next row's first, or an elbow through the channel between rows. The usual compositions:
+
+- **Path:** one row.
+- **Staircase:** two rows, as in the lab 01 reference.
+- **Loop:** out along the top row, down, back along the bottom (the case's people).
+- **People over a system:** actors in a row above the parts they touch, each a straight drop.
+- **Comparison:** two rows with no edge between them, columns aligned.
+
+Diagrams carry content and cells; only lab 01 pins geometry, to match its reference. They never carry their own colors, sizes or effects. Those come from one theme ([data/diagram-theme.json](data/diagram-theme.json)), measured from the reference image in [diagrams/reference/](diagrams/reference/). A dot travels the picked flow's edges in order; each node lights as the dot arrives, and its note lights with it. Reduced motion hides the motion, a checkbox stops it without a script, and a text version lists every flow's steps.
+
+## 6. Placement is recorded, not sprinkled
+
+[data/diagram-placements.json](data/diagram-placements.json) lists every section a diagram could serve and what serves it: a diagram (with the flows it shows), or nothing and why.
+
+- A lab's diagram stands open in its Explore activity, its path figure as the text version. No other lab activity carries one.
+- The case study has one for who depends on it, one for following a batch (open) and one for its scenarios.
+- A course module has one, in a closed **Reveal flow** under the module heading, with a flow for each brief that has a path. Spring Bootcamp's modules do the same for their investigations, in both previews, by reference.
+- A code excerpt, an assessment and a real incident never carry one.
+
+## 7. Gates before it ships
+
+1. **Contract.** [contracts/diagram.draft.schema.json](contracts/diagram.draft.schema.json): label lengths, counts, known icons, cells, flows and a declared source. The placements have their own ([contracts/diagram-placements.draft.schema.json](contracts/diagram-placements.draft.schema.json)).
+2. **Source.** Every node, edge, note and flow traces to its units. A reviewer reads the source and the diagram side by side.
+3. **Lint.** `node scripts/diagram.mjs --check` (all) or `--lint <spec...>`: the grid's rules above, no overlap, no label too long for its card, no piece outside the canvas, no edge crossing a card or pill, no two edges meeting at one point.
+4. **Look.** The diagram is rendered and inspected as an image before it ships: `node scripts/diagram.mjs --sheet <out.png> <spec...>` draws a contact sheet with each diagram's lint result. A pass that only reads JSON is not a review.
+5. **Page.** The screen facts hold: each diagram is an image with its own title and description, labeled a teaching example, with its flow picker, a stop control and a text version; no code excerpt carries one.
+
+## 8. The tools
+
+All of them live in [scripts/](scripts/), with their usage at the top of each file:
+
+- `diagram.mjs`: draws, lints and sheets diagrams; `--png` and `--frames` export stills and motion frames.
+- `screenshot.mjs`: a screenshot of a preview page, at a width, scrolled to a position or an element.
+- `reference-measure.mjs`: measures a reference image (colors, lines, boxes, ink spans, fonts), as the theme was measured.
+- `diagram-fidelity.mjs` and `diagram-metrics.mjs`: compare lab 01's diagram with its reference.
+- `chrome.mjs`: the headless Chrome these run on.

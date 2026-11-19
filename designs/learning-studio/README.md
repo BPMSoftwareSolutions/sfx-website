@@ -10,6 +10,8 @@ Hover or tap a code term to see what it means. From the keyboard, focus a code b
 
 Use **Reveal code** next to the explanation on [Predict](predict.html), in each lane on [Compare](compare.html#step-4), under review criteria on [Explain](explain.html), and on [Check](assessment.html). The code opens beside the reasoning without leaving the page. Each pinned excerpt identifies its original lines and links to them. Hypothetical refactors and proposed tests are labeled as examples.
 
+Open **Reveal flow** under a module's outcome to see one animated diagram of the system its investigations act on, then pick an investigation to follow its path. [The diagram standard](../sidefx-learning-studio-enterprise-v04/DIAGRAMS.md)
+
 Open [Analyze code](source/WorkbenchService.java.analysis.html) from the source reader to investigate `WorkbenchService.approve()`. Explain traces the protocol, Code smells gives you a claim to investigate, SOLID describes where each principle applies, Quality shows what the tests cover and what evidence is still missing, and Refactor compares three options. The preview uses an authored investigation tied to the pinned source. Files without a published investigation show an unavailable state and remain readable.
 
 ## How Learning Studio fits

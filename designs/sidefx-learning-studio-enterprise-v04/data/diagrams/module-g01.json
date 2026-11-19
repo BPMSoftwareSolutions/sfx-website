@@ -1,0 +1,45 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "module-g01",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "specs/curriculum.json", "section": "G01 Workload selection and GKE", "units": ["G01.1", "G01.2", "G01.3"] },
+  "title": "Workload Selection and GKE",
+  "subtitle": ["Runtime", "Readiness", "Routing"],
+  "description": "A client reaches a Pod through the ingress or gateway, a Service's selectors and endpoints, and NetworkPolicy. GKE checks the Pod with readiness and startup probes, and the Pod depends on a dependency that can be delayed. The same workload contract runs through a candidate GKE and Cloud Run profile.",
+  "groups": [
+    { "id": "request-path", "label": "Request path", "icon": "route", "nodes": ["client", "ingress", "service"] },
+    { "id": "isolation", "label": "Isolation", "icon": "shield-lock", "nodes": ["network-policy"] },
+    { "id": "pod-lifecycle", "label": "Pod lifecycle", "icon": "cube", "nodes": ["pod", "dependency"] },
+    { "id": "workload-selection", "label": "Workload selection", "icon": "scale", "nodes": ["gke", "contract", "cloud-run"] }
+  ],
+  "nodes": [
+    { "id": "client", "label": "Client", "icon": "browser", "at": [0, 0] },
+    { "id": "ingress", "label": "Ingress/gateway", "lines": ["Ingress/", "gateway"], "icon": "route", "at": [0, 1] },
+    { "id": "service", "label": "Service", "icon": "branch", "at": [0, 2] },
+    { "id": "network-policy", "label": "NetworkPolicy", "icon": "shield-lock", "at": [1, 0] },
+    { "id": "pod", "label": "Pod", "icon": "cube", "at": [1, 1] },
+    { "id": "dependency", "label": "Dependency", "icon": "server", "at": [1, 2] },
+    { "id": "gke", "label": "GKE", "icon": "nodes", "at": [2, 1] },
+    { "id": "contract", "label": "Workload contract", "icon": "document", "at": [2, 2] },
+    { "id": "cloud-run", "label": "Cloud Run", "icon": "cloud", "at": [2, 3] }
+  ],
+  "edges": [
+    { "id": "connect", "from": "client", "to": "ingress" },
+    { "id": "route", "from": "ingress", "to": "service" },
+    { "id": "select", "from": "service", "to": "network-policy" },
+    { "id": "admit", "from": "network-policy", "to": "pod" },
+    { "id": "probe", "from": "gke", "to": "pod", "label": { "text": "Readiness, startup probes", "icon": "check-circle" } },
+    { "id": "depend", "from": "pod", "to": "dependency" },
+    { "id": "run-gke", "from": "contract", "to": "gke" },
+    { "id": "run-cloud-run", "from": "contract", "to": "cloud-run" }
+  ],
+  "notes": [
+    { "node": "service", "label": "selectors, endpoints", "icon": "funnel" },
+    { "node": "dependency", "label": "can be delayed", "icon": "clock" }
+  ],
+  "flows": [
+    { "id": "g01-1", "label": "G01.1 Choose the runtime for a stateless API", "unit": "G01.1", "edges": ["run-gke", "run-cloud-run"] },
+    { "id": "g01-2", "label": "G01.2 A Pod that never becomes Ready", "unit": "G01.2", "edges": ["probe", "depend"] },
+    { "id": "g01-3", "label": "G01.3 Service routing and isolation", "unit": "G01.3", "edges": ["connect", "route", "select", "admit"] }
+  ]
+}

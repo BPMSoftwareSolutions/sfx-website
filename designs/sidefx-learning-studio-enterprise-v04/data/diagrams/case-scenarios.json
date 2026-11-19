@@ -1,0 +1,48 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "case-scenarios",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "specs/retail-settlement.feature", "units": ["submit-eligible-batch", "refuse-unauthorized-submission", "submit-once", "retain-uncertain-result", "reconcile-authoritative-confirmation", "respond-from-authorized-state"] },
+  "title": "Settlement Scenarios",
+  "subtitle": ["Admission", "Claim", "Partner", "Status"],
+  "groups": [
+    { "id": "submit", "label": "Submit a batch", "icon": "shield-check", "nodes": ["operator", "admission", "refusal"] },
+    { "id": "claim", "label": "Claim and effect", "icon": "database", "nodes": ["competitor", "claim", "partner"] },
+    { "id": "confirm", "label": "Confirm and read", "icon": "refresh", "nodes": ["cache", "status", "reconcile"] }
+  ],
+  "nodes": [
+    { "id": "operator", "label": "Store operator", "icon": "user", "at": [0, 0] },
+    { "id": "admission", "label": "Admission", "icon": "shield-check", "at": [0, 1] },
+    { "id": "refusal", "label": "Refusal receipt", "icon": "x-circle", "at": [0, 2] },
+    { "id": "competitor", "label": "Competing caller", "icon": "user", "at": [1, 0] },
+    { "id": "claim", "label": "Durable claim", "icon": "database", "tone": "violet", "at": [1, 1] },
+    { "id": "partner", "label": "Settlement partner", "icon": "globe", "at": [1, 2] },
+    { "id": "cache", "label": "Cache entry", "icon": "layers", "tone": "violet", "at": [2, 0] },
+    { "id": "status", "label": "Status and evidence", "icon": "eye", "at": [2, 1] },
+    { "id": "reconcile", "label": "Reconciliation", "icon": "refresh", "tone": "violet", "at": [2, 2] }
+  ],
+  "edges": [
+    { "id": "submit", "from": "operator", "to": "admission" },
+    { "id": "refuse", "from": "admission", "to": "refusal" },
+    { "id": "admit", "from": "admission", "to": "claim" },
+    { "id": "compete", "from": "competitor", "to": "claim" },
+    { "id": "send", "from": "claim", "to": "partner" },
+    { "id": "classify", "from": "claim", "to": "status" },
+    { "id": "confirm", "from": "partner", "to": "reconcile" },
+    { "id": "reconciled", "from": "reconcile", "to": "status" },
+    { "id": "cached", "from": "cache", "to": "status" }
+  ],
+  "notes": [
+    { "node": "cache", "label": "can be outdated", "icon": "clock" },
+    { "node": "status", "label": "can be UNCERTAIN", "icon": "alert" },
+    { "node": "reconcile", "label": "admitted partner evidence", "icon": "check-circle" }
+  ],
+  "flows": [
+    { "id": "submit-eligible-batch", "label": "Accept an authorized batch for processing", "unit": "submit-eligible-batch", "edges": ["submit", "admit"] },
+    { "id": "refuse-unauthorized-submission", "label": "Refuse a submission without the required authority", "unit": "refuse-unauthorized-submission", "edges": ["submit", "refuse"] },
+    { "id": "submit-once", "label": "Prevent a competing submission from creating a second effect", "unit": "submit-once", "edges": ["submit", "admit", "compete"] },
+    { "id": "retain-uncertain-result", "label": "Preserve uncertainty when the partner response is lost", "unit": "retain-uncertain-result", "edges": ["send", "classify"] },
+    { "id": "reconcile-authoritative-confirmation", "label": "Establish reconciliation from admitted partner evidence", "unit": "reconcile-authoritative-confirmation", "edges": ["confirm", "reconciled"] },
+    { "id": "respond-from-authorized-state", "label": "Read the batch status without inventing a settled outcome", "unit": "respond-from-authorized-state", "edges": ["cached"] }
+  ]
+}

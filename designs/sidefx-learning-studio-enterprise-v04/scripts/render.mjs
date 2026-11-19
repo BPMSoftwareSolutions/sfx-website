@@ -25,7 +25,7 @@ import { coursePage as appCoursePage, casesPage, labPage as appLabPage, reviewPa
 import renderProjects from '../../../src/views/pages/workbench-projects.js';
 import renderProject from '../../../src/views/pages/workbench-project.js';
 import { checkManifest, curriculum, design, makeAjv, officialSources, springFile, springRevision, website } from './validate-data.mjs';
-import { loadKit as loadDiagramKit, renderDiagram, steps as diagramSteps } from './diagram.mjs';
+import { diagramFont, diagramFor, diagramReveal, placements as diagramPlacements } from './diagram-reveal.mjs';
 
 const draft = process.argv.includes('--draft');
 const json = async (file) => JSON.parse(await readFile(file, 'utf8'));
@@ -92,13 +92,6 @@ const refLabel = (r) => (!r.product || r.title.toLowerCase().includes(r.product.
 /** A reference's short name for the breadcrumb: an RFC by its number, a long title cut at its first clause. */
 const refCrumb = (r) => { const label = refLabel(r); const rfc = /^RFC \d+/.exec(label); return rfc ? rfc[0] : label.length <= 28 ? label : label.split(/ incorporating|: | — /)[0].slice(0, 40); };
 
-/** Infographics: each lab that names one draws it with the shared theme (scripts/diagram.mjs). */
-const diagramKit = loadDiagramKit();
-const diagrams = new Map();
-for (const lab of labList) {
-  if (!lab.explore.diagram) continue;
-  diagrams.set(lab.explore.diagram, await checked(await json(join(design, 'data/diagrams', lab.explore.diagram + '.json')), 'diagram.draft.schema.json', `data/diagrams/${lab.explore.diagram}.json`));
-}
 
 /** Draft grammars for the languages the website's reader does not declare yet. */
 const draftLanguages = new Map();
@@ -185,7 +178,7 @@ const data = {
   run: { canRun: false, reason: 'disabled' },
   conversations: [],
 };
-const designAssets = new Set(['/css/expansion.css', '/js/expansion.js']);
+const designAssets = new Set(['/css/expansion.css', '/css/diagram-reveal.css', '/js/expansion.js']);
 const ctx = (route) => ({
   path: route, origin: 'http://localhost', data,
   asset: (/** @type {string} */ asset) => (designAssets.has(asset) ? asset.split('/').at(-1) : '../../../public' + asset),
@@ -250,20 +243,21 @@ function frame({ route, entry, inside = false, trail = [], glyph, title, crumbTi
   let markup = workbenchPage(ctx(route), {
     title: `${title} · ${project.name} · ${ui.brand}`,
     where: { kind: 'project', id: pid, entry, ...(inside ? { inside: true } : {}) },
-    styles: STYLES,
+    styles: body.toString().includes('class="dg-figure"') ? [...STYLES, '/css/diagram-reveal.css'] : STYLES,
     scripts: ['/js/expansion.js'],
     top,
     topEnd: previewPill,
     body: html`<div class="wb-page wb-ls-page lx-page" data-lx-screen="${screen}">${body}</div>`,
   }).toString();
   // An infographic draws in the theme's font (Inter, which the Workbench's font stack already names).
-  if (markup.includes('class="dg"')) markup = replaceOnce(markup, '</head>', `<link rel="stylesheet" href="${diagramKit.theme.font.stylesheet.replaceAll('&', '&amp;')}"></head>`, 'head');
+  if (markup.includes('class="dg"')) markup = replaceOnce(markup, '</head>', `<link rel="stylesheet" href="${diagramFont.replaceAll('&', '&amp;')}"></head>`, 'head');
   return expandShell(markup, { entry, inside });
 }
 
 /** One of the app's own pages, unchanged but for the expanded entries, the preview pill and the expansion's styles. */
 function appPage(markup, here, { composer = false } = {}) {
-  markup = replaceOnce(markup, '</head>', '<link rel="stylesheet" href="expansion.css"><script src="expansion.js" defer></script></head>', 'head');
+  const diagramStyle = markup.includes('class="dg-figure"') ? `<link rel="stylesheet" href="diagram-reveal.css"><link rel="stylesheet" href="${diagramFont.replaceAll('&', '&amp;')}">` : '';
+  markup = replaceOnce(markup, '</head>', '<link rel="stylesheet" href="expansion.css">' + diagramStyle + '<script src="expansion.js" defer></script></head>', 'head');
   markup = replaceOnce(markup, /(<a class="wb-net-pill[^"]*"[\s\S]*?<\/a>)/, (_, pill) => pill + previewPill.toString(), 'OV3 pill');
   if (composer) {
     markup = replaceOnce(markup, /<form class="wb-composer"[^>]*>([\s\S]*?)<\/form>/,
@@ -434,29 +428,19 @@ function restsOn(lab, a) {
 }
 
 /**
- * A lab's infographic: the animated SVG (an image with its own title and description), a control that stops the
- * motion without a script (a checkbox the stylesheet reads; with a script it also pauses the clock), and its text
- * version: the same flow as steps, and the lab's original sketch.
+ * A lab's diagram, open in its Explore activity (DIAGRAMS.md 6): the figure its placement names, labeled a teaching
+ * example, with the lab's path figure (when it has one) as the note above it and the last part of its text version.
  */
-function diagramFigure(lab, terms) {
-  const spec = diagrams.get(lab.explore.diagram);
-  const sketch = lab.code[lab.explore.path];
-  const s = diagramSteps(spec, diagramKit);
-  const svg = renderDiagram(spec, diagramKit, { idPrefix: `dg-${spec.id}` });
+const labHasDiagram = (lab) => Boolean(diagramPlacements.get('lab:' + lab.id)?.diagram);
+function labDiagram(lab, terms) {
+  const sketch = lab.explore.path ? lab.code[lab.explore.path] : null;
+  if (!sketch) return diagramFor('lab:' + lab.id, { tag: evidenceTag('teaching-example') });
   const { language } = exampleLanguage(sketch.language);
-  return html`<figure class="wb-ls-evidence lx-diagram" data-evidence="teaching-example" data-diagram="${spec.id}">
-    <figcaption class="wb-ls-evidence-meta">${evidenceTag('teaching-example')}<b>${spec.title}</b><span class="wb-ls-meta">${X.diagram.animated}</span></figcaption>
-    <p>${codeText(sketch.note)}</p>
-    <div class="lx-diagram-frame">${raw(svg)}</div>
-    <div class="lx-diagram-tools"><label class="lx-motion"><input type="checkbox" class="lx-motion-stop" data-lx-motion> ${X.diagram.stop}</label><span class="wb-field-hint">${X.diagram.motionNote}</span></div>
-    ${reasoning(X.diagram.text, html`<div class="lx-diagram-text">
-      ${s.groups.map((g) => html`<p><b>${g.label}${g.detail ? ` ${g.detail}` : ''}:</b> ${g.nodes.join(', ')}.${g.caption ? html` <span class="wb-muted">${g.caption}</span>` : ''}</p>`)}
-      <ol class="wb-ls-bullets lx-ordered">${s.flow.map((f) => html`<li>${fill(X.diagram.step, { from: f.from, to: f.to })}${f.label ? html` <span class="wb-muted">(${f.label})</span>` : ''}</li>`)}</ol>
-      ${s.notes.length ? html`<p>${s.notes.map((n, i) => html`${i ? ' ' : ''}<b>${n.node}:</b> ${n.label}.`)}</p>` : ''}
-      <p class="wb-ls-meta">${X.diagram.sketch}</p>
-      ${editorPanel(editor(sketch.title, language, language.classify(sketch.lines.join('\n')), { terms }))}
-    </div>`)}
-  </figure>`;
+  return diagramFor('lab:' + lab.id, {
+    tag: evidenceTag('teaching-example'),
+    note: codeText(sketch.note),
+    extra: html`<p class="wb-ls-meta">${X.diagram.sketch}</p>${editorPanel(editor(sketch.title, language, language.classify(sketch.lines.join('\n')), { terms }))}`,
+  });
 }
 
 /* ------------------------------------------------------------------ a worked lab */
@@ -497,11 +481,11 @@ function labPage(lab, tab, mode = 'practice') {
       ${section(X.lab.situation, scenario(lab.story))}
       <section id="wb-ls-explore" aria-labelledby="lx-evidence-h">
         <div class="wb-section-h"><h2 id="lx-evidence-h">${X.lab.evidence}</h2><span class="wb-muted wb-hide-phone">${X.lab.evidenceNote}</span></div>
-        ${lab.explore.diagram ? html`<div class="lx-reveal-item lx-diagram-item"><h3 class="lx-reveal-h">${X.lab.path}</h3>${diagramFigure(lab, terms)}</div>` : ''}
+        ${labHasDiagram(lab) ? html`<div class="lx-reveal-item lx-diagram-item"><h3 class="lx-reveal-h">${X.lab.path}</h3>${labDiagram(lab, terms)}</div>` : ''}
         <div class="wb-ls-source">
           <div class="wb-ls-stack">
             <div class="wb-ls-panel wb-ls-stack lx-lookfor"><h3>${X.lab.lookFor}</h3>${lab.explore.intro.map((p) => html`<p>${codeText(p)}</p>`)}</div>
-            ${!lab.explore.diagram && lab.explore.path ? html`<div class="lx-reveal-item"><h3 class="lx-reveal-h">${X.lab.path}</h3>${codeFigure(lab, lab.explore.path, terms)}</div>` : ''}
+            ${!labHasDiagram(lab) && lab.explore.path ? html`<div class="lx-reveal-item"><h3 class="lx-reveal-h">${X.lab.path}</h3>${codeFigure(lab, lab.explore.path, terms)}</div>` : ''}
             ${lab.explore.reveals.map((r, i) => html`<article class="lx-reveal-item" id="lx-reveal-${String(i + 1)}" aria-labelledby="lx-reveal-${String(i + 1)}-h">
               <h3 class="lx-reveal-h" id="lx-reveal-${String(i + 1)}-h"><span class="wb-ls-step-n" aria-hidden="true">${String(i + 1)}</span><span class="visually-hidden">${fill(X.lab.evidenceN, { n: String(i + 1) })} </span>${codeText(r.title)}</h3>
               ${r.kind === 'framework-standard'
@@ -641,6 +625,7 @@ function courseScreen(course) {
           [X.course.benefit, codeText(m.downstreamTeamBenefit)],
           ...(m.officialReferences.length ? [[X.course.references, html`<span class="lx-inline-links">${m.officialReferences.map((r) => html`<a href="${R.referenceFrom(r, R.course(course.id))}">${refLabel(references.get(r))}</a>`)}</span>`]] : []),
         ])}
+        ${diagramReveal('module:' + m.id, m.title, { tag: evidenceTag('teaching-example') })}
         ${m.lessons.map((l) => {
           const worked = labsCovering(l.id);
           return html`<article class="wb-ls-lesson-row lx-brief" id="brief-${l.id.replace('.', '-')}" data-brief="${l.id}">
@@ -729,26 +714,28 @@ async function caseScreen() {
   const gherkin = exampleLanguage('gherkin');
   const plain = languageById('plain');
   const lab = (id) => labs.get(id);
+  const tag = evidenceTag('teaching-example');
   const body = html`
     ${head('ledger', X.kickers.caseStudy, S.title, S.lede)}
     <div class="wb-ls-primary">${note('info', codeText(S.note))}</div>
-    ${section(X.case.people, html`<div class="wb-ls-panel">${pairs(S.people.map((p) => [p.role, codeText(p.need)]))}</div>`)}
+    ${section(X.case.people, html`<div class="wb-ls-panel">${pairs(S.people.map((p) => [p.role, codeText(p.need)]))}${diagramReveal('case:people', X.case.people, { tag })}</div>`)}
     ${section(X.case.invariants, html`<div class="wb-ls-stack">${S.invariants.map((v, i) => disclosure(v.title, html`
       ${pairs([[X.case.rule, codeText(v.rule)], [X.case.question, codeText(v.question)],
         [X.case.briefs, html`<span class="lx-inline-links">${v.briefs.map((b) => html`<a href="${briefHref(b)}"><code>${b}</code> ${briefs.get(b).title}</a>`)}</span>`],
         [X.case.labs, v.labs.length ? html`<span class="lx-inline-links">${v.labs.filter(lab).map((l) => html`<a href="${R.lesson(lab(l).course, l)}">${fill(X.nav.lab, { nn: lab(l).number, title: lab(l).title })}</a>`)}</span>` : html`<span class="wb-muted">—</span>`]])}`,
       { group: 'invariant', open: i === 0, id: `invariant-${v.id}` }))}</div>`)}
-    ${section(X.case.follow, html`<figure class="wb-ls-evidence lx-figure" data-evidence="teaching-example"><figcaption class="wb-ls-evidence-meta">${evidenceTag('teaching-example')}<b>${S.title}</b></figcaption>${editorPanel(editor(X.case.follow, plain, plain.classify(topology)))}</figure>`, X.case.followNote)}
+    ${section(X.case.follow, diagramFor('case:follow', { tag, extra: html`<p class="wb-ls-meta">${X.diagram.topology}</p>${editorPanel(editor(X.case.follow, plain, plain.classify(topology)))}` }), X.case.followNote, 'follow-one-batch')}
     ${section(X.case.providers, html`<div class="wb-ls-panel wb-ls-stack"><p class="lx-instruction">${codeText(S.question)}</p>${pairs(S.providers.map((p) => [p.name, html`${codeText(p.role)}<span class="lx-chips">${p.modules.map((m) => {
       const c = courses.find((x) => x.modules.some((y) => y.id === m));
       return html`<a class="wb-tag wb-tag-muted lx-chip" href="${R.course(c.id)}#module-${m}" title="${c.modules.find((y) => y.id === m).title}">${m}<span class="visually-hidden"> ${c.modules.find((y) => y.id === m).title}</span></a>`;
     })}</span>`]))}</div>`, X.case.providersNote)}
     ${section(X.case.scenarios, html`<div class="wb-ls-panel wb-ls-stack"><p>${X.case.scenariosText}</p>
-      <div class="wb-ls-stack">${scenarios.map((s, i) => disclosure(s.title, html`<ul class="lx-steps-g">${s.steps.map(([k, t]) => html`<li><b>${k}</b> ${t}</li>`)}</ul><p class="wb-ls-meta"><code>@scenario:${s.tag}</code></p>`, { group: 'scenario', open: i === 0 }))}</div>
-      <details class="wb-ls-rationale wb-ls-reveal"><summary>${icon('chev-right', 'wb-i-xs')}<span>${X.lab.revealCode}<span class="visually-hidden"> specs/retail-settlement.feature</span></span></summary><div class="wb-ls-reveal-body">
+      <div class="wb-ls-stack">${scenarios.map((s, i) => disclosure(s.title, html`<ul class="lx-steps-g">${s.steps.map(([k, t]) => html`<li><b>${k}</b> ${t}</li>`)}</ul><p class="wb-ls-meta"><code>@scenario:${s.tag}</code></p>`, { id: 'scenario-' + s.tag, group: 'scenario', open: i === 0 }))}</div>
+      ${diagramReveal('case:scenarios', X.case.scenarios, { tag })}
+      ${html`<details class="wb-ls-rationale wb-ls-reveal"><summary>${icon('chev-right', 'wb-i-xs')}<span>${X.lab.revealCode}<span class="visually-hidden"> specs/retail-settlement.feature</span></span></summary><div class="wb-ls-reveal-body">
         <figure class="wb-ls-evidence lx-figure" data-evidence="teaching-example"><figcaption class="wb-ls-evidence-meta">${evidenceTag('teaching-example')}<b>retail-settlement.feature</b><span class="wb-ls-meta">Gherkin</span></figcaption>
         ${editorPanel(editor('retail-settlement.feature', gherkin.language, gherkin.language.classify(feature.replace(/\n$/, ''))))}</figure>
-      </div></details></div>`, X.case.scenariosNote)}
+      </div></details>`}</div>`, X.case.scenariosNote)}
     ${section(X.case.evidence, html`<div class="wb-ls-panel"><dl class="wb-ls-pairs lx-legend">${Object.entries(X.evidence).map(([kind, e]) => html`<div><dt>${evidenceTag(kind)}</dt><dd>${e.proves}</dd></div>`)}</dl></div>`, X.case.evidenceNote)}
     ${onward(button(R.catalog, X.case.back), labList[0] ? button(R.lesson(labList[0].course, labList[0].id), X.catalog.openLab, true) : '')}`;
   return frame({ route: R.caseStudy, entry: 'catalog', inside: true, trail: [[R.catalog, 'catalog', C.nav.catalog]], glyph: 'ledger', title: S.title, body, screen: 'case-study' });
@@ -812,9 +799,18 @@ pages.set('outside.html', outside());
 // The app's own pages, unchanged but for the expanded studio entries.
 pages.set('projects.html', appPage(renderProjects(ctx(R.projects)).toString(), {}));
 pages.set('project.html', appPage(renderProject(ctx(R.project)).toString(), {}, { composer: true }));
-pages.set('course-spring-bootcamp.html', appPage(appCoursePage(ctx(R.course(SPRING))).toString(), { entry: 'course:' + SPRING }));
+// Spring Bootcamp: each module's diagram, in a closed Reveal flow under the module's outcome (DIAGRAMS.md 6).
+let springModule = 0;
+const springCourse = appCoursePage(ctx(R.course(SPRING))).toString().replace(/<p class="wb-ls-module-outcome">[\s\S]*?<\/p>/g, (outcome) => {
+  const m = K.course.modules[springModule++];
+  return outcome + diagramReveal('spring-module:' + m.id, m.title).toString();
+});
+if (springModule !== K.course.modules.length) throw new Error('The Spring course modules differ from the course outline.');
+pages.set('course-spring-bootcamp.html', appPage(springCourse, { entry: 'course:' + SPRING }));
 pages.set('incident-clinic.html', appPage(casesPage(ctx(R.cases)).toString(), { entry: 'cases' }));
-pages.set('modernization-lab.html', appPage(appLabPage(ctx(R.modernization)).toString(), { entry: 'lab' }));
+const modernize = diagramReveal('practice:modernize', K.lab.title).toString();
+const modernization = appLabPage(ctx(R.modernization)).toString();
+pages.set('modernization-lab.html', appPage(modernize ? replaceOnce(modernization, /<nav class="wb-row wb-ls-actions"/, (nav) => modernize + nav, 'modernization diagram') : modernization, { entry: 'lab' }));
 pages.set('capstone-review.html', appPage(reviewPage(ctx(R.review)).toString(), { entry: 'review' }));
 
 await rm(out, { recursive: true, force: true });
@@ -822,6 +818,7 @@ await mkdir(out, { recursive: true });
 await Promise.all([...pages].map(([name, markup]) => writeFile(join(out, name),
   localize(markup).replace('<!DOCTYPE html>', '<!DOCTYPE html>\n<!-- Generated by designs/sidefx-learning-studio-enterprise-v04/scripts/render.mjs. A design never ships. -->'))));
 await writeFile(join(out, 'expansion.css'), await readFile(join(design, 'scripts/expansion.css'), 'utf8'));
+await writeFile(join(out, 'diagram-reveal.css'), await readFile(join(design, 'scripts/diagram-reveal.css'), 'utf8'));
 await writeFile(join(out, 'expansion.js'), await readFile(join(design, 'scripts/expansion.js'), 'utf8'));
 
 /* ------------------------------------------------------------------ the view the screens draw, for the contracts */

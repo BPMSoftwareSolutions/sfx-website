@@ -1,0 +1,27 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "fixture-one-tier",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "diagrams/fixtures/README.md", "units": ["fixture"] },
+  "title": "A Pod That Never Becomes Ready",
+  "subtitle": ["Schedule", "Probe", "Route"],
+  "groups": [
+    { "id": "pod", "label": "Pod lifecycle", "icon": "cube", "nodes": ["scheduler", "kubelet", "pod", "service"], "caption": "The process answers /healthz while its dependency is down." }
+  ],
+  "nodes": [
+    { "id": "scheduler", "label": "Scheduler", "icon": "gear" },
+    { "id": "kubelet", "label": "Kubelet", "icon": "server" },
+    { "id": "pod", "label": "Pod", "icon": "package" },
+    { "id": "service", "label": "Service", "icon": "route" }
+  ],
+  "edges": [
+    { "id": "place", "from": "scheduler", "to": "kubelet" },
+    { "id": "start", "from": "kubelet", "to": "pod" },
+    { "id": "route", "from": "pod", "to": "service" }
+  ],
+  "notes": [
+    { "node": "pod", "label": "readiness probe", "icon": "shield-check" },
+    { "node": "service", "label": "Ready Pods only", "icon": "check-circle" }
+  ],
+  "flow": ["place", "start", "route"]
+}

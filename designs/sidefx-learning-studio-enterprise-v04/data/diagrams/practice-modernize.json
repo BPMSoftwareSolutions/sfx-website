@@ -1,0 +1,32 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "practice-modernize",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "../../src/content/workbench-learning-catalog.json", "section": "lab", "units": ["preserve-and-repair", "replace-one-read-behind-a-stable-contract"] },
+  "title": "One Read, Two Versions",
+  "subtitle": ["Contract", "Legacy path", "New path"],
+  "groups": [
+    { "id": "request", "label": "Customer request", "icon": "user", "nodes": ["customer"] },
+    { "id": "boundary", "label": "Versioned read boundary", "icon": "shield-check", "nodes": ["legacy", "contract", "spring"], "caption": "Both implementations have to pass the same contract checks." }
+  ],
+  "nodes": [
+    { "id": "customer", "label": "Customer", "icon": "user", "at": [0, 1] },
+    { "id": "legacy", "label": "Legacy PHP portal", "icon": "server", "at": [1, 0] },
+    { "id": "contract", "label": "Stable contract", "icon": "document", "at": [1, 1] },
+    { "id": "spring", "label": "Spring app", "icon": "cube", "at": [1, 2] }
+  ],
+  "edges": [
+    { "id": "read", "from": "customer", "to": "contract", "label": { "text": "Account history read", "icon": "eye" } },
+    { "id": "legacy-read", "from": "contract", "to": "legacy" },
+    { "id": "new-read", "from": "contract", "to": "spring" }
+  ],
+  "notes": [
+    { "node": "legacy", "label": "stays ready to serve", "icon": "undo" },
+    { "node": "contract", "label": "same records and errors", "icon": "check-circle" },
+    { "node": "spring", "label": "stop on auth mismatch", "icon": "alert" }
+  ],
+  "flows": [
+    { "id": "preserve-and-repair", "label": "Preserve and repair", "unit": "preserve-and-repair", "edges": ["read", "legacy-read"] },
+    { "id": "replace-one-read", "label": "Replace one read behind a stable contract", "unit": "replace-one-read-behind-a-stable-contract", "edges": ["read", "new-read"] }
+  ]
+}

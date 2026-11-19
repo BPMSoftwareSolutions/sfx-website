@@ -205,31 +205,76 @@ async function main() {
   }
 
   if (want('diagrams')) {
+    // Diagrams (DIAGRAMS.md): each meets its contract and the linter, names what it draws, and is placed; every section
+    // that could carry one is recorded in data/diagram-placements.json with its diagram or the reason it has none.
+    const { lintDiagram, loadKit } = await import('./diagram.mjs');
+    const kit = loadKit();
     const themeFile = join(design, 'data/diagram-theme.json');
     if (existsSync(themeFile)) await validate('data/diagram-theme.json', await json(themeFile), 'diagram-theme.draft.schema.json');
+    const catalog = await json(join(website, 'src/content/workbench-learning-catalog.json'));
+    const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const feature = await readFile(join(design, 'specs/retail-settlement.feature'), 'utf8');
+    const caseStudy = await json(join(design, 'data/case-study.json'));
+    // The units a source holds, for the sources diagrams are drawn from; null where any unit the file names will do.
+    const unitsOf = (source) => {
+      if (source === 'specs/curriculum.json') return new Set(briefs.keys());
+      if (source === '../../../src/content/workbench-learning-catalog.json') return new Set(catalog.course.modules.flatMap((m) => m.lessons.map((l) => l.id)).concat(['lab', ...catalog.lab.options.map((o) => slug(o.title))]));
+      if (source === 'specs/retail-settlement.feature') return new Set([...feature.matchAll(/@scenario:([a-z-]+)/g)].map((m) => m[1]));
+      if (source === 'data/case-study.json') return new Set([...caseStudy.people.map((p) => slug(p.role)), ...caseStudy.invariants.map((v) => v.id)]);
+      const lab = /^data\/labs\/([a-z0-9-]+)\.json$/.exec(source);
+      if (lab && labs.has(lab[1])) { const l = labs.get(lab[1]); return new Set([...Object.keys(l.code ?? {}), ...(l.explore?.reveals ?? []).map((r) => slug(r.title))]); }
+      return null;
+    };
     const dir = join(design, 'data/diagrams');
-    const files = existsSync(dir) ? (await readdir(dir)).filter((f) => f.endsWith('.json')) : [];
-    const ids = new Set(files.map((f) => f.replace(/\.json$/, '')));
-    for (const f of files) {
-      const where = `data/diagrams/${f}`;
-      const d = await json(join(dir, f));
+    const files = existsSync(dir) ? (await readdir(dir)).filter((x) => x.endsWith('.json')) : [];
+    const specs = new Map();
+    for (const file of files) {
+      const where = `data/diagrams/${file}`;
+      const d = await json(join(dir, file));
+      specs.set(d.id, d);
       await validate(where, d, 'diagram.draft.schema.json');
-      if (d.id !== f.replace(/\.json$/, '')) fail(where, `id ${d.id} differs from its file name`);
-      const nodeIds = new Set((d.nodes ?? []).map((n) => n.id));
-      const grouped = (d.groups ?? []).flatMap((g) => g.nodes);
-      for (const id of grouped) if (!nodeIds.has(id)) fail(where, `a group names node ${id}, which the diagram does not declare`);
-      for (const id of nodeIds) if (grouped.filter((x) => x === id).length !== 1) fail(where, `node ${id} must sit in exactly one group`);
-      const edgeIds = new Set((d.edges ?? []).map((e) => e.id));
-      for (const e of d.edges ?? []) for (const end of [e.from, e.to]) if (!nodeIds.has(end)) fail(where, `edge ${e.id} names node ${end}, which the diagram does not declare`);
-      for (const id of d.flow ?? []) if (!edgeIds.has(id)) fail(where, `the flow names edge ${id}, which the diagram does not declare`);
-      for (const n of d.notes ?? []) if (!nodeIds.has(n.node)) fail(where, `a note hangs under ${n.node}, which the diagram does not declare`);
-      const lab = labs.get(d.derivedFrom?.lab);
-      if (!lab) fail(where, `derivedFrom names lab ${d.derivedFrom?.lab}, which does not exist`);
-      else if (!lab.code?.[d.derivedFrom.code]) fail(where, `derivedFrom names code ${d.derivedFrom.code}, which lab ${lab.id} does not declare`);
-      else if (lab.explore?.path !== d.derivedFrom.code) fail(where, `derivedFrom names ${d.derivedFrom.code}, which is not lab ${lab.id}'s path figure`);
+      if (d.id !== file.replace(/\.json$/, '')) fail(where, `id ${d.id} differs from its file name`);
+      for (const issue of lintDiagram(d, kit)) fail(where, issue);
+      const from = d.derivedFrom ?? {};
+      if (from.lab) {
+        const lab = labs.get(from.lab);
+        if (!lab) fail(where, `derivedFrom names lab ${from.lab}, which does not exist`);
+        else if (!lab.code?.[from.code]) fail(where, `derivedFrom names code ${from.code}, which lab ${lab.id} does not declare`);
+        else if (lab.explore?.path !== from.code) fail(where, `derivedFrom names ${from.code}, which is not lab ${lab.id}'s path figure`);
+      } else if (from.source) {
+        if (!existsSync(join(design, from.source))) fail(where, `derivedFrom names ${from.source}, which does not exist`);
+        const known = unitsOf(from.source);
+        if (known) for (const u of from.units) if (!known.has(u)) fail(where, `derivedFrom names unit ${u}, which ${from.source} does not hold`);
+        for (const flow of d.flows ?? []) if (flow.unit && !from.units.includes(flow.unit)) fail(where, `flow ${flow.id} traces unit ${flow.unit}, which derivedFrom does not name`);
+        if (from.system && !existsSync(join(design, from.system.source))) fail(where, `derivedFrom.system names ${from.system.source}, which does not exist`);
+      }
     }
-    for (const [lid, lab] of labs) if (lab.explore?.diagram && !ids.has(lab.explore.diagram)) fail(`data/labs/${lid}.json`, `explore.diagram ${lab.explore.diagram} is not in data/diagrams/`);
-    for (const [lid, lab] of labs) if (lab.explore?.diagram && !lab.explore.path) fail(`data/labs/${lid}.json`, 'a lab with a diagram keeps its path figure as the text version');
+    const placementsFile = join(design, 'data/diagram-placements.json');
+    const placements = await json(placementsFile);
+    await validate('data/diagram-placements.json', placements, 'diagram-placements.draft.schema.json');
+    const placed = new Set();
+    const sections = new Set();
+    for (const p of placements.sections) {
+      if (sections.has(p.section)) fail('data/diagram-placements.json', `${p.section} is placed twice`);
+      sections.add(p.section);
+      if (!p.diagram) continue;
+      placed.add(p.diagram);
+      const d = specs.get(p.diagram);
+      if (!d) { fail('data/diagram-placements.json', `${p.section} names diagram ${p.diagram}, which is not in data/diagrams/`); continue; }
+      const flowIds = new Set((d.flows ?? []).map((x) => x.id));
+      for (const id of p.flows ?? []) if (!flowIds.has(id)) fail('data/diagram-placements.json', `${p.section} offers flow ${id}, which ${p.diagram} does not declare`);
+    }
+    for (const id of specs.keys()) if (!placed.has(id)) fail(`data/diagrams/${id}.json`, 'is placed nowhere (data/diagram-placements.json)');
+    const expected = [
+      ...[...labs.keys()].map((id) => 'lab:' + id),
+      ...['people', 'invariants', 'follow', 'providers', 'scenarios'].map((k) => 'case:' + k),
+      ...[...modules.keys()].map((id) => 'module:' + id),
+      ...catalog.course.modules.map((m) => 'spring-module:' + m.id),
+      'spring-lesson:04.2', 'practice:modernize', 'practice:capstone',
+      ...catalog.clinic.cases.map((c) => 'practice:incident-' + c.id),
+    ];
+    for (const k of expected) if (!sections.has(k)) fail('data/diagram-placements.json', `${k} has no placement`);
+    for (const k of sections) if (!expected.includes(k)) fail('data/diagram-placements.json', `${k} is not a section of either preview`);
   }
 
   if (problems.length) {

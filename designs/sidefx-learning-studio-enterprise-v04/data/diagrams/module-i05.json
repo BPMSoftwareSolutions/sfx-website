@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "module-i05",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "specs/curriculum.json", "section": "I05 Zero trust and data protection", "units": ["I05.1", "I05.2", "I05.3"] },
+  "title": "Workload Trust Boundaries",
+  "subtitle": ["Identity", "Permission", "Telemetry"],
+  "groups": [
+    { "id": "storage", "label": "Storage access", "icon": "key", "nodes": ["workload", "identity", "storage"] },
+    { "id": "telemetry", "label": "Telemetry", "icon": "eye", "nodes": ["traces"] },
+    { "id": "settlement", "label": "Settlement", "icon": "shield-check", "nodes": ["service", "data"] }
+  ],
+  "nodes": [
+    { "id": "workload", "label": "GKE workload", "icon": "cube", "at": [0, 1] },
+    { "id": "identity", "label": "Workload identity", "icon": "key", "at": [0, 2] },
+    { "id": "storage", "label": "Cloud Storage", "icon": "bucket", "tone": "violet", "at": [0, 3] },
+    { "id": "traces", "label": "Traces and audit logs", "icon": "eye", "at": [1, 0] },
+    { "id": "service", "label": "Settlement service", "icon": "server", "at": [1, 1] },
+    { "id": "data", "label": "Settlement data", "icon": "database", "tone": "violet", "at": [1, 2] }
+  ],
+  "edges": [
+    { "id": "credential", "from": "workload", "to": "identity" },
+    { "id": "access", "from": "identity", "to": "storage" },
+    { "id": "call", "from": "workload", "to": "service", "label": { "text": "Call from inside the cluster", "icon": "bolt" } },
+    { "id": "write", "from": "service", "to": "data" },
+    { "id": "record", "from": "service", "to": "traces" }
+  ],
+  "notes": [
+    { "node": "identity", "label": "no embedded keys", "icon": "lock" },
+    { "node": "storage", "label": "limited IAM grants", "icon": "shield-check" },
+    { "node": "traces", "label": "secrets redacted", "icon": "eye" },
+    { "node": "service", "label": "network is not permission", "icon": "key" }
+  ],
+  "flows": [
+    { "id": "i05-1", "label": "I05.1 Stop shipping credentials with containers", "unit": "I05.1", "edges": ["credential", "access"] },
+    { "id": "i05-2", "label": "I05.2 Private network is not permission", "unit": "I05.2", "edges": ["call", "write"] },
+    { "id": "i05-3", "label": "I05.3 Observe without leaking secrets", "unit": "I05.3", "edges": ["call", "record"] }
+  ]
+}

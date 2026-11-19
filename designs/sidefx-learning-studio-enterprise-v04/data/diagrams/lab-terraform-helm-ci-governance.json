@@ -1,0 +1,35 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "lab-terraform-helm-ci-governance",
+  "kind": "teaching-example",
+  "derivedFrom": { "lab": "terraform-helm-ci-governance", "code": "identity-chain" },
+  "title": "Release Identity Chain",
+  "subtitle": ["Source", "Build", "Digest", "Environment", "Outcome"],
+  "description": "The chain from source revision to customer outcome, one line at a time. The source revision names the code. The build record and dependency inventory say how the image was made and what went into it. The immutable image digest names the exact artifact. The manifests and bindings are specific to each environment. The deployment or promotion record says what went where. The observed workload and customer outcome are something you observe.",
+  "groups": [
+    { "id": "artifact", "label": "Artifact identity", "icon": "package", "nodes": ["source", "build", "digest"] },
+    { "id": "environment", "label": "Each environment", "icon": "layers", "nodes": ["manifests", "promotion", "outcome"] }
+  ],
+  "nodes": [
+    { "id": "source", "label": "Source revision", "icon": "branch", "at": [0, 0] },
+    { "id": "build", "label": "Build record & inventory", "lines": ["Build record &", "inventory"], "icon": "document", "at": [0, 1] },
+    { "id": "digest", "label": "Immutable image digest", "lines": ["Immutable", "image digest"], "icon": "package", "at": [0, 2] },
+    { "id": "manifests", "label": "Manifests and bindings", "lines": ["Manifests and", "bindings"], "icon": "file", "at": [1, 1] },
+    { "id": "promotion", "label": "Deployment / promotion record", "lines": ["Deployment /", "promotion record"], "icon": "route", "at": [1, 2] },
+    { "id": "outcome", "label": "Workload and outcome", "lines": ["Workload and", "outcome"], "icon": "eye", "at": [1, 3] }
+  ],
+  "edges": [
+    { "id": "to-build", "from": "source", "to": "build" },
+    { "id": "to-digest", "from": "build", "to": "digest" },
+    { "id": "to-manifests", "from": "digest", "to": "manifests", "label": { "text": "One image digest", "icon": "bolt" } },
+    { "id": "to-record", "from": "manifests", "to": "promotion" },
+    { "id": "to-outcome", "from": "promotion", "to": "outcome" }
+  ],
+  "notes": [
+    { "node": "build", "label": "how the image was made", "icon": "document" },
+    { "node": "digest", "label": "names the exact artifact", "icon": "check-circle" },
+    { "node": "promotion", "label": "says what went where", "icon": "route" },
+    { "node": "outcome", "label": "something you observe", "icon": "eye" }
+  ],
+  "flow": ["to-build", "to-digest", "to-manifests", "to-record", "to-outcome"]
+}

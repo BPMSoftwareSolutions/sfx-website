@@ -153,7 +153,8 @@ const data = {
 
 const ctx = (route, prefix = '') => ({
   path: route, origin: 'http://localhost',
-  asset: (asset) => asset.endsWith('/learning-studio.css') || asset.endsWith('/learning-studio.js') || hintScripts.includes(asset)
+  asset: (asset) => asset === '/css/diagram-reveal.css' ? prefix + '../sidefx-learning-studio-enterprise-v04/scripts/diagram-reveal.css'
+    : asset.endsWith('/learning-studio.css') || asset.endsWith('/learning-studio.js') || hintScripts.includes(asset)
     ? prefix + asset.split('/').at(-1)
     : prefix + '../../public' + asset,
   data,
@@ -187,6 +188,7 @@ function frame(id, title, glyph) {
   const tab = isLessonTab(id);
   const entry = tab ? 'course' : ({ incident: 'cases', modernize: 'lab' }[id] ?? id);
   const route = studioRoutes[id] ?? '/designs/learning-studio/' + id;
+  const body = views[id]();
   // The breadcrumb follows the route and ends at the page: Projects, the project, its catalog, the course; a lesson's
   // tabs share the lesson's breadcrumb, as the network's section tabs share the network's.
   const catalog = destination('catalog');
@@ -203,9 +205,9 @@ function frame(id, title, glyph) {
     where: isStudio ? { kind: 'project', id: project.id, entry, inside: tab } : { kind: 'projects' },
     top,
     topEnd: previewPill,
-    body: html`<div class="wb-page ls-page" data-studio-screen="${id}">${views[id]()}${tab && hintPanel}</div>`,
+    body: html`<div class="wb-page ls-page" data-studio-screen="${id}">${body}${tab && hintPanel}</div>`,
     // The section tab bar's look (workbench-machinery.css), as the network pages load it.
-    styles: ['/css/workbench-machinery.css', '/css/learning-studio.css'],
+    styles: ['/css/workbench-machinery.css', '/css/learning-studio.css', ...(body.toString().includes('class="dg-figure"') ? ['/css/diagram-reveal.css'] : [])],
     scripts: ['/js/learning-studio.js', ...(tab ? hintScripts : [])],
   }).toString();
 }
@@ -224,7 +226,7 @@ function sourceFrame(name, content, route = studioRoutes.course + '/source/' + n
       ${pageTitle('file', name)}`,
     topEnd: previewPill,
     body: html`<div class="wb-page ls-page ls-reader" data-source-reader>${content}${hintPanel}</div>`,
-    styles: ['/css/workbench-machinery.css', '/css/learning-studio.css'],
+    styles: ['/css/workbench-machinery.css', '/css/learning-studio.css', ...(content.toString().includes('class="dg-figure"') ? ['/css/diagram-reveal.css'] : [])],
     scripts: hintScripts,
   }).toString();
 }

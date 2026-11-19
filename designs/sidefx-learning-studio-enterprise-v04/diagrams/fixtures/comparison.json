@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "fixture-comparison",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "diagrams/fixtures/README.md", "units": ["fixture"] },
+  "title": "Two Ownership Designs",
+  "subtitle": ["Gateway", "Service", "Record"],
+  "groups": [
+    { "id": "design-a", "label": "Design A", "icon": "layers", "nodes": ["a-gateway", "a-service", "a-record"] },
+    { "id": "design-b", "label": "Design B", "icon": "layers", "nodes": ["b-gateway", "b-service", "b-record"] }
+  ],
+  "nodes": [
+    { "id": "a-gateway", "label": "Apigee", "icon": "nodes" },
+    { "id": "a-service", "label": "Spring service", "icon": "cube" },
+    { "id": "a-record", "label": "Any store's batch", "icon": "database", "tone": "violet" },
+    { "id": "b-gateway", "label": "Apigee", "icon": "nodes" },
+    { "id": "b-service", "label": "Spring service", "icon": "cube" },
+    { "id": "b-record", "label": "Own store's batch", "icon": "database", "tone": "violet" }
+  ],
+  "edges": [
+    { "id": "a1", "from": "a-gateway", "to": "a-service" },
+    { "id": "a2", "from": "a-service", "to": "a-record" },
+    { "id": "b1", "from": "b-gateway", "to": "b-service" },
+    { "id": "b2", "from": "b-service", "to": "b-record" }
+  ],
+  "notes": [
+    { "node": "a-service", "label": "trusts the token", "icon": "alert" },
+    { "node": "b-service", "label": "store permission", "icon": "key" }
+  ],
+  "flow": ["a1", "a2", "b1", "b2"]
+}

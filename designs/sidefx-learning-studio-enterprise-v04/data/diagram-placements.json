@@ -1,0 +1,272 @@
+{
+  "$schema": "../contracts/diagram-placements.draft.schema.json",
+  "never": [
+    {
+      "where": "A code excerpt",
+      "why": "An excerpt is explained by its note and its term cards. The lab's diagram shows the protocol the code implements, once."
+    },
+    {
+      "where": "A lab's Predict, Explain, Compare and Check activities",
+      "why": "The lab's diagram stands open in Explore; the other activities ask the learner to reason from it."
+    },
+    {
+      "where": "An assessment",
+      "why": "A diagram would hand the learner the path an answer has to trace."
+    }
+  ],
+  "sections": [
+    {
+      "section": "lab:apigee-oauth-trust-boundary",
+      "page": "Lab, Explore: Who is allowed to submit the batch?",
+      "diagram": "request-authorization-architecture",
+      "open": true
+    },
+    {
+      "section": "lab:spanner-memorystore-reconciliation",
+      "page": "Lab, Explore: The cache says settled. The database says pending.",
+      "diagram": "lab-spanner-memorystore-reconciliation",
+      "open": true
+    },
+    {
+      "section": "lab:gke-helm-release-recovery",
+      "page": "Lab, Explore: All the Pods are Ready, but customers can’t finish",
+      "diagram": "lab-gke-helm-release-recovery",
+      "open": true
+    },
+    {
+      "section": "lab:jvm-slo-incident-diagnosis",
+      "page": "Lab, Explore: The service is responding, but people are waiting",
+      "diagram": "lab-jvm-slo-incident-diagnosis",
+      "open": true
+    },
+    {
+      "section": "lab:terraform-helm-ci-governance",
+      "page": "Lab, Explore: Build once. Prove what you actually released.",
+      "diagram": "lab-terraform-helm-ci-governance",
+      "open": true
+    },
+    {
+      "section": "case:people",
+      "page": "Case study: Who depends on it",
+      "diagram": "case-who-depends"
+    },
+    {
+      "section": "case:invariants",
+      "page": "Case study: What must stay true",
+      "none": "The eight invariants are rules, each with a question and its briefs and labs, not paths. Five apply at points already drawn in Follow one batch (admission, the durable claim, the partner crossing, reconciliation); data protection, deployability and portability concern telemetry, releases and provider changes outside that path."
+    },
+    {
+      "section": "case:follow",
+      "page": "Case study: Follow one batch",
+      "diagram": "case-follow-one-batch",
+      "open": true
+    },
+    {
+      "section": "case:providers",
+      "page": "Case study: Platform choices",
+      "none": "A mapping of candidate platforms to roles and modules, not a path. The topology is target-neutral and the section calls these candidates, so drawing them on it would claim a deployment."
+    },
+    {
+      "section": "case:scenarios",
+      "page": "Case study: Scenarios",
+      "diagram": "case-scenarios"
+    },
+    {
+      "section": "module:G01",
+      "page": "Module G01: Workload selection and GKE",
+      "diagram": "module-g01"
+    },
+    {
+      "section": "module:G02",
+      "page": "Module G02: Apigee API boundaries",
+      "diagram": "module-g02"
+    },
+    {
+      "section": "module:G03",
+      "page": "Module G03: Spanner as an authoritative store",
+      "diagram": "module-g03"
+    },
+    {
+      "section": "module:G04",
+      "page": "Module G04: Memorystore and derived state",
+      "diagram": "module-g04"
+    },
+    {
+      "section": "module:G05",
+      "page": "Module G05: Cloud Storage and evidence",
+      "diagram": "module-g05"
+    },
+    {
+      "section": "module:G06",
+      "page": "Module G06: Terraform and resource governance",
+      "diagram": "module-g06"
+    },
+    {
+      "section": "module:G07",
+      "page": "Module G07: Helm and application rollout",
+      "diagram": "module-g07"
+    },
+    {
+      "section": "module:G08",
+      "page": "Module G08: CI/CD and delivery governance",
+      "diagram": "module-g08"
+    },
+    {
+      "section": "module:I01",
+      "page": "Module I01: API and domain contracts",
+      "diagram": "module-i01"
+    },
+    {
+      "section": "module:I02",
+      "page": "Module I02: Events and durable boundaries",
+      "diagram": "module-i02"
+    },
+    {
+      "section": "module:I03",
+      "page": "Module I03: Enterprise and ERP integration",
+      "diagram": "module-i03"
+    },
+    {
+      "section": "module:I04",
+      "page": "Module I04: OAuth 2.0 and OpenID Connect",
+      "diagram": "module-i04"
+    },
+    {
+      "section": "module:I05",
+      "page": "Module I05: Zero trust and data protection",
+      "diagram": "module-i05"
+    },
+    {
+      "section": "module:R01",
+      "page": "Module R01: Reliability objectives",
+      "diagram": "module-r01"
+    },
+    {
+      "section": "module:R02",
+      "page": "Module R02: JVM performance diagnosis",
+      "diagram": "module-r02"
+    },
+    {
+      "section": "module:R03",
+      "page": "Module R03: Kubernetes operations and network diagnosis",
+      "diagram": "module-r03"
+    },
+    {
+      "section": "module:R04",
+      "page": "Module R04: Resilience patterns and observability",
+      "diagram": "module-r04"
+    },
+    {
+      "section": "module:M01",
+      "page": "Module M01: Incremental modernization",
+      "diagram": "module-m01"
+    },
+    {
+      "section": "module:M02",
+      "page": "Module M02: Contract and supply-chain governance",
+      "diagram": "module-m02"
+    },
+    {
+      "section": "module:M03",
+      "page": "Module M03: Platform products and team autonomy",
+      "none": "Its briefs compare onboarding journeys, sort a change into configuration, domain meaning, provider binding or new mechanic, and choose delivery and survey metrics. None names components that something crosses, so a diagram could only draw study steps or boxed sentences."
+    },
+    {
+      "section": "module:M04",
+      "page": "Module M04: Capability sovereignty and evidence",
+      "diagram": "module-m04"
+    },
+    {
+      "section": "module:X01",
+      "page": "Module X01: Java and C# cross-apply",
+      "diagram": "module-x01"
+    },
+    {
+      "section": "module:X02",
+      "page": "Module X02: Python, TypeScript/Node and Go provider boundaries",
+      "diagram": "module-x02"
+    },
+    {
+      "section": "spring-module:00",
+      "page": "Spring module 00: Follow a real enterprise request",
+      "diagram": "spring-module-00"
+    },
+    {
+      "section": "spring-module:01",
+      "page": "Spring module 01: Java 21 and Spring dependency injection",
+      "diagram": "spring-module-01"
+    },
+    {
+      "section": "spring-module:02",
+      "page": "Spring module 02: Spring MVC and presentation contracts",
+      "diagram": "spring-module-02"
+    },
+    {
+      "section": "spring-module:03",
+      "page": "Spring module 03: Spring Security and identity",
+      "diagram": "spring-module-03"
+    },
+    {
+      "section": "spring-module:04",
+      "page": "Spring module 04: JDBC, transactions and distributed effects",
+      "diagram": "spring-module-04"
+    },
+    {
+      "section": "spring-module:05",
+      "page": "Spring module 05: Host integration, retry and streaming",
+      "diagram": "spring-module-05"
+    },
+    {
+      "section": "spring-module:06",
+      "page": "Spring module 06: Modulith, tests and architecture conformance",
+      "diagram": "spring-module-06"
+    },
+    {
+      "section": "spring-module:07",
+      "page": "Spring module 07: Operations, runtime profiles and JavaFX",
+      "diagram": "spring-module-07"
+    },
+    {
+      "section": "spring-module:08",
+      "page": "Spring module 08: Capstone: review an enterprise refactor",
+      "none": "The capstone reviews decisions about the approval mechanism that module 04 already draws. Its four investigations are review steps (state the obligation, compare paths, derive proof obligations, defend the decision), not crossings in a system."
+    },
+    {
+      "section": "spring-lesson:04.2",
+      "page": "Spring lesson 04.2: TransactionTemplate versus proxy interception",
+      "diagram": "spring-module-04",
+      "flows": [
+        "04-2",
+        "04-1",
+        "04-3",
+        "04-4",
+        "04-5"
+      ]
+    },
+    {
+      "section": "practice:modernize",
+      "page": "Modernization lab",
+      "diagram": "practice-modernize"
+    },
+    {
+      "section": "practice:incident-R-01",
+      "page": "Incident clinic: R-01 Microsoft 365 / Exchange Online Nov 2026",
+      "none": "A real incident: a diagram would draw causes the source does not state."
+    },
+    {
+      "section": "practice:incident-S-01",
+      "page": "Incident clinic: S-01 PHP2Shell advisory Oct 2026",
+      "none": "A real advisory: a diagram would draw causes and paths the source does not state."
+    },
+    {
+      "section": "practice:incident-R-02",
+      "page": "Incident clinic: R-02 CrowdStrike content rollout Jul 2024",
+      "none": "A real incident: a diagram would draw causes the source does not state."
+    },
+    {
+      "section": "practice:capstone",
+      "page": "Capstone review",
+      "none": "An assessment of the learner's own decision; it draws on the module diagrams it reviews."
+    }
+  ]
+}

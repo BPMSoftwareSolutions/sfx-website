@@ -1,0 +1,42 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "spring-module-03",
+  "kind": "teaching-example",
+  "derivedFrom": { "source": "../../src/content/workbench-learning-catalog.json", "section": "03 Spring Security and identity", "units": ["03.1", "03.2", "03.3", "03.4"] },
+  "title": "Spring Security and Identity",
+  "subtitle": ["HTTP checks", "Method security", "Ownership", "Host identity"],
+  "groups": [
+    { "id": "callers", "label": "Callers", "icon": "users", "nodes": ["browser", "inprocess"] },
+    { "id": "upstream", "label": "Upstream", "icon": "cloud", "nodes": ["host"] },
+    { "id": "consumer", "label": "Consumer", "icon": "shield-lock", "nodes": ["filters", "proxy", "service", "identity"] }
+  ],
+  "nodes": [
+    { "id": "browser", "label": "Browser", "icon": "browser", "at": [0, 0] },
+    { "id": "inprocess", "label": "In-process caller", "icon": "terminal", "at": [0, 1] },
+    { "id": "host", "label": "Host", "icon": "server", "at": [0, 2] },
+    { "id": "filters", "label": "Filter chain", "icon": "funnel", "at": [1, 0], "lines": ["Filter chain"] },
+    { "id": "proxy", "label": "Spring proxy", "icon": "shield-check", "at": [1, 1] },
+    { "id": "service", "label": "WorkbenchService", "lines": ["Workbench", "Service"], "icon": "cube", "at": [1, 2] },
+    { "id": "identity", "label": "IdentityService", "lines": ["Identity", "Service"], "icon": "key", "at": [1, 3] }
+  ],
+  "edges": [
+    { "id": "browse", "from": "browser", "to": "filters" },
+    { "id": "invoke", "from": "inprocess", "to": "proxy" },
+    { "id": "pass", "from": "filters", "to": "proxy" },
+    { "id": "enter", "from": "proxy", "to": "service" },
+    { "id": "recheck", "from": "service", "to": "identity" },
+    { "id": "admit", "from": "service", "to": "host", "label": { "text": "Per-call bearer", "icon": "key" } }
+  ],
+  "notes": [
+    { "node": "filters", "label": "shared HTTP checks", "icon": "shield-check" },
+    { "node": "proxy", "label": "method security", "icon": "lock" },
+    { "node": "service", "label": "checks ownership", "icon": "user" },
+    { "node": "identity", "label": "live Host recheck", "icon": "refresh" }
+  ],
+  "flows": [
+    { "id": "03-1", "unit": "03.1", "label": "03.1 FilterChain as an HTTP boundary", "edges": ["browse", "pass", "invoke", "enter"] },
+    { "id": "03-2", "unit": "03.2", "label": "03.2 Host identity vs consumer authority", "edges": ["browse", "pass", "enter", "recheck"] },
+    { "id": "03-3", "unit": "03.3", "label": "03.3 Method security and Spring proxies", "edges": ["invoke", "enter"] },
+    { "id": "03-4", "unit": "03.4", "label": "03.4 CSRF, session invalidation, and ownership", "edges": ["browse", "pass", "enter", "recheck", "admit"] }
+  ]
+}
