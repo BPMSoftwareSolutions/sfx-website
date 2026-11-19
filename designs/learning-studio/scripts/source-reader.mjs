@@ -81,7 +81,7 @@ function documentBody(document, reader) {
   return html`<article class="prose ls-source-document">${raw(content)}</article>`;
 }
 
-export function sourcePage(document, reader, lessonPath) {
+export function sourcePage(document, reader, lessonPath, analysisFile) {
   const jumpBack = document.path === lessonPath ? ['../lesson.html', 'Back to lesson'] :
     reader.testReferences.some(({ path }) => path === document.path) ? ['../assessment.html', 'Back to Check'] :
       ['../course.html', 'Back to course'];
@@ -92,11 +92,17 @@ export function sourcePage(document, reader, lessonPath) {
       <p class="wb-lede"><code>${document.path}</code></p>
     </div></div>
     <nav class="ls-reader-toolbar" aria-label="Source navigation">
-      <a class="wb-btn wb-btn-ghost" href="${jumpBack[0]}">${jumpBack[1]}</a>
+      <div class="wb-row">
+        <a class="wb-btn wb-btn-ghost" href="${jumpBack[0]}">${jumpBack[1]}</a>
+        <a class="wb-btn wb-btn-ghost" href="${analysisFile ?? '#analysis-unavailable'}">Analyze code</a>
+      </div>
       <code class="ls-meta" aria-label="Pinned revision">${document.revision.slice(0, 12)}</code>
-    </nav>
+    </nav>${analysisFile ? '' : html`
+    <section id="analysis-unavailable" tabindex="-1" class="ls-panel ls-analysis-unavailable">
+      <h2>Analysis unavailable</h2><p>There’s no investigation for this file yet. You can read the source below.</p>
+    </section>`}
     <div class="ls-source-meta ls-stack">
-      <details class="ls-rationale"><summary>Source provenance</summary>
+      <details class="ls-rationale"><summary>About this source</summary>
         <dl class="ls-pairs"><div><dt>Repository</dt><dd><code>${document.repository}</code></dd></div><div><dt>Commit</dt><dd><code>${document.revision}</code></dd></div><div><dt>SHA-256</dt><dd><code>${document.digest}</code></dd></div></dl>
       </details>
     </div>

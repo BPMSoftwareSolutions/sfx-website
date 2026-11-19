@@ -4,19 +4,19 @@
   "pages": {
     "learning": {
       "title": "Learning catalog",
-      "description": "The Learning Studio's paths, course and practice."
+      "description": "Find a course, a learning path or an exercise."
     },
     "learning-path": {
       "title": "Learning path",
-      "description": "A learning path's stages, competencies and demonstrations."
+      "description": "See what you’ll practice and how you’ll show what you learned."
     },
     "learning-course": {
       "title": "Course",
-      "description": "A course's modules and lessons, with their source and evidence."
+      "description": "Browse the course and see which code and tests each lesson uses."
     },
     "learning-lesson": {
       "title": "Lesson",
-      "description": "An interactive lesson: explore the source, predict, compare, explain and check."
+      "description": "Read the source, predict what happens, compare the two versions and check your reasoning."
     },
     "learning-cases": {
       "title": "Incident clinic",
@@ -32,7 +32,7 @@
     },
     "learning-source": {
       "title": "Course source",
-      "description": "A course’s pinned source file, read inside the studio."
+      "description": "Read the exact revision used in the course."
     }
   },
   "nav": {
@@ -53,7 +53,7 @@
     "source": "Course source"
   },
   "catalog": {
-    "lede": "Practice engineering judgment using source code and production cases.",
+    "lede": "Read real code and incident reports, then decide what you’d change and how you’d test it.",
     "explore": "Explore the path",
     "course": "Course",
     "practice": "Practice",
@@ -65,11 +65,11 @@
     "stage": "Stage {n}",
     "outcome": "Outcome",
     "evidence": "Evidence",
-    "guardrail": "Review guardrail",
+    "guardrail": "Watch for",
     "competencies": "Competencies",
-    "demonstrations": "Required demonstrations",
+    "demonstrations": "What you’ll demonstrate",
     "noneRecorded": "None recorded yet",
-    "proof": "Proof required",
+    "proof": "What to bring",
     "back": "Back to the catalog",
     "next": "Open {course}"
   },
@@ -84,8 +84,8 @@
     "module": "Module {id}",
     "openInteractive": "Open the interactive lesson",
     "investigate": "Investigate",
-    "bring": "Evidence to bring",
-    "pressure": "Principal pressure",
+    "bring": "What to bring",
+    "pressure": "Why this matters",
     "competencies": "Competencies",
     "back": "Principal engineering path",
     "start": "Start lesson {lesson}"
@@ -106,14 +106,14 @@
     "continue": "Continue learning",
     "checkAnswer": "Check answer",
     "reasoning": "Read the reasoning",
-    "feedbackOnly": "Feedback only · nothing is kept",
+    "feedbackOnly": "Check your answer for feedback. Your choice isn’t saved.",
     "explore": {
       "pullRequest": "The pull request",
       "pullRequestNote": "Code review exercise",
       "heading": "Inspect the source",
       "full": "Read full source",
       "excerpt": "{section} excerpt",
-      "caption": "Selected lines from the pinned revision. Gaps mark omitted lines.",
+      "caption": "These lines come from the course’s pinned revision. Gaps show where we skipped lines.",
       "gap": "Lines omitted",
       "inspect": "Inspect {term}",
       "inspector": "Source inspector",
@@ -123,13 +123,13 @@
       "references": "Technical references"
     },
     "predict": {
-      "setup": "Setup",
-      "heading": "Predict the refactor"
+      "setup": "The scenario",
+      "heading": "What would happen after the refactor?"
     },
     "compare": {
-      "invariant": "What must hold",
-      "heading": "Two paths through approve",
-      "note": "Reasoned from source and Spring’s documented behavior · not a run",
+      "invariant": "What the service has to guarantee",
+      "heading": "Follow both versions of approve()",
+      "note": "These predictions come from the source and Spring’s documented behavior.",
       "written": "As written",
       "hypothetical": "Hypothetical",
       "diverges": "Diverges here",
@@ -139,27 +139,27 @@
       "profiles": "Connection settings change what this test proves",
       "profilesNote": "{n} predicted outcomes",
       "profilesCode": "connection settings",
-      "schedules": "Race and failure schedules",
+      "schedules": "What if calls overlap or something fails?",
       "outcome": "Expected result",
-      "capture": "Evidence to capture"
+      "capture": "What to record"
     },
     "explain": {
       "heading": "Explain from memory",
       "placeholder": "Write your explanation",
-      "notKept": "Not kept: your words stay on this page until you leave it.",
+      "notKept": "Your draft stays on this page until you leave.",
       "criteria": "Review criteria",
       "criteriaCode": "the review criteria"
     },
     "check": {
-      "heading": "Defend a review conclusion",
-      "note": "Feedback only · nothing is graded or kept",
-      "limits": "What the existing tests establish",
+      "heading": "What would you say in review?",
+      "note": "Check your thinking. The Studio doesn’t save or grade your answer.",
+      "limits": "What do the existing tests cover?",
       "limitsCode": "the existing tests",
-      "choices": "Review the implementation choices",
+      "choices": "Which version would you merge?",
       "evidence": "What evidence would settle it?",
-      "plan": "Your evidence plan",
-      "placeholder": "Write your plan",
-      "notKept": "Not kept: checking an answer or leaving the page clears your plan.",
+      "plan": "How would you test it?",
+      "placeholder": "Describe the test you’d run",
+      "notKept": "Checking an answer or leaving the page clears this draft.",
       "planCode": "the evidence plan",
       "practice": "Practice with incident cases"
     },
@@ -178,7 +178,7 @@
   "reader": {
     "navigation": "Source navigation",
     "revision": "Pinned revision",
-    "provenance": "Source provenance",
+    "provenance": "About this source",
     "repository": "Repository",
     "commit": "Commit",
     "digest": "SHA-256",
@@ -186,8 +186,8 @@
     "backLesson": "Back to lesson",
     "backTab": "Back to {tab}",
     "backCourse": "Back to course",
-    "held": "This file is held: its retained bytes do not match the pinned digest, so nothing is drawn. Review the retained source before teaching from it.",
-    "missing": "This file is not retained in the studio, so nothing is drawn.",
+    "held": "The saved file doesn’t match the digest for this revision. Check the source before using it in the lesson.",
+    "missing": "This revision of the file isn’t available in the Studio.",
     "languages": {
       "java": "Java",
       "yaml": "YAML",
@@ -198,35 +198,35 @@
   "clinic": {
     "cases": "Cases",
     "brief": "Case brief",
-    "reported": "What was reported",
-    "uncertainty": "Uncertainty",
+    "reported": "What happened",
+    "uncertainty": "What’s still unknown",
     "promise": "Customer promise",
     "sources": "Sources from the brief",
     "question": "Design question",
-    "bring": "Evidence to bring",
+    "bring": "What to bring",
     "back": "Back to the catalog",
     "next": "Open the modernization lab"
   },
   "lab": {
-    "promise": "Customer promise and ownership",
+    "promise": "What customers can count on",
     "options": "Options",
     "benefit": "Potential benefit",
     "risk": "Cost and risk",
-    "evidence": "Required evidence",
-    "hold": "Hold condition",
-    "gates": "Qualification gates",
+    "evidence": "What to verify",
+    "hold": "When to pause",
+    "gates": "What to check before switching",
     "gate": "Gate {n}",
-    "parity": "Try to disprove parity",
+    "parity": "Where could the two versions disagree?",
     "back": "Back to the incident clinic",
     "next": "Review the proposal"
   },
   "review": {
     "assignment": "Read the capstone assignment",
     "artifacts": "{n} required artifacts",
-    "challenge": "Challenge the evidence",
-    "material": "Review material",
-    "materialText": "Mark the dimensions the proposed evidence covers.",
-    "coverageOnly": "Coverage only: marking a dimension records nothing and grades nothing.",
+    "challenge": "What would you challenge?",
+    "material": "Read the proposal",
+    "materialText": "Mark each question the proposal answers with evidence.",
+    "coverageOnly": "Use this checklist to see what’s missing. The Studio doesn’t save or grade your selections.",
     "marked": "{marked} of {total} dimensions marked. Missing {missing}.",
     "allMarked": "All {total} dimensions marked.",
     "check": "Check coverage",

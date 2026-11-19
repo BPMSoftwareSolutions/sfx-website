@@ -18,81 +18,81 @@
     {
       "id": "PE-01",
       "title": "Ownership and invariants",
-      "question": "Who owns the capability promise and how are contracts enforced?",
-      "antiPattern": "No domain policy hidden in generic transport or UI"
+      "question": "Who owns what the feature promises, and where does the code enforce it?",
+      "antiPattern": "Keep domain rules in the service that owns them so transport and UI callers get the same decision."
     },
     {
       "id": "PE-02",
       "title": "Execution truth",
-      "question": "What actually executes and which mechanism creates the guarantee?",
-      "antiPattern": "No annotation/HTTP-success substitution for behavioral proof"
+      "question": "What runs when you make the call? Which part of the code makes the guarantee hold?",
+      "antiPattern": "Use evidence from the relevant boundary. An annotation or HTTP success alone leaves the behavior open."
     },
     {
       "id": "PE-03",
       "title": "Secure by design",
-      "question": "Who owns exposure, identity, authorization, inventory and remediation?",
-      "antiPattern": "No recurring security burden externalized by default"
+      "question": "Who can access the operation, and who tracks exposed assets and applies fixes?",
+      "antiPattern": "Give shared security checks an owner so each team isn’t left to solve the same problem."
     },
     {
       "id": "PE-04",
       "title": "Reliability and recovery",
-      "question": "How does user experience survive dependency and deployment failure?",
-      "antiPattern": "No liveness-as-fulfillment or unbounded retry"
+      "question": "What can users still do when a dependency fails or a rollout goes wrong?",
+      "antiPattern": "Measure whether users can finish the task, and set limits on retries."
     },
     {
       "id": "PE-05",
       "title": "Modernization and optionality",
-      "question": "Which smallest reversible change preserves value while reducing lock-in?",
-      "antiPattern": "No rewrite/cloud mandate without evidence"
+      "question": "What’s the smallest change you can roll back that still gives you more options?",
+      "antiPattern": "Show what a rewrite or move to the cloud would solve before committing to it."
     },
     {
       "id": "PE-06",
       "title": "Team autonomy and cognitive load",
-      "question": "Which recurring decisions and queues disappear for product teams?",
-      "antiPattern": "No central platform that becomes an approval bottleneck"
+      "question": "Which decisions can teams make for themselves, and which queues can they stop waiting in?",
+      "antiPattern": "Check whether adopting the platform adds another central approval queue."
     },
     {
       "id": "PE-07",
       "title": "Evidence and leadership",
-      "question": "How are the claims measured, challenged and revised?",
-      "antiPattern": "No vanity score, fabricated trace or unresolved risk hidden"
+      "question": "What would change your mind about this design, and how would you measure it?",
+      "antiPattern": "Show where your evidence comes from and name open risks so someone else can challenge the decision."
     }
   ],
   "stages": [
     {
       "id": "PE-STAGE-A",
       "label": "Read the actual system",
-      "outcome": "Trace a complete request/response and assign owners",
-      "evidence": "Source-linked topology, a verified test or explicit missing proof",
-      "guardrail": "Do not confuse annotations with observed behavior"
+      "outcome": "Follow one request from start to finish and say who owns each step.",
+      "evidence": "Draw the call path with links to source. Bring a test that verifies the claim or say what evidence is missing.",
+      "guardrail": "Show what happened during the call. An annotation only tells you what the code declares."
     },
     {
       "id": "PE-STAGE-B",
       "label": "Design the boundary",
-      "outcome": "Specify invariant, allowed variance and review contracts",
-      "evidence": "Owner table, failure matrix, negative fixtures, design decision",
-      "guardrail": "Do not add components without observed obligation"
+      "outcome": "Write down what must stay true, what can vary and which contracts you’d review.",
+      "evidence": "Name the owner of each rule. Show what fails, how you’ll test it and what design you chose.",
+      "guardrail": "Before adding a component, name an obligation the current system can’t meet."
     },
     {
       "id": "PE-STAGE-C",
       "label": "Survive production pressure",
-      "outcome": "Evaluate degradation, security and dependency failures",
-      "evidence": "Fault rehearsal, user-centric SLI/SLO proposal, recovery evidence",
-      "guardrail": "Do not claim production resilience from a mock"
+      "outcome": "Work out what users experience when a dependency, release or security check fails.",
+      "evidence": "Rehearse a fault, propose a customer-facing SLI and SLO, and show what recovery looks like.",
+      "guardrail": "A mock can show what happens under its test conditions. Production resilience needs evidence from the real environment."
     },
     {
       "id": "PE-STAGE-D",
       "label": "Modernize reversibly",
-      "outcome": "Compare preserve/wrap/replace/retire under cost and risk",
-      "evidence": "Parity corpus, cutover/rollback plan, known source of truth",
-      "guardrail": "Do not assume rewrite or distributed architecture is the default"
+      "outcome": "Compare keeping, wrapping, replacing or retiring what you have. Explain the cost and risk of each.",
+      "evidence": "Bring cases that compare behavior, a plan for switching and rolling back, and a named source of truth.",
+      "guardrail": "Include the smaller changes when you decide whether a rewrite or a distributed design is worth it."
     },
     {
       "id": "PE-STAGE-E",
       "label": "Enable many teams",
-      "outcome": "Publish a narrow paved road and measure changed team effort",
-      "evidence": "Adoption/exception data, cognitive-load survey, DORA metrics, SLO",
-      "guardrail": "Do not treat more centralized architecture as more autonomy"
+      "outcome": "Give teams a shared way to do recurring work, then see whether it saves them time.",
+      "evidence": "Measure adoption, exceptions, cognitive load, delivery performance (DORA) and the SLO.",
+      "guardrail": "Check whether teams can make more decisions themselves after the change."
     }
   ],
   "demonstrations": [
@@ -106,8 +106,8 @@
         "PE-02",
         "PE-04"
       ],
-      "expectedOutcome": "Trace HTTP→service→local claim→Host; explain proxy interception, uncertainty and evidence",
-      "proofRequired": "Source digest; call topology; test expectations; claim/no-retry invariants",
+      "expectedOutcome": "Follow the HTTP call into the service, through the database commit and out to the Host. Explain when Spring’s proxy runs and what a lost reply leaves uncertain.",
+      "proofRequired": "Bring the source digest, call path and test expectations. Show where the claim commits and how the code blocks another send.",
       "status": "DESIGN_ONLY"
     },
     {
@@ -120,8 +120,8 @@
         "PE-02",
         "PE-03"
       ],
-      "expectedOutcome": "Name access, idempotency, stage/read rules and failure dispositions",
-      "proofRequired": "Schema, owner, negative cases, proof of no duplicate remote effect",
+      "expectedOutcome": "Describe who can act, when a request can be staged or read, how duplicates are handled and what status failures produce.",
+      "proofRequired": "Bring a schema, a named owner and cases that verify denied inputs and show there’s no duplicate remote effect.",
       "status": "DESIGN_ONLY"
     },
     {
@@ -134,8 +134,8 @@
         "PE-06",
         "PE-07"
       ],
-      "expectedOutcome": "Maintain accepted request truth during mail-provider degradation",
-      "proofRequired": "SLO, fault matrix, bounded queue strategy, simulated or real recovery receipt",
+      "expectedOutcome": "Show what a customer sees after the app accepts their request and the mail provider slows down.",
+      "proofRequired": "Bring an SLO, dependency failure cases, a bounded queue plan and a recovery receipt from a simulation or a real recovery.",
       "status": "DESIGN_ONLY"
     },
     {
@@ -148,8 +148,8 @@
         "PE-05",
         "PE-07"
       ],
-      "expectedOutcome": "Classify PHP exposure and plan patch/containment with rollback",
-      "proofRequired": "Asset inventory, affected versions, patch/readback, exception ownership",
+      "expectedOutcome": "Find which PHP services are exposed, and plan how to patch or contain them and roll back.",
+      "proofRequired": "Bring the asset list, affected versions, proof of the running patch and an owner for every exception.",
       "status": "DESIGN_ONLY"
     },
     {
@@ -162,8 +162,8 @@
         "PE-05",
         "PE-07"
       ],
-      "expectedOutcome": "Choose reversible replacement for one domain read",
-      "proofRequired": "Compatibility fixtures, shadow comparison, cutover/rollback, source of truth",
+      "expectedOutcome": "Choose a replacement for one domain read that you can roll back.",
+      "proofRequired": "Compare both paths on compatibility cases and matching requests. Name the source of truth and show how to switch and switch back.",
       "status": "DESIGN_ONLY"
     },
     {
@@ -176,8 +176,8 @@
         "PE-06",
         "PE-07"
       ],
-      "expectedOutcome": "Move common onboarding, security and deployment mechanics to platform",
-      "proofRequired": "Before/after team journey, cross-team queue count, repeat adoption cost",
+      "expectedOutcome": "Show how a shared platform handles common onboarding, security and deployment work for teams.",
+      "proofRequired": "Compare the team’s workflow before and after. Count cross-team waits and what it costs another team to adopt the same path.",
       "status": "DESIGN_ONLY"
     },
     {
@@ -194,8 +194,8 @@
         "PE-06",
         "PE-07"
       ],
-      "expectedOutcome": "Make a falsifiable principal architecture recommendation",
-      "proofRequired": "Decision record, counterarguments, evidence bundle, risks, economics, owner",
+      "expectedOutcome": "Make an architecture recommendation you can test and say what would change your mind.",
+      "proofRequired": "Bring the decision, competing arguments, evidence, costs and risks. Name who owns the result.",
       "status": "DESIGN_ONLY"
     }
   ],
@@ -207,7 +207,7 @@
         "PE-01",
         "PE-07"
       ],
-      "principalPressure": "Separate consumer presentation from Host execution authority and eliminate domain guessing by web teams.",
+      "principalPressure": "Let the app show what it knows and the Host report what ran. Web and desktop teams can then show the same result.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "docs/architecture.md",
@@ -221,7 +221,7 @@
         "PE-01",
         "PE-07"
       ],
-      "principalPressure": "Prove bean discovery only, not blanket security/reliability guarantees; hide boot mechanics from consumers.",
+      "principalPressure": "Bean discovery tells you how the object is wired. A call through the real bean is where you test security and transactions.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/ConsumerApplication.java"
@@ -234,7 +234,7 @@
         "PE-01",
         "PE-07"
       ],
-      "principalPressure": "Classify what a repository test proves versus what a live receipt would prove; prevent false readiness.",
+      "principalPressure": "A repository test and a live receipt answer different questions. Look at what each one actually observed before saying the system is ready.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "README.md",
@@ -248,7 +248,7 @@
         "PE-02",
         "PE-06"
       ],
-      "principalPressure": "Distinguish final reference from object immutability to avoid unsafe concurrency assumptions in shared services.",
+      "principalPressure": "A final field can still point to a mutable object. Changing a shared setting inside a request can affect the next caller.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
@@ -261,7 +261,7 @@
         "PE-02",
         "PE-06"
       ],
-      "principalPressure": "Constructor injection makes dependencies explicit and lets alternate providers qualify behind contracts.",
+      "principalPressure": "Constructor injection makes the dependencies visible. Test a replacement against the same contract before switching beans.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
@@ -274,7 +274,7 @@
         "PE-02",
         "PE-06"
       ],
-      "principalPressure": "Lifecycle/shutdown ownership prevents leaked capacity across independent consumers.",
+      "principalPressure": "Put cleanup where every caller gets it. A closed window shouldn’t leave a worker or response body consuming capacity.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/host/HostGateway.java"
@@ -287,7 +287,7 @@
         "PE-02",
         "PE-06"
       ],
-      "principalPressure": "Use records and virtual threads where their real semantics reduce accidental state and throughput assumptions.",
+      "principalPressure": "A record clarifies which values an object carries. Virtual threads make waiting cheaper. Follow each guarantee to the code that actually enforces it.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/host/HostResponse.java",
@@ -301,7 +301,7 @@
         "PE-01",
         "PE-06"
       ],
-      "principalPressure": "Keep HTTP controllers transport-only so domain changes do not cause presentation rewrites.",
+      "principalPressure": "Keep request handling in the controller so a change to an approval rule doesn’t require rewriting the web flow.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/web/WorkbenchController.java"
@@ -314,7 +314,7 @@
         "PE-01",
         "PE-06"
       ],
-      "principalPressure": "Validate at the appropriate boundary before admitting effects; preserve one shared consumer contract.",
+      "principalPressure": "Put the check in the shared consumer boundary before any effect. Then every adapter uses the same rule.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
@@ -327,7 +327,7 @@
         "PE-01",
         "PE-06"
       ],
-      "principalPressure": "Keep HTML rendering distinct from capability execution; UI release should not carry domain policy.",
+      "principalPressure": "The view can change how it presents a result while the service still owns what that result means.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/web/WorkbenchController.java",
@@ -341,7 +341,7 @@
         "PE-01",
         "PE-06"
       ],
-      "principalPressure": "Prove presentation security and error semantics across controlled request journeys.",
+      "principalPressure": "Use a request-level test to show how the web layer applies security checks and handles errors.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/test/java/com/sidefx/consumer/web/WebJourneyTest.java"
@@ -354,7 +354,7 @@
         "PE-03",
         "PE-01"
       ],
-      "principalPressure": "Centralize shared access checks in the filter chain while preventing silent domain authorization transfer.",
+      "principalPressure": "Use the filter chain for shared HTTP checks. Keep the rules that also apply to desktop and in-process calls in the service.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/configuration/WebSecurityConfiguration.java"
@@ -367,7 +367,7 @@
         "PE-03",
         "PE-01"
       ],
-      "principalPressure": "Distinguish identity proof and role authority to support multiple consumers without authority inflation.",
+      "principalPressure": "Proving who someone is and deciding what they can do are separate checks. Each consumer should inherit the same decision.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/identity/IdentityService.java",
@@ -381,7 +381,7 @@
         "PE-03",
         "PE-01"
       ],
-      "principalPressure": "Show where proxy method-security advice intercepts and where it does not, including direct service calls.",
+      "principalPressure": "Show where the proxy applies method security, including when a caller reaches the service without an HTTP request.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/ConsumerApplication.java",
@@ -395,7 +395,7 @@
         "PE-03",
         "PE-01"
       ],
-      "principalPressure": "Enforce session and ownership rules below the web route; the JavaFX consumer should inherit protection.",
+      "principalPressure": "Check session and ownership in the shared service so JavaFX callers get the same protection as browser callers.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/configuration/WebSecurityConfiguration.java",
@@ -409,7 +409,7 @@
         "PE-02",
         "PE-04"
       ],
-      "principalPressure": "Make persistence constraints and migration ownership visible; do not confuse DB transaction with whole effect.",
+      "principalPressure": "Show which rules the database enforces, who owns schema changes and where the local transaction ends.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
@@ -423,7 +423,7 @@
         "PE-02",
         "PE-04"
       ],
-      "principalPressure": "Protect claim-before-effect invariant under proxy/self-call refactoring; share one admission policy.",
+      "principalPressure": "Keep the rule that the database must commit the claim before the Host call, even if you change where the SQL lives.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
@@ -437,7 +437,7 @@
         "PE-02",
         "PE-04"
       ],
-      "principalPressure": "Use compare-and-set to remove race-dependent decision making from downstream features.",
+      "principalPressure": "Let one conditional write choose the winner. Product teams can then reuse the service without solving the race again.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
@@ -451,7 +451,7 @@
         "PE-02",
         "PE-04"
       ],
-      "principalPressure": "Represent uncertain remote effects honestly and prohibit blind retries across local/remote boundaries.",
+      "principalPressure": "Have the app show what it knows after an interrupted approval. A missing result must never turn into a second send.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/host/HostGateway.java",
@@ -465,7 +465,7 @@
         "PE-02",
         "PE-04"
       ],
-      "principalPressure": "Prove two concurrent approvers produce at most one remote submit, even if local readers see uncertain state.",
+      "principalPressure": "Show that two concurrent approvers can send at most once, even when a subsequent read shows UNCERTAIN.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
@@ -478,7 +478,7 @@
         "PE-04",
         "PE-07"
       ],
-      "principalPressure": "Centralize HTTP contract, deadline and bearer mechanics behind the Host boundary.",
+      "principalPressure": "Put the HTTP contract, deadlines and credential handling in the Host gateway so every caller gets the same behavior.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/host/HostGateway.java"
@@ -491,7 +491,7 @@
         "PE-04",
         "PE-07"
       ],
-      "principalPressure": "Declare retry eligibility per operation; applying a generic retry to admitRun can duplicate effects.",
+      "principalPressure": "Choose when to retry per operation. Retrying admitRun blindly can send the same approval twice.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/host/HostGateway.java",
@@ -505,7 +505,7 @@
         "PE-04",
         "PE-07"
       ],
-      "principalPressure": "Bound streaming resources and require evidence for observed events; no unbounded UI polling.",
+      "principalPressure": "Bound the stream and the UI’s polling. Keep evidence for any event you tell the user they observed.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/host/HostGateway.java",
@@ -519,7 +519,7 @@
         "PE-04",
         "PE-07"
       ],
-      "principalPressure": "Separate canceled observation from cancellation of admitted work for truthful user experience.",
+      "principalPressure": "Closing observation stops the local read. Tell the user separately what you know about the admitted run.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/host/StreamCancellation.java",
@@ -533,7 +533,7 @@
         "PE-01",
         "PE-07"
       ],
-      "principalPressure": "Module boundaries prevent one consumer feature from importing another module’s private implementation.",
+      "principalPressure": "A module can own code that is public in Java and still keep it out of another module’s supported interface.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/test/java/com/sidefx/consumer/ArchitectureTest.java",
@@ -547,7 +547,7 @@
         "PE-01",
         "PE-07"
       ],
-      "principalPressure": "Match proof type to claim: unit, component, contract, integration, load, failure and live operations are different.",
+      "principalPressure": "Choose the test that can actually see the claim. A unit, load or live operations test answers a different question from a contract test.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/test/java/com/sidefx/consumer/web/WebJourneyTest.java"
@@ -560,7 +560,7 @@
         "PE-01",
         "PE-07"
       ],
-      "principalPressure": "Transport/schema conformance cannot alone prove business fulfillment.",
+      "principalPressure": "A response body can match its schema and still give the customer the wrong answer.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
@@ -573,7 +573,7 @@
         "PE-01",
         "PE-07"
       ],
-      "principalPressure": "A green build is necessary for some changes but does not qualify runtime readiness or enterprise resilience.",
+      "principalPressure": "A passing build can qualify the code for review. Deployment still needs evidence for the resources and authority it will actually use.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "docs/implementation-status.md",
@@ -587,7 +587,7 @@
         "PE-04",
         "PE-06"
       ],
-      "principalPressure": "Use declared profiles so environments can differ without copy-pasted product implementation.",
+      "principalPressure": "Use profiles to vary resources across environments while keeping one implementation.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/resources/application.yml",
@@ -601,7 +601,7 @@
         "PE-04",
         "PE-06"
       ],
-      "principalPressure": "Distinguish process liveness, database readiness, Host connectivity and user-observed objective.",
+      "principalPressure": "Check the process, database, Host and customer journey separately. Each can fail while another still works.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/operations/HealthController.java",
@@ -615,7 +615,7 @@
         "PE-04",
         "PE-06"
       ],
-      "principalPressure": "Bound concurrency and shutdown to prevent resource contention and protect graceful degradation.",
+      "principalPressure": "Bound concurrent work and give shutdown a clear owner so one busy peer can’t consume all remaining capacity.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/configuration/ExecutionConfiguration.java"
@@ -628,7 +628,7 @@
         "PE-04",
         "PE-06"
       ],
-      "principalPressure": "Web and JavaFX share service contracts so delivery surfaces can evolve independently.",
+      "principalPressure": "Let the browser and JavaFX change their UX independently. Have both use the same service contract for approving a request.",
       "assessmentKind": "source-and-contract-review",
       "sourceRefs": [
         "src/desktop/java/com/sidefx/consumer/desktop/DesktopLauncher.java",
@@ -643,7 +643,7 @@
         "PE-05",
         "PE-07"
       ],
-      "principalPressure": "Write one capability obligation with a measurable experience, not a framework-first design.",
+      "principalPressure": "Start with the one promise the feature has to keep. Make it specific enough to test before choosing an implementation.",
       "assessmentKind": "architecture-decision-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
@@ -657,7 +657,7 @@
         "PE-05",
         "PE-07"
       ],
-      "principalPressure": "Compare concrete alternatives and identify the first divergence at the true execution boundary.",
+      "principalPressure": "Find the first point where the options behave differently. Judge that change against the guarantee the customer depends on.",
       "assessmentKind": "architecture-decision-review",
       "sourceRefs": [
         "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
@@ -671,7 +671,7 @@
         "PE-05",
         "PE-07"
       ],
-      "principalPressure": "Derive proof obligations for security, reliability, scale, maintainability, and reversibility.",
+      "principalPressure": "Say what test would change your mind about security, reliability, scale, maintenance or rollback.",
       "assessmentKind": "architecture-decision-review",
       "sourceRefs": [
         "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java",
@@ -686,7 +686,7 @@
         "PE-05",
         "PE-07"
       ],
-      "principalPressure": "Defend a reversible decision with counter-evidence, ownership, and an organizational benefit.",
+      "principalPressure": "Explain why the decision is reversible, what could prove you wrong and how the change helps other teams do their work.",
       "assessmentKind": "architecture-decision-review",
       "sourceRefs": [
         "docs/architecture.md",
@@ -706,49 +706,49 @@
         "id": "R1",
         "name": "Obligation and authority",
         "maxScore": 3,
-        "required": "Exact end-user promise, owner, and bounded effect; valid failure dispositions"
+        "required": "What can the customer count on? Name the owner, the limits of the action and what happens when it fails."
       },
       {
         "id": "R2",
         "name": "Execution evidence",
         "maxScore": 3,
-        "required": "Pinned source; test category; observed/simulated/proposed labeling; replayable receipts where claimed"
+        "required": "Pin the source and name the kind of test. Label what you observed, simulated or proposed. Include receipts a reviewer can verify where you claim them."
       },
       {
         "id": "R3",
         "name": "Security and exposure",
         "maxScore": 3,
-        "required": "Asset inventory, least privilege, effect boundary, vulnerability/patch and policy ownership"
+        "required": "List the assets, who needs access, where the action happens and who owns policy, vulnerabilities and patching."
       },
       {
         "id": "R4",
         "name": "Reliability and recovery",
         "maxScore": 3,
-        "required": "User SLI/SLO; capacity; fault containment; idempotency; recovered state evidence"
+        "required": "Choose a user-facing SLI and SLO. Show capacity, how you contain failures, how you handle duplicates and what proves recovery."
       },
       {
         "id": "R5",
         "name": "Modernization optionality",
         "maxScore": 3,
-        "required": "At least two feasible alternatives; safe slice; reversibility and compatibility plan"
+        "required": "Compare at least two feasible options. Show the smallest safe change and how to keep compatibility and roll back."
       },
       {
         "id": "R6",
         "name": "Consumer autonomy",
         "maxScore": 3,
-        "required": "Before/after team journey; decisions eliminated; domain autonomy maintained"
+        "required": "Show how a team works before and after the change, which decisions go away and which remain with the team."
       },
       {
         "id": "R7",
         "name": "Cost and organizational economics",
         "maxScore": 3,
-        "required": "Delivery burden, running cost, recurring costs, switching cost, and tradeoffs"
+        "required": "Explain the cost to deliver, operate and switch, and what you give up in return."
       },
       {
         "id": "R8",
         "name": "Adversarial critique",
         "maxScore": 3,
-        "required": "Conflicting evidence, pre-mortem, abort triggers, assumptions, unknowns"
+        "required": "Bring conflicting evidence and imagine how the change could fail. Say what would make you stop, what you assume and what you still don’t know."
       }
     ],
     "criticalRequirements": [

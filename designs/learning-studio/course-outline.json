@@ -7,24 +7,24 @@
   },
   "id": "spring-bootcamp",
   "title": "Spring Bootcamp: Build, Secure & Verify Enterprise Applications",
-  "audience": "Experienced backend/platform engineers; optional Java syntax refresh",
+  "audience": "For experienced backend and platform engineers. Refresh your Java syntax as needed.",
   "prerequisites": [
     "Java 21 JDK",
     "Maven wrapper",
     "Ability to read Java and HTTP requests"
   ],
-  "courseOutcome": "Given a real Spring-based enterprise interaction, the learner can predict implementation behavior, explain security and transaction boundaries, compare alternatives, and cite verification evidence without inventing execution proof.",
+  "courseOutcome": "By the end, you’ll be able to predict what the Spring application does, explain where it checks access and commits data, and compare changes using evidence you can point to.",
   "modules": [
     {
       "id": "00",
       "title": "Follow a real enterprise request",
-      "outcome": "Trace an actual request from presentation through governed authority to observable outcome.",
+      "outcome": "Follow a request from the screen to the service that owns it. Show what each system can prove about the result.",
       "lessons": [
         {
           "id": "00.1",
           "title": "Map the source and ownership",
-          "scenario": "Given the application modules, when an operation is traced, then the learner identifies which system owns its meaning.",
-          "evidenceRequirement": "Draw a call path and label boundaries.",
+          "scenario": "A support engineer opens an already approved request in the browser while a desktop operator opens the same record.",
+          "evidenceRequirement": "Draw the call path and mark four boundaries. Include a call log that shows neither read admits a run.",
           "sourcePaths": [
             "docs/architecture.md",
             "src/main/java/com/sidefx/consumer/ConsumerApplication.java"
@@ -33,8 +33,8 @@
         {
           "id": "00.2",
           "title": "Understand the Spring entry point",
-          "scenario": "Given a process startup, when Spring scans the application, then the learner explains what objects and boundaries are established.",
-          "evidenceRequirement": "Predict changes when method-security advice is removed.",
+          "scenario": "A unit test creates WorkbenchService with new and passes. The same call behaves differently when Spring supplies the service.",
+          "evidenceRequirement": "Draw the managed and directly constructed calls side by side. Show separately where authorization and transaction advice run.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/ConsumerApplication.java"
           ]
@@ -42,8 +42,8 @@
         {
           "id": "00.3",
           "title": "Classify claims and evidence",
-          "scenario": "Given a README and test receipt, when conclusions are drawn, then demonstrated, simulated and unproven outcomes remain distinct.",
-          "evidenceRequirement": "Label five statements with their evidence level.",
+          "scenario": "A run read says completed, the output says NOT_FULFILLED, and the workbench has a validated transport receipt.",
+          "evidenceRequirement": "Make one row each for completion, integrity and fulfillment. For each claim, name the evidence and what it leaves unresolved.",
           "sourcePaths": [
             "README.md",
             "docs/implementation-status.md"
@@ -54,13 +54,13 @@
     {
       "id": "01",
       "title": "Java 21 and Spring dependency injection",
-      "outcome": "Explain Java object semantics and Spring-managed dependency construction.",
+      "outcome": "Use Java’s object rules to explain what Spring injects and what can change at runtime.",
       "lessons": [
         {
           "id": "01.1",
           "title": "private, final and object identity",
-          "scenario": "Given a final service field, when the referenced object mutates, then the learner distinguishes reference stability from immutability.",
-          "evidenceRequirement": "Explain why final does not make TransactionTemplate immutable.",
+          "scenario": "A teammate wants each request to set transaction propagation on the shared TransactionTemplate. They point out that the field is still final.",
+          "evidenceRequirement": "Use the Java Memory Model to explain the difference. Show a schedule where both requests use the same template but one gets the other’s setting.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
           ]
@@ -68,8 +68,8 @@
         {
           "id": "01.2",
           "title": "Constructor injection and bean selection",
-          "scenario": "Given a managed service, when the application starts, then required collaborators resolve from the context.",
-          "evidenceRequirement": "Trace WorkbenchService constructor dependencies.",
+          "scenario": "You add a reporting datasource and its transaction manager alongside the consumer database.",
+          "evidenceRequirement": "Draw the beans and the datasource each uses. Force a rollback and read the workbench row through a separate connection to check that it hasn’t changed.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
           ]
@@ -77,8 +77,8 @@
         {
           "id": "01.3",
           "title": "Bean lifecycle and cleanup",
-          "scenario": "Given a HostGateway bean, when the context closes, then shutdown-owned resources are explained.",
-          "evidenceRequirement": "Locate the lifecycle hook and list owned resources.",
+          "scenario": "Someone closes the desktop window while the worker is waiting for a server-sent event (SSE).",
+          "evidenceRequirement": "Use a latch to hold the read open. Count workers and open bodies before and after shutdown, and say which work may still be running remotely.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/host/HostGateway.java"
           ]
@@ -86,8 +86,8 @@
         {
           "id": "01.4",
           "title": "Java records and virtual threads",
-          "scenario": "Given a service result and concurrent transport test, when data crosses a boundary, then Java constructs are selected correctly.",
-          "evidenceRequirement": "Contrast immutable record shape with executor/cancellation behavior.",
+          "scenario": "One caller hashes the original JSON bytes and then edits the parsed tree. Elsewhere, the executor switches to virtual threads while the downstream capacity limit stays the same.",
+          "evidenceRequirement": "Compare the original bytes with the mutated tree. Then run a load test that counts how much downstream work is in flight as concurrency rises.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/host/HostResponse.java",
             "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
@@ -98,13 +98,13 @@
     {
       "id": "02",
       "title": "Spring MVC and presentation contracts",
-      "outcome": "Explain binding, routing and delivery without turning HTTP controllers into domain authorities.",
+      "outcome": "Follow Spring MVC from request binding to the rendered response. Keep the rules shared by web and desktop in the service that owns them.",
       "lessons": [
         {
           "id": "02.1",
           "title": "Controller, model and redirect",
-          "scenario": "Given an interaction POST, when staged, then the client reaches the resulting resource by redirect.",
-          "evidenceRequirement": "Trace POST /interactions to redirect.",
+          "scenario": "A user reloads the result of approving a request after the server redirects.",
+          "evidenceRequirement": "Record the HTTP verbs, service calls and Host admissions. Repeat the POST with the same reviewed version.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/web/WorkbenchController.java"
           ]
@@ -112,8 +112,8 @@
         {
           "id": "02.2",
           "title": "Contract admission before delivery",
-          "scenario": "Given inbound JSON, when prepared, then schema and wire-precision checks precede admission.",
-          "evidenceRequirement": "Predict rejection of precision-losing input.",
+          "scenario": "A submitted number passes the JSON shape check, but conversion to the shared wire representation changes its value.",
+          "evidenceRequirement": "Use one number that survives conversion exactly and one that loses precision. Predict what staging returns and confirm the Host gets no admission on rejection.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
           ]
@@ -121,8 +121,8 @@
         {
           "id": "02.3",
           "title": "HTML rendering vs domain execution",
-          "scenario": "Given a Thymeleaf view, when it is rendered, then no remote admission is inferred.",
-          "evidenceRequirement": "Identify read-only rendering path and service call.",
+          "scenario": "An output contains a valid string that looks like markup, and a separate output says its objective was unfulfilled.",
+          "evidenceRequirement": "Check that the DOM displays the markup as plain text. In a separate assertion, check that the outcome stays NOT_FULFILLED.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/web/WorkbenchController.java",
             "src/test/java/com/sidefx/consumer/web/WebJourneyTest.java"
@@ -131,8 +131,8 @@
         {
           "id": "02.4",
           "title": "MockMvc across boundaries",
-          "scenario": "Given browser requests, when sent without CSRF or origin authority, then refusal is observed.",
-          "evidenceRequirement": "Inspect one test that proves a forbidden write.",
+          "scenario": "The approve controller returns a successful redirect even though several different downstream histories are possible.",
+          "evidenceRequirement": "Assert CSRF handling, the redirect URL and the service arguments. Name the tests that would verify commit order and what went over the wire.",
           "sourcePaths": [
             "src/test/java/com/sidefx/consumer/web/WebJourneyTest.java"
           ]
@@ -142,13 +142,13 @@
     {
       "id": "03",
       "title": "Spring Security and identity",
-      "outcome": "Distinguish authentication, authorization, session validity and proof of a consequential effect.",
+      "outcome": "Work out who the caller is, what they may do, whether their session is current and what evidence shows the action happened.",
       "lessons": [
         {
           "id": "03.1",
           "title": "FilterChain as an HTTP boundary",
-          "scenario": "Given a request, when routed, then its applicable matcher and policy are identified.",
-          "evidenceRequirement": "Predict /actuator/info refusal.",
+          "scenario": "An engineer moves an access rule from a shared service to a servlet route.",
+          "evidenceRequirement": "Map the three checks. Call the managed service directly as a denied user and verify that it neither writes the row nor calls the Host.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/configuration/WebSecurityConfiguration.java"
           ]
@@ -156,8 +156,8 @@
         {
           "id": "03.2",
           "title": "Host identity vs consumer authority",
-          "scenario": "Given a valid Host sign-in, when no local role is admitted, then session establishment is refused.",
-          "evidenceRequirement": "Explain the not-admitted sign-in test.",
+          "scenario": "A customer retains a browser session after the upstream identity changes or can no longer be verified.",
+          "evidenceRequirement": "Trace a valid request and one with invalid authority. Record a safe status for each and independently count any effects.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/identity/IdentityService.java",
             "src/test/java/com/sidefx/consumer/web/SignInJourneyTest.java"
@@ -166,8 +166,8 @@
         {
           "id": "03.3",
           "title": "Method security and Spring proxies",
-          "scenario": "Given @PreAuthorize at service entry, when calls cross or bypass a proxy, then advice behavior is predicted.",
-          "evidenceRequirement": "Compare external call and this.method() self-call.",
+          "scenario": "A refactor moves an authorized operation behind a same-object helper and leaves the helper annotated.",
+          "evidenceRequirement": "Call the injected service with and without authentication. Explain which advice a test using new would skip.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/ConsumerApplication.java",
             "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
@@ -176,8 +176,8 @@
         {
           "id": "03.4",
           "title": "CSRF, session invalidation, and ownership",
-          "scenario": "Given a signed-in session, when an unsafe request arrives, then browser and method/service guards are located.",
-          "evidenceRequirement": "Explain why a forged cross-origin POST is forbidden.",
+          "scenario": "A legitimate user has two tabs open. One signs out just after the second submits an approved request.",
+          "evidenceRequirement": "For each timing, record the stored status, what the browser can see and how many calls reached the Host. Which observation needs evidence outside the browser?",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/configuration/WebSecurityConfiguration.java",
             "src/test/java/com/sidefx/consumer/web/WebJourneyTest.java"
@@ -188,13 +188,13 @@
     {
       "id": "04",
       "title": "JDBC, transactions and distributed effects",
-      "outcome": "Predict the guarantee a local Spring transaction can and cannot provide during a remote effect.",
+      "outcome": "Predict what a local Spring transaction can make durable and what you still need to learn from the Host.",
       "lessons": [
         {
           "id": "04.1",
           "title": "JdbcClient, Flyway and local consistency",
-          "scenario": "Given a declared schema and draft update, when persisted, then local atomicity and optimistic concurrency are identified.",
-          "evidenceRequirement": "Show stale edit rejection and rollback evidence.",
+          "scenario": "A draft creation writes a pointer and an immutable revision, then throws before the transaction exits.",
+          "evidenceRequirement": "Read both tables from a separate transaction after a rollback. Use a successful commit as your control.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
             "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
@@ -203,8 +203,8 @@
         {
           "id": "04.2",
           "title": "TransactionTemplate versus proxy interception",
-          "scenario": "Given a public NOT_SUPPORTED approval and a private helper refactor, when claimSubmission is called internally, then actual advice behavior is predicted.",
-          "evidenceRequirement": "Compare explicit claim transaction with an annotation-only self-call; cite source and mechanism.",
+          "scenario": "The private-helper refactor passes with the default JDBC pool. What happens to the commit guarantee when you turn off auto-commit?",
+          "evidenceRequirement": "Record commit before send and verify visibility on a separate connection. Test two failure points and explain whether you’d merge. The interactive lab works through the full review.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
             "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
@@ -213,8 +213,8 @@
         {
           "id": "04.3",
           "title": "Compare-and-set protects intent",
-          "scenario": "Given a reviewed version and digest, when stale, then the approval operation is rejected before Host admission.",
-          "evidenceRequirement": "Locate the conditional UPDATE and corresponding test.",
+          "scenario": "Two approvals both read READY at version 7 for the same digest before either reaches the conditional UPDATE.",
+          "evidenceRequirement": "Give a two-session schedule with a lock wait or conflict, affected rows and the number of Host calls. Test a stale digest separately.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
             "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
@@ -223,8 +223,8 @@
         {
           "id": "04.4",
           "title": "The remote effect cannot be rolled back",
-          "scenario": "Given a lost Host answer, when local status is inspected, then UNCERTAIN is preserved rather than automatically retried.",
-          "evidenceRequirement": "Explain ambiguous admission and one-time send evidence.",
+          "scenario": "The Host accepts the request, but the client’s response deadline expires before the full body arrives.",
+          "evidenceRequirement": "A failure table with one send, no automatic replay and the remote evidence required to tell acceptance from non-delivery.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/host/HostGateway.java",
             "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
@@ -233,8 +233,8 @@
         {
           "id": "04.5",
           "title": "Concurrent approval and transaction isolation",
-          "scenario": "Given two simultaneous approvals, when racing for READY, then exactly one claim advances.",
-          "evidenceRequirement": "Trace latch-based race test and CAS outcome.",
+          "scenario": "The existing latch test parks one caller in the Host stub, then starts the second approval.",
+          "evidenceRequirement": "Record isolation level, committed states, update counts or serialization errors, and how many calls can reach the Host.",
           "sourcePaths": [
             "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
           ]
@@ -244,13 +244,13 @@
     {
       "id": "05",
       "title": "Host integration, retry and streaming",
-      "outcome": "Classify transport failures and preserve execution evidence across bounded external calls.",
+      "outcome": "Predict which Host calls can retry, how long they can wait and what evidence survives a failed response.",
       "lessons": [
         {
           "id": "05.1",
           "title": "RestClient transport design",
-          "scenario": "Given an admitted Host operation, when invoked, then URI, bearer, body, timeout and reply contract are resolved.",
-          "evidenceRequirement": "Trace one callResponse path without creating new domain dispatch.",
+          "scenario": "The local HTTP stub returns a redirect and a separate run returns valid JSON with different original bytes.",
+          "evidenceRequirement": "Capture sanitized header names, the exact response digest and the call count. Verify that a redirect can’t forward the bearer credential to another destination.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/host/HostGateway.java"
           ]
@@ -258,8 +258,8 @@
         {
           "id": "05.2",
           "title": "Retry policy is not a blanket default",
-          "scenario": "Given a failing read versus an ambiguous admitRun, when considered for retry, then effect risks are classified.",
-          "evidenceRequirement": "Predict attempt counts for a 503 admission.",
+          "scenario": "Reading an existing run returns a status the gateway treats as transient. A separate call to admit a run times out.",
+          "evidenceRequirement": "Record the operation, error or disposition, number of attempts and total deadline. Count calls at the stub so timing alone doesn’t decide the result.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/host/HostGateway.java",
             "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
@@ -268,8 +268,8 @@
         {
           "id": "05.3",
           "title": "SSE and bounded observation",
-          "scenario": "Given a retained run stream, when frames arrive, then cancellation, byte and time limits are observed.",
-          "evidenceRequirement": "Identify the bounds in follow().",
+          "scenario": "A peer sends keepalive lines but never finishes an event. A second peer sends many small, valid events.",
+          "evidenceRequirement": "Use both slow or busy streams and a clean completion as a control. Record why each ends, how many events arrive and which resources close.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/host/HostGateway.java",
             "src/main/java/com/sidefx/consumer/host/EventStreamParser.java"
@@ -278,8 +278,8 @@
         {
           "id": "05.4",
           "title": "Cancellation is not revocation of execution",
-          "scenario": "Given a closed browser stream, when observation stops, then a prior admitted run remains conceptually separate.",
-          "evidenceRequirement": "Explain what closes locally and what is not canceled.",
+          "scenario": "A learner closes the observation window just after a Host run starts.",
+          "evidenceRequirement": "Show when the app releases the stream and what independent evidence would establish a change to the remote run.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/host/StreamCancellation.java",
             "README.md"
@@ -290,13 +290,13 @@
     {
       "id": "06",
       "title": "Modulith, tests and architecture conformance",
-      "outcome": "Verify that packages, services and observations preserve declared boundaries.",
+      "outcome": "Test whether the code, its service contracts and the evidence shown to users all respect the declared boundaries.",
       "lessons": [
         {
           "id": "06.1",
           "title": "Spring Modulith module boundaries",
-          "scenario": "Given an imported application graph, when verified, then invalid package dependencies are detected.",
-          "evidenceRequirement": "Explain the ArchitectureTest assertion and evidence limits.",
+          "scenario": "A module wants to reuse a neighboring module’s internal implementation because the method is already public in Java.",
+          "evidenceRequirement": "Draw the rejected dependency and the proposed one. List the behavior you still have to test after the dependency check passes.",
           "sourcePaths": [
             "src/test/java/com/sidefx/consumer/ArchitectureTest.java",
             "docs/architecture.md"
@@ -305,8 +305,8 @@
         {
           "id": "06.2",
           "title": "Choose the right test boundary",
-          "scenario": "Given a changed security controller, when verifying, then MockMvc is distinguished from isolated service and integration tests.",
-          "evidenceRequirement": "Identify tests that cross the real Spring filter chain.",
+          "scenario": "A regression could arise in request binding, transaction ordering or the gateway’s response deadline.",
+          "evidenceRequirement": "Give one row per fixture: MVC, persistence and wire. Explain why a simpler observation couldn’t settle each question.",
           "sourcePaths": [
             "src/test/java/com/sidefx/consumer/web/WebJourneyTest.java"
           ]
@@ -314,8 +314,8 @@
         {
           "id": "06.3",
           "title": "Contract tests vs execution evidence",
-          "scenario": "Given a contract-valid Host response, when assessed, then transport success is not mistaken for domain fulfillment.",
-          "evidenceRequirement": "Locate a digest/identity verification test.",
+          "scenario": "A Host response matches the published schema and the application keeps its original digest. The delivered business artifact has an unverified balance.",
+          "evidenceRequirement": "Show a sample receipt and what it proves. Include changed bytes and a well-formed answer with the wrong balance.",
           "sourcePaths": [
             "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
           ]
@@ -323,8 +323,8 @@
         {
           "id": "06.4",
           "title": "When a passing build proves too little",
-          "scenario": "Given a CI and checkpoint report, when qualifying release, then deployment and interactive acceptance gaps are preserved.",
-          "evidenceRequirement": "Classify green local tests, native compilation, real Host execution and production readiness.",
+          "scenario": "CI is green. A rollout proposes a different datasource, runtime configuration and session authority.",
+          "evidenceRequirement": "List what the repository tests cover, what you’d rehearse with the deployed configuration and what still needs evidence from the provider or identity system.",
           "sourcePaths": [
             "docs/implementation-status.md",
             "README.md"
@@ -335,13 +335,13 @@
     {
       "id": "07",
       "title": "Operations, runtime profiles and JavaFX",
-      "outcome": "Separate application process readiness, transport availability and desktop interaction safety.",
+      "outcome": "Show what process health, dependency readiness and the user’s own workflow each tell you.",
       "lessons": [
         {
           "id": "07.1",
           "title": "Configuration, profiles and resource policies",
-          "scenario": "Given local vs deployed profiles, when Boot binds config, then security and datasource choices are accounted for.",
-          "evidenceRequirement": "Explain local cookie behavior and production defaults.",
+          "scenario": "A developer uses the default file-backed database; another runs with a different database URL and a local profile.",
+          "evidenceRequirement": "Compare the actual datasource kind, pool settings, timeout and test scope. Use placeholders for credentials.",
           "sourcePaths": [
             "src/main/resources/application.yml",
             "src/main/resources/application-local.yml"
@@ -350,8 +350,8 @@
         {
           "id": "07.2",
           "title": "Actuator and the readiness contract",
-          "scenario": "Given a healthy local process but unavailable Host, when queried, then the correct scope of readiness is explained.",
-          "evidenceRequirement": "Compare /healthz and actuator readiness.",
+          "scenario": "The health route answers while configured dependencies vary in availability.",
+          "evidenceRequirement": "Give expected results for process health, readiness and the viewing journey when the database is unavailable.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/operations/HealthController.java",
             "src/main/resources/application.yml"
@@ -360,8 +360,8 @@
         {
           "id": "07.3",
           "title": "Executor bounds and shutdown",
-          "scenario": "Given a Spring-managed task executor, when loaded, then concurrency and resource lifecycle are explained.",
-          "evidenceRequirement": "Map ConsumerPolicy threads to the configured task executor.",
+          "scenario": "Workers are waiting on open response bodies, and the bounded pool has run out of slots. New client threads are still cheap to create.",
+          "evidenceRequirement": "Hold a peer open. Count active work and record which requests get rejected or closed. Include the configuration and deadline used in the test.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/configuration/ExecutionConfiguration.java"
           ]
@@ -369,8 +369,8 @@
         {
           "id": "07.4",
           "title": "Shared service, different presentation",
-          "scenario": "Given a JavaFX and web client, when executing a capability, then services and authority remain shared.",
-          "evidenceRequirement": "Find the desktop launcher and test evidence boundaries.",
+          "scenario": "The browser and desktop call the same service but expose different navigation and session surfaces.",
+          "evidenceRequirement": "Show one browser journey and one desktop journey. Test that they get the same admission decision for the same approved request.",
           "sourcePaths": [
             "src/desktop/java/com/sidefx/consumer/desktop/DesktopLauncher.java",
             "docs/architecture.md"
@@ -381,13 +381,13 @@
     {
       "id": "08",
       "title": "Capstone: review an enterprise refactor",
-      "outcome": "Produce a defensible, source-grounded architecture review before permitting a consequential change.",
+      "outcome": "Review a consequential refactor using real source and tests that could change your decision.",
       "lessons": [
         {
           "id": "08.1",
           "title": "State the feature obligation",
-          "scenario": "Given a proposed refactor, when reviewing, then invariant and accepted behavior are explicit.",
-          "evidenceRequirement": "Write one Input–Event–Outcome scenario and source references.",
+          "scenario": "A stakeholder says an approval should always either complete or let the operator try again.",
+          "evidenceRequirement": "For each step, name the state, owner, precondition, observable evidence and transition the service must block.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
           ]
@@ -395,8 +395,8 @@
         {
           "id": "08.2",
           "title": "Compare two implementation paths",
-          "scenario": "Given alternative transaction designs, when analyzed, then method-call topology and failure behavior are separated.",
-          "evidenceRequirement": "Create before/after graph with every unproven claim marked.",
+          "scenario": "The team can keep TransactionTemplate, extract a separate advised bean, or move the full operation under one database transaction.",
+          "evidenceRequirement": "Compare all options against the same rule. Commit the guarded claim before sending, keep uncertainty visible and save the answer in a separate write.",
           "sourcePaths": [
             "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
           ]
@@ -404,8 +404,8 @@
         {
           "id": "08.3",
           "title": "Derive proof obligations",
-          "scenario": "Given a chosen design, when qualifying, then tests are selected for security, idempotence, concurrency, and failure.",
-          "evidenceRequirement": "Select an executable fixture for each guarantee.",
+          "scenario": "The release review cites one green persistence test and one green wire test.",
+          "evidenceRequirement": "Record where to pause, the expected state and version, and the wire count. Name one claim each fixture leaves open.",
           "sourcePaths": [
             "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java",
             "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
@@ -414,8 +414,8 @@
         {
           "id": "08.4",
           "title": "Defend the engineering decision",
-          "scenario": "Given incomplete evidence, when recommending a design, then remaining uncertainty and next verification are explicit.",
-          "evidenceRequirement": "Deliver annotated architecture decision with falsifiable reasoning.",
+          "scenario": "A later team wants to reuse the approval mechanism from a new adapter and promises faster delivery.",
+          "evidenceRequirement": "Write down the alternatives, the owner and what triggers rollback. Before calling the mechanism reusable, bring evidence from a second adopter.",
           "sourcePaths": [
             "docs/architecture.md",
             "docs/implementation-status.md"

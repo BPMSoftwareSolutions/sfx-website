@@ -62,6 +62,16 @@ for(const screen of expected){
   for(const form of body.match(/<form [^>]*method="get"[\s\S]*?<\/form>/g)||[])assert(!tabId || form.includes(`<input type="hidden" name="tab" value="${tabId}">`),'A form on the '+screen+' tab must carry its tab');
  } else assert(!bar && !page.includes('class="wbm-tab"'),'Only a lesson draws the lesson tab bar: '+screen);
 }
+const investigation=read('code-analysis.json');
+const analysisPage=fs.readFileSync(path.join(root,view.analysis.file),'utf8');
+const readerName=path.basename(investigation.subject.path)+'.html';
+const pinnedReader=fs.readFileSync(path.join(root,'source',readerName),'utf8');
+assert(review.includes(`href="${view.analysis.file}"`),'Review cannot reach the code investigation');
+assert(pinnedReader.includes(`href="${path.basename(view.analysis.file)}"`),'The source reader cannot open its investigation');
+assert(analysisPage.includes(`href="${readerName}#L${investigation.subject.line}"`),'Analysis must return to its pinned source line');
+for(const lens of view.analysis.lenses){
+ assert(analysisPage.includes(`href="#${lens}"`)&&analysisPage.includes(`id="${lens}"`),'Missing analysis view '+lens);
+}
 // Typography and color: the studio's stylesheet only lays out content. Every font size is one the Workbench already
 // uses, families come from the tokens, colors are tokens, and nothing overrides with !important.
 const studioCss=fs.readFileSync(path.join(root,'learning-studio.css'),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');

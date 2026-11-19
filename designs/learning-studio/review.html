@@ -192,55 +192,55 @@
     </header>
     
     <div class="wb-view" id="wb-view" tabindex="-1"><div class="wb-page ls-page" data-studio-screen="review">
-    <div class="wb-page-head"><div><p class="wb-kicker"><svg class="wb-i wb-i-xs" aria-hidden="true" focusable="false"><use href="#i-checklist"></use></svg>Practice</p><h1>Capstone review</h1><p class="wb-lede">Mark which of the eight review dimensions a proposal covers, before an independent reviewer weighs the evidence.</p></div></div>
+    <div class="wb-page-head"><div><p class="wb-kicker"><svg class="wb-i wb-i-xs" aria-hidden="true" focusable="false"><use href="#i-checklist"></use></svg>Practice</p><h1>Capstone review</h1><p class="wb-lede">Read the proposal and mark the questions its evidence answers. An independent reviewer will judge how strong that evidence is.</p></div></div>
     <div class="ls-primary-panel"><details class="ls-details">
     <summary><svg class="wb-i wb-i-xs" aria-hidden="true" focusable="false"><use href="#i-chev-right"></use></svg><span>Read the capstone assignment</span><small>7 required artifacts</small></summary><div class="ls-detail-body">
-      <p>Propose one bounded, reversible modernization for the shared customer operations estate. Preserve the customer promise and show which recurring engineering decisions the change removes for product teams.</p>
-      <ol class="ls-assignment"><li><b>Promised outcome and responsibility map</b><p>customer experience, owned domain rules, shared physical mechanics, credentials/data-of-record, teams, contracts. Include the no-change option and where the boundary may terminate.</p></li><li><b>Current-state observational map</b><p>as-is request/call path with source and evidence labels (observed, test, inference, unknown). Show at least one actual code anchor.</p></li><li><b>Migration decision record</b><p>three alternatives (keep/wrap, incremental replace, broader replacement) each with expected benefits, new dependencies, cost, threat/reliability implications and rollback; choose one or hold with reason.</p></li><li><b>A contract/conformance pack</b><p>admitted inputs, refusal/ambiguous dispositions, data parity fixtures, consumer authorization, repeatable negative tests and compatibility checks.</p></li><li><b>Reliability/security plan</b><p>user SLIs and a proposed SLO, dependency failure-mode matrix, queue/idempotency strategy where appropriate, patch/exposure ownership, release partitioning, evidence of safe recovery.</p></li><li><b>Team enablement plan</b><p>target paved road, owner, onboarding steps, day-two operations, exception process; baseline and target measures of coordination/decision load.</p></li><li><b>Review and change record</b><p>source revision, proof artifacts, counterarguments, open findings, decision-maker, conditions requiring hold, next reassessment trigger.</p></li></ol>
+      <p>Pick one change the customer operations teams could make and roll back. Explain what customers still need to be able to do and which recurring decisions product teams would no longer have to make.</p>
+      <ol class="ls-assignment"><li><b>Promised outcome and responsibility map</b><p>Say what customers can count on and who owns each rule. Identify the shared infrastructure, credentials, authoritative data, teams and contracts. Include keeping the current design and show where each team’s responsibility ends.</p></li><li><b>How the system works today</b><p>Trace a real request at least as far as one line of source. Mark what you observed, what came from a test, what you inferred and what you still don’t know.</p></li><li><b>Migration decision record</b><p>Compare three options. Keep or wrap what you have, replace one part, or replace a larger area. For each option explain the benefit, new dependencies, cost, security and reliability risks, and rollback. Choose one or explain why you’d wait.</p></li><li><b>Contract and conformance tests</b><p>Show what inputs you accept and what happens when a request is refused or its outcome is unclear. Include data comparison tests, caller access checks, repeatable failure cases and compatibility checks.</p></li><li><b>Reliability and security plan</b><p>Choose a customer-facing SLI and propose an SLO. Show how dependencies can fail, how you’ll manage queues and duplicate requests where relevant, who owns patches, how you’ll limit a release and how you’ll prove recovery works.</p></li><li><b>How teams will adopt the change</b><p>Walk a team through onboarding, daily operation and getting an exception. Name who owns the shared path and show how you’ll measure the change in coordination and recurring decisions.</p></li><li><b>Review and change record</b><p>Record the source revision, evidence and objections. Say who decides, what would put the change on hold and when to revisit it.</p></li></ol>
     </div>
   </details></div>
-    <section><div class="wb-section-h"><h2>Challenge the evidence</h2></div><div class="ls-panel ls-stack"><p>Sample challenge for the review: the candidate has zero content mismatches in 500 paired requests, but the corpus has no revoked-reader cases, equal timestamps or valid legacy cursors after rollback. Decide which proposal claims can be supported. Record who owns each blind spot, a stop rule, and the minimum new evidence that would change the release decision.</p></div></section>
+    <section><div class="wb-section-h"><h2>What would you challenge?</h2></div><div class="ls-panel ls-stack"><p>You compared 500 pairs of requests and found no content mismatches. The sample never covered revoked access, equal timestamps or a valid legacy cursor after rollback. Which claims would you accept? Name who will close each gap, when you’d stop the rollout and what smallest new test could change your decision.</p></div></section>
     <form class="ls-primary-panel ls-stack ls-coverage" method="get" action="review.html#coverage" id="coverage" aria-labelledby="coverage-heading" data-review>
       <div class="ls-panel ls-review-head">
-        <div><h2 id="coverage-heading">Review material</h2><p class="wb-muted">Mark the dimensions the proposed evidence covers.</p></div>
-        <p class="wb-note wb-note-quiet ls-review-status" role="status"><svg class="wb-i wb-i-sm" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg><span>Coverage only: marking a dimension records nothing and grades nothing. <span data-review-status></span></span></p>
+        <div><h2 id="coverage-heading">Read the proposal</h2><p class="wb-muted">Mark each question the proposal answers with evidence.</p></div>
+        <p class="wb-note wb-note-quiet ls-review-status" role="status"><svg class="wb-i wb-i-sm" aria-hidden="true" focusable="false"><use href="#i-info"></use></svg><span>Use this checklist to see what’s missing. The Studio doesn’t save or grade your selections. <span data-review-status></span></span></p>
       </div>
       <label class="ls-option ls-review-item">
         <input type="checkbox" name="covered" value="R1">
-        <span><b>Obligation and authority</b><span>Exact end-user promise, owner, and bounded effect; valid failure dispositions</span></span>
+        <span><b>Obligation and authority</b><span>What can the customer count on? Name the owner, the limits of the action and what happens when it fails.</span></span>
         <code>R1</code>
       </label><label class="ls-option ls-review-item">
         <input type="checkbox" name="covered" value="R2">
-        <span><b>Execution evidence</b><span>Pinned source; test category; observed/simulated/proposed labeling; replayable receipts where claimed</span></span>
+        <span><b>Execution evidence</b><span>Pin the source and name the kind of test. Label what you observed, simulated or proposed. Include receipts a reviewer can verify where you claim them.</span></span>
         <code>R2</code>
       </label><label class="ls-option ls-review-item">
         <input type="checkbox" name="covered" value="R3">
-        <span><b>Security and exposure</b><span>Asset inventory, least privilege, effect boundary, vulnerability/patch and policy ownership</span></span>
+        <span><b>Security and exposure</b><span>List the assets, who needs access, where the action happens and who owns policy, vulnerabilities and patching.</span></span>
         <code>R3</code>
       </label><label class="ls-option ls-review-item">
         <input type="checkbox" name="covered" value="R4">
-        <span><b>Reliability and recovery</b><span>User SLI/SLO; capacity; fault containment; idempotency; recovered state evidence</span></span>
+        <span><b>Reliability and recovery</b><span>Choose a user-facing SLI and SLO. Show capacity, how you contain failures, how you handle duplicates and what proves recovery.</span></span>
         <code>R4</code>
       </label><label class="ls-option ls-review-item">
         <input type="checkbox" name="covered" value="R5">
-        <span><b>Modernization optionality</b><span>At least two feasible alternatives; safe slice; reversibility and compatibility plan</span></span>
+        <span><b>Modernization optionality</b><span>Compare at least two feasible options. Show the smallest safe change and how to keep compatibility and roll back.</span></span>
         <code>R5</code>
       </label><label class="ls-option ls-review-item">
         <input type="checkbox" name="covered" value="R6">
-        <span><b>Consumer autonomy</b><span>Before/after team journey; decisions eliminated; domain autonomy maintained</span></span>
+        <span><b>Consumer autonomy</b><span>Show how a team works before and after the change, which decisions go away and which remain with the team.</span></span>
         <code>R6</code>
       </label><label class="ls-option ls-review-item">
         <input type="checkbox" name="covered" value="R7">
-        <span><b>Cost and organizational economics</b><span>Delivery burden, running cost, recurring costs, switching cost, and tradeoffs</span></span>
+        <span><b>Cost and organizational economics</b><span>Explain the cost to deliver, operate and switch, and what you give up in return.</span></span>
         <code>R7</code>
       </label><label class="ls-option ls-review-item">
         <input type="checkbox" name="covered" value="R8">
-        <span><b>Adversarial critique</b><span>Conflicting evidence, pre-mortem, abort triggers, assumptions, unknowns</span></span>
+        <span><b>Adversarial critique</b><span>Bring conflicting evidence and imagine how the change could fail. Say what would make you stop, what you assume and what you still don’t know.</span></span>
         <code>R8</code>
       </label>
       <div class="wb-row"><button class="wb-btn wb-btn-primary" type="submit">Check coverage</button><a class="wb-btn wb-btn-quiet" href="review.html#coverage">Clear</a></div>
     </form>
-    <section><div class="wb-section-h"><h2>Independent review</h2></div><div class="ls-panel"><p>Reviewers inspect the artifacts, record counterevidence and apply the rubric. Each critical dimension, R1 to R6, needs supporting evidence and a score of at least 2. No outcome is recorded as demonstrated while a safety contradiction is open.</p></div></section>
+    <section><div class="wb-section-h"><h2>Independent review</h2></div><div class="ls-panel"><p>Reviewers read the evidence, record anything that challenges it and apply the rubric. Each dimension from R1 to R6 needs evidence and a score of at least 2. An open safety contradiction keeps the outcome from being marked demonstrated.</p></div></section>
     <nav class="wb-row ls-actions" aria-label="Continue learning"><a class="wb-btn wb-btn-ghost" href="modernize.html">Back to the modernization lab</a><a class="wb-btn wb-btn-primary" href="path.html">See the learning path<svg class="wb-i wb-i-sm" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
   </div></div>
     

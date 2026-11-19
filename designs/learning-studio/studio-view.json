@@ -87,8 +87,19 @@
       "route": "/admin/workbench/p/learning-studio/learning/reviews/principal-capstone"
     }
   ],
+  "analysis": {
+    "file": "source/WorkbenchService.java.analysis.html",
+    "route": "/admin/workbench/p/learning-studio/learning/courses/spring-bootcamp/source/WorkbenchService.java/analysis",
+    "lenses": [
+      "explain",
+      "smells",
+      "solid",
+      "quality",
+      "refactor"
+    ]
+  },
   "source": {
-    "websiteRevision": "bbdf092c7bb3eed38277cf31427fb6daa6b79bda",
+    "websiteRevision": "a748f55412cd9cf1cae825842f71029b27de1511",
     "sourceRevision": "607713693aaf1c1b07edf671294db7158c9dafbd"
   }
 }

@@ -158,6 +158,26 @@
 .ls-code-evidence-meta > a{overflow-wrap:anywhere}
 .ls-code-evidence > p{font-size:13px;color:var(--muted)}
 
+/* Code analysis uses the same pinned excerpts and preserves the reader's navigation. */
+.ls-analysis-section,.ls-analysis-unavailable{scroll-margin-block-start:60px}
+.ls-analysis-unavailable{display:none;margin-top:12px}
+.ls-analysis-unavailable:target{display:block}
+.ls-analysis-nav{margin-top:12px}
+.ls-analysis-trace{padding-left:24px;margin-top:12px}
+.ls-analysis-trace > li::marker{color:var(--accent-light)}
+.ls-analysis-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:10px}
+.ls-analysis-matrix,.ls-analysis-decision{margin-top:12px}
+.ls-analysis-matrix table{min-width:660px}
+.ls-analysis-matrix :is(th,td){vertical-align:top}
+.ls-analysis-matrix thead{background:var(--bg-2)}
+.ls-analysis-matrix .md-table tbody th{color:var(--text);white-space:nowrap}
+.ls-analysis-evidence{margin-top:12px}
+.ls-analysis-matrix tbody tr:last-child :is(th,td){border-bottom:0}
+.ls-analysis-decision .ls-option small{display:none;color:var(--muted);margin-top:5px}
+.ls-analysis-decision .ls-option:has(input:checked) small{display:block}
+
+@container (max-width:700px){.ls-analysis-options{grid-template-columns:minmax(0,1fr)}}
+
 /* Predict, Check and the clinic: a GET form, its answers and the feedback for the answer chosen */
 .ls-exercise,.ls-coverage{scroll-margin-top:16px}
 .ls-fieldset{display:grid;gap:7px;min-width:0;border:0}

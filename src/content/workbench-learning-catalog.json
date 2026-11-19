@@ -3,91 +3,91 @@
   "path": {
     "id": "principal-software-engineering",
     "title": "Principal engineering",
-    "card": "Five stages, seven competencies and the required demonstrations.",
-    "lede": "Design dependable boundaries, modernize incrementally and help product teams deliver with less coordination.",
-    "summary": "Practice designing boundaries that protect customers when things fail, so product teams solve each problem once.",
+    "card": "Practice tracing a system, testing its guarantees and helping other teams make changes safely.",
+    "lede": "Learn to design systems that keep their promises when things fail, and give product teams a way to change them without constant coordination.",
+    "summary": "Use real source, tests and incidents to solve shared engineering problems once, where every team can benefit.",
     "stages": [
       {
         "label": "Read the actual system",
-        "outcome": "Trace a complete request/response and assign owners",
-        "evidence": "Source-linked topology, a verified test or explicit missing proof",
-        "guardrail": "Do not confuse annotations with observed behavior"
+        "outcome": "Follow one request from start to finish and say who owns each step.",
+        "evidence": "Draw the call path with links to source. Bring a test that verifies the claim or say what evidence is missing.",
+        "guardrail": "Show what happened during the call. An annotation only tells you what the code declares."
       },
       {
         "label": "Design the boundary",
-        "outcome": "Specify invariant, allowed variance and review contracts",
-        "evidence": "Owner table, failure matrix, negative fixtures, design decision",
-        "guardrail": "Do not add components without observed obligation"
+        "outcome": "Write down what must stay true, what can vary and which contracts you’d review.",
+        "evidence": "Name the owner of each rule. Show what fails, how you’ll test it and what design you chose.",
+        "guardrail": "Before adding a component, name an obligation the current system can’t meet."
       },
       {
         "label": "Survive production pressure",
-        "outcome": "Evaluate degradation, security and dependency failures",
-        "evidence": "Fault rehearsal, user-centric SLI/SLO proposal, recovery evidence",
-        "guardrail": "Do not claim production resilience from a mock"
+        "outcome": "Work out what users experience when a dependency, release or security check fails.",
+        "evidence": "Rehearse a fault, propose a customer-facing SLI and SLO, and show what recovery looks like.",
+        "guardrail": "A mock can show what happens under its test conditions. Production resilience needs evidence from the real environment."
       },
       {
         "label": "Modernize reversibly",
-        "outcome": "Compare preserve/wrap/replace/retire under cost and risk",
-        "evidence": "Parity corpus, cutover/rollback plan, known source of truth",
-        "guardrail": "Do not assume rewrite or distributed architecture is the default"
+        "outcome": "Compare keeping, wrapping, replacing or retiring what you have. Explain the cost and risk of each.",
+        "evidence": "Bring cases that compare behavior, a plan for switching and rolling back, and a named source of truth.",
+        "guardrail": "Include the smaller changes when you decide whether a rewrite or a distributed design is worth it."
       },
       {
         "label": "Enable many teams",
-        "outcome": "Publish a narrow paved road and measure changed team effort",
-        "evidence": "Adoption/exception data, cognitive-load survey, DORA metrics, SLO",
-        "guardrail": "Do not treat more centralized architecture as more autonomy"
+        "outcome": "Give teams a shared way to do recurring work, then see whether it saves them time.",
+        "evidence": "Measure adoption, exceptions, cognitive load, delivery performance (DORA) and the SLO.",
+        "guardrail": "Check whether teams can make more decisions themselves after the change."
       }
     ],
     "competencies": [
       {
         "id": "PE-01",
         "title": "Ownership and invariants",
-        "question": "Who owns the capability promise and how are contracts enforced?",
-        "antiPattern": "No domain policy hidden in generic transport or UI"
+        "question": "Who owns what the feature promises, and where does the code enforce it?",
+        "antiPattern": "Keep domain rules in the service that owns them so transport and UI callers get the same decision."
       },
       {
         "id": "PE-02",
         "title": "Execution truth",
-        "question": "What actually executes and which mechanism creates the guarantee?",
-        "antiPattern": "No annotation/HTTP-success substitution for behavioral proof"
+        "question": "What runs when you make the call? Which part of the code makes the guarantee hold?",
+        "antiPattern": "Use evidence from the relevant boundary. An annotation or HTTP success alone leaves the behavior open."
       },
       {
         "id": "PE-03",
         "title": "Secure by design",
-        "question": "Who owns exposure, identity, authorization, inventory and remediation?",
-        "antiPattern": "No recurring security burden externalized by default"
+        "question": "Who can access the operation, and who tracks exposed assets and applies fixes?",
+        "antiPattern": "Give shared security checks an owner so each team isn’t left to solve the same problem."
       },
       {
         "id": "PE-04",
         "title": "Reliability and recovery",
-        "question": "How does user experience survive dependency and deployment failure?",
-        "antiPattern": "No liveness-as-fulfillment or unbounded retry"
+        "question": "What can users still do when a dependency fails or a rollout goes wrong?",
+        "antiPattern": "Measure whether users can finish the task, and set limits on retries."
       },
       {
         "id": "PE-05",
         "title": "Modernization and optionality",
-        "question": "Which smallest reversible change preserves value while reducing lock-in?",
-        "antiPattern": "No rewrite/cloud mandate without evidence"
+        "question": "What’s the smallest change you can roll back that still gives you more options?",
+        "antiPattern": "Show what a rewrite or move to the cloud would solve before committing to it."
       },
       {
         "id": "PE-06",
         "title": "Team autonomy and cognitive load",
-        "question": "Which recurring decisions and queues disappear for product teams?",
-        "antiPattern": "No central platform that becomes an approval bottleneck"
+        "question": "Which decisions can teams make for themselves, and which queues can they stop waiting in?",
+        "antiPattern": "Check whether adopting the platform adds another central approval queue."
       },
       {
         "id": "PE-07",
         "title": "Evidence and leadership",
-        "question": "How are the claims measured, challenged and revised?",
-        "antiPattern": "No vanity score, fabricated trace or unresolved risk hidden"
+        "question": "What would change your mind about this design, and how would you measure it?",
+        "antiPattern": "Show where your evidence comes from and name open risks so someone else can challenge the decision."
       }
     ],
     "demonstrations": [
       {
         "id": "D1",
         "title": "Trace the Spring approval effect",
-        "expectedOutcome": "Trace HTTP→service→local claim→Host; explain proxy interception, uncertainty and evidence",
-        "proofRequired": "Source digest; call topology; test expectations; claim/no-retry invariants",
+        "expectedOutcome": "Follow the HTTP call into the service, through the database commit and out to the Host. Explain when Spring’s proxy runs and what a lost reply leaves uncertain.",
+        "proofRequired": "Bring the source digest, call path and test expectations. Show where the claim commits and how the code blocks another send.",
         "competencies": [
           "PE-01",
           "PE-02",
@@ -97,8 +97,8 @@
       {
         "id": "D2",
         "title": "Design the approved-effect contract",
-        "expectedOutcome": "Name access, idempotency, stage/read rules and failure dispositions",
-        "proofRequired": "Schema, owner, negative cases, proof of no duplicate remote effect",
+        "expectedOutcome": "Describe who can act, when a request can be staged or read, how duplicates are handled and what status failures produce.",
+        "proofRequired": "Bring a schema, a named owner and cases that verify denied inputs and show there’s no duplicate remote effect.",
         "competencies": [
           "PE-01",
           "PE-02",
@@ -108,8 +108,8 @@
       {
         "id": "D3",
         "title": "Rehearse a shared dependency outage",
-        "expectedOutcome": "Maintain accepted request truth during mail-provider degradation",
-        "proofRequired": "SLO, fault matrix, bounded queue strategy, simulated or real recovery receipt",
+        "expectedOutcome": "Show what a customer sees after the app accepts their request and the mail provider slows down.",
+        "proofRequired": "Bring an SLO, dependency failure cases, a bounded queue plan and a recovery receipt from a simulation or a real recovery.",
         "competencies": [
           "PE-04",
           "PE-06",
@@ -119,8 +119,8 @@
       {
         "id": "D4",
         "title": "Govern emergency remediation",
-        "expectedOutcome": "Classify PHP exposure and plan patch/containment with rollback",
-        "proofRequired": "Asset inventory, affected versions, patch/readback, exception ownership",
+        "expectedOutcome": "Find which PHP services are exposed, and plan how to patch or contain them and roll back.",
+        "proofRequired": "Bring the asset list, affected versions, proof of the running patch and an owner for every exception.",
         "competencies": [
           "PE-03",
           "PE-05",
@@ -130,8 +130,8 @@
       {
         "id": "D5",
         "title": "Modernize one legacy seam",
-        "expectedOutcome": "Choose reversible replacement for one domain read",
-        "proofRequired": "Compatibility fixtures, shadow comparison, cutover/rollback, source of truth",
+        "expectedOutcome": "Choose a replacement for one domain read that you can roll back.",
+        "proofRequired": "Compare both paths on compatibility cases and matching requests. Name the source of truth and show how to switch and switch back.",
         "competencies": [
           "PE-01",
           "PE-05",
@@ -141,8 +141,8 @@
       {
         "id": "D6",
         "title": "Prove a golden path lowers cognitive load",
-        "expectedOutcome": "Move common onboarding, security and deployment mechanics to platform",
-        "proofRequired": "Before/after team journey, cross-team queue count, repeat adoption cost",
+        "expectedOutcome": "Show how a shared platform handles common onboarding, security and deployment work for teams.",
+        "proofRequired": "Compare the team’s workflow before and after. Count cross-team waits and what it costs another team to adopt the same path.",
         "competencies": [
           "PE-01",
           "PE-06",
@@ -152,8 +152,8 @@
       {
         "id": "D7",
         "title": "Defend an enterprise-scale decision",
-        "expectedOutcome": "Make a falsifiable principal architecture recommendation",
-        "proofRequired": "Decision record, counterarguments, evidence bundle, risks, economics, owner",
+        "expectedOutcome": "Make an architecture recommendation you can test and say what would change your mind.",
+        "proofRequired": "Bring the decision, competing arguments, evidence, costs and risks. Name who owns the result.",
         "competencies": [
           "PE-01",
           "PE-02",
@@ -169,15 +169,15 @@
   "course": {
     "id": "spring-bootcamp",
     "title": "Spring Bootcamp",
-    "card": "Nine modules with source and evidence references for all 36 lessons.",
-    "lede": "Build, secure and verify enterprise applications by tracing a shared Spring service from request to retained outcome.",
-    "audience": "Experienced backend/platform engineers; optional Java syntax refresh",
+    "card": "Study Java and Spring through 36 investigations of the same working system.",
+    "lede": "Follow a real request through a shared Spring service. See who can send it, what the app saves and how you can check the result.",
+    "audience": "For experienced backend and platform engineers. Refresh your Java syntax as needed.",
     "prerequisites": [
       "Java 21 JDK",
       "Maven wrapper",
       "Ability to read Java and HTTP requests"
     ],
-    "outcome": "Given a real Spring-based enterprise interaction, the learner can predict implementation behavior, explain security and transaction boundaries, compare alternatives, and cite verification evidence without inventing execution proof.",
+    "outcome": "By the end, you’ll be able to predict what the Spring application does, explain where it checks access and commits data, and compare changes using evidence you can point to.",
     "source": {
       "repository": "BPMSoftwareSolutions/sfx-springboot",
       "revision": "607713693aaf1c1b07edf671294db7158c9dafbd",
@@ -276,19 +276,19 @@
       {
         "id": "00",
         "title": "Follow a real enterprise request",
-        "outcome": "Trace an actual request from presentation through governed authority to observable outcome.",
+        "outcome": "Follow a request from the screen to the service that owns it. Show what each system can prove about the result.",
         "lessons": [
           {
             "id": "00.1",
             "title": "Map the source and ownership",
             "setup": "A support engineer opens an already approved request in the browser while a desktop operator opens the same record.",
-            "task": "Trace both reads to the owner-scoped ledger. Put each transition under the consumer or Host that can actually prove it.",
-            "evidence": "An annotated call graph with four boundaries and an invocation log showing that neither read admits a run.",
+            "task": "Trace both reads to the ledger that looks up a record by owner. For each step, say whether the app or the Host can prove what happened.",
+            "evidence": "Draw the call path and mark four boundaries. Include a call log that shows neither read admits a run.",
             "sources": [
               "docs/architecture.md",
               "src/main/java/com/sidefx/consumer/ConsumerApplication.java"
             ],
-            "pressure": "Separate consumer presentation from Host execution authority and eliminate domain guessing by web teams.",
+            "pressure": "Let the app show what it knows and the Host report what ran. Web and desktop teams can then show the same result.",
             "competencies": [
               "PE-01",
               "PE-07"
@@ -297,13 +297,13 @@
           {
             "id": "00.2",
             "title": "Understand the Spring entry point",
-            "setup": "A plain unit test calls new WorkbenchService(…) and passes; the managed application behaves differently.",
-            "task": "Identify which properties come from constructor wiring and which require advice installed by the application context. Trace the service object supplied to the web adapter.",
-            "evidence": "A two-column managed-versus-plain call trace that accounts for method authorization and transaction interception independently.",
+            "setup": "A unit test creates WorkbenchService with new and passes. The same call behaves differently when Spring supplies the service.",
+            "task": "Which parts work because the constructor received its dependencies? Which need Spring’s advice? Follow the service reference the web adapter actually receives.",
+            "evidence": "Draw the managed and directly constructed calls side by side. Show separately where authorization and transaction advice run.",
             "sources": [
               "src/main/java/com/sidefx/consumer/ConsumerApplication.java"
             ],
-            "pressure": "Prove bean discovery only, not blanket security/reliability guarantees; hide boot mechanics from consumers.",
+            "pressure": "Bean discovery tells you how the object is wired. A call through the real bean is where you test security and transactions.",
             "competencies": [
               "PE-01",
               "PE-07"
@@ -313,13 +313,13 @@
             "id": "00.3",
             "title": "Classify claims and evidence",
             "setup": "A run read says completed, the output says NOT_FULFILLED, and the workbench has a validated transport receipt.",
-            "task": "Classify each assertion by the evidence it relies on. Write the status you would give the customer and identify the missing evidence for the business claim.",
-            "evidence": "A claim → artifact → limitation ledger in which completion, integrity and fulfillment are separate propositions.",
+            "task": "For each status, say what evidence supports it. What would you tell the customer, and what would you verify before saying the business objective was met?",
+            "evidence": "Make one row each for completion, integrity and fulfillment. For each claim, name the evidence and what it leaves unresolved.",
             "sources": [
               "README.md",
               "docs/implementation-status.md"
             ],
-            "pressure": "Classify what a repository test proves versus what a live receipt would prove; prevent false readiness.",
+            "pressure": "A repository test and a live receipt answer different questions. Look at what each one actually observed before saying the system is ready.",
             "competencies": [
               "PE-01",
               "PE-07"
@@ -330,18 +330,18 @@
       {
         "id": "01",
         "title": "Java 21 and Spring dependency injection",
-        "outcome": "Explain Java object semantics and Spring-managed dependency construction.",
+        "outcome": "Use Java’s object rules to explain what Spring injects and what can change at runtime.",
         "lessons": [
           {
             "id": "01.1",
             "title": "private, final and object identity",
-            "setup": "A proposal reconfigures the shared TransactionTemplate’s propagation per request while leaving the final reference in place.",
-            "task": "Write the A-set, B-set, A-execute interleaving. Explain the difference between constructor publication of final state and concurrent mutation of the referent.",
-            "evidence": "A Java Memory Model explanation plus a schedule showing why stable object identity cannot give each request its own transaction settings.",
+            "setup": "A teammate wants each request to set transaction propagation on the shared TransactionTemplate. They point out that the field is still final.",
+            "task": "Have A change the setting, B change it again, and then A call execute. Explain what Java’s final-field rules guarantee after construction and what can happen when someone changes the shared object later.",
+            "evidence": "Use the Java Memory Model to explain the difference. Show a schedule where both requests use the same template but one gets the other’s setting.",
             "sources": [
               "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
             ],
-            "pressure": "Distinguish final reference from object immutability to avoid unsafe concurrency assumptions in shared services.",
+            "pressure": "A final field can still point to a mutable object. Changing a shared setting inside a request can affect the next caller.",
             "competencies": [
               "PE-02",
               "PE-06"
@@ -350,13 +350,13 @@
           {
             "id": "01.2",
             "title": "Constructor injection and bean selection",
-            "setup": "A reporting datasource and its transaction manager are introduced beside the consumer database.",
-            "task": "Trace how the constructor selects the JdbcClient and PlatformTransactionManager. Explain how an apparently transactional method could still leave the approval update outside the intended resource boundary.",
-            "evidence": "A bean/resource identity diagram and a rollback test that verifies the workbench row stayed unchanged using an independent connection.",
+            "setup": "You add a reporting datasource and its transaction manager alongside the consumer database.",
+            "task": "Follow the JdbcClient and PlatformTransactionManager that the constructor receives. Could the service open a transaction on one datasource and update the row through another?",
+            "evidence": "Draw the beans and the datasource each uses. Force a rollback and read the workbench row through a separate connection to check that it hasn’t changed.",
             "sources": [
               "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
             ],
-            "pressure": "Constructor injection makes dependencies explicit and lets alternate providers qualify behind contracts.",
+            "pressure": "Constructor injection makes the dependencies visible. Test a replacement against the same contract before switching beans.",
             "competencies": [
               "PE-02",
               "PE-06"
@@ -365,13 +365,13 @@
           {
             "id": "01.3",
             "title": "Bean lifecycle and cleanup",
-            "setup": "A desktop window closes while an SSE body is blocked in a read.",
-            "task": "Trace the gateway’s ownership of the stream, body and cancellation handles. Specify which resources must close and how the worker observes shutdown.",
-            "evidence": "A latch-controlled shutdown fixture with before/after counts of workers and open bodies, and a statement of which remote work may continue.",
+            "setup": "Someone closes the desktop window while the worker is waiting for a server-sent event (SSE).",
+            "task": "Follow the stream, response body and cancel signal through the gateway. Which resources have to close, and how does the worker know it’s time to stop?",
+            "evidence": "Use a latch to hold the read open. Count workers and open bodies before and after shutdown, and say which work may still be running remotely.",
             "sources": [
               "src/main/java/com/sidefx/consumer/host/HostGateway.java"
             ],
-            "pressure": "Lifecycle/shutdown ownership prevents leaked capacity across independent consumers.",
+            "pressure": "Put cleanup where every caller gets it. A closed window shouldn’t leave a worker or response body consuming capacity.",
             "competencies": [
               "PE-02",
               "PE-06"
@@ -380,14 +380,14 @@
           {
             "id": "01.4",
             "title": "Java records and virtual threads",
-            "setup": "A caller hashes the original JSON bytes and then changes its parsed tree. Separately, the executor switches to virtual threads under a fixed downstream limit.",
-            "task": "Decide which guarantee a record supplies about the body and which capacity bottleneck survives cheaper threads. Trace both to the actual byte and admission boundaries.",
-            "evidence": "An exact-byte versus mutated-tree example, plus a load test that records in-flight downstream work as concurrency rises.",
+            "setup": "One caller hashes the original JSON bytes and then edits the parsed tree. Elsewhere, the executor switches to virtual threads while the downstream capacity limit stays the same.",
+            "task": "What can a Java record promise about the body it carries? Then switch to virtual threads and identify the downstream limit that still applies.",
+            "evidence": "Compare the original bytes with the mutated tree. Then run a load test that counts how much downstream work is in flight as concurrency rises.",
             "sources": [
               "src/main/java/com/sidefx/consumer/host/HostResponse.java",
               "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
             ],
-            "pressure": "Use records and virtual threads where their real semantics reduce accidental state and throughput assumptions.",
+            "pressure": "A record clarifies which values an object carries. Virtual threads make waiting cheaper. Follow each guarantee to the code that actually enforces it.",
             "competencies": [
               "PE-02",
               "PE-06"
@@ -398,18 +398,18 @@
       {
         "id": "02",
         "title": "Spring MVC and presentation contracts",
-        "outcome": "Explain binding, routing and delivery without turning HTTP controllers into domain authorities.",
+        "outcome": "Follow Spring MVC from request binding to the rendered response. Keep the rules shared by web and desktop in the service that owns them.",
         "lessons": [
           {
             "id": "02.1",
             "title": "Controller, model and redirect",
             "setup": "A user reloads the result of approving a request after the server redirects.",
-            "task": "Trace the POST, redirect and subsequent GET. Show which service call occurs on each path and why Post/Redirect/Get leaves API-level replay protection necessary.",
-            "evidence": "A three-request sequence with HTTP verbs, service method and Host admission count; include a repeated POST using the same reviewed version.",
+            "task": "Trace the POST, redirect and GET. Which service calls run, and what still protects the API if someone sends the POST again?",
+            "evidence": "Record the HTTP verbs, service calls and Host admissions. Repeat the POST with the same reviewed version.",
             "sources": [
               "src/main/java/com/sidefx/consumer/web/WorkbenchController.java"
             ],
-            "pressure": "Keep HTTP controllers transport-only so domain changes do not cause presentation rewrites.",
+            "pressure": "Keep request handling in the controller so a change to an approval rule doesn’t require rewriting the web flow.",
             "competencies": [
               "PE-01",
               "PE-06"
@@ -419,12 +419,12 @@
             "id": "02.2",
             "title": "Contract admission before delivery",
             "setup": "A submitted number passes the JSON shape check, but conversion to the shared wire representation changes its value.",
-            "task": "Compare the original number, canonical bytes and parsed result. Identify which checks happen before offering an approval and which attach to the retained request.",
-            "evidence": "One exact and one lossy numeric fixture with expected stage disposition and zero Host admission calls on rejection.",
+            "task": "Compare the original number, canonical bytes and parsed value. Which checks must pass before a user can approve, and which checks apply to the request the app saves?",
+            "evidence": "Use one number that survives conversion exactly and one that loses precision. Predict what staging returns and confirm the Host gets no admission on rejection.",
             "sources": [
               "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
             ],
-            "pressure": "Validate at the appropriate boundary before admitting effects; preserve one shared consumer contract.",
+            "pressure": "Put the check in the shared consumer boundary before any effect. Then every adapter uses the same rule.",
             "competencies": [
               "PE-01",
               "PE-06"
@@ -434,13 +434,13 @@
             "id": "02.3",
             "title": "HTML rendering vs domain execution",
             "setup": "An output contains a valid string that looks like markup, and a separate output says its objective was unfulfilled.",
-            "task": "Predict what the renderer escapes and which domain claims it carries through. Trace the boundary where meaning was actually assigned.",
-            "evidence": "A rendered DOM assertion for literal text and a separate outcome assertion that preserves NOT_FULFILLED.",
+            "task": "What text should the renderer escape? Which status should it display unchanged? Find the code that decided what the result means.",
+            "evidence": "Check that the DOM displays the markup as plain text. In a separate assertion, check that the outcome stays NOT_FULFILLED.",
             "sources": [
               "src/main/java/com/sidefx/consumer/web/WorkbenchController.java",
               "src/test/java/com/sidefx/consumer/web/WebJourneyTest.java"
             ],
-            "pressure": "Keep HTML rendering distinct from capability execution; UI release should not carry domain policy.",
+            "pressure": "The view can change how it presents a result while the service still owns what that result means.",
             "competencies": [
               "PE-01",
               "PE-06"
@@ -450,12 +450,12 @@
             "id": "02.4",
             "title": "MockMvc across boundaries",
             "setup": "The approve controller returns a successful redirect even though several different downstream histories are possible.",
-            "task": "Design a MockMvc journey that distinguishes route and model behavior from a service-level commit or an HTTP wire guarantee.",
-            "evidence": "Assert CSRF, response location and service arguments in the web fixture. Point to the separate persistence and wire tests needed for the remaining claims.",
+            "task": "Use MockMvc to check routing and model data. Then say which claims need a database test or an HTTP fixture.",
+            "evidence": "Assert CSRF handling, the redirect URL and the service arguments. Name the tests that would verify commit order and what went over the wire.",
             "sources": [
               "src/test/java/com/sidefx/consumer/web/WebJourneyTest.java"
             ],
-            "pressure": "Prove presentation security and error semantics across controlled request journeys.",
+            "pressure": "Use a request-level test to show how the web layer applies security checks and handles errors.",
             "competencies": [
               "PE-01",
               "PE-06"
@@ -466,18 +466,18 @@
       {
         "id": "03",
         "title": "Spring Security and identity",
-        "outcome": "Distinguish authentication, authorization, session validity and proof of a consequential effect.",
+        "outcome": "Work out who the caller is, what they may do, whether their session is current and what evidence shows the action happened.",
         "lessons": [
           {
             "id": "03.1",
             "title": "FilterChain as an HTTP boundary",
             "setup": "An engineer moves an access rule from a shared service to a servlet route.",
-            "task": "Compare the same action through the browser and an in-process caller. Mark where the filter runs, where method advice runs and where record ownership is checked.",
-            "evidence": "A boundary table and a direct managed-service test showing that a denied caller reaches neither the store mutation nor the Host effect.",
+            "task": "Try the action from the browser and from an in-process caller. Where does the servlet filter run? Where does Spring apply method advice, and where does the service check ownership?",
+            "evidence": "Map the three checks. Call the managed service directly as a denied user and verify that it neither writes the row nor calls the Host.",
             "sources": [
               "src/main/java/com/sidefx/consumer/configuration/WebSecurityConfiguration.java"
             ],
-            "pressure": "Centralize shared access checks in the filter chain while preventing silent domain authorization transfer.",
+            "pressure": "Use the filter chain for shared HTTP checks. Keep the rules that also apply to desktop and in-process calls in the service.",
             "competencies": [
               "PE-03",
               "PE-01"
@@ -487,13 +487,13 @@
             "id": "03.2",
             "title": "Host identity vs consumer authority",
             "setup": "A customer retains a browser session after the upstream identity changes or can no longer be verified.",
-            "task": "Trace the authenticated identity, consumer role and live recheck. Decide what the service can show and when an operation must stop.",
-            "evidence": "Two request traces for current versus invalid authority, with sanitized status and independently observed effect count.",
+            "task": "Follow the session identity, the consumer role and the live recheck. What can the app still show, and when must it stop the operation?",
+            "evidence": "Trace a valid request and one with invalid authority. Record a safe status for each and independently count any effects.",
             "sources": [
               "src/main/java/com/sidefx/consumer/identity/IdentityService.java",
               "src/test/java/com/sidefx/consumer/web/SignInJourneyTest.java"
             ],
-            "pressure": "Distinguish identity proof and role authority to support multiple consumers without authority inflation.",
+            "pressure": "Proving who someone is and deciding what they can do are separate checks. Each consumer should inherit the same decision.",
             "competencies": [
               "PE-03",
               "PE-01"
@@ -503,13 +503,13 @@
             "id": "03.3",
             "title": "Method security and Spring proxies",
             "setup": "A refactor moves an authorized operation behind a same-object helper and leaves the helper annotated.",
-            "task": "Draw the proxy-to-target call and the subsequent Java call. State which check remains on the outer method and what an external managed-bean test proves.",
-            "evidence": "Compare an authenticated and unauthenticated call made through the injected service. Distinguish policy placement from unadvised direct construction.",
+            "task": "Draw the external call through the proxy, then the Java call on the same object. Which check still runs on the outer call? What would you test through the injected bean?",
+            "evidence": "Call the injected service with and without authentication. Explain which advice a test using new would skip.",
             "sources": [
               "src/main/java/com/sidefx/consumer/ConsumerApplication.java",
               "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
             ],
-            "pressure": "Show where proxy method-security advice intercepts and where it does not, including direct service calls.",
+            "pressure": "Show where the proxy applies method security, including when a caller reaches the service without an HTTP request.",
             "competencies": [
               "PE-03",
               "PE-01"
@@ -519,13 +519,13 @@
             "id": "03.4",
             "title": "CSRF, session invalidation, and ownership",
             "setup": "A legitimate user has two tabs open. One signs out just after the second submits an approved request.",
-            "task": "Separate CSRF, local session validity, owner selection and remote effect. Compare sign-out before the final pre-send identity check with sign-out after the Host accepts.",
-            "evidence": "A timing matrix with database disposition, response disclosure and Host call count. Identify which observation cannot be reconstructed from the browser response alone.",
+            "task": "Follow CSRF, the local session, ownership and the Host call separately. Compare a sign-out before the final identity check with a sign-out after the Host accepts.",
+            "evidence": "For each timing, record the stored status, what the browser can see and how many calls reached the Host. Which observation needs evidence outside the browser?",
             "sources": [
               "src/main/java/com/sidefx/consumer/configuration/WebSecurityConfiguration.java",
               "src/test/java/com/sidefx/consumer/web/WebJourneyTest.java"
             ],
-            "pressure": "Enforce session and ownership rules below the web route; the JavaFX consumer should inherit protection.",
+            "pressure": "Check session and ownership in the shared service so JavaFX callers get the same protection as browser callers.",
             "competencies": [
               "PE-03",
               "PE-01"
@@ -536,19 +536,19 @@
       {
         "id": "04",
         "title": "JDBC, transactions and distributed effects",
-        "outcome": "Predict the guarantee a local Spring transaction can and cannot provide during a remote effect.",
+        "outcome": "Predict what a local Spring transaction can make durable and what you still need to learn from the Host.",
         "lessons": [
           {
             "id": "04.1",
             "title": "JdbcClient, Flyway and local consistency",
             "setup": "A draft creation writes a pointer and an immutable revision, then throws before the transaction exits.",
-            "task": "Compare rows visible before and after rollback. Distinguish Flyway’s schema invariants from the transaction that makes these two writes atomic.",
-            "evidence": "A test that reads both tables after rollback through another transaction, with a successful commit as the control.",
+            "task": "Check what another transaction can see before and after rollback. Which rules come from Flyway’s schema, and which guarantee comes from writing both rows in one transaction?",
+            "evidence": "Read both tables from a separate transaction after a rollback. Use a successful commit as your control.",
             "sources": [
               "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
               "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
             ],
-            "pressure": "Make persistence constraints and migration ownership visible; do not confuse DB transaction with whole effect.",
+            "pressure": "Show which rules the database enforces, who owns schema changes and where the local transaction ends.",
             "competencies": [
               "PE-02",
               "PE-04"
@@ -557,14 +557,14 @@
           {
             "id": "04.2",
             "title": "TransactionTemplate versus proxy interception",
-            "setup": "The same private-helper refactor passes in a default JDBC pool and fails its guarantee when auto-commit is disabled.",
-            "task": "Account for the proxy, connection and commit separately. Compare both implementations under both connection settings, then trace interruption after the claim.",
-            "evidence": "A commit-before-send trace from an independent reader, two fault points and a defensible merge decision. Use the interactive lab for the complete case.",
+            "setup": "The private-helper refactor passes with the default JDBC pool. What happens to the commit guarantee when you turn off auto-commit?",
+            "task": "Compare both versions with auto-commit on and off. Follow the call through Spring, the JDBC connection and the commit. Then predict what you’d see if the process stopped after the claim.",
+            "evidence": "Record commit before send and verify visibility on a separate connection. Test two failure points and explain whether you’d merge. The interactive lab works through the full review.",
             "sources": [
               "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
               "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
             ],
-            "pressure": "Protect claim-before-effect invariant under proxy/self-call refactoring; share one admission policy.",
+            "pressure": "Keep the rule that the database must commit the claim before the Host call, even if you change where the SQL lives.",
             "competencies": [
               "PE-02",
               "PE-04"
@@ -574,13 +574,13 @@
             "id": "04.3",
             "title": "Compare-and-set protects intent",
             "setup": "Two approvals both read READY at version 7 for the same digest before either reaches the conditional UPDATE.",
-            "task": "Assign a result to each guarded write and identify the committed local serialization point. Explain why a preliminary SELECT plus an unconditional UPDATE would change the outcome.",
-            "evidence": "A two-session schedule including lock wait or conflict, affected rows and Host call count. Include a stale digest as a separate input.",
+            "task": "Predict what each UPDATE returns and which commit makes the winner visible. What changes if you keep the SELECT but remove the conditions from the UPDATE?",
+            "evidence": "Give a two-session schedule with a lock wait or conflict, affected rows and the number of Host calls. Test a stale digest separately.",
             "sources": [
               "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
               "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
             ],
-            "pressure": "Use compare-and-set to remove race-dependent decision making from downstream features.",
+            "pressure": "Let one conditional write choose the winner. Product teams can then reuse the service without solving the race again.",
             "competencies": [
               "PE-02",
               "PE-04"
@@ -596,7 +596,7 @@
               "src/main/java/com/sidefx/consumer/host/HostGateway.java",
               "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
             ],
-            "pressure": "Represent uncertain remote effects honestly and prohibit blind retries across local/remote boundaries.",
+            "pressure": "Have the app show what it knows after an interrupted approval. A missing result must never turn into a second send.",
             "competencies": [
               "PE-02",
               "PE-04"
@@ -606,12 +606,12 @@
             "id": "04.5",
             "title": "Concurrent approval and transaction isolation",
             "setup": "The existing latch test parks one caller in the Host stub, then starts the second approval.",
-            "task": "Explain which ordering that test forces. Design a different barrier before the conditional UPDATE so both contenders have read READY.",
-            "evidence": "A same-read race fixture. Record the isolation level, committed states, affected row counts or serialization conflict, and the maximum number of sends.",
+            "task": "Identify when the existing test starts each caller. Add a barrier so both callers can read READY before either runs the conditional UPDATE.",
+            "evidence": "Record isolation level, committed states, update counts or serialization errors, and how many calls can reach the Host.",
             "sources": [
               "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
             ],
-            "pressure": "Prove two concurrent approvers produce at most one remote submit, even if local readers see uncertain state.",
+            "pressure": "Show that two concurrent approvers can send at most once, even when a subsequent read shows UNCERTAIN.",
             "competencies": [
               "PE-02",
               "PE-04"
@@ -622,18 +622,18 @@
       {
         "id": "05",
         "title": "Host integration, retry and streaming",
-        "outcome": "Classify transport failures and preserve execution evidence across bounded external calls.",
+        "outcome": "Predict which Host calls can retry, how long they can wait and what evidence survives a failed response.",
         "lessons": [
           {
             "id": "05.1",
             "title": "RestClient transport design",
             "setup": "The local HTTP stub returns a redirect and a separate run returns valid JSON with different original bytes.",
-            "task": "Trace header scope, bounded response handling and evidence hashing. Specify what the caller can infer from correctly parsed JSON.",
-            "evidence": "A wire trace with only sanitized header names, exact response digest and invocation count, plus a test that redirects cannot deliver bearer credentials elsewhere.",
+            "task": "Follow where headers go, what limits the response and which bytes get hashed. What can the caller conclude when the JSON parses correctly?",
+            "evidence": "Capture sanitized header names, the exact response digest and the call count. Verify that a redirect can’t forward the bearer credential to another destination.",
             "sources": [
               "src/main/java/com/sidefx/consumer/host/HostGateway.java"
             ],
-            "pressure": "Centralize HTTP contract, deadline and bearer mechanics behind the Host boundary.",
+            "pressure": "Put the HTTP contract, deadlines and credential handling in the Host gateway so every caller gets the same behavior.",
             "competencies": [
               "PE-04",
               "PE-07"
@@ -642,14 +642,14 @@
           {
             "id": "05.2",
             "title": "Retry policy is not a blanket default",
-            "setup": "A kept run’s read returns a configured transient status. An admission times out at the same boundary.",
-            "task": "Read the operation-level retry policy and the gateway decision. Derive the attempts and wait budget for the read and the distinct treatment of the admission.",
-            "evidence": "A table with operation, exception/disposition, attempts and total deadline. A stub counts calls rather than relying on elapsed time alone.",
+            "setup": "Reading an existing run returns a status the gateway treats as transient. A separate call to admit a run times out.",
+            "task": "Read the retry rule for each operation. How many attempts and how much wait time can the read use? What happens when admission times out?",
+            "evidence": "Record the operation, error or disposition, number of attempts and total deadline. Count calls at the stub so timing alone doesn’t decide the result.",
             "sources": [
               "src/main/java/com/sidefx/consumer/host/HostGateway.java",
               "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
             ],
-            "pressure": "Declare retry eligibility per operation; applying a generic retry to admitRun can duplicate effects.",
+            "pressure": "Choose when to retry per operation. Retrying admitRun blindly can send the same approval twice.",
             "competencies": [
               "PE-04",
               "PE-07"
@@ -659,13 +659,13 @@
             "id": "05.3",
             "title": "SSE and bounded observation",
             "setup": "A peer sends keepalive lines but never finishes an event. A second peer sends many small, valid events.",
-            "task": "Trace which limits bound events, elapsed time and idle reads. Show whether one bound implies any of the others.",
-            "evidence": "Two stream fixtures plus a clean completion control. Record the terminating condition, delivered event count and resource cleanup.",
+            "task": "Which limits apply to event count, elapsed time and idle reads? Can the stream stay within one limit while hitting another?",
+            "evidence": "Use both slow or busy streams and a clean completion as a control. Record why each ends, how many events arrive and which resources close.",
             "sources": [
               "src/main/java/com/sidefx/consumer/host/HostGateway.java",
               "src/main/java/com/sidefx/consumer/host/EventStreamParser.java"
             ],
-            "pressure": "Bound streaming resources and require evidence for observed events; no unbounded UI polling.",
+            "pressure": "Bound the stream and the UI’s polling. Keep evidence for any event you tell the user they observed.",
             "competencies": [
               "PE-04",
               "PE-07"
@@ -675,13 +675,13 @@
             "id": "05.4",
             "title": "Cancellation is not revocation of execution",
             "setup": "A learner closes the observation window just after a Host run starts.",
-            "task": "Trace cancellation through the local stream and worker. Use a subsequent authorized read of the same known run identity to distinguish closing observation from changing execution.",
-            "evidence": "An expected sequence showing stream release and the separate evidence that would establish any remote status change.",
+            "task": "Trace what happens to the local stream and worker when the window closes. Use a later authorized read of the same run ID to check whether the Host’s status changed.",
+            "evidence": "Show when the app releases the stream and what independent evidence would establish a change to the remote run.",
             "sources": [
               "src/main/java/com/sidefx/consumer/host/StreamCancellation.java",
               "README.md"
             ],
-            "pressure": "Separate canceled observation from cancellation of admitted work for truthful user experience.",
+            "pressure": "Closing observation stops the local read. Tell the user separately what you know about the admitted run.",
             "competencies": [
               "PE-04",
               "PE-07"
@@ -692,19 +692,19 @@
       {
         "id": "06",
         "title": "Modulith, tests and architecture conformance",
-        "outcome": "Verify that packages, services and observations preserve declared boundaries.",
+        "outcome": "Test whether the code, its service contracts and the evidence shown to users all respect the declared boundaries.",
         "lessons": [
           {
             "id": "06.1",
             "title": "Spring Modulith module boundaries",
             "setup": "A module wants to reuse a neighboring module’s internal implementation because the method is already public in Java.",
-            "task": "Identify the contract boundary and the allowed dependency direction. Trace the dependency that the Modulith check sees, including any named interface.",
-            "evidence": "A dependency graph identifying the rejected edge and the proposed boundary. Explain which behavioral invariants still need a fixture.",
+            "task": "Find the declared interface and the allowed dependency direction. Which import does Spring Modulith see, even though the method is public in Java?",
+            "evidence": "Draw the rejected dependency and the proposed one. List the behavior you still have to test after the dependency check passes.",
             "sources": [
               "src/test/java/com/sidefx/consumer/ArchitectureTest.java",
               "docs/architecture.md"
             ],
-            "pressure": "Module boundaries prevent one consumer feature from importing another module’s private implementation.",
+            "pressure": "A module can own code that is public in Java and still keep it out of another module’s supported interface.",
             "competencies": [
               "PE-01",
               "PE-07"
@@ -714,12 +714,12 @@
             "id": "06.2",
             "title": "Choose the right test boundary",
             "setup": "A regression could arise in request binding, transaction ordering or the gateway’s response deadline.",
-            "task": "Assign each hypothesis to the smallest credible fixture. Choose the observation that would falsify each hypothesis and identify which dependencies remain real at that boundary.",
-            "evidence": "A test matrix with MVC, persistence and wire rows and an explicit reason each weaker observation would be ambiguous.",
+            "task": "Choose a test for each hypothesis. What observation would rule it out, and what needs to stay real in the fixture?",
+            "evidence": "Give one row per fixture: MVC, persistence and wire. Explain why a simpler observation couldn’t settle each question.",
             "sources": [
               "src/test/java/com/sidefx/consumer/web/WebJourneyTest.java"
             ],
-            "pressure": "Match proof type to claim: unit, component, contract, integration, load, failure and live operations are different.",
+            "pressure": "Choose the test that can actually see the claim. A unit, load or live operations test answers a different question from a contract test.",
             "competencies": [
               "PE-01",
               "PE-07"
@@ -729,12 +729,12 @@
             "id": "06.3",
             "title": "Contract tests vs execution evidence",
             "setup": "A Host response matches the published schema and the application keeps its original digest. The delivered business artifact has an unverified balance.",
-            "task": "Trace transport validation, exact bytes and the independent domain check. Decide which part can be promoted as evidence for each claim.",
-            "evidence": "A sample receipt and its limitations. Include a changed-byte negative case and a well-formed but incorrect business answer.",
+            "task": "Follow the schema check and the stored bytes, then find who can verify the balance. Which evidence supports each claim?",
+            "evidence": "Show a sample receipt and what it proves. Include changed bytes and a well-formed answer with the wrong balance.",
             "sources": [
               "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
             ],
-            "pressure": "Transport/schema conformance cannot alone prove business fulfillment.",
+            "pressure": "A response body can match its schema and still give the customer the wrong answer.",
             "competencies": [
               "PE-01",
               "PE-07"
@@ -744,13 +744,13 @@
             "id": "06.4",
             "title": "When a passing build proves too little",
             "setup": "CI is green. A rollout proposes a different datasource, runtime configuration and session authority.",
-            "task": "Read each pinned test’s fixture and its claim. Identify the combinations that CI actually exercised and the missing evidence before rollout.",
-            "evidence": "A release gate table separating repository proof, configured-environment rehearsal and authorization or provider behavior that still needs evidence.",
+            "task": "Read the fixtures behind the green tests. Which combinations did CI run, and what would you still verify in the new environment?",
+            "evidence": "List what the repository tests cover, what you’d rehearse with the deployed configuration and what still needs evidence from the provider or identity system.",
             "sources": [
               "docs/implementation-status.md",
               "README.md"
             ],
-            "pressure": "A green build is necessary for some changes but does not qualify runtime readiness or enterprise resilience.",
+            "pressure": "A passing build can qualify the code for review. Deployment still needs evidence for the resources and authority it will actually use.",
             "competencies": [
               "PE-01",
               "PE-07"
@@ -761,19 +761,19 @@
       {
         "id": "07",
         "title": "Operations, runtime profiles and JavaFX",
-        "outcome": "Separate application process readiness, transport availability and desktop interaction safety.",
+        "outcome": "Show what process health, dependency readiness and the user’s own workflow each tell you.",
         "lessons": [
           {
             "id": "07.1",
             "title": "Configuration, profiles and resource policies",
             "setup": "A developer uses the default file-backed database; another runs with a different database URL and a local profile.",
-            "task": "Trace how config and environment pick the effective resources. Mark which resource settings would change the race experiment and which values may be safely recorded.",
-            "evidence": "A sanitized effective-config comparison with datasource kind, pool behavior, timeout and fixture scope. Use placeholders for credentials.",
+            "task": "Follow how the profile and environment choose the resources. Which settings could change the race, and which values are safe to include in a trace?",
+            "evidence": "Compare the actual datasource kind, pool settings, timeout and test scope. Use placeholders for credentials.",
             "sources": [
               "src/main/resources/application.yml",
               "src/main/resources/application-local.yml"
             ],
-            "pressure": "Use declared profiles so environments can differ without copy-pasted product implementation.",
+            "pressure": "Use profiles to vary resources across environments while keeping one implementation.",
             "competencies": [
               "PE-04",
               "PE-06"
@@ -783,13 +783,13 @@
             "id": "07.2",
             "title": "Actuator and the readiness contract",
             "setup": "The health route answers while configured dependencies vary in availability.",
-            "task": "Trace the contract fields and the checks they actually execute. Define a customer-facing probe for safe interaction viewing and identify what it cannot say about new admissions.",
-            "evidence": "A small evidence matrix separating process health, readiness and the specific customer journey, with expected results when the store is unavailable.",
+            "task": "Read what the health response actually checks. Design a probe for whether customers can view their interactions. What would you still need to test before accepting new approvals?",
+            "evidence": "Give expected results for process health, readiness and the viewing journey when the database is unavailable.",
             "sources": [
               "src/main/java/com/sidefx/consumer/operations/HealthController.java",
               "src/main/resources/application.yml"
             ],
-            "pressure": "Distinguish process liveness, database readiness, Host connectivity and user-observed objective.",
+            "pressure": "Check the process, database, Host and customer journey separately. Each can fail while another still works.",
             "competencies": [
               "PE-04",
               "PE-06"
@@ -798,13 +798,13 @@
           {
             "id": "07.3",
             "title": "Executor bounds and shutdown",
-            "setup": "Client threads remain cheap while workers are holding streamed bodies and a bounded pool has no available slots.",
-            "task": "Read the executor and gateway bounds. Derive a resource budget, then predict what happens at N, N+1 and on shutdown.",
-            "evidence": "A load fixture with a blocking peer, counts of active work and rejection/closure outcomes. Report the effective configuration and deadline.",
+            "setup": "Workers are waiting on open response bodies, and the bounded pool has run out of slots. New client threads are still cheap to create.",
+            "task": "Read the limits on the executor and gateway. How many workers and open bodies can the service hold? Predict what happens at the limit, on the next request and during shutdown.",
+            "evidence": "Hold a peer open. Count active work and record which requests get rejected or closed. Include the configuration and deadline used in the test.",
             "sources": [
               "src/main/java/com/sidefx/consumer/configuration/ExecutionConfiguration.java"
             ],
-            "pressure": "Bound concurrency and shutdown to prevent resource contention and protect graceful degradation.",
+            "pressure": "Bound concurrent work and give shutdown a clear owner so one busy peer can’t consume all remaining capacity.",
             "competencies": [
               "PE-04",
               "PE-06"
@@ -814,13 +814,13 @@
             "id": "07.4",
             "title": "Shared service, different presentation",
             "setup": "The browser and desktop call the same service but expose different navigation and session surfaces.",
-            "task": "Choose one invariant each adapter may vary and one the shared service must enforce. Trace where proxy entry, ownership and verification come from.",
-            "evidence": "One pair of adapter journeys and one shared-service assertion showing equivalent admission authority for the same reviewed request.",
+            "task": "Choose something web and desktop can present differently and one rule the shared service must enforce. Trace how the service checks proxy entry, ownership and authorization in each path.",
+            "evidence": "Show one browser journey and one desktop journey. Test that they get the same admission decision for the same approved request.",
             "sources": [
               "src/desktop/java/com/sidefx/consumer/desktop/DesktopLauncher.java",
               "docs/architecture.md"
             ],
-            "pressure": "Web and JavaFX share service contracts so delivery surfaces can evolve independently.",
+            "pressure": "Let the browser and JavaFX change their UX independently. Have both use the same service contract for approving a request.",
             "competencies": [
               "PE-04",
               "PE-06"
@@ -831,18 +831,18 @@
       {
         "id": "08",
         "title": "Capstone: review an enterprise refactor",
-        "outcome": "Produce a defensible, source-grounded architecture review before permitting a consequential change.",
+        "outcome": "Review a consequential refactor using real source and tests that could change your decision.",
         "lessons": [
           {
             "id": "08.1",
             "title": "State the feature obligation",
             "setup": "A stakeholder says an approval should always either complete or let the operator try again.",
-            "task": "Translate the statement into customer-visible states, local safety and remote uncertainty. Specify a truthful response when the consumer cannot distinguish two Host histories.",
-            "evidence": "A short contract with state, owner, precondition, observed evidence and forbidden transition for each consequential step.",
+            "task": "Write what the customer sees, what the app can safely do and what it still needs to learn from the Host. What would you show if two remote outcomes fit the same stored row?",
+            "evidence": "For each step, name the state, owner, precondition, observable evidence and transition the service must block.",
             "sources": [
               "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
             ],
-            "pressure": "Write one capability obligation with a measurable experience, not a framework-first design.",
+            "pressure": "Start with the one promise the feature has to keep. Make it specific enough to test before choosing an implementation.",
             "competencies": [
               "PE-01",
               "PE-05",
@@ -853,12 +853,12 @@
             "id": "08.2",
             "title": "Compare two implementation paths",
             "setup": "The team can keep TransactionTemplate, extract a separate advised bean, or move the full operation under one database transaction.",
-            "task": "Compare the SQL and HTTP ordering, which lock or connection can be held while the peer stalls, and the rollback behavior for each design.",
-            "evidence": "A decision matrix whose acceptance condition is the same: a committed guarded claim before send, explicit uncertainty and a separately retained answer.",
+            "task": "For each design, put the SQL and HTTP call in order. What locks or connections can stay open if the Host stalls, and what can you still roll back?",
+            "evidence": "Compare all options against the same rule. Commit the guarded claim before sending, keep uncertainty visible and save the answer in a separate write.",
             "sources": [
               "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
             ],
-            "pressure": "Compare concrete alternatives and identify the first divergence at the true execution boundary.",
+            "pressure": "Find the first point where the options behave differently. Judge that change against the guarantee the customer depends on.",
             "competencies": [
               "PE-01",
               "PE-05",
@@ -869,13 +869,13 @@
             "id": "08.3",
             "title": "Derive proof obligations",
             "setup": "The release review cites one green persistence test and one green wire test.",
-            "task": "Read the exact scheduling each fixture imposes. Propose the missing test for the failure at each side of the commit/send and send/retain boundaries.",
-            "evidence": "A test dossier showing synchronization points, expected state/version, wire counts and one claim each fixture leaves unresolved.",
+            "task": "Read the order each passing fixture actually forces. Add a failure test for each gap around commit, send and saving the result.",
+            "evidence": "Record where to pause, the expected state and version, and the wire count. Name one claim each fixture leaves open.",
             "sources": [
               "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java",
               "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
             ],
-            "pressure": "Derive proof obligations for security, reliability, scale, maintainability, and reversibility.",
+            "pressure": "Say what test would change your mind about security, reliability, scale, maintenance or rollback.",
             "competencies": [
               "PE-01",
               "PE-05",
@@ -886,13 +886,13 @@
             "id": "08.4",
             "title": "Defend the engineering decision",
             "setup": "A later team wants to reuse the approval mechanism from a new adapter and promises faster delivery.",
-            "task": "State what they can reuse without knowing the database or Host implementation. Choose an operational metric and an adoption threshold you can verify.",
-            "evidence": "A decision record with a rollback trigger, named owner, compare/contrast evidence for the options, and evidence from a second adopter before declaring the mechanism reusable.",
+            "task": "What could another adapter reuse without learning the database or Host details? Pick an operational metric and a threshold you can check with the new team.",
+            "evidence": "Write down the alternatives, the owner and what triggers rollback. Before calling the mechanism reusable, bring evidence from a second adopter.",
             "sources": [
               "docs/architecture.md",
               "docs/implementation-status.md"
             ],
-            "pressure": "Defend a reversible decision with counter-evidence, ownership, and an organizational benefit.",
+            "pressure": "Explain why the decision is reversible, what could prove you wrong and how the change helps other teams do their work.",
             "competencies": [
               "PE-01",
               "PE-05",
@@ -905,16 +905,16 @@
     "lesson": {
       "id": "04.2",
       "title": "The approval boundary",
-      "lede": "Trace how Spring secures the approval and commits a local claim, and how the service preserves uncertainty across a remote effect.",
-      "summary": "A private transactional helper passes in the default JDBC pool. Decide whether the refactor preserves the approval guarantee.",
+      "lede": "Follow an approval from Spring’s security check to the database commit and the Host call. Then see what the app can tell you if the reply never makes it back.",
+      "summary": "A refactor moves the database update into a private helper and passes the tests with the default JDBC pool. Would you merge it?",
       "file": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
       "case": [
-        "PR under review: move the guarded UPDATE into a private @Transactional(REQUIRES_NEW) helper. The public approve method retains NOT_SUPPORTED and calls the helper on this. The integration suite is green with the default pool. The proposer says the annotation makes the extraction behavior-preserving.",
-        "Run the thought experiment with one staged row (READY, version 7, digest D) and the same authorized session in two callers. The fake Host has a latch at request arrival. Use a fresh autocommit observer connection at READ COMMITTED. Each example below is a reasoned schedule or a proposed fixture."
+        "You’re reviewing a pull request that moves the guarded UPDATE into a private helper marked @Transactional(REQUIRES_NEW). The public approve() method still uses NOT_SUPPORTED and calls the helper on this. The tests pass with the default connection pool. The author says the annotation preserves the original transaction.",
+        "Start with one staged row in READY at version 7 with digest D. Have two callers use the same authorized session. Pause the fake Host when the request arrives so you can check the row from a separate connection at READ COMMITTED, with auto-commit on for that reader. The schedules below are predictions you can test."
       ],
       "sections": [
         {
-          "title": "Service boundary",
+          "title": "How the call gets into the service",
           "ranges": [
             {
               "first": 34,
@@ -931,7 +931,7 @@
           ]
         },
         {
-          "title": "Bind the reviewed request and commit the claim",
+          "title": "Check the request and claim the row",
           "ranges": [
             {
               "first": 80,
@@ -940,7 +940,7 @@
           ]
         },
         {
-          "title": "Send, validate and keep the outcome",
+          "title": "Call the Host and save the result",
           "ranges": [
             {
               "first": 100,
@@ -953,7 +953,7 @@
           ]
         },
         {
-          "title": "Read an interrupted approval",
+          "title": "Read the row after an interruption",
           "ranges": [
             {
               "first": 161,
@@ -967,49 +967,49 @@
           "id": "service",
           "label": "@Service",
           "kind": "Spring component",
-          "meaning": "The container discovers this class and injects a managed instance. The useful question in review is what object the adapter holds. An injected, advised bean can enforce method security and transaction attributes; constructing WorkbenchService directly gives you the Java object without that advice."
+          "meaning": "Spring discovers this class and injects a managed instance. Look at the object the adapter calls. The injected bean can run security and transaction advice. If a test creates WorkbenchService with new, the call skips that advice."
         },
         {
           "id": "authorize",
           "label": "@PreAuthorize",
           "kind": "Method security",
-          "meaning": "The managed call checks workbench authority at method entry. It is one check in a chain: approve also rechecks the session, loads the row by owner, verifies version and digest, and requires the same staging session. A private self-call does not run the method interceptor again. Moving a database guard into the web adapter would leave desktop and other managed callers with a different obligation."
+          "meaning": "Spring checks for workbench authority when the call enters the managed service. Inside approve(), the code checks the session again, loads the owner’s row, and verifies the version, digest and staging session. A private call on the same object skips the method interceptor. Keep the database guard in the shared service so the web and desktop callers both use it."
         },
         {
           "id": "private",
           "label": "private",
           "kind": "Java visibility",
-          "meaning": "A helper called through this stays on the target object, so the call never crosses the Spring proxy. Making it public without changing the call site leaves that problem in place. An injected collaborator changes the call path; a different method modifier alone does not."
+          "meaning": "A call on this goes straight to the helper on the same object. It bypasses the proxy, even if you make the helper public. An injected Spring-managed collaborator gives the caller a separate proxy to go through."
         },
         {
           "id": "final",
           "label": "final",
           "kind": "Java reference",
-          "meaning": "At lines 46 and 53–54, final fixes which TransactionTemplate this service refers to. Java’s final-field rules cover initialized state for properly constructed objects. They give no ordering guarantee for later setter calls. If request A sets REQUIRES_NEW, B sets REQUIRED, then A calls execute, A can use B’s configuration. The code sets propagation in the constructor and leaves it alone on the request path."
+          "meaning": "At lines 46 and 53–54, final means the field always refers to the same TransactionTemplate after initialization. The template itself is still mutable. If A sets REQUIRES_NEW, B sets REQUIRED, and then A calls execute, A can run with B’s setting. This service configures the template in the constructor, before requests use it."
         },
         {
           "id": "template",
           "label": "TransactionTemplate",
           "kind": "Programmatic transaction",
-          "meaning": "At lines 91–96, the transaction manager runs the guarded write and commits on a successful callback return before approve reaches the Host call. The update count is observed inside that transaction; it can be 1 even if a later failure rolls the write back. At line 117 the same template starts a separate transaction to keep the answer. The first commit and the second commit make different facts durable."
+          "meaning": "At lines 91–96, the template runs the update inside a transaction. Once the callback returns, the manager must commit before the service can call the Host. Seeing one updated row inside the callback doesn’t tell you whether commit succeeds. The template starts another transaction at line 117 to save the Host’s result."
         },
         {
           "id": "requires-new",
           "label": "PROPAGATION_REQUIRES_NEW",
           "kind": "Transaction propagation",
-          "meaning": "The setting at lines 53–54 requests an independent physical transaction for each template execution. It differs from REQUIRED joining an existing scope and from a savepoint in one physical transaction. Here the advised outer call already suppresses the ambient transaction. If a caller entered with an open transaction, suspension does not release its locks or return its connection to the pool."
+          "meaning": "REQUIRES_NEW asks the template to open an independent transaction each time. REQUIRED can join a transaction that already exists, and a savepoint stays inside that transaction. Here the advised outer call already suspends any caller transaction. The suspended transaction can still hold a connection and locks."
         },
         {
           "id": "transactional",
           "label": "@Transactional",
           "kind": "Proxy advice",
-          "meaning": "An eligible external call to approve crosses Spring’s proxy in this setup. An annotation on a private method invoked through this cannot open a transaction on that path. The proposed helper can still issue JDBC statements. Whether a successful statement commits then depends on the connection and how it is used, which is why a happy-path test can miss the regression."
+          "meaning": "An eligible external call to approve() goes through Spring’s proxy. Calling a private helper on this bypasses the proxy, so the helper’s annotation can’t open a transaction. JDBC can still run the update. A pool that enables auto-commit can make the test pass anyway."
         },
         {
           "id": "not-supported",
           "label": "Propagation.NOT_SUPPORTED",
           "kind": "Transaction propagation",
-          "meaning": "For a proxied approve call, Spring can suspend a transaction already associated with the caller thread for the duration of the method and resume it on exit. The local claim and result each still open an explicit transaction through the template. A suspended caller can retain its connection and locks. Ask what really holds the resource if a caller already locked the same row."
+          "meaning": "When approve() enters through the proxy, Spring suspends an existing caller transaction and resumes it when the method exits. The template still opens a transaction to claim the row and another to save the result. If the caller already locked that row, ask which transaction still holds the lock."
         }
       ],
       "references": [
@@ -1031,10 +1031,10 @@
         }
       ],
       "predict": {
-        "prompt": "Both versions return ADMITTED in the default pool. Which observation can distinguish the two claim paths?",
+        "prompt": "Both versions return ADMITTED with the pool’s default settings. What would you check to find out whether the refactor still commits the claim before the Host call?",
         "answers": [
           {
-            "text": "At Host entry the independent reader sees SUBMITTING v8 with auto-commit enabled.",
+            "text": "With auto-commit on, pause the Host and check that a separate connection sees SUBMITTING at version 8.",
             "feedback": "Both versions can produce that result. A single JDBC UPDATE can commit on its own when auto-commit is enabled.",
             "code": [
               "claim",
@@ -1042,16 +1042,16 @@
             ]
           },
           {
-            "text": "With auto-commit disabled, the claim is committed and visible to a fresh reader before the fake Host is allowed to respond.",
-            "feedback": "Correct. The self-call bypasses the proxy. Under this setup the explicit template commits the row; the annotation-only helper has no explicit commit. Keep the read independent of the writer’s transaction.",
+            "text": "Turn auto-commit off for the writer. While the fake Host is paused, check whether a fresh connection can see the committed claim.",
+            "feedback": "Correct. The call to the private helper bypasses the proxy. With auto-commit off, the original template still commits and the helper supplies no commit of its own. Read the row from a separate connection so you see only committed data.",
             "code": [
               "claim",
               "commit-fixture"
             ]
           },
           {
-            "text": "The caller has no ambient Spring transaction at Host entry.",
-            "feedback": "That observation fits both paths: approve retains NOT_SUPPORTED and a successful explicit claim transaction has already ended.",
+            "text": "Check that no Spring transaction is active when the service calls the Host.",
+            "feedback": "You’d see that in both versions. NOT_SUPPORTED still suspends the caller’s transaction, and in the original code the template’s transaction has already finished.",
             "code": [
               "outer-transaction",
               "send-after-helper"
@@ -1059,7 +1059,7 @@
           }
         ],
         "correct": 1,
-        "rationale": "Test the point of difference. Observe the committed row from a new connection at fake Host entry with auto-commit disabled. Include a callback failure before commit to check zero sends. Count HTTP arrival separately from the final outcome.",
+        "rationale": "Turn auto-commit off for the writer, pause the fake Host at entry and read the row on a fresh connection. Then make the callback fail before commit and check that the Host gets no calls. Count requests that reach the Host separately from results the app saves.",
         "code": [
           "manager",
           "claim",
@@ -1068,15 +1068,15 @@
         ]
       },
       "compare": {
-        "invariant": "The database must commit one guarded READY → SUBMITTING transition for the reviewed row before the consumer sends admission. A second caller for the same row cannot send. After the send, local state may know less than the Host. The exact accepted request and the outcome have separate evidence.",
+        "invariant": "The service can call the Host only after the database commits the change from READY to SUBMITTING for the exact request the user reviewed. A second caller for that row must never send another request. The committed row tells you what was approved. To find out what the Host did, you need separate evidence.",
         "written": "Explicit `TransactionTemplate` transaction",
         "hypothetical": "Private `@Transactional` helper, called through `this`",
         "steps": [
           {
             "title": "Enter the service",
             "written": "The adapter calls the Spring-managed approve method with the row ID, reviewed version and digest.",
-            "hypothetical": "The same outer method still enters through its proxy. The refactor changes the internal call.",
-            "why": "Follow the object reference from the adapter to the managed bean. A plain unit-test instance cannot prove this boundary.",
+            "hypothetical": "The adapter still calls approve() through the same proxy. The change comes later, when approve() calls the helper.",
+            "why": "Follow the reference the adapter was given. If a unit test creates the service with new, the test can’t tell you whether the real call crosses the proxy.",
             "code": {
               "written": [
                 "adapter"
@@ -1087,10 +1087,10 @@
             }
           },
           {
-            "title": "Authorize the managed call",
-            "written": "The managed invocation is subject to the workbench authority check.",
-            "hypothetical": "The same method security applies to the managed outer call. The inner helper does not get a separate intercepted call.",
-            "why": "Entering through method security establishes authority to call the service. The current session and the exact reviewed request are checked separately inside approve.",
+            "title": "Check workbench authority",
+            "written": "Spring checks workbench authority when the call enters the managed service.",
+            "hypothetical": "Spring still checks authority on entry to approve(). The call to the helper stays on the same object and skips a second interceptor.",
+            "why": "The entry check tells you who may call the service. Inside approve(), the service still has to check the current session and the exact request under review.",
             "code": {
               "written": [
                 "authority"
@@ -1101,10 +1101,10 @@
             }
           },
           {
-            "title": "Enter approve and check the reviewed request",
-            "written": "NOT_SUPPORTED suspends an ambient transaction before the method body. The body rechecks identity, loads by owner, checks READY, version and digest, and verifies the staging session and declaration.",
-            "hypothetical": "The refactor leaves outer propagation and all the preliminary checks in place. It changes how the subsequent write obtains a transaction.",
-            "why": "Both callers can pass the preliminary read. The guarded write later decides who can send. If the caller already holds locks, suspension does not release them.",
+            "title": "Check that the reviewed request is still eligible",
+            "written": "Spring suspends any caller transaction because approve() uses NOT_SUPPORTED. The method then rechecks identity, loads the owner’s row, and checks READY, version, digest, staging session and declaration.",
+            "hypothetical": "The refactor keeps NOT_SUPPORTED and the same checks. What changes is how the update gets its transaction.",
+            "why": "Both callers can read READY before either writes. The conditional update decides who can send. If a caller already holds locks, suspending its transaction leaves those locks in place.",
             "code": {
               "written": [
                 "outer-transaction",
@@ -1117,9 +1117,9 @@
           },
           {
             "title": "Claim the request",
-            "written": "The guarded UPDATE requires READY v7 and digest D. The template returns successfully after committing SUBMITTING v8. A loser cannot send.",
-            "hypothetical": "The private self-call bypasses the advice. The UPDATE still runs, but nothing in the helper establishes an explicit commit.",
-            "why": "An affected-row count of 1 is an observation inside a transaction. The durable state changes when the write commits.",
+            "written": "The UPDATE matches READY at version 7 and digest D. The template returns after it commits SUBMITTING at version 8. A caller whose update loses never sends.",
+            "hypothetical": "The call to the private helper bypasses the proxy. The UPDATE can still run, but there’s no explicit commit in the helper.",
+            "why": "One updated row means the statement matched. Another connection can see the change only after commit.",
             "code": {
               "written": [
                 "claim"
@@ -1130,10 +1130,10 @@
             }
           },
           {
-            "title": "Cross the network boundary",
-            "written": "The pending request and interaction key go to the Host after v8 commits. The claim transaction is over.",
-            "hypothetical": "Auto-commit can make the single successful UPDATE visible. With auto-commit disabled the helper does not commit it. Check what the configured pool and driver do when that connection is released.",
-            "why": "Pause the fake Host at entry and read the claim independently. Repeat with auto-commit disabled so a statement-level commit cannot hide the difference.",
+            "title": "Send the request to the Host",
+            "written": "The service sends the pending request and interaction key after version 8 commits. The database transaction has ended by then.",
+            "hypothetical": "With auto-commit on, the UPDATE can commit on its own. With auto-commit off, the helper never calls commit. What happens next depends on how the pool and driver release the connection.",
+            "why": "Pause the fake Host as soon as the request arrives and read the row from another connection. Turn auto-commit off for the writer so a statement-level commit can’t mask the difference.",
             "code": {
               "written": [
                 "claim",
@@ -1145,10 +1145,10 @@
             }
           },
           {
-            "title": "Keep the answer",
-            "written": "A second template transaction records the validated run ID or refusal/uncertainty. If a known rollback leaves SUBMITTING v8, the next read exposes UNCERTAIN.",
-            "hypothetical": "Even if the outcome write keeps its template, it cannot repair an HTTP send made without a committed claim. The WHERE clause may reject the result write after the remote effect exists.",
-            "why": "A dropped response is consistent with acceptance and with non-delivery. The durable claim alone cannot distinguish the two histories.",
+            "title": "Save the Host’s answer",
+            "written": "A second template transaction saves the validated run ID, a refusal or an uncertain result. If that write rolls back and the row stays SUBMITTING at version 8, the next read shows UNCERTAIN.",
+            "hypothetical": "The second transaction can’t go back and commit a claim that was missing when the service sent. Its WHERE clause can reject the result write even after the Host accepts.",
+            "why": "The same timeout can mean that the Host accepted and the reply got lost, or that the request never arrived. The claim alone leaves both possibilities open.",
             "code": {
               "written": [
                 "retention",
@@ -1164,20 +1164,20 @@
         "profiles": {
           "items": [
             {
-              "title": "Explicit template; pool defaults auto-commit on",
-              "text": "The transaction manager demarcates the claim. At Host entry the independent reader should see SUBMITTING v8. If the claim callback fails, it rolls back and the Host receives zero calls."
+              "title": "Template with auto-commit on",
+              "text": "Spring opens and commits the claim transaction. When the Host receives the request, a separate connection should see SUBMITTING at version 8. If the callback fails before commit, the database rolls back and the Host gets no calls."
             },
             {
-              "title": "Explicit template; pool defaults auto-commit off",
-              "text": "The manager still commits the successful claim explicitly. Expect the same v8, zero sends on failure and independent outcome write. Read the state with a fresh observer so its own transaction cannot hide the commit."
+              "title": "Template with auto-commit off",
+              "text": "Spring still commits the claim explicitly. Expect version 8 at Host entry, no calls if the claim fails, and a separate write for the result. Use a fresh reader so it doesn’t reuse an old snapshot."
             },
             {
-              "title": "Private helper; auto-commit on",
-              "text": "JdbcClient can run the UPDATE on an autocommit connection outside Spring’s transaction. The successful statement commits. A subsequent failure cannot roll it back. A green visibility check alone cannot distinguish this branch from the template."
+              "title": "Private helper with auto-commit on",
+              "text": "JdbcClient can run the UPDATE outside Spring’s transaction on a connection that commits each successful statement. A later failure can’t roll that statement back. Seeing the claim from another connection also fits the original code."
             },
             {
-              "title": "Private helper; auto-commit off",
-              "text": "There is no advised transaction and no explicit commit in the refactor. An affected-row count of 1 does not establish durable state; inspect what the actual pool and driver do on release. Reject a fixture that sends while the independent reader cannot see the claim."
+              "title": "Private helper with auto-commit off",
+              "text": "Neither the proxy nor the helper commits the update. Check what the pool and driver do when the connection is released. If the Host gets the request while the separate reader still can’t see the claim, the refactor breaks the guarantee."
             }
           ],
           "code": [
@@ -1188,27 +1188,27 @@
         },
         "schedules": [
           {
-            "title": "Both reviewers have read READY v7",
-            "outcome": "Pause both before the UPDATE and release them. In a successful schedule one transaction commits v8; the loser affects zero rows or encounters a database concurrency error, depending on the database and isolation. It does not get to send.",
-            "evidence": "Record each transaction’s result, ledger row and request count. The guarded write arbitrates the local claim, and commit makes it visible to other sessions; neither is a remote linearization point.",
+            "title": "Both callers see READY at version 7",
+            "outcome": "Pause both callers after they read READY at version 7. Let them run the UPDATE. One commits version 8. Depending on the database and isolation level, the other updates zero rows or gets a concurrency error. Only the winner can send.",
+            "evidence": "Record what happened to each transaction, what the row says and how many calls reached the Host. The UPDATE decides who wins locally, and commit makes that decision visible. Use the Host’s own evidence to tell when it accepted.",
             "code": [
               "claim",
               "concurrent-test"
             ]
           },
           {
-            "title": "Claim transaction fails or commit does not return successfully",
-            "outcome": "No call to the Host follows a failed template invocation. A known rollback leaves READY v7. If commit acknowledgement is ambiguous, inspect the durable database state from a separate connection.",
-            "evidence": "Inject one known rollback and one ambiguous commit outcome. Keep these distinct; a thrown exception does not itself prove the database rolled back.",
+            "title": "The claim fails or commit throws",
+            "outcome": "If the template throws, the service stops before calling the Host. A known rollback leaves READY at version 7. If the commit acknowledgement was lost, read the row from a separate connection to see what survived.",
+            "evidence": "Test a known rollback and a lost commit acknowledgement separately. A thrown exception fits both cases, so you still have to check the stored row.",
             "code": [
               "claim",
               "commit-fixture"
             ]
           },
           {
-            "title": "Process stops after v8 commits, before send",
-            "outcome": "The row is SUBMITTING v8 and the service projects UNCERTAIN; this specific fixture shows zero fake Host arrivals.",
-            "evidence": "An operator with only the row cannot recover that count. The persisted row has the same shape if the process stopped after sending.",
+            "title": "The process stops after commit and before the Host call",
+            "outcome": "The row stays SUBMITTING at version 8, and the next read shows UNCERTAIN. In this test the fake Host receives no calls.",
+            "evidence": "Record the fake Host’s call count. Someone who can only see the database would see the same row if the process had stopped just after sending.",
             "code": [
               "claim",
               "send",
@@ -1216,9 +1216,9 @@
             ]
           },
           {
-            "title": "Host accepts; response is lost",
-            "outcome": "The remote action may exist. Until an outcome is kept or reconciled, the local view is UNCERTAIN. A known locally retained uncertain outcome advances to v9; a stopped process can leave v8.",
-            "evidence": "Count one fake Host arrival and use its fixture log for acceptance. An HTTP timeout on the caller side cannot tell this case from a request that never arrived.",
+            "title": "The Host accepts the request and the reply gets lost",
+            "outcome": "The Host may have started the run. The app shows UNCERTAIN while it lacks a confirmed result. Saving an uncertain result moves the row to version 9. If the process stops before saving it, the row can stay at version 8.",
+            "evidence": "Use the fake Host’s log to show that it received and accepted one request. The caller’s timeout could also happen if the request never arrived.",
             "code": [
               "send",
               "outcome",
@@ -1226,9 +1226,9 @@
             ]
           },
           {
-            "title": "Reply validates; retaining v9 fails",
-            "outcome": "The caller may have seen a valid run ID in memory. If the final write is known to roll back, the durable row still says SUBMITTING v8. The next read shows UNCERTAIN.",
-            "evidence": "Capture the fake Host receipt and fault at the final write. A local rollback cannot revoke an accepted remote run; establish durable outcome independently.",
+            "title": "The reply is valid, but saving it fails",
+            "outcome": "The caller may have seen a valid run ID. If saving it rolls back, the database still says SUBMITTING at version 8 and the next read shows UNCERTAIN.",
+            "evidence": "Keep the fake Host’s receipt and record the fault on the final write. The rollback can erase the saved result. The remote run can still exist.",
             "code": [
               "retention",
               "read-projection"
@@ -1237,8 +1237,8 @@
         ]
       },
       "explain": {
-        "question": "Reconstruct both callers’ reads and writes, the first commit, the Host arrival and the final write. What does the next reader see if only the claim survives?",
-        "criteria": "Show where proxy advice stops, when another database connection can see v8, why the losing caller cannot send, and why v8 alone cannot say whether the Host accepted.",
+        "question": "Walk a teammate through what both callers read and write. When does the claim commit? When does the request reach the Host? If the final write rolls back, what will the next reader see?",
+        "criteria": "Point out where the call goes through Spring’s proxy and where it stays on the same object. Explain when another connection sees version 8, why the second caller can’t send, and what evidence would tell you whether the Host accepted.",
         "code": [
           "outer-transaction",
           "claim",
@@ -1247,27 +1247,27 @@
         ]
       },
       "check": {
-        "prompt": "The fake Host accepted one call. A fault rolls back the result write. The database still holds SUBMITTING v8. What should the consumer show on the next read, and what can it safely do?",
+        "prompt": "The fake Host accepts the request, but a fault rolls back the write that saves the answer. The row still says SUBMITTING at version 8. What should the app show, and what can it safely do next?",
         "answers": [
           {
-            "text": "Mark the request REFUSED because no run ID was committed locally.",
-            "feedback": "The missing local run ID says the outcome was not retained. Host acceptance and local result retention are different events.",
+            "text": "Show REFUSED because the app couldn’t save a run ID.",
+            "feedback": "A missing run ID means the app didn’t save the result. The Host may still have accepted the request.",
             "code": [
               "outcome",
               "read-projection"
             ]
           },
           {
-            "text": "Show UNCERTAIN, forbid a second send for that approval, and reconcile the remote outcome from authorized evidence.",
-            "feedback": "Correct. The durable claim precedes admission. SUBMITTING is exposed as UNCERTAIN, and the local state cannot prove whether the remote effect exists.",
+            "text": "Show UNCERTAIN, prevent another send for this approval, and check what happened using evidence the caller is authorized to read.",
+            "feedback": "Correct. The service already committed the claim. It shows SUBMITTING as UNCERTAIN because that row alone can’t tell you whether the Host accepted.",
             "code": [
               "outer-transaction",
               "read-projection"
             ]
           },
           {
-            "text": "Send the same request again using the same interaction key, since that key proves the Host will deduplicate it.",
-            "feedback": "A stable key helps correlate attempts. It does not establish a Host deduplication guarantee; with no valid reply the result stays uncertain, and this approval must not be resubmitted.",
+            "text": "Send the request again with the same interaction key and rely on the Host to recognize the duplicate.",
+            "feedback": "The key lets you trace requests. It gives you no guarantee the Host will deduplicate them. Without a valid reply, the result stays uncertain and the service must block another send.",
             "code": [
               "send",
               "gateway-test"
@@ -1275,7 +1275,7 @@
           }
         ],
         "correct": 1,
-        "rationale": "Separate the committed claim, remote acceptance and committed local result. The final rollback can erase the local result, not the remote effect. The next read must preserve that uncertainty; only an authorized source with remote evidence can settle it.",
+        "rationale": "Follow three events separately. The database commits the claim, the Host accepts the request, and the service tries to save the result. A rollback of the third step leaves the first two in place. Keep the status UNCERTAIN until you have authorized evidence of what the Host did.",
         "code": [
           "claim",
           "retention",
@@ -1284,9 +1284,9 @@
         ],
         "limits": {
           "items": [
-            "The pinned concurrent approval test starts caller B after caller A enters the Host mock. It proves B cannot re-admit through the observed uncertain row. It does not force both callers to read READY before either updates, vary the pool setting, or compare a private helper.",
-            "The pinned uncertainty test stubs an uncertain Host exception and manually writes SUBMITTING to model interrupted work. It checks the local projection and replay guard. It does not kill the process between a real database commit and a network send.",
-            "The pinned gateway test checks one wire attempt for an ambiguous admission. It cannot establish retrieval or deduplication guarantees at the real Host, and a stable request key does not prove exactly-once execution."
+            "In the concurrent approval test, caller B starts after A reaches the fake Host. The test checks that B can’t submit the row again once the claim is visible. The two callers never both read READY first, and the test doesn’t switch pool settings or run the private helper.",
+            "The uncertainty test makes the Host throw an uncertain error and writes SUBMITTING directly to simulate an interruption. It checks what the next read shows and whether another approval is rejected. To test a real crash between commit and send, you’d need a different fixture.",
+            "The gateway test counts one attempt when admission is ambiguous. Retrieving the result or proving deduplication would require evidence from the real Host. A stable request key alone tells you nothing about how many times the work executed."
           ],
           "tests": [
             {
@@ -1307,20 +1307,20 @@
         },
         "choices": [
           {
-            "title": "Keep explicit demarcation",
-            "text": "Land a refactor of names or SQL helpers inside the existing callback. The code retains the same transaction boundary. Review the test suite for the missing same-read race and explicit-commit proof."
+            "title": "Keep the explicit transaction",
+            "text": "You can rename things or extract SQL helpers inside the existing callback while keeping the transaction where it is. Add a test where both callers read READY and another that observes commit before transport."
           },
           {
             "title": "Extract a managed collaborator",
-            "text": "Call an injected, advised collaborator through its proxy. Have it return after its transaction commits, then send from the outer method. Confirm manager/datasource identity and run the two-profile fixture on the real managed call path."
+            "text": "Call a separate Spring bean through its proxy and wait for its transaction to commit before sending. Check that its transaction manager controls the datasource JdbcClient uses. Run the test with auto-commit both on and off through the real managed call path."
           },
           {
-            "title": "Enclose SQL and HTTP in one local transaction",
-            "text": "Reject for this contract. A second session cannot see the claim while the HTTP call is in flight, the transaction may hold locks during the wait, and a database rollback cannot undo remote acceptance."
+            "title": "Put the SQL and HTTP call in one local transaction",
+            "text": "This breaks the approval guarantee. Another session can’t see the claim while the HTTP call is in flight, and the service may hold locks while waiting. A local rollback can’t undo the Host’s acceptance."
           }
         ],
         "plan": {
-          "text": "Give a merge decision and the condition that could change it. Record the claim connection, version, row count, successful commit return, transport entry, fake Host arrivals and durable outcome. Hold competing writers at explicit barriers. An observer reading a committed row while the fake Host is paused proves visibility at that read. Recording commit return before transport entry also rules out a late commit. Include one known rollback before send and one after remote acceptance.",
+          "text": "Would you merge the change? Say what would change your mind. Pause both callers where you need to control the order. Record the writer connection, row version and update count, then when commit returns, when transport starts, how many calls arrive and what the database keeps. A fresh read while the fake Host waits shows the claim is visible then. The commit and transport timestamps show which came first. Force one rollback before sending and one after the Host accepts.",
           "code": [
             "commit-fixture"
           ]
@@ -1332,83 +1332,83 @@
           "path": "src/main/java/com/sidefx/consumer/web/WorkbenchController.java",
           "first": 97,
           "last": 101,
-          "note": "Follow the injected workbench reference. The adapter forwards the exact row ID, version and digest."
+          "note": "Follow the service reference Spring gave the adapter. The adapter passes the exact row ID, version and digest."
         },
         "authority": {
           "kind": "pinned",
           "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
           "first": 34,
           "last": 36,
-          "note": "The class-level authority applies to the managed call. In the proposed change the adapter and this service boundary are shared."
+          "note": "Spring checks workbench authority on entry to the managed service. The adapter and that check stay the same in the proposed refactor."
         },
         "outer-transaction": {
           "kind": "pinned",
           "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
           "first": 80,
           "last": 90,
-          "note": "The public method declares NOT_SUPPORTED and checks eligibility. A preliminary READY read can succeed in more than one caller."
+          "note": "NOT_SUPPORTED tells Spring to suspend a caller transaction. Two callers can both see READY here. The database decides which one gets to send when they try to update the row."
         },
         "manager": {
           "kind": "pinned",
           "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
           "first": 53,
           "last": 54,
-          "note": "REQUIRES_NEW is configured on the explicit template that the service actually invokes."
+          "note": "The constructor sets REQUIRES_NEW on the TransactionTemplate that approve() uses."
         },
         "claim": {
           "kind": "pinned",
           "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
           "first": 91,
           "last": 96,
-          "note": "The UPDATE binds status, version, row identity, owner and digest. The callback returning normally lets the template try to commit before the method proceeds."
+          "note": "The UPDATE checks the row ID, owner, status, version and digest. A normal return from the callback lets the template attempt commit before the method moves on."
         },
         "send": {
           "kind": "pinned",
           "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
           "first": 100,
           "last": 106,
-          "note": "The call below runs after the claim callback and passes the interaction ID as the key. The existence of that key establishes neither remote deduplication nor a confirmed run."
+          "note": "After the claim commits, the service sends the interaction ID as a key. Use it to trace the request. You need other evidence to know whether the Host deduplicated it or started a run."
         },
         "outcome": {
           "kind": "pinned",
           "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
           "first": 107,
           "last": 113,
-          "note": "Only the confirmed REFUSED disposition maps to refusal. Ambiguous failures are retained as UNCERTAIN if the result write succeeds."
+          "note": "The code shows REFUSED for a confirmed refusal. If the failure leaves the Host’s answer unclear, a successful result write saves UNCERTAIN."
         },
         "retention": {
           "kind": "pinned",
           "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
           "first": 114,
           "last": 124,
-          "note": "The answer is kept in another explicit transaction. The write requires an existing SUBMITTING row and cannot repair a missing durable claim."
+          "note": "The service opens another transaction to save the answer. Its UPDATE needs an existing SUBMITTING row. If the earlier claim never committed, this write can’t make up for it."
         },
         "read-projection": {
           "kind": "pinned",
           "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
           "first": 166,
           "last": 171,
-          "note": "A later read projects the stored SUBMITTING row as UNCERTAIN. These lines do not establish whether an admission reached the Host."
+          "note": "The app shows UNCERTAIN when it reads a row still marked SUBMITTING. The row alone leaves open whether the request reached the Host."
         },
         "concurrent-test": {
           "kind": "pinned",
           "path": "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java",
           "first": 171,
           "last": 179,
-          "note": "Caller B attempts approval only after the first caller enters the fake Host. This fixture observes the committed claim but does not force both callers to read READY."
+          "note": "Caller B tries to approve only after A reaches the fake Host. A has already committed by then. To test two callers both seeing READY, pause them earlier."
         },
         "gateway-test": {
           "kind": "pinned",
           "path": "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java",
           "first": 60,
           "last": 69,
-          "note": "The stub returns an ambiguous response, surfaces UNCERTAIN and counts exactly one attempt."
+          "note": "The stub returns an ambiguous response. The test checks that the gateway reports UNCERTAIN and sends only once."
         },
         "helper": {
           "kind": "hypothetical",
           "title": "Private claim helper",
           "language": "java",
-          "note": "This fragment illustrates the pull request. The call stays on the same object, so the helper annotation gets no proxy advice. JDBC auto-commit can still commit the statement on its own.",
+          "note": "The proposed call stays on the same object and skips Spring’s proxy. The UPDATE can still commit on its own if the JDBC connection uses auto-commit.",
           "lines": [
             "this.claimSubmission(id, session.principalId(), expectedVersion, digest);",
             "",
@@ -1429,7 +1429,7 @@
           "kind": "hypothetical",
           "title": "Send after the private helper",
           "language": "java",
-          "note": "The return from a direct Java call does not establish that a commit occurred. The connection configuration determines whether the update is already visible.",
+          "note": "When the helper returns, the UPDATE has run. Check the connection settings to find out whether another reader can already see the change.",
           "lines": [
             "this.claimSubmission(id, session.principalId(), expectedVersion, digest);",
             "identity.current();",
@@ -1440,7 +1440,7 @@
           "kind": "proposed",
           "title": "Observe before the send",
           "language": "java",
-          "note": "These fixture methods describe where to instrument a new test. The observer must use a separate connection and the fixture must record a successful commit return before the transport call.",
+          "note": "Use a separate connection to read the row. Record when commit returns and when the Host call starts so you can check the order.",
           "lines": [
             "fixture.poolAutoCommit(false);",
             "fixture.beforeHostSend(() -> {",
@@ -1454,23 +1454,23 @@
   },
   "clinic": {
     "title": "Incident clinic",
-    "card": "Use historical cases to reason about impact, rollout and recovery.",
-    "lede": "Use each case brief to identify the customer promise, the limits of the source and the evidence a proposed safeguard needs.",
+    "card": "Use real incidents to practice deciding what to tell customers, when to pause a rollout and how to recover.",
+    "lede": "Read what happened, then decide what you could promise customers and what you’d need to test before making that promise.",
     "cases": [
       {
         "id": "R-01",
         "title": "Microsoft 365 / Exchange Online Nov 2026",
         "date": "2026-11-12",
         "fact": "Exchange Online and dependent services experienced mailbox connectivity disruptions Nov 12–13, 2026.",
-        "uncertainty": "Full final root cause not established in this package; service-health notes describe capacity/connectivity recovery efforts.",
+        "uncertainty": "The service-health notes describe work to restore connectivity and capacity. The sources for this case leave the final root cause open.",
         "promise": "A customer can submit a request and know its real state even when email delivery is pending.",
         "prompt": "What can the consumer truthfully promise when its shared mail provider is degraded?",
         "evidence": [
-          "user SLIs",
-          "bounded queue and retry policy",
-          "outage injection",
-          "recovery/expiration drill",
-          "no false delivery state"
+          "Measures of what customers experience",
+          "A queue with limits and a retry policy",
+          "A test that takes the mail provider offline",
+          "A rehearsal for recovery and expired notifications",
+          "A check that the app never reports delivery early"
         ],
         "sources": [
           {
@@ -1483,27 +1483,27 @@
           }
         ],
         "practice": [
-          "Exercise input: a request is stored at 09:03 and notification is still waiting at 09:08. Status is readable in the application throughout; mail acceptance and mailbox delivery are distinct observations.",
-          "Define what the customer can see, what ages out of the queue, and the denominator for an SLI. Test an acknowledgement lost after mail acceptance and a backlog that outlives the original notice. Explain how you would avoid a second customer request."
+          "You save a request at 09:03. At 09:08 the email is still waiting, and the customer can read the request’s status in the app. The mail provider can accept a message before it reaches the mailbox.",
+          "What should the customer see? Decide when an email should expire and which requests count toward your service-level indicator (SLI). Test both a lost acknowledgement after the provider accepts mail and a queue that backs up past the notice’s expiry. Show how you’d prevent a second customer request."
         ],
         "exercise": {
-          "prompt": "The request is committed. During recovery the mail provider returns an acceptance ID, but no delivery receipt has arrived. What should the customer status distinguish?",
+          "prompt": "The app saved the request. As mail service recovers, the provider returns an acceptance ID, but you have no delivery receipt. What should the customer see?",
           "answers": [
             {
               "text": "The request was received. The notification was accepted by the provider; delivery is unconfirmed.",
-              "feedback": "Correct. Keep the durable customer request separate from notification state. The provider’s acceptance ID establishes that boundary only."
+              "feedback": "Correct. The app can say it received the request and the mail provider accepted the message. A delivery receipt would tell you it reached the mailbox."
             },
             {
               "text": "The request was received and email was delivered.",
-              "feedback": "That confuses a provider handoff with delivery to the mailbox. A delivery SLI built from accepted messages would overstate what customers experienced."
+              "feedback": "The provider accepted the message. It could still be on its way to the mailbox. If you count accepts as deliveries, your delivery metric will overstate what customers saw."
             },
             {
               "text": "Keep the customer request pending until email delivery is confirmed.",
-              "feedback": "That makes the request look uncommitted when the database already kept it. It also obscures which dependency is delayed and risks duplicate customer submissions."
+              "feedback": "The database already has the request. Calling it pending leaves the customer guessing what’s delayed and can prompt them to submit again."
             }
           ],
           "correct": 0,
-          "rationale": "Record request receipt, provider acceptance and mailbox delivery as separate observations. Measure pending age from the point the notification becomes due, and keep a durable status even if notification expires."
+          "rationale": "Track three events separately: the app saves the request, the provider accepts the message, and the message reaches the mailbox. Start measuring the wait when the notification becomes due. Keep the request status visible even if the email expires."
         }
       },
       {
@@ -1512,14 +1512,14 @@
         "date": "2026-10-21",
         "fact": "CISA warned about CVE-2026-109618 and CVE-2026-109619 and urged inventory and patching.",
         "uncertainty": "Initial CISA bulletin (Oct 21, 2026) stated CISA had not observed exploitation as of publication; CISA added both CVEs to its Known Exploited Vulnerabilities catalog on Oct 26, 2026. The advisories do not establish impact at any named airline or agency.",
-        "promise": "Affected services have attributable patch/containment dispositions and status.",
+        "promise": "For every affected service, teams can see who owns the fix and whether a patch or temporary containment is in place.",
         "prompt": "How do teams know their exposure without every team reinventing the vulnerability response?",
         "evidence": [
-          "inventory coverage",
-          "exposed-service classification",
-          "fixed-version proof",
-          "rollout and exception policy",
-          "verification receipt"
+          "Which services the inventory covers",
+          "Which running services are exposed",
+          "Evidence of the fixed version in use",
+          "Rollout rules and how exceptions expire",
+          "A record of who verified each service and when"
         ],
         "sources": [
           {
@@ -1536,27 +1536,27 @@
           }
         ],
         "practice": [
-          "Exercise input: inventory lists 40 services. Runtime evidence covers 34; of those, 29 have a verified fixed version and five have time-limited containment.",
-          "Write the outage-room update with numerator, denominator, observation date and ownership of all 11 unresolved or contained services. Establish what evidence changes each state. An advisory’s publication and inventory coverage cannot establish which runtime is currently serving."
+          "Your inventory lists 40 services. You have runtime evidence for 34 of them. Of those 34, you’ve verified a fixed version for 29 and put temporary containment in place for five.",
+          "Write the incident update. Give the counts and the total, say when you observed them, and name an owner for all 11 contained or unresolved services. What evidence would change each service’s status? The advisory and inventory tell you where to look. You still need evidence of what’s actually running."
         ],
         "exercise": {
-          "prompt": "At handoff, which statement is defensible for the 40 services in the exercise?",
+          "prompt": "You’re handing off the response. What can you say about the 40 services?",
           "answers": [
             {
               "text": "All 34 services with runtime evidence are fixed.",
-              "feedback": "The five contained services are not verified fixed. Track the containment owner and expiry separately."
+              "feedback": "Five of those services are contained. To call them fixed, you’ll need evidence of the updated runtime. Keep an owner and expiry date for each temporary measure."
             },
             {
               "text": "29 are verified fixed, five are contained, and six still lack runtime evidence.",
-              "feedback": "Correct. The verified fix rate is 29/40 for the stated inventory. 34/40 measures evidence coverage. Keep dates and owners with the states."
+              "feedback": "Correct. You verified a fix for 29 of the 40 services and collected runtime evidence for 34. Keep the observation date and the owner with each service’s status."
             },
             {
               "text": "29 out of 34 are fixed, so close coverage for all 40.",
-              "feedback": "29/34 describes only the verified subset. With six unknown runtimes, it cannot justify an estate-wide closure."
+              "feedback": "That fraction leaves out six services whose runtimes you haven’t checked. They still count when you decide whether to close the response."
             }
           ],
           "correct": 1,
-          "rationale": "Keep the estate denominator explicit. Closure requires attributable runtime evidence or a governed, time-limited exception with a separate disposition. Reassess when the exception expires or deployment changes."
+          "rationale": "Keep all 40 services in the count. Before closing the response, verify what each service is running or record an approved exception with an owner and an expiry date. Recheck when the exception expires or the deployment changes."
         }
       },
       {
@@ -1565,13 +1565,13 @@
         "date": "2024-07-19",
         "fact": "CrowdStrike reported Windows host crashes caused by a Rapid Response Content update.",
         "uncertainty": "A vendor incident report describes the mechanics; the learning exercise does not claim it is the root cause for other unrelated outages.",
-        "promise": "A failed change is detected before unbounded propagation and affected service is recoverable.",
+        "promise": "The rollout stops when a change makes devices unhealthy, and operators have a way to recover affected devices.",
         "prompt": "How do we limit the blast radius and establish a recovery path for rapid configuration changes?",
         "evidence": [
-          "representative contract/fault tests",
-          "progressive rollout thresholds",
-          "abort testimony",
-          "remediation rehearsal"
+          "Contract and failure tests on representative devices",
+          "The health thresholds for expanding each rollout stage",
+          "Evidence that an operator can stop the rollout",
+          "A rehearsal that brings an affected device back"
         ],
         "sources": [
           {
@@ -1584,27 +1584,27 @@
           }
         ],
         "practice": [
-          "Exercise input: a canary reaches 20 representative devices. The control plane acknowledges all downloads; four machines fail subsequent health checks and two cannot send telemetry.",
-          "Decide whether to expand the rollout. Define how the decision treats unobservable devices, and how you would independently demonstrate a usable rollback or recovery path."
+          "You send the update to 20 representative devices. All 20 acknowledge the download. Four then fail their health checks, and two stop reporting.",
+          "Would you expand the rollout? Explain how you’ll count the silent devices and how you’d show that rollback or recovery works even when the usual management channel is down."
         ],
         "exercise": {
-          "prompt": "All 20 canary devices acknowledged download. Four later failed health checks and two others are silent. What is the next rollout decision?",
+          "prompt": "All 20 canaries downloaded the update. Four failed their health checks and two stopped reporting. Would you send the update to the next group?",
           "answers": [
             {
               "text": "Expand to the second ring because every canary acknowledged the update.",
-              "feedback": "Download shows receipt by the update path. It establishes neither a healthy device nor recoverability."
+              "feedback": "The acknowledgement tells you the device got the update. You still need a separate health check and a way to recover it."
             },
             {
               "text": "Exclude the silent devices from the decision and continue if the remaining telemetry meets the threshold.",
-              "feedback": "Silence may be caused by the update. Dropping it can bias the cohort toward healthy machines. Record missing telemetry explicitly as an outcome."
+              "feedback": "The update itself may have knocked those devices offline. Leaving them out makes the rollout look healthier than it is. Count missing telemetry as an outcome."
             },
             {
               "text": "Hold expansion, investigate failed and unobservable devices, and exercise the recovery path.",
-              "feedback": "Correct. Pause the rollout while checking impact outside the update channel. Show how a device that cannot report or boot through the usual path can recover."
+              "feedback": "Correct. Pause the rollout and check the devices through a separate channel. Show how you’d recover a machine that can’t report back or boot normally."
             }
           ],
           "correct": 2,
-          "rationale": "Predeclare how healthy, failed and unobservable devices count. Expand only on usable independent health evidence and a rehearsed recovery path for systems outside normal control."
+          "rationale": "Decide in advance how you’ll count healthy, failed and silent devices. Expand only when you can verify device health independently and have rehearsed recovery for machines you can’t reach through the normal channel."
         }
       }
     ]
@@ -1613,163 +1613,163 @@
     "id": "bounded-read",
     "title": "Modernization lab",
     "card": "Compare four options for one reversible change.",
-    "lede": "Compare four options for changing one account-history read without changing authorization or what customers see.",
+    "lede": "A legacy PHP portal and a Spring app both show account history. Compare four ways to change the read while keeping the same access rules and results for customers.",
     "note": "Hypothetical exercise · A legacy PHP portal and a Spring consumer share this read.",
     "promise": {
       "title": "Account history remains correct",
-      "text": "Through a reversible change, the customer sees the same authorized records and failure states."
+      "text": "Customers should see the same records they’re allowed to read and the same error states, even if you roll back the change."
     },
     "boundary": {
       "title": "Versioned read boundary",
-      "text": "The domain owner defines meaning and access policy. Both providers qualify against the same contract."
+      "text": "The team that owns account history defines what the records mean and who can see them. Both implementations have to pass the same contract checks."
     },
     "options": [
       {
         "title": "Preserve and repair",
         "benefit": "Keeps current operating procedures and avoids migration cost.",
         "risk": "Coupled changes and unsupported dependencies may continue to cost teams time.",
-        "evidence": "Supported patch path, measured service behavior and a review trigger.",
-        "hold": "Hold if the existing provider cannot meet a mandatory security or compatibility constraint."
+        "evidence": "Show how you’ll keep patching the existing provider, measure how it behaves today and say when you’ll revisit the decision.",
+        "hold": "Pause if the existing provider can’t meet a required security or compatibility rule."
       },
       {
         "title": "Replace one read behind a stable contract",
         "benefit": "Limits scope and makes it possible to compare results before a switch.",
-        "risk": "Temporary dual reads and translation logic add work. Semantic or authorization drift could reach customers.",
-        "evidence": "Source of truth, authorization parity, representative fixtures, shadow comparison and rollback.",
+        "risk": "Running both reads and translating between them takes extra work. A difference in access rules or record meaning could change what customers see.",
+        "evidence": "Name the source of truth. Test the same access rules and representative records on both paths. Compare their results and rehearse rollback.",
         "hold": "Hold if business meaning or authorization cannot be preserved when switching providers."
       },
       {
         "title": "Replace a broader domain",
         "benefit": "Can address a mandatory requirement that smaller changes cannot meet.",
         "risk": "Larger data, rollout and coordination costs across product teams.",
-        "evidence": "Proof smaller options cannot meet the requirement, a migration inventory, acceptance corpus and rollback plan.",
-        "hold": "Hold if affected behavior, data ownership or release constraints remain unknown."
+        "evidence": "Show why smaller changes can’t meet the requirement. List what must move, how you’ll test it and how you’ll roll back.",
+        "hold": "Pause until you know which behavior changes, who owns the data and what limits the release."
       },
       {
         "title": "Hold for a missing fact",
-        "benefit": "Avoids committing to an irreversible choice under material uncertainty.",
+        "benefit": "Gives you time to answer a question that could change a hard-to-reverse decision.",
         "risk": "Customers and teams continue to bear the current cost during investigation.",
-        "evidence": "Name the missing fact, its owner, interim mitigation and the condition for revisiting the decision.",
-        "hold": "Continue current containment and time-bound the investigation."
+        "evidence": "Say what you need to learn, who will find out, what you’ll do in the meantime and when you’ll decide.",
+        "hold": "Keep the temporary safeguard in place and set a deadline for the investigation."
       }
     ],
     "gates": [
       {
         "title": "Baseline",
-        "text": "Trace the customer request, identity, source of record, known failure cases and current measurements."
+        "text": "Follow one customer request. Identify whose identity it uses, where its records come from, how it fails and what you measure today."
       },
       {
         "title": "Contract",
-        "text": "Pin ownership, authorization, ordering, precision and failure outcomes. Include negative fixtures."
+        "text": "Write down who owns the read, who can see the results, how you order records, how much precision you keep and what errors you return. Test denied and invalid requests too."
       },
       {
         "title": "Shadow",
-        "text": "Compare read-only results on representative fixtures. Preserve divergences as evidence."
+        "text": "Run both reads on representative data without changing what customers see. Keep the mismatched results so you can explain them."
       },
       {
         "title": "Canary",
-        "text": "Limit the first cohort. Define health thresholds, an abort signal and a proven rollback."
+        "text": "Start with a small cohort. Decide what healthy looks like, what will make you stop and how you’ll get back to the previous version."
       },
       {
         "title": "Review",
-        "text": "Review evidence, unresolved risks, support ownership and adoption cost before broadening the switch."
+        "text": "Before expanding, look at the test results and open risks. Name who handles support and what the change will cost teams to adopt."
       }
     ],
     "parity": [
       {
         "title": "Ordering and compatibility",
-        "text": "The legacy feed returns postedAt DESC, then entryId DESC. Seed two equal timestamps, write a newer entry between page reads, and compare concatenated pages and continuation tokens. Define snapshot/cursor semantics before treating a difference as a bug."
+        "text": "The legacy feed sorts by postedAt DESC and then entryId DESC. Give two entries the same timestamp and insert a newer one between page reads. Compare the combined pages and continuation tokens. Decide what the cursor promises about concurrent writes before you call a difference a bug."
       },
       {
         "title": "Authorization parity",
-        "text": "A reader loses account access between pages. Supply revoked and active scopes for the same account and ensure cached, shadow and candidate responses cannot leak an entry. The approved read boundary owns this decision jointly with identity policy."
+        "text": "A reader loses account access between pages. Try active and revoked scopes for the same account. Check that neither the cache nor either read path exposes an entry. The team that owns the read shares that rule with the team that owns identity policy."
       },
       {
         "title": "Rollback under load",
-        "text": "Give the candidate 5% of eligible reads with a hold on authorization mismatches and a predeclared latency threshold. Preserve the legacy cursor semantics on rollback, or limit the canary before issuing incompatible cursors. Demonstrate rollback with a stalled candidate and a warm legacy path."
+        "text": "Send 5% of eligible reads to the new path. Choose the latency limit upfront and stop on an authorization mismatch. Make sure old cursors still work after rollback, or narrow the canary before handing out incompatible cursors. Rehearse rollback with the new path stalled and the legacy path ready to serve."
       }
     ]
   },
   "review": {
     "id": "principal-capstone",
     "title": "Capstone review",
-    "card": "Mark which of the eight review dimensions a proposal covers.",
-    "lede": "Mark which of the eight review dimensions a proposal covers, before an independent reviewer weighs the evidence.",
-    "assignment": "Propose one bounded, reversible modernization for the shared customer operations estate. Preserve the customer promise and show which recurring engineering decisions the change removes for product teams.",
+    "card": "Check whether a proposal gives a reviewer enough evidence to decide.",
+    "lede": "Read the proposal and mark the questions its evidence answers. An independent reviewer will judge how strong that evidence is.",
+    "assignment": "Pick one change the customer operations teams could make and roll back. Explain what customers still need to be able to do and which recurring decisions product teams would no longer have to make.",
     "artifacts": [
       {
         "title": "Promised outcome and responsibility map",
-        "description": "customer experience, owned domain rules, shared physical mechanics, credentials/data-of-record, teams, contracts. Include the no-change option and where the boundary may terminate."
+        "description": "Say what customers can count on and who owns each rule. Identify the shared infrastructure, credentials, authoritative data, teams and contracts. Include keeping the current design and show where each team’s responsibility ends."
       },
       {
-        "title": "Current-state observational map",
-        "description": "as-is request/call path with source and evidence labels (observed, test, inference, unknown). Show at least one actual code anchor."
+        "title": "How the system works today",
+        "description": "Trace a real request at least as far as one line of source. Mark what you observed, what came from a test, what you inferred and what you still don’t know."
       },
       {
         "title": "Migration decision record",
-        "description": "three alternatives (keep/wrap, incremental replace, broader replacement) each with expected benefits, new dependencies, cost, threat/reliability implications and rollback; choose one or hold with reason."
+        "description": "Compare three options. Keep or wrap what you have, replace one part, or replace a larger area. For each option explain the benefit, new dependencies, cost, security and reliability risks, and rollback. Choose one or explain why you’d wait."
       },
       {
-        "title": "A contract/conformance pack",
-        "description": "admitted inputs, refusal/ambiguous dispositions, data parity fixtures, consumer authorization, repeatable negative tests and compatibility checks."
+        "title": "Contract and conformance tests",
+        "description": "Show what inputs you accept and what happens when a request is refused or its outcome is unclear. Include data comparison tests, caller access checks, repeatable failure cases and compatibility checks."
       },
       {
-        "title": "Reliability/security plan",
-        "description": "user SLIs and a proposed SLO, dependency failure-mode matrix, queue/idempotency strategy where appropriate, patch/exposure ownership, release partitioning, evidence of safe recovery."
+        "title": "Reliability and security plan",
+        "description": "Choose a customer-facing SLI and propose an SLO. Show how dependencies can fail, how you’ll manage queues and duplicate requests where relevant, who owns patches, how you’ll limit a release and how you’ll prove recovery works."
       },
       {
-        "title": "Team enablement plan",
-        "description": "target paved road, owner, onboarding steps, day-two operations, exception process; baseline and target measures of coordination/decision load."
+        "title": "How teams will adopt the change",
+        "description": "Walk a team through onboarding, daily operation and getting an exception. Name who owns the shared path and show how you’ll measure the change in coordination and recurring decisions."
       },
       {
         "title": "Review and change record",
-        "description": "source revision, proof artifacts, counterarguments, open findings, decision-maker, conditions requiring hold, next reassessment trigger."
+        "description": "Record the source revision, evidence and objections. Say who decides, what would put the change on hold and when to revisit it."
       }
     ],
     "dimensions": [
       {
         "id": "R1",
         "name": "Obligation and authority",
-        "required": "Exact end-user promise, owner, and bounded effect; valid failure dispositions"
+        "required": "What can the customer count on? Name the owner, the limits of the action and what happens when it fails."
       },
       {
         "id": "R2",
         "name": "Execution evidence",
-        "required": "Pinned source; test category; observed/simulated/proposed labeling; replayable receipts where claimed"
+        "required": "Pin the source and name the kind of test. Label what you observed, simulated or proposed. Include receipts a reviewer can verify where you claim them."
       },
       {
         "id": "R3",
         "name": "Security and exposure",
-        "required": "Asset inventory, least privilege, effect boundary, vulnerability/patch and policy ownership"
+        "required": "List the assets, who needs access, where the action happens and who owns policy, vulnerabilities and patching."
       },
       {
         "id": "R4",
         "name": "Reliability and recovery",
-        "required": "User SLI/SLO; capacity; fault containment; idempotency; recovered state evidence"
+        "required": "Choose a user-facing SLI and SLO. Show capacity, how you contain failures, how you handle duplicates and what proves recovery."
       },
       {
         "id": "R5",
         "name": "Modernization optionality",
-        "required": "At least two feasible alternatives; safe slice; reversibility and compatibility plan"
+        "required": "Compare at least two feasible options. Show the smallest safe change and how to keep compatibility and roll back."
       },
       {
         "id": "R6",
         "name": "Consumer autonomy",
-        "required": "Before/after team journey; decisions eliminated; domain autonomy maintained"
+        "required": "Show how a team works before and after the change, which decisions go away and which remain with the team."
       },
       {
         "id": "R7",
         "name": "Cost and organizational economics",
-        "required": "Delivery burden, running cost, recurring costs, switching cost, and tradeoffs"
+        "required": "Explain the cost to deliver, operate and switch, and what you give up in return."
       },
       {
         "id": "R8",
         "name": "Adversarial critique",
-        "required": "Conflicting evidence, pre-mortem, abort triggers, assumptions, unknowns"
+        "required": "Bring conflicting evidence and imagine how the change could fail. Say what would make you stop, what you assume and what you still don’t know."
       }
     ],
-    "independent": "Reviewers inspect the artifacts, record counterevidence and apply the rubric. Each critical dimension, R1 to R6, needs supporting evidence and a score of at least 2. No outcome is recorded as demonstrated while a safety contradiction is open.",
-    "challenge": "Sample challenge for the review: the candidate has zero content mismatches in 500 paired requests, but the corpus has no revoked-reader cases, equal timestamps or valid legacy cursors after rollback. Decide which proposal claims can be supported. Record who owns each blind spot, a stop rule, and the minimum new evidence that would change the release decision."
+    "independent": "Reviewers read the evidence, record anything that challenges it and apply the rubric. Each dimension from R1 to R6 needs evidence and a score of at least 2. An open safety contradiction keeps the outcome from being marked demonstrated.",
+    "challenge": "You compared 500 pairs of requests and found no content mismatches. The sample never covered revoked access, equal timestamps or a valid legacy cursor after rollback. Which claims would you accept? Name who will close each gap, when you’d stop the rollout and what smallest new test could change your decision."
   },
   "planned": [
     {

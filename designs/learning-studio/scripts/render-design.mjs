@@ -13,6 +13,7 @@ import renderProject from '../../../src/views/pages/workbench-project.js';
 import { destination, isLessonTab, lesson, lessonTabs, screens, screenViews, studioNavigation } from './screens.mjs';
 import { editorExamples, sourcePage, sourceReader } from './source-reader.mjs';
 import { lessonCodeReveals } from './lesson-code.mjs';
+import { analysisLenses, codeAnalysisPage } from './code-analysis.mjs';
 
 const design = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const website = resolve(design, '../..');
@@ -43,7 +44,7 @@ async function importDesign(name) {
     join(design, 'contracts', name + '.draft.schema.json'));
 }
 
-const [path, course, incidents, projectData, assignmentText, caseSourcesText, activities, material, readerSettings, lessonCode] = await Promise.all([
+const [path, course, incidents, projectData, assignmentText, caseSourcesText, activities, material, readerSettings, lessonCode, analysis] = await Promise.all([
   importDesign('principal-path'),
   importDesign('course-outline'),
   importDesign('incident-cases'),
@@ -55,6 +56,7 @@ const [path, course, incidents, projectData, assignmentText, caseSourcesText, ac
   importDesign('studio-material'),
   checked(await json(join(design, 'source-reader.json')), join(design, 'contracts/source-reader.draft.schema.json')),
   importDesign('lesson-code'),
+  importDesign('code-analysis'),
 ]);
 const assignment = assignmentText.split(/\r?\n## Submit exactly these seven products\r?\n/)[1]
   ?.split(/\r?\n## /)[0]
@@ -83,6 +85,13 @@ const reader = sourceReader({
     activities.sourcePath, ...readerSettings.testReferences.map(({ path }) => path),
   ],
 });
+const analysisDocument = reader.get(analysis.subject.path);
+const analysisFile = 'source/' + analysisDocument.name + '.analysis.html';
+if (analysisDocument.language.id !== analysis.subject.language ||
+    analysis.subject.line > analysisDocument.lines.length ||
+    Object.hasOwn(lessonCode.snippets, analysis.example.id)) {
+  throw new Error('Analysis source or evidence does not match the declared specimen.');
+}
 
 const projects = projectData.projects.filter((item) => !item.roles).map((item) => ({ ...item, count: 0, conversations: [] }));
 const project = projects.find((item) => item.id === learningProject);
@@ -109,6 +118,11 @@ const view = await checked({
   navigation: studioNavigation,
   lessonTabs: lessonTabs.map(({ id }) => id),
   screens: screens.map(({ id, file, title }) => ({ id, file, title, route: studioRoutes[id] })),
+  analysis: {
+    file: analysisFile,
+    route: studioRoutes.course + '/source/' + analysisDocument.name + '/analysis',
+    lenses: analysisLenses.map(([id]) => id),
+  },
   source: { websiteRevision, sourceRevision: course.source.revision },
 }, join(design, 'contracts/studio-view.draft.schema.json'));
 
@@ -197,8 +211,7 @@ const pages = new Map([
   ...screens.map(({ id, title, icon: glyph, file }) => [file, frame(id, title, glyph)]),
 ]);
 
-function sourceFrame(name, content) {
-  const route = studioRoutes.course + '/source/' + name;
+function sourceFrame(name, content, route = studioRoutes.course + '/source/' + name) {
   return workbenchPage(ctx(route, '../'), {
     title: name + ' · ' + project.name + ' · Workbench',
     where: { kind: 'project', id: project.id, entry: 'course', inside: true },
@@ -212,9 +225,17 @@ function sourceFrame(name, content) {
 }
 
 for (const document of reader.documents.values()) {
-  pages.set(document.filename, sourceFrame(document.name, sourcePage(document, reader, activities.sourcePath)));
+  const link = document === analysisDocument ? analysisFile.split('/').at(-1) : undefined;
+  pages.set(document.filename, sourceFrame(document.name, sourcePage(document, reader, activities.sourcePath, link)));
 }
 pages.set('source/examples.html', sourceFrame('Language examples', editorExamples(reader)));
+const { id: exampleId, ...example } = analysis.example;
+const revealAnalysisCode = lessonCodeReveals({
+  reader, activities, material, lessonCode: { ...lessonCode, snippets: { ...lessonCode.snippets, [exampleId]: example } },
+});
+pages.set(analysisFile, sourceFrame('Analyze code', codeAnalysisPage({
+  document: analysisDocument, analysis, revealCode: revealAnalysisCode,
+}), view.analysis.route));
 
 function styleExistingPage(markup) {
   markup = replaceSlot(markup, '</head>', '<link rel="stylesheet" href="learning-studio.css"></head>');

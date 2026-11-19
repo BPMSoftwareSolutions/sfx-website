@@ -14,7 +14,7 @@ from jsonschema import Draft202012Validator
 from playwright.sync_api import expect, sync_playwright
 
 DESIGN = Path(__file__).resolve().parents[1]
-PREVIEWS = DESIGN / "preview-v0.7"
+PREVIEWS = DESIGN / "preview-v0.8"
 LESSON_TABS = ["lesson.html", "predict.html", "compare.html", "explain.html", "assessment.html"]
 TYPE_PROPS = ["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "color", "textTransform"]
 
@@ -49,11 +49,68 @@ def reveal_code(container):
     return reveal
 
 
+def verify_analysis(page, filename):
+    page.goto(url("source/WorkbenchService.java.html") + "#L80")
+    page.get_by_role("link", name="Analyze code", exact=True).click()
+    expect(page).to_have_url(url(filename))
+    page.screenshot(path=PREVIEWS / "analysis-desktop.png")
+    nav = page.get_by_role("navigation", name="Analysis views")
+    lenses = [text.strip() for text in nav.get_by_role("link").all_inner_texts()]
+    nav.get_by_role("link", name="Code smells", exact=True).click()
+    concern = page.locator('#smells [data-analysis-item="concern"]')
+    expect(concern).to_contain_text("Candidate concern")
+    proposed = reveal_code(concern)
+    expect(proposed).to_contain_text("Hypothetical refactor")
+    nav.get_by_role("link", name="SOLID", exact=True).click()
+    principles = page.locator("#solid [data-analysis-item]").count()
+    absent = page.locator("#solid").get_by_text("Not applicable at this scope", exact=True).count()
+    nav.get_by_role("link", name="Quality", exact=True).click()
+    limits = page.locator("#quality").get_by_text("Test source · run not recorded", exact=True).count()
+    expect(reveal_code(page.locator("#quality [data-analysis-item]").first)).to_contain_text("Pinned source")
+    nav.get_by_role("link", name="Refactor", exact=True).click()
+    rows = page.get_by_role("table").locator("tbody tr").count()
+    options = page.locator("#refactor [data-analysis-item]").count()
+    choice = page.get_by_role("radio", name="Extract a managed collaborator", exact=False)
+    choice.check()
+    expect(page.get_by_text("Who owns the commit in this version?", exact=False)).to_be_visible()
+    draft = page.get_by_label("Your review decision")
+    defense = "Require the collaborator to commit the reviewed claim before transport."
+    draft.fill(defense)
+    alternative = page.locator('#refactor [data-analysis-item="managed-collaborator"]')
+    sketch = reveal_code(alternative)
+    expect(sketch).to_contain_text("Hypothetical refactor")
+    expect(draft).to_have_value(defense)
+    sketch.locator("summary").press("Enter")
+    page.evaluate("document.querySelector('#refactor').scrollIntoView()")
+    page.screenshot(path=PREVIEWS / "analysis-refactor-desktop.png")
+    page.get_by_role("link", name="Inspect the tests and proposed fixture").click()
+    expect(page.locator("#quality:target")).to_be_in_viewport()
+    page.get_by_role("link", name="Back to source", exact=True).click()
+    expect(page.locator("#L80:target")).to_be_in_viewport()
+    page.goto(url("source/HostGateway.java.html"))
+    page.get_by_role("link", name="Analyze code", exact=True).click()
+    expect(page.get_by_role("heading", name="Analysis unavailable")).to_be_visible()
+    expect(page.get_by_role("region", name="Source code")).to_be_visible()
+    return {
+        "analysisLenses": lenses,
+        "analysisPrinciples": principles,
+        "analysisNotApplicable": absent,
+        "analysisTestLimits": limits,
+        "analysisOptions": options,
+        "analysisDimensions": rows,
+        "analysisDraftSurvivesReveal": True,
+        "analysisSourceRoundTrip": True,
+        "analysisUnavailableKeepsSource": True,
+    }
+
+
 def verify(browser):
     view = json.loads((DESIGN / "studio-view.json").read_text(encoding="utf-8"))
     files = [screen["file"] for screen in view["screens"]]
     errors, remote_calls, failures = [], [], []
     facts = {}
+    analysis_file = view["analysis"]["file"]
+    analysis_widths = 0
     widths = {"desktop": 1440, "tablet": 900, "phone": 390, "smallPhone": 320}
 
     def watch(page):
@@ -76,9 +133,13 @@ def verify(browser):
                     if not link.scheme and not link.netloc and link.path.endswith(".html"):
                         assert (DESIGN / unquote(link.path)).is_file(), href
         facts[device] = {"screensInWorkbench": rendered, "screensWithoutPageOverflow": fits}
+        page.goto(url(analysis_file))
+        analysis_widths += page.locator("#wb-view").evaluate("(el) => el.scrollWidth === el.clientWidth")
         page.close()
+    facts["analysisWidthsWithoutPageOverflow"] = analysis_widths
 
     page = watch(browser.new_page(viewport={"width": 1440, "height": 1000}, reduced_motion="reduce"))
+    facts.update(verify_analysis(page, analysis_file))
 
     # The Workbench's own type, from its own page modules.
     page.goto(url("projects.html"))
@@ -147,10 +208,10 @@ def verify(browser):
     facts["modules"] = page.locator('details[name="modules"]').count()
     facts["lessonOutlines"] = page.locator(".ls-lesson-row").count()
     facts["lessonSourceAndEvidence"] = page.locator(".ls-lesson-row").evaluate_all("""rows => rows.every(row =>
-      row.querySelector('a[href^="source/"]') && row.textContent.includes('Principal pressure') && row.textContent.includes('Evidence'))""")
+      row.querySelector('a[href^="source/"]') && row.textContent.includes('Why this matters') && row.textContent.includes('What to bring'))""")
     facts["sourceInvestigations"] = page.locator(".ls-lesson-row[data-investigation]").evaluate_all("""rows => rows.filter(row => {
       const labels = [...row.querySelectorAll('dt')].map(term => term.textContent);
-      return labels.includes('Investigate') && labels.includes('Evidence to bring') && row.querySelector('a[href^="source/"]');
+      return labels.includes('Investigate') && labels.includes('What to bring') && row.querySelector('a[href^="source/"]');
     }).length""")
     source_links = page.locator('.ls-lesson-row a[href^="source/"]').evaluate_all(
         "(links) => [...new Set(links.map(link => link.getAttribute('href')))]")
@@ -206,7 +267,7 @@ def verify(browser):
     symbol.press("Enter")
     card = page.locator("#symbol-transactional")
     expect(card).to_be_focused()
-    expect(card).to_contain_text("eligible external call")
+    expect(card).to_contain_text("goes through Spring’s proxy")
     page.screenshot(path=PREVIEWS / "lesson-desktop.png")
     page.get_by_role("link", name="Clear the selected term").click()
     expect(symbol).to_be_focused()
@@ -221,7 +282,7 @@ def verify(browser):
     check = page.get_by_role("button", name="Check answer")
     check.click()
     expect(page).to_have_url(url("predict.html"))
-    page.get_by_role("radio", name="With auto-commit disabled, the claim is committed and visible to a fresh reader before the fake Host is allowed to respond.").check()
+    page.locator('#prediction input[type="radio"][value="1"]').check()
     submit_and_wait(page, check)
     expect(page.locator('[data-feedback-for="1"]')).to_be_visible()
     expect(page.locator('[data-feedback-for="1"]')).to_contain_text("bypasses the proxy")
@@ -256,14 +317,14 @@ def verify(browser):
     facts["connectionProfiles"] = profiles.locator("dt").count()
     schedules = page.locator('details[name="failure-window"]')
     facts["failureSchedules"] = schedules.count()
-    schedules.last.get_by_text("Reply validates; retaining v9 fails", exact=True).click()
-    expect(schedules.last.get_by_text("Evidence to capture", exact=True)).to_be_visible()
+    schedules.last.locator(":scope > summary").click()
+    expect(schedules.last.get_by_text("What to record", exact=True)).to_be_visible()
     reveal_code(schedules.last)
     diverges.scroll_into_view_if_needed()
     page.screenshot(path=PREVIEWS / "compare-desktop.png", full_page=True)
 
     tab("Explain").click()
-    draft = page.get_by_label("Reconstruct both callers’ reads and writes", exact=False)
+    draft = page.locator("#recall-notes")
     expect(draft).to_be_editable()
     draft.fill("The second caller observes the committed claim.")
     page.get_by_text("Review criteria", exact=True).click()
@@ -271,15 +332,15 @@ def verify(browser):
     expect(draft).to_have_value("The second caller observes the committed claim.")
     expect(page).to_have_url(url("explain.html"))
     facts["codeRevealPreservesDraft"] = True
-    expect(page.locator(".ls-page")).to_contain_text("Not kept")
+    expect(page.locator(".ls-page")).to_contain_text("Your draft stays on this page until you leave.")
 
     tab("Check").click()
-    page.get_by_role("radio", name="Send the same request again using the same interaction key, since that key proves the Host will deduplicate it.").check()
+    page.locator('#assessment input[type="radio"][value="2"]').check()
     submit_and_wait(page, page.get_by_role("button", name="Check answer"))
     expect(page.locator('[data-feedback-for="2"]')).to_contain_text("stays uncertain")
     facts["assessmentFeedback"] = True
     facts["exerciseKeepsTab"] = keeps_tab and "tab=check" in urlparse(page.url).query
-    evidence = page.locator("section").filter(has=page.get_by_role("heading", name="What the existing tests establish", exact=True))
+    evidence = page.locator("section").filter(has=page.get_by_role("heading", name="What do the existing tests cover?", exact=True))
     citations = evidence.locator('.ls-sources a[href^="source/"][href*=".java.html#L"]')
     facts["pinnedTestLimits"] = citations.count()
     citations.filter(has_text="ConsumerPersistenceTest").click()
@@ -329,7 +390,7 @@ def verify(browser):
     facts["qualificationGates"] = page.locator('details[name="gate"]').count()
     for alternative in page.locator('details[name="alternative"]').all():
         alternative.locator("summary").click()
-        expect(alternative.get_by_text("Hold condition", exact=True)).to_be_visible()
+        expect(alternative.get_by_text("When to pause", exact=True)).to_be_visible()
 
     page.get_by_role("link", name="Review the proposal").click()
     page.get_by_text("Read the capstone assignment", exact=True).click()
@@ -343,7 +404,7 @@ def verify(browser):
     note = page.locator(".ls-review-status")
     count = page.locator("[data-review-status]")
     expect(count).to_have_text("All 8 dimensions marked.")
-    expect(note).to_contain_text("records nothing and grades nothing")
+    expect(note).to_contain_text("doesn’t save or grade your selections")
     submit_and_wait(page, page.get_by_role("button", name="Check coverage"))
     expect(page.get_by_role("checkbox").first).to_be_checked()
     expect(count).to_have_text("All 8 dimensions marked.")
@@ -351,7 +412,7 @@ def verify(browser):
         page.get_by_role("link", name="Clear", exact=True).click()
     expect(page.get_by_role("checkbox").first).not_to_be_checked()
     expect(count).to_have_text("")
-    expect(note).to_contain_text("records nothing and grades nothing")
+    expect(note).to_contain_text("doesn’t save or grade your selections")
     facts["reviewCoverageOnly"] = "ready" not in note.inner_text().lower()
 
     # Forms that work without a script: GET, with a visible submit button.
@@ -432,6 +493,14 @@ def verify(browser):
         assert page.locator("#wb-view").evaluate("(el) => el.scrollWidth === el.clientWidth")
         opened += 1
     facts["codeRevealsWithoutJavaScript"] = opened
+    page.goto(url("source/WorkbenchService.java.html") + "#L80")
+    page.get_by_role("link", name="Analyze code", exact=True).click()
+    page.get_by_role("navigation", name="Analysis views").get_by_role("link", name="Refactor").press("Enter")
+    expect(page.locator("#refactor:target")).to_be_visible()
+    reveal_code(page.locator('#refactor [data-analysis-item="private-helper"]'))
+    assert page.locator("#wb-view").evaluate("(el) => el.scrollWidth === el.clientWidth")
+    page.screenshot(path=PREVIEWS / "analysis-mobile.png")
+    facts["analysisWithoutJavaScript"] = True
     facts["withoutJavaScript"] = True
     page.close()
 

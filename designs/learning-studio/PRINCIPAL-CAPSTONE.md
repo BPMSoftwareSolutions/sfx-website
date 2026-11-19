@@ -4,9 +4,9 @@
 
 ## Assignment
 
-You are responsible for enabling six product teams that share a customer operations estate. A legacy PHP portal delivers account history, a Java Spring Boot consumer handles review/approval, and an external identity/mail provider supports user access and notifications. Deployment and vendor integration are managed by separate teams, and incidents reveal ambiguous statuses and slow recoveries. The product promise is that authorized customers can review account activity and submit governed change requests with an honest status even when dependencies fail.
+Six product teams share a set of customer operations systems. A legacy PHP portal shows account history, a Spring Boot app handles review and approval, and an outside provider manages sign-in and email. Separate teams own deployment and vendor integration. During an outage, recovery is slow and customers can’t always tell whether the app saved their request.
 
-You must propose **one bounded, reversible modernization slice**, specify the proof needed to admit it, and establish a mechanism that reduces recurring engineering decisions for downstream product teams. Do not assume every component is defective or that microservices/cloud migration is required.
+Customers with access should still be able to read their account activity, and anyone who submits a change request should see an honest status even when a dependency fails. Choose one change you can roll back. Say what you’d need to see before releasing it and which recurring decisions it would take off product teams’ plates. Keeping the current setup is one of the options you can defend.
 
 ## Evidence supplied to the learner
 
@@ -16,13 +16,13 @@ You must propose **one bounded, reversible modernization slice**, specify the pr
 
 ## Submit exactly these seven products
 
-1. **Promised outcome and responsibility map:** customer experience, owned domain rules, shared physical mechanics, credentials/data-of-record, teams, contracts. Include the no-change option and where the boundary may terminate.
-2. **Current-state observational map:** as-is request/call path with source and evidence labels (observed, test, inference, unknown). Show at least one actual code anchor.
-3. **Migration decision record:** three alternatives (keep/wrap, incremental replace, broader replacement) each with expected benefits, new dependencies, cost, threat/reliability implications and rollback; choose one or hold with reason.
-4. **A contract/conformance pack:** admitted inputs, refusal/ambiguous dispositions, data parity fixtures, consumer authorization, repeatable negative tests and compatibility checks.
-5. **Reliability/security plan:** user SLIs and a proposed SLO, dependency failure-mode matrix, queue/idempotency strategy where appropriate, patch/exposure ownership, release partitioning, evidence of safe recovery.
-6. **Team enablement plan:** target paved road, owner, onboarding steps, day-two operations, exception process; baseline and target measures of coordination/decision load.
-7. **Review and change record:** source revision, proof artifacts, counterarguments, open findings, decision-maker, conditions requiring hold, next reassessment trigger.
+1. **Promised outcome and responsibility map:** Say what customers can count on and who owns each rule. Identify the shared infrastructure, credentials, authoritative data, teams and contracts. Include keeping the current design and show where each team’s responsibility ends.
+2. **How the system works today:** Trace a real request at least as far as one line of source. Mark what you observed, what came from a test, what you inferred and what you still don’t know.
+3. **Migration decision record:** Compare three options. Keep or wrap what you have, replace one part, or replace a larger area. For each option explain the benefit, new dependencies, cost, security and reliability risks, and rollback. Choose one or explain why you’d wait.
+4. **Contract and conformance tests:** Show what inputs you accept and what happens when a request is refused or its outcome is unclear. Include data comparison tests, caller access checks, repeatable failure cases and compatibility checks.
+5. **Reliability and security plan:** Choose a customer-facing SLI and propose an SLO. Show how dependencies can fail, how you’ll manage queues and duplicate requests where relevant, who owns patches, how you’ll limit a release and how you’ll prove recovery works.
+6. **How teams will adopt the change:** Walk a team through onboarding, daily operation and getting an exception. Name who owns the shared path and show how you’ll measure the change in coordination and recurring decisions.
+7. **Review and change record:** Record the source revision, evidence and objections. Say who decides, what would put the change on hold and when to revisit it.
 
 ## Reviewer rubric (0–3, no simple average)
 

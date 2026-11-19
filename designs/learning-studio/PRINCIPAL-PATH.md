@@ -1,8 +1,7 @@
 # SideFX Learning Studio — The Principal Engineering Path
 
 **Status:** Proposed design authority, not an admitted learning platform or certification. 2026-11-18.
-**Position:** Language and framework proficiency are prerequisites to engineering influence, not evidence of principal-engineer competence.
-**Product promise:** A learner can repeatedly reduce the number of unnecessary technical decisions, cross-team handoffs, uncontrolled effects, unbounded failure modes, and expensive migration commitments that downstream product teams must confront—while preserving domain ownership, security, reliability and change optionality.
+Knowing how the language and framework work gives you a place to start. This path asks you to use that knowledge to help teams ship safer changes with fewer handoffs and fewer decisions to repeat. Along the way, you’ll show who owns each rule, how the system behaves when something fails and what other teams can still change for themselves.
 
 ## 1. The question every lesson must answer
 
@@ -10,15 +9,15 @@
 
 A lesson is shallow if its end state is “the student can name this annotation” or “the student can deploy this service.” A strong lesson works from a concrete product obligation to a verified execution or failure condition, then upward to its effect on organizational autonomy and future change.
 
-The working teaching grammar, for *every* technical course:
+Use these questions in every course.
 
-1. **User / business obligation** — what must become true and for whom?
-2. **Mechanism** — how does the current implementation actually behave? What does the framework supply, and what doesn't it supply?
-3. **Boundary / owner** — which component or team should own the invariant, policy, contract, effect, or choice?
-4. **Failure / adversary** — where can the promised experience fail, including identity, concurrency, security, provider, and change failures?
-5. **Alternative / modernization decision** — preserve, replace, wrap, project, externalize, or retire; what is the smallest safe change and what is its rollback story?
-6. **System/organizational leverage** — what recurring team decisions, coordination work, maintenance burden and constraints change as a result?
-7. **Evidence** — how do we prove the actual guarantee, report counter-evidence, and distinguish simulated from live outcomes?
+1. What should the customer be able to count on?
+2. How does the implementation deliver it? Which part comes from the framework?
+3. Which component or team owns the rule and has authority to act?
+4. What happens when identity changes, calls overlap, a provider fails or a rollout goes wrong?
+5. Would you keep, wrap, change or retire the current design? How small can the change be, and how would you roll it back?
+6. Which decisions, queues and support work would teams see change?
+7. What evidence supports the guarantee? What would prove you wrong? Which results came from a simulation, a test or a live system?
 
 The model must support an outcome of **“no architectural change is justified.”** Simplicity is a decision with evidence, not a failure to innovate.
 

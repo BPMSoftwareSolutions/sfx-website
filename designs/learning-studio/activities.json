@@ -4,7 +4,7 @@
   "sourcePath": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
   "sourceSections": [
     {
-      "title": "Service boundary",
+      "title": "How the call gets into the service",
       "excerpts": [
         {
           "firstLine": 34,
@@ -30,7 +30,7 @@
       ]
     },
     {
-      "title": "Bind the reviewed request and commit the claim",
+      "title": "Check the request and claim the row",
       "excerpts": [
         {
           "firstLine": 80,
@@ -62,7 +62,7 @@
       ]
     },
     {
-      "title": "Send, validate and keep the outcome",
+      "title": "Call the Host and save the result",
       "excerpts": [
         {
           "firstLine": 100,
@@ -100,7 +100,7 @@
       ]
     },
     {
-      "title": "Read an interrupted approval",
+      "title": "Read the row after an interruption",
       "excerpts": [
         {
           "firstLine": 161,
@@ -125,180 +125,180 @@
       "service",
       "@Service",
       "Spring component",
-      "The container discovers this class and injects a managed instance. The useful question in review is what object the adapter holds. An injected, advised bean can enforce method security and transaction attributes; constructing WorkbenchService directly gives you the Java object without that advice."
+      "Spring discovers this class and injects a managed instance. Look at the object the adapter calls. The injected bean can run security and transaction advice. If a test creates WorkbenchService with new, the call skips that advice."
     ],
     [
       "authorize",
       "@PreAuthorize",
       "Method security",
-      "The managed call checks workbench authority at method entry. It is one check in a chain: approve also rechecks the session, loads the row by owner, verifies version and digest, and requires the same staging session. A private self-call does not run the method interceptor again. Moving a database guard into the web adapter would leave desktop and other managed callers with a different obligation."
+      "Spring checks for workbench authority when the call enters the managed service. Inside approve(), the code checks the session again, loads the owner’s row, and verifies the version, digest and staging session. A private call on the same object skips the method interceptor. Keep the database guard in the shared service so the web and desktop callers both use it."
     ],
     [
       "private",
       "private",
       "Java visibility",
-      "A helper called through this stays on the target object, so the call never crosses the Spring proxy. Making it public without changing the call site leaves that problem in place. An injected collaborator changes the call path; a different method modifier alone does not."
+      "A call on this goes straight to the helper on the same object. It bypasses the proxy, even if you make the helper public. An injected Spring-managed collaborator gives the caller a separate proxy to go through."
     ],
     [
       "final",
       "final",
       "Java reference",
-      "At lines 46 and 53–54, final fixes which TransactionTemplate this service refers to. Java’s final-field rules cover initialized state for properly constructed objects. They give no ordering guarantee for later setter calls. If request A sets REQUIRES_NEW, B sets REQUIRED, then A calls execute, A can use B’s configuration. The code sets propagation in the constructor and leaves it alone on the request path."
+      "At lines 46 and 53–54, final means the field always refers to the same TransactionTemplate after initialization. The template itself is still mutable. If A sets REQUIRES_NEW, B sets REQUIRED, and then A calls execute, A can run with B’s setting. This service configures the template in the constructor, before requests use it."
     ],
     [
       "template",
       "TransactionTemplate",
       "Programmatic transaction",
-      "At lines 91–96, the transaction manager runs the guarded write and commits on a successful callback return before approve reaches the Host call. The update count is observed inside that transaction; it can be 1 even if a later failure rolls the write back. At line 117 the same template starts a separate transaction to keep the answer. The first commit and the second commit make different facts durable."
+      "At lines 91–96, the template runs the update inside a transaction. Once the callback returns, the manager must commit before the service can call the Host. Seeing one updated row inside the callback doesn’t tell you whether commit succeeds. The template starts another transaction at line 117 to save the Host’s result."
     ],
     [
       "requires-new",
       "PROPAGATION_REQUIRES_NEW",
       "Transaction propagation",
-      "The setting at lines 53–54 requests an independent physical transaction for each template execution. It differs from REQUIRED joining an existing scope and from a savepoint in one physical transaction. Here the advised outer call already suppresses the ambient transaction. If a caller entered with an open transaction, suspension does not release its locks or return its connection to the pool."
+      "REQUIRES_NEW asks the template to open an independent transaction each time. REQUIRED can join a transaction that already exists, and a savepoint stays inside that transaction. Here the advised outer call already suspends any caller transaction. The suspended transaction can still hold a connection and locks."
     ],
     [
       "transactional",
       "@Transactional",
       "Proxy advice",
-      "An eligible external call to approve crosses Spring’s proxy in this setup. An annotation on a private method invoked through this cannot open a transaction on that path. The proposed helper can still issue JDBC statements. Whether a successful statement commits then depends on the connection and how it is used, which is why a happy-path test can miss the regression."
+      "An eligible external call to approve() goes through Spring’s proxy. Calling a private helper on this bypasses the proxy, so the helper’s annotation can’t open a transaction. JDBC can still run the update. A pool that enables auto-commit can make the test pass anyway."
     ],
     [
       "not-supported",
       "Propagation.NOT_SUPPORTED",
       "Transaction propagation",
-      "For a proxied approve call, Spring can suspend a transaction already associated with the caller thread for the duration of the method and resume it on exit. The local claim and result each still open an explicit transaction through the template. A suspended caller can retain its connection and locks. Ask what really holds the resource if a caller already locked the same row."
+      "When approve() enters through the proxy, Spring suspends an existing caller transaction and resumes it when the method exits. The template still opens a transaction to claim the row and another to save the result. If the caller already locked that row, ask which transaction still holds the lock."
     ]
   ],
   "steps": [
     [
       "Enter the service",
-      "Follow the object reference from the adapter to the managed bean. A plain unit-test instance cannot prove this boundary.",
+      "Follow the reference the adapter was given. If a unit test creates the service with new, the test can’t tell you whether the real call crosses the proxy.",
       "The adapter calls the Spring-managed approve method with the row ID, reviewed version and digest.",
-      "The same outer method still enters through its proxy. The refactor changes the internal call."
+      "The adapter still calls approve() through the same proxy. The change comes later, when approve() calls the helper."
     ],
     [
-      "Authorize the managed call",
-      "Entering through method security establishes authority to call the service. The current session and the exact reviewed request are checked separately inside approve.",
-      "The managed invocation is subject to the workbench authority check.",
-      "The same method security applies to the managed outer call. The inner helper does not get a separate intercepted call."
+      "Check workbench authority",
+      "The entry check tells you who may call the service. Inside approve(), the service still has to check the current session and the exact request under review.",
+      "Spring checks workbench authority when the call enters the managed service.",
+      "Spring still checks authority on entry to approve(). The call to the helper stays on the same object and skips a second interceptor."
     ],
     [
-      "Enter approve and check the reviewed request",
-      "Both callers can pass the preliminary read. The guarded write later decides who can send. If the caller already holds locks, suspension does not release them.",
-      "NOT_SUPPORTED suspends an ambient transaction before the method body. The body rechecks identity, loads by owner, checks READY, version and digest, and verifies the staging session and declaration.",
-      "The refactor leaves outer propagation and all the preliminary checks in place. It changes how the subsequent write obtains a transaction."
+      "Check that the reviewed request is still eligible",
+      "Both callers can read READY before either writes. The conditional update decides who can send. If a caller already holds locks, suspending its transaction leaves those locks in place.",
+      "Spring suspends any caller transaction because approve() uses NOT_SUPPORTED. The method then rechecks identity, loads the owner’s row, and checks READY, version, digest, staging session and declaration.",
+      "The refactor keeps NOT_SUPPORTED and the same checks. What changes is how the update gets its transaction."
     ],
     [
       "Claim the request",
-      "An affected-row count of 1 is an observation inside a transaction. The durable state changes when the write commits.",
-      "The guarded UPDATE requires READY v7 and digest D. The template returns successfully after committing SUBMITTING v8. A loser cannot send.",
-      "The private self-call bypasses the advice. The UPDATE still runs, but nothing in the helper establishes an explicit commit."
+      "One updated row means the statement matched. Another connection can see the change only after commit.",
+      "The UPDATE matches READY at version 7 and digest D. The template returns after it commits SUBMITTING at version 8. A caller whose update loses never sends.",
+      "The call to the private helper bypasses the proxy. The UPDATE can still run, but there’s no explicit commit in the helper."
     ],
     [
-      "Cross the network boundary",
-      "Pause the fake Host at entry and read the claim independently. Repeat with auto-commit disabled so a statement-level commit cannot hide the difference.",
-      "The pending request and interaction key go to the Host after v8 commits. The claim transaction is over.",
-      "Auto-commit can make the single successful UPDATE visible. With auto-commit disabled the helper does not commit it. Check what the configured pool and driver do when that connection is released."
+      "Send the request to the Host",
+      "Pause the fake Host as soon as the request arrives and read the row from another connection. Turn auto-commit off for the writer so a statement-level commit can’t mask the difference.",
+      "The service sends the pending request and interaction key after version 8 commits. The database transaction has ended by then.",
+      "With auto-commit on, the UPDATE can commit on its own. With auto-commit off, the helper never calls commit. What happens next depends on how the pool and driver release the connection."
     ],
     [
-      "Keep the answer",
-      "A dropped response is consistent with acceptance and with non-delivery. The durable claim alone cannot distinguish the two histories.",
-      "A second template transaction records the validated run ID or refusal/uncertainty. If a known rollback leaves SUBMITTING v8, the next read exposes UNCERTAIN.",
-      "Even if the outcome write keeps its template, it cannot repair an HTTP send made without a committed claim. The WHERE clause may reject the result write after the remote effect exists."
+      "Save the Host’s answer",
+      "The same timeout can mean that the Host accepted and the reply got lost, or that the request never arrived. The claim alone leaves both possibilities open.",
+      "A second template transaction saves the validated run ID, a refusal or an uncertain result. If that write rolls back and the row stays SUBMITTING at version 8, the next read shows UNCERTAIN.",
+      "The second transaction can’t go back and commit a claim that was missing when the service sent. Its WHERE clause can reject the result write even after the Host accepts."
     ]
   ],
   "divergesAt": 4,
   "prediction": {
-    "prompt": "Both versions return ADMITTED in the default pool. Which observation can distinguish the two claim paths?",
+    "prompt": "Both versions return ADMITTED with the pool’s default settings. What would you check to find out whether the refactor still commits the claim before the Host call?",
     "answers": [
       [
-        "At Host entry the independent reader sees SUBMITTING v8 with auto-commit enabled.",
+        "With auto-commit on, pause the Host and check that a separate connection sees SUBMITTING at version 8.",
         "Both versions can produce that result. A single JDBC UPDATE can commit on its own when auto-commit is enabled."
       ],
       [
-        "With auto-commit disabled, the claim is committed and visible to a fresh reader before the fake Host is allowed to respond.",
-        "Correct. The self-call bypasses the proxy. Under this setup the explicit template commits the row; the annotation-only helper has no explicit commit. Keep the read independent of the writer’s transaction."
+        "Turn auto-commit off for the writer. While the fake Host is paused, check whether a fresh connection can see the committed claim.",
+        "Correct. The call to the private helper bypasses the proxy. With auto-commit off, the original template still commits and the helper supplies no commit of its own. Read the row from a separate connection so you see only committed data."
       ],
       [
-        "The caller has no ambient Spring transaction at Host entry.",
-        "That observation fits both paths: approve retains NOT_SUPPORTED and a successful explicit claim transaction has already ended."
+        "Check that no Spring transaction is active when the service calls the Host.",
+        "You’d see that in both versions. NOT_SUPPORTED still suspends the caller’s transaction, and in the original code the template’s transaction has already finished."
       ]
     ],
-    "rationale": "Test the point of difference. Observe the committed row from a new connection at fake Host entry with auto-commit disabled. Include a callback failure before commit to check zero sends. Count HTTP arrival separately from the final outcome."
+    "rationale": "Turn auto-commit off for the writer, pause the fake Host at entry and read the row on a fresh connection. Then make the callback fail before commit and check that the Host gets no calls. Count requests that reach the Host separately from results the app saves."
   },
   "assessment": {
-    "prompt": "The fake Host accepted one call. A fault rolls back the result write. The database still holds SUBMITTING v8. What should the consumer show on the next read, and what can it safely do?",
+    "prompt": "The fake Host accepts the request, but a fault rolls back the write that saves the answer. The row still says SUBMITTING at version 8. What should the app show, and what can it safely do next?",
     "answers": [
       [
-        "Mark the request REFUSED because no run ID was committed locally.",
-        "The missing local run ID says the outcome was not retained. Host acceptance and local result retention are different events."
+        "Show REFUSED because the app couldn’t save a run ID.",
+        "A missing run ID means the app didn’t save the result. The Host may still have accepted the request."
       ],
       [
-        "Show UNCERTAIN, forbid a second send for that approval, and reconcile the remote outcome from authorized evidence.",
-        "Correct. The durable claim precedes admission. SUBMITTING is exposed as UNCERTAIN, and the local state cannot prove whether the remote effect exists."
+        "Show UNCERTAIN, prevent another send for this approval, and check what happened using evidence the caller is authorized to read.",
+        "Correct. The service already committed the claim. It shows SUBMITTING as UNCERTAIN because that row alone can’t tell you whether the Host accepted."
       ],
       [
-        "Send the same request again using the same interaction key, since that key proves the Host will deduplicate it.",
-        "A stable key helps correlate attempts. It does not establish a Host deduplication guarantee; with no valid reply the result stays uncertain, and this approval must not be resubmitted."
+        "Send the request again with the same interaction key and rely on the Host to recognize the duplicate.",
+        "The key lets you trace requests. It gives you no guarantee the Host will deduplicate them. Without a valid reply, the result stays uncertain and the service must block another send."
       ]
     ],
-    "rationale": "Separate the committed claim, remote acceptance and committed local result. The final rollback can erase the local result, not the remote effect. The next read must preserve that uncertainty; only an authorized source with remote evidence can settle it."
+    "rationale": "Follow three events separately. The database commits the claim, the Host accepts the request, and the service tries to save the result. A rollback of the third step leaves the first two in place. Keep the status UNCERTAIN until you have authorized evidence of what the Host did."
   },
   "caseExercises": {
     "R-01": {
-      "prompt": "The request is committed. During recovery the mail provider returns an acceptance ID, but no delivery receipt has arrived. What should the customer status distinguish?",
+      "prompt": "The app saved the request. As mail service recovers, the provider returns an acceptance ID, but you have no delivery receipt. What should the customer see?",
       "answers": [
         [
           "The request was received. The notification was accepted by the provider; delivery is unconfirmed.",
-          "Correct. Keep the durable customer request separate from notification state. The provider’s acceptance ID establishes that boundary only."
+          "Correct. The app can say it received the request and the mail provider accepted the message. A delivery receipt would tell you it reached the mailbox."
         ],
         [
           "The request was received and email was delivered.",
-          "That confuses a provider handoff with delivery to the mailbox. A delivery SLI built from accepted messages would overstate what customers experienced."
+          "The provider accepted the message. It could still be on its way to the mailbox. If you count accepts as deliveries, your delivery metric will overstate what customers saw."
         ],
         [
           "Keep the customer request pending until email delivery is confirmed.",
-          "That makes the request look uncommitted when the database already kept it. It also obscures which dependency is delayed and risks duplicate customer submissions."
+          "The database already has the request. Calling it pending leaves the customer guessing what’s delayed and can prompt them to submit again."
         ]
       ],
-      "rationale": "Record request receipt, provider acceptance and mailbox delivery as separate observations. Measure pending age from the point the notification becomes due, and keep a durable status even if notification expires."
+      "rationale": "Track three events separately: the app saves the request, the provider accepts the message, and the message reaches the mailbox. Start measuring the wait when the notification becomes due. Keep the request status visible even if the email expires."
     },
     "S-01": {
-      "prompt": "At handoff, which statement is defensible for the 40 services in the exercise?",
+      "prompt": "You’re handing off the response. What can you say about the 40 services?",
       "answers": [
         [
           "All 34 services with runtime evidence are fixed.",
-          "The five contained services are not verified fixed. Track the containment owner and expiry separately."
+          "Five of those services are contained. To call them fixed, you’ll need evidence of the updated runtime. Keep an owner and expiry date for each temporary measure."
         ],
         [
           "29 are verified fixed, five are contained, and six still lack runtime evidence.",
-          "Correct. The verified fix rate is 29/40 for the stated inventory. 34/40 measures evidence coverage. Keep dates and owners with the states."
+          "Correct. You verified a fix for 29 of the 40 services and collected runtime evidence for 34. Keep the observation date and the owner with each service’s status."
         ],
         [
           "29 out of 34 are fixed, so close coverage for all 40.",
-          "29/34 describes only the verified subset. With six unknown runtimes, it cannot justify an estate-wide closure."
+          "That fraction leaves out six services whose runtimes you haven’t checked. They still count when you decide whether to close the response."
         ]
       ],
-      "rationale": "Keep the estate denominator explicit. Closure requires attributable runtime evidence or a governed, time-limited exception with a separate disposition. Reassess when the exception expires or deployment changes."
+      "rationale": "Keep all 40 services in the count. Before closing the response, verify what each service is running or record an approved exception with an owner and an expiry date. Recheck when the exception expires or the deployment changes."
     },
     "R-02": {
-      "prompt": "All 20 canary devices acknowledged download. Four later failed health checks and two others are silent. What is the next rollout decision?",
+      "prompt": "All 20 canaries downloaded the update. Four failed their health checks and two stopped reporting. Would you send the update to the next group?",
       "answers": [
         [
           "Expand to the second ring because every canary acknowledged the update.",
-          "Download shows receipt by the update path. It establishes neither a healthy device nor recoverability."
+          "The acknowledgement tells you the device got the update. You still need a separate health check and a way to recover it."
         ],
         [
           "Exclude the silent devices from the decision and continue if the remaining telemetry meets the threshold.",
-          "Silence may be caused by the update. Dropping it can bias the cohort toward healthy machines. Record missing telemetry explicitly as an outcome."
+          "The update itself may have knocked those devices offline. Leaving them out makes the rollout look healthier than it is. Count missing telemetry as an outcome."
         ],
         [
           "Hold expansion, investigate failed and unobservable devices, and exercise the recovery path.",
-          "Correct. Pause the rollout while checking impact outside the update channel. Show how a device that cannot report or boot through the usual path can recover."
+          "Correct. Pause the rollout and check the devices through a separate channel. Show how you’d recover a machine that can’t report back or boot normally."
         ]
       ],
-      "rationale": "Predeclare how healthy, failed and unobservable devices count. Expand only on usable independent health evidence and a rehearsed recovery path for systems outside normal control."
+      "rationale": "Decide in advance how you’ll count healthy, failed and silent devices. Expand only when you can verify device health independently and have rehearsed recovery for machines you can’t reach through the normal channel."
     }
   },
   "alternatives": [
@@ -306,51 +306,51 @@
       "Preserve and repair",
       "Keeps current operating procedures and avoids migration cost.",
       "Coupled changes and unsupported dependencies may continue to cost teams time.",
-      "Supported patch path, measured service behavior and a review trigger.",
-      "Hold if the existing provider cannot meet a mandatory security or compatibility constraint."
+      "Show how you’ll keep patching the existing provider, measure how it behaves today and say when you’ll revisit the decision.",
+      "Pause if the existing provider can’t meet a required security or compatibility rule."
     ],
     [
       "Replace one read behind a stable contract",
       "Limits scope and makes it possible to compare results before a switch.",
-      "Temporary dual reads and translation logic add work. Semantic or authorization drift could reach customers.",
-      "Source of truth, authorization parity, representative fixtures, shadow comparison and rollback.",
+      "Running both reads and translating between them takes extra work. A difference in access rules or record meaning could change what customers see.",
+      "Name the source of truth. Test the same access rules and representative records on both paths. Compare their results and rehearse rollback.",
       "Hold if business meaning or authorization cannot be preserved when switching providers."
     ],
     [
       "Replace a broader domain",
       "Can address a mandatory requirement that smaller changes cannot meet.",
       "Larger data, rollout and coordination costs across product teams.",
-      "Proof smaller options cannot meet the requirement, a migration inventory, acceptance corpus and rollback plan.",
-      "Hold if affected behavior, data ownership or release constraints remain unknown."
+      "Show why smaller changes can’t meet the requirement. List what must move, how you’ll test it and how you’ll roll back.",
+      "Pause until you know which behavior changes, who owns the data and what limits the release."
     ],
     [
       "Hold for a missing fact",
-      "Avoids committing to an irreversible choice under material uncertainty.",
+      "Gives you time to answer a question that could change a hard-to-reverse decision.",
       "Customers and teams continue to bear the current cost during investigation.",
-      "Name the missing fact, its owner, interim mitigation and the condition for revisiting the decision.",
-      "Continue current containment and time-bound the investigation."
+      "Say what you need to learn, who will find out, what you’ll do in the meantime and when you’ll decide.",
+      "Keep the temporary safeguard in place and set a deadline for the investigation."
     ]
   ],
   "gates": [
     [
       "Baseline",
-      "Trace the customer request, identity, source of record, known failure cases and current measurements."
+      "Follow one customer request. Identify whose identity it uses, where its records come from, how it fails and what you measure today."
     ],
     [
       "Contract",
-      "Pin ownership, authorization, ordering, precision and failure outcomes. Include negative fixtures."
+      "Write down who owns the read, who can see the results, how you order records, how much precision you keep and what errors you return. Test denied and invalid requests too."
     ],
     [
       "Shadow",
-      "Compare read-only results on representative fixtures. Preserve divergences as evidence."
+      "Run both reads on representative data without changing what customers see. Keep the mismatched results so you can explain them."
     ],
     [
       "Canary",
-      "Limit the first cohort. Define health thresholds, an abort signal and a proven rollback."
+      "Start with a small cohort. Decide what healthy looks like, what will make you stop and how you’ll get back to the previous version."
     ],
     [
       "Review",
-      "Review evidence, unresolved risks, support ownership and adoption cost before broadening the switch."
+      "Before expanding, look at the test results and open risks. Name who handles support and what the change will cost teams to adopt."
     ]
   ],
   "sourceRevision": "607713693aaf1c1b07edf671294db7158c9dafbd"

@@ -9,7 +9,7 @@
       "title": "Microsoft 365 / Exchange Online Nov 2026",
       "date": "2026-11-12",
       "fact": "Exchange Online and dependent services experienced mailbox connectivity disruptions Nov 12–13, 2026.",
-      "uncertainty": "Full final root cause not established in this package; service-health notes describe capacity/connectivity recovery efforts.",
+      "uncertainty": "The service-health notes describe work to restore connectivity and capacity. The sources for this case leave the final root cause open.",
       "sources": [
         "https://www.cloudadminhub.com/microsoft-365-service-health/ex1550543/",
         "https://www.adn.com/business-economy/2026/11/13/microsoft-reports-progress-in-reviving-email-and-other-services-during-global-outage/"
@@ -17,11 +17,11 @@
       "prompt": "What can the consumer truthfully promise when its shared mail provider is degraded?",
       "businessExperience": "A customer can submit a request and know its real state even when email delivery is pending.",
       "requiredEvidence": [
-        "user SLIs",
-        "bounded queue and retry policy",
-        "outage injection",
-        "recovery/expiration drill",
-        "no false delivery state"
+        "Measures of what customers experience",
+        "A queue with limits and a retry policy",
+        "A test that takes the mail provider offline",
+        "A rehearsal for recovery and expired notifications",
+        "A check that the app never reports delivery early"
       ],
       "competencies": [
         "PE-01",
@@ -42,13 +42,13 @@
         "https://digital.nhs.uk/cyber-alerts/2026/cc-4875", "https://www.cisa.gov/news-events/alerts/2026/10/26/cisa-adds-two-known-exploited-vulnerabilities-catalog"
       ],
       "prompt": "How do teams know their exposure without every team reinventing the vulnerability response?",
-      "businessExperience": "Affected services have attributable patch/containment dispositions and status.",
+      "businessExperience": "For every affected service, teams can see who owns the fix and whether a patch or temporary containment is in place.",
       "requiredEvidence": [
-        "inventory coverage",
-        "exposed-service classification",
-        "fixed-version proof",
-        "rollout and exception policy",
-        "verification receipt"
+        "Which services the inventory covers",
+        "Which running services are exposed",
+        "Evidence of the fixed version in use",
+        "Rollout rules and how exceptions expire",
+        "A record of who verified each service and when"
       ],
       "competencies": [
         "PE-03",
@@ -69,12 +69,12 @@
         "https://www.crowdstrike.com/en-us/blog/channel-file-291-rca-available/"
       ],
       "prompt": "How do we limit the blast radius and establish a recovery path for rapid configuration changes?",
-      "businessExperience": "A failed change is detected before unbounded propagation and affected service is recoverable.",
+      "businessExperience": "The rollout stops when a change makes devices unhealthy, and operators have a way to recover affected devices.",
       "requiredEvidence": [
-        "representative contract/fault tests",
-        "progressive rollout thresholds",
-        "abort testimony",
-        "remediation rehearsal"
+        "Contract and failure tests on representative devices",
+        "The health thresholds for expanding each rollout stage",
+        "Evidence that an operator can stop the rollout",
+        "A rehearsal that brings an affected device back"
       ],
       "competencies": [
         "PE-03",

@@ -214,3 +214,15 @@ A learner who originally recognizes `@Transactional` as a Java annotation can, l
 - judge whether the change reduces or increases downstream teams' recurring decisions and operational risk.
 
 **That is code fluency in service of principal engineering: understand meaning, locate its embodiment, test the effect, preserve the invariant, and make future product delivery easier.**
+
+## 11. Analyze code
+
+[Analyze code](source/WorkbenchService.java.analysis.html) extends the source reader with five views. Explain traces the responsibility and invariant. Code smells starts an investigation. SOLID tests applicability against the selected boundary. Quality connects a claim to its evidence and limits. Refactor compares the current code and proposed alternatives before the learner defends a decision.
+
+Each finding carries an independent status. An **observed fact** describes what the pinned source or a reproducible static check establishes. A **candidate concern** names the change and the observation that would confirm or rebut it. A **verified defect** needs an attributable reproduction of a violated contract. An **accepted trade-off** records the decision, cost and conditions that could change it. Evidence that does not meet the bar remains explicitly unproven.
+
+An alternative identifies the expected benefit, preserved invariants, behavioral differences, verification needs and modernization consequences. Compare correctness, security, reliability, maintainability, extensibility, modernization and downstream team impact. Keeping the current implementation is a valid decision. SOLID applicability is scoped to the relationship and source inspected.
+
+The [first specimen](code-analysis.json) uses the lesson's pinned files and test source plus labeled proposals. The preview does not execute a test. The target design uses one finding and comparison contract with language-specific analyzers that supply native facts. Model proposals need independent evidence before gaining verified status. Execution requires an authorized isolated fixture. Source analysis has read-only access to the authorized reference, and a missing investigation has an explicit unavailable state.
+
+Use [Natural Technical Instruction](WRITING.md) when explaining how the code works and what the evidence supports. Read the explanation aloud with its code visible so a reviewer can check the wording against the implementation.

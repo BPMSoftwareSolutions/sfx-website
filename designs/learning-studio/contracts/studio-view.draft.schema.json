@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:sidefx:design:learning-studio:view:v0.4",
+  "$id": "urn:sidefx:design:learning-studio:view:v0.8",
   "title": "Learning Studio preview view",
   "description": "What the preview draws and where: the project, its learning entries, the lesson's tabs and every screen's route. A lesson's activities are tabs of one page, selected by ?tab= as the run page selects its tabs.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["status", "project", "navigation", "lessonTabs", "screens", "source"],
+  "required": ["status", "project", "navigation", "lessonTabs", "screens", "analysis", "source"],
   "properties": {
     "status": { "const": "DRAFT_NOT_ADMITTED" },
     "project": {
@@ -39,6 +39,16 @@
           "title": { "type": "string", "minLength": 1, "maxLength": 80 },
           "route": { "type": "string", "pattern": "^/admin/workbench/p/learning-studio/learning(?:/[a-z0-9.-]+)*(?:\\?tab=(?:predict|compare|explain|check))?$" }
         }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "route", "lenses"],
+      "properties": {
+        "file": { "type": "string", "pattern": "^source/[A-Za-z0-9_.-]+\\.analysis\\.html$" },
+        "route": { "type": "string", "pattern": "^/admin/workbench/p/learning-studio/learning/courses/[a-z0-9-]+/source/[A-Za-z0-9_.-]+/analysis$" },
+        "lenses": { "const": ["explain", "smells", "solid", "quality", "refactor"] }
       }
     },
     "source": {

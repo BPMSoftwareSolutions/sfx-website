@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:sidefx:design:learning-studio:observed:v0.7",
+  "$id": "urn:sidefx:design:learning-studio:observed:v0.8",
   "title": "Learning Studio rendered design observations",
   "description": "What scripts/observe.py measures in a browser, through the rendered pages, links and forms only. appTypeScale compares each studio page's head with the Workbench's own Projects and project pages (the app's page modules).",
   "type": "object",
@@ -36,6 +36,17 @@
     "revealedCodeStaysInStudio",
     "answerCodeReveals",
     "codeRevealsWithoutJavaScript",
+    "analysisLenses",
+    "analysisPrinciples",
+    "analysisNotApplicable",
+    "analysisTestLimits",
+    "analysisOptions",
+    "analysisDimensions",
+    "analysisDraftSurvivesReveal",
+    "analysisSourceRoundTrip",
+    "analysisUnavailableKeepsSource",
+    "analysisWidthsWithoutPageOverflow",
+    "analysisWithoutJavaScript",
     "lessonTabs",
     "lessonTabScreens",
     "lessonTabsReachable",
@@ -68,6 +79,17 @@
     "automaticRemoteRequests"
   ],
   "properties": {
+    "analysisLenses": { "const": ["Explain", "Code smells", "SOLID", "Quality", "Refactor"] },
+    "analysisPrinciples": { "const": 5 },
+    "analysisNotApplicable": { "const": 2 },
+    "analysisTestLimits": { "const": 2 },
+    "analysisOptions": { "const": 3 },
+    "analysisDimensions": { "const": 7 },
+    "analysisDraftSurvivesReveal": { "const": true },
+    "analysisSourceRoundTrip": { "const": true },
+    "analysisUnavailableKeepsSource": { "const": true },
+    "analysisWidthsWithoutPageOverflow": { "const": 4 },
+    "analysisWithoutJavaScript": { "const": true },
     "desktop": {
       "$ref": "#/$defs/viewport"
     },
