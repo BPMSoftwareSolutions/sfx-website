@@ -37,6 +37,7 @@ npm test                                                  # contract suite, outa
 ```
 
 - **Documents, contract annotations (`title`, `description`, `$comment`, `examples`) and comments:** the first three gates, about 16 seconds. Never `npm test`: it takes about six minutes and 3.3 GB of memory, and nothing in such a change can fail it.
+- **Stylesheets (`public/css`):** the same three gates (the generation check reads the class names they define), never `npm test`. The owner, 2026-11-19, on a table-layout fix: “do not run any expensive processes to fix this simple bug.”
 - **Code, schema rules, policy, content data, fixtures:** all four, with `npm test` once. Not again in a landing plan, and not “to be safe”.
 
 Tool self-tests run only when you change the tool (CI does the same):

@@ -625,9 +625,13 @@ h4.wb-out-label{margin-bottom:7px}
 .wb-out-md :not(pre)>code{padding:1px 5px;border:1px solid var(--line);border-radius:5px;background:rgba(255,255,255,.04);color:var(--accent-light)}
 .wb-out-md .code-block{max-width:100%;overflow-x:auto;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.22);font-size:13px}
 .wb-out-md blockquote{padding-left:13px;border-left:3px solid rgba(var(--accent-2-rgb),.5);color:var(--muted)}
-.wb-out-md .md-table{width:100%;border-collapse:collapse;font-size:13px}
-.wb-out-md .md-table :is(th,td){padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
-.wb-out-md .md-table th{color:var(--muted);font-weight:600}
+/* a Markdown table, in an output and in a document the studio's reader draws: its columns size by whole words (the panel's
+   anywhere-wrapping would let a column shrink to one letter and split its words); a table wider than its panel scrolls
+   in its .table-scroll box, whose border closes the last row */
+:is(.wb-out-md,.wb-ls-document) .md-table{width:100%;border-collapse:collapse;font-size:13px;overflow-wrap:normal}
+:is(.wb-out-md,.wb-ls-document) .md-table :is(th,td){padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+:is(.wb-out-md,.wb-ls-document) .md-table th{color:var(--muted);font-weight:600}
+:is(.wb-out-md,.wb-ls-document) .md-table tbody tr:last-child :is(th,td){border-bottom:0}
 .wb-out-md hr{border:0;border-top:1px solid var(--line)}
 .wb-out-cut{display:flex;align-items:flex-start;gap:6px;margin-top:9px;color:var(--gold);font-size:12px}
 .wb-out-cut .wb-i{margin-top:2px}
