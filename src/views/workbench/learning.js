@@ -28,7 +28,9 @@
  * and its briefs, each labeled a brief and never linked as a lesson), its worked labs in their empty state and each
  * module's diagram. A reference opens in the studio's own reader: its provenance, what it can and cannot support and the
  * exact excerpt the content keeps, with a way back to the course it was opened from. The principal path's crosswalk
- * lists, for each competency, where every course practices it.
+ * lists, for each competency, where every course practices it. The shared case study has a page of its own (who depends on
+ * it, the invariants, one batch's path with its topology, the candidate providers, the scenarios and the feature file as a
+ * teaching example, and how the Studio labels evidence), a card on the catalog and on every briefs course, and a palette entry.
  *
  * Teaching diagrams (designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): the catalog places a diagram under a
  * course module, on the lesson's Explore tab and in the lab, each in a closed Reveal flow. The figure is the animated SVG
@@ -44,7 +46,7 @@ import { html, raw, cx } from '../../lib/html.js';
 import { renderMarkdown } from '../../lib/markdown.js';
 import { compileHints, termPattern } from '../../lib/code-hints.js';
 import { renderDiagram } from '../../lib/learning-diagram.js';
-import { learningCopy, learningCatalog, learningHints, learningReferences } from '../../content/workbench.js';
+import { learningCopy, learningCatalog, learningHints, learningReferences, learningCaseStudy } from '../../content/workbench.js';
 import { learningSourcePolicy, sourceLanguage, fenceLanguage, languageById } from '../../policy/learning-source.js';
 import { diagramKit, learningDiagrams } from '../../policy/learning-diagram.js';
 import { workbenchPage, crumb, pageTitle, paths } from './shell.js';
@@ -58,11 +60,13 @@ const C = learningCopy;
 const K = learningCatalog;
 /** The interactive-lesson course (Spring Bootcamp): its lesson, source reader and investigations. @type {any} */
 const S = interactiveCourse;
+/** The shared case study (content/workbench-learning-case-study). @type {any} */
+const Q = learningCaseStudy;
 /** Every course by id. @type {Map<string, any>} */
 const courseById = new Map(K.courses.map((/** @type {any} */ c) => [c.id, c]));
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
-/** @typedef {'catalog'|'path'|'course'|'lesson'|'source'|'analysis'|'cases'|'lab'|'review'|'reference'} Screen */
+/** @typedef {'catalog'|'path'|'course'|'lesson'|'source'|'analysis'|'cases'|'lab'|'review'|'reference'|'case-study'} Screen */
 /** @typedef {import('../../lib/source-syntax.js').SyntaxToken} SyntaxToken */
 /** @typedef {import('../../policy/learning-source.js').SourceLanguage} SourceLanguage */
 /** @typedef {{name: string, path: string, digest: string, state: 'ok'|'held'|'missing', text?: string}} DrawnFile */
@@ -73,8 +77,8 @@ const courseById = new Map(K.courses.map((/** @type {any} */ c) => [c.id, c]));
 const kicker = (glyph, label) => html`<p class="wb-kicker">${icon(glyph, 'wb-i-xs')}${label}</p>`;
 /** @param {string} glyph @param {unknown} label @param {unknown} title @param {unknown} lede */
 const head = (glyph, label, title, lede) => html`<div class="wb-page-head"><div>${kicker(glyph, label)}<h1>${title}</h1><p class="wb-lede">${lede}</p></div></div>`;
-/** @param {unknown} title @param {unknown} body @param {unknown} [note] */
-const section = (title, body, note) => html`<section><div class="wb-section-h"><h2>${title}</h2>${note ? html`<span class="wb-muted">${note}</span>` : ''}</div>${body}</section>`;
+/** @param {unknown} title @param {unknown} body @param {unknown} [note] @param {string} [id] */
+const section = (title, body, note, id) => html`<section${id ? html` id="${id}"` : ''}><div class="wb-section-h"><h2>${title}</h2>${note ? html`<span class="wb-muted">${note}</span>` : ''}</div>${body}</section>`;
 /** @param {string} href @param {unknown} text @param {boolean} [primary] */
 const button = (href, text, primary = false) => html`<a class="${cx('wb-btn', primary ? 'wb-btn-primary' : 'wb-btn-ghost')}" href="${href}">${text}${primary ? icon('arrow-right', 'wb-i-sm') : ''}</a>`;
 /** @param {unknown} back @param {unknown} forward */
@@ -374,12 +378,13 @@ function drawing(id, prefix) {
 }
 
 /**
- * A closed "Reveal flow" holding a diagram the catalog places: the figure (what it is, the Trace picker, the drawing, the
- * stop control and the text version of every offered flow). The first offered flow is picked; a flow's number is its
- * place among the diagram's own, which the stylesheet's picking and the drawing's data-on share.
- * @param {{diagram: string, flows?: string[]}} placed @param {string} section where it is placed (a stable name) @param {string} context what the disclosure is for, for a reader of the page by its headings
+ * The figure of a diagram the catalog places (what it is, the Trace picker, the drawing, the stop control and the text
+ * version of every offered flow), alone, as a section draws one that stands open. The first offered flow is picked; a
+ * flow's number is its place among the diagram's own, which the stylesheet's picking and the drawing's data-on share. With
+ * extra, more text version after the notes (the case study's topology).
+ * @param {{diagram: string, flows?: string[]}} placed @param {string} section where it is placed (a stable name) @param {unknown} [extra]
  */
-function flowReveal(placed, section, context) {
+function diagramFigure(placed, section, extra) {
   const diagram = /** @type {import('../../policy/learning-diagram.js').LearningDiagram} */ (learningDiagrams.get(placed.diagram));
   const text = diagram.steps;
   const all = text.flows.map((flow, i) => ({ ...flow, n: i + 1 }));
@@ -395,8 +400,18 @@ function flowReveal(placed, section, context) {
       ${text.groups.map((g) => html`<p><b>${g.label}${g.detail ? ` ${g.detail}` : ''}:</b> ${g.nodes.join(', ')}.${g.caption ? html` <span class="dg-muted">${g.caption}</span>` : ''}</p>`)}
       ${shown.map((flow) => html`${several ? html`<p class="dg-flow-name"><b>${flow.label}</b></p>` : ''}<ol class="dg-steps">${flow.steps.map((s) => html`<li>${fill(G.step, { from: s.from, to: s.to })}${s.label ? html` <span class="dg-muted">(${s.label})</span>` : ''}</li>`)}</ol>`)}
       ${text.notes.length ? html`<p>${text.notes.map((n, i) => html`${i ? ' ' : ''}<b>${n.node}:</b> ${n.label}.`)}</p>` : ''}
+      ${extra ?? ''}
     </div></details>
   </figure>`;
+  return figure;
+}
+
+/**
+ * A closed "Reveal flow" holding a diagram the catalog places: its figure, behind a disclosure named for what it is for.
+ * @param {{diagram: string, flows?: string[]}} placed @param {string} section where it is placed (a stable name) @param {string} context what the disclosure is for, for a reader of the page by its headings
+ */
+function flowReveal(placed, section, context) {
+  const figure = diagramFigure(placed, section);
   return html`<details class="dg-reveal" data-flow-reveal data-section="${section}"><summary>${icon('chev-right', 'wb-i-xs')}<span>${G.reveal}<span class="visually-hidden"> ${fill(G.revealFor, { context })}</span></span></summary><div class="dg-reveal-body">${figure}</div></details>`;
 }
 
@@ -406,6 +421,9 @@ function flowReveal(placed, section, context) {
 const briefsOf = (c) => c.modules.flatMap((/** @type {any} */ m) => m.briefs);
 /** The lesson briefs the briefs courses declare. */
 const briefTotal = K.courses.reduce((/** @type {number} */ n, /** @type {any} */ c) => n + (c.maturity === 'briefs' ? briefsOf(c).length : 0), 0);
+
+/** The case study's card, where a course or the catalog offers it (the shared case; content/workbench-learning-case-study). @param {string} project @param {string} color */
+const caseCard = (project, color) => card(paths.learningCaseStudy(project, Q.id), 'ledger', Q.title, codeText(Q.lede), color);
 
 /** The label that says a module's briefs are briefs and no lesson: its words say what one is, never a lesson. */
 const briefTag = () => html`<span class="wb-tag wb-tag-muted wb-ls-maturity" data-maturity="brief" title="${C.course.briefTitle}">${C.course.brief}</span>`;
@@ -438,6 +456,7 @@ export function catalogPage(ctx) {
       <ol class="wb-ls-stages" aria-label="${C.path.progression}">${K.path.stages.map((/** @type {any} */ s) => html`<li>${s.label}</li>`)}</ol>
     </section>
     ${section(C.catalog.courses, html`<div class="wb-proj-cards wb-ls-course-cards">${K.courses.map((/** @type {any} */ c) => courseCard(p.id, c, color))}</div>`, fill(C.catalog.coursesNote, { courses: String(K.courses.length), briefs: String(briefTotal) }))}
+    ${section(C.catalog.caseStudy, html`<div class="wb-proj-cards">${caseCard(p.id, color)}</div>`, C.catalog.caseStudyNote)}
     ${section(C.catalog.practice, html`<div class="wb-proj-cards">
       ${card(paths.learningCases(p.id), 'advisory', K.clinic.title, K.clinic.card, color)}
       ${card(paths.learningLab(p.id, K.lab.id), 'release', K.lab.title, K.lab.card, color)}
@@ -511,6 +530,7 @@ function briefsCoursePage(ctx, c) {
         <p class="wb-ls-none" data-empty="labs"><b>${C.course.noLabs}</b><span class="wb-muted">${C.course.noLabsText}</span></p>
       </section>
     </div>
+    ${section(C.course.caseStudy, html`<div class="wb-proj-cards">${caseCard(p.id, p.color)}</div>`)}
     ${section(C.course.outline, html`<div class="wb-ls-stack">${c.modules.map((/** @type {any} */ m, /** @type {number} */ i) => disclosure(m.title, html`
         ${pairs([
           [C.course.mechanisms, codeText(m.mechanisms)],
@@ -524,7 +544,7 @@ function briefsCoursePage(ctx, c) {
           <p class="wb-ls-question">${codeText(b.learnerQuestion)}</p>
           ${pairs([[C.course.investigate, codeText(b.investigation)], [C.course.counterexample, codeText(b.failureCounterexample)], [C.course.bring, codeText(b.evidenceObligation)]])}
         </article>`)}`, { id: `module-${m.id}`, group: 'modules', open: i === 0, meta: fill(C.course.module, { id: m.id }) }))}</div>`, fill(C.course.briefCounts, { modules: String(c.modules.length), briefs: String(count) }))}
-    ${onward(button(paths.learning(p.id), C.course.backCatalog), '')}`;
+    ${onward(button(paths.learning(p.id), C.course.backCatalog), button(paths.learningCaseStudy(p.id, Q.id), C.course.openCase, true))}`;
   return frame(ctx, { screen: 'course', entry: `course:${c.id}`, glyph: c.icon, title: c.title, body });
 }
 
@@ -920,4 +940,62 @@ export function referencePage(ctx) {
     ${section(W.citedBy, html`<div class="wb-ls-panel"><ul class="wb-ls-sources">${citedBy.map(({ c, m }) => html`<li><a href="${paths.learningCourse(p.id, c.id)}#module-${m.id}"><code>${m.id}</code> ${m.title}</a> <span class="wb-muted">${c.title}</span></li>`)}</ul></div>`)}
     ${onward(back, outLink(r.address, W.openDocument))}`;
   return frame(ctx, { screen: 'reference', entry: 'catalog', inside: true, glyph: 'basis', title: referenceLabel(r.id), crumbTitle: referenceCrumb(r.id), body });
+}
+
+/* ------------------------------------------------------------------ the shared case study */
+
+/** The evidence legend's words by kind (content/workbench-learning evidence). @type {Record<string, {label: string, icon: string, tone: string, proves: string}>} */
+const EVIDENCE = C.evidence;
+/** An evidence label: its glyph and its words, never its color alone; its title says what the kind can show. @param {string} kind */
+const evidenceTag = (kind) => {
+  const e = EVIDENCE[kind];
+  return html`<span class="${cx('wb-tag', e.tone !== 'green' && `wb-tag-${e.tone}`, 'wb-ls-evidence-tag')}" data-evidence="${kind}" title="${e.proves}">${icon(e.icon, 'wb-i-xs')}${e.label}</span>`;
+};
+/** Every lesson brief of a briefs course, with the course it belongs to. @type {Map<string, {title: string, course: string}>} */
+const briefCourse = new Map(K.courses.flatMap((/** @type {any} */ c) => (c.maturity === 'briefs' ? briefsOf(c).map((/** @type {any} */ b) => [b.id, { title: b.title, course: c.id }]) : [])));
+/** Every module of a briefs course, with the course it belongs to. @type {Map<string, {title: string, course: string}>} */
+const moduleCourse = new Map(K.courses.flatMap((/** @type {any} */ c) => (c.maturity === 'briefs' ? c.modules.map((/** @type {any} */ m) => [m.id, { title: m.title, course: c.id }]) : [])));
+
+/**
+ * The shared case study (designs/sidefx-learning-studio-enterprise-v04): the synthetic retail settlement case every
+ * briefs course uses, drawn as declared. Who depends on it, with the people diagram in a closed Reveal flow; the
+ * invariants, each a disclosure with its rule, its question, its briefs (each linking its place in its course) and its
+ * worked labs; one batch's path, its diagram open and the topology as the last part of its text version; the candidate
+ * providers with the modules that teach them; the scenarios, each a disclosure, their diagram in a closed Reveal flow
+ * and the feature file under Reveal code as a teaching example; and the legend of how the Studio labels evidence.
+ * @param {PageContext} ctx
+ */
+export function caseStudyPage(ctx) {
+  const d = /** @type {any} */ (ctx.data);
+  const p = d.project;
+  const W = C.case;
+  const plain = /** @type {SourceLanguage} */ (languageById('plain'));
+  const gherkin = /** @type {SourceLanguage} */ (languageById('gherkin'));
+  const tag = evidenceTag('teaching-example');
+  const reveal = html`<details class="wb-ls-rationale wb-ls-reveal"><summary>${icon('chev-right', 'wb-i-xs')}<span>${C.reveal.label}<span class="visually-hidden"> ${fill(C.reveal.for, { context: Q.feature.file })}</span></span></summary><div class="wb-ls-reveal-body">
+        <figure class="wb-ls-evidence" data-evidence="teaching-example"><figcaption class="wb-ls-evidence-meta">${tag}<b>${Q.feature.file}</b><span class="wb-ls-meta">${C.reader.languages.gherkin}</span></figcaption>
+        ${editorPanel(editor(Q.feature.file, gherkin, textLines(Q.feature.text, gherkin)))}</figure>
+      </div></details>`;
+  const body = html`
+    ${head('ledger', C.kickers.caseStudy, Q.title, Q.lede)}
+    <div class="wb-ls-primary">${html`<p class="wb-note wb-note-quiet">${icon('info', 'wb-i-sm')}<span>${codeText(Q.note)}</span></p>`}</div>
+    ${section(W.people, html`<div class="wb-ls-panel">${pairs(Q.people.map((/** @type {any} */ x) => [x.role, codeText(x.need)]))}${flowReveal({ diagram: Q.diagrams.people }, 'case:people', W.people)}</div>`)}
+    ${section(W.invariants, html`<div class="wb-ls-stack">${Q.invariants.map((/** @type {any} */ v, /** @type {number} */ i) => disclosure(v.title, pairs([
+      [W.rule, codeText(v.rule)],
+      [W.question, codeText(v.question)],
+      [W.briefs, html`<span class="wb-ls-inline-links">${v.briefs.map((/** @type {string} */ b) => html`<a href="${paths.learningCourse(p.id, /** @type {any} */ (briefCourse.get(b)).course)}#brief-${b.replace('.', '-')}"><code>${b}</code> ${/** @type {any} */ (briefCourse.get(b)).title}</a>`)}</span>`],
+      [W.labs, html`<span class="wb-muted">${v.labs.length ? v.labs.join(', ') : W.noLabs}</span>`],
+    ]), { id: `invariant-${v.id}`, group: 'invariant', open: i === 0 }))}</div>`)}
+    ${section(W.follow, diagramFigure({ diagram: Q.diagrams.follow }, 'case:follow', html`<p class="wb-ls-meta">${G.topology}</p>${editorPanel(editor(W.follow, plain, textLines(Q.follow.topology, plain)))}`), W.followNote, 'follow-one-batch')}
+    ${section(W.providers, html`<div class="wb-ls-panel wb-ls-stack"><p class="wb-ls-instruction">${codeText(Q.question)}</p>${pairs(Q.providers.map((/** @type {any} */ x) => [x.name, html`${codeText(x.role)}<span class="wb-ls-chips">${x.modules.map((/** @type {string} */ m) => {
+      const at = /** @type {any} */ (moduleCourse.get(m));
+      return html`<a class="wb-tag wb-tag-muted wb-ls-chip" href="${paths.learningCourse(p.id, at.course)}#module-${m}" title="${at.title}">${m}<span class="visually-hidden"> ${at.title}</span></a>`;
+    })}</span>`]))}</div>`, W.providersNote)}
+    ${section(W.scenarios, html`<div class="wb-ls-panel wb-ls-stack"><p>${W.scenariosText}</p>
+      <div class="wb-ls-stack">${Q.scenarios.map((/** @type {any} */ s, /** @type {number} */ i) => disclosure(s.title, html`<ul class="wb-ls-gherkin">${s.steps.map((/** @type {any} */ x) => html`<li><b>${x.keyword}</b> ${x.text}</li>`)}</ul><p class="wb-ls-meta"><code>@scenario:${s.tag}</code></p>`, { id: `scenario-${s.tag}`, group: 'scenario', open: i === 0 }))}</div>
+      ${flowReveal({ diagram: Q.diagrams.scenarios }, 'case:scenarios', W.scenarios)}
+      ${reveal}</div>`, W.scenariosNote)}
+    ${section(W.evidence, html`<div class="wb-ls-panel"><dl class="wb-ls-pairs wb-ls-legend">${Object.keys(EVIDENCE).map((kind) => html`<div><dt>${evidenceTag(kind)}</dt><dd>${EVIDENCE[kind].proves}</dd></div>`)}</dl></div>`, W.evidenceNote)}
+    ${onward(button(paths.learning(p.id), W.back), '')}`;
+  return frame(ctx, { screen: 'case-study', entry: 'catalog', inside: true, glyph: 'ledger', title: Q.title, body });
 }

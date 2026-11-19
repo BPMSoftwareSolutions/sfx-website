@@ -1,0 +1,353 @@
+{
+  "$schema": "../../contracts/editor/content/workbench-learning-case-study.schema.json",
+  "id": "retail-settlement",
+  "title": "Retail Settlement & Reconciliation",
+  "lede": "A regional retailer collects end-of-day settlement batches from its stores and passes them to a settlement partner. Each batch has to be identified, validated, accepted or rejected, and later reconciled against the partner’s confirmation. A partner’s acknowledgment isn’t that confirmation, so the system must not tell a store its batch has settled just because an acknowledgment arrived.",
+  "note": "This case is synthetic. No money moves, and no store, partner or cloud system is connected.",
+  "question": "If I remove this dependency, what required behavior fails?",
+  "people": [
+    {
+      "id": "store-operator",
+      "role": "Store operator",
+      "need": "An operator submits a supported batch and later needs to know whether it was received, accepted for processing, reconciled or rejected, or whether its outcome is still uncertain."
+    },
+    {
+      "id": "operations-team",
+      "role": "Operations team",
+      "need": "For any status the system shows, the team needs to see which partner, batch, execution and evidence support it."
+    },
+    {
+      "id": "integration-developer",
+      "role": "Integration developer",
+      "need": "A developer needs to change a supported transport or provider without rewriting what reconciliation means."
+    }
+  ],
+  "invariants": [
+    {
+      "id": "identity",
+      "title": "Identity",
+      "rule": "The same logical submission has a stable business identity, and an authorized caller whose scope is explicit.",
+      "question": "If this batch arrives twice, can we tell it’s the same submission, and do we know exactly who sent it and what they’re allowed to do?",
+      "briefs": [
+        "I03.2",
+        "I04.1",
+        "I04.3",
+        "X01.2"
+      ],
+      "labs": []
+    },
+    {
+      "id": "admission",
+      "title": "Admission",
+      "rule": "Only a valid, authorized submission is accepted. Accepting a request does not mean settling funds.",
+      "question": "What has to be true before we accept this batch, and what does accepting it promise the store?",
+      "briefs": [
+        "G02.1",
+        "I01.1",
+        "I04.3",
+        "I05.2"
+      ],
+      "labs": []
+    },
+    {
+      "id": "duplicate-effects",
+      "title": "Duplicate effects",
+      "rule": "Under the specified policy, competing callers cannot create two submissions with external consequences for the same admitted key.",
+      "question": "If two callers submit this batch at the same moment, could the partner receive it twice?",
+      "briefs": [
+        "G03.1",
+        "I01.3",
+        "R04.1"
+      ],
+      "labs": []
+    },
+    {
+      "id": "local-remote-truth",
+      "title": "Local vs remote truth",
+      "rule": "A local database commit cannot undo a remote effect, and a lost response may legitimately leave the outcome `UNCERTAIN`.",
+      "question": "If the partner’s reply is lost after we commit the claim, what do we actually know about this batch?",
+      "briefs": [
+        "G03.1",
+        "I01.3",
+        "I02.2",
+        "R04.1",
+        "X02.2"
+      ],
+      "labs": []
+    },
+    {
+      "id": "reconciliation",
+      "title": "Reconciliation",
+      "rule": "A settled or reconciled status requires evidence from the governing source, not an inference in the UI or a cached value.",
+      "question": "What evidence lets us tell the store this batch is reconciled, and where did that evidence come from?",
+      "briefs": [
+        "G03.2",
+        "G04.1",
+        "I02.1",
+        "I02.3",
+        "I03.3"
+      ],
+      "labs": []
+    },
+    {
+      "id": "data-protection",
+      "title": "Data protection",
+      "rule": "Personal or financial information is not disclosed to unauthorized clients or emitted into general-purpose telemetry.",
+      "question": "Who is allowed to see this batch’s details, and could those details leak into a log, a trace or a heap dump?",
+      "briefs": [
+        "G05.3",
+        "I05.2",
+        "I05.3",
+        "R02.3",
+        "R04.3"
+      ],
+      "labs": []
+    },
+    {
+      "id": "deployability",
+      "title": "Deployability",
+      "rule": "A new release can be inspected, verified, stopped or rolled back without pretending external side effects are reversible.",
+      "question": "If this release goes wrong after it has sent batches to the partner, what can we stop or roll back, and what can’t be undone?",
+      "briefs": [
+        "G07.2",
+        "G08.1",
+        "G08.2",
+        "G08.3",
+        "M01.3"
+      ],
+      "labs": []
+    },
+    {
+      "id": "portability",
+      "title": "Portability",
+      "rule": "A change in database, gateway, cache, deployment platform or language does not silently change the meaning of admission or reconciliation.",
+      "question": "If we replaced the database, the gateway or the language, would accepting or reconciling this batch still mean the same thing?",
+      "briefs": [
+        "G02.3",
+        "G04.3",
+        "M04.1",
+        "M04.3",
+        "X01.3",
+        "X02.1"
+      ],
+      "labs": []
+    }
+  ],
+  "follow": {
+    "unit": "topology",
+    "topology": "Store / external partner\n        ↓\nAPI contract + identity / permission policy\n        ↓\nSubmit settlement batch\n        ↓\nDurable claim + idempotency boundary\n        ↓\nBounded integration effect (partner)\n        ↓\nRecord received observation and reconcile with authoritative confirmation\n        ↓\nRead-only status / evidence view"
+  },
+  "providers": [
+    {
+      "name": "Apigee",
+      "role": "API gateway and traffic governance",
+      "modules": [
+        "G02",
+        "I04"
+      ]
+    },
+    {
+      "name": "GKE / Cloud Run",
+      "role": "candidate compute runtimes, evaluated independently",
+      "modules": [
+        "G01",
+        "I05",
+        "R03"
+      ]
+    },
+    {
+      "name": "Spanner",
+      "role": "candidate authoritative transaction store",
+      "modules": [
+        "G03"
+      ]
+    },
+    {
+      "name": "Memorystore",
+      "role": "candidate derived cache, never reconciliation authority",
+      "modules": [
+        "G04"
+      ]
+    },
+    {
+      "name": "Cloud Storage",
+      "role": "immutable or versioned artifact references",
+      "modules": [
+        "G05",
+        "I05"
+      ]
+    },
+    {
+      "name": "Terraform",
+      "role": "declarative resource provisioning",
+      "modules": [
+        "G06"
+      ]
+    },
+    {
+      "name": "Helm",
+      "role": "Kubernetes release/package projection",
+      "modules": [
+        "G07"
+      ]
+    },
+    {
+      "name": "Cloud Build/Deploy",
+      "role": "build and promotion mechanisms",
+      "modules": [
+        "G08"
+      ]
+    },
+    {
+      "name": "OpenTelemetry",
+      "role": "correlated operational signals",
+      "modules": [
+        "I05",
+        "R04"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "tag": "submit-eligible-batch",
+      "title": "Accept an authorized batch for processing",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "an authorized store submission with a valid batch contract"
+        },
+        {
+          "keyword": "When",
+          "text": "the batch submission is admitted"
+        },
+        {
+          "keyword": "Then",
+          "text": "one durable batch claim is available"
+        },
+        {
+          "keyword": "And",
+          "text": "the claim has an inspectable receipt"
+        }
+      ]
+    },
+    {
+      "tag": "refuse-unauthorized-submission",
+      "title": "Refuse a submission without the required authority",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a batch request whose caller lacks the required store permission"
+        },
+        {
+          "keyword": "When",
+          "text": "submission authorization is evaluated"
+        },
+        {
+          "keyword": "Then",
+          "text": "the submission is refused without a financial effect"
+        },
+        {
+          "keyword": "And",
+          "text": "a refusal receipt identifies the governing policy"
+        }
+      ]
+    },
+    {
+      "tag": "submit-once",
+      "title": "Prevent a competing submission from creating a second effect",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "two callers referring to the same eligible batch and version"
+        },
+        {
+          "keyword": "When",
+          "text": "the guarded submission claim is resolved"
+        },
+        {
+          "keyword": "Then",
+          "text": "at most one caller holds the admitted submission claim"
+        },
+        {
+          "keyword": "And",
+          "text": "the claim result records the competing state"
+        }
+      ]
+    },
+    {
+      "tag": "retain-uncertain-result",
+      "title": "Preserve uncertainty when the partner response is lost",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a committed submission claim and a missing partner response"
+        },
+        {
+          "keyword": "When",
+          "text": "the submission result is classified"
+        },
+        {
+          "keyword": "Then",
+          "text": "the local status remains uncertain rather than settled"
+        },
+        {
+          "keyword": "And",
+          "text": "a receipt records the unresolved remote-effect identity"
+        }
+      ]
+    },
+    {
+      "tag": "reconcile-authoritative-confirmation",
+      "title": "Establish reconciliation from admitted partner evidence",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a batch with a confirmed partner reconciliation record"
+        },
+        {
+          "keyword": "When",
+          "text": "the reconciliation evidence is admitted"
+        },
+        {
+          "keyword": "Then",
+          "text": "the batch is available as reconciled"
+        },
+        {
+          "keyword": "And",
+          "text": "the outcome references the partner confirmation evidence"
+        }
+      ]
+    },
+    {
+      "tag": "respond-from-authorized-state",
+      "title": "Read the batch status without inventing a settled outcome",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "an authorized status request and an outdated cache entry"
+        },
+        {
+          "keyword": "When",
+          "text": "the batch status is resolved"
+        },
+        {
+          "keyword": "Then",
+          "text": "the viewer receives an accurately qualified status"
+        },
+        {
+          "keyword": "And",
+          "text": "the response identifies the status source and freshness"
+        }
+      ]
+    }
+  ],
+  "feature": {
+    "file": "retail-settlement.feature",
+    "text": "# TEACHING PROPOSAL — NOT ADMITTED EXECUTION AUTHORITY\n# Synthetic retail settlement case. One scenario obligation per scenario;\n# each And step is a supporting signal, not a second independent outcome.\n@course:enterprise-platform-engineering\n@case:retail-settlement-reconciliation\nFeature: A store can submit and track a settlement batch\n  As an authorized retail operator\n  I want an accurate view of the settlement I submitted\n  So that I can distinguish receipt, processing and actual reconciliation\n\n  @scenario:submit-eligible-batch\n  Scenario: Accept an authorized batch for processing\n    Given an authorized store submission with a valid batch contract\n    When the batch submission is admitted\n    Then one durable batch claim is available\n    And the claim has an inspectable receipt\n\n  @scenario:refuse-unauthorized-submission\n  Scenario: Refuse a submission without the required authority\n    Given a batch request whose caller lacks the required store permission\n    When submission authorization is evaluated\n    Then the submission is refused without a financial effect\n    And a refusal receipt identifies the governing policy\n\n  @scenario:submit-once\n  Scenario: Prevent a competing submission from creating a second effect\n    Given two callers referring to the same eligible batch and version\n    When the guarded submission claim is resolved\n    Then at most one caller holds the admitted submission claim\n    And the claim result records the competing state\n\n  @scenario:retain-uncertain-result\n  Scenario: Preserve uncertainty when the partner response is lost\n    Given a committed submission claim and a missing partner response\n    When the submission result is classified\n    Then the local status remains uncertain rather than settled\n    And a receipt records the unresolved remote-effect identity\n\n  @scenario:reconcile-authoritative-confirmation\n  Scenario: Establish reconciliation from admitted partner evidence\n    Given a batch with a confirmed partner reconciliation record\n    When the reconciliation evidence is admitted\n    Then the batch is available as reconciled\n    And the outcome references the partner confirmation evidence\n\n  @scenario:respond-from-authorized-state\n  Scenario: Read the batch status without inventing a settled outcome\n    Given an authorized status request and an outdated cache entry\n    When the batch status is resolved\n    Then the viewer receives an accurately qualified status\n    And the response identifies the status source and freshness"
+  },
+  "diagrams": {
+    "people": "case-who-depends",
+    "follow": "case-follow-one-batch",
+    "scenarios": "case-scenarios"
+  }
+}

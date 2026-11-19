@@ -7,7 +7,7 @@
  * and the project page's, so it imports neither.
  */
 import { html, raw } from '../../lib/html.js';
-import { learningCopy, learningCatalog, learningReferences } from '../../content/workbench.js';
+import { learningCopy, learningCatalog, learningReferences, learningCaseStudy } from '../../content/workbench.js';
 import { icon } from './icons.js';
 import { paths } from './menus.js';
 import { fill } from './copy.js';
@@ -76,7 +76,7 @@ export function studioRows(id, where) {
 }
 
 /**
- * The palette's Learning Studio group: every entry (each course by its full title) and the interactive lesson, when this viewer sees the hosting
+ * The palette's Learning Studio group: every entry (each course by its full title), the interactive lesson, the case study and every reference, when this viewer sees the hosting
  * project (so its roles carry over). The palette draws it after the workbench's own groups.
  * @param {any} d @param {(href: string, ic: string, label: string, hint?: string, cls?: string) => unknown} item
  * @param {(label: string, items: unknown[]) => unknown} group
@@ -88,6 +88,8 @@ export function learningPalette(d, item, group) {
   return group(C.nav.label, [
     ...studioEntries(p.id).map((e) => item(e.href, e.icon, e.full, C.nav.label)),
     item(paths.learningLesson(p.id, interactiveCourse.id, lesson.id), 'inspect', fill(C.nav.lesson, { lesson: lesson.id, title: lesson.title }), interactiveCourse.title),
+    // The shared case study: in the palette and on the catalog's and the courses' cards, never in the sidebar.
+    item(paths.learningCaseStudy(p.id, learningCaseStudy.id), 'ledger', C.nav.caseStudy, C.nav.label),
     // Every reference opens in the studio's reader, as the design's palette lists them.
     ...[...learningReferences.references.keys()].map((r) => item(paths.learningReference(p.id, r), 'basis', referenceLabel(r), C.kickers.reference)),
   ]);

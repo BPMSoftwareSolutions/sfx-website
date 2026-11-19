@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-learning/v5.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-learning/v6.json",
   "title": "Learning Studio copy",
   "description": "Every word of the Learning Studio's chrome (src/content/workbench-learning.json; designs/learning-studio v0.9): the project that hosts it, each page's title and description, the sidebar's and the palette's words, the kickers, each page's headings, labels, notes and buttons, the Reveal code disclosure and its provenance labels, the source reader's words, states and language names, Analyze code's views and labels, and the code tooltips' kinds and keyboard help. The chrome only: what the studio teaches (paths, the course, the lesson, its investigations, the cases, the lab and the review) is content/workbench-learning-catalog's, and what a code term means is content/workbench-learning-hints'. A {name} in a message is filled with a value.",
-  "$comment": "v2 (designs/learning-studio v0.5 to v0.7): the course's investigations, the worked lab's sections, Reveal code (reveal) and the source reader (reader, the page learning-source). v3 (v0.8 and v0.9): Analyze code (analysis, the page learning-analysis, the reader's way to it and its unavailable state), the PowerShell profile's name and the code tooltips (hints). v4 (diagrams): the teaching diagram figure and its closed Reveal flow (diagram). v5 (designs/sidefx-learning-studio-enterprise-v04): the courses: the catalog's Courses section and counts, a briefs course's page (what is written, its worked labs and their empty state, mechanisms, what teams gain, references, a brief's counterexample) and the reference reader (learning-reference, its kicker, provenance, limits, excerpt and the ways back); the path's crosswalk heading.",
+  "$comment": "v2 (designs/learning-studio v0.5 to v0.7): the course's investigations, the worked lab's sections, Reveal code (reveal) and the source reader (reader, the page learning-source). v3 (v0.8 and v0.9): Analyze code (analysis, the page learning-analysis, the reader's way to it and its unavailable state), the PowerShell profile's name and the code tooltips (hints). v4 (diagrams): the teaching diagram figure and its closed Reveal flow (diagram). v5 (designs/sidefx-learning-studio-enterprise-v04): the courses: the catalog's Courses section and counts, a briefs course's page (what is written, its worked labs and their empty state, mechanisms, what teams gain, references, a brief's counterexample) and the reference reader (learning-reference, its kicker, provenance, limits, excerpt and the ways back); the path's crosswalk heading. v6 (designs/sidefx-learning-studio-enterprise-v04, the case study): the case study page (learning-case-study, its kicker, headings, notes and labels), its cards in the catalog and on a course page, its palette entry, the Gherkin language’s label, the diagram figure’s topology line and the evidence legend’s seven kinds.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -24,7 +24,9 @@
     "hints",
     "diagram",
     "analysis",
-    "reference"
+    "reference",
+    "case",
+    "evidence"
   ],
   "properties": {
     "$schema": {
@@ -47,7 +49,8 @@
         "learning-review",
         "learning-source",
         "learning-analysis",
-        "learning-reference"
+        "learning-reference",
+        "learning-case-study"
       ],
       "properties": {
         "learning": {
@@ -209,6 +212,22 @@
               "$ref": "#/$defs/words"
             }
           }
+        },
+        "learning-case-study": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "description"
+          ],
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/words"
+            },
+            "description": {
+              "$ref": "#/$defs/words"
+            }
+          }
         }
       }
     },
@@ -222,7 +241,8 @@
         "lesson",
         "card",
         "section",
-        "sectionNote"
+        "sectionNote",
+        "caseStudy"
       ],
       "properties": {
         "label": {
@@ -245,6 +265,9 @@
         },
         "sectionNote": {
           "$ref": "#/$defs/words"
+        },
+        "caseStudy": {
+          "$ref": "#/$defs/words"
         }
       }
     },
@@ -259,7 +282,8 @@
         "practice",
         "source",
         "analysis",
-        "reference"
+        "reference",
+        "caseStudy"
       ],
       "properties": {
         "catalog": {
@@ -285,6 +309,9 @@
         },
         "reference": {
           "$ref": "#/$defs/words"
+        },
+        "caseStudy": {
+          "$ref": "#/$defs/words"
         }
       }
     },
@@ -301,7 +328,9 @@
         "labsNone",
         "practice",
         "planned",
-        "plannedNote"
+        "plannedNote",
+        "caseStudy",
+        "caseStudyNote"
       ],
       "properties": {
         "lede": {
@@ -332,6 +361,12 @@
           "$ref": "#/$defs/words"
         },
         "plannedNote": {
+          "$ref": "#/$defs/words"
+        },
+        "caseStudy": {
+          "$ref": "#/$defs/words"
+        },
+        "caseStudyNote": {
           "$ref": "#/$defs/words"
         }
       }
@@ -423,7 +458,9 @@
         "benefit",
         "references",
         "counterexample",
-        "backCatalog"
+        "backCatalog",
+        "caseStudy",
+        "openCase"
       ],
       "properties": {
         "overview": {
@@ -508,6 +545,12 @@
           "$ref": "#/$defs/words"
         },
         "backCatalog": {
+          "$ref": "#/$defs/words"
+        },
+        "caseStudy": {
+          "$ref": "#/$defs/words"
+        },
+        "openCase": {
           "$ref": "#/$defs/words"
         }
       }
@@ -932,6 +975,7 @@
             "java",
             "yaml",
             "powershell",
+            "gherkin",
             "markdown",
             "plain"
           ],
@@ -949,6 +993,9 @@
               "$ref": "#/$defs/words"
             },
             "plain": {
+              "$ref": "#/$defs/words"
+            },
+            "gherkin": {
               "$ref": "#/$defs/words"
             }
           }
@@ -1461,6 +1508,330 @@
           }
         }
       }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "people",
+        "invariants",
+        "rule",
+        "question",
+        "briefs",
+        "labs",
+        "noLabs",
+        "follow",
+        "followNote",
+        "providers",
+        "providersNote",
+        "scenarios",
+        "scenariosNote",
+        "scenariosText",
+        "evidence",
+        "evidenceNote",
+        "back"
+      ],
+      "properties": {
+        "people": {
+          "$ref": "#/$defs/words"
+        },
+        "invariants": {
+          "$ref": "#/$defs/words"
+        },
+        "rule": {
+          "$ref": "#/$defs/words"
+        },
+        "question": {
+          "$ref": "#/$defs/words"
+        },
+        "briefs": {
+          "$ref": "#/$defs/words"
+        },
+        "labs": {
+          "$ref": "#/$defs/words"
+        },
+        "noLabs": {
+          "$ref": "#/$defs/words"
+        },
+        "follow": {
+          "$ref": "#/$defs/words"
+        },
+        "followNote": {
+          "$ref": "#/$defs/words"
+        },
+        "providers": {
+          "$ref": "#/$defs/words"
+        },
+        "providersNote": {
+          "$ref": "#/$defs/words"
+        },
+        "scenarios": {
+          "$ref": "#/$defs/words"
+        },
+        "scenariosNote": {
+          "$ref": "#/$defs/words"
+        },
+        "scenariosText": {
+          "$ref": "#/$defs/words"
+        },
+        "evidence": {
+          "$ref": "#/$defs/words"
+        },
+        "evidenceNote": {
+          "$ref": "#/$defs/words"
+        },
+        "back": {
+          "$ref": "#/$defs/words"
+        }
+      },
+      "$comment": "The case study page (designs/sidefx-learning-studio-enterprise-v04 data/copy.json case): its section headings and notes, the labels of an invariant’s rule, question, briefs and worked labs (noLabs: what a row with none says), and the way back."
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository-source",
+        "framework-standard",
+        "teaching-example",
+        "proposed-implementation",
+        "local-fixture-result",
+        "cloud-integration-result",
+        "learner-demonstration"
+      ],
+      "properties": {
+        "repository-source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "icon",
+            "tone",
+            "proves"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "icon": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,23}$",
+              "$comment": "A glyph of the workbench’s sprite."
+            },
+            "tone": {
+              "enum": [
+                "indigo",
+                "orchid",
+                "gold",
+                "green",
+                "muted"
+              ],
+              "$comment": "The workbench’s own tag variant; a label is its glyph and its words, never a color alone."
+            },
+            "proves": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "framework-standard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "icon",
+            "tone",
+            "proves"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "icon": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,23}$",
+              "$comment": "A glyph of the workbench’s sprite."
+            },
+            "tone": {
+              "enum": [
+                "indigo",
+                "orchid",
+                "gold",
+                "green",
+                "muted"
+              ],
+              "$comment": "The workbench’s own tag variant; a label is its glyph and its words, never a color alone."
+            },
+            "proves": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "teaching-example": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "icon",
+            "tone",
+            "proves"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "icon": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,23}$",
+              "$comment": "A glyph of the workbench’s sprite."
+            },
+            "tone": {
+              "enum": [
+                "indigo",
+                "orchid",
+                "gold",
+                "green",
+                "muted"
+              ],
+              "$comment": "The workbench’s own tag variant; a label is its glyph and its words, never a color alone."
+            },
+            "proves": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "proposed-implementation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "icon",
+            "tone",
+            "proves"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "icon": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,23}$",
+              "$comment": "A glyph of the workbench’s sprite."
+            },
+            "tone": {
+              "enum": [
+                "indigo",
+                "orchid",
+                "gold",
+                "green",
+                "muted"
+              ],
+              "$comment": "The workbench’s own tag variant; a label is its glyph and its words, never a color alone."
+            },
+            "proves": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "local-fixture-result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "icon",
+            "tone",
+            "proves"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "icon": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,23}$",
+              "$comment": "A glyph of the workbench’s sprite."
+            },
+            "tone": {
+              "enum": [
+                "indigo",
+                "orchid",
+                "gold",
+                "green",
+                "muted"
+              ],
+              "$comment": "The workbench’s own tag variant; a label is its glyph and its words, never a color alone."
+            },
+            "proves": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "cloud-integration-result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "icon",
+            "tone",
+            "proves"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "icon": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,23}$",
+              "$comment": "A glyph of the workbench’s sprite."
+            },
+            "tone": {
+              "enum": [
+                "indigo",
+                "orchid",
+                "gold",
+                "green",
+                "muted"
+              ],
+              "$comment": "The workbench’s own tag variant; a label is its glyph and its words, never a color alone."
+            },
+            "proves": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "learner-demonstration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "icon",
+            "tone",
+            "proves"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "icon": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,23}$",
+              "$comment": "A glyph of the workbench’s sprite."
+            },
+            "tone": {
+              "enum": [
+                "indigo",
+                "orchid",
+                "gold",
+                "green",
+                "muted"
+              ],
+              "$comment": "The workbench’s own tag variant; a label is its glyph and its words, never a color alone."
+            },
+            "proves": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        }
+      },
+      "$comment": "The evidence legend (designs/sidefx-learning-studio-enterprise-v04 data/copy.json evidence): the seven kinds of evidence the Studio labels, each by its glyph, tone, words and what it proves. A standard, an example and a run never share a label."
     }
   },
   "$defs": {
@@ -1483,7 +1854,8 @@
         "text",
         "step",
         "reveal",
-        "revealFor"
+        "revealFor",
+        "topology"
       ],
       "properties": {
         "tag": {
@@ -1512,9 +1884,12 @@
         },
         "revealFor": {
           "$ref": "#/$defs/words"
+        },
+        "topology": {
+          "$ref": "#/$defs/words"
         }
       },
-      "$comment": "The teaching diagram figure (designs/sidefx-learning-studio-enterprise-v04 data/copy.json diagram): its tag, the picker, the stop control and its note, the text version (step: {from} to {to}) and the Reveal flow disclosure (revealFor: {context})."
+      "$comment": "The teaching diagram figure (designs/sidefx-learning-studio-enterprise-v04 data/copy.json diagram): its tag, the picker, the stop control and its note, the text version (step: {from} to {to}) and the Reveal flow disclosure (revealFor: {context}). topology: the sentence before the case study’s topology figure in the text version."
     }
   }
 }

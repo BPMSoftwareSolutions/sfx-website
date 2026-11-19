@@ -345,3 +345,14 @@ a.wb-ls-chip:hover{color:var(--text);border-color:var(--line-2)}
   .wb-ls-crosswalk li{grid-template-columns:minmax(0,1fr)}
   .wb-ls-actions .wb-btn{white-space:normal;min-width:0;max-width:100%;height:auto}
 }
+
+/* The shared case study (designs/sidefx-learning-studio-enterprise-v04 scripts/expansion.css; src/views/workbench/learning.js
+ * caseStudyPage): the evidence legend, a scenario's steps, a platform choice's module chips. */
+.wb-ls-legend > div{grid-template-columns:max-content minmax(0,1fr);column-gap:14px}
+.wb-ls-legend dt{display:flex;align-items:center}
+.wb-ls-instruction{font-size:13.5px}
+.wb-ls-gherkin{display:grid;gap:4px;list-style:none;padding:0;font-size:13.5px}
+.wb-ls-pairs .wb-ls-chips{margin-top:6px}
+@container (max-width:600px){
+  .wb-ls-legend > div{grid-template-columns:minmax(0,1fr)}
+}

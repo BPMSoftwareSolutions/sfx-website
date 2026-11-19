@@ -3,7 +3,7 @@
  * The Learning Studio's routes under the project that hosts it (/p/{id}/learning and below; designs/learning-studio):
  * the catalog, a learning path, a course (the interactive one, or a course of lesson briefs), the interactive course's
  * source reader, its interactive lesson and the lesson's tabs, the incident clinic, a modernization lab, a capstone
- * review and a published reference in the studio's own reader. src/server/workbench/admin.js has already run the admin
+ * review, a published reference in the studio's own reader and the shared case study. src/server/workbench/admin.js has already run the admin
  * gate (role workbench) and the method guard (GET and HEAD only), and answered 404 for a project this viewer can't see.
  *
  * Every page draws declared content (content/workbench-learning-catalog). The only state is the request's own: a
@@ -18,6 +18,10 @@
  * reference a module names exists, and a reference the reader opens is a declared one; the reader's way back is the
  * course it was opened from, when that is a declared course, else the catalog. Nothing here reads a publisher: the
  * address is provenance, and the excerpt is the declared one.
+ *
+ * The case study (designs/sidefx-learning-studio-enterprise-v04): declared once (content/workbench-learning-case-study), and
+ * every brief, module and worked lab it names must exist and its scenarios must be the feature file's own, or the server
+ * does not start.
  *
  * Course source (INTEGRATION.md v0.6): a file is read only if the course declares it, from the one object the image
  * retains under its declared digest (content/workbench-learning-sources), and its bytes are checked against that digest
@@ -48,7 +52,7 @@ import { schemas as querySchemas, validators as queryValidators } from '../../ge
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/learning-sources.js').RetainedSource} RetainedSource */
 /** @typedef {import('../../lib/source-syntax.js').SyntaxToken} SyntaxToken */
-/** @typedef {'learning'|'learning-path'|'learning-course'|'learning-lesson'|'learning-cases'|'learning-lab'|'learning-review'|'learning-source'|'learning-analysis'|'learning-reference'} LearningKind */
+/** @typedef {'learning'|'learning-path'|'learning-course'|'learning-lesson'|'learning-cases'|'learning-lab'|'learning-review'|'learning-source'|'learning-analysis'|'learning-reference'|'learning-case-study'} LearningKind */
 /**
  * @typedef {{kind: 'learning', id: string}
  *   | {kind: 'learning-path', id: string, path: string}
@@ -59,7 +63,8 @@ import { schemas as querySchemas, validators as queryValidators } from '../../ge
  *   | {kind: 'learning-review', id: string, review: string}
  *   | {kind: 'learning-source', id: string, course: string, name: string}
  *   | {kind: 'learning-analysis', id: string, course: string, name: string}
- *   | {kind: 'learning-reference', id: string, reference: string}} LearningRoute
+ *   | {kind: 'learning-reference', id: string, reference: string}
+ *   | {kind: 'learning-case-study', id: string, study: string}} LearningRoute
  */
 /**
  * @typedef {{
@@ -110,6 +115,43 @@ function checkBriefCourses(catalog, references) {
       }
       for (const r of m.references) if (!references.has(r)) problems.push(`module ${m.id} uses reference ${r}, which is not declared`);
     }
+  }
+  if (problems.length) throw new Error(`Learning Studio content:\n${problems.map((p) => `  ${p}`).join('\n')}`);
+}
+
+/**
+ * Check the case study once, against the courses and itself: a brief or module no briefs course declares, a worked lab no
+ * course lists, a person or scenario declared twice, and a scenario the feature file does not say (its tag, title and
+ * steps, in order) are wrong content, and the server does not start with it.
+ * @param {any} catalog @param {any} study
+ */
+function checkCaseStudy(catalog, study) {
+  /** @type {string[]} */
+  const problems = [];
+  const briefs = new Set(), modules = new Set(), labs = new Set();
+  for (const c of catalog.courses) {
+    for (const l of [...(c.labs ?? []), ...(c.sharedLabs ?? [])]) labs.add(l);
+    if (c.maturity !== 'briefs') continue;
+    for (const m of c.modules) { modules.add(m.id); for (const b of m.briefs) briefs.add(b.id); }
+  }
+  /** @param {string[]} ids @param {string} what */
+  const unique = (ids, what) => { if (new Set(ids).size !== ids.length) problems.push(`the case study declares a ${what} twice`); };
+  unique(study.people.map((/** @type {any} */ p) => p.id), 'person');
+  unique(study.invariants.map((/** @type {any} */ v) => v.id), 'invariant');
+  unique(study.scenarios.map((/** @type {any} */ s) => s.tag), 'scenario');
+  for (const v of study.invariants) {
+    for (const b of v.briefs) if (!briefs.has(b)) problems.push(`invariant ${v.id} names brief ${b}, which no course declares`);
+    for (const l of v.labs) if (!labs.has(l)) problems.push(`invariant ${v.id} names worked lab ${l}, which no course lists`);
+  }
+  for (const p of study.providers) for (const m of p.modules) if (!modules.has(m)) problems.push(`provider ${p.name} names module ${m}, which no course declares`);
+  // Every scenario is the feature file's own: its tag, then its title, then its steps in order.
+  let at = 0;
+  const lines = study.feature.text.split('\n').map((/** @type {string} */ l) => l.trim());
+  /** @param {string} line */
+  const next = (line) => { const i = lines.indexOf(line, at); if (i >= 0) at = i + 1; return i >= 0; };
+  for (const s of study.scenarios) {
+    const said = next(`@scenario:${s.tag}`) && next(`Scenario: ${s.title}`) && s.steps.every((/** @type {any} */ x) => next(`${x.keyword} ${x.text}`));
+    if (!said) problems.push(`scenario ${s.tag} is not the feature file's own (its tag, title and steps, in order)`);
   }
   if (problems.length) throw new Error(`Learning Studio content:\n${problems.map((p) => `  ${p}`).join('\n')}`);
 }
@@ -193,19 +235,21 @@ function checkReferences(catalog, files, languages, languageOf) {
  *   languageOf: (path: string) => {classify: (text: string) => SyntaxToken[][]},
  *   hints: import('../../lib/code-hints.js').Glossary,
  *   references: {checked: string, references: ReadonlyMap<string, any>},
+ *   caseStudy: any,
  *   renderPage: (req: Req, res: Res, url: URL, viewer: Viewer, kind: LearningKind, page: {title: string, description: string}, data: Record<string, any>) => unknown,
  *   notFound: (req: Req, res: Res, url: URL) => unknown,
  * }} deps
  *   catalog and copy: content/workbench-learning-catalog and content/workbench-learning; sources: the retained objects
  *   (content/workbench-learning-sources); sourcePolicy: policy/learning-source, and languageOf the language it reads a
- *   path in; hints: the code tooltips' glossary (content/workbench-learning-hints); references: the published references (content/workbench-learning-references). All handed in by the composition
+ *   path in; hints: the code tooltips' glossary (content/workbench-learning-hints); references: the published references (content/workbench-learning-references); caseStudy: the shared case study (content/workbench-learning-case-study). All handed in by the composition
  *   root: server modules never import content.
  */
-export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, languageOf, hints, references, renderPage, notFound }) {
+export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, languageOf, hints, references, caseStudy, renderPage, notFound }) {
   const course = interactiveOf(catalog);
   /** Every course by id. */
   const courses = new Map(catalog.courses.map((/** @type {any} */ c) => [c.id, c]));
   checkBriefCourses(catalog, references.references);
+  checkCaseStudy(catalog, caseStudy);
   const files = retainSources({ files: course.source.files, objects: sources, maxBytes: sourcePolicy.maxBytes });
   checkReferences(catalog, files, Object.keys(sourcePolicy.languages), languageOf);
   // The glossary names only the reader's languages, and every term that spans tokens has its entry.
@@ -264,6 +308,8 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
         const from = typeof q.from === 'string' && q.from.startsWith('course:') ? q.from.slice('course:'.length) : undefined;
         return show('learning-reference', reference.title, { reference: reference.id, ...(from && courses.has(from) ? { from } : {}) });
       }
+      case 'learning-case-study':
+        return route.study === caseStudy.id ? show('learning-case-study', caseStudy.title, { study: caseStudy.id }) : notFound(req, res, url);
       case 'learning-source': {
         const file = route.course === course.id ? byName.get(route.name) : undefined;
         if (!file) return notFound(req, res, url);

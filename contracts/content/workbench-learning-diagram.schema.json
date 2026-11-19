@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v2.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v3.json",
   "title": "Learning Studio diagram",
   "description": "One teaching diagram (src/content/workbench-learning-diagrams/<id>.json), drawn by src/lib/learning-diagram.js in the visual system of policy/learning-diagram-theme: groups of nodes, the edges between them, notes under nodes and the named flows the animation follows (designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md). A diagram carries content and either grid cells or pinned geometry; it never carries colors or sizes. It is a teaching figure: it names the catalog units (a lesson, a brief or the lab) it draws, and nothing in it claims a deployment or a run. The loader lays every diagram out and lints it at startup.",
-  "$comment": "v1 (the design's diagram contract, admitted): derivedFrom names catalog units (lesson ids, or lab) in place of the design's source files. v2 (designs/sidefx-learning-studio-enterprise-v04): a unit may also be a lesson brief of a briefs course (G01.1, I04.2).",
+  "$comment": "v1 (the design's diagram contract, admitted): derivedFrom names catalog units (lesson ids, or lab) in place of the design's source files. v2 (designs/sidefx-learning-studio-enterprise-v04): a unit may also be a lesson brief of a briefs course (G01.1, I04.2). v3 (designs/sidefx-learning-studio-enterprise-v04, the case study): a unit may also be one the case study declares by its slug (a person, the topology, a scenario’s tag).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -27,7 +27,7 @@
       "const": "teaching-example"
     },
     "derivedFrom": {
-      "description": "The catalog units the diagram draws, read where the catalog keeps them: the ids of the course's lessons, or lab for the modernization lab. The catalog checks every unit exists at startup. A diagram says only what these say.",
+      "description": "The catalog units the diagram draws, read where the catalog keeps them: the ids of the course's lessons, a brief of a briefs course, lab for the modernization lab, or a unit the case study declares (a person's id, topology, a scenario's tag). The loader checks every unit exists at startup. A diagram says only what these say.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -41,7 +41,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "pattern": "^(?:[0-9]{2}\\.[0-9]{1,2}|[GIRMX][0-9]{2}\\.[0-9]{1,2}|lab)$"
+            "pattern": "^(?:[0-9]{2}\\.[0-9]{1,2}|[GIRMX][0-9]{2}\\.[0-9]{1,2}|lab|[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$"
           }
         }
       }
@@ -327,9 +327,9 @@
           },
           "unit": {
             "type": "string",
-            "pattern": "^(?:[0-9]{2}\\.[0-9]{1,2}|[GIRMX][0-9]{2}\\.[0-9]{1,2}|lab)$",
+            "pattern": "^(?:[0-9]{2}\\.[0-9]{1,2}|[GIRMX][0-9]{2}\\.[0-9]{1,2}|lab|[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$",
             "maxLength": 64,
-            "description": "The unit of derivedFrom this path traces (a lesson, or lab)."
+            "description": "The unit of derivedFrom this path traces (a lesson, a brief, lab, or a unit of the case study)."
           },
           "edges": {
             "type": "array",

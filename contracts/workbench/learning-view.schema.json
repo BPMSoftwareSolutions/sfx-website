@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/learning-view/v5.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-view/v6.json",
   "title": "Learning Studio: view data",
   "description": "The data the Learning Studio's views receive (page-context v32: workbench-learning and workbench-learning-*; designs/learning-studio v0.9): the shell's token, nav and network, the project that hosts the studio, and each page's own state: which path, course, lesson, lab, review or investigated file, a lesson's open tab, the answer a person chose in a GET form, the review dimensions marked, and the course files a page draws lines of, each with its state and, only when its bytes matched its declared digest, its text. What the studio teaches is declared content (content/workbench-learning-catalog) the views draw as it is; the chrome's words are content/workbench-learning's.",
-  "$comment": "No member is a learner record: nothing here is kept, scored, graded or counted, and no answer is anything but the index of a declared answer for the one request that chose it. v2 (designs/learning-studio v0.6 and v0.7): the source reader (source) and the files the lesson draws its sections and Reveal code from (lesson sources). v3 (designs/learning-studio v0.8): Analyze code (analysis), a file's published investigation and the files its Reveal code draws lines of. The code tooltips need no view data: a view resolves them from declared content (content/workbench-learning-hints and the lesson's notes) as it draws the code. v4 (designs/sidefx-learning-studio-enterprise-v04 diagrams): the diagrams the course (figures), the lesson's Explore tab and the lab place (figure). v5 (designs/sidefx-learning-studio-enterprise-v04 courses): course is any declared course (the interactive one or a course of lesson briefs), its figures keyed by the course's own module ids; reference, a published reference in the studio's own reader and the course it was opened from.",
+  "$comment": "No member is a learner record: nothing here is kept, scored, graded or counted, and no answer is anything but the index of a declared answer for the one request that chose it. v2 (designs/learning-studio v0.6 and v0.7): the source reader (source) and the files the lesson draws its sections and Reveal code from (lesson sources). v3 (designs/learning-studio v0.8): Analyze code (analysis), a file's published investigation and the files its Reveal code draws lines of. The code tooltips need no view data: a view resolves them from declared content (content/workbench-learning-hints and the lesson's notes) as it draws the code. v4 (designs/sidefx-learning-studio-enterprise-v04 diagrams): the diagrams the course (figures), the lesson's Explore tab and the lab place (figure). v5 (designs/sidefx-learning-studio-enterprise-v04 courses): course is any declared course (the interactive one or a course of lesson briefs), its figures keyed by the course's own module ids; reference, a published reference in the studio's own reader and the course it was opened from. v6 (designs/sidefx-learning-studio-enterprise-v04, the case study): caseStudy, the shared case study page and the case it names.",
   "$defs": {
     "project": {
       "type": "object",
@@ -504,6 +504,36 @@
         }
       },
       "$comment": "workbench-learning-reference: a published reference (content/workbench-learning-references) in the studio's own reader."
+    },
+    "caseStudy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "project",
+        "study"
+      ],
+      "properties": {
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/networkState"
+        },
+        "project": {
+          "$ref": "#/$defs/project"
+        },
+        "study": {
+          "$ref": "#/$defs/slug",
+          "$comment": "The case study’s id (content/workbench-learning-case-study id), the last segment of its address."
+        }
+      },
+      "$comment": "workbench-learning-case-study: the shared case study, declared once (content/workbench-learning-case-study), drawn as declared."
     },
     "figure": {
       "type": "object",

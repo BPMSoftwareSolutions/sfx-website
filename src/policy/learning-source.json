@@ -89,6 +89,26 @@
         }
       }
     },
+    "gherkin": {
+      "kind": "code",
+      "extensions": [".feature"],
+      "fences": ["gherkin", "cucumber"],
+      "tabWidth": 2,
+      "grammar": {
+        "rules": [
+          { "role": "plain", "pattern": "\\s+" },
+          { "role": "comment", "pattern": "(?<=(?:^|\\n)[ \\t]*)#.*" },
+          { "role": "string", "pattern": "(?<=(?:^|\\n)[ \\t]*)(?:\"\"\"[\\s\\S]*?(?:\"\"\"|$)|```[\\s\\S]*?(?:```|$))" },
+          { "role": "annotation", "pattern": "(?<=(?:^|\\n)[ \\t]*(?:@[^\\s@]+[ \\t]+)*)@[^\\s@]+" },
+          { "role": "keyword", "pattern": "(?<=(?:^|\\n)[ \\t]*)(?:Feature|Business Need|Ability|Rule|Background|Scenario(?: Outline| Template)?|Examples?|Scenarios):" },
+          { "role": "keyword", "pattern": "(?<=(?:^|\\n)[ \\t]*)(?:Given|When|Then|And|But|\\*)(?=[ \\t])" },
+          { "role": "string", "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\"" },
+          { "role": "property", "pattern": "<[^<>\\s](?:[^<>\\n]*[^<>\\s])?>" },
+          { "role": "punctuation", "pattern": "(?<!\\\\)\\|" },
+          { "role": "plain", "pattern": "[^\\s\"<|]+" }
+        ]
+      }
+    },
     "markdown": {
       "kind": "document",
       "extensions": [".md"],

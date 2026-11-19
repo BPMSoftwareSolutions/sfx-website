@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "case-follow-one-batch",
+  "kind": "teaching-example",
+  "derivedFrom": { "units": ["topology"] },
+  "title": "Settlement Topology",
+  "subtitle": ["Contract", "Claim", "Effect", "Evidence"],
+  "groups": [
+    { "id": "caller", "label": "Caller", "icon": "server", "nodes": ["store"] },
+    { "id": "submit", "label": "Submit a batch", "icon": "shield-check", "nodes": ["contract", "admission", "claim"] },
+    { "id": "confirm", "label": "Confirm and read", "icon": "refresh", "nodes": ["partner", "reconcile", "status"] }
+  ],
+  "nodes": [
+    { "id": "store", "label": "Store or partner", "icon": "server", "at": [0, 0] },
+    { "id": "contract", "label": "API contract", "lines": ["API contract"], "icon": "document", "at": [1, 0] },
+    { "id": "admission", "label": "Admission", "icon": "shield-check", "at": [1, 1] },
+    { "id": "claim", "label": "Durable claim", "icon": "database", "tone": "violet", "at": [1, 2] },
+    { "id": "partner", "label": "Settlement partner", "icon": "globe", "at": [2, 1] },
+    { "id": "reconcile", "label": "Reconciliation", "icon": "refresh", "tone": "violet", "at": [2, 2] },
+    { "id": "status", "label": "Status and evidence", "icon": "eye", "at": [2, 3] }
+  ],
+  "edges": [
+    { "id": "call", "from": "store", "to": "contract" },
+    { "id": "submit", "from": "contract", "to": "admission" },
+    { "id": "admit", "from": "admission", "to": "claim" },
+    { "id": "effect", "from": "claim", "to": "partner", "label": { "text": "Bounded integration effect", "icon": "bolt" } },
+    { "id": "observe", "from": "partner", "to": "reconcile" },
+    { "id": "show", "from": "reconcile", "to": "status" }
+  ],
+  "notes": [
+    { "node": "contract", "label": "identity / permission", "icon": "key" },
+    { "node": "claim", "label": "idempotency boundary", "icon": "shield-check" },
+    { "node": "reconcile", "label": "authoritative confirmation", "icon": "check-circle" },
+    { "node": "status", "label": "read-only", "icon": "lock" }
+  ],
+  "flow": ["call", "submit", "admit", "effect", "observe", "show"]
+}

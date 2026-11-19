@@ -14,6 +14,8 @@
  * the project's page and its Learning card, the catalog (every course's card), the path (its crosswalk), the course and every
  * file it links in the reader, every course of lesson briefs (its modules, briefs, references and diagrams) and every
  * published reference in the studio's own reader with the way back it was opened with,
+ * the shared case study (its people, invariants, path, providers, scenarios, feature file and evidence legend, and the cards
+ * and palette entry that reach it),
  * the lesson's five tabs, every answer of Predict, Check and each case's form (GET forms: the query is what the browser
  * would send), every Reveal code disclosure, the reader's way back from each tab, Analyze code from the reader and back,
  * the lab, and the capstone checklist with none, some and all of its dimensions marked, then cleared. On every page that
@@ -21,7 +23,7 @@
  * A second app retains one file's bytes changed and another's not at all, and the reader, Explore and Reveal code
  * (in a lesson and in Analyze code) draw them as held and missing. Undeclared ids and a project that does not host the
  * studio answer 404; a hostile query draws the page and no feedback. Every expectation comes from the content
- * (content/workbench-learning-catalog, content/workbench-learning, content/workbench-learning-hints, content/workbench-learning-references), the retained source
+ * (content/workbench-learning-catalog, content/workbench-learning, content/workbench-learning-hints, content/workbench-learning-references, content/workbench-learning-case-study), the retained source
  * (content/workbench-learning-sources), the reader's policy, the diagrams (content/workbench-learning-diagram,
  * policy/learning-diagram-theme) and the paths, never typed by hand. Nothing the studio does
  * admits a run or stores anything: the crawl asserts it against the fake API and the store.
@@ -37,7 +39,7 @@ import { diagramKit, learningDiagrams } from '../../src/policy/learning-diagram.
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { readQueryValues } from '../../src/lib/validate.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
-import { learningCopy, learningCatalog, learningSources, learningHints, learningReferences, workbenchProjects } from '../../src/content/workbench.js';
+import { learningCopy, learningCatalog, learningSources, learningHints, learningReferences, learningCaseStudy, workbenchProjects } from '../../src/content/workbench.js';
 import { bootIdentity, signIn } from './identity.js';
 import { startApp } from './server-harness.js';
 import { workbenchBrowser } from './workbench-admin.js';
@@ -51,6 +53,8 @@ const C = learningCopy;
 const K = learningCatalog;
 const P = C.project;
 /** The interactive-lesson course (Spring Bootcamp) and the courses of lesson briefs. */
+/** The shared case study (content/workbench-learning-case-study). @type {any} */
+const Q = learningCaseStudy;
 const R = K.courses.find((/** @type {any} */ c) => c.maturity === 'interactive-lesson');
 /** @type {any[]} */
 const BRIEFS = K.courses.filter((/** @type {any} */ c) => c.maturity === 'briefs');
@@ -66,8 +70,14 @@ const entryHrefs = {
   practice: [paths.learningCases(P), paths.learningLab(P, K.lab.id), paths.learningReview(P, K.review.id)],
 };
 const LESSON = paths.learningLesson(P, R.id, L.id);
+/** The case study's address, and the briefs course each brief and module it names belongs to. */
+const CASE = paths.learningCaseStudy(P, Q.id);
+/** @param {string} id */
+const courseOfBrief = (id) => BRIEFS.find((/** @type {any} */ c) => briefsOf(c).some((/** @type {any} */ b) => b.id === id));
+/** @param {string} id */
+const courseOfModule = (id) => BRIEFS.find((/** @type {any} */ c) => c.modules.some((/** @type {any} */ m) => m.id === id));
 const TABS = ['explore', 'predict', 'compare', 'explain', 'check'];
-const STUDIO_KEYS = ['workbench-learning', 'workbench-learning-path', 'workbench-learning-course', 'workbench-learning-lesson', 'workbench-learning-cases', 'workbench-learning-lab', 'workbench-learning-review', 'workbench-learning-source', 'workbench-learning-analysis', 'workbench-learning-reference'];
+const STUDIO_KEYS = ['workbench-learning', 'workbench-learning-path', 'workbench-learning-course', 'workbench-learning-lesson', 'workbench-learning-cases', 'workbench-learning-lab', 'workbench-learning-review', 'workbench-learning-source', 'workbench-learning-analysis', 'workbench-learning-reference', 'workbench-learning-case-study'];
 const ROLES = ['keyword', 'branch', 'type', 'function', 'annotation', 'string', 'comment'];
 /** Analyze code's views, in the order its words name them (content/workbench-learning analysis.lens). */
 const LENSES = Object.keys(C.analysis.lens);
@@ -264,11 +274,18 @@ const G = C.diagram;
 /** The stylesheet the studio's pages load, as the app serves it. */
 const STYLESHEET = '/css/workbench-learning.css';
 const css = fs.readFileSync(path.join(PUBLIC_DIR, STYLESHEET), 'utf8');
-/** Where the catalog places a diagram, and the page that draws it. @type {{section: string, diagram: string, flows: string[] | undefined, context: string, page: string}[]} */
+/**
+ * Where the catalog and the case study place a diagram, and the page that draws it; open: it stands in its section
+ * (the case study's Follow one batch), otherwise in a closed Reveal flow.
+ * @type {{section: string, diagram: string, flows: string[] | undefined, context: string, page: string, open?: boolean}[]}
+ */
 const placements = [
   ...K.courses.flatMap((/** @type {any} */ c) => c.modules.filter((/** @type {any} */ m) => m.diagram).map((/** @type {any} */ m) => ({ section: `module:${m.id}`, diagram: m.diagram, flows: undefined, context: m.title, page: c === R ? 'course' : `course:${c.id}` }))),
   ...(L.diagram ? [{ section: `lesson:${L.id}`, diagram: L.diagram.id, flows: L.diagram.flows, context: L.title, page: 'explore' }] : []),
   ...(K.lab.diagram ? [{ section: `lab:${K.lab.id}`, diagram: K.lab.diagram, flows: undefined, context: K.lab.title, page: 'lab' }] : []),
+  { section: 'case:people', diagram: Q.diagrams.people, flows: undefined, context: C.case.people, page: 'case' },
+  { section: 'case:follow', diagram: Q.diagrams.follow, flows: undefined, context: C.case.follow, page: 'case', open: true },
+  { section: 'case:scenarios', diagram: Q.diagrams.scenarios, flows: undefined, context: C.case.scenarios, page: 'case' },
 ];
 /** Which page a path is where diagrams are placed (the course, the lesson's Explore, also for a tab it does not declare, the lab), or ''. @param {string} at */
 function pageOf(at) {
@@ -278,6 +295,7 @@ function pageOf(at) {
   if (brief) return `course:${brief.id}`;
   if (u.pathname === LESSON) { const tab = u.searchParams.get('tab') ?? ''; return TABS.includes(tab) ? tab : 'explore'; }
   if (u.pathname === paths.learningLab(P, K.lab.id)) return 'lab';
+  if (u.pathname === CASE) return 'case';
   return '';
 }
 const REVEAL_END = '</figure></div></details>';
@@ -288,14 +306,26 @@ function revealFlows(html) {
     return { section: decode(m[2]), open: Boolean(m[1]), html: end < 0 ? '' : html.slice(m.index, end + REVEAL_END.length) };
   });
 }
+/**
+ * Every figure a page draws, in a Reveal flow (open: false) or standing in its section (open: true): its section and its
+ * html, from the figure to its end (a figure holds no other figure).
+ * @param {string} html
+ */
+function figuresOf(html) {
+  const revealed = revealFlows(html);
+  const standing = [...html.matchAll(/<figure class="dg-figure" data-evidence="teaching-example" data-diagram="[^"]*" data-section="([^"]*)">/g)]
+    .filter((m) => !revealed.some((r) => r.section === decode(m[1])))
+    .map((m) => ({ section: decode(m[1]), open: true, html: html.slice(m.index, html.indexOf('</figure>', m.index) + '</figure>'.length) }));
+  return [...revealed, ...standing];
+}
 
 /**
  * What a placed diagram draws, measured from the content against the standard: whether it is in a closed Reveal flow
- * named for what it is for (placed); an image with its own title and description, labeled a teaching example and
+ * named for what it is for, or standing open where it is placed open (placed); an image with its own title and description, labeled a teaching example and
  * animated, with no style of its own (described: its description is the diagram's own when it declares one, else the engine's, which names every node); one Trace radio per offered flow in order, the first checked, when it
  * has several (flows); a dot for every edge of every flow and a stop control (motion); and a text version of every group,
  * every offered flow's steps and every note (text).
- * @param {{section: string, diagram: string, flows: string[] | undefined, context: string}} p @param {{open: boolean, html: string}} drawn
+ * @param {{section: string, diagram: string, flows: string[] | undefined, context: string, open?: boolean}} p @param {{open: boolean, html: string}} drawn
  */
 function figureFacts(p, drawn) {
   const spec = /** @type {any} */ (learningDiagrams.get(p.diagram)).spec;
@@ -314,7 +344,8 @@ function figureFacts(p, drawn) {
   const radios = [...h.matchAll(/<input type="radio" class="dg-pick-input" name="[^"]+" value="(\d+)"( checked)?>/g)];
   const dots = flows.reduce((/** @type {number} */ n, /** @type {any} */ x) => n + x.edges.length, 0) * (diagramKit.theme.motion.dot.trail + 1);
   return {
-    placed: !drawn.open && h.includes(`<span class="visually-hidden"> ${G.revealFor.replace('{context}', p.context)}</span>`) && textOf(h.slice(0, h.indexOf('</summary>'))).includes(G.reveal)
+    placed: drawn.open === Boolean(p.open)
+      && (p.open || (h.includes(`<span class="visually-hidden"> ${G.revealFor.replace('{context}', p.context)}</span>`) && textOf(h.slice(0, h.indexOf('</summary>'))).includes(G.reveal)))
       && h.includes(`data-evidence="teaching-example" data-diagram="${p.diagram}" data-section="${p.section}"`),
     described: Boolean(ids) && /role="img"/.test(svg) && svg.includes(`<title id="${ids?.[1]}">${escaped(spec.title)}</title>`)
       && desc.length > 0 && (spec.description === undefined ? spec.nodes.every((/** @type {any} */ n) => desc.includes(n.label)) : desc === spec.description) && !/<style[\s>]|\sstyle=/.test(svg)
@@ -433,6 +464,8 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
       && K.courses.every((/** @type {any} */ c) => items.some((m) => decode(m[1]) === paths.learningCourse(P, c.id) && decode(m[2]) === c.title)));
     // Every declared reference opens in the studio's reader from the palette, named by its title.
     fact('paletteReachesReferences', [...learningReferences.references.values()].every((/** @type {any} */ r) => items.some((m) => decode(m[1]) === paths.learningReference(P, r.id) && decode(m[2]).includes(r.title))));
+    // The case study is in the palette (never the sidebar, whose rows are exactly the entries above).
+    fact('paletteReachesCaseStudy', items.some((m) => decode(m[1]) === CASE && decode(m[2]) === C.nav.caseStudy) && !rows.some((r) => decode(r[1]) === CASE));
   };
 
   // The catalog: the featured path, the course and practice cards, every planned path with the Soon badge and no link.
@@ -454,6 +487,17 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
     const said = textOf(cards[K.courses.indexOf(c)]?.[2] ?? '');
     return c.labs.length === 0 && c.sharedLabs.length === 0 && said.includes(C.catalog.labsNone) && !/interactive/i.test(said);
   }));
+  // The shared case study: a card under its own heading, linking it and saying what it is.
+  const caseCardHolds = (/** @type {string} */ block) => {
+    const m = /<a class="wb-proj-card[^"]*" href="([^"]*)">([\s\S]*?)<\/a>/.exec(block);
+    return Boolean(m) && decode(m?.[1] ?? '') === CASE && textOf(m?.[2] ?? '').includes(Q.title) && textOf(m?.[2] ?? '').includes(plain(Q.lede));
+  };
+  const caseOffered = (/** @type {string} */ html, /** @type {string} */ heading) => {
+    const at = html.indexOf(`<h2>${heading}</h2>`);
+    return at >= 0 && html.slice(at, html.indexOf('</section>', at));
+  };
+  const onCatalog = caseOffered(catalog.text, C.catalog.caseStudy);
+  fact('caseStudyCards', Boolean(onCatalog) && caseCardHolds(String(onCatalog)) && textOf(String(onCatalog)).includes(C.catalog.caseStudyNote) && !catalogLinks.some((h) => h.startsWith(`${paths.learning(P)}/case-studies/`) && h !== CASE));
   const planned = element(catalog.text, /<ul class="wb-ls-list">/, 'ul');
   fact('plannedSoon', K.planned.every((/** @type {any} */ x) => planned.includes(`<span>${x.title}</span><span class="wb-badge-soon">`)) && !/<a\s/.test(planned) && (planned.match(/<li>/g) ?? []).length === K.planned.length);
 
@@ -498,6 +542,10 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
     fact('coursesNotOverstated', said.includes(plain(c.lede)) && said.includes(plain(c.outcome)) && said.includes(C.course.status) && said.includes(C.course.statusText.replace('{briefs}', String(briefsOf(c).length)).replace('{modules}', String(c.modules.length))) && page.text.includes('data-maturity="brief"') && !/interactive lesson/i.test(said.replace(C.course.statusText.replace('{briefs}', String(briefsOf(c).length)).replace('{modules}', String(c.modules.length)), '')));
     const labs = element(page.text, /<section class="wb-ls-panel wb-ls-context"/, 'section');
     fact('labsHonest', labs.includes('data-empty="labs"') && textOf(labs).includes(C.course.noLabs) && textOf(labs).includes(C.course.noLabsText) && !labs.includes('wb-proj-card') && c.labs.length === 0 && c.sharedLabs.length === 0);
+    // The shared case: its card under its heading, and the page's way onward to it.
+    const shared = caseOffered(page.text, C.course.caseStudy);
+    const onward = element(page.text, /<nav class="wb-row wb-ls-actions"/, 'nav');
+    fact('caseStudyCards', Boolean(shared) && caseCardHolds(String(shared)) && hrefs(onward).includes(CASE) && textOf(onward).includes(C.course.openCase));
     fact('briefsDrawn', (page.text.match(/<details class="wb-ls-details" id="module-[A-Z]\d\d" name="modules"/g) ?? []).length === c.modules.length);
     const at = c.modules.map((/** @type {any} */ m) => page.text.indexOf(`<details class="wb-ls-details" id="module-${m.id}" name="modules"`));
     for (const [i, m] of c.modules.entries()) {
@@ -544,6 +592,81 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
     const page = await get('a reference opened without a way back', at);
     fact('referenceBack', JSON.stringify(backOfReference(page.text)) === JSON.stringify([paths.learning(P), C.reference.backCatalog]));
   }
+
+  // The shared case study, opened from the catalog's card: who depends on it, every invariant with the briefs that
+  // investigate it (each linked to its brief in its course) and its worked labs, one batch's path with the topology as the
+  // last part of its open diagram's text version, every provider with the modules that teach it, six scenarios and the
+  // feature file revealed as a teaching example, and the evidence legend with every kind.
+  const caseWalk = await get('the case study', CASE);
+  frame(caseWalk.text, 'catalog', true);
+  const cs = caseWalk.text;
+  const caseSaid = textOf(cs);
+  const CW = C.case;
+  fact('caseStudyPeople', caseSaid.includes(plain(Q.note)) && caseSaid.includes(Q.title) && caseSaid.includes(plain(Q.lede)) && caseSaid.includes(CW.people)
+    && Q.people.every((/** @type {any} */ x) => caseSaid.includes(x.role) && caseSaid.includes(plain(x.need))));
+  fact('caseStudyInvariants', caseSaid.includes(CW.invariants) && (cs.match(/<details class="wb-ls-details" id="invariant-[a-z-]+" name="invariant"/g) ?? []).length === Q.invariants.length);
+  for (const v of Q.invariants) {
+    const block = element(cs, new RegExp(`<details class="wb-ls-details" id="invariant-${v.id}" name="invariant"`), 'details');
+    const text = textOf(block);
+    const links = hrefs(block).filter((h) => h.startsWith('/'));
+    fact('caseStudyInvariants', block !== '' && text.includes(v.title) && text.includes(plain(v.rule)) && text.includes(plain(v.question)) && [CW.rule, CW.question, CW.briefs, CW.labs].every((x) => text.includes(x))
+      // Every brief is linked to its place in its course, which draws it, and says its id and title.
+      && v.briefs.every((/** @type {string} */ b) => {
+        const owner = courseOfBrief(b);
+        const brief = owner && briefsOf(owner).find((/** @type {any} */ x) => x.id === b);
+        const target = owner ? `${paths.learningCourse(P, owner.id)}#brief-${b.replace('.', '-')}` : '';
+        return Boolean(brief) && links.includes(target) && text.includes(`${b} ${plain(brief.title)}`) && (pages.get(target.split('#')[0]) ?? '').includes(` id="brief-${b.replace('.', '-')}" `);
+      }) && links.length === v.briefs.length
+      // The worked labs: none are declared yet, and the row says so.
+      && (v.labs.length === 0 ? text.includes(`${CW.labs}${CW.noLabs}`) && v.labs.length === 0 : v.labs.every((/** @type {string} */ l) => text.includes(l))));
+  }
+  const follow = element(cs, /<section id="follow-one-batch">/, 'section');
+  const followText = element(follow, /<details class="dg-text">/, 'details');
+  const topology = Q.follow.topology.split('\n');
+  const topologyLines = codeLines(element(followText, /<pre tabindex="0"/, 'pre')).filter((l) => l !== null);
+  fact('caseStudyFollow', follow !== '' && textOf(follow).includes(CW.follow) && textOf(follow).includes(CW.followNote) && !follow.includes('data-flow-reveal')
+    && follow.includes(`data-diagram="${Q.diagrams.follow}" data-section="case:follow"`) && textOf(followText).includes(G.topology)
+    // The topology is the last part of the text version: after the groups, the steps and the notes, drawn in the editor's style, line by line.
+    && followText.indexOf(G.topology) > followText.lastIndexOf('<ol class="dg-steps">') && followText.indexOf('<pre ') > followText.indexOf(G.topology) && followText.lastIndexOf('<pre ') === followText.indexOf('<pre ')
+    && textOf(followText.slice(followText.lastIndexOf('</pre>'))).trim() === ''
+    && JSON.stringify(topologyLines.map((l) => [l?.n, l?.text])) === JSON.stringify(topology.map((t, k) => [k + 1, t])));
+  const providers = element(cs, new RegExp(`<h2>${CW.providers}</h2>`), 'section');
+  const rowsOf = [...providers.matchAll(/<div><dt>([^<]*)<\/dt><dd>([\s\S]*?)<\/dd><\/div>/g)];
+  fact('caseStudyProviders', providers.includes(CW.providers) && textOf(providers).includes(plain(Q.question)) && textOf(providers).includes(CW.providersNote) && rowsOf.length === Q.providers.length
+    && Q.providers.every((/** @type {any} */ x, /** @type {number} */ i) => {
+      const row = rowsOf[i]?.[2] ?? '';
+      return decode(rowsOf[i]?.[1] ?? '') === x.name && textOf(row).includes(plain(x.role))
+        // Each module is a chip linking its module in its course, which draws it.
+        && JSON.stringify(hrefs(row)) === JSON.stringify(x.modules.map((/** @type {string} */ m) => `${paths.learningCourse(P, courseOfModule(m)?.id ?? '')}#module-${m}`))
+        && x.modules.every((/** @type {string} */ m) => (pages.get(paths.learningCourse(P, courseOfModule(m)?.id ?? '')) ?? '').includes(`id="module-${m}" `) && textOf(row).includes(courseOfModule(m)?.modules.find((/** @type {any} */ y) => y.id === m).title));
+    }));
+  const scenarios = [...cs.matchAll(/<details class="wb-ls-details" id="scenario-([a-z-]+)" name="scenario"( open)?>([\s\S]*?)<\/details>/g)];
+  fact('caseStudyScenarios', caseSaid.includes(CW.scenarios) && caseSaid.includes(CW.scenariosNote) && caseSaid.includes(CW.scenariosText) && scenarios.length === Q.scenarios.length
+    && Q.scenarios.every((/** @type {any} */ s, /** @type {number} */ i) => {
+      const block = scenarios[i]?.[3] ?? '';
+      const steps = [...block.matchAll(/<li><b>([^<]*)<\/b> ([^<]*)<\/li>/g)].map((m) => [decode(m[1]), decode(m[2])]);
+      return scenarios[i]?.[1] === s.tag && textOf(block).includes(s.title) && block.includes(`<code>@scenario:${s.tag}</code>`)
+        && JSON.stringify(steps) === JSON.stringify(s.steps.map((/** @type {any} */ x) => [x.keyword, x.text]));
+    }));
+  // The feature file, under Reveal code, closed, as a teaching example: its own lines, numbered, in Gherkin.
+  const revealed = element(cs, /<details class="wb-ls-rationale wb-ls-reveal">/, 'details');
+  const featureLines = codeLines(revealed).filter((l) => l !== null);
+  const featureText = Q.feature.text.split('\n');
+  fact('caseStudyFeature', revealed !== '' && textOf(revealed.slice(0, revealed.indexOf('</summary>'))).includes(C.reveal.label) && revealed.includes('<figure class="wb-ls-evidence" data-evidence="teaching-example">')
+    && textOf(revealed).includes(C.evidence['teaching-example'].label) && textOf(revealed).includes(Q.feature.file) && textOf(revealed).includes(C.reader.languages.gherkin)
+    && revealed.includes('data-wb-ls-language="gherkin"') && !revealed.includes('dg-figure') && !/<a\s/.test(revealed)
+    && JSON.stringify(featureLines.map((l) => [l?.n, l?.text])) === JSON.stringify(featureText.map((t, k) => [k + 1, t]))
+    // Its tags, keywords and comments are drawn in the shared palette's roles.
+    && ['annotation', 'keyword', 'comment'].every((role) => revealed.includes(`class="wb-ls-syn-${role}"`)) && cs.indexOf(revealed) > cs.indexOf(`<h2>${CW.scenarios}</h2>`));
+  const legend = element(cs, /<dl class="wb-ls-pairs wb-ls-legend">/, 'dl');
+  const kinds = Object.keys(C.evidence);
+  fact('caseStudyLegend', legend !== '' && caseSaid.includes(CW.evidence) && caseSaid.includes(CW.evidenceNote) && (legend.match(/<div>/g) ?? []).length === kinds.length
+    && kinds.every((k) => {
+      const e = C.evidence[k];
+      return legend.includes(`data-evidence="${k}"`) && legend.includes(`href="#i-${e.icon}"`) && textOf(legend).includes(`${e.label}${e.proves}`) && legend.includes(`title="${e.proves.replace(/'/g, '&#39;')}"`);
+    }));
+  const back = element(cs, /<nav class="wb-row wb-ls-actions"/, 'nav');
+  fact('caseStudyCards', hrefs(back).includes(paths.learning(P)) && textOf(back).includes(CW.back));
 
   // The reader: every declared file, through the course's own links, inside the course, with its provenance and a way
   // back; a code file whole, a Markdown file as a document; no link to the repository's host.
@@ -829,13 +952,14 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
     ['an undeclared lab', paths.learningLab(P, 'not-declared')],
     ['an undeclared review', paths.learningReview(P, 'not-declared')],
     ['an undeclared reference', paths.learningReference(P, 'not-declared')],
+    ['an undeclared case study', paths.learningCaseStudy(P, 'not-declared')],
     ['a course file under a course of lesson briefs', paths.learningSource(P, BRIEFS[0].id, nameOf(L.file))],
     ['a lesson under a course of lesson briefs', paths.learningLesson(P, BRIEFS[0].id, L.id)],
     ['an undeclared course file', paths.learningSource(P, R.id, 'Undeclared.java')],
     ['a course file under an undeclared course', paths.learningSource(P, 'not-declared', nameOf(L.file))],
     ['an investigation the course does not publish', paths.learningAnalysis(P, R.id, nameOf(other))],
     ['an investigation of an undeclared file', paths.learningAnalysis(P, R.id, 'Undeclared.java')],
-    ...(elsewhere ? [['a project that does not host the studio', paths.learning(elsewhere.id)], ['a course file under a project that does not host the studio', paths.learningSource(elsewhere.id, R.id, nameOf(L.file))],
+    ...(elsewhere ? [['a project that does not host the studio', paths.learning(elsewhere.id)], ['the case study under a project that does not host the studio', paths.learningCaseStudy(elsewhere.id, Q.id)], ['a course file under a project that does not host the studio', paths.learningSource(elsewhere.id, R.id, nameOf(L.file))],
       ['an investigation under a project that does not host the studio', paths.learningAnalysis(elsewhere.id, R.id, nameOf(R.analyses[0]?.file ?? L.file))]] : []),
   ]) await get(label, at, 404);
   fact('undeclaredNotFound', true);
@@ -846,7 +970,7 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   // Teaching diagrams: every page walked draws exactly the diagrams the catalog places on it, each as the standard asks,
   // and no Reveal code holds one; every declared diagram is drawn as often as it is placed.
   for (const [at, markup] of pages) {
-    const drawn = revealFlows(markup);
+    const drawn = figuresOf(markup);
     const here = placements.filter((p) => p.page === pageOf(at));
     fact('diagramsPlaced', drawn.length === here.length && (markup.match(/class="dg-figure"/g) ?? []).length === drawn.length && revealsOf(markup).every((r) => r.figures.every((x) => !x.includes('dg-figure'))));
     for (const p of here) {
@@ -857,7 +981,7 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
     if (here.length) fact('diagramsFont', fontAndRulesHold(markup));
   }
   for (const id of learningDiagrams.keys()) {
-    const sections = new Set([...pages].flatMap(([, markup]) => revealFlows(markup)).filter((x) => x.html.includes(`data-diagram="${id}"`)).map((x) => x.section));
+    const sections = new Set([...pages].flatMap(([, markup]) => figuresOf(markup)).filter((x) => x.html.includes(`data-diagram="${id}"`)).map((x) => x.section));
     fact('diagramsPlaced', sections.size === placements.filter((p) => p.diagram === id).length);
   }
   for (const k of ['diagramsPlaced', 'diagramsDescribed', 'diagramsFlows', 'diagramsMotion', 'diagramsText', 'diagramsFont']) assert.ok(k in facts, `the walk measured ${k}`);

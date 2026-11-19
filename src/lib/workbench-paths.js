@@ -57,6 +57,7 @@ export const SOURCE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/;
  *   | {kind: 'learning-source', id: string, course: string, name: string}
  *   | {kind: 'learning-analysis', id: string, course: string, name: string}
  *   | {kind: 'learning-reference', id: string, reference: string}
+ *   | {kind: 'learning-case-study', id: string, study: string}
  *   | {kind: 'projects'}
  *   | {kind: 'capabilities'}
  *   | {kind: 'network'}
@@ -122,6 +123,8 @@ export function workbenchPaths(base) {
     learningAnalysis: (id, course, name) => `${base}/p/${id}/learning/courses/${course}/source/${name}/analysis`,
     /** A published reference in the studio's own reader (designs/sidefx-learning-studio-enterprise-v04). @param {string} id @param {string} reference */
     learningReference: (id, reference) => `${base}/p/${id}/learning/references/${reference}`,
+    /** The shared case study (designs/sidefx-learning-studio-enterprise-v04). @param {string} id @param {string} study */
+    learningCaseStudy: (id, study) => `${base}/p/${id}/learning/case-studies/${study}`,
     projects: () => `${base}/projects`,
     capabilities: () => `${base}/capabilities`,
     network: () => `${base}/network`,
@@ -272,6 +275,7 @@ function learningRoute(id, rest) {
     if (what === 'labs') return { kind: 'learning-lab', id, lab: slug };
     if (what === 'reviews') return { kind: 'learning-review', id, review: slug };
     if (what === 'references') return { kind: 'learning-reference', id, reference: slug };
+    if (what === 'case-studies') return { kind: 'learning-case-study', id, study: slug };
     return null;
   }
   if (rest.length === 4 && what === 'courses' && sub === 'lessons' && LESSON_SLUG.test(lesson)) {

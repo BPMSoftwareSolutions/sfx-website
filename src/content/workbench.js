@@ -131,6 +131,13 @@ export const learningCatalog = Object.freeze((({ $schema, ...c }) => c)(loadCont
 export const learningReferences = (({ checked, references }) => Object.freeze({ checked, references: new Map(references.map((/** @type {any} */ r) => [r.id, Object.freeze(r)])) }))(loadContent('workbench-learning-references.json'));
 
 /**
+ * The shared retail settlement case study (content/workbench-learning-case-study; designs/sidefx-learning-studio-enterprise-v04):
+ * who depends on it, its invariants, the topology, the candidate providers, its scenarios and the feature file, declared once.
+ * @type {any}
+ */
+export const learningCaseStudy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-learning-case-study.json')));
+
+/**
  * The course source the image retains for the Learning Studio's reader (content/workbench-learning-sources): each file's
  * exact text under the digest of its bytes, checked against the catalog's declared digests before anything draws it.
  * @type {Readonly<Record<string, string>>}

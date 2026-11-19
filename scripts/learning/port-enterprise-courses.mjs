@@ -127,7 +127,7 @@ for (const section of placements.values()) {
   fs.writeFileSync(path.join(DIAGRAMS, `${section.diagram}.json`), text);
   const file = `src/content/workbench-learning-diagrams/${section.diagram}.json`;
   if (!registered.has(file)) added.push({
-    schema: 'https://www.sidefx.io/contracts/content/workbench-learning-diagram/v2.json',
+    schema: 'https://www.sidefx.io/contracts/content/workbench-learning-diagram/v3.json',
     file,
     description: `A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): ${section.diagram}, laid out and linted at startup and drawn by src/lib/learning-diagram.js.`,
   });

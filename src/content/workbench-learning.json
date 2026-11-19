@@ -41,6 +41,10 @@
     "learning-reference": {
       "title": "Reference",
       "description": "Read what a published source says, where it comes from and what it can and can’t support."
+    },
+    "learning-case-study": {
+      "title": "Case study",
+      "description": "Follow one settlement batch, and see what must stay true, who depends on it and the scenarios to test."
     }
   },
   "nav": {
@@ -50,7 +54,8 @@
     "lesson": "Lesson {lesson} · {title}",
     "card": "The principal engineering path, six courses and practice labs.",
     "section": "Learning",
-    "sectionNote": "Paths, courses and practice"
+    "sectionNote": "Paths, courses and practice",
+    "caseStudy": "Case study: Retail Settlement"
   },
   "kickers": {
     "catalog": "Learning Studio",
@@ -60,7 +65,8 @@
     "practice": "Practice",
     "source": "Course source",
     "analysis": "Analyze code",
-    "reference": "Reference"
+    "reference": "Reference",
+    "caseStudy": "Case study"
   },
   "catalog": {
     "lede": "Read real code and incident reports, then decide what you’d change and how you’d test it.",
@@ -72,7 +78,9 @@
     "labsNone": "no worked lab yet",
     "practice": "Practice",
     "planned": "Planned paths",
-    "plannedNote": "No lessons written yet"
+    "plannedNote": "No lessons written yet",
+    "caseStudy": "Shared case study",
+    "caseStudyNote": "Every new course uses it"
   },
   "path": {
     "progression": "Progression",
@@ -116,7 +124,9 @@
     "benefit": "What product teams gain",
     "references": "References",
     "counterexample": "Counterexample",
-    "backCatalog": "Back to the catalog"
+    "backCatalog": "Back to the catalog",
+    "caseStudy": "The shared case",
+    "openCase": "Read the case study"
   },
   "lesson": {
     "open": "Open lesson {lesson}",
@@ -223,6 +233,7 @@
       "java": "Java",
       "yaml": "YAML",
       "powershell": "PowerShell",
+      "gherkin": "Gherkin",
       "markdown": "Markdown",
       "plain": "Plain text"
     }
@@ -282,7 +293,8 @@
     "text": "Read it as text",
     "step": "{from} to {to}",
     "reveal": "Reveal flow",
-    "revealFor": "for {context}"
+    "revealFor": "for {context}",
+    "topology": "The topology as the case’s architecture notes draw it"
   },
   "analysis": {
     "title": "{file} · {symbol}",
@@ -360,6 +372,69 @@
     "evidence": {
       "label": "Published reference",
       "proves": "What a standard requires or what a provider documents."
+    }
+  },
+  "case": {
+    "people": "Who depends on it",
+    "invariants": "What must stay true",
+    "rule": "The rule",
+    "question": "Ask",
+    "briefs": "Lesson briefs",
+    "labs": "Worked labs",
+    "noLabs": "—",
+    "follow": "Follow one batch",
+    "followNote": "No provider is assumed",
+    "providers": "Platform choices, only when needed",
+    "providersNote": "Candidates, not requirements",
+    "scenarios": "Scenarios",
+    "scenariosNote": "A teaching proposal. Nothing here runs.",
+    "scenariosText": "Six scenarios, each with one expected outcome. They describe what to test. They don’t authorize a payment, a partner integration, a deployment or any money movement.",
+    "evidence": "How the Studio labels evidence",
+    "evidenceNote": "A standard, an example and a run never share a label",
+    "back": "Back to the catalog"
+  },
+  "evidence": {
+    "repository-source": {
+      "label": "Repository source",
+      "icon": "file",
+      "tone": "indigo",
+      "proves": "These exact lines exist at this revision."
+    },
+    "framework-standard": {
+      "label": "Published reference",
+      "icon": "basis",
+      "tone": "orchid",
+      "proves": "What a standard requires or what a provider documents."
+    },
+    "teaching-example": {
+      "label": "Teaching example",
+      "icon": "proposal",
+      "tone": "gold",
+      "proves": "An illustration of a concept. It isn’t production code and hasn’t run."
+    },
+    "proposed-implementation": {
+      "label": "Proposed implementation",
+      "icon": "pencil",
+      "tone": "gold",
+      "proves": "A design someone could build. It isn’t in any repository yet."
+    },
+    "local-fixture-result": {
+      "label": "Fixture result",
+      "icon": "fixture",
+      "tone": "green",
+      "proves": "What one isolated test did when it actually ran."
+    },
+    "cloud-integration-result": {
+      "label": "Cloud result",
+      "icon": "cloud",
+      "tone": "green",
+      "proves": "What a provider did in an authorized environment, at that time."
+    },
+    "learner-demonstration": {
+      "label": "Your demonstration",
+      "icon": "explanation",
+      "tone": "muted",
+      "proves": "What you showed, how much help you had and under what conditions."
     }
   }
 }
