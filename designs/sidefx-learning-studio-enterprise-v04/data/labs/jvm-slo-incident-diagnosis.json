@@ -1,0 +1,464 @@
+{
+  "$schema": "../../contracts/lab-lesson.draft.schema.json",
+  "id": "jvm-slo-incident-diagnosis",
+  "number": "04",
+  "course": "reliability-performance",
+  "alsoIn": [],
+  "title": "The service is responding, but people are waiting",
+  "lede": "Settlement lookups are slow, but the dashboard looks mostly normal and the service keeps answering. Before anyone raises the heap or the HTTP timeout, find out where the time actually goes.",
+  "level": "Senior → Principal",
+  "mechanisms": [
+    "JVM profiling",
+    "Thread dumps",
+    "Garbage collection",
+    "Timeouts",
+    "Bulkheads",
+    "SLO",
+    "Tracing"
+  ],
+  "competencies": [
+    "PE-02",
+    "PE-04",
+    "PE-06",
+    "PE-07"
+  ],
+  "relatedBriefs": [
+    "R01.2",
+    "R02.1",
+    "R02.2",
+    "R04.2",
+    "R04.3"
+  ],
+  "sourceDocument": "labs/04-jvm-slo-incident-diagnosis.md",
+  "status": "An authored lesson design. Its timelines are simulated teaching cases. Nothing has been deployed or run for it: no JVM has been profiled, no GKE workload has been executed and no repository test has been run.",
+  "story": [
+    "A retail support team reports that settlement lookups are taking a long time. The API’s infrastructure dashboard looks mostly normal. CPU usage is moderate, and the service returns HTTP responses. But customers sometimes wait so long that they give up.",
+    "The developer’s first thought is, “Let’s increase the JVM heap and the HTTP timeout.”",
+    "Before we change either setting, what do we need to know?"
+  ],
+  "explore": {
+    "intro": [
+      "Think of a request’s time as a series of intervals, from the moment it’s admitted to the moment the response reaches the client. A single response-time number can’t tell you which interval is growing.",
+      "Each kind of evidence answers a different question. A thread dump shows which threads are blocked or waiting at the moment it’s taken. An allocation profile and a GC log help you tell allocation pressure apart from CPU contention. An end-to-end trace can tie those measurements to one particular request, but only if each service passes the trace context along and the spans you need were actually collected.",
+      "Then read real code that waits on a remote service. In `sfx-springboot`, `HostGateway` is the only way the app talks to the SideFX Host, the remote API that admits and runs its work. Every request it sends gets a deadline, and one of its tests stalls a response on purpose. As you read, ask what each deadline protects, and what the test would and wouldn’t prove if it passed."
+    ],
+    "path": "request-intervals",
+    "reveals": [
+      {
+        "title": "How `HostGateway` puts a deadline on each request",
+        "kind": "repository-source",
+        "code": [
+          "gateway-read-deadline",
+          "admission-uncertain"
+        ],
+        "note": "Start at line 220: each request gets a deadline, either the operation’s own `timeoutSeconds` or the policy’s `requestTimeoutSeconds`. The comment on line 224 says Spring applies it to the headers and the complete body, so a response that trickles in is still cut off. Then look at lines 261 to 266. An admission is the call that asks the Host to start a run, and line 219 flags it. For an admission, any failure in these lines other than a 4xx refusal becomes `UNCERTAIN`: the client can’t tell whether the Host accepted it. The deadline bounds how long this client waits. It doesn’t stop any work on the Host, and none of these lines shows how long a real call takes."
+      },
+      {
+        "title": "How an event stream is bounded and cancelled",
+        "kind": "repository-source",
+        "code": [
+          "stream-bounds",
+          "stream-deadlines",
+          "stream-cancellation",
+          "event-limit"
+        ],
+        "note": "An open stream can keep you waiting in two ways: it can go quiet, or it can keep sending a little at a time and never finish. `StreamBounds` holds a limit for each, and it refuses any limit below 1. The idle timer on line 134, started again before every read, catches a quiet stream. The wall-time timer on line 131 catches one that never finishes. Each records its reason and closes the stream. The caller can also stop the wait with its `StreamCancellation` handle. While the request is pending, closing the handle cancels it (line 123); once the stream is open, it closes the stream (line 125). Closing the stream ends this client’s observation. It doesn’t ask the Host to stop the run."
+      },
+      {
+        "title": "A test whose stub stalls after sending the headers",
+        "kind": "repository-source",
+        "code": [
+          "test-setup",
+          "stalled-admission-test"
+        ],
+        "note": "The setup lowers `requestTimeoutSeconds` to 1 (line 36). The stub sends `202` headers at once, then writes a space every 150 ms (lines 95 and 96). A deadline that covered only the headers would never fire here, and an idle timer of a second wouldn’t either, because a byte arrives every 150 ms. The test expects the call to end in under 3 seconds with `UNCERTAIN`, after exactly one request. If it passes, what has it shown? That this client stops waiting when one stub on one machine stalls one call. It says nothing about production JVM throughput, behavior under concurrent load or cloud reliability. And reading the test isn’t running it: it counts as a result only once someone has actually run it."
+      },
+      {
+        "title": "Virtual threads: cheaper waiting, same capacity",
+        "kind": "teaching-example",
+        "code": [
+          "virtual-threads"
+        ],
+        "note": "This is a Java syntax illustration, not code from the SideFX repository, and it has never run. A virtual thread makes each blocking wait cheaper for the JVM. It doesn’t remove a constrained JDBC pool, an overloaded backend, lock contention, network quotas or a slow remote provider. So the question doesn’t change: which resource is actually saturated?"
+      },
+      {
+        "title": "OpenTelemetry semantic conventions",
+        "kind": "framework-standard",
+        "reference": "otel-conventions",
+        "note": "OpenTelemetry’s semantic conventions give common names to kinds of operations and data, for traces, metrics, logs, profiles and resources. The benefit the page describes is one naming scheme across a codebase, its libraries and its platforms. If every client in the request path follows it, the gateway’s spans, the database client’s spans and the partner client’s spans use the same names for the same things. Tying those spans to one slow request still depends on each service passing the trace context along. A convention doesn’t record a trace or prove a customer’s request was fulfilled, and keeping bearer tokens and settlement data out of your attributes is still your design’s job."
+      }
+    ],
+    "terms": [
+      {
+        "id": "set-read-timeout",
+        "label": "setReadTimeout",
+        "kind": "Spring `JdkClientHttpRequestFactory` method",
+        "meaning": "Spring documents it as the read timeout of the underlying Java `HttpClient`, given as a `Duration`. Without it, the system’s default timeout applies.",
+        "whyHere": "Line 225 hands the deadline from line 220 to the request factory, and line 222 keeps one client for each deadline value. The comment on line 224 says what that covers: Spring’s `TimeoutHandler` bounds the headers and the complete body, and closes a slow stream at the deadline.",
+        "limit": "That full-body behavior comes from Spring’s implementation, as the comment describes it; the Javadoc only calls this a read timeout. So the project relies on its own test to check it, and that test is evidence only once it has been run against the Spring version you ship. The deadline stops this client from waiting. It doesn’t stop the Host’s work or tell you whether the Host accepted the request.",
+        "proof": "Run a stub that sends headers and then trickles the body, as `fullBodyDeadlineStopsSlowResponseAndAdmissionStaysUncertain` does, and record how long the call took and what it reported. Then add a case where the stub stalls before sending any headers, and check that the same deadline ends that call too."
+      },
+      {
+        "id": "uncertain",
+        "label": "UNCERTAIN",
+        "kind": "`HostException.Disposition` value in `sfx-springboot`",
+        "meaning": "The disposition the gateway reports when it can’t tell whether the Host accepted an admission. The Host may have started the run, or it may not have.",
+        "whyHere": "For an admission, lines 261 to 266 report a server error, an unexpected status or any other failure during the call as `UNCERTAIN`, where other operations would get `UNAVAILABLE` or `INCOMPATIBLE`. Only a 4xx answer gets `REFUSED`. The stalled-response test expects `UNCERTAIN` on line 101.",
+        "limit": "It records what the client doesn’t know; it doesn’t find out. The Host may still have admitted the run, so the outcome has to be settled later by asking the Host what it actually did. A timeout here isn’t evidence that the work was cancelled.",
+        "proof": "Assert the disposition and count the requests the stub received, as lines 100 to 103 do. Then trace how the caller, and in the end the customer, learns what the Host actually did."
+      },
+      {
+        "id": "max-seconds",
+        "label": "maxSeconds",
+        "kind": "`HostGateway.StreamBounds` record component",
+        "meaning": "The total time, in seconds, that an accepted event stream may stay open. It’s a wall-time limit.",
+        "whyHere": "Line 131 schedules a single timer once the response has passed its status and header checks. When it fires, it records the reason `limit` and closes the stream, however steadily bytes were arriving.",
+        "limit": "Its clock starts only after the response is accepted; the wait before that is bounded by `requestTimeoutSeconds` on lines 120 and 124. Reaching the limit ends this client’s observation, not the run it was watching.",
+        "proof": "Point the stream at a stub that never goes quiet for as long as `keepaliveTimeoutSeconds` and never finishes. Check that `follow` drops the stream with the reason `limit` once `maxSeconds` has passed. Send fewer than `maxEvents` events. The event cap reports `limit` too (line 61 of `EventStreamParser`), so otherwise the test could pass for the wrong reason."
+      },
+      {
+        "id": "keepalive-timeout-seconds",
+        "label": "keepaliveTimeoutSeconds",
+        "kind": "`HostGateway.StreamBounds` record component",
+        "meaning": "How many seconds an open event stream may go without delivering a single byte. It’s an idle-time limit.",
+        "whyHere": "Line 134 starts an idle timer before every read, and line 136 cancels it as soon as the read returns. If the timer fires first, it records the reason `idle` and closes the stream.",
+        "limit": "It catches silence, not slowness. A server that sends a byte just often enough keeps restarting the timer, which is why the stream also has the wall-time limit, `maxSeconds`.",
+        "proof": "Point the stream at a stub that answers `200` with a `text/event-stream` content type and then goes quiet. Check that `follow` drops the stream with the reason `idle` once `keepaliveTimeoutSeconds` has passed. Keep `keepaliveTimeoutSeconds` shorter than `maxSeconds`, or the wall-time limit fires first."
+      },
+      {
+        "id": "attach",
+        "label": "attach",
+        "kind": "`StreamCancellation` method in `sfx-springboot`",
+        "meaning": "Stores the action that closing the caller’s cancellation handle will run, replacing any action stored before. If the handle is already closed, the action runs straight away.",
+        "whyHere": "Line 123 attaches an action that cancels the pending request. Line 125 replaces it with one that closes the open stream. Whenever the caller closes the handle, the wait stops at whichever stage it has reached. On the way out, line 151 calls `detach`, so a later `close` has nothing to run.",
+        "limit": "Cancelling stops this client from waiting and reading. It doesn’t ask the Host to stop the run, and it tells nobody what the Host has done.",
+        "proof": "Close the handle while a stub stream is open and quiet, and check that `follow` returns promptly, reports nothing to its consumer and makes only one request."
+      },
+      {
+        "id": "send-response-headers",
+        "label": "sendResponseHeaders",
+        "kind": "JDK `HttpExchange` method (`com.sun.net.httpserver`)",
+        "meaning": "Starts the response by sending the status code and headers. A response length of 0 means chunked transfer encoding: any amount of body can follow, until the handler closes the response stream.",
+        "whyHere": "Line 95 sends `202` headers with a length of 0. The handler then writes one space every 150 ms, 30 times, so the body would take at least 4.5 seconds to finish, long after the test’s 1-second deadline.",
+        "limit": "This is the JDK’s built-in HTTP server on the loopback address. Its timing tells you nothing about a real network, a gateway or a partner under load.",
+        "proof": "Move the stall before this call, so no headers arrive, and check that the deadline still ends the call. Once both cases have run, together they show that the deadline covers the headers and the body."
+      },
+      {
+        "id": "new-virtual-thread-per-task-executor",
+        "label": "newVirtualThreadPerTaskExecutor",
+        "kind": "JDK `Executors` factory method, Java 21",
+        "meaning": "Creates an executor that starts a new virtual thread for each task. The JDK documents that the number of threads it creates is unbounded.",
+        "whyHere": "The teaching example uses it to illustrate that the JVM can hold many blocking waits cheaply. The repository test uses it too, on line 34, but only to run the stub Host’s request handlers; nothing in the test measures them.",
+        "limit": "Cheap threads don’t add database connections, backend capacity or network quota, and they don’t make a slow provider faster. Because the executor sets no limit of its own, any cap on concurrent work has to come from somewhere else.",
+        "proof": "Compare where the same slow requests wait before and after the change: thread states, time spent waiting for a pool connection, and spans for the remote wait. If the wait has only moved to the pool or the provider, the bottleneck is still there."
+      },
+      {
+        "id": "try-acquire",
+        "label": "tryAcquire",
+        "kind": "JDK `Semaphore` method (`java.util.concurrent`)",
+        "meaning": "Takes a permit if one becomes available within the given waiting time. It returns `false` if the time runs out first. It throws `InterruptedException` if the thread is interrupted, whether before the call or while it waits.",
+        "whyHere": "In the teaching example, a call must take one of the `MAX_PARTNER_CALLS` permits before it can reach the partner, so no more calls than that wait on the partner at once. A call that can’t get a permit within `PERMIT_WAIT` returns `NOT_SENT` without reaching the partner, instead of piling up behind it.",
+        "limit": "A semaphore limits concurrency inside one JVM, and every replica has its own permits. It doesn’t make the partner faster. What the customer is told comes from the returned status, not from the permit.",
+        "proof": "Build the example against a stub partner that stalls, then run a concurrency experiment. Check that unrelated requests still complete, that the stub never sees more calls at once than there are permits, and that each caller gets one of the example’s three statuses."
+      }
+    ]
+  },
+  "predict": {
+    "given": [
+      "A performance graph shows p99 request time rising, while CPU usage stays nearly unchanged."
+    ],
+    "prompt": "What should you observe next to tell the possible causes apart?",
+    "answers": [
+      {
+        "text": "Raise the heap immediately.",
+        "feedback": "A larger heap might help with a specific GC problem, but these symptoms alone don’t establish one. Raising it is also a change rather than an observation, so it can’t tell you which interval of the request is growing.",
+        "code": [
+          "request-intervals"
+        ]
+      },
+      {
+        "text": "Correlate queue depth, thread states, backend wait time, connection-pool saturation and GC pauses for the slow requests.",
+        "feedback": "It compares the hypotheses by where the slow requests actually spend their time, before anything gets tuned. If the evidence still can’t separate them, saying so is a valid result.",
+        "code": [
+          "request-intervals"
+        ],
+        "references": [
+          "otel-conventions"
+        ]
+      },
+      {
+        "text": "Disable all timeouts.",
+        "feedback": "This is a change, not an observation, and it can turn slow dependencies into unbounded resource consumption and a worse experience for users. Without a deadline, a request holds its thread and connection for as long as the slow dependency takes. `HostGateway` goes the other way: every request it sends gets a deadline, and an admission that runs out of time is reported as `UNCERTAIN`.",
+        "code": [
+          "gateway-read-deadline",
+          "admission-uncertain",
+          "stalled-admission-test"
+        ]
+      }
+    ],
+    "correct": 1,
+    "rationale": "Correlate the evidence for the same slow requests: queue depth, thread states, backend wait, connection-pool saturation and GC pauses. That compares the hypotheses by where the time is actually spent. You should also be able to say which observation could disprove each hypothesis, and why no setting should change until the evidence points to one cause. If the evidence can’t separate them yet, “we don’t know yet” is a correct answer, as long as you name the next observation that would decide."
+  },
+  "compare": {
+    "heading": "Three plausible diagnoses",
+    "question": "What evidence would single out each cause, and what should you do first when it does?",
+    "lanes": [
+      {
+        "title": "Discriminating evidence",
+        "note": "What the slow requests would show if this were the cause."
+      },
+      {
+        "title": "Appropriate first response",
+        "note": "The first move once the evidence points here."
+      }
+    ],
+    "rows": [
+      {
+        "title": "GC pressure",
+        "cells": [
+          "A high allocation rate, with GC frequency or pauses that line up with the slow spans.",
+          "Profile allocation first. Tune only after you’ve found the source and set a goal."
+        ]
+      },
+      {
+        "title": "Database pool exhaustion",
+        "cells": [
+          "Requests spend time waiting for a connection, and the pool is at its limit.",
+          "Reduce unbounded concurrency, optimize or shorten transactions, or justify more capacity."
+        ]
+      },
+      {
+        "title": "Slow partner integration",
+        "cells": [
+          "Spans for the remote wait take up most of the time, and the provider’s timeout or error rate is rising.",
+          "Bound the calls, isolate the resource pools, and tell the customer honestly that the outcome is pending or uncertain."
+        ],
+        "code": [
+          [],
+          [
+            "gateway-read-deadline",
+            "admission-uncertain",
+            "partner-bulkhead"
+          ]
+        ],
+        "key": true,
+        "why": "This is where the developer’s first idea can backfire. A longer HTTP timeout lets each slow partner call hold its thread and connection even longer, and the customer still waits. The evidence here calls for the opposite: a deadline on each call, a bulkhead so the partner can’t tie up every thread and connection, and a status that tells the customer the outcome is still pending or uncertain."
+      }
+    ],
+    "takeaway": "Sometimes the correct conclusion is that the current evidence isn’t enough. A confident root cause that the evidence doesn’t support earns no credit, however plausible it sounds."
+  },
+  "explain": {
+    "question": "Without looking back, answer in your own words. Why might a bigger heap make no difference here? What would you measure first? Where would you put a bulkhead or a deadline, and how would the customer know that the remote outcome is still uncertain?",
+    "criteria": [
+      "Explains that a bigger heap might help with a specific GC problem, but only one the evidence actually shows, and that rising p99 with nearly flat CPU doesn’t show one on its own.",
+      "Names the first observations to make for the same slow requests, such as queue depth, thread states, time spent waiting for a pool connection, spans for the remote wait and GC pauses, and says which hypothesis each one could rule out.",
+      "Puts a deadline on each call to the slow dependency and a bulkhead around those calls, so one partner can’t take every worker or connection.",
+      "Says where a deadline’s guarantee ends: it stops this client from waiting, not the partner from acting. A local timeout is neither a refusal nor a remote cancellation.",
+      "Shows how the customer learns that the outcome is still uncertain, through an explicit pending or uncertain status, and judges fulfilled reconciliation separately: a fast “accepted” can still leave a backlog of customer requests nobody has fulfilled.",
+      "Notes that virtual threads make blocking waits cheaper but add no connections, backend capacity or network quota.",
+      "Keeps the evidence honest: a passing local timeout test shows bounded client behavior, not production throughput or cloud reliability."
+    ],
+    "code": [
+      "gateway-read-deadline",
+      "stalled-admission-test",
+      "partner-bulkhead",
+      "virtual-threads"
+    ],
+    "references": [
+      "otel-conventions"
+    ]
+  },
+  "check": {
+    "deliverables": [
+      "At least two plausible explanations, each with an observation that could disprove it.",
+      "A trace, span and metric design that keeps bearer tokens and sensitive settlement data out of the telemetry.",
+      "A bounded test plan for concurrency and downstream capacity, with simulated results kept clearly apart from real measurements.",
+      "A proposed user-focused SLO to start the error-budget conversation. Write the SLI out, for example: the percentage of authorized settlement-status requests that get an authoritative or explicitly pending answer within your chosen deadline. Propose and justify the deadline, sample cohort, exclusions, window and threshold yourself, rather than quoting “industry standard” numbers. Then explain how admission success differs from fulfilled reconciliation, and how you’d judge the second separately.",
+      "A short operational playbook another engineer could follow during an incident."
+    ],
+    "retain": [
+      {
+        "text": "Your competing explanations, each with the observation that could disprove it.",
+        "kind": "learner-demonstration"
+      },
+      {
+        "text": "Your telemetry design, including the attributes you deliberately left out.",
+        "kind": "learner-demonstration"
+      },
+      {
+        "text": "Your test plan, with every simulated result labeled as simulated.",
+        "kind": "learner-demonstration"
+      },
+      {
+        "text": "Your SLI formula and SLO proposal, with the reasoning behind each value you chose.",
+        "kind": "learner-demonstration"
+      },
+      {
+        "text": "Your incident playbook.",
+        "kind": "learner-demonstration"
+      },
+      {
+        "text": "The result of running `fullBodyDeadlineStopsSlowResponseAndAdmissionStaysUncertain` at the pinned revision, if you run it. It counts as a fixture result only once it has actually run and its record is kept, and even then it covers one stubbed call on one machine.",
+        "kind": "local-fixture-result"
+      },
+      {
+        "text": "The repository lines you relied on, named by repository, revision, path and line range rather than copied.",
+        "kind": "repository-source"
+      },
+      {
+        "text": "The OpenTelemetry semantic conventions page your attribute names follow, with the date you read it.",
+        "kind": "framework-standard"
+      }
+    ],
+    "notProven": [
+      "That the stalled-response test passes. Reading it shows what it expects; nobody has run it for this lab.",
+      "That the Host stopped work when the client’s deadline passed. A local timeout isn’t a remote cancellation.",
+      "Production JVM throughput, GC behavior or latency for any real service.",
+      "That `HostGateway` stays bounded under concurrent load. The test makes one call against one stub on the loopback address.",
+      "Cloud reliability, or how a real network, gateway or partner behaves.",
+      "That a trace was recorded, or that any customer’s settlement was reconciled.",
+      "That any SLO value you propose is right. It stays a proposal until real service data supports it."
+    ],
+    "impact": "A repeatable way to diagnose JVM and Kubernetes performance saves each team from guessing during every outage. The business team still owns the outcome it promised customers, and decides how urgent it is.",
+    "code": [
+      "stalled-admission-test"
+    ]
+  },
+  "basis": [
+    "otel-conventions"
+  ],
+  "code": {
+    "request-intervals": {
+      "kind": "teaching-example",
+      "language": "text",
+      "title": "Where one request’s time can go",
+      "note": "A teaching figure, not a measurement. Each step is an interval that can grow on its own, and one response-time number adds them all together.",
+      "lines": [
+        "request admitted",
+        "  -> time in application queue",
+        "  -> authentication and authorization",
+        "  -> database query",
+        "  -> remote provider wait",
+        "  -> response formatting",
+        "  -> response delivered to client"
+      ]
+    },
+    "gateway-read-deadline": {
+      "kind": "repository-source",
+      "repository": "BPMSoftwareSolutions/sfx-springboot",
+      "revision": "607713693aaf1c1b07edf671294db7158c9dafbd",
+      "path": "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+      "first": 218,
+      "last": 226,
+      "title": "`HostGateway.attempt`: a deadline on every request",
+      "note": "Line 219 flags an admission, the `admitRun` operation. Line 220 picks the deadline: the operation’s own `timeoutSeconds`, or the policy’s `requestTimeoutSeconds`. Line 225 hands it to Spring as the read timeout, and the comment on line 224 says what that covers. These lines set a bound; they don’t show how long any real call has taken."
+    },
+    "admission-uncertain": {
+      "kind": "repository-source",
+      "repository": "BPMSoftwareSolutions/sfx-springboot",
+      "revision": "607713693aaf1c1b07edf671294db7158c9dafbd",
+      "path": "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+      "first": 261,
+      "last": 266,
+      "title": "`HostGateway.attempt`: when an admission goes wrong",
+      "note": "For an admission, a server error, an unexpected status or any other failure during the call becomes `UNCERTAIN`. Only a 4xx answer counts as `REFUSED`. These lines record that the client doesn’t know; they can’t tell whether the Host acted."
+    },
+    "stream-bounds": {
+      "kind": "repository-source",
+      "repository": "BPMSoftwareSolutions/sfx-springboot",
+      "revision": "607713693aaf1c1b07edf671294db7158c9dafbd",
+      "path": "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+      "first": 100,
+      "last": 101,
+      "title": "`HostGateway.StreamBounds`: the limits on one stream",
+      "note": "The record holds four limits: how many bytes one event may take, how many events the stream may deliver, how many seconds it may stay open and how many seconds it may stay silent. Its constructor refuses any limit below 1. The caller chooses the values; these lines don’t."
+    },
+    "stream-deadlines": {
+      "kind": "repository-source",
+      "repository": "BPMSoftwareSolutions/sfx-springboot",
+      "revision": "607713693aaf1c1b07edf671294db7158c9dafbd",
+      "path": "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+      "first": 113,
+      "last": 151,
+      "title": "`HostGateway.follow`: deadlines and cancellation for one event stream",
+      "note": "Line 113 hands the byte and event limits to the parser, along with the caller’s consumer. Lines 120 and 124 bound the wait for the response headers. Line 131 starts the wall-time timer, and line 134 starts an idle timer before every read; each records its reason in `reason` (line 115) and closes the stream through `close` (line 116). Lines 123 and 125 attach actions to the caller’s cancellation handle. The `finally` block on line 151 cleans up on every way out: it cancels both timers and any pending request, closes the stream and detaches the handle."
+    },
+    "stream-cancellation": {
+      "kind": "repository-source",
+      "repository": "BPMSoftwareSolutions/sfx-springboot",
+      "revision": "607713693aaf1c1b07edf671294db7158c9dafbd",
+      "path": "src/main/java/com/sidefx/consumer/host/StreamCancellation.java",
+      "first": 10,
+      "last": 13,
+      "title": "`StreamCancellation`: the caller’s handle",
+      "note": "`attach` stores one action, replacing any earlier one, and runs it at once if the handle is already closed (line 10). The first `close` runs the stored action (line 12); later calls do nothing. `detach` forgets the action (line 13). None of this sends anything to the Host."
+    },
+    "event-limit": {
+      "kind": "repository-source",
+      "repository": "BPMSoftwareSolutions/sfx-springboot",
+      "revision": "607713693aaf1c1b07edf671294db7158c9dafbd",
+      "path": "src/main/java/com/sidefx/consumer/host/EventStreamParser.java",
+      "first": 59,
+      "last": 61,
+      "title": "`EventStreamParser`: the event cap reports `limit` too",
+      "note": "Each valid event is counted (line 59) and handed to the consumer (line 61). Once the count reaches `maxEvents`, the parser drops the stream with the reason `limit`. The wall-time timer records that same reason, so the reason alone doesn’t tell you which limit ended a stream."
+    },
+    "test-setup": {
+      "kind": "repository-source",
+      "repository": "BPMSoftwareSolutions/sfx-springboot",
+      "revision": "607713693aaf1c1b07edf671294db7158c9dafbd",
+      "path": "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java",
+      "first": 32,
+      "last": 37,
+      "title": "`HostGatewayTest`: a stub Host and a 1-second deadline",
+      "note": "Before each test, the setup starts the JDK’s built-in HTTP server on the loopback address (line 33) and runs its handlers on virtual threads (line 34). It loads the app’s Host policy and lowers `requestTimeoutSeconds` to 1 (lines 35 and 36) before building the gateway (line 37). That policy gives the admission no `timeoutSeconds` of its own, so line 220 of `HostGateway` uses this 1 second."
+    },
+    "stalled-admission-test": {
+      "kind": "repository-source",
+      "repository": "BPMSoftwareSolutions/sfx-springboot",
+      "revision": "607713693aaf1c1b07edf671294db7158c9dafbd",
+      "path": "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java",
+      "first": 92,
+      "last": 103,
+      "title": "A test whose stub stalls after the headers",
+      "note": "The stub sends `202` headers, then writes one space every 150 ms, 30 times, so the whole body would take at least 4.5 seconds. The test expects the admission call to fail with `UNCERTAIN` in under 3 seconds, before the body could finish, and the stub to have seen exactly one request. Reading it shows what the test expects, not that it passed."
+    },
+    "virtual-threads": {
+      "kind": "teaching-example",
+      "language": "java",
+      "title": "Teaching example: virtual threads",
+      "note": "A Java syntax illustration, not code from the SideFX repository, and never run. Its comments carry the point: blocking waits get cheaper, but the services you wait on gain no capacity.",
+      "lines": [
+        "// Java syntax illustration, not from the SideFX repository.",
+        "try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {",
+        "    // Virtual threads reduce the per-task cost of many blocking waits.",
+        "    // They do not give an external service unlimited capacity.",
+        "}"
+      ]
+    },
+    "partner-bulkhead": {
+      "kind": "teaching-example",
+      "language": "java",
+      "title": "Teaching example: a bulkhead and a deadline for one partner",
+      "note": "Written for this lab, not taken from any repository, and never run. The permits cap how many calls wait on the partner at once, each call is handed `CALL_DEADLINE`, and each return value says only what the caller knows: not sent, pending, or outcome unknown. Any other failure propagates as an exception, and a real client has to decide what each one means.",
+      "lines": [
+        "// Teaching example, not from the SideFX repository. Names outside the JDK are invented.",
+        "private final Semaphore partnerPermits = new Semaphore(MAX_PARTNER_CALLS);",
+        "",
+        "SubmissionStatus submit(SettlementBatch batch) throws InterruptedException {",
+        "    if (!partnerPermits.tryAcquire(PERMIT_WAIT.toMillis(), TimeUnit.MILLISECONDS)) {",
+        "        return SubmissionStatus.NOT_SENT;         // the partner never saw this batch",
+        "    }",
+        "    try {",
+        "        partner.submit(batch, CALL_DEADLINE);",
+        "        return SubmissionStatus.PENDING;          // accepted by the partner, not yet reconciled",
+        "    } catch (PartnerTimeoutException e) {",
+        "        return SubmissionStatus.OUTCOME_UNKNOWN;  // the partner may still act on it",
+        "    } finally {",
+        "        partnerPermits.release();",
+        "    }",
+        "}"
+      ]
+    }
+  }
+}

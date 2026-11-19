@@ -1,0 +1,855 @@
+{
+  "status": "DRAFT_NOT_ADMITTED",
+  "manifest": "SideFX Learning Studio — Enterprise Curriculum v0.4",
+  "source": {
+    "springRepository": "BPMSoftwareSolutions/sfx-springboot",
+    "springRevision": "607713693aaf1c1b07edf671294db7158c9dafbd"
+  },
+  "project": {
+    "id": "learning-studio",
+    "route": "/admin/workbench/p/learning-studio"
+  },
+  "navigation": [
+    {
+      "entry": "catalog",
+      "title": "Learning catalog",
+      "route": "/admin/workbench/p/learning-studio/learning",
+      "inCatalog": false
+    },
+    {
+      "entry": "path",
+      "title": "Principal engineering",
+      "route": "/admin/workbench/p/learning-studio/learning/paths/principal-software-engineering",
+      "inCatalog": true
+    },
+    {
+      "entry": "course:spring-bootcamp",
+      "title": "Spring Bootcamp",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/spring-bootcamp",
+      "inCatalog": true
+    },
+    {
+      "entry": "course:gcp-platform-engineering",
+      "title": "Google Cloud Engineering",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering",
+      "inCatalog": true
+    },
+    {
+      "entry": "course:enterprise-integration-security",
+      "title": "Integration & Security",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/enterprise-integration-security",
+      "inCatalog": true
+    },
+    {
+      "entry": "course:reliability-performance",
+      "title": "Reliability & Performance",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/reliability-performance",
+      "inCatalog": true
+    },
+    {
+      "entry": "course:modernization-governance",
+      "title": "Modernization & Governance",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/modernization-governance",
+      "inCatalog": true
+    },
+    {
+      "entry": "course:cross-language-engineering",
+      "title": "Cross-Language Engineering",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/cross-language-engineering",
+      "inCatalog": true
+    },
+    {
+      "entry": "cases",
+      "title": "Incident clinic",
+      "route": "/admin/workbench/p/learning-studio/learning/cases",
+      "inCatalog": false
+    },
+    {
+      "entry": "lab",
+      "title": "Modernization lab",
+      "route": "/admin/workbench/p/learning-studio/learning/labs/bounded-read",
+      "inCatalog": false
+    },
+    {
+      "entry": "review",
+      "title": "Capstone review",
+      "route": "/admin/workbench/p/learning-studio/learning/reviews/principal-capstone",
+      "inCatalog": false
+    }
+  ],
+  "courses": [
+    {
+      "id": "spring-bootcamp",
+      "title": "Spring Bootcamp",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/spring-bootcamp",
+      "file": "course-spring-bootcamp.html",
+      "maturity": "interactive-lesson",
+      "lessons": 36,
+      "labs": []
+    },
+    {
+      "id": "gcp-platform-engineering",
+      "title": "Google Cloud Platform Engineering",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering",
+      "file": "course-gcp-platform-engineering.html",
+      "maturity": "briefs",
+      "modules": 8,
+      "briefs": 24,
+      "labs": [
+        "spanner-memorystore-reconciliation",
+        "gke-helm-release-recovery",
+        "terraform-helm-ci-governance"
+      ],
+      "sharedLabs": []
+    },
+    {
+      "id": "enterprise-integration-security",
+      "title": "Enterprise Integration & Security",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/enterprise-integration-security",
+      "file": "course-enterprise-integration-security.html",
+      "maturity": "briefs",
+      "modules": 5,
+      "briefs": 15,
+      "labs": [
+        "apigee-oauth-trust-boundary"
+      ],
+      "sharedLabs": []
+    },
+    {
+      "id": "reliability-performance",
+      "title": "Reliability & Performance Engineering",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/reliability-performance",
+      "file": "course-reliability-performance.html",
+      "maturity": "briefs",
+      "modules": 4,
+      "briefs": 12,
+      "labs": [
+        "jvm-slo-incident-diagnosis"
+      ],
+      "sharedLabs": []
+    },
+    {
+      "id": "modernization-governance",
+      "title": "Modernization & Architecture Governance",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/modernization-governance",
+      "file": "course-modernization-governance.html",
+      "maturity": "briefs",
+      "modules": 4,
+      "briefs": 12,
+      "labs": [],
+      "sharedLabs": [
+        "terraform-helm-ci-governance"
+      ]
+    },
+    {
+      "id": "cross-language-engineering",
+      "title": "Cross-Language Engineering",
+      "route": "/admin/workbench/p/learning-studio/learning/courses/cross-language-engineering",
+      "file": "course-cross-language-engineering.html",
+      "maturity": "briefs",
+      "modules": 2,
+      "briefs": 6,
+      "labs": [],
+      "sharedLabs": []
+    }
+  ],
+  "labs": [
+    {
+      "id": "apigee-oauth-trust-boundary",
+      "number": "01",
+      "course": "enterprise-integration-security",
+      "alsoIn": [],
+      "title": "Who is allowed to submit the batch?",
+      "maturity": "lab-design",
+      "tabs": [
+        {
+          "tab": "explore",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/enterprise-integration-security/lessons/apigee-oauth-trust-boundary",
+          "file": "lab-apigee-oauth-trust-boundary.html"
+        },
+        {
+          "tab": "predict",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/enterprise-integration-security/lessons/apigee-oauth-trust-boundary?tab=predict",
+          "file": "lab-apigee-oauth-trust-boundary-predict.html"
+        },
+        {
+          "tab": "compare",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/enterprise-integration-security/lessons/apigee-oauth-trust-boundary?tab=compare",
+          "file": "lab-apigee-oauth-trust-boundary-compare.html"
+        },
+        {
+          "tab": "explain",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/enterprise-integration-security/lessons/apigee-oauth-trust-boundary?tab=explain",
+          "file": "lab-apigee-oauth-trust-boundary-explain.html"
+        },
+        {
+          "tab": "check",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/enterprise-integration-security/lessons/apigee-oauth-trust-boundary?tab=check",
+          "file": "lab-apigee-oauth-trust-boundary-check.html"
+        }
+      ],
+      "assessment": {
+        "route": "/admin/workbench/p/learning-studio/learning/courses/enterprise-integration-security/lessons/apigee-oauth-trust-boundary?tab=predict&mode=assessment",
+        "file": "lab-apigee-oauth-trust-boundary-predict-assessment.html"
+      },
+      "figures": {
+        "request-path": "teaching-example",
+        "apigee-verify-policy": "teaching-example",
+        "route-rules": "repository-source",
+        "service-authority": "repository-source",
+        "method-security": "repository-source",
+        "owner-claim": "repository-source",
+        "owner-get": "repository-source",
+        "owner-load": "repository-source",
+        "design-a-handler": "teaching-example",
+        "design-b-store-check": "proposed-implementation"
+      },
+      "pinned": [
+        {
+          "id": "route-rules",
+          "path": "src/main/java/com/sidefx/consumer/configuration/WebSecurityConfiguration.java",
+          "first": 46,
+          "last": 53,
+          "digest": "sha256:4d78b74b7e81c9878dc22538e667b3d87c8be6bee4d65554f272030ad052b902"
+        },
+        {
+          "id": "service-authority",
+          "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+          "first": 34,
+          "last": 36,
+          "digest": "sha256:9260c5a4c2fd9d6b4662ff013a91a65e1379affae55398d3dc4f056bf34ebf81"
+        },
+        {
+          "id": "method-security",
+          "path": "src/main/java/com/sidefx/consumer/ConsumerApplication.java",
+          "first": 8,
+          "last": 9,
+          "digest": "sha256:10070ab52c4e83101668590077d2af6266b8aee08315a9a34251427203ebc4e4"
+        },
+        {
+          "id": "owner-claim",
+          "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+          "first": 92,
+          "last": 96,
+          "digest": "sha256:9260c5a4c2fd9d6b4662ff013a91a65e1379affae55398d3dc4f056bf34ebf81"
+        },
+        {
+          "id": "owner-get",
+          "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+          "first": 127,
+          "last": 127,
+          "digest": "sha256:9260c5a4c2fd9d6b4662ff013a91a65e1379affae55398d3dc4f056bf34ebf81"
+        },
+        {
+          "id": "owner-load",
+          "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+          "first": 151,
+          "last": 155,
+          "digest": "sha256:9260c5a4c2fd9d6b4662ff013a91a65e1379affae55398d3dc4f056bf34ebf81"
+        }
+      ],
+      "answers": 3,
+      "correct": 1,
+      "terms": [
+        "OAuthV2",
+        "VerifyAccessToken",
+        "hasAuthority",
+        "authenticated",
+        "@PreAuthorize",
+        "NoSuchElementException",
+        "Authentication"
+      ],
+      "basis": [
+        "oauth-bcp",
+        "oidc-core",
+        "apigee-oauth",
+        "apigee-quota"
+      ]
+    },
+    {
+      "id": "spanner-memorystore-reconciliation",
+      "number": "02",
+      "course": "gcp-platform-engineering",
+      "alsoIn": [],
+      "title": "The cache says settled. The database says pending.",
+      "maturity": "lab-design",
+      "tabs": [
+        {
+          "tab": "explore",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/spanner-memorystore-reconciliation",
+          "file": "lab-spanner-memorystore-reconciliation.html"
+        },
+        {
+          "tab": "predict",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/spanner-memorystore-reconciliation?tab=predict",
+          "file": "lab-spanner-memorystore-reconciliation-predict.html"
+        },
+        {
+          "tab": "compare",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/spanner-memorystore-reconciliation?tab=compare",
+          "file": "lab-spanner-memorystore-reconciliation-compare.html"
+        },
+        {
+          "tab": "explain",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/spanner-memorystore-reconciliation?tab=explain",
+          "file": "lab-spanner-memorystore-reconciliation-explain.html"
+        },
+        {
+          "tab": "check",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/spanner-memorystore-reconciliation?tab=check",
+          "file": "lab-spanner-memorystore-reconciliation-check.html"
+        }
+      ],
+      "assessment": {
+        "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/spanner-memorystore-reconciliation?tab=predict&mode=assessment",
+        "file": "lab-spanner-memorystore-reconciliation-predict-assessment.html"
+      },
+      "figures": {
+        "claim-transaction": "repository-source",
+        "approve-claim": "repository-source",
+        "approve-admission": "repository-source",
+        "host-call-signature": "repository-source",
+        "gateway-admission-failures": "repository-source",
+        "visible-status": "repository-source",
+        "spanner-claim": "proposed-implementation",
+        "cache-entry": "teaching-example"
+      },
+      "pinned": [
+        {
+          "id": "claim-transaction",
+          "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+          "first": 53,
+          "last": 54,
+          "digest": "sha256:9260c5a4c2fd9d6b4662ff013a91a65e1379affae55398d3dc4f056bf34ebf81"
+        },
+        {
+          "id": "approve-claim",
+          "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+          "first": 80,
+          "last": 96,
+          "digest": "sha256:9260c5a4c2fd9d6b4662ff013a91a65e1379affae55398d3dc4f056bf34ebf81"
+        },
+        {
+          "id": "approve-admission",
+          "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+          "first": 100,
+          "last": 113,
+          "digest": "sha256:9260c5a4c2fd9d6b4662ff013a91a65e1379affae55398d3dc4f056bf34ebf81"
+        },
+        {
+          "id": "host-call-signature",
+          "path": "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+          "first": 96,
+          "last": 98,
+          "digest": "sha256:382ebb0669dd7df2ea09ff4a4b889b5ca4e893c94ee49010d539632f5bd62528"
+        },
+        {
+          "id": "gateway-admission-failures",
+          "path": "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+          "first": 258,
+          "last": 266,
+          "digest": "sha256:382ebb0669dd7df2ea09ff4a4b889b5ca4e893c94ee49010d539632f5bd62528"
+        },
+        {
+          "id": "visible-status",
+          "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+          "first": 166,
+          "last": 168,
+          "digest": "sha256:9260c5a4c2fd9d6b4662ff013a91a65e1379affae55398d3dc4f056bf34ebf81"
+        }
+      ],
+      "answers": 3,
+      "correct": 2,
+      "terms": [
+        "Propagation.NOT_SUPPORTED",
+        "PROPAGATION_REQUIRES_NEW",
+        "executeWithoutResult",
+        "host.call",
+        "HostException",
+        "UPDATE",
+        "@expected_version",
+        "TTL"
+      ],
+      "basis": [
+        "spanner-transactions",
+        "spanner-emulator",
+        "memorystore"
+      ]
+    },
+    {
+      "id": "gke-helm-release-recovery",
+      "number": "03",
+      "course": "gcp-platform-engineering",
+      "alsoIn": [],
+      "title": "All the Pods are Ready, but customers can’t finish",
+      "maturity": "lab-design",
+      "tabs": [
+        {
+          "tab": "explore",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/gke-helm-release-recovery",
+          "file": "lab-gke-helm-release-recovery.html"
+        },
+        {
+          "tab": "predict",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/gke-helm-release-recovery?tab=predict",
+          "file": "lab-gke-helm-release-recovery-predict.html"
+        },
+        {
+          "tab": "compare",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/gke-helm-release-recovery?tab=compare",
+          "file": "lab-gke-helm-release-recovery-compare.html"
+        },
+        {
+          "tab": "explain",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/gke-helm-release-recovery?tab=explain",
+          "file": "lab-gke-helm-release-recovery-explain.html"
+        },
+        {
+          "tab": "check",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/gke-helm-release-recovery?tab=check",
+          "file": "lab-gke-helm-release-recovery-check.html"
+        }
+      ],
+      "assessment": {
+        "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/gke-helm-release-recovery?tab=predict&mode=assessment",
+        "file": "lab-gke-helm-release-recovery-predict-assessment.html"
+      },
+      "figures": {
+        "deployment": "teaching-example",
+        "service": "teaching-example",
+        "helm-commands": "teaching-example",
+        "migration": "teaching-example"
+      },
+      "pinned": [],
+      "answers": 3,
+      "correct": 1,
+      "terms": [
+        "readinessProbe",
+        "livenessProbe",
+        "httpGet",
+        "periodSeconds",
+        "selector",
+        "replicas",
+        "requests",
+        "rollback"
+      ],
+      "basis": [
+        "gke-autopilot",
+        "gke-best-practices",
+        "helm-upgrade",
+        "cloud-deploy"
+      ]
+    },
+    {
+      "id": "jvm-slo-incident-diagnosis",
+      "number": "04",
+      "course": "reliability-performance",
+      "alsoIn": [],
+      "title": "The service is responding, but people are waiting",
+      "maturity": "lab-design",
+      "tabs": [
+        {
+          "tab": "explore",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/reliability-performance/lessons/jvm-slo-incident-diagnosis",
+          "file": "lab-jvm-slo-incident-diagnosis.html"
+        },
+        {
+          "tab": "predict",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/reliability-performance/lessons/jvm-slo-incident-diagnosis?tab=predict",
+          "file": "lab-jvm-slo-incident-diagnosis-predict.html"
+        },
+        {
+          "tab": "compare",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/reliability-performance/lessons/jvm-slo-incident-diagnosis?tab=compare",
+          "file": "lab-jvm-slo-incident-diagnosis-compare.html"
+        },
+        {
+          "tab": "explain",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/reliability-performance/lessons/jvm-slo-incident-diagnosis?tab=explain",
+          "file": "lab-jvm-slo-incident-diagnosis-explain.html"
+        },
+        {
+          "tab": "check",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/reliability-performance/lessons/jvm-slo-incident-diagnosis?tab=check",
+          "file": "lab-jvm-slo-incident-diagnosis-check.html"
+        }
+      ],
+      "assessment": {
+        "route": "/admin/workbench/p/learning-studio/learning/courses/reliability-performance/lessons/jvm-slo-incident-diagnosis?tab=predict&mode=assessment",
+        "file": "lab-jvm-slo-incident-diagnosis-predict-assessment.html"
+      },
+      "figures": {
+        "request-intervals": "teaching-example",
+        "gateway-read-deadline": "repository-source",
+        "admission-uncertain": "repository-source",
+        "stream-bounds": "repository-source",
+        "stream-deadlines": "repository-source",
+        "stream-cancellation": "repository-source",
+        "event-limit": "repository-source",
+        "test-setup": "repository-source",
+        "stalled-admission-test": "repository-source",
+        "virtual-threads": "teaching-example",
+        "partner-bulkhead": "teaching-example"
+      },
+      "pinned": [
+        {
+          "id": "gateway-read-deadline",
+          "path": "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+          "first": 218,
+          "last": 226,
+          "digest": "sha256:382ebb0669dd7df2ea09ff4a4b889b5ca4e893c94ee49010d539632f5bd62528"
+        },
+        {
+          "id": "admission-uncertain",
+          "path": "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+          "first": 261,
+          "last": 266,
+          "digest": "sha256:382ebb0669dd7df2ea09ff4a4b889b5ca4e893c94ee49010d539632f5bd62528"
+        },
+        {
+          "id": "stream-bounds",
+          "path": "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+          "first": 100,
+          "last": 101,
+          "digest": "sha256:382ebb0669dd7df2ea09ff4a4b889b5ca4e893c94ee49010d539632f5bd62528"
+        },
+        {
+          "id": "stream-deadlines",
+          "path": "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+          "first": 113,
+          "last": 151,
+          "digest": "sha256:382ebb0669dd7df2ea09ff4a4b889b5ca4e893c94ee49010d539632f5bd62528"
+        },
+        {
+          "id": "stream-cancellation",
+          "path": "src/main/java/com/sidefx/consumer/host/StreamCancellation.java",
+          "first": 10,
+          "last": 13,
+          "digest": "sha256:b4189f12c7d4dc22065dad583ae8564a9af70738262f9bd0021384fc07e3927b"
+        },
+        {
+          "id": "event-limit",
+          "path": "src/main/java/com/sidefx/consumer/host/EventStreamParser.java",
+          "first": 59,
+          "last": 61,
+          "digest": "sha256:0c537be784d20dba557dd13cc595f90b2d3e565e2705681696a5ac3bebaf8586"
+        },
+        {
+          "id": "test-setup",
+          "path": "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java",
+          "first": 32,
+          "last": 37,
+          "digest": "sha256:76ce27b7a9c574fde388bd09242e0146b25abf45f5db67e003a9647b643ae523"
+        },
+        {
+          "id": "stalled-admission-test",
+          "path": "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java",
+          "first": 92,
+          "last": 103,
+          "digest": "sha256:76ce27b7a9c574fde388bd09242e0146b25abf45f5db67e003a9647b643ae523"
+        }
+      ],
+      "answers": 3,
+      "correct": 1,
+      "terms": [
+        "setReadTimeout",
+        "UNCERTAIN",
+        "maxSeconds",
+        "keepaliveTimeoutSeconds",
+        "attach",
+        "sendResponseHeaders",
+        "newVirtualThreadPerTaskExecutor",
+        "tryAcquire"
+      ],
+      "basis": [
+        "otel-conventions"
+      ]
+    },
+    {
+      "id": "terraform-helm-ci-governance",
+      "number": "05",
+      "course": "gcp-platform-engineering",
+      "alsoIn": [
+        "modernization-governance"
+      ],
+      "title": "Build once. Prove what you actually released.",
+      "maturity": "lab-design",
+      "tabs": [
+        {
+          "tab": "explore",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/terraform-helm-ci-governance",
+          "file": "lab-terraform-helm-ci-governance.html"
+        },
+        {
+          "tab": "predict",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/terraform-helm-ci-governance?tab=predict",
+          "file": "lab-terraform-helm-ci-governance-predict.html"
+        },
+        {
+          "tab": "compare",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/terraform-helm-ci-governance?tab=compare",
+          "file": "lab-terraform-helm-ci-governance-compare.html"
+        },
+        {
+          "tab": "explain",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/terraform-helm-ci-governance?tab=explain",
+          "file": "lab-terraform-helm-ci-governance-explain.html"
+        },
+        {
+          "tab": "check",
+          "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/terraform-helm-ci-governance?tab=check",
+          "file": "lab-terraform-helm-ci-governance-check.html"
+        }
+      ],
+      "assessment": {
+        "route": "/admin/workbench/p/learning-studio/learning/courses/gcp-platform-engineering/lessons/terraform-helm-ci-governance?tab=predict&mode=assessment",
+        "file": "lab-terraform-helm-ci-governance-predict-assessment.html"
+      },
+      "figures": {
+        "identity-chain": "teaching-example",
+        "terraform-plan-test": "teaching-example",
+        "helm-inspect": "teaching-example",
+        "team-deployment": "teaching-example",
+        "workload-profile": "proposed-implementation",
+        "release-script": "teaching-example",
+        "evidence-ledger": "proposed-implementation",
+        "rollback-runbook": "teaching-example",
+        "rollback-boundaries": "proposed-implementation"
+      },
+      "pinned": [],
+      "answers": 3,
+      "correct": 1,
+      "terms": [
+        "command",
+        "assert",
+        "helm template",
+        "helm history",
+        "helm get values",
+        "helm rollback",
+        "image digest"
+      ],
+      "basis": [
+        "terraform-tests",
+        "helm-upgrade",
+        "cloud-build",
+        "cloud-deploy"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "gke-autopilot",
+      "title": "GKE Autopilot overview",
+      "form": "provider-documentation",
+      "route": "/admin/workbench/p/learning-studio/learning/references/gke-autopilot",
+      "file": "reference-gke-autopilot.html",
+      "excerpt": false
+    },
+    {
+      "id": "gke-best-practices",
+      "title": "Best practices for GKE",
+      "form": "provider-documentation",
+      "route": "/admin/workbench/p/learning-studio/learning/references/gke-best-practices",
+      "file": "reference-gke-best-practices.html",
+      "excerpt": false
+    },
+    {
+      "id": "gke-workload-identity",
+      "title": "About Workload Identity Federation for GKE",
+      "form": "provider-documentation",
+      "route": "/admin/workbench/p/learning-studio/learning/references/gke-workload-identity",
+      "file": "reference-gke-workload-identity.html",
+      "excerpt": false
+    },
+    {
+      "id": "apigee-oauth",
+      "title": "OAuthV2 policy",
+      "form": "provider-documentation",
+      "route": "/admin/workbench/p/learning-studio/learning/references/apigee-oauth",
+      "file": "reference-apigee-oauth.html",
+      "excerpt": false
+    },
+    {
+      "id": "apigee-quota",
+      "title": "Quota policy",
+      "form": "provider-documentation",
+      "route": "/admin/workbench/p/learning-studio/learning/references/apigee-quota",
+      "file": "reference-apigee-quota.html",
+      "excerpt": false
+    },
+    {
+      "id": "spanner-transactions",
+      "title": "Transactions overview",
+      "form": "provider-documentation",
+      "route": "/admin/workbench/p/learning-studio/learning/references/spanner-transactions",
+      "file": "reference-spanner-transactions.html",
+      "excerpt": false
+    },
+    {
+      "id": "spanner-emulator",
+      "title": "Emulate Spanner locally",
+      "form": "provider-documentation",
+      "route": "/admin/workbench/p/learning-studio/learning/references/spanner-emulator",
+      "file": "reference-spanner-emulator.html",
+      "excerpt": true
+    },
+    {
+      "id": "memorystore",
+      "title": "Memorystore",
+      "form": "provider-documentation",
+      "route": "/admin/workbench/p/learning-studio/learning/references/memorystore",
+      "file": "reference-memorystore.html",
+      "excerpt": false
+    },
+    {
+      "id": "storage-consistency",
+      "title": "Cloud Storage consistency",
+      "form": "provider-documentation",
+      "route": "/admin/workbench/p/learning-studio/learning/references/storage-consistency",
+      "file": "reference-storage-consistency.html",
+      "excerpt": false
+    },
+    {
+      "id": "storage-versioning",
+      "title": "Object Versioning",
+      "form": "provider-documentation",
+      "route": "/admin/workbench/p/learning-studio/learning/references/storage-versioning",
+      "file": "reference-storage-versioning.html",
+      "excerpt": false
+    },
+    {
+      "id": "terraform-tests",
+      "title": "Tests",
+      "form": "provider-documentation",
+      "route": "/admin/workbench/p/learning-studio/learning/references/terraform-tests",
+      "file": "reference-terraform-tests.html",
+      "excerpt": true
+    },
+    {
+      "id": "helm-upgrade",
+      "title": "Using Helm",
+      "form": "provider-documentation",
+      "route": "/admin/workbench/p/learning-studio/learning/references/helm-upgrade",
+      "file": "reference-helm-upgrade.html",
+      "excerpt": false
+    },
+    {
+      "id": "cloud-build",
+      "title": "Build configuration file schema",
+      "form": "provider-documentation",
+      "route": "/admin/workbench/p/learning-studio/learning/references/cloud-build",
+      "file": "reference-cloud-build.html",
+      "excerpt": false
+    },
+    {
+      "id": "cloud-deploy",
+      "title": "Overview of Cloud Deploy",
+      "form": "provider-documentation",
+      "route": "/admin/workbench/p/learning-studio/learning/references/cloud-deploy",
+      "file": "reference-cloud-deploy.html",
+      "excerpt": false
+    },
+    {
+      "id": "oauth-bcp",
+      "title": "RFC 9700: Best Current Practice for OAuth 2.0 Security",
+      "form": "standard",
+      "route": "/admin/workbench/p/learning-studio/learning/references/oauth-bcp",
+      "file": "reference-oauth-bcp.html",
+      "excerpt": true
+    },
+    {
+      "id": "oidc-core",
+      "title": "OpenID Connect Core 1.0 incorporating errata set 2",
+      "form": "specification",
+      "route": "/admin/workbench/p/learning-studio/learning/references/oidc-core",
+      "file": "reference-oidc-core.html",
+      "excerpt": true
+    },
+    {
+      "id": "otel-conventions",
+      "title": "Semantic Conventions",
+      "form": "specification",
+      "route": "/admin/workbench/p/learning-studio/learning/references/otel-conventions",
+      "file": "reference-otel-conventions.html",
+      "excerpt": false
+    }
+  ],
+  "caseStudy": {
+    "route": "/admin/workbench/p/learning-studio/learning/case-studies/retail-settlement",
+    "file": "case-study.html",
+    "invariants": 8,
+    "scenarios": 6
+  },
+  "unchanged": [
+    "projects.html",
+    "project.html",
+    "course-spring-bootcamp.html",
+    "incident-clinic.html",
+    "modernization-lab.html",
+    "capstone-review.html"
+  ],
+  "files": [
+    "capstone-review.html",
+    "case-study.html",
+    "catalog.html",
+    "course-cross-language-engineering.html",
+    "course-enterprise-integration-security.html",
+    "course-gcp-platform-engineering.html",
+    "course-modernization-governance.html",
+    "course-reliability-performance.html",
+    "course-spring-bootcamp.html",
+    "incident-clinic.html",
+    "lab-apigee-oauth-trust-boundary-check.html",
+    "lab-apigee-oauth-trust-boundary-compare.html",
+    "lab-apigee-oauth-trust-boundary-explain.html",
+    "lab-apigee-oauth-trust-boundary-predict-assessment.html",
+    "lab-apigee-oauth-trust-boundary-predict.html",
+    "lab-apigee-oauth-trust-boundary.html",
+    "lab-gke-helm-release-recovery-check.html",
+    "lab-gke-helm-release-recovery-compare.html",
+    "lab-gke-helm-release-recovery-explain.html",
+    "lab-gke-helm-release-recovery-predict-assessment.html",
+    "lab-gke-helm-release-recovery-predict.html",
+    "lab-gke-helm-release-recovery.html",
+    "lab-jvm-slo-incident-diagnosis-check.html",
+    "lab-jvm-slo-incident-diagnosis-compare.html",
+    "lab-jvm-slo-incident-diagnosis-explain.html",
+    "lab-jvm-slo-incident-diagnosis-predict-assessment.html",
+    "lab-jvm-slo-incident-diagnosis-predict.html",
+    "lab-jvm-slo-incident-diagnosis.html",
+    "lab-spanner-memorystore-reconciliation-check.html",
+    "lab-spanner-memorystore-reconciliation-compare.html",
+    "lab-spanner-memorystore-reconciliation-explain.html",
+    "lab-spanner-memorystore-reconciliation-predict-assessment.html",
+    "lab-spanner-memorystore-reconciliation-predict.html",
+    "lab-spanner-memorystore-reconciliation.html",
+    "lab-terraform-helm-ci-governance-check.html",
+    "lab-terraform-helm-ci-governance-compare.html",
+    "lab-terraform-helm-ci-governance-explain.html",
+    "lab-terraform-helm-ci-governance-predict-assessment.html",
+    "lab-terraform-helm-ci-governance-predict.html",
+    "lab-terraform-helm-ci-governance.html",
+    "modernization-lab.html",
+    "outside.html",
+    "path.html",
+    "project.html",
+    "projects.html",
+    "reference-apigee-oauth.html",
+    "reference-apigee-quota.html",
+    "reference-cloud-build.html",
+    "reference-cloud-deploy.html",
+    "reference-gke-autopilot.html",
+    "reference-gke-best-practices.html",
+    "reference-gke-workload-identity.html",
+    "reference-helm-upgrade.html",
+    "reference-memorystore.html",
+    "reference-oauth-bcp.html",
+    "reference-oidc-core.html",
+    "reference-otel-conventions.html",
+    "reference-spanner-emulator.html",
+    "reference-spanner-transactions.html",
+    "reference-storage-consistency.html",
+    "reference-storage-versioning.html",
+    "reference-terraform-tests.html"
+  ]
+}

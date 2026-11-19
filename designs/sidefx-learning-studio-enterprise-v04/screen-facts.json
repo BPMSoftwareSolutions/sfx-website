@@ -1,0 +1,267 @@
+{
+  "$schema": "./contracts/screen-facts.draft.schema.json",
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "screens": [
+    "catalog",
+    "path",
+    "course",
+    "lab-explore",
+    "lab-predict",
+    "lab-compare",
+    "lab-explain",
+    "lab-check",
+    "reference",
+    "case-study",
+    "all"
+  ],
+  "facts": [
+    {
+      "id": "catalog-courses",
+      "screen": "catalog",
+      "gates": [
+        "A02",
+        "A04"
+      ],
+      "observable": "The catalog lists Spring Bootcamp and the five candidate courses, each card linking its own course page. Every candidate card carries the Brief label and the brief count specs/curriculum.json declares for it."
+    },
+    {
+      "id": "catalog-no-false-readiness",
+      "screen": "catalog",
+      "gates": [
+        "A04",
+        "C06"
+      ],
+      "observable": "No candidate course card offers an interactive lesson; its worked-lab count is the number of labs its course lists, and a course without one says so."
+    },
+    {
+      "id": "catalog-planned",
+      "screen": "catalog",
+      "gates": [
+        "A02"
+      ],
+      "observable": "Azure Platform Modernization and AI and Agentic Execution Authority stay planned with the Soon badge, and the built catalog's Google Cloud Reliability Engineering entry no longer appears as planned."
+    },
+    {
+      "id": "nav-courses-in-catalog",
+      "screen": "all",
+      "gates": [
+        "A02",
+        "rule-6"
+      ],
+      "observable": "On every studio page the sidebar draws the path and all six courses inside the catalog group, then the three practice entries, and exactly one entry is current (the page, or the course or catalog the page sits inside)."
+    },
+    {
+      "id": "palette-reaches-everything",
+      "screen": "all",
+      "gates": [
+        "rule-6"
+      ],
+      "observable": "The command palette's Learning Studio group links every studio entry, every worked lab, Spring's interactive lesson and the case study."
+    },
+    {
+      "id": "path-crosswalk",
+      "screen": "path",
+      "gates": [
+        "A01"
+      ],
+      "observable": "Each of the seven competencies PE-01 to PE-07 lists where it is practiced: Spring lesson ids and the candidate course modules whose declared competencies include it, each module linking its place in the course. No other competency id appears."
+    },
+    {
+      "id": "course-briefs",
+      "screen": "course",
+      "gates": [
+        "A02",
+        "A03",
+        "A08"
+      ],
+      "observable": "A candidate course page draws every module and brief specs/curriculum.json declares for it: the brief's id, title, question, investigation, counterexample and evidence obligation, with the Brief label and no link to a lesson of its own."
+    },
+    {
+      "id": "course-labs",
+      "screen": "course",
+      "gates": [
+        "A04"
+      ],
+      "observable": "A course page shows the worked labs it owns and the ones it lists by reference (marked with their owning course); Cross-Language Engineering shows the no-lab state."
+    },
+    {
+      "id": "course-references-in-studio",
+      "screen": "course",
+      "gates": [
+        "B01"
+      ],
+      "observable": "Every module's reference opens the in-Studio reference reader, never the publisher's address directly."
+    },
+    {
+      "id": "lab-tabs",
+      "screen": "lab-explore",
+      "gates": [
+        "rule-6"
+      ],
+      "observable": "Each lab draws its five activities as section-tab links, exactly the open one current, under a breadcrumb that ends at the lab inside its course."
+    },
+    {
+      "id": "lab-evidence-labels",
+      "screen": "lab-explore",
+      "gates": [
+        "A05",
+        "B07",
+        "C06"
+      ],
+      "observable": "Every evidence figure carries exactly one evidence label of a declared kind. Repository figures name the file, the line range and the seven-character revision and link those lines in the reader; examples and proposals link nowhere and say what they are."
+    },
+    {
+      "id": "lab-pinned-bytes",
+      "screen": "lab-explore",
+      "gates": [
+        "B08",
+        "A05"
+      ],
+      "observable": "The text of every repository excerpt equals its lines of the file at the Spring revision, with the original line numbers."
+    },
+    {
+      "id": "lab-terms",
+      "screen": "lab-explore",
+      "gates": [
+        "B01",
+        "B05"
+      ],
+      "observable": "Every declared term is a keyboard-reachable link in the lab's code at least once, and its card says what it means, why it is here, where it stops and how to prove the outcome."
+    },
+    {
+      "id": "lab-diagram",
+      "screen": "lab-explore",
+      "gates": [
+        "A05",
+        "B05",
+        "C01"
+      ],
+      "observable": "Where a lab declares an infographic, Explore draws it as an image with its own title and description, labeled a teaching example. A dot travels each edge of its flow in order. Reduced motion hides the motion, a checkbox stops it without a script, and a text version lists the same steps beside the lab’s original sketch."
+    },
+    {
+      "id": "lab-predict-get",
+      "screen": "lab-predict",
+      "gates": [
+        "B04",
+        "C01"
+      ],
+      "observable": "Predict is a GET form that carries its tab, and every answer has substantive feedback with a line naming the evidence kinds it rests on."
+    },
+    {
+      "id": "lab-assessment-mode",
+      "screen": "lab-predict",
+      "gates": [
+        "B06"
+      ],
+      "observable": "Practice and Assessment are two links with one current; in Assessment the reasoning and its code open only after the answer is checked, and the page says why."
+    },
+    {
+      "id": "lab-assessment-unaided",
+      "screen": "lab-predict",
+      "gates": [
+        "B06"
+      ],
+      "observable": "Before an answer, an assessment page draws no feedback and no term card: every card of the code-terms inspector sits with the reasoning, hidden until the answer is checked."
+    },
+    {
+      "id": "lab-compare-lanes",
+      "screen": "lab-compare",
+      "gates": [
+        "B02"
+      ],
+      "observable": "Compare draws both lanes on every row, each lane with its own code where it has any; a row's number selects the row; at most one row is marked as where the lanes part."
+    },
+    {
+      "id": "lab-drills-unanswered",
+      "screen": "lab-compare",
+      "gates": [
+        "A03",
+        "C06"
+      ],
+      "observable": "Failure drills give the decisions to make and empty text boxes; no drill answer is drawn."
+    },
+    {
+      "id": "lab-explain-draft",
+      "screen": "lab-explain",
+      "gates": [
+        "B03"
+      ],
+      "observable": "Explain keeps the draft on the page: code, terms and standards open in place, and any link out of a reveal opens a new browser tab and says so."
+    },
+    {
+      "id": "lab-check-honest",
+      "screen": "lab-check",
+      "gates": [
+        "A04",
+        "C06",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5"
+      ],
+      "observable": "Check lists what to hand in, each piece of evidence with its kind, fixture and cloud evidence marked No run recorded, what the lab does not prove, and a maturity ladder that stands at Authored lesson with every qualified or reviewed step not yet reached."
+    },
+    {
+      "id": "reference-reader",
+      "screen": "reference",
+      "gates": [
+        "B01",
+        "B07"
+      ],
+      "observable": "A reference page shows the publisher, the address as an outbound link, the date it was checked, what it can and cannot support, either an exact excerpt with its section and date or the no-excerpt state, and where the courses use it."
+    },
+    {
+      "id": "case-study-page",
+      "screen": "case-study",
+      "gates": [
+        "A07",
+        "C05"
+      ],
+      "observable": "The case study says it is synthetic, names the three people who depend on it, the eight invariants with the briefs that investigate each, the target-neutral path, nine candidate providers with their modules, six scenarios labeled as a teaching proposal that runs nothing, and the evidence legend with all seven kinds."
+    },
+    {
+      "id": "all-get-only",
+      "screen": "all",
+      "gates": [
+        "C01",
+        "C04"
+      ],
+      "observable": "No page has a form that posts, and every form submits to a page of the studio."
+    },
+    {
+      "id": "all-links-resolve",
+      "screen": "all",
+      "gates": [
+        "B01",
+        "rule-6"
+      ],
+      "observable": "Every link opens a page of this preview, a page of the existing Learning Studio design, the outside page, a fragment on the same page, or an https address marked rel=noopener noreferrer."
+    },
+    {
+      "id": "all-workbench-pieces",
+      "screen": "all",
+      "gates": [
+        "rule-6"
+      ],
+      "observable": "Every screen loads the Workbench's site, workbench, machinery and learning stylesheets from public/css, has one h1 in a Workbench page head, and no inline style."
+    },
+    {
+      "id": "all-no-secrets",
+      "screen": "all",
+      "gates": [
+        "C03"
+      ],
+      "observable": "No page contains a bearer token, a private key block, a password assignment or a long-lived key."
+    },
+    {
+      "id": "all-no-claimed-runs",
+      "screen": "all",
+      "gates": [
+        "A04",
+        "C06"
+      ],
+      "observable": "No page says a lab, test or deployment passed, ran, succeeded or was deployed, except where the copy says it has not."
+    }
+  ]
+}

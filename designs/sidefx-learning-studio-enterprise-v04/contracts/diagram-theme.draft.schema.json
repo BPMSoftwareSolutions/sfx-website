@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-enterprise-v04/contracts/diagram-theme.draft.schema.json",
+  "title": "The infographic visual system (draft design contract, not admitted)",
+  "description": "Every color, size, radius, dash, effect and motion setting the infographic renderer draws with, measured from its reference image. Diagrams carry no visual values of their own, so every learning infographic looks like one family. In the website this becomes a policy file (src/policy/*.json), never literals in code.",
+  "type": "object",
+  "required": ["$schema", "font", "canvas", "header", "group", "groupLabel", "node", "edge", "edgeLabel", "note", "caption", "icons", "motion"],
+  "properties": {
+    "$schema": { "const": "../contracts/diagram-theme.draft.schema.json" },
+    "font": {
+      "type": "object", "additionalProperties": false, "required": ["family", "stylesheet"],
+      "properties": { "family": { "type": "string", "minLength": 1 }, "stylesheet": { "type": "string", "format": "uri" } }
+    },
+    "canvas": { "type": "object", "required": ["size", "background", "grid"] },
+    "header": { "type": "object", "required": ["icon", "divider", "title", "subtitle"] },
+    "group": { "type": "object", "required": ["radius", "stroke", "width", "dash"] },
+    "groupLabel": { "type": "object", "required": ["height", "radius", "size", "weight", "fill", "stroke"] },
+    "node": {
+      "type": "object", "required": ["radius", "strokeWidth", "weight", "color", "sizes", "tones", "twoLineLift"],
+      "properties": {
+        "sizes": { "type": "object", "required": ["md", "lg"], "additionalProperties": { "type": "object", "required": ["height", "minWidth", "padX", "gap", "iconSize", "text", "lineHeight", "iconGap"] } },
+        "tones": { "type": "object", "required": ["blue", "cyan", "violet"], "additionalProperties": { "type": "object", "required": ["fill", "stroke", "icon", "inner", "glow"], "properties": { "fill": { "type": "array", "minItems": 3, "maxItems": 3 }, "stroke": { "type": "array", "minItems": 4, "maxItems": 4 } } } }
+      }
+    },
+    "edge": { "type": "object", "required": ["color", "width", "radius", "inset", "glow", "head"] },
+    "edgeLabel": { "type": "object", "required": ["height", "size", "weight", "fill", "stroke", "leader", "junction", "cap"] },
+    "note": { "type": "object", "required": ["height", "radius", "size", "weight", "fill", "stroke", "leader", "offset"] },
+    "caption": { "type": "object", "required": ["size", "weight", "style", "color"] },
+    "icons": { "type": "object", "required": ["stroke"] },
+    "motion": {
+      "type": "object", "required": ["speed", "dwell", "rest", "dot", "pulse"],
+      "properties": {
+        "speed": { "type": "number", "minimum": 60, "maximum": 2000, "description": "Diagram units per second the dot travels." },
+        "dwell": { "type": "number", "minimum": 0, "maximum": 3, "description": "Seconds the dot spends passing through a node." },
+        "rest": { "type": "number", "minimum": 0, "maximum": 6, "description": "Seconds between the end of the flow and its next start." }
+      }
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-enterprise-v04/contracts/diagram.draft.schema.json",
+  "title": "A learning infographic (draft design contract, not admitted)",
+  "description": "What scripts/diagram.mjs draws: groups of nodes, the edges between them, notes under nodes and the order the flow animates in, in the visual system of data/diagram-theme.json. A diagram carries content and, where fidelity to a reference needs it, pinned geometry (boxes, waypoints, nudges); it never carries colors or sizes, which belong to the theme. It is a teaching figure: it names the lab figure it was drawn from, and nothing in it claims a deployment or a run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "kind", "derivedFrom", "title", "groups", "nodes", "edges", "flow"],
+  "properties": {
+    "$schema": { "const": "../../contracts/diagram.draft.schema.json" },
+    "id": { "$ref": "#/$defs/slug" },
+    "kind": { "const": "teaching-example" },
+    "derivedFrom": {
+      "type": "object", "additionalProperties": false, "required": ["lab", "code"],
+      "properties": { "lab": { "$ref": "#/$defs/slug" }, "code": { "$ref": "#/$defs/slug" } },
+      "description": "The lab and its path figure this diagram draws; the figure stays the diagram's text version."
+    },
+    "title": { "$ref": "#/$defs/text" },
+    "subtitle": { "type": "array", "maxItems": 6, "items": { "type": "string", "minLength": 1, "maxLength": 24 } },
+    "description": { "$ref": "#/$defs/text", "description": "The diagram in words, for its accessible description." },
+    "size": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 320, "maximum": 4000 } },
+    "groups": {
+      "type": "array", "minItems": 1, "maxItems": 4,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "label", "icon", "nodes"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 32 },
+          "detail": { "type": "string", "maxLength": 32 },
+          "icon": { "$ref": "#/$defs/icon" },
+          "size": { "enum": ["md", "lg"] },
+          "nodes": { "type": "array", "minItems": 1, "maxItems": 5, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
+          "caption": { "$ref": "#/$defs/text" },
+          "box": { "$ref": "#/$defs/box" },
+          "labelBox": { "$ref": "#/$defs/box" },
+          "labelNudge": { "$ref": "#/$defs/nudge" }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array", "minItems": 2, "maxItems": 16,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "label", "icon"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "lines": { "type": "array", "minItems": 1, "maxItems": 2, "items": { "type": "string", "minLength": 1, "maxLength": 24 }, "description": "The label as drawn, line by line; otherwise it is wrapped." },
+          "icon": { "$ref": "#/$defs/icon" },
+          "tone": { "enum": ["blue", "cyan", "violet"], "description": "violet marks where state is kept." },
+          "box": { "$ref": "#/$defs/box" },
+          "nudge": { "$ref": "#/$defs/nudge" }
+        }
+      }
+    },
+    "edges": {
+      "type": "array", "minItems": 1, "maxItems": 24,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "from", "to"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "from": { "$ref": "#/$defs/slug" },
+          "to": { "$ref": "#/$defs/slug" },
+          "via": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/point" }, "description": "Waypoints of an orthogonal route; corners are rounded." },
+          "label": {
+            "type": "object", "additionalProperties": false, "required": ["text"],
+            "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 40 }, "icon": { "$ref": "#/$defs/icon" }, "box": { "$ref": "#/$defs/box" }, "junction": { "$ref": "#/$defs/point" } }
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array", "maxItems": 8,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["node", "label", "icon"],
+        "properties": {
+          "node": { "$ref": "#/$defs/slug" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "icon": { "$ref": "#/$defs/icon" },
+          "box": { "$ref": "#/$defs/box" },
+          "leaderX": { "type": "number" },
+          "nudge": { "$ref": "#/$defs/nudge" }
+        }
+      }
+    },
+    "flow": { "type": "array", "minItems": 1, "maxItems": 24, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" }, "description": "The edges the dot travels, in order." }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 64 },
+    "text": { "type": "string", "minLength": 1, "maxLength": 600, "pattern": "^\\S(?:[\\s\\S]*\\S)?$" },
+    "icon": { "enum": ["user", "shield-lock", "browser", "nodes", "cube", "database", "lock", "layers", "shield-check", "key", "bolt", "cloud", "server", "file", "gear", "clock"] },
+    "box": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number" }, "description": "x, y, width, height in the diagram's units." },
+    "point": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } },
+    "nudge": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": -24, "maximum": 24 }, "description": "A small pinned shift of drawn content, for fidelity to a reference." }
+  }
+}

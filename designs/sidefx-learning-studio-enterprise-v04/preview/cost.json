@@ -1,0 +1,136 @@
+{
+  "catalog": 1835,
+  "course": {
+    "gcp-platform-engineering": 15966,
+    "enterprise-integration-security": 9694,
+    "reliability-performance": 7914,
+    "modernization-governance": 8080,
+    "cross-language-engineering": 4576
+  },
+  "lab": {
+    "apigee-oauth-trust-boundary": {
+      "declaration": 27886,
+      "pinnedFiles": [
+        {
+          "path": "src/main/java/com/sidefx/consumer/configuration/WebSecurityConfiguration.java",
+          "bytes": 10385
+        },
+        {
+          "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+          "bytes": 11296
+        },
+        {
+          "path": "src/main/java/com/sidefx/consumer/ConsumerApplication.java",
+          "bytes": 650
+        }
+      ]
+    },
+    "spanner-memorystore-reconciliation": {
+      "declaration": 31350,
+      "pinnedFiles": [
+        {
+          "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+          "bytes": 11296
+        },
+        {
+          "path": "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+          "bytes": 20948
+        }
+      ]
+    },
+    "gke-helm-release-recovery": {
+      "declaration": 29236,
+      "pinnedFiles": []
+    },
+    "jvm-slo-incident-diagnosis": {
+      "declaration": 34158,
+      "pinnedFiles": [
+        {
+          "path": "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+          "bytes": 20948
+        },
+        {
+          "path": "src/main/java/com/sidefx/consumer/host/StreamCancellation.java",
+          "bytes": 743
+        },
+        {
+          "path": "src/main/java/com/sidefx/consumer/host/EventStreamParser.java",
+          "bytes": 3565
+        },
+        {
+          "path": "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java",
+          "bytes": 8652
+        }
+      ]
+    },
+    "terraform-helm-ci-governance": {
+      "declaration": 33577,
+      "pinnedFiles": []
+    }
+  },
+  "reference": 1447,
+  "pages": {
+    "catalog.html": 96865,
+    "path.html": 133554,
+    "course-gcp-platform-engineering.html": 129647,
+    "course-enterprise-integration-security.html": 111993,
+    "course-reliability-performance.html": 108693,
+    "course-modernization-governance.html": 107286,
+    "course-cross-language-engineering.html": 98582,
+    "lab-apigee-oauth-trust-boundary.html": 180101,
+    "lab-apigee-oauth-trust-boundary-predict.html": 128271,
+    "lab-apigee-oauth-trust-boundary-compare.html": 133286,
+    "lab-apigee-oauth-trust-boundary-explain.html": 124894,
+    "lab-apigee-oauth-trust-boundary-check.html": 108073,
+    "lab-apigee-oauth-trust-boundary-predict-assessment.html": 128671,
+    "lab-spanner-memorystore-reconciliation.html": 159443,
+    "lab-spanner-memorystore-reconciliation-predict.html": 159378,
+    "lab-spanner-memorystore-reconciliation-compare.html": 163451,
+    "lab-spanner-memorystore-reconciliation-explain.html": 128305,
+    "lab-spanner-memorystore-reconciliation-check.html": 111451,
+    "lab-spanner-memorystore-reconciliation-predict-assessment.html": 159758,
+    "lab-gke-helm-release-recovery.html": 126335,
+    "lab-gke-helm-release-recovery-predict.html": 153399,
+    "lab-gke-helm-release-recovery-compare.html": 177298,
+    "lab-gke-helm-release-recovery-explain.html": 120432,
+    "lab-gke-helm-release-recovery-check.html": 110133,
+    "lab-gke-helm-release-recovery-predict-assessment.html": 153739,
+    "lab-jvm-slo-incident-diagnosis.html": 219300,
+    "lab-jvm-slo-incident-diagnosis-predict.html": 144240,
+    "lab-jvm-slo-incident-diagnosis-compare.html": 130613,
+    "lab-jvm-slo-incident-diagnosis-explain.html": 140047,
+    "lab-jvm-slo-incident-diagnosis-check.html": 125961,
+    "lab-jvm-slo-incident-diagnosis-predict-assessment.html": 144600,
+    "lab-terraform-helm-ci-governance.html": 124695,
+    "lab-terraform-helm-ci-governance-predict.html": 123060,
+    "lab-terraform-helm-ci-governance-compare.html": 135339,
+    "lab-terraform-helm-ci-governance-explain.html": 119615,
+    "lab-terraform-helm-ci-governance-check.html": 109664,
+    "lab-terraform-helm-ci-governance-predict-assessment.html": 123480,
+    "reference-gke-autopilot.html": 91634,
+    "reference-gke-best-practices.html": 91626,
+    "reference-gke-workload-identity.html": 91887,
+    "reference-apigee-oauth.html": 91936,
+    "reference-apigee-quota.html": 91706,
+    "reference-spanner-transactions.html": 91603,
+    "reference-spanner-emulator.html": 92511,
+    "reference-memorystore.html": 91474,
+    "reference-storage-consistency.html": 91427,
+    "reference-storage-versioning.html": 91439,
+    "reference-terraform-tests.html": 92772,
+    "reference-helm-upgrade.html": 91732,
+    "reference-cloud-build.html": 91743,
+    "reference-cloud-deploy.html": 91834,
+    "reference-oauth-bcp.html": 92685,
+    "reference-oidc-core.html": 92591,
+    "reference-otel-conventions.html": 91838,
+    "case-study.html": 132648,
+    "outside.html": 87955,
+    "projects.html": 93614,
+    "project.html": 92929,
+    "course-spring-bootcamp.html": 135899,
+    "incident-clinic.html": 101822,
+    "modernization-lab.html": 96156,
+    "capstone-review.html": 95009
+  }
+}

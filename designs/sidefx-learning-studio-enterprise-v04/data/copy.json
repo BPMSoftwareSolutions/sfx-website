@@ -1,0 +1,252 @@
+{
+  "$comment": "The expansion screens' own words (design draft, not admitted). Words the built Studio already declares are read from src/content/workbench-learning.json, never repeated here. In the app these become entries of content/workbench-learning.",
+  "nav": {
+    "palette": "Learning Studio",
+    "caseStudy": "Case study: Retail Settlement",
+    "lab": "Lab {nn} · {title}",
+    "reference": "Reference"
+  },
+  "kickers": {
+    "course": "Course",
+    "lab": "{course} · Lab {nn}",
+    "reference": "Reference",
+    "caseStudy": "Case study"
+  },
+  "evidence": {
+    "repository-source": {
+      "label": "Repository source",
+      "icon": "file",
+      "tone": "indigo",
+      "proves": "These exact lines exist at this revision."
+    },
+    "framework-standard": {
+      "label": "Published reference",
+      "icon": "basis",
+      "tone": "orchid",
+      "proves": "What a standard requires or what a provider documents."
+    },
+    "teaching-example": {
+      "label": "Teaching example",
+      "icon": "proposal",
+      "tone": "gold",
+      "proves": "An illustration of a concept. It isn’t production code and hasn’t run."
+    },
+    "proposed-implementation": {
+      "label": "Proposed implementation",
+      "icon": "pencil",
+      "tone": "gold",
+      "proves": "A design someone could build. It isn’t in any repository yet."
+    },
+    "local-fixture-result": {
+      "label": "Fixture result",
+      "icon": "fixture",
+      "tone": "green",
+      "proves": "What one isolated test did when it actually ran."
+    },
+    "cloud-integration-result": {
+      "label": "Cloud result",
+      "icon": "cloud",
+      "tone": "green",
+      "proves": "What a provider did in an authorized environment, at that time."
+    },
+    "learner-demonstration": {
+      "label": "Your demonstration",
+      "icon": "explanation",
+      "tone": "muted",
+      "proves": "What you showed, how much help you had and under what conditions."
+    }
+  },
+  "forms": {
+    "standard": "Standard",
+    "specification": "Specification",
+    "provider-documentation": "Provider documentation"
+  },
+  "noRun": "No run recorded",
+  "noRunHint": "It counts as evidence only once it has actually run and its record is kept.",
+  "maturity": {
+    "heading": "How far this lab has come",
+    "note": "Each step needs its own evidence. A page that looks finished, or a JSON file, doesn’t move a lab up.",
+    "levels": [
+      {
+        "id": "outline",
+        "label": "Outline",
+        "text": "Name, objective, owner, prerequisites, source and an honest open question."
+      },
+      {
+        "id": "brief",
+        "label": "Lesson brief",
+        "text": "One scenario, proposed exercises, expected observations and a rubric."
+      },
+      {
+        "id": "authored",
+        "label": "Authored lesson",
+        "text": "Complete instruction, code reveals, accessible activities, explanations and negative cases."
+      },
+      {
+        "id": "local",
+        "label": "Locally qualified",
+        "text": "A fixture run and source checks recorded for this exact revision."
+      },
+      {
+        "id": "cloud",
+        "label": "Cloud qualified",
+        "text": "An authorized cloud run, with the environment it ran in and evidence tied to that run."
+      },
+      {
+        "id": "reviewed",
+        "label": "Principal reviewed",
+        "text": "An independent review of the recommendation and its evidence."
+      }
+    ],
+    "reached": "Reached",
+    "here": "Written, waiting for editorial review",
+    "notYet": "Not yet",
+    "brief": "Lesson brief",
+    "briefTitle": "Lesson brief: a question, what to investigate, a counterexample and what to bring back. It isn’t an interactive lesson yet.",
+    "lab": "Authored lesson, in review",
+    "labTitle": "A complete teaching design. Nothing in it has been deployed or run."
+  },
+  "catalog": {
+    "lede": "Read real code, standards and incident reports, then decide what you’d change and how you’d prove it.",
+    "courses": "Courses",
+    "coursesNote": "{courses} courses · {briefs} new lesson briefs · {labs} worked labs",
+    "springMeta": "{lessons} investigations · lesson {lesson} is interactive",
+    "courseMeta": "{briefs} lesson briefs · {labs}",
+    "labsOne": "1 worked lab",
+    "labsMany": "{n} worked labs",
+    "labsNone": "no worked lab yet",
+    "caseStudy": "Shared case study",
+    "caseStudyNote": "Every new course uses it",
+    "openLab": "Open a worked lab",
+    "planned": "Planned paths",
+    "labsShared": "{n} worked lab from {course}"
+  },
+  "course": {
+    "status": "What’s written",
+    "statusText": "{briefs} lesson briefs across {modules} modules. Each names a question, what to investigate, a counterexample and what to bring back. None of them is an interactive lesson yet.",
+    "labs": "Worked labs",
+    "labsText": "Complete teaching designs you can work through now. Nothing in them has been deployed or run.",
+    "sharedFrom": "From {course}",
+    "noLabs": "No worked lab yet",
+    "noLabsText": "So far, this course has lesson briefs only. A worked lab here would use the same five activities as the others.",
+    "caseStudy": "The shared case",
+    "outline": "Course outline",
+    "counts": "{modules} modules · {briefs} lesson briefs",
+    "mechanisms": "Mechanisms",
+    "competencies": "Competencies",
+    "benefit": "What product teams gain",
+    "references": "References",
+    "investigate": "Investigate",
+    "counterexample": "Counterexample",
+    "bring": "What to bring",
+    "workedIn": "Worked in",
+    "back": "Back to the catalog",
+    "startLab": "Open lab {nn}",
+    "openCase": "Read the case study"
+  },
+  "lab": {
+    "related": "Lesson briefs this lab works through",
+    "situation": "The situation",
+    "lookFor": "What to look for",
+    "path": "Trace it end to end",
+    "evidence": "Open the evidence",
+    "evidenceNote": "Each item says what kind of evidence it is",
+    "basis": "Published references",
+    "inspectorEmpty": "Select an underlined term in the code to see what it means, why it’s here, where it stops and how you’d prove it.",
+    "termMeaning": "What it means",
+    "termWhy": "Why it’s here",
+    "termLimit": "Where it stops",
+    "termProof": "How you’d prove it",
+    "given": "What you know",
+    "predict": "Predict",
+    "mode": "Answer mode",
+    "practice": "Practice",
+    "assessment": "Assessment",
+    "practiceNote": "Practice: open the code and the reasoning whenever you like.",
+    "assessmentNote": "Assessment: the code and the reasoning open after you check your answer, so the answer you give is your own. Nothing is recorded in this preview.",
+    "afterAnswer": "Check your answer to open the code and the reasoning.",
+    "rests": "Rests on",
+    "lanes": "Compare",
+    "key": "Here’s the catch",
+    "drillsNote": "Write down your decisions. Nothing here is saved.",
+    "drillAnswer": "Your answer",
+    "explainNote": "Your draft stays on this page while you open the code or a reference below. It isn’t saved.",
+    "criteria": "What a strong explanation covers",
+    "revealCode": "Reveal code",
+    "revealStandard": "Reveal the reference",
+    "revealBoth": "Reveal code and reference",
+    "deliverables": "What to hand in",
+    "retain": "Evidence to keep",
+    "notProven": "What this lab doesn’t prove",
+    "impact": "What other teams gain",
+    "reviewer": "An independent reviewer reads your recommendation and the evidence behind it. The Studio doesn’t score it, and finishing a lab doesn’t award a title.",
+    "backCourse": "Back to {course}",
+    "nextLab": "Next: Lab {nn}",
+    "excerptFrom": "{file}, lines {first} to {last}",
+    "linesFrom": "{file} · {first}–{last}",
+    "fromSpring": "Spring Bootcamp’s pinned revision",
+    "noGrammar": "Shown as plain text because the Studio can’t highlight {language} yet.",
+    "lineCount": "{n} lines",
+    "newTab": "(opens in a new tab)",
+    "crumb": "Lab {nn}",
+    "verdictRight": "Supported.",
+    "verdictWrong": "Not supported.",
+    "drills": "Failure drills",
+    "evidenceN": "Evidence {n}:",
+    "handIn": "Handing in isn’t available in the Studio yet, so keep these with your own notes.",
+    "inspectorDock": "Terms in this lab’s code. Select one to see what it means here and where its guarantee stops."
+  },
+  "reference": {
+    "provenance": "Where this comes from",
+    "publisher": "Publisher",
+    "address": "Address",
+    "checked": "Checked",
+    "checkedText": "{date}. Check that it hasn’t changed before a course ships or a lab runs.",
+    "form": "Kind",
+    "supports": "What it can support",
+    "cannot": "What it can’t support",
+    "excerpt": "Excerpt",
+    "excerptMeta": "Section {section} · read {date}",
+    "noExcerpt": "No excerpt is kept for this reference yet. The summary above was written for this course and doesn’t quote the publisher. Read the full text at the publisher.",
+    "openPublisher": "Open at the publisher",
+    "citedBy": "Where the courses use it",
+    "back": "Back to the catalog",
+    "excerptMetaNamed": "Read {date}",
+    "limits": "What it can and can’t support",
+    "openSection": "Open section {section} at the publisher",
+    "openDocument": "Open the full document at the publisher",
+    "backLab": "Back to the lab",
+    "backCourse": "Back to the course",
+    "backCase": "Back to the case study",
+    "backPath": "Back to the path"
+  },
+  "case": {
+    "people": "Who depends on it",
+    "invariants": "What must stay true",
+    "rule": "The rule",
+    "question": "Ask",
+    "briefs": "Lesson briefs",
+    "labs": "Worked labs",
+    "follow": "Follow one batch",
+    "followNote": "No provider is assumed",
+    "providers": "Platform choices, only when needed",
+    "providersNote": "Candidates, not requirements",
+    "scenarios": "Scenarios",
+    "scenariosNote": "A teaching proposal. Nothing here runs.",
+    "scenariosText": "Six scenarios, each with one expected outcome. They describe what to test. They don’t authorize a payment, a partner integration, a deployment or any money movement.",
+    "evidence": "How the Studio labels evidence",
+    "evidenceNote": "A standard, an example and a run never share a label",
+    "back": "Back to the catalog"
+  },
+  "path": {
+    "practice": "Where you’ll practice it"
+  },
+  "diagram": {
+    "animated": "Animated",
+    "stop": "Stop the animation",
+    "motionNote": "The dot follows the request arrow by arrow. It doesn’t move when your device asks for less motion.",
+    "text": "Read it as text",
+    "step": "{from} to {to}",
+    "sketch": "The lab’s original sketch"
+  }
+}

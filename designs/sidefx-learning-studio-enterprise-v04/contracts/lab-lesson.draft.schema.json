@@ -1,0 +1,732 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-enterprise-v04/contracts/lab-lesson.draft.schema.json",
+  "title": "Worked lab lesson (draft design contract, not admitted)",
+  "description": "One worked lab of the enterprise curriculum expansion, in the Learning Studio's five-activity lesson (Explore, Predict, Compare, Explain, Check). Authored from one labs/*.md specimen of this package. Every figure says what kind of evidence it is; repository code is named by repository, revision, path and lines and read where it is retained, never copied here; teaching examples carry their own lines and are labeled as examples. Nothing in a lab claims a run, a cost, a measurement or a deployment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "number",
+    "course",
+    "title",
+    "lede",
+    "level",
+    "mechanisms",
+    "competencies",
+    "relatedBriefs",
+    "sourceDocument",
+    "status",
+    "story",
+    "explore",
+    "predict",
+    "compare",
+    "explain",
+    "check",
+    "basis",
+    "code"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/lab-lesson.draft.schema.json"
+    },
+    "id": {
+      "$ref": "#/$defs/slug"
+    },
+    "number": {
+      "type": "string",
+      "pattern": "^0[1-9]$",
+      "description": "The specimen's number in labs/ (01 to 05)."
+    },
+    "course": {
+      "$ref": "#/$defs/courseId",
+      "description": "The course that owns the lab and its route."
+    },
+    "alsoIn": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/courseId"
+      },
+      "description": "Other courses that list this lab by reference."
+    },
+    "title": {
+      "$ref": "#/$defs/text"
+    },
+    "lede": {
+      "$ref": "#/$defs/text",
+      "description": "One or two spoken sentences that set up the problem."
+    },
+    "level": {
+      "$ref": "#/$defs/text"
+    },
+    "mechanisms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "competencies": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/competency"
+      }
+    },
+    "relatedBriefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/briefId"
+      },
+      "description": "Lesson briefs in specs/curriculum.json this lab works through."
+    },
+    "sourceDocument": {
+      "type": "string",
+      "pattern": "^labs/0[1-9]-[a-z0-9-]+\\.md$"
+    },
+    "status": {
+      "$ref": "#/$defs/text",
+      "description": "What the lab is and what has not happened (no deployment, no run), in the specimen's own terms."
+    },
+    "story": {
+      "$ref": "#/$defs/paragraphs",
+      "description": "The situation the learner meets, spoken."
+    },
+    "explore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intro",
+        "reveals",
+        "terms"
+      ],
+      "properties": {
+        "intro": {
+          "$ref": "#/$defs/paragraphs"
+        },
+        "path": {
+          "$ref": "#/$defs/codeId",
+          "description": "An optional request path or timeline figure (a teaching example in text)."
+        },
+        "reveals": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/reveal"
+          }
+        },
+        "terms": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/term"
+          }
+        },
+        "diagram": {
+          "$ref": "#/$defs/slug",
+          "description": "An infographic of the path (data/diagrams/<id>.json, contracts/diagram.draft.schema.json), drawn by scripts/diagram.mjs in place of the path figure, which stays as its text version."
+        }
+      }
+    },
+    "predict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "given",
+        "prompt",
+        "answers",
+        "correct",
+        "rationale"
+      ],
+      "properties": {
+        "given": {
+          "$ref": "#/$defs/paragraphs"
+        },
+        "prompt": {
+          "$ref": "#/$defs/text"
+        },
+        "answers": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/answer"
+          }
+        },
+        "correct": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "rationale": {
+          "$ref": "#/$defs/text",
+          "description": "The expected response and what the learner should also be able to say."
+        },
+        "code": {
+          "$ref": "#/$defs/codeIds"
+        },
+        "references": {
+          "$ref": "#/$defs/referenceIds"
+        }
+      }
+    },
+    "compare": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "heading",
+        "question",
+        "lanes",
+        "rows",
+        "takeaway"
+      ],
+      "properties": {
+        "heading": {
+          "$ref": "#/$defs/text"
+        },
+        "question": {
+          "$ref": "#/$defs/text",
+          "description": "The one property the comparison judges, as a question."
+        },
+        "lanes": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "title": {
+                "$ref": "#/$defs/text"
+              },
+              "note": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "cells"
+            ],
+            "properties": {
+              "title": {
+                "$ref": "#/$defs/text"
+              },
+              "cells": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "code": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "$ref": "#/$defs/codeIds"
+                },
+                "description": "The code behind each lane's cell, lane by lane; an empty list where a lane has none."
+              },
+              "key": {
+                "type": "boolean",
+                "description": "The row where the lanes part in the way the lesson is about."
+              },
+              "why": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "takeaway": {
+          "$ref": "#/$defs/text"
+        },
+        "drills": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "instruction",
+            "prompts",
+            "items"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/text"
+            },
+            "instruction": {
+              "$ref": "#/$defs/text"
+            },
+            "prompts": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "$ref": "#/$defs/text"
+              },
+              "description": "The decisions the learner writes down for each drill."
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "title",
+                  "text"
+                ],
+                "properties": {
+                  "title": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "text": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "code": {
+                    "$ref": "#/$defs/codeIds"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "explain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "criteria"
+      ],
+      "properties": {
+        "question": {
+          "$ref": "#/$defs/text"
+        },
+        "criteria": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 7,
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "description": "What a strong explanation covers, including where the guarantee ends."
+        },
+        "code": {
+          "$ref": "#/$defs/codeIds"
+        },
+        "references": {
+          "$ref": "#/$defs/referenceIds"
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deliverables",
+        "retain",
+        "notProven",
+        "impact"
+      ],
+      "properties": {
+        "deliverables": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "retain": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "kind"
+            ],
+            "properties": {
+              "text": {
+                "$ref": "#/$defs/text"
+              },
+              "kind": {
+                "$ref": "#/$defs/evidenceKind"
+              }
+            }
+          }
+        },
+        "notProven": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "impact": {
+          "$ref": "#/$defs/text"
+        },
+        "code": {
+          "$ref": "#/$defs/codeIds"
+        }
+      }
+    },
+    "basis": {
+      "$ref": "#/$defs/referenceIds",
+      "minItems": 1
+    },
+    "code": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/slug"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/code"
+      }
+    }
+  },
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 900,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$",
+      "description": "Learner-facing copy. `backticks` mark code."
+    },
+    "paragraphs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "courseId": {
+      "enum": [
+        "gcp-platform-engineering",
+        "enterprise-integration-security",
+        "reliability-performance",
+        "modernization-governance",
+        "cross-language-engineering"
+      ]
+    },
+    "competency": {
+      "type": "string",
+      "pattern": "^PE-0[1-7]$"
+    },
+    "briefId": {
+      "type": "string",
+      "pattern": "^[GIRMX]0[1-8]\\.[1-3]$"
+    },
+    "referenceId": {
+      "enum": [
+        "gke-autopilot",
+        "gke-best-practices",
+        "gke-workload-identity",
+        "apigee-oauth",
+        "apigee-quota",
+        "spanner-transactions",
+        "spanner-emulator",
+        "memorystore",
+        "storage-consistency",
+        "storage-versioning",
+        "terraform-tests",
+        "helm-upgrade",
+        "cloud-build",
+        "cloud-deploy",
+        "oauth-bcp",
+        "oidc-core",
+        "otel-conventions"
+      ]
+    },
+    "referenceIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 6,
+      "items": {
+        "$ref": "#/$defs/referenceId"
+      }
+    },
+    "codeId": {
+      "$ref": "#/$defs/slug"
+    },
+    "codeIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/codeId"
+      }
+    },
+    "evidenceKind": {
+      "enum": [
+        "repository-source",
+        "framework-standard",
+        "teaching-example",
+        "proposed-implementation",
+        "local-fixture-result",
+        "cloud-integration-result",
+        "learner-demonstration"
+      ],
+      "description": "README, Non-negotiable separation. A standard, an example, a fixture result, a cloud result and the learner's own demonstration never share a label."
+    },
+    "reveal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "kind",
+        "note"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "kind": {
+          "enum": [
+            "repository-source",
+            "framework-standard",
+            "teaching-example",
+            "proposed-implementation"
+          ]
+        },
+        "note": {
+          "$ref": "#/$defs/text",
+          "description": "Why it is here, what to look for, and what it does not show."
+        },
+        "code": {
+          "$ref": "#/$defs/codeIds"
+        },
+        "reference": {
+          "$ref": "#/$defs/referenceId"
+        },
+        "section": {
+          "$ref": "#/$defs/text",
+          "description": "Where in the standard, as the publisher numbers it."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "framework-standard"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reference"
+            ]
+          },
+          "else": {
+            "required": [
+              "code"
+            ]
+          }
+        }
+      ]
+    },
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "meaning",
+        "whyHere",
+        "limit",
+        "proof"
+      ],
+      "description": "INTEGRATION-HANDOFF 4: a learner who opens a term learns its native meaning, why it appears here, the limit of what it guarantees and how to prove the outcome.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Exactly as the code spells it; it becomes a link wherever it appears in this lab's code outside comments and strings."
+        },
+        "kind": {
+          "$ref": "#/$defs/text"
+        },
+        "meaning": {
+          "$ref": "#/$defs/text"
+        },
+        "whyHere": {
+          "$ref": "#/$defs/text"
+        },
+        "limit": {
+          "$ref": "#/$defs/text"
+        },
+        "proof": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "feedback"
+      ],
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/text"
+        },
+        "feedback": {
+          "$ref": "#/$defs/text",
+          "description": "Why this answer holds or fails, in substance (acceptance B04)."
+        },
+        "code": {
+          "$ref": "#/$defs/codeIds"
+        },
+        "references": {
+          "$ref": "#/$defs/referenceIds"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "code"
+          ]
+        },
+        {
+          "required": [
+            "references"
+          ]
+        }
+      ],
+      "description": "Every answer's feedback rests on code or a standard the learner can open in place (acceptance B04, B07)."
+    },
+    "code": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "repository",
+            "revision",
+            "path",
+            "first",
+            "last",
+            "title",
+            "note"
+          ],
+          "properties": {
+            "kind": {
+              "const": "repository-source"
+            },
+            "repository": {
+              "const": "BPMSoftwareSolutions/sfx-springboot"
+            },
+            "revision": {
+              "const": "607713693aaf1c1b07edf671294db7158c9dafbd"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^src/(?:main|test)/[A-Za-z0-9_./-]+\\.(?:java|yml|yaml|xml)$"
+            },
+            "first": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "last": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "note": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "description": "Pinned source, named and read where it is retained (Spring Bootcamp's course source). At most 40 lines; the build checks the range against the file at the revision."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "language",
+            "title",
+            "note",
+            "lines"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "teaching-example",
+                "proposed-implementation"
+              ]
+            },
+            "language": {
+              "enum": [
+                "java",
+                "yaml",
+                "xml",
+                "sql",
+                "hcl",
+                "bash",
+                "text"
+              ]
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "note": {
+              "$ref": "#/$defs/text"
+            },
+            "lines": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 40,
+              "items": {
+                "type": "string",
+                "maxLength": 160
+              }
+            }
+          },
+          "description": "Code the lab authors. Labeled as an example or a proposal where it is read, never linked as repository source, never described as run."
+        }
+      ]
+    }
+  }
+}

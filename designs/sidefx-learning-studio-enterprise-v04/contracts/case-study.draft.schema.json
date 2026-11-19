@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-enterprise-v04/contracts/case-study.draft.schema.json",
+  "title": "The shared case study page (draft design contract, not admitted)",
+  "description": "Retail Settlement & Reconciliation, the synthetic case every candidate course reuses (LEARNING-ARCHITECTURE.md 2). The topology and the Gherkin scenarios are read from LEARNING-ARCHITECTURE.md and specs/retail-settlement.feature; this file adds the spoken copy and where each invariant is investigated. It answers none of the learner's questions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "title", "lede", "note", "people", "invariants", "providers", "question"],
+  "properties": {
+    "$schema": { "const": "../contracts/case-study.draft.schema.json" },
+    "title": { "const": "Retail Settlement & Reconciliation" },
+    "lede": { "$ref": "#/$defs/text" },
+    "note": { "$ref": "#/$defs/text", "description": "That the case is synthetic: no money moves, no partner, store or cloud system is connected." },
+    "people": {
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "items": { "type": "object", "additionalProperties": false, "required": ["role", "need"], "properties": { "role": { "$ref": "#/$defs/text" }, "need": { "$ref": "#/$defs/text" } } }
+    },
+    "invariants": {
+      "type": "array", "minItems": 8, "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "rule", "question", "briefs", "labs"],
+        "properties": {
+          "id": { "enum": ["identity", "admission", "duplicate-effects", "local-remote-truth", "reconciliation", "data-protection", "deployability", "portability"] },
+          "title": { "$ref": "#/$defs/text" },
+          "rule": { "$ref": "#/$defs/text", "description": "The invariant as LEARNING-ARCHITECTURE.md states it." },
+          "question": { "$ref": "#/$defs/text", "description": "The same invariant as a question an engineer would ask." },
+          "briefs": { "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true, "items": { "type": "string", "pattern": "^[GIRMX]0[1-8]\\.[1-3]$" } },
+          "labs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" } }
+        }
+      }
+    },
+    "providers": {
+      "type": "array", "minItems": 9, "maxItems": 9,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "role", "modules"],
+        "properties": {
+          "name": { "$ref": "#/$defs/text" },
+          "role": { "$ref": "#/$defs/text", "description": "As LEARNING-ARCHITECTURE.md lists it." },
+          "modules": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[GIRMX]0[1-8]$" } }
+        }
+      }
+    },
+    "question": { "$ref": "#/$defs/text", "description": "The question every lesson asks of a candidate provider: if it is removed, what required behavior fails?" }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "maxLength": 600, "pattern": "^\\S(?:[\\s\\S]*\\S)?$" }
+  }
+}

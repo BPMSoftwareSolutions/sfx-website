@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-enterprise-v04/contracts/view.draft.schema.json",
+  "title": "The expansion's routes, entries and screens (draft design contract, not admitted)",
+  "description": "view.json, written by scripts/render.mjs: the presentation routes the screens use under the existing Learning Studio project, the studio's navigation entries, every course with its maturity and counts, every worked lab with its tabs and pinned excerpts (named by path, lines and digest, never copied), the reference reader pages and the case study. These are presentation routes of the website, not SFX Host operations; a page read admits nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "manifest", "source", "project", "navigation", "courses", "labs", "references", "caseStudy", "unchanged", "files"],
+  "properties": {
+    "status": { "const": "DRAFT_NOT_ADMITTED" },
+    "manifest": { "type": "string" },
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["springRepository", "springRevision"],
+      "properties": { "springRepository": { "const": "BPMSoftwareSolutions/sfx-springboot" }, "springRevision": { "type": "string", "pattern": "^[0-9a-f]{40}$" } }
+    },
+    "project": {
+      "type": "object", "additionalProperties": false, "required": ["id", "route"],
+      "properties": { "id": { "const": "learning-studio" }, "route": { "$ref": "#/$defs/route" } }
+    },
+    "navigation": {
+      "type": "array", "minItems": 11, "maxItems": 11,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["entry", "title", "route", "inCatalog"],
+        "properties": { "entry": { "type": "string" }, "title": { "type": "string" }, "route": { "$ref": "#/$defs/route" }, "inCatalog": { "type": "boolean" } }
+      }
+    },
+    "courses": {
+      "type": "array", "minItems": 6, "maxItems": 6,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "title", "route", "file", "maturity", "labs"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" }, "title": { "type": "string" }, "route": { "$ref": "#/$defs/route" }, "file": { "type": "string" },
+          "maturity": { "enum": ["interactive-lesson", "briefs"] },
+          "lessons": { "type": "integer" }, "modules": { "type": "integer" }, "briefs": { "type": "integer" },
+          "labs": { "type": "array", "items": { "$ref": "#/$defs/slug" } }, "sharedLabs": { "type": "array", "items": { "$ref": "#/$defs/slug" } }
+        }
+      }
+    },
+    "labs": {
+      "type": "array", "maxItems": 5,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "number", "course", "alsoIn", "title", "maturity", "tabs", "assessment", "figures", "pinned", "answers", "correct", "terms", "basis"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" }, "number": { "type": "string" }, "course": { "$ref": "#/$defs/slug" },
+          "alsoIn": { "type": "array", "items": { "$ref": "#/$defs/slug" } }, "title": { "type": "string" },
+          "maturity": { "const": "lab-design" },
+          "tabs": {
+            "type": "array", "minItems": 5, "maxItems": 5,
+            "items": { "type": "object", "additionalProperties": false, "required": ["tab", "route", "file"], "properties": { "tab": { "enum": ["explore", "predict", "compare", "explain", "check"] }, "route": { "$ref": "#/$defs/route" }, "file": { "type": "string" } } }
+          },
+          "assessment": { "type": "object", "additionalProperties": false, "required": ["route", "file"], "properties": { "route": { "$ref": "#/$defs/route" }, "file": { "type": "string" } } },
+          "figures": { "type": "object", "additionalProperties": { "enum": ["repository-source", "teaching-example", "proposed-implementation"] } },
+          "pinned": {
+            "type": "array",
+            "items": { "type": "object", "additionalProperties": false, "required": ["id", "path", "first", "last", "digest"], "properties": { "id": { "type": "string" }, "path": { "type": "string" }, "first": { "type": "integer" }, "last": { "type": "integer" }, "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } } }
+          },
+          "answers": { "type": "integer", "minimum": 3 }, "correct": { "type": "integer", "minimum": 0 },
+          "terms": { "type": "array", "items": { "type": "string" } }, "basis": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "references": {
+      "type": "array", "minItems": 17, "maxItems": 17,
+      "items": { "type": "object", "additionalProperties": false, "required": ["id", "title", "form", "route", "file", "excerpt"], "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "form": { "enum": ["standard", "specification", "provider-documentation"] }, "route": { "$ref": "#/$defs/route" }, "file": { "type": "string" }, "excerpt": { "type": "boolean" } } }
+    },
+    "caseStudy": {
+      "type": ["object", "null"], "additionalProperties": false, "required": ["route", "file", "invariants", "scenarios"],
+      "properties": { "route": { "$ref": "#/$defs/route" }, "file": { "type": "string" }, "invariants": { "const": 8 }, "scenarios": { "const": 6 } }
+    },
+    "unchanged": { "type": "array", "items": { "type": "string" } },
+    "files": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "route": { "type": "string", "pattern": "^/admin/workbench/p/learning-studio(?:/[A-Za-z0-9._?=&-]+)*$" }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "$schema": "../contracts/case-study.draft.schema.json",
+  "title": "Retail Settlement & Reconciliation",
+  "lede": "A regional retailer collects end-of-day settlement batches from its stores and passes them to a settlement partner. Each batch has to be identified, validated, accepted or rejected, and later reconciled against the partner’s confirmation. A partner’s acknowledgment isn’t that confirmation, so the system must not tell a store its batch has settled just because an acknowledgment arrived.",
+  "note": "This case is synthetic. No money moves, and no store, partner or cloud system is connected.",
+  "people": [
+    {
+      "role": "Store operator",
+      "need": "An operator submits a supported batch and later needs to know whether it was received, accepted for processing, reconciled or rejected, or whether its outcome is still uncertain."
+    },
+    {
+      "role": "Operations team",
+      "need": "For any status the system shows, the team needs to see which partner, batch, execution and evidence support it."
+    },
+    {
+      "role": "Integration developer",
+      "need": "A developer needs to change a supported transport or provider without rewriting what reconciliation means."
+    }
+  ],
+  "invariants": [
+    {
+      "id": "identity",
+      "title": "Identity",
+      "rule": "The same logical submission has a stable business identity, and an authorized caller whose scope is explicit.",
+      "question": "If this batch arrives twice, can we tell it’s the same submission, and do we know exactly who sent it and what they’re allowed to do?",
+      "briefs": ["I03.2", "I04.1", "I04.3", "X01.2"],
+      "labs": ["apigee-oauth-trust-boundary"]
+    },
+    {
+      "id": "admission",
+      "title": "Admission",
+      "rule": "Only a valid, authorized submission is accepted. Accepting a request does not mean settling funds.",
+      "question": "What has to be true before we accept this batch, and what does accepting it promise the store?",
+      "briefs": ["G02.1", "I01.1", "I04.3", "I05.2"],
+      "labs": ["apigee-oauth-trust-boundary"]
+    },
+    {
+      "id": "duplicate-effects",
+      "title": "Duplicate effects",
+      "rule": "Under the specified policy, competing callers cannot create two submissions with external consequences for the same admitted key.",
+      "question": "If two callers submit this batch at the same moment, could the partner receive it twice?",
+      "briefs": ["G03.1", "I01.3", "R04.1"],
+      "labs": ["spanner-memorystore-reconciliation"]
+    },
+    {
+      "id": "local-remote-truth",
+      "title": "Local vs remote truth",
+      "rule": "A local database commit cannot undo a remote effect, and a lost response may legitimately leave the outcome `UNCERTAIN`.",
+      "question": "If the partner’s reply is lost after we commit the claim, what do we actually know about this batch?",
+      "briefs": ["G03.1", "I01.3", "I02.2", "R04.1", "X02.2"],
+      "labs": ["spanner-memorystore-reconciliation", "jvm-slo-incident-diagnosis"]
+    },
+    {
+      "id": "reconciliation",
+      "title": "Reconciliation",
+      "rule": "A settled or reconciled status requires evidence from the governing source, not an inference in the UI or a cached value.",
+      "question": "What evidence lets us tell the store this batch is reconciled, and where did that evidence come from?",
+      "briefs": ["G03.2", "G04.1", "I02.1", "I02.3", "I03.3"],
+      "labs": ["spanner-memorystore-reconciliation"]
+    },
+    {
+      "id": "data-protection",
+      "title": "Data protection",
+      "rule": "Personal or financial information is not disclosed to unauthorized clients or emitted into general-purpose telemetry.",
+      "question": "Who is allowed to see this batch’s details, and could those details leak into a log, a trace or a heap dump?",
+      "briefs": ["G05.3", "I05.2", "I05.3", "R02.3", "R04.3"],
+      "labs": ["apigee-oauth-trust-boundary", "jvm-slo-incident-diagnosis"]
+    },
+    {
+      "id": "deployability",
+      "title": "Deployability",
+      "rule": "A new release can be inspected, verified, stopped or rolled back without pretending external side effects are reversible.",
+      "question": "If this release goes wrong after it has sent batches to the partner, what can we stop or roll back, and what can’t be undone?",
+      "briefs": ["G07.2", "G08.1", "G08.2", "G08.3", "M01.3"],
+      "labs": ["gke-helm-release-recovery", "terraform-helm-ci-governance"]
+    },
+    {
+      "id": "portability",
+      "title": "Portability",
+      "rule": "A change in database, gateway, cache, deployment platform or language does not silently change the meaning of admission or reconciliation.",
+      "question": "If we replaced the database, the gateway or the language, would accepting or reconciling this batch still mean the same thing?",
+      "briefs": ["G02.3", "G04.3", "M04.1", "M04.3", "X01.3", "X02.1"],
+      "labs": ["spanner-memorystore-reconciliation"]
+    }
+  ],
+  "providers": [
+    { "name": "Apigee", "role": "API gateway and traffic governance", "modules": ["G02", "I04"] },
+    { "name": "GKE / Cloud Run", "role": "candidate compute runtimes, evaluated independently", "modules": ["G01", "I05", "R03"] },
+    { "name": "Spanner", "role": "candidate authoritative transaction store", "modules": ["G03"] },
+    { "name": "Memorystore", "role": "candidate derived cache, never reconciliation authority", "modules": ["G04"] },
+    { "name": "Cloud Storage", "role": "immutable or versioned artifact references", "modules": ["G05", "I05"] },
+    { "name": "Terraform", "role": "declarative resource provisioning", "modules": ["G06"] },
+    { "name": "Helm", "role": "Kubernetes release/package projection", "modules": ["G07"] },
+    { "name": "Cloud Build/Deploy", "role": "build and promotion mechanisms", "modules": ["G08"] },
+    { "name": "OpenTelemetry", "role": "correlated operational signals", "modules": ["I05", "R04"] }
+  ],
+  "question": "If I remove this dependency, what required behavior fails?"
+}

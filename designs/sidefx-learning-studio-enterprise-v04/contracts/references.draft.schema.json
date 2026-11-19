@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-enterprise-v04/contracts/references.draft.schema.json",
+  "title": "Reference reader entries (draft design contract, not admitted)",
+  "description": "How the in-Studio reference reader names each published source of references/OFFICIAL-SOURCES.md. The address, what the source can support and what it cannot are read from that index by id, never copied here. An excerpt is exact text from the publisher, short, with its section, or absent: the reader then says no excerpt is retained.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "checked",
+    "references"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/references.draft.schema.json"
+    },
+    "checked": {
+      "type": "string",
+      "format": "date"
+    },
+    "references": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "gke-autopilot",
+          "gke-best-practices",
+          "gke-workload-identity",
+          "apigee-oauth",
+          "apigee-quota",
+          "spanner-transactions",
+          "spanner-emulator",
+          "memorystore",
+          "storage-consistency",
+          "storage-versioning",
+          "terraform-tests",
+          "helm-upgrade",
+          "cloud-build",
+          "cloud-deploy",
+          "oauth-bcp",
+          "oidc-core",
+          "otel-conventions"
+        ]
+      },
+      "minProperties": 17,
+      "additionalProperties": {
+        "$ref": "#/$defs/reference"
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "publisher",
+        "form",
+        "summary",
+        "product"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/text",
+          "description": "The document's own title, as the publisher shows it."
+        },
+        "publisher": {
+          "$ref": "#/$defs/text"
+        },
+        "form": {
+          "enum": [
+            "standard",
+            "specification",
+            "provider-documentation"
+          ],
+          "description": "An RFC, a consortium specification, or a vendor's product documentation. All three are the framework-standard evidence kind; the reader names which."
+        },
+        "summary": {
+          "$ref": "#/$defs/text",
+          "description": "What the document is, in one or two spoken sentences. Not a quotation."
+        },
+        "excerpt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "section",
+            "heading",
+            "quote",
+            "retrieved",
+            "url"
+          ],
+          "properties": {
+            "section": {
+              "type": "string",
+              "maxLength": 24
+            },
+            "heading": {
+              "$ref": "#/$defs/text"
+            },
+            "quote": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "description": "Exact sentences, normative words (MUST, SHOULD, RECOMMENDED) as written."
+            },
+            "retrieved": {
+              "type": "string",
+              "format": "date"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "description": "The address the quote was read from, with its section anchor."
+            }
+          }
+        },
+        "product": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "The product or protocol the document is about (Terraform, Apigee, OAuth 2.0). The reader prefixes it to a title that does not already name it, so \"Tests\" reads as \"Terraform: Tests\"."
+        }
+      }
+    }
+  }
+}

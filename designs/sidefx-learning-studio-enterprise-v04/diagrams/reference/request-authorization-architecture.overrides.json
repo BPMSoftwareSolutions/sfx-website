@@ -1,0 +1,4 @@
+{
+  "$comment": "The reference image routes the authenticated API request into the Spring service. The lab's spec routes it through Apigee, as the lab's sketch and its lesson require. Applying these overrides to data/diagrams/request-authorization-architecture.json reproduces the reference exactly, for scripts/diagram-fidelity.mjs only; no page draws it.",
+  "edges": { "client-gateway": { "to": "spring", "via": [[1102, 326.5]] } }
+}

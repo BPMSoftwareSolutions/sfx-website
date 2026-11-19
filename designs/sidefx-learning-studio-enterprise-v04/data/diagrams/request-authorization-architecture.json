@@ -1,0 +1,288 @@
+{
+  "$schema": "../../contracts/diagram.draft.schema.json",
+  "id": "request-authorization-architecture",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "lab": "apigee-oauth-trust-boundary",
+    "code": "request-path"
+  },
+  "title": "Request & Authorization Architecture",
+  "subtitle": [
+    "Identity",
+    "API access",
+    "Service",
+    "Batch state"
+  ],
+  "description": "A store clerk signs in: the human user authenticates with the identity provider and uses the application in the browser or client. The browser's authenticated API request enters the API request flow at the Apigee API proxy, which runs token and traffic checks, then goes to the Spring service, which decides domain permissions, and on to the batch state.",
+  "size": [
+    1672,
+    941
+  ],
+  "groups": [
+    {
+      "id": "authentication",
+      "label": "Authentication",
+      "detail": "(User sign-in)",
+      "icon": "lock",
+      "size": "md",
+      "nodes": [
+        "user",
+        "idp",
+        "client"
+      ],
+      "caption": "User authenticates via the identity provider and accesses the application in the browser/client.",
+      "box": [
+        44.5,
+        227,
+        987.5,
+        221
+      ],
+      "labelBox": [
+        88,
+        198,
+        417,
+        49
+      ]
+    },
+    {
+      "id": "api-request-flow",
+      "label": "API Request Flow",
+      "icon": "layers",
+      "size": "lg",
+      "nodes": [
+        "apigee",
+        "spring",
+        "batch"
+      ],
+      "box": [
+        434.5,
+        513.5,
+        1203,
+        334
+      ],
+      "labelBox": [
+        481,
+        486.5,
+        308,
+        52
+      ],
+      "labelNudge": [
+        5,
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "user",
+      "label": "Human user",
+      "icon": "user",
+      "box": [
+        77,
+        278,
+        275,
+        97
+      ],
+      "nudge": [
+        4,
+        0
+      ]
+    },
+    {
+      "id": "idp",
+      "label": "Identity provider",
+      "lines": [
+        "Identity",
+        "provider"
+      ],
+      "icon": "shield-lock",
+      "box": [
+        419,
+        278,
+        251.5,
+        97
+      ],
+      "nudge": [
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "client",
+      "label": "Browser/client",
+      "lines": [
+        "Browser/",
+        "client"
+      ],
+      "icon": "browser",
+      "box": [
+        739,
+        278,
+        266,
+        97
+      ],
+      "nudge": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "apigee",
+      "label": "Apigee API proxy",
+      "lines": [
+        "Apigee",
+        "API proxy"
+      ],
+      "icon": "nodes",
+      "box": [
+        481,
+        571,
+        328,
+        110
+      ],
+      "nudge": [
+        5,
+        0
+      ]
+    },
+    {
+      "id": "spring",
+      "label": "Spring service",
+      "lines": [
+        "Spring",
+        "service"
+      ],
+      "icon": "cube",
+      "box": [
+        900,
+        571,
+        314,
+        110
+      ],
+      "nudge": [
+        -5,
+        0
+      ]
+    },
+    {
+      "id": "batch",
+      "label": "Batch state",
+      "lines": [
+        "Batch",
+        "state"
+      ],
+      "icon": "database",
+      "tone": "violet",
+      "box": [
+        1306,
+        571,
+        296,
+        110
+      ],
+      "nudge": [
+        -3,
+        0
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "user-idp",
+      "from": "user",
+      "to": "idp"
+    },
+    {
+      "id": "idp-client",
+      "from": "idp",
+      "to": "client"
+    },
+    {
+      "id": "client-gateway",
+      "from": "client",
+      "to": "apigee",
+      "via": [
+        [
+          1102,
+          326.5
+        ],
+        [
+          1102,
+          468
+        ],
+        [
+          410.5,
+          468
+        ],
+        [
+          410.5,
+          626
+        ]
+      ],
+      "label": {
+        "text": "Authenticated API request",
+        "icon": "bolt",
+        "box": [
+          1144,
+          378,
+          349,
+          50.5
+        ],
+        "junction": [
+          1102,
+          423
+        ]
+      }
+    },
+    {
+      "id": "gateway-service",
+      "from": "apigee",
+      "to": "spring"
+    },
+    {
+      "id": "service-state",
+      "from": "spring",
+      "to": "batch"
+    }
+  ],
+  "notes": [
+    {
+      "node": "apigee",
+      "label": "token / traffic checks",
+      "icon": "shield-check",
+      "box": [
+        503.5,
+        748,
+        328,
+        61.5
+      ],
+      "leaderX": 663,
+      "nudge": [
+        3,
+        0
+      ]
+    },
+    {
+      "node": "spring",
+      "label": "domain permissions",
+      "icon": "key",
+      "box": [
+        934.5,
+        748,
+        345,
+        61.5
+      ],
+      "leaderX": 1083,
+      "nudge": [
+        -3,
+        0
+      ]
+    }
+  ],
+  "flow": [
+    "user-idp",
+    "idp-client",
+    "client-gateway",
+    "gateway-service",
+    "service-state"
+  ]
+}

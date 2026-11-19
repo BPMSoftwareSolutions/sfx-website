@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-enterprise-v04/contracts/course-overlay.draft.schema.json",
+  "title": "Course presentation for the five candidate courses (draft design contract, not admitted)",
+  "description": "What the catalog and a course page say about each candidate course beyond specs/curriculum.json: its card, lede and outcome in spoken language, its sidebar name and glyph, and the worked labs it owns or lists by reference. Audience, prerequisites, modules and briefs are read from specs/curriculum.json, never copied here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "courses", "planned", "superseded"],
+  "properties": {
+    "$schema": { "const": "../contracts/course-overlay.draft.schema.json" },
+    "courses": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gcp-platform-engineering", "enterprise-integration-security", "reliability-performance", "modernization-governance", "cross-language-engineering"],
+      "properties": {
+        "gcp-platform-engineering": { "$ref": "#/$defs/course" },
+        "enterprise-integration-security": { "$ref": "#/$defs/course" },
+        "reliability-performance": { "$ref": "#/$defs/course" },
+        "modernization-governance": { "$ref": "#/$defs/course" },
+        "cross-language-engineering": { "$ref": "#/$defs/course" }
+      }
+    },
+    "planned": {
+      "type": "array",
+      "description": "Paths the catalog still lists as planned, with no lessons written.",
+      "items": { "type": "object", "additionalProperties": false, "required": ["id", "title"], "properties": { "id": { "$ref": "#/$defs/slug" }, "title": { "$ref": "#/$defs/text" } } }
+    },
+    "superseded": {
+      "type": "array",
+      "description": "Planned entries of the built catalog that candidate courses now cover, and why.",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "title", "by", "reason"],
+        "properties": { "id": { "$ref": "#/$defs/slug" }, "title": { "$ref": "#/$defs/text" }, "by": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/slug" } }, "reason": { "$ref": "#/$defs/text" } }
+      }
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 64 },
+    "text": { "type": "string", "minLength": 1, "maxLength": 600, "pattern": "^\\S(?:[\\s\\S]*\\S)?$" },
+    "course": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["navTitle", "icon", "card", "lede", "outcome", "labs", "sharedLabs"],
+      "properties": {
+        "navTitle": { "type": "string", "minLength": 3, "maxLength": 28, "description": "The course's name in the sidebar, short enough not to be cut." },
+        "icon": { "enum": ["cloud", "shield", "gauge", "contract", "braces"], "description": "A Workbench glyph no other studio entry uses." },
+        "card": { "$ref": "#/$defs/text", "description": "One sentence on the catalog card." },
+        "lede": { "$ref": "#/$defs/text", "description": "The course page's opening, two or three spoken sentences." },
+        "outcome": { "$ref": "#/$defs/text", "description": "What a learner can do by the end, without claiming certification." },
+        "labs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/slug" }, "description": "Worked labs this course owns (data/labs/<id>.json)." },
+        "sharedLabs": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/slug" }, "description": "Worked labs another course owns that this course lists by reference." }
+      }
+    }
+  }
+}

@@ -1,0 +1,114 @@
+/* The enterprise curriculum expansion's few additions to the Workbench's learning pieces (design draft, never shipped).
+   Only Workbench tokens (public/css/site.css) and the learning stylesheet's font sizes. The evidence labels are the
+   Workbench's own .wb-tag variants with a glyph and words; nothing here introduces a color. */
+
+/* The studio's rows: the path and the courses sit inside the catalog. */
+.lx-side-group{display:grid;gap:1px}
+.lx-side-group .wb-ls-side-row{padding-left:28px}
+
+/* Back to the design review, after the OV3 pill, on every width. */
+.lx-preview-link{flex:none}
+
+/* Evidence and maturity labels: a glyph, words, and the title says what the kind can show. */
+.lx-evidence,.lx-norun,.lx-maturity{flex:none;cursor:default}
+.lx-evidence .wb-i,.lx-norun .wb-i{width:12px;height:12px}
+.wb-proj-card .wb-tag{font-size:10.5px}
+.lx-card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.lx-course-cards .wb-proj-card b{white-space:normal}
+.lx-lab-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px;font-size:13px}
+.wb-ls-lesson-row h3 .lx-maturity{margin-left:6px;vertical-align:2px}
+
+/* Figures: the label first, then what to look for, then the code or the reference. */
+.lx-figure + .lx-figure{margin-top:14px}
+.lx-figure-title{margin-top:6px;font-size:13px}
+.lx-reveal-item{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.lx-reveal-h{display:flex;align-items:center;gap:9px;font-size:14px}
+.lx-lookfor h3{font-size:14px}
+.lx-quote{margin:10px 0;padding:10px 14px;border-left:2px solid var(--accent-2);background:var(--panel-2);border-radius:0 10px 10px 0;font-size:13.5px}
+.lx-quote p + p{margin-top:6px}
+.lx-quote footer{margin-top:8px}
+.lx-rests{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.lx-retain{display:grid;gap:10px;list-style:none;padding:0}
+.lx-retain li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px;font-size:13.5px}
+.lx-retain li > span:last-child{flex:1 1 260px;min-width:0}
+.lx-legend > div{grid-template-columns:max-content minmax(0,1fr);column-gap:14px}
+.lx-legend dt{display:flex;align-items:center}
+.lx-panel-h{margin-bottom:8px;font-size:14px}
+.lx-sub{margin:12px 0 6px;font-size:13px;color:var(--muted)}
+.lx-instruction{font-size:13.5px}
+.lx-inline-links{display:flex;flex-wrap:wrap;gap:4px 14px}
+.lx-inline-links a{color:var(--accent-light);text-decoration:underline;text-underline-offset:3px}
+
+/* The answer mode: two links, the open one current, each a Tab stop. */
+.lx-mode{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.lx-mode-opt{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:8px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.lx-mode-opt:hover{color:var(--text)}
+.lx-mode-opt[aria-current="page"]{color:var(--text);background:var(--panel-2);box-shadow:inset 0 0 0 1px var(--line-2)}
+#lx-predict .wb-section-h{flex-wrap:wrap;gap:8px}
+
+/* Compare: a step's number selects the step (and the code in both lanes); drills take written decisions. */
+a.lx-step-link{color:inherit;text-decoration:none}
+a.lx-step-link:hover{color:var(--text)}
+.lx-drill-fields{display:grid;gap:6px;margin-top:10px}
+.lx-drill-fields textarea{min-height:52px}
+
+/* The inspector on Predict, Compare, Explain and Check: after the activity, and docked at the bottom once a term is chosen. */
+.wb-ls-inspector.lx-dock{position:static;margin-top:18px}
+.wb-ls-inspector.lx-dock:has(.wb-ls-card:target,.wb-ls-card[data-wb-ls-chosen]){position:sticky;bottom:8px;z-index:3;max-height:38vh;overflow:auto;background:var(--raise);border-color:var(--line-2)}
+.lx-term .wb-ls-pairs{margin-top:8px}
+.lx-term .wb-ls-pairs > div{grid-template-columns:minmax(0,1fr)}
+
+/* Course pages: briefs read as briefs; a lab says where it is worked. */
+.lx-question{font-size:14px;color:var(--text)}
+.lx-worked{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13px}
+.lx-worked a{color:var(--accent-light);text-decoration:underline;text-underline-offset:3px}
+.lx-lab-cards{grid-template-columns:minmax(0,1fr);margin-top:10px}
+.lx-lab-cards .wb-proj-card b{white-space:normal}
+.lx-empty{display:grid;gap:4px;padding:10px 0;font-size:13.5px}
+.lx-empty b{flex:none}
+.lx-course-intro{align-items:start}
+.lx-list{display:grid;gap:6px;list-style:none;padding:0;font-size:13.5px}
+.lx-list a{color:var(--accent-light);text-decoration:underline;text-underline-offset:3px}
+.lx-verdict{margin-right:2px;color:var(--text)}
+p.lx-empty{display:flex;align-items:flex-start;gap:8px}
+
+/* The path's crosswalk and the case's module chips. */
+.lx-crosswalk{display:grid;gap:8px;list-style:none;padding:0;font-size:13px}
+.lx-crosswalk li{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:8px;align-items:baseline}
+.lx-crosswalk li > a{color:var(--accent-light);text-decoration:underline;text-underline-offset:3px}
+.lx-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.wb-ls-pairs .lx-chips{margin-top:6px}
+a.lx-chip{text-decoration:none}
+a.lx-chip:hover{color:var(--text);border-color:var(--line-2)}
+.lx-steps-g{display:grid;gap:4px;list-style:none;padding:0;font-size:13.5px}
+
+/* The maturity ladder: what is reached, where this design stands, what has not happened. */
+.lx-ladder{display:grid;gap:8px;list-style:none;padding:0}
+.lx-ladder li{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.lx-ladder li > div{display:grid;gap:2px;min-width:0;font-size:13px}
+.lx-ladder li span{color:var(--muted)}
+.lx-ladder small{font-size:12px;color:var(--muted)}
+.lx-ladder-mark{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted-2)}
+.lx-ladder-reached .lx-ladder-mark{color:var(--green);border-color:rgba(var(--green-rgb),.4)}
+.lx-ladder-here{border-color:rgba(var(--accent-2-rgb),.45)}
+.lx-ladder-here .lx-ladder-mark{color:var(--accent-light);border-color:rgba(var(--accent-2-rgb),.45)}
+.lx-ladder-here small{color:var(--accent-light)}
+.lx-ladder li small{color:var(--muted)}
+
+@media (max-width:600px){
+  .lx-crosswalk li{grid-template-columns:minmax(0,1fr)}
+  .lx-side-group .wb-ls-side-row{padding-left:24px}
+}
+
+/* An infographic: the drawing at the panel's width, its stop control, and its text version. */
+.lx-diagram{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.lx-diagram-item{margin-bottom:14px}
+.lx-diagram-frame{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.lx-diagram-frame svg{display:block;width:100%;height:auto}
+@media (max-width:767px){.lx-diagram-frame svg{min-width:720px}}
+.lx-diagram:has(.lx-motion-stop:checked) .dg-motion{display:none}
+.lx-diagram-tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.lx-motion{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--text);cursor:pointer}
+.lx-motion input{width:15px;height:15px;accent-color:var(--accent)}
+.lx-diagram-text{display:grid;gap:8px;margin-top:8px;font-size:13.5px}
+.lx-diagram-text p{margin:0}

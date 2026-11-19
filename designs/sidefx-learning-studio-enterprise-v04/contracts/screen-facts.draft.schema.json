@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-enterprise-v04/contracts/screen-facts.draft.schema.json",
+  "title": "What the rendered expansion screens must show (draft design contract, not admitted)",
+  "description": "Each fact is an observation a crawl of the rendered pages can make. scripts/verify.mjs checks every fact listed here and fails on a fact it has no check for, so the list and the checks cannot drift. An implementation that draws otherwise is red (AGENTS.md rule 7; docs/testing.md rule 8). The acceptance gates each fact holds are named by their ids in acceptance/ACCEPTANCE.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "designStatus", "screens", "facts"],
+  "properties": {
+    "$schema": { "const": "./contracts/screen-facts.draft.schema.json" },
+    "designStatus": { "const": "DRAFT_NOT_ADMITTED" },
+    "screens": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/screen" } },
+    "facts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "screen", "observable", "gates"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "screen": { "$ref": "#/$defs/screen" },
+          "observable": { "type": "string", "minLength": 20 },
+          "gates": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^(?:[ABC]0[1-8]|E[1-5]|rule-[0-9]+)$" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "screen": { "enum": ["catalog", "path", "course", "lab-explore", "lab-predict", "lab-compare", "lab-explain", "lab-check", "reference", "case-study", "all"] }
+  }
+}

@@ -1,0 +1,537 @@
+{
+  "$schema": "../../contracts/lab-lesson.draft.schema.json",
+  "id": "terraform-helm-ci-governance",
+  "number": "05",
+  "course": "gcp-platform-engineering",
+  "alsoIn": [
+    "modernization-governance"
+  ],
+  "title": "Build once. Prove what you actually released.",
+  "lede": "Builds are fast now, but during an incident the platform team can’t quickly say which image is running or what changed around it. Before anyone adds a longer checklist, work out what a release has to prove and where that proof comes from.",
+  "level": "Principal and platform-lead practice",
+  "mechanisms": [
+    "Terraform",
+    "Helm",
+    "Cloud Build",
+    "Cloud Deploy",
+    "artifact identity",
+    "signing",
+    "controlled promotion",
+    "rollback"
+  ],
+  "competencies": [
+    "PE-01",
+    "PE-02",
+    "PE-03",
+    "PE-04",
+    "PE-05",
+    "PE-06",
+    "PE-07"
+  ],
+  "relatedBriefs": [
+    "G06.2",
+    "G07.2",
+    "G08.1",
+    "G08.3",
+    "M02.2",
+    "M03.1"
+  ],
+  "sourceDocument": "labs/05-terraform-helm-ci-governance.md",
+  "status": "Design and teaching examples only. No cloud resources have been created or changed, and none of the Terraform or Helm examples has been run.",
+  "story": [
+    "A platform team has automated builds for the company’s product teams. Everybody likes how fast a new application can be packaged.",
+    "Then a production incident starts, and the team can’t quickly answer three questions. Which exact application image is running? Did it pass the same checks in staging? And what changed outside the image: configuration, secret grants, the data schema or network policy?",
+    "The team’s proposal is to make every developer follow a longer manual deployment checklist. Is that the best way to reduce risk?"
+  ],
+  "explore": {
+    "intro": [
+      "Read the chain one line at a time, because each line names something different. The source revision names the code. The build record and dependency inventory say how the image was made and what went into it. The image digest names the exact artifact. The manifests and bindings are specific to each environment. The deployment or promotion record says what went where. The last line is something you observe: how the running workload behaves and what customers actually get.",
+      "One image digest moving through every environment is strong evidence of artifact parity: every environment runs the same artifact. It doesn’t prove that the environments have the same secrets, permissions, network routes, resource settings or data. It doesn’t prove they produce the same business results either.",
+      "So a release pipeline should preserve two things: the stable identity of the artifact, and every environment-specific difference the release actually needs. As you open the Terraform and Helm examples, ask what each one would show if it ran, and what it couldn’t show even then."
+    ],
+    "path": "identity-chain",
+    "reveals": [
+      {
+        "title": "A Terraform test that only plans",
+        "kind": "teaching-example",
+        "code": [
+          "terraform-plan-test"
+        ],
+        "note": "Illustrative HCL written for this lab. It isn’t from a repository, and it hasn’t run. Look at `command = plan`. By default, `terraform test` creates real infrastructure, and this line tells Terraform not to create new infrastructure for this run block. A reviewer still has to inspect provider behavior and data sources. And never count a test as passed if it was only proposed or hasn’t run. A real integration test needs authorization, and whatever it creates has to be cleaned up afterward. Terraform tries to destroy what a test file created when that file finishes, so check that the cleanup actually happened."
+      },
+      {
+        "title": "What Terraform documents about tests",
+        "kind": "framework-standard",
+        "reference": "terraform-tests",
+        "note": "HashiCorp’s page on `terraform test`. The excerpt below quotes the three sentences this lab rests on: tests create real infrastructure by default, each `run` block runs a complete apply unless it says otherwise, and `command = plan` tells Terraform not to create new infrastructure for that block. The page’s section on providers adds a fourth point. If a test file doesn’t configure providers, Terraform tries to initialize the ones in the configuration with their default settings. Environment variables that configure providers still apply. The page documents how the tool behaves. It can’t tell you whether a particular test created anything unless you know the mode that test actually ran in."
+      },
+      {
+        "title": "Inspecting a Helm release",
+        "kind": "teaching-example",
+        "code": [
+          "helm-inspect"
+        ],
+        "note": "Command examples only. They’ve never been run here. `helm template` renders the chart locally with the staging values. `helm history` and `helm get values` read a release’s recorded state, so they need a configured environment. Even then, these commands can’t prove on their own that a business operation completed, that production is safe, or that an external settlement effect was rolled back."
+      },
+      {
+        "title": "What Helm documents about releases and rollback",
+        "kind": "framework-standard",
+        "reference": "helm-upgrade",
+        "note": "The Helm project’s guide to everyday Helm commands. In its section on `helm upgrade` and `helm rollback`, look at how revisions work: every install, upgrade or rollback adds a revision, and `helm rollback` returns a release to a previous revision. The guide describes what Helm does to a release. It doesn’t say that a rollback reverses a database change or an effect a partner has already accepted, so don’t read it that way."
+      },
+      {
+        "title": "What Cloud Build documents about a build",
+        "kind": "framework-standard",
+        "reference": "cloud-build",
+        "note": "The reference for a Cloud Build config file. Look at `images`: Cloud Build pushes the listed images to Artifact Registry, and the build fails if one of them isn’t produced. Then look at `requestedVerifyOption`: when it’s set to `VERIFIED`, a build is marked `SUCCESS` only if attestations and provenance are generated. The page describes how a build is defined. It can’t tell you that the image is secure at runtime or that the deployed application meets its service level."
+      },
+      {
+        "title": "What Cloud Deploy documents about promotion and rollback",
+        "kind": "framework-standard",
+        "reference": "cloud-deploy",
+        "note": "Google’s overview of Cloud Deploy. Look for four things. A release represents the rendered manifest for each target. Promoting a release deploys it to the next target in the pipeline. A rollback is a new rollout of the last successfully deployed release, using the same parameters as that deployment. And a target can require approval through `requireApproval`. The page describes how releases move between targets. It doesn’t cover recovering work that a partner has already committed."
+      }
+    ],
+    "terms": [
+      {
+        "id": "command",
+        "label": "command",
+        "kind": "Terraform test run-block attribute",
+        "meaning": "Chooses what a `run` block does: `apply` or `plan`. When a run block leaves it out, Terraform uses `apply`, which creates real infrastructure.",
+        "whyHere": "This test only checks an input variable, so it doesn’t need any infrastructure created. Setting `command = plan` tells Terraform not to create new infrastructure for this run block.",
+        "limit": "It covers only this run block. Any other run block that leaves `command` out still runs a complete apply. Planning still uses the real providers unless they’re mocked, and Terraform reads data sources while it plans whenever it can. Environment variables that configure a provider still apply in a test. So a reviewer has to check which account the providers reach and what the data sources read.",
+        "proof": "Record, for every run block, whether it planned or applied, and keep that record with the test’s output. Say plainly whether any real resources were created, and count the result only once the test has actually run."
+      },
+      {
+        "id": "assert",
+        "label": "assert",
+        "kind": "Terraform test assertion block",
+        "meaning": "Holds a `condition` and an `error_message`. When the condition is false, the assertion fails. Terraform reports each failed assertion, with its message, as part of the test’s pass or fail status.",
+        "whyHere": "It checks that this workload profile asks for network isolation, and explains in plain words when it doesn’t.",
+        "limit": "The condition reads the input variable `var.private_workload`, so a pass only shows that the profile asked for isolation. It doesn’t show which network resources the plan would create. In plan mode, an assertion also can’t rely on values that only exist once Terraform has created a resource.",
+        "proof": "Run the test once with `private_workload` set to `true` and once with it set to `false`, and keep both results: the second run should fail with this assertion’s message. To show the isolation itself, assert on the planned resource that enforces it, not on the variable that asks for it."
+      },
+      {
+        "id": "helm-template",
+        "label": "helm template",
+        "kind": "Helm command",
+        "meaning": "Renders a chart’s templates locally and prints the manifests. Values that would normally be looked up in the cluster are faked, and none of the server-side checks of chart validity run.",
+        "whyHere": "It shows the manifests this chart produces with the staging values in `environments/staging.yaml`. That’s where differences between environments become visible.",
+        "limit": "It shows the manifests Helm renders, not what the cluster accepted or what’s running. Because in-cluster lookups are faked and no server-side checks run, a real install can differ from this output.",
+        "proof": "Render the chart with the staging values and again with the production values, and compare the two outputs. Then compare the production output with the manifest Helm recorded for the running release, which `helm get manifest` prints."
+      },
+      {
+        "id": "helm-history",
+        "label": "helm history",
+        "kind": "Helm command",
+        "meaning": "Prints a release’s revisions, up to 256 by default. Every install, upgrade or rollback adds one. Each row shows the revision number, when it was updated, its status, the chart, the app version and a description.",
+        "whyHere": "During an incident it gives you a quick starting point: which revision of `settlement-reader` is current, and what came before it.",
+        "limit": "It’s Helm’s own record of what it did to the release. A revision listed as `deployed` doesn’t show that the workload is healthy, that customers are getting results, or which image digest is running.",
+        "proof": "Match the current revision to its promotion record. Then compare the digest that the running workload reports with the digest in the build record, and check the customer-facing measurement for the same period."
+      },
+      {
+        "id": "helm-get-values",
+        "label": "helm get values",
+        "kind": "Helm command",
+        "meaning": "Downloads the values file for a release. By default it prints the values that were supplied for the release. With `--all`, it prints all the computed values, and `--revision` reads a specific revision.",
+        "whyHere": "It shows which configuration values the release actually received. Those are among the differences an image digest can’t tell you about.",
+        "limit": "It shows the values Helm recorded for the release. It doesn’t show the live objects in the cluster, or IAM grants and secrets that are managed outside the chart.",
+        "proof": "Put the staging and production values side by side. For each difference that matters, such as a service identity or a secret reference, check the IAM binding or the secret it points to."
+      },
+      {
+        "id": "helm-rollback",
+        "label": "helm rollback",
+        "kind": "Helm command",
+        "meaning": "Rolls a release back to a previous revision. If you leave out the revision number, it goes back to the previous release. The rollback itself is recorded as a new revision.",
+        "whyHere": "Today’s runbook treats this one command as the undo for any bad release.",
+        "limit": "It returns the release’s Kubernetes objects to an earlier revision. It doesn’t reverse a database migration, and it can’t take back a request that a partner has already accepted.",
+        "proof": "Rehearse the rollback in an authorized test environment and keep that record. Check separately whether the previous binary can read the current schema, and list every external effect the rollback leaves in place."
+      },
+      {
+        "id": "image-digest",
+        "label": "image digest",
+        "kind": "Container image identifier",
+        "meaning": "A hash of an image’s content that identifies one exact version of the image. It’s written as a hash algorithm and a hash value, such as `sha256:` followed by hex digits. A digest is fixed. A tag is only a name, and it can be moved to point to a different image.",
+        "whyHere": "It’s the line in the chain that should stay the same from build to production. When staging and production report the same digest, they’re running the same artifact.",
+        "limit": "It shows the artifact is the same, and only that. It doesn’t show that the environments share secrets, permissions, network routes, resource settings or data, or that customers got the same result.",
+        "proof": "Compare three records for the same release: the digest in the build record, the digest in the promotion record and the digest the running workload reports. A match shows artifact parity. Everything else in the environment still needs its own evidence."
+      }
+    ]
+  },
+  "predict": {
+    "given": [
+      "Staging and production both reference the same image digest. Production fails because a service identity can’t read a Cloud Storage object."
+    ],
+    "prompt": "What does image parity tell you about this failure?",
+    "answers": [
+      {
+        "text": "Staging parity proves this cannot happen.",
+        "feedback": "Parity here means one image digest, and that covers the application binary. Whether a service identity can read a Cloud Storage object is decided outside the image, by the identity the workload runs as and the IAM binding on the resource. A shared digest doesn’t prove the environments share permissions, secrets, network routes, resource settings or data, so staging can’t vouch for production’s access.",
+        "code": [
+          "identity-chain"
+        ],
+        "references": [
+          "gke-workload-identity"
+        ]
+      },
+      {
+        "text": "The application binary is the same, but permission and environment parity still need separate evidence.",
+        "feedback": "The shared digest is good evidence that both environments run the same application binary. This failure is about permission, and permission lives in the environment, not in the image. It needs its own evidence, so look next at the identity the production workload runs as and the IAM binding on the resource.",
+        "code": [
+          "identity-chain"
+        ],
+        "references": [
+          "gke-workload-identity"
+        ]
+      },
+      {
+        "text": "Rebuilding in production will repair IAM authorization.",
+        "feedback": "A rebuild produces another image, and the image isn’t what’s failing. Authorization comes from the IAM binding that grants the workload’s identity access to the resource. Rebuilding the image doesn’t change that binding. A rebuild would probably cost you the parity you had, too. Unless the build is reproducible, the new image gets a new digest, and production no longer runs the image that staging checked. Investigate the workload identity and the IAM binding instead of rebuilding on speculation.",
+        "code": [
+          "identity-chain"
+        ],
+        "references": [
+          "gke-workload-identity"
+        ]
+      }
+    ],
+    "correct": 1,
+    "rationale": "The binary is the same, but permission and environment parity need separate evidence. An artifact can be identical while its environment behaves differently. So the next step is to investigate the workload identity and the resource’s IAM binding, not to rebuild on speculation. You should also be able to say what the digest does show: both environments run the same binary. And you should be able to name what it leaves open: secrets, permissions, network routes, resource settings, data and business results.",
+    "code": [
+      "identity-chain"
+    ],
+    "references": [
+      "gke-workload-identity"
+    ]
+  },
+  "compare": {
+    "heading": "Two release processes, judged by what they let you prove",
+    "question": "Which process lets you prove what you actually released?",
+    "lanes": [
+      {
+        "title": "Current process",
+        "note": "How the product teams release today."
+      },
+      {
+        "title": "Proposed platform release",
+        "note": "A proposal for this lab. It hasn’t been built or run."
+      }
+    ],
+    "rows": [
+      {
+        "title": "What a team supplies",
+        "cells": [
+          "Every team edits similar YAML and runs scripts.",
+          "Teams supply a small, approved profile for the workload and its deployment."
+        ],
+        "code": [
+          [
+            "team-deployment"
+          ],
+          [
+            "workload-profile"
+          ]
+        ]
+      },
+      {
+        "title": "What counts as ready",
+        "cells": [
+          "A green build is treated as ready to release.",
+          "Contract, test, policy and rollout checks each have their own evidence."
+        ],
+        "code": [
+          [
+            "release-script"
+          ],
+          [
+            "evidence-ledger"
+          ]
+        ],
+        "key": true,
+        "why": "This is the gap the incident exposed: the team couldn’t quickly say whether the release passed the same checks in staging. A green build shows that the code compiled and the build’s own tests passed. It can’t show whether staging ran the same checks, which policy allowed the release or how the rollout went. When each check leaves its own evidence, the team can answer that question from records instead of from memory."
+      },
+      {
+        "title": "How routine changes are approved",
+        "cells": [
+          "A manual ticket authorizes many routine changes.",
+          "Reusable admission gates automate routine changes that conform, and high-risk exceptions get a review."
+        ]
+      },
+      {
+        "title": "What rollback can undo",
+        "cells": [
+          "Rollback is treated as safe in every case.",
+          "Workload rollback, data compatibility and recovery from external effects are each evaluated separately."
+        ],
+        "code": [
+          [
+            "rollback-runbook"
+          ],
+          [
+            "rollback-boundaries"
+          ]
+        ]
+      }
+    ],
+    "takeaway": "The better process shouldn’t put every feature through a central approval queue. A platform product earns its place when it makes supported changes easier and unsafe changes more visible. It has to do that without moving a product’s domain rules into a component that shouldn’t own them.",
+    "drills": {
+      "heading": "Failure drills",
+      "instruction": "Take each drill on its own. Decide what you’d stop, what you’d observe, what you’d restore, and which operation stays unsafe until a separate authority allows it.",
+      "prompts": [
+        "What do you stop?",
+        "What do you observe?",
+        "What do you restore?",
+        "Which operation stays unsafe without separate authority?"
+      ],
+      "items": [
+        {
+          "title": "Rolling back past a new field",
+          "text": "An application revision depends on a new database field. After a rollback, the old binary can’t read it."
+        },
+        {
+          "title": "A rename that plans a deletion",
+          "text": "A Terraform plan proposes deleting an object bucket because a resource was renamed instead of being moved correctly."
+        },
+        {
+          "title": "An identity loses its binding",
+          "text": "A GKE identity loses an IAM binding after a configuration change."
+        },
+        {
+          "title": "A successful rollout, failing customers",
+          "text": "Cloud Deploy marks a rollout successful while the customer’s end-to-end SLI is failing."
+        },
+        {
+          "title": "A dependency added after review",
+          "text": "An unverified third-party dependency gets into the image after the review stage."
+        }
+      ]
+    }
+  },
+  "explain": {
+    "question": "Without looking back, explain to a teammate why build parity is valuable but not sufficient. What has to be verified before a release? And if a customer incident began right after promotion, what evidence would you need?",
+    "criteria": [
+      "Says what a shared image digest does prove: every environment runs the same artifact. The build record is what ties that artifact to a source revision and a dependency inventory.",
+      "Names what parity leaves open, each needing its own evidence: secrets, permissions, network routes, resource settings, data and business results.",
+      "Lists what to verify before a release: the contract, test, policy and rollout checks, each with its own evidence, plus the manifests and bindings for the target environment.",
+      "Treats a check that hasn’t run as unproven. Knows that `terraform test` creates real infrastructure by default, because each `run` block runs a complete apply unless it sets `command = plan`.",
+      "For an incident right after promotion, asks for the running image digest and its promotion record, what changed outside the image (configuration, secret grants, the data schema, network policy) and what customers actually experienced.",
+      "Says where rollback ends: a workload rollback can return earlier manifests, but it doesn’t undo migrated data or a request a partner has already accepted."
+    ],
+    "code": [
+      "identity-chain",
+      "terraform-plan-test",
+      "helm-inspect",
+      "rollback-boundaries"
+    ],
+    "references": [
+      "terraform-tests",
+      "helm-upgrade",
+      "cloud-build",
+      "cloud-deploy"
+    ]
+  },
+  "check": {
+    "deliverables": [
+      "A release contract: what every release has to identify and prove before it’s promoted.",
+      "An evidence ledger for a release.",
+      "A staged rollout and rollback strategy.",
+      "A failure and hold matrix that stops a release on a gate that was actually violated, not on a made-up performance number.",
+      "A named owner for exceptions.",
+      "A dependency inventory.",
+      "An adoption plan for the platform team.",
+      "An account of what changed for the product teams downstream: which operational steps became automatic, which decisions stayed with the product owner, and what new maintenance cost the platform team took on. Hold any claim that release time went down until a credible before-and-after measurement exists."
+    ],
+    "retain": [
+      {
+        "text": "Your release contract, evidence ledger, rollout and rollback strategy, failure and hold matrix, exception owner, dependency inventory and adoption plan.",
+        "kind": "learner-demonstration"
+      },
+      {
+        "text": "Your decisions for the five failure drills: what you’d stop, observe and restore, and which operation stays unsafe without separate authority.",
+        "kind": "learner-demonstration"
+      },
+      {
+        "text": "Your account of what changed for the product teams, with any time saving marked as held until a credible before-and-after measurement exists.",
+        "kind": "learner-demonstration"
+      },
+      {
+        "text": "The Terraform test and the Helm commands from this lab, kept with their teaching-example label. Neither has run, so neither shows that a check passed.",
+        "kind": "teaching-example"
+      },
+      {
+        "text": "The Terraform, Helm, Cloud Build and Cloud Deploy pages behind your claims, with the date you read them. They show documented behavior, not what happened in any environment.",
+        "kind": "framework-standard"
+      },
+      {
+        "text": "The recorded run of a Terraform test with mocked providers, if you write and run one. It counts only once it has actually run. Its record should say whether each run block planned or applied, which providers were mocked and whether any real resources were created.",
+        "kind": "local-fixture-result"
+      }
+    ],
+    "notProven": [
+      "That any check in this lab passed. The Terraform test and the Helm commands are teaching examples, and none of them has run.",
+      "That one image digest means the environments share secrets, permissions, network routes, resource settings or data, or that they produce the same business results.",
+      "That a Terraform test had no effect on the cloud, unless you know the mode it actually ran in. Even with `plan`, a reviewer still has to inspect provider behavior and data sources.",
+      "That a Helm or Cloud Deploy rollback reverses a database change or takes back a request a partner has already accepted.",
+      "That a signed image is free of vulnerabilities.",
+      "That a successful rollout means customers are getting correct results.",
+      "That the platform release reduces release time. That claim waits for a credible before-and-after measurement."
+    ],
+    "impact": "The aim is for engineering teams to deliver useful changes more often without renegotiating the same release mechanics each time. Compliance and repeatability should become routine, while legitimate change control stays in place."
+  },
+  "basis": [
+    "terraform-tests",
+    "helm-upgrade",
+    "cloud-build",
+    "cloud-deploy"
+  ],
+  "code": {
+    "identity-chain": {
+      "kind": "teaching-example",
+      "language": "text",
+      "title": "Teaching figure: from source revision to customer outcome",
+      "note": "A teaching figure from the lab, not a record of a real release. Each line names something different, from the code to what customers experienced.",
+      "lines": [
+        "Source revision",
+        "    -> Build record and dependency inventory",
+        "    -> Immutable image digest",
+        "    -> Environment-specific manifests and bindings",
+        "    -> Deployment / promotion record",
+        "    -> Observed workload + customer outcome"
+      ]
+    },
+    "terraform-plan-test": {
+      "kind": "teaching-example",
+      "language": "hcl",
+      "title": "Teaching example: a Terraform test that only plans (illustrative HCL)",
+      "note": "Illustrative HCL from the lab. It isn’t from a repository, and it hasn’t run. By default, `terraform test` creates real infrastructure; this example selects `plan`.",
+      "lines": [
+        "run \"network_defaults\" {",
+        "  command = plan",
+        "",
+        "  assert {",
+        "    condition     = var.private_workload",
+        "    error_message = \"This workload profile requires network isolation.\"",
+        "  }",
+        "}"
+      ]
+    },
+    "helm-inspect": {
+      "kind": "teaching-example",
+      "language": "bash",
+      "title": "Teaching example: inspecting a Helm release (never executed here)",
+      "note": "Command examples from the lab, never run here. `helm template` renders the chart locally. The other two read a release’s recorded state, so they need a configured environment.",
+      "lines": [
+        "helm template settlement-reader ./chart --values environments/staging.yaml",
+        "helm history settlement-reader",
+        "helm get values settlement-reader"
+      ]
+    },
+    "team-deployment": {
+      "kind": "teaching-example",
+      "language": "yaml",
+      "title": "Teaching example: one team’s hand-edited Deployment",
+      "note": "A teaching example of what every team copies and edits today. The image is named by a tag, and a tag can be moved to a different image, so this file alone can’t say which image is running.",
+      "lines": [
+        "# Teaching example: one team's copy of a Deployment, edited by hand",
+        "apiVersion: apps/v1",
+        "kind: Deployment",
+        "metadata:",
+        "  name: settlement-reader",
+        "spec:",
+        "  replicas: 2",
+        "  selector:",
+        "    matchLabels:",
+        "      app: settlement-reader",
+        "  template:",
+        "    metadata:",
+        "      labels:",
+        "        app: settlement-reader",
+        "    spec:",
+        "      serviceAccountName: settlement-reader",
+        "      containers:",
+        "        - name: settlement-reader",
+        "          image: registry.example/retail/settlement-reader:1.4.2"
+      ]
+    },
+    "workload-profile": {
+      "kind": "proposed-implementation",
+      "language": "yaml",
+      "title": "Proposed: the profile a team would supply",
+      "note": "A proposal for this lab. No such profile format exists yet, and nothing reads this file. The team states only what’s specific to its workload. The image is pinned by digest, each environment names its own identity, and the angle-bracket value is a placeholder.",
+      "lines": [
+        "# Proposed for this lab: what a team supplies (no such format exists yet)",
+        "workload: settlement-reader",
+        "owner: settlement-team",
+        "class: stateless-api",
+        "image: registry.example/retail/settlement-reader@sha256:<digest from the build record>",
+        "private_workload: true",
+        "environments:",
+        "  staging:",
+        "    identity: settlement-reader-staging",
+        "  production:",
+        "    identity: settlement-reader-production"
+      ]
+    },
+    "release-script": {
+      "kind": "teaching-example",
+      "language": "bash",
+      "title": "Teaching example: today’s release script",
+      "note": "A teaching example of the current process. The script stops at the first failure, so a green build leads straight to `kubectl apply`. The script itself keeps no record of which checks ran, which digest the push produced or what changed in the cluster.",
+      "lines": [
+        "# Teaching example: today's release script. A green build is the only gate.",
+        "set -euo pipefail",
+        "mvn -B verify",
+        "docker build -t registry.example/retail/settlement-reader:1.4.2 .",
+        "docker push registry.example/retail/settlement-reader:1.4.2",
+        "kubectl apply -f k8s/"
+      ]
+    },
+    "evidence-ledger": {
+      "kind": "proposed-implementation",
+      "language": "yaml",
+      "title": "Proposed: the evidence ledger for one release",
+      "note": "A proposed shape for this lab, not a record. Every angle-bracket value is a placeholder, and none of the checks it lists has run. Each kind of check points at its own evidence, and a check that hasn’t run says so.",
+      "lines": [
+        "# Proposed for this lab: one release's evidence ledger (a shape, not a record)",
+        "release: <release name>",
+        "source: <source revision>",
+        "image: registry.example/retail/settlement-reader@sha256:<digest from the build record>",
+        "checks:",
+        "  contract: <contract test result, or \"not run\">",
+        "  test: <test result, or \"not run\">",
+        "  policy: <policy decision, or \"not run\">",
+        "  rollout: <rollout verification, or \"not run\">",
+        "environment: production",
+        "bindings: <identity and IAM bindings applied in production>"
+      ]
+    },
+    "rollback-runbook": {
+      "kind": "teaching-example",
+      "language": "bash",
+      "title": "Teaching example: today’s rollback runbook",
+      "note": "A teaching example of the current runbook, where one command is the undo for any bad release. With no revision number, `helm rollback` goes back to the previous release.",
+      "lines": [
+        "# Teaching example: today's runbook step for any bad release",
+        "# \"If anything looks wrong after a deploy, roll back.\"",
+        "helm rollback settlement-reader"
+      ]
+    },
+    "rollback-boundaries": {
+      "kind": "proposed-implementation",
+      "language": "text",
+      "title": "Proposed: three rollback questions for every release",
+      "note": "A proposal for this lab. Each boundary gets its own answer and its own evidence before anyone calls a rollback safe. The angle-bracket values are placeholders.",
+      "lines": [
+        "Workload and configuration",
+        "    Can return: an earlier release's manifests and pinned image digest (helm rollback, or a Cloud Deploy rollback)",
+        "    Evidence: <release revision and rollout record>",
+        "Schema and data",
+        "    Ask: can the previous binary still read the data this release wrote?",
+        "    Evidence: <compatibility result, or \"not tested\">",
+        "External effects",
+        "    Ask: what did partners already accept, and who reconciles it?",
+        "    Evidence: <reconciliation owner and record>"
+      ]
+    }
+  }
+}

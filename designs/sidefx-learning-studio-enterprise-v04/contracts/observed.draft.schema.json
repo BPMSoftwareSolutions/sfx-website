@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-enterprise-v04/contracts/observed.draft.schema.json",
+  "title": "What the browser laid out (draft design contract, not admitted)",
+  "description": "scripts/observe.mjs opens the rendered screens in headless Chrome at four widths and records what the page measured itself: horizontal overflow, the lesson tab bar's current tab, the evidence labels on figures, posting forms, and that the chosen answer's feedback is drawn. A port of this design is measured the same way by the website's crawl.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["observedOn", "browser", "widths", "pages", "answered", "summary"],
+  "properties": {
+    "observedOn": { "type": "string", "format": "date" },
+    "browser": { "type": "string" },
+    "widths": { "type": "array", "items": { "type": "integer", "minimum": 280 } },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["file", "width"],
+        "properties": {
+          "file": { "type": "string" },
+          "width": { "type": "integer" },
+          "viewport": { "type": "integer" },
+          "documentWidth": { "type": "integer" },
+          "horizontalOverflow": { "type": "boolean" },
+          "overflowing": { "type": "array", "items": { "type": "string" } },
+          "h1": { "type": ["string", "null"] },
+          "tabs": { "type": "integer" },
+          "currentTabs": { "type": "integer" },
+          "figures": { "type": "integer" },
+          "figuresWithOneLabel": { "type": "integer" },
+          "postForms": { "type": "integer" },
+          "sidebarCurrent": { "type": "array", "items": { "type": "string" } },
+          "feedbackShown": { "type": "integer" },
+          "error": { "type": "string" }
+        }
+      }
+    },
+    "answered": {
+      "type": "array",
+      "items": { "type": "object", "required": ["file", "query", "feedbackShown"], "properties": { "file": { "type": "string" }, "query": { "type": "string" }, "feedbackShown": { "type": ["integer", "null"] } } }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["pages", "horizontalOverflow", "labPagesWithoutOneCurrentTab", "unlabeledFigures", "postForms", "feedbackDrawnForAnswer", "errors"],
+      "properties": {
+        "pages": { "type": "integer" },
+        "horizontalOverflow": { "type": "array", "items": { "type": "string" } },
+        "labPagesWithoutOneCurrentTab": { "type": "array", "items": { "type": "string" } },
+        "unlabeledFigures": { "type": "array", "items": { "type": "string" } },
+        "postForms": { "type": "integer" },
+        "feedbackDrawnForAnswer": { "type": "boolean" },
+        "errors": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

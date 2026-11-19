@@ -1,0 +1,459 @@
+{
+  "$schema": "../../contracts/lab-lesson.draft.schema.json",
+  "id": "spanner-memorystore-reconciliation",
+  "number": "02",
+  "course": "gcp-platform-engineering",
+  "alsoIn": [],
+  "title": "The cache says settled. The database says pending.",
+  "lede": "Two clients race to submit the same settlement batch, the partner’s reply goes missing, and the cache still shows an old status. Which source decides what the customer sees, and what can the system honestly say?",
+  "level": "Senior → Principal",
+  "mechanisms": [
+    "Spanner transaction",
+    "Local and remote uncertainty",
+    "Memorystore cache",
+    "Data authority",
+    "Concurrent claims"
+  ],
+  "competencies": [
+    "PE-01",
+    "PE-02",
+    "PE-04",
+    "PE-05"
+  ],
+  "relatedBriefs": [
+    "G03.1",
+    "G03.3",
+    "G04.1",
+    "I01.3",
+    "R04.1"
+  ],
+  "sourceDocument": "labs/02-spanner-memorystore-reconciliation.md",
+  "status": "A complete teaching design. Its SQL is a proposal, and its cache commands and event timing are illustrations. Nothing has run on Spanner or Memorystore, and nothing is deployed.",
+  "story": [
+    "Two clients submit the same settlement batch at almost the same moment. We want only one authorized submission to reach the external settlement partner.",
+    "The application records the attempt in its database before it makes that remote call. It also caches status reads, so the dashboard stays responsive.",
+    "The first client’s request goes out, but the partner’s reply gets lost. Meanwhile, the cache is holding an older status. Then the second client asks whether the batch has settled.",
+    "What should the system say?"
+  ],
+  "explore": {
+    "intro": [
+      "Start with real code that already faces the same kind of problem. SideFX’s approval service, `WorkbenchService`, commits a guarded `SUBMITTING` claim before it calls the remote Host. It reports a claim that’s still `SUBMITTING` as `UNCERTAIN`. It’s approval code for SideFX, not a settlement service, so read it as a precedent rather than a ready-made answer.",
+      "Next, read the proposed Spanner statement for the training workload. In both pieces of code, find the exact moment the claim becomes durable. Then look at what stays outside that transaction: the partner call, the partner’s reply and the cache."
+    ],
+    "reveals": [
+      {
+        "title": "SideFX commits its claim before the remote call",
+        "kind": "repository-source",
+        "code": [
+          "claim-transaction",
+          "approve-claim"
+        ],
+        "note": "This is the closest real code to the lab’s problem. SideFX approval faces the same risk: a remote call that no local rollback can undo. Here the remote side is the SideFX Host, not a settlement partner. Find the point where the claim commits. The network call comes only after it, in step 2. These lines don’t show Spanner, a partner or a cache."
+      },
+      {
+        "title": "What SideFX decides when the Host’s answer is in doubt",
+        "kind": "repository-source",
+        "code": [
+          "approve-admission",
+          "host-call-signature",
+          "gateway-admission-failures",
+          "visible-status"
+        ],
+        "note": "By now the request has gone out, or may have. The call carries the interaction’s id as its idempotency key. Look at which failures count as a refusal and which leave the outcome open. `approve()` decides from the disposition, and the gateway’s lines show how that disposition is chosen. Notice that nothing here sends the request again. These lines don’t show how an uncertain admission gets resolved later."
+      },
+      {
+        "title": "The proposed claim in Spanner SQL",
+        "kind": "proposed-implementation",
+        "code": [
+          "spanner-claim"
+        ],
+        "note": "This is how the training workload could take the same claim in Spanner. It’s a proposal, not code from any repository, and it has never run. Compare its `WHERE` clause with the SideFX `UPDATE`: both match only a row that nobody has claimed since the caller read it. It doesn’t show the client code that checks the row count and the commit."
+      },
+      {
+        "title": "Spanner’s read-write transactions",
+        "kind": "framework-standard",
+        "reference": "spanner-transactions",
+        "note": "Spanner documents that a read-write transaction is atomic, that its changes are durable once it commits, and that serializable isolation is the default. The same page says Spanner’s locks keep data consistent inside the database, and warns against using them for exclusive access to anything outside Spanner. It also says the client library reruns your transaction function until it commits or hits an error it can’t retry. When Spanner retries a transaction, its side effects on external systems might happen more than once. That’s one reason the partner call belongs after the commit. The page describes Spanner, not this workload, and says nothing about the partner."
+      }
+    ],
+    "terms": [
+      {
+        "id": "not-supported",
+        "label": "Propagation.NOT_SUPPORTED",
+        "kind": "Spring transaction propagation setting",
+        "meaning": "Tells Spring to run the annotated method outside a transaction. If the caller already has one, Spring suspends it for the length of the call and resumes it afterwards.",
+        "whyHere": "`approve()` reads the row and calls the Host with no transaction open, even when its caller had one. It writes the claim through the template instead, which gives that write a transaction of its own.",
+        "limit": "With Spring’s default proxy mode, it takes effect only when the call reaches `approve()` through the proxy. It governs only transactions that Spring manages on the current thread. It does nothing to make the Host call reversible.",
+        "proof": "Call `approve()` from inside an open transaction in a test, with a stub standing in for the Host gateway. When the stub runs, `TransactionSynchronizationManager.isActualTransactionActive()` should return `false`."
+      },
+      {
+        "id": "requires-new",
+        "label": "PROPAGATION_REQUIRES_NEW",
+        "kind": "Spring TransactionDefinition constant",
+        "meaning": "Tells Spring to start a new, independent transaction for the work, and to suspend any transaction already in progress until the new one finishes.",
+        "whyHere": "The constructor sets it on the `TransactionTemplate` that `approve()` uses, so every block run through that template gets a new transaction. The `SUBMITTING` claim commits in one of those short transactions, before the Host call.",
+        "limit": "It keeps the claim’s commit independent of any other database transaction. It can’t make the Host call part of a transaction, and a rollback somewhere else afterwards won’t undo the committed claim.",
+        "proof": "Have the Host stub read the stored row directly, on a separate connection, when it’s called. If the claim committed in its own transaction, that read already sees `SUBMITTING`."
+      },
+      {
+        "id": "execute-without-result",
+        "label": "executeWithoutResult",
+        "kind": "Spring TransactionTemplate method",
+        "meaning": "Runs the callback in a transaction with the template’s settings. A normal return commits, unless the callback marked the transaction rollback-only. A `RuntimeException` thrown by the callback rolls the transaction back and is passed on to the caller.",
+        "whyHere": "The claim’s `UPDATE` runs in this callback. If it didn’t change exactly one row, the callback throws a conflict, the transaction rolls back, and `approve()` stops before the Host call.",
+        "limit": "Here a normal return means the database committed the work inside the callback. It covers nothing outside the database.",
+        "proof": "Start two approvals for the same row and version at the same time, with a Host stub that counts calls. Exactly one should get past this block and reach the stub. The other should get a conflict."
+      },
+      {
+        "id": "host-call",
+        "label": "host.call",
+        "kind": "SideFX consumer method (HostGateway.call)",
+        "meaning": "Sends one named operation to the SideFX Host through the consumer’s gateway, and returns the body of the Host’s answer. Its last parameter is the call’s `idempotencyKey`. When an admission fails, the gateway throws a `HostException` instead of returning.",
+        "whyHere": "This is the remote admission: the one step that no database rollback can take back. `approve()` makes the call only after the claim has committed, and it passes the interaction’s id as the idempotency key.",
+        "limit": "An answer that passes the `external/sfx-api/admitted` contract means the Host admitted a run, not that the run has finished. A thrown failure doesn’t prove the Host did nothing, which is why `approve()` gives `REFUSED` only for a refusal. Nothing shown here says what the Host does with the idempotency key.",
+        "proof": "Point the gateway at a test Host that records each request and then drops the connection without answering. You should find one recorded request, a stored status of `UNCERTAIN`, and no second request."
+      },
+      {
+        "id": "host-exception",
+        "label": "HostException",
+        "kind": "SideFX consumer exception",
+        "meaning": "The exception SideFX’s Host gateway throws when a call ends without an accepted answer. Its disposition says how the call ended: `REFUSED`, `UNAVAILABLE`, `UNCERTAIN` or `INCOMPATIBLE`.",
+        "whyHere": "In `approve()`, only the disposition `REFUSED` gives the final status `REFUSED`. Every other disposition, and any other runtime failure, gives `UNCERTAIN`.",
+        "limit": "A disposition is the gateway’s own classification of how the call ended, not the Host’s record of what it did. For an admission, the gateway gives `UNCERTAIN` whenever it can’t tell whether the Host accepted the request, so the request may still have been accepted.",
+        "proof": "Have a test Host answer one admission with a 4xx refusal that matches the refusal contract, and another with a 5xx server error. The first should be stored as `REFUSED`, the second as `UNCERTAIN`."
+      },
+      {
+        "id": "update",
+        "label": "UPDATE",
+        "kind": "GoogleSQL DML statement",
+        "meaning": "Changes the rows that match its `WHERE` clause. Spanner runs DML like this inside a read-write transaction, and the client gets back the number of rows it changed.",
+        "whyHere": "This statement is the claim. It moves the batch from `READY` to `SUBMITTING` and bumps the version, but only if nobody has done that first.",
+        "limit": "Running it isn’t a claim. The claim exists only when exactly one row changed and the transaction committed. The statement never contacts the partner.",
+        "proof": "Have two transactions read version 7 and both attempt the update. A new read afterwards should show one `SUBMITTING` row at version 8, and only the caller whose transaction committed with one changed row should go on to call the partner."
+      },
+      {
+        "id": "expected-version",
+        "label": "@expected_version",
+        "kind": "GoogleSQL query parameter",
+        "meaning": "In GoogleSQL, a named query parameter is written as `@` followed by its name. The client binds its value separately from the statement text. A parameter can stand in for a value, but never for a table or column name.",
+        "whyHere": "It carries the version the caller read before trying to claim the batch. The `WHERE` clause matches only if the row still has that version, so a caller holding an older read changes nothing.",
+        "limit": "It’s only a value. The guard works because the comparison and the write happen in one transaction, and because the client checks the row count before it calls the partner.",
+        "proof": "Bind 7 after another caller has already committed version 8. The update should report zero changed rows, and that caller must not call the partner."
+      },
+      {
+        "id": "ttl",
+        "label": "TTL",
+        "kind": "Valkey and Redis command",
+        "meaning": "Returns how many seconds a key has left before it expires. It returns `-2` when the key doesn’t exist, and `-1` when the key exists but has no expiry.",
+        "whyHere": "It shows how many seconds this copy of the status has left before it expires. The countdown never checks whether the batch has moved on in the database.",
+        "limit": "A positive answer only means the copy hasn’t expired yet. It says nothing about whether the copy is still true.",
+        "proof": "Change the batch’s row in the database while its cache entry still has time left, then read both. Unless something invalidates the entry, the cache keeps returning the old status until it expires."
+      }
+    ]
+  },
+  "predict": {
+    "given": [
+      "The batch’s row starts as `READY` at version 7, and both callers read it. Caller A commits `SUBMITTING` at version 8. Caller B then tries to update the row using the version 7 it read.",
+      "Caller A sends the request to the partner, but the response is lost. The status cache still shows `READY`."
+    ],
+    "prompt": "Which claim can the system safely make?",
+    "answers": [
+      {
+        "text": "“Settled.” The database claim committed, so the partner must have accepted the settlement.",
+        "feedback": "The commit proves only that this application durably recorded its claim to submit. Settlement is a separate effect at the partner, and nothing in the committed row shows that it happened. Spanner’s guarantees cover Spanner data. They don’t reach a call to another service.",
+        "code": [
+          "spanner-claim"
+        ],
+        "references": [
+          "spanner-transactions"
+        ]
+      },
+      {
+        "text": "“Rejected.” The partner never replied, so it can’t have accepted the request.",
+        "feedback": "A lost response doesn’t establish a rejection. The request may have arrived and been accepted, with only the reply going missing. SideFX’s approval code draws the same line: only an explicit refusal from the Host ends as `REFUSED`, and every other failure ends as `UNCERTAIN`.",
+        "code": [
+          "approve-admission",
+          "gateway-admission-failures"
+        ]
+      },
+      {
+        "text": "“Submission outcome uncertain.” Don’t send the same approved effect again; inquire or reconcile through a separately authorized read.",
+        "feedback": "It keeps what the consumer knows apart from what the partner may have done. Caller B’s update matched no row, so B holds no claim and must not call the partner. The cached `READY` is an older copy, so it can’t settle the question either way. SideFX makes the same call: a claim it can’t confirm reads as `UNCERTAIN`. The second half of this answer depends on the partner: an inquiry or reconciliation read has to exist in the partner contract and be authorized. The UI can’t invent one.",
+        "code": [
+          "spanner-claim",
+          "visible-status",
+          "cache-entry"
+        ]
+      }
+    ],
+    "correct": 2,
+    "rationale": "“Submission outcome uncertain” is the claim the system can make, subject to the declared partner and reconciliation contract. The path that resolves the outcome must already exist and be authorized; the UI must not invent it. Also explain why caller B mustn’t send: its update matched no row, so it never held the claim. And explain why the cached `READY` can’t answer the question.",
+    "code": [
+      "spanner-claim",
+      "approve-admission"
+    ],
+    "references": [
+      "spanner-transactions"
+    ]
+  },
+  "compare": {
+    "heading": "Durable state versus fast state",
+    "question": "What can each source establish about this batch on its own, and where does its evidence stop?",
+    "lanes": [
+      {
+        "title": "Can establish",
+        "note": "What this source shows on its own."
+      },
+      {
+        "title": "Cannot establish by itself",
+        "note": "What still needs evidence from somewhere else."
+      }
+    ],
+    "rows": [
+      {
+        "title": "A committed Spanner claim",
+        "cells": [
+          "One durable local transition, under the transaction contract you tested.",
+          "That the remote partner accepted or settled anything."
+        ],
+        "code": [
+          [
+            "spanner-claim",
+            "approve-claim"
+          ],
+          [
+            "approve-admission"
+          ]
+        ],
+        "key": true,
+        "why": "This is where the tempting answer goes wrong. The commit is real and durable, but it records only what this application did. Whether the partner accepted or settled the batch is a separate fact, and only the partner’s own evidence can show it."
+      },
+      {
+        "title": "A Memorystore cache entry",
+        "cells": [
+          "A status that was cached earlier, subject to its expiry and invalidation rules.",
+          "The current, authoritative settlement state."
+        ],
+        "code": [
+          [
+            "cache-entry"
+          ],
+          [
+            "spanner-claim"
+          ]
+        ]
+      },
+      {
+        "title": "An HTTP success",
+        "cells": [
+          "That a response meeting the declared response contract came back.",
+          "Banking reconciliation, when the response only means the request was accepted."
+        ],
+        "code": [
+          [
+            "approve-admission"
+          ],
+          []
+        ]
+      },
+      {
+        "title": "A partner confirmation",
+        "cells": [
+          "What the named partner attested to, under its contract.",
+          "Every reconciliation obligation, unless its proof covers them."
+        ]
+      }
+    ],
+    "takeaway": "Each source proves only what its own contract covers. An old cache entry must never quietly become the truth, and a saved `SUBMITTING` row isn’t permission for an unbounded, blind retry.",
+    "drills": {
+      "heading": "Two failures to work through",
+      "instruction": "For each failure, write down your answer to every question below.",
+      "prompts": [
+        "What should a normal customer status read show at this point?",
+        "Which declared requirement or protocol decides that, and what freshness or recovery policy do you choose?",
+        "Which record or authorized read is allowed to settle the question, and which ones aren’t?",
+        "What must the system never do on its own here, and what would need separate authority?",
+        "What would you record to show that your policy held?"
+      ],
+      "items": [
+        {
+          "title": "The cache restarts with old data",
+          "text": "Take the cache down, then restart it with outdated data. A customer now asks for the batch’s status while the cache is serving that old entry.",
+          "code": [
+            "cache-entry"
+          ]
+        },
+        {
+          "title": "The process dies after the commit",
+          "text": "Spanner commits the claim, but the application process dies before it sends anything to the partner. Before you choose a recovery policy, inspect the explicit state transition and the idempotency protocol.",
+          "code": [
+            "spanner-claim",
+            "visible-status"
+          ]
+        }
+      ]
+    }
+  },
+  "explain": {
+    "question": "Without looking back, walk through the moment two callers compete for the claim. What does Spanner guarantee there, what stays outside the transaction, and why is Memorystore useful without becoming the source of truth?",
+    "criteria": [
+      "Points to the exact place the callers compete: the guarded `UPDATE` that matches only a `READY` row at the expected version, followed by the check that exactly one row changed and the transaction committed.",
+      "Says what Spanner guarantees there. The transaction is atomic, its changes are durable once it commits, and under the default serializable isolation, transactions appear to run one after another. With the version guard and the row-count check, that leaves only one caller holding the claim.",
+      "Says where that guarantee ends. Spanner’s guarantees cover Spanner data. The partner call happens after the commit, outside the transaction, and no rollback can take it back.",
+      "Explains why a lost reply leaves the outcome uncertain rather than settled or rejected, and why resolving it takes an authorized inquiry or reconciliation read, not a blind resend.",
+      "Explains what the cache is for: fast status reads, kept under expiry and invalidation rules. Also explains why a cached status can’t establish the current settlement state.",
+      "Is honest about evidence: an emulator fixture can exercise the guard, but it can’t show cloud IAM, TLS, latency or production performance."
+    ],
+    "code": [
+      "approve-claim",
+      "spanner-claim",
+      "cache-entry"
+    ],
+    "references": [
+      "spanner-transactions",
+      "spanner-emulator",
+      "memorystore"
+    ]
+  },
+  "check": {
+    "deliverables": [
+      "A truth table for `READY`, `SUBMITTING`, `UNCERTAIN`, `RECONCILED` and `REJECTED`, with the authoritative evidence required to enter each state.",
+      "A concurrency fixture that proves the second caller can’t send after losing the claim. Its result stays unverified until the fixture actually runs.",
+      "A cache-failure fixture that demonstrates the freshness policy you chose.",
+      "An explanation of why the Spanner emulator doesn’t prove cloud IAM, TLS, latency or production performance.",
+      "A modernization argument: could a different authoritative store satisfy this same contract, and what proof would you need before switching?"
+    ],
+    "retain": [
+      {
+        "text": "Your truth table, with the evidence that allows each state.",
+        "kind": "learner-demonstration"
+      },
+      {
+        "text": "The concurrency fixture’s recorded run, including a new read of the row after both callers finish. It counts only once the fixture has actually run.",
+        "kind": "local-fixture-result"
+      },
+      {
+        "text": "The cache-failure fixture’s recorded run under your freshness policy. It counts only once the fixture has actually run.",
+        "kind": "local-fixture-result"
+      },
+      {
+        "text": "The pinned `sfx-springboot` lines you cite as precedent, named by file, revision and line numbers.",
+        "kind": "repository-source"
+      },
+      {
+        "text": "The Spanner transaction and emulator pages and the Memorystore documentation you relied on, with the date you read them.",
+        "kind": "framework-standard"
+      },
+      {
+        "text": "Your emulator explanation, sorted into what an emulator run showed, what needs a cloud run and what’s still unknown.",
+        "kind": "learner-demonstration"
+      },
+      {
+        "text": "Your argument about switching stores, with the proof you’d need before you switch.",
+        "kind": "learner-demonstration"
+      }
+    ],
+    "notProven": [
+      "That anything ran on Spanner or Memorystore. The SQL is a proposal and the cache commands are a teaching example, and neither has run.",
+      "That the partner accepted, settled or rejected anything. Only the partner’s own evidence, under its contract, can show that.",
+      "That there is a way to resolve an uncertain outcome. The inquiry or reconciliation read has to be declared and authorized in the partner contract.",
+      "That an emulator fixture covers cloud IAM, TLS, latency or production performance. The emulator’s documentation says it doesn’t support TLS or IAM, and that a read-write transaction locks the entire database until it completes. So an emulator run can’t show how production handles contention either.",
+      "That SideFX settles anything. Its approval code is a precedent for committing a claim before a remote call, not a settlement service.",
+      "That another authoritative store would behave the same way. Switching needs its own proof against this contract."
+    ],
+    "impact": "Other teams can reuse one explicit mechanism for claiming a submission and reconciling its outcome. They shouldn’t have to reinvent how to handle an ambiguous remote effect, or trust a cache as a financial ledger."
+  },
+  "basis": [
+    "spanner-transactions",
+    "spanner-emulator",
+    "memorystore"
+  ],
+  "code": {
+    "claim-transaction": {
+      "kind": "repository-source",
+      "repository": "BPMSoftwareSolutions/sfx-springboot",
+      "revision": "607713693aaf1c1b07edf671294db7158c9dafbd",
+      "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+      "first": 53,
+      "last": 54,
+      "title": "One template, a new transaction every time",
+      "note": "These two lines, from the constructor, create the `transactions` template that `approve()` uses, and set `PROPAGATION_REQUIRES_NEW` on it. Each block run through it gets a brand-new transaction, which commits or rolls back on its own. These lines don’t say which database the consumer uses."
+    },
+    "approve-claim": {
+      "kind": "repository-source",
+      "repository": "BPMSoftwareSolutions/sfx-springboot",
+      "revision": "607713693aaf1c1b07edf671294db7158c9dafbd",
+      "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+      "first": 80,
+      "last": 96,
+      "title": "`approve()` commits the claim before any network call",
+      "note": "Two callers can both pass the check on line 85, because both read the same `READY` row. The guarded `UPDATE` decides between them: it matches only a row that is still `READY` for this owner, at the expected version and digest. The block throws a conflict unless exactly one row changed. Once the block returns, the claim has committed, and only then does the method go on to call the Host. The comment on line 91 states that rule. This is SideFX approval code writing to the consumer’s own database. It isn’t Spanner, and it isn’t a settlement service."
+    },
+    "approve-admission": {
+      "kind": "repository-source",
+      "repository": "BPMSoftwareSolutions/sfx-springboot",
+      "revision": "607713693aaf1c1b07edf671294db7158c9dafbd",
+      "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+      "first": 100,
+      "last": 113,
+      "title": "The Host call, and what each failure becomes",
+      "note": "The admission goes out only after the claim has committed. If the answer passes the `external/sfx-api/admitted` contract, the final status is `ADMITTED`: the Host admitted a run and returned its id, which doesn’t mean the run has finished. A `HostException` with the disposition `REFUSED` gives `REFUSED`. Every other failure, including an answer that never arrives, gives `UNCERTAIN`. These lines don’t show where the final status is saved, or how an uncertain admission is resolved."
+    },
+    "host-call-signature": {
+      "kind": "repository-source",
+      "repository": "BPMSoftwareSolutions/sfx-springboot",
+      "revision": "607713693aaf1c1b07edf671294db7158c9dafbd",
+      "path": "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+      "first": 96,
+      "last": 98,
+      "title": "`HostGateway.call` names its last parameter `idempotencyKey`",
+      "note": "This is the method behind `host.call`. Its last parameter is `idempotencyKey`, so the interaction’s id that `approve()` passes last is the call’s idempotency key. The method hands the call to `callResponse` and returns the body of the answer. These lines don’t show how the key is sent, or what the Host does with it."
+    },
+    "gateway-admission-failures": {
+      "kind": "repository-source",
+      "repository": "BPMSoftwareSolutions/sfx-springboot",
+      "revision": "607713693aaf1c1b07edf671294db7158c9dafbd",
+      "path": "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+      "first": 258,
+      "last": 266,
+      "title": "How the gateway chooses a disposition for a failed admission",
+      "note": "These lines run when the Host answers with a status the operation doesn’t accept, or when the call itself fails. `admission` is the gateway’s flag for an `admitRun` call; it’s set above this excerpt. For an admission, only a 4xx answer that matches the `external/sfx-api/refusal` contract becomes `REFUSED`. A 5xx, an answer that breaks the refusal contract, any other status, and any other runtime failure, such as a dropped connection, all become `UNCERTAIN`. These lines don’t show the accepted path or the gateway’s retry policy."
+    },
+    "visible-status": {
+      "kind": "repository-source",
+      "repository": "BPMSoftwareSolutions/sfx-springboot",
+      "revision": "607713693aaf1c1b07edf671294db7158c9dafbd",
+      "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+      "first": 166,
+      "last": 168,
+      "title": "A claim left in `SUBMITTING` reads as `UNCERTAIN`",
+      "note": "These lines set the status `WorkbenchService` reports for a stored row. A row still stored as `SUBMITTING` is reported as `UNCERTAIN`, with the disposition `ADMISSION_UNCONFIRMED`. From the rest of `approve()`, we reason that a crash after the claim commits, and before the outcome is saved, would leave the row in `SUBMITTING`. That’s a reading of the code, not a tested result. The row alone can’t tell you whether the request ever reached the Host."
+    },
+    "spanner-claim": {
+      "kind": "proposed-implementation",
+      "language": "sql",
+      "title": "Proposed claim for the training workload (Spanner SQL)",
+      "note": "This is a proposal for the training workload, not code from any repository, and it hasn’t run on Spanner. It belongs inside a short read-write transaction. The `WHERE` clause matches only a row that is still `READY` at the version the caller read. The client must confirm that exactly one row changed and that the transaction committed, because an attempted `UPDATE` isn’t a durable claim. The partner call comes after the commit, outside the transaction.",
+      "lines": [
+        "UPDATE settlement_batch",
+        "SET status = 'SUBMITTING',",
+        "    version = version + 1",
+        "WHERE batch_id = @batch_id",
+        "  AND status = 'READY'",
+        "  AND version = @expected_version;"
+      ]
+    },
+    "cache-entry": {
+      "kind": "teaching-example",
+      "language": "bash",
+      "title": "Example: caching a status with an expiry",
+      "note": "A teaching example written for this lab. It hasn’t run against Memorystore or any other server. `SET` with `EX 60` stores a copy of the status that expires after 60 seconds, and the 60 is arbitrary. `GET` returns whatever was stored, and `TTL` reports how many seconds the copy has left. Nothing here reads the database, so the copy can be out of date well before it expires. With Redis, `redis-cli` takes the same commands.",
+      "lines": [
+        "# Teaching example only, never run: a status copy with an expiry.",
+        "valkey-cli SET batch:B-1042:status READY EX 60",
+        "valkey-cli GET batch:B-1042:status",
+        "valkey-cli TTL batch:B-1042:status"
+      ]
+    }
+  }
+}

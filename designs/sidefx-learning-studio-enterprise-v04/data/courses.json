@@ -1,0 +1,81 @@
+{
+  "$schema": "../contracts/course-overlay.draft.schema.json",
+  "courses": {
+    "gcp-platform-engineering": {
+      "navTitle": "Google Cloud Engineering",
+      "icon": "cloud",
+      "card": "Find out which Google Cloud services a settlement system really needs, and what stops working without each one.",
+      "lede": "A teammate proposes running your settlement service on GKE behind Apigee, with Spanner for the batch records and Memorystore as a cache. Before anyone builds that, someone should ask what each of those services guarantees and what it still leaves to your team. This course asks that question of each service and tool the shared Retail Settlement & Reconciliation case might use, from the gateway through to the release pipeline.",
+      "outcome": "By the end, you’ll be able to argue for or against each service in a design and say where its guarantee stops. You’ll back each answer with evidence you can point to, and name what still needs proof.",
+      "labs": [
+        "spanner-memorystore-reconciliation",
+        "gke-helm-release-recovery",
+        "terraform-helm-ci-governance"
+      ],
+      "sharedLabs": []
+    },
+    "enterprise-integration-security": {
+      "navTitle": "Integration & Security",
+      "icon": "shield",
+      "card": "Work out who may submit a settlement batch, and what a partner’s reply does and doesn’t confirm.",
+      "lede": "A request gets past Apigee with a valid token, so the team assumes the caller may submit the batch. The partner acknowledges the batch, so the status page shows it as settled. Using the shared Retail Settlement & Reconciliation case, you’ll find where each of those assumptions breaks and which part of the system should own each decision.",
+      "outcome": "By the end, you’ll be able to separate signing in from permission, and an accepted request from a settled one. For each boundary, you’ll name a request it must refuse and the test that would show it does.",
+      "labs": [
+        "apigee-oauth-trust-boundary"
+      ],
+      "sharedLabs": []
+    },
+    "reliability-performance": {
+      "navTitle": "Reliability & Performance",
+      "icon": "gauge",
+      "card": "Find out why stores are still waiting for settlement results while every Pod reports Ready.",
+      "lede": "Settlement lookups are slow, CPU looks normal, and someone suggests raising the heap and the timeout. Before anyone changes a setting, you’ll use the shared Retail Settlement & Reconciliation case to find out where the requests are spending their time. Then you’ll write a service-level objective around the result a store is actually waiting for.",
+      "outcome": "By the end, you’ll be able to find where a slow request spends its time, define a service-level objective around what stores actually receive, and decide when a retry is safe. You’ll back each conclusion with evidence, and say so when the evidence can’t name a cause yet.",
+      "labs": [
+        "jvm-slo-incident-diagnosis"
+      ],
+      "sharedLabs": []
+    },
+    "modernization-governance": {
+      "navTitle": "Modernization & Governance",
+      "icon": "contract",
+      "card": "Decide what to keep, wrap, replace or retire in a system that already works, without losing your way back.",
+      "lede": "A retailer’s old ERP still answers settlement lookups, and a team wants to replace that lookup with a new service. Before anyone rewrites it, you’ll use the shared Retail Settlement & Reconciliation case to find the smallest change worth making and the point where a schema change stops you from rolling back. You’ll also work out which decisions a platform team should own, and which stay with each product team.",
+      "outcome": "By the end, you’ll be able to recommend the smallest reversible change to a working system, name any step that can’t be undone, and argue which decisions a platform team should own. You’ll back each recommendation with evidence another engineer can inspect and challenge.",
+      "labs": [],
+      "sharedLabs": [
+        "terraform-helm-ci-governance"
+      ]
+    },
+    "cross-language-engineering": {
+      "navTitle": "Cross-Language Engineering",
+      "icon": "braces",
+      "card": "Check whether one settlement rule still holds when the same service is written in Java, C#, Python or TypeScript.",
+      "lede": "A Java service commits each batch submission to its database before it calls the partner, and a team wants a C# version that keeps the same promise. The code will look different, and that’s fine as long as both versions commit before they send and reject the same bad input. You’ll make comparisons like that across Java, C#, Python and TypeScript using the shared Retail Settlement & Reconciliation case, and decide which differences you can accept.",
+      "outcome": "By the end, you’ll be able to show whether two implementations keep the same rule by running both against the same inputs, and justify each difference you accept. You’ll also be able to explain why cancelling a call in your code doesn’t cancel work the partner already accepted.",
+      "labs": [],
+      "sharedLabs": []
+    }
+  },
+  "planned": [
+    {
+      "id": "azure-platform-modernization",
+      "title": "Azure Platform Modernization"
+    },
+    {
+      "id": "ai-agentic-execution-authority",
+      "title": "AI and Agentic Execution Authority"
+    }
+  ],
+  "superseded": [
+    {
+      "id": "gcp-reliability-engineering",
+      "title": "Google Cloud Reliability Engineering",
+      "by": [
+        "gcp-platform-engineering",
+        "reliability-performance"
+      ],
+      "reason": "Google Cloud Platform Engineering now covers the cloud services themselves, and Reliability & Performance Engineering covers service objectives, diagnosis and resilience, so a separate Google Cloud reliability course would only repeat them."
+    }
+  ]
+}

@@ -1,0 +1,1032 @@
+{
+  "catalogType": "sidefx-learning-studio-enterprise-curriculum-candidate.v0.4",
+  "status": "DESIGN_NOT_ADMITTED",
+  "asOf": "2026-11-18",
+  "existingCourse": {
+    "id": "spring-bootcamp",
+    "existingLessonBriefs": 36,
+    "action": "link, not duplicate",
+    "repository": "BPMSoftwareSolutions/sfx-springboot",
+    "sourceRevision": "607713693aaf1c1b07edf671294db7158c9dafbd"
+  },
+  "existingCompetencies": [
+    {
+      "id": "PE-01",
+      "title": "Ownership and invariants"
+    },
+    {
+      "id": "PE-02",
+      "title": "Execution truth"
+    },
+    {
+      "id": "PE-03",
+      "title": "Secure by design"
+    },
+    {
+      "id": "PE-04",
+      "title": "Reliability and recovery"
+    },
+    {
+      "id": "PE-05",
+      "title": "Modernization and optionality"
+    },
+    {
+      "id": "PE-06",
+      "title": "Team autonomy and cognitive load"
+    },
+    {
+      "id": "PE-07",
+      "title": "Evidence and leadership"
+    }
+  ],
+  "paths": [
+    {
+      "id": "gcp-platform-engineering",
+      "title": "Google Cloud Platform Engineering",
+      "audience": "Application architects, cloud and platform engineers",
+      "prerequisites": [
+        "Can trace one HTTP request to a durable effect",
+        "Can explain identity vs permission",
+        "Understands local vs remote failure"
+      ],
+      "modules": [
+        {
+          "id": "G01",
+          "title": "Workload selection and GKE",
+          "mechanisms": "GKE Autopilot, Standard, Pod lifecycle, Cloud Run",
+          "competencies": [
+            "PE-01",
+            "PE-04",
+            "PE-05",
+            "PE-06"
+          ],
+          "downstreamTeamBenefit": "Give product teams a supported workload contract instead of making every team operate a bespoke cluster.",
+          "lessons": [
+            {
+              "id": "G01.1",
+              "title": "Choose the runtime for a stateless API",
+              "learnerQuestion": "Does this service truly need Kubernetes?",
+              "investigation": "Run the same workload contract through a candidate GKE and Cloud Run profile. Compare operational controls, startup, request patterns and expected cost; do not select by fashion.",
+              "evidenceObligation": "An ADR stating why each runtime qualifies or fails, with missing measurements called out.",
+              "failureCounterexample": "Both can return 200 during a demo yet have very different operations and scaling burdens."
+            },
+            {
+              "id": "G01.2",
+              "title": "A Pod that never becomes Ready",
+              "learnerQuestion": "What does Kubernetes know, and what does it not know?",
+              "investigation": "Inspect resource requests, image pulls, scheduling, readiness and startup probes. Introduce a delayed dependency without changing the API contract.",
+              "evidenceObligation": "A time-ordered event sequence, probe observations, and a truthful user-facing status.",
+              "failureCounterexample": "The process answers /healthz while its required dependency is unavailable."
+            },
+            {
+              "id": "G01.3",
+              "title": "Service routing and isolation",
+              "learnerQuestion": "Why can a healthy Pod still be unreachable?",
+              "investigation": "Trace Service selectors, endpoints, DNS, ingress/gateway and NetworkPolicy. Change one selector or policy at a time.",
+              "evidenceObligation": "A request path diagram and a negative fixture isolating the failing boundary.",
+              "failureCounterexample": "All Pods are Ready but client connections time out."
+            }
+          ],
+          "officialReferences": [
+            "gke-autopilot",
+            "gke-best-practices"
+          ]
+        },
+        {
+          "id": "G02",
+          "title": "Apigee API boundaries",
+          "mechanisms": "API proxy, OAuthV2, quota, SpikeArrest",
+          "competencies": [
+            "PE-01",
+            "PE-03",
+            "PE-04",
+            "PE-06"
+          ],
+          "downstreamTeamBenefit": "Centralize supported API exposure mechanics without stealing domain authorization from product teams.",
+          "lessons": [
+            {
+              "id": "G02.1",
+              "title": "What belongs at the API gateway?",
+              "learnerQuestion": "Which checks should callers face before they reach the service?",
+              "investigation": "Place TLS termination, request-size limits, token checks and routing in the boundary where justified; distinguish gateway screening from domain permission.",
+              "evidenceObligation": "A policy ownership matrix and a positive/negative API request corpus.",
+              "failureCounterexample": "A valid token passes the gateway but the caller lacks access to the requested settlement."
+            },
+            {
+              "id": "G02.2",
+              "title": "Rate limit without hiding overload",
+              "learnerQuestion": "Is a quota the same as protection from traffic spikes?",
+              "investigation": "Compare Quota and SpikeArrest over a bursty synthetic request trace. Identify which limit applies per app, proxy and backend.",
+              "evidenceObligation": "A policy configuration and counted accepted/rejected requests under the defined window.",
+              "failureCounterexample": "A large brief spike triggers backend overload even though the monthly quota is not exhausted."
+            },
+            {
+              "id": "G02.3",
+              "title": "Change the provider behind a stable API",
+              "learnerQuestion": "What can change without a new consumer release?",
+              "investigation": "Compare two backend bindings that satisfy the same published API contract. Investigate incompatibilities before cutover.",
+              "evidenceObligation": "A compatibility matrix, refusal fixtures and safe rollback plan.",
+              "failureCounterexample": "An optional response field becomes required without versioning and breaks a client."
+            }
+          ],
+          "officialReferences": [
+            "apigee-oauth",
+            "apigee-quota"
+          ]
+        },
+        {
+          "id": "G03",
+          "title": "Spanner as an authoritative store",
+          "mechanisms": "Spanner transactions, isolation, concurrency, emulator",
+          "competencies": [
+            "PE-01",
+            "PE-02",
+            "PE-04",
+            "PE-05"
+          ],
+          "downstreamTeamBenefit": "Let teams reuse a clear transaction and reconciliation contract instead of independently inventing consistency rules.",
+          "lessons": [
+            {
+              "id": "G03.1",
+              "title": "The claim must commit first",
+              "learnerQuestion": "Can two callers both authorize the same effect?",
+              "investigation": "Model the READY-to-SUBMITTING transition in a short Spanner transaction and reason about competing updates. Keep the remote provider invocation outside that transaction.",
+              "evidenceObligation": "A concurrent fixture and the committed result observed from a new read.",
+              "failureCounterexample": "Both callers saw READY before competing to write."
+            },
+            {
+              "id": "G03.2",
+              "title": "Read-only work versus read-write work",
+              "learnerQuestion": "What does the chosen isolation level guarantee?",
+              "investigation": "Compare a consistent read-only snapshot, a short read-write transaction and a stale read profile with an explicit freshness budget.",
+              "evidenceObligation": "A schedule with permitted observations and transaction outcomes.",
+              "failureCounterexample": "A report silently treats an intentionally stale read as a current settlement decision."
+            },
+            {
+              "id": "G03.3",
+              "title": "Test the emulator honestly",
+              "learnerQuestion": "What can local Spanner testing actually prove?",
+              "investigation": "Run contract and transaction-shape tests against the emulator, then enumerate IAM, latency, performance and production contention that remain unproven.",
+              "evidenceObligation": "A conformance report divided into emulator-proven, cloud-required and unknown assertions.",
+              "failureCounterexample": "An emulator test passes despite an authorization failure that the emulator cannot simulate."
+            }
+          ],
+          "officialReferences": [
+            "spanner-transactions",
+            "spanner-emulator"
+          ]
+        },
+        {
+          "id": "G04",
+          "title": "Memorystore and derived state",
+          "mechanisms": "Valkey, Redis, cache-aside, expiry, failure handling",
+          "competencies": [
+            "PE-01",
+            "PE-02",
+            "PE-04",
+            "PE-06"
+          ],
+          "downstreamTeamBenefit": "Give product teams predictable caching mechanics without allowing caches to become hidden business authorities.",
+          "lessons": [
+            {
+              "id": "G04.1",
+              "title": "The cache disagrees with the database",
+              "learnerQuestion": "Which system decides whether a batch is settled?",
+              "investigation": "Trace cache hit/miss/refresh while the authoritative transaction store changes. Write down what is acceptable to serve stale.",
+              "evidenceObligation": "A consistency contract and counterexample proving a cache hit cannot establish settlement truth.",
+              "failureCounterexample": "An outdated cached status says SETTLED while the source of truth still says PENDING."
+            },
+            {
+              "id": "G04.2",
+              "title": "Cache outage under load",
+              "learnerQuestion": "Should a cache failure stop the business operation?",
+              "investigation": "Design bounded fallback, request coalescing and limits on database load. Distinguish data that can be omitted from data required for safety.",
+              "evidenceObligation": "A load/fault fixture and recorded downstream concurrency; no made-up SLO results.",
+              "failureCounterexample": "Cache loss generates enough fallback requests to exhaust database connections."
+            },
+            {
+              "id": "G04.3",
+              "title": "Choosing a managed cache",
+              "learnerQuestion": "Can Valkey and Redis profiles be swapped blindly?",
+              "investigation": "Compare supported commands, availability, network controls, persistence assumptions and service classes. Admit only the required mechanic.",
+              "evidenceObligation": "A provider equivalence profile with unresolved differences highlighted.",
+              "failureCounterexample": "A migration changes eviction or command behavior and invalidates stored-session assumptions."
+            }
+          ],
+          "officialReferences": [
+            "memorystore"
+          ]
+        },
+        {
+          "id": "G05",
+          "title": "Cloud Storage and evidence",
+          "mechanisms": "Object generations, checksums, IAM, retention, soft delete",
+          "competencies": [
+            "PE-01",
+            "PE-03",
+            "PE-04",
+            "PE-07"
+          ],
+          "downstreamTeamBenefit": "Keep artifact identity and recovery requirements explicit while preventing every feature team from inventing storage rules.",
+          "lessons": [
+            {
+              "id": "G05.1",
+              "title": "Preserve the exact report",
+              "learnerQuestion": "How do we know the downloaded artifact is the one that was produced?",
+              "investigation": "Write a synthetic report, pin generation and digest, then compare read responses against the recorded reference.",
+              "evidenceObligation": "Exact-byte identity and a negative mismatched-generation read.",
+              "failureCounterexample": "A filename stays the same while its object contents change."
+            },
+            {
+              "id": "G05.2",
+              "title": "Delete, restore and retain",
+              "learnerQuestion": "Does versioning protect every kind of deletion?",
+              "investigation": "Compare Object Versioning, soft delete, retention rules and bucket deletion for the specific recovery objective.",
+              "evidenceObligation": "A recovery plan identifying which object and bucket actions are protected.",
+              "failureCounterexample": "A bucket is deleted and the team mistakenly assumes object versioning alone can restore it."
+            },
+            {
+              "id": "G05.3",
+              "title": "Permissions are not object consistency",
+              "learnerQuestion": "When is a read-after-write guarantee different from access revocation?",
+              "investigation": "Differentiate strong object reads from the documented propagation delay for IAM updates. Test permissions independently.",
+              "evidenceObligation": "A two-axis consistency/effective-access matrix with an explicit revocation limitation.",
+              "failureCounterexample": "An operator assumes removing a role instantly revokes all access."
+            }
+          ],
+          "officialReferences": [
+            "storage-consistency",
+            "storage-versioning"
+          ]
+        },
+        {
+          "id": "G06",
+          "title": "Terraform and resource governance",
+          "mechanisms": "Terraform plan, modules, state, drift, test",
+          "competencies": [
+            "PE-01",
+            "PE-03",
+            "PE-05",
+            "PE-06",
+            "PE-07"
+          ],
+          "downstreamTeamBenefit": "Turn environment creation into a repeatable platform product with clear change ownership and review.",
+          "lessons": [
+            {
+              "id": "G06.1",
+              "title": "Who owns the infrastructure state?",
+              "learnerQuestion": "Should a console edit survive the next Terraform plan?",
+              "investigation": "Inspect a synthetic network rule, compare desired configuration, observed drift and approved exceptions before planning reconciliation.",
+              "evidenceObligation": "A decision record for the rule and a plan explaining every changed resource.",
+              "failureCounterexample": "A direct console fix prevents an outage but is silently overwritten by the next apply."
+            },
+            {
+              "id": "G06.2",
+              "title": "Test without building the cloud",
+              "learnerQuestion": "What does terraform test do by default?",
+              "investigation": "Compare plan-mode and mocked module tests with tests that apply short-lived real resources. Require explicit approval for the latter.",
+              "evidenceObligation": "A test classification that states whether any external resources were created.",
+              "failureCounterexample": "The team runs a default integration test in a production account believing it to be read-only."
+            },
+            {
+              "id": "G06.3",
+              "title": "Create a safe reusable module",
+              "learnerQuestion": "How can a product team request an environment without hand-authoring every resource?",
+              "investigation": "Design input variables for region, workload class, network isolation, budgets and ownership; reject unknown or unsafe combinations.",
+              "evidenceObligation": "A module contract, negative inputs, expected plan, and review of additional permissions.",
+              "failureCounterexample": "A broadly reusable module grants administrator privileges to all workloads."
+            }
+          ],
+          "officialReferences": [
+            "terraform-tests"
+          ]
+        },
+        {
+          "id": "G07",
+          "title": "Helm and application rollout",
+          "mechanisms": "Helm charts, manifests, values, upgrades, rollbacks",
+          "competencies": [
+            "PE-01",
+            "PE-04",
+            "PE-05",
+            "PE-07"
+          ],
+          "downstreamTeamBenefit": "Make releases predictable across teams while preserving explicit workload-specific decisions.",
+          "lessons": [
+            {
+              "id": "G07.1",
+              "title": "Package one workload contract",
+              "learnerQuestion": "What belongs in Helm values, and what belongs in an admitted environment profile?",
+              "investigation": "Create a minimal chart for a stateless API with image digest, resources, probes and service identity supplied by configuration.",
+              "evidenceObligation": "Rendered manifests, schema checks and a list of unsupported configurations.",
+              "failureCounterexample": "A chart accepts a missing image reference and deploys an unknown artifact."
+            },
+            {
+              "id": "G07.2",
+              "title": "Roll back what can actually roll back",
+              "learnerQuestion": "Does helm rollback restore the whole business system?",
+              "investigation": "Reason about a manifest rollback after a database migration and an accepted external settlement effect. Separate three independent rollback boundaries.",
+              "evidenceObligation": "A rollback matrix for configuration, schema/data and external effects.",
+              "failureCounterexample": "The prior Pod image returns, but its old code cannot read the migrated schema."
+            },
+            {
+              "id": "G07.3",
+              "title": "Compare release strategies",
+              "learnerQuestion": "Canary, blue/green or rolling upgrade—which property matters?",
+              "investigation": "Design a small comparison against traffic shift, availability, rollback time, state compatibility and service cost.",
+              "evidenceObligation": "Selection rationale and an SLO/failure gating plan.",
+              "failureCounterexample": "A green deployment silently routes new-version traffic to the wrong tenant."
+            }
+          ],
+          "officialReferences": [
+            "helm-upgrade"
+          ]
+        },
+        {
+          "id": "G08",
+          "title": "CI/CD and delivery governance",
+          "mechanisms": "Cloud Build, Cloud Deploy, artifact identity, promotion gates",
+          "competencies": [
+            "PE-02",
+            "PE-03",
+            "PE-04",
+            "PE-06",
+            "PE-07"
+          ],
+          "downstreamTeamBenefit": "Reduce manual release coordination without making verification or production change authority implicit.",
+          "lessons": [
+            {
+              "id": "G08.1",
+              "title": "Build once, promote deliberately",
+              "learnerQuestion": "How do we prove staging and production are using the same artifact?",
+              "investigation": "Tie a signed/image-digest identity through build, stage, verification and promotion. Separately inspect environment-specific configuration.",
+              "evidenceObligation": "A release identity graph and a counterexample where artifact parity does not imply config parity.",
+              "failureCounterexample": "A different secret or network policy makes identical binaries behave differently."
+            },
+            {
+              "id": "G08.2",
+              "title": "Stop a bad rollout",
+              "learnerQuestion": "When should a deployment halt before customers are harmed?",
+              "investigation": "Design deterministic gates based on contract tests, migration compatibility, SLO signals and recorded approval.",
+              "evidenceObligation": "A negative canary fixture and precise stop/recovery instructions.",
+              "failureCounterexample": "A new release returns 200 yet cannot fulfill a complete user request."
+            },
+            {
+              "id": "G08.3",
+              "title": "The release that failed after success",
+              "learnerQuestion": "What can deployment rollback prove?",
+              "investigation": "Compare Cloud Deploy rollback to data-state and remote-effect recovery. Collect the evidence needed for each independent claim.",
+              "evidenceObligation": "Release/rollout receipt plus an explicit list of unreversed effects.",
+              "failureCounterexample": "The rollout is reverted but an external partner still holds the request it accepted."
+            }
+          ],
+          "officialReferences": [
+            "cloud-build",
+            "cloud-deploy"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "enterprise-integration-security",
+      "title": "Enterprise Integration & Security",
+      "audience": "API, integration and security-focused software engineers",
+      "prerequisites": [
+        "Can read HTTP and JSON contracts",
+        "Understands business vs technical identity"
+      ],
+      "modules": [
+        {
+          "id": "I01",
+          "title": "API and domain contracts",
+          "mechanisms": "HTTP, JSON Schema, OpenAPI, versioning",
+          "competencies": [
+            "PE-01",
+            "PE-02",
+            "PE-05"
+          ],
+          "downstreamTeamBenefit": "A published API contract becomes a stable way to change implementations without breaking consumers.",
+          "lessons": [
+            {
+              "id": "I01.1",
+              "title": "What does 202 Accepted mean?",
+              "learnerQuestion": "Has work finished, or has the service merely accepted responsibility?",
+              "investigation": "Design response semantics for accepted, refused, completed and uncertain processing. Do not use HTTP status as business fulfillment evidence.",
+              "evidenceObligation": "A contract and request/response examples that distinguish receipt from reconciliation.",
+              "failureCounterexample": "A caller treats a 202 response as proof that funds are settled."
+            },
+            {
+              "id": "I01.2",
+              "title": "Change a schema without breaking a caller",
+              "learnerQuestion": "Which variations are compatible with an existing consumer?",
+              "investigation": "Propose a new optional field and a removed field, then run both against old and new client fixtures.",
+              "evidenceObligation": "A compatibility matrix with explicitly refused changes.",
+              "failureCounterexample": "A producer changes a required field type and old clients crash."
+            },
+            {
+              "id": "I01.3",
+              "title": "Timeouts and ambiguity",
+              "learnerQuestion": "Can a client infer failure when the response disappears?",
+              "investigation": "Introduce a timeout after the provider records a request; compare inquiry, idempotency and re-submission paths.",
+              "evidenceObligation": "A nonduplicating retry/recovery decision backed by an execution log.",
+              "failureCounterexample": "The client blindly repeats a consequential POST because the first response timed out."
+            }
+          ],
+          "officialReferences": []
+        },
+        {
+          "id": "I02",
+          "title": "Events and durable boundaries",
+          "mechanisms": "Event-driven systems, ordering, outbox, consumers",
+          "competencies": [
+            "PE-01",
+            "PE-02",
+            "PE-04"
+          ],
+          "downstreamTeamBenefit": "Teams can add event consumers without rewriting the domain transaction or inventing delivery guarantees.",
+          "lessons": [
+            {
+              "id": "I02.1",
+              "title": "Which event does the customer actually care about?",
+              "learnerQuestion": "Is submission, acceptance or reconciliation the event that matters?",
+              "investigation": "Define event vocabulary from domain state transitions, not transport library callbacks.",
+              "evidenceObligation": "Events with distinct identities, contracts and evidence owners.",
+              "failureCounterexample": "A consumer reads `batch.sent` as `batch.settled`."
+            },
+            {
+              "id": "I02.2",
+              "title": "Crash between commit and publish",
+              "learnerQuestion": "What happens when the DB commits but publishing fails?",
+              "investigation": "Compare dual-write, outbox and a deliberately held publication under process interruption.",
+              "evidenceObligation": "A recoverable state machine and a test for no lost required publication.",
+              "failureCounterexample": "The DB says completed and no event was ever delivered."
+            },
+            {
+              "id": "I02.3",
+              "title": "Duplicate or reordered events",
+              "learnerQuestion": "Do consumers stay correct when delivery is at least once?",
+              "investigation": "Inject duplicate and out-of-order observations, then design idempotent consumers and ordering constraints.",
+              "evidenceObligation": "A ledger showing valid final state and rejected stale transitions.",
+              "failureCounterexample": "An older notification overwrites a newer reconciled status."
+            }
+          ],
+          "officialReferences": []
+        },
+        {
+          "id": "I03",
+          "title": "Enterprise and ERP integration",
+          "mechanisms": "Adapter contracts, protocol simulation, data mapping, reconciliation",
+          "competencies": [
+            "PE-01",
+            "PE-04",
+            "PE-05",
+            "PE-06"
+          ],
+          "downstreamTeamBenefit": "Business teams can integrate another vendor without rebuilding identity, transports and reconciliation every time.",
+          "lessons": [
+            {
+              "id": "I03.1",
+              "title": "Model a partner contract before connecting",
+              "learnerQuestion": "What can we implement while an external provider is not ready?",
+              "investigation": "Describe the partner input and confirmed response, then implement a deterministic local simulator with error fixtures.",
+              "evidenceObligation": "A simulation-to-live qualification gap list and the exact contract both must meet.",
+              "failureCounterexample": "A simulator responds instantly while the real provider requires eventual confirmation."
+            },
+            {
+              "id": "I03.2",
+              "title": "Translate legacy identifiers without losing meaning",
+              "learnerQuestion": "Where should ERP/customer-specific variations live?",
+              "investigation": "Compare two store or ERP identifier mappings behind a stable canonical contract. Reject ambiguous or lossy mappings.",
+              "evidenceObligation": "A reversible mapping table and unmappable input test.",
+              "failureCounterexample": "Two old store identifiers normalize to one new identifier."
+            },
+            {
+              "id": "I03.3",
+              "title": "Reconcile, don’t assume",
+              "learnerQuestion": "What proves both companies agree on a settlement?",
+              "investigation": "Build a reconciliation ledger comparing outbound submission, partner acknowledgment and final confirmation.",
+              "evidenceObligation": "A mismatch report showing the exact unsupported claim and source.",
+              "failureCounterexample": "The integration shows success because every HTTP request returned 200."
+            }
+          ],
+          "officialReferences": []
+        },
+        {
+          "id": "I04",
+          "title": "OAuth 2.0 and OpenID Connect",
+          "mechanisms": "Authorization code, PKCE, access token, ID token, scopes and audiences",
+          "competencies": [
+            "PE-01",
+            "PE-02",
+            "PE-03"
+          ],
+          "downstreamTeamBenefit": "Reuse established authorization mechanics while leaving each domain accountable for sensitive operations.",
+          "lessons": [
+            {
+              "id": "I04.1",
+              "title": "Who authenticated, and who may act?",
+              "learnerQuestion": "Is an ID token an access token?",
+              "investigation": "Trace OIDC sign-in and OAuth authorization through a client, authorization server, gateway and resource server.",
+              "evidenceObligation": "A token-purpose map and a negative test rejecting an ID token used as an API bearer token.",
+              "failureCounterexample": "An application treats a valid login as permission to approve every batch."
+            },
+            {
+              "id": "I04.2",
+              "title": "Protect the code flow",
+              "learnerQuestion": "Why must the authorization code be bound to this transaction?",
+              "investigation": "Investigate redirect URI matching, PKCE, state/nonce and token replay threats against the current BCP.",
+              "evidenceObligation": "A flow drawing and negative cases for wrong redirect, mismatched verifier and replay.",
+              "failureCounterexample": "An attacker injects a code issued for a different session."
+            },
+            {
+              "id": "I04.3",
+              "title": "Who validates the token?",
+              "learnerQuestion": "Can Apigee take away domain authorization work?",
+              "investigation": "Distinguish gateway token checks from issuer, audience, expiry and role/ownership decisions at the appropriate resources.",
+              "evidenceObligation": "A policy ownership table and tests for authenticated-but-unauthorized requests.",
+              "failureCounterexample": "A gateway accepts a token for one audience and forwards it to another."
+            }
+          ],
+          "officialReferences": [
+            "oauth-bcp",
+            "oidc-core",
+            "apigee-oauth"
+          ]
+        },
+        {
+          "id": "I05",
+          "title": "Zero trust and data protection",
+          "mechanisms": "Workload identity, least privilege, mTLS, secret policy and auditing",
+          "competencies": [
+            "PE-01",
+            "PE-03",
+            "PE-04",
+            "PE-07"
+          ],
+          "downstreamTeamBenefit": "Establish reusable trust and audit boundaries without requiring every team to manage long-lived keys.",
+          "lessons": [
+            {
+              "id": "I05.1",
+              "title": "Stop shipping credentials with containers",
+              "learnerQuestion": "How does a GKE workload access Cloud Storage securely?",
+              "investigation": "Compare Workload Identity Federation with embedded service-account keys. Inspect IAM grants and short-lived credential flow.",
+              "evidenceObligation": "An authorization denial fixture and a grant matrix limited to required object operations.",
+              "failureCounterexample": "A compromised Pod inherits broad storage access from an unnecessarily powerful service account."
+            },
+            {
+              "id": "I05.2",
+              "title": "Private network is not permission",
+              "learnerQuestion": "Does being inside the cluster authorize a write?",
+              "investigation": "Compare network controls, service identity, OAuth claims and domain authorization as separate checks.",
+              "evidenceObligation": "A defense-in-depth matrix with one negative request per boundary.",
+              "failureCounterexample": "An internal service can read another tenant’s settlement merely because it shares the VPC."
+            },
+            {
+              "id": "I05.3",
+              "title": "Observe without leaking secrets",
+              "learnerQuestion": "What should traces, audit logs and incident captures retain?",
+              "investigation": "Define high-value identifiers and forbidden sensitive fields for service calls, authentication and settlement data.",
+              "evidenceObligation": "A redacted trace example and tests that fail if tokens or sensitive payloads are emitted.",
+              "failureCounterexample": "Debug logging inadvertently captures bearer tokens."
+            }
+          ],
+          "officialReferences": [
+            "gke-workload-identity",
+            "otel-conventions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reliability-performance",
+      "title": "Reliability & Performance Engineering",
+      "audience": "Runtime, SRE and performance engineers",
+      "prerequisites": [
+        "Can read service logs and metrics",
+        "Understands an HTTP request path"
+      ],
+      "modules": [
+        {
+          "id": "R01",
+          "title": "Reliability objectives",
+          "mechanisms": "SLI, SLO, SLA, error budgets and fulfillment",
+          "competencies": [
+            "PE-02",
+            "PE-04",
+            "PE-06",
+            "PE-07"
+          ],
+          "downstreamTeamBenefit": "Teams share service objectives grounded in customer experience rather than a dashboard of infrastructure counters.",
+          "lessons": [
+            {
+              "id": "R01.1",
+              "title": "Ready is not finished",
+              "learnerQuestion": "What does a customer actually experience during a partially working service?",
+              "investigation": "Separate process liveness, dependency readiness, request acceptance and fulfilled reconciliation.",
+              "evidenceObligation": "Four independent signals, their denominators and a counterexample for each.",
+              "failureCounterexample": "Every Pod is Ready but no settlement status can be retrieved."
+            },
+            {
+              "id": "R01.2",
+              "title": "Choose an SLO customers care about",
+              "learnerQuestion": "Should we track request latency or time to an authoritative result?",
+              "investigation": "Define eligible requests, successful outcomes and deadlines. Evaluate an example with delayed confirmation.",
+              "evidenceObligation": "An explicit SLI formula and a proposed error-budget policy, without invented performance numbers.",
+              "failureCounterexample": "Fast acknowledgments mask days-long backlog."
+            },
+            {
+              "id": "R01.3",
+              "title": "A release against the error budget",
+              "learnerQuestion": "When is another feature deployment too risky?",
+              "investigation": "Build a sample burn-rate review and discuss when to pause change versus repair a known defect.",
+              "evidenceObligation": "Decision and revisit criteria tied to service data and customer impact.",
+              "failureCounterexample": "A team optimizes request speed while error rate worsens."
+            }
+          ],
+          "officialReferences": []
+        },
+        {
+          "id": "R02",
+          "title": "JVM performance diagnosis",
+          "mechanisms": "GC, profiling, heap dumps, thread dumps, contention",
+          "competencies": [
+            "PE-02",
+            "PE-04",
+            "PE-07"
+          ],
+          "downstreamTeamBenefit": "A shared diagnostics approach helps teams isolate actual bottlenecks rather than guessing and tuning blindly.",
+          "lessons": [
+            {
+              "id": "R02.1",
+              "title": "High CPU is not automatically a GC problem",
+              "learnerQuestion": "What would distinguish allocation pressure from hot application code?",
+              "investigation": "Compare CPU profiles, allocation rates, GC pause timelines and throughput; form and test two competing hypotheses.",
+              "evidenceObligation": "A profiler evidence ledger with uncertainty and a measured before/after plan.",
+              "failureCounterexample": "An engineer increases heap size while CPU consumption stays unchanged."
+            },
+            {
+              "id": "R02.2",
+              "title": "Requests blocked without high CPU",
+              "learnerQuestion": "Where are threads actually waiting?",
+              "investigation": "Inspect a synthetic thread dump showing lock contention, blocking I/O or executor exhaustion; correlate to trace spans.",
+              "evidenceObligation": "A thread-state map and an experiment that discriminates among causes.",
+              "failureCounterexample": "The service remains available but every request queues behind a shared lock."
+            },
+            {
+              "id": "R02.3",
+              "title": "Diagnose growth without leaking customer data",
+              "learnerQuestion": "How can a heap dump expose a leak while respecting privacy?",
+              "investigation": "Analyze synthetic retained-reference graphs and explain safe capture, access and retention policies.",
+              "evidenceObligation": "A leak hypothesis, confirming heap comparison and protected evidence-handling plan.",
+              "failureCounterexample": "A diagnostic heap dump is uploaded to a public issue tracker."
+            }
+          ],
+          "officialReferences": []
+        },
+        {
+          "id": "R03",
+          "title": "Kubernetes operations and network diagnosis",
+          "mechanisms": "GKE Pod events, ingress, NetworkPolicy, resource contention",
+          "competencies": [
+            "PE-02",
+            "PE-03",
+            "PE-04"
+          ],
+          "downstreamTeamBenefit": "Reduce incident time by teaching a repeatable boundary-by-boundary diagnosis rather than guessing at configuration.",
+          "lessons": [
+            {
+              "id": "R03.1",
+              "title": "A request never reaches the Pod",
+              "learnerQuestion": "Which hop failed?",
+              "investigation": "Follow a request from DNS and gateway through Service selector to endpoints and Pod. Validate each hop with a controlled probe.",
+              "evidenceObligation": "A layered fault tree and the first disproving observation for each hypothesis.",
+              "failureCounterexample": "Investigators restart Pods even though the Service selector is wrong."
+            },
+            {
+              "id": "R03.2",
+              "title": "A rollout causes resource starvation",
+              "learnerQuestion": "Where do CPU requests, limits and HPA settings matter?",
+              "investigation": "Examine Kubernetes scheduling, throttling and autoscaling against a constrained synthetic workload.",
+              "evidenceObligation": "Resource/event timeline and a safe rollback or capacity action.",
+              "failureCounterexample": "Pods remain scheduled but performance collapses due to throttling."
+            },
+            {
+              "id": "R03.3",
+              "title": "Why did the Pod restart?",
+              "learnerQuestion": "Was it the application, probe or node?",
+              "investigation": "Read state transitions, restart reason, prior logs and readiness/liveness history before changing probe thresholds.",
+              "evidenceObligation": "Evidence distinguishing restart causes and a bounded remediation.",
+              "failureCounterexample": "The liveness probe kills a process during a legitimate long startup."
+            }
+          ],
+          "officialReferences": []
+        },
+        {
+          "id": "R04",
+          "title": "Resilience patterns and observability",
+          "mechanisms": "Circuit breaker, bulkhead, retry, rate limiting, tracing",
+          "competencies": [
+            "PE-01",
+            "PE-02",
+            "PE-04",
+            "PE-07"
+          ],
+          "downstreamTeamBenefit": "Teach standard reliability mechanics without hiding risky retries or building new infrastructure for every service.",
+          "lessons": [
+            {
+              "id": "R04.1",
+              "title": "A timeout has an unknown result",
+              "learnerQuestion": "When is retry safe, and what exactly can repeat?",
+              "investigation": "Compare a read-only retry with a consequential settlement submission. Apply an idempotency/authority contract.",
+              "evidenceObligation": "A fault schedule with maximum attempts and no duplicate admitted effect.",
+              "failureCounterexample": "A client repeats a payment POST because it treats the timeout as refusal."
+            },
+            {
+              "id": "R04.2",
+              "title": "Protect the system from one slow provider",
+              "learnerQuestion": "Can one dependency consume every worker and connection?",
+              "investigation": "Introduce bulkheads, deadlines, circuit breakers and load shedding as separate controls.",
+              "evidenceObligation": "A concurrency experiment with failure containment and user-visible degraded outcomes.",
+              "failureCounterexample": "A slow analytics provider exhausts threads used by settlement approval."
+            },
+            {
+              "id": "R04.3",
+              "title": "Follow evidence across boundaries",
+              "learnerQuestion": "Can the team reconstruct one customer request without exposing secrets?",
+              "investigation": "Correlate trace IDs, structured logs, metrics and evidence receipts across API, DB and provider layers.",
+              "evidenceObligation": "One sanitized timeline with source limitation and no high-cardinality user labels.",
+              "failureCounterexample": "The only available log says success without any run or request identity."
+            }
+          ],
+          "officialReferences": [
+            "otel-conventions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modernization-governance",
+      "title": "Modernization & Architecture Governance",
+      "audience": "Senior and principal engineers and technical leads",
+      "prerequisites": [
+        "Can describe one business obligation independently of technology"
+      ],
+      "modules": [
+        {
+          "id": "M01",
+          "title": "Incremental modernization",
+          "mechanisms": "Strangler seams, schema compatibility, dual-read/shadow testing",
+          "competencies": [
+            "PE-01",
+            "PE-05",
+            "PE-07"
+          ],
+          "downstreamTeamBenefit": "Modernize expensive responsibilities without stranding existing systems or creating a large irreversible rewrite.",
+          "lessons": [
+            {
+              "id": "M01.1",
+              "title": "Keep the useful legacy system",
+              "learnerQuestion": "What is the smallest boundary worth changing?",
+              "investigation": "Inventory an existing ERP settlement read, its consumers and contractual obligations. Compare preserve, wrap, replace and retire.",
+              "evidenceObligation": "An ADR naming the smallest justified change and the functionality that stays intact.",
+              "failureCounterexample": "A modernization program starts by replacing every service, before understanding its contracts."
+            },
+            {
+              "id": "M01.2",
+              "title": "Compare before switching",
+              "learnerQuestion": "How can the new read prove compatibility with the old?",
+              "investigation": "Run a representative corpus through both implementations, including bad and incomplete records.",
+              "evidenceObligation": "Diff report separating approved variance, defects and unknowns.",
+              "failureCounterexample": "Average output matches but rare end-of-month cases diverge."
+            },
+            {
+              "id": "M01.3",
+              "title": "Cut over without losing rollback",
+              "learnerQuestion": "When does a one-way schema change close the escape route?",
+              "investigation": "Plan expand/contract migrations, traffic switches and ownership transfer as separate gates.",
+              "evidenceObligation": "A tested cutover and rollback decision with an irreversible step called out.",
+              "failureCounterexample": "Old binaries can no longer read a schema after deployment rollback."
+            }
+          ],
+          "officialReferences": []
+        },
+        {
+          "id": "M02",
+          "title": "Contract and supply-chain governance",
+          "mechanisms": "Schema/version, SBOM, signatures, provenance, exception decisions",
+          "competencies": [
+            "PE-01",
+            "PE-03",
+            "PE-05",
+            "PE-07"
+          ],
+          "downstreamTeamBenefit": "Make standards measurable and reviewable without creating a queue for every product change.",
+          "lessons": [
+            {
+              "id": "M02.1",
+              "title": "Do tests define the contract?",
+              "learnerQuestion": "What is the difference between a requirement and evidence that it holds?",
+              "investigation": "Compare a schema, tests, runtime observations and an ADR; identify the owner and change protocol for each.",
+              "evidenceObligation": "A contract/evidence separation report and an explicit unsupported claim.",
+              "failureCounterexample": "A green happy-path test is used to justify an undocumented contract change."
+            },
+            {
+              "id": "M02.2",
+              "title": "Can the team trust a build?",
+              "learnerQuestion": "What does an SBOM or artifact signature establish, and what does it not?",
+              "investigation": "Trace source revision, dependencies, build workflow, artifact identity and deployment from a synthetic release receipt.",
+              "evidenceObligation": "A supply-chain graph with policy checks and remaining security gaps.",
+              "failureCounterexample": "A signed artifact is assumed to be vulnerability-free."
+            },
+            {
+              "id": "M02.3",
+              "title": "Handle exceptions without hidden drift",
+              "learnerQuestion": "How should an urgent security exception expire?",
+              "investigation": "Create a time-bound exception with owner, reason, compensating controls and reassessment trigger.",
+              "evidenceObligation": "An exception record plus an automated overdue test.",
+              "failureCounterexample": "Temporary broad network access survives for years because nobody owns removal."
+            }
+          ],
+          "officialReferences": []
+        },
+        {
+          "id": "M03",
+          "title": "Platform products and team autonomy",
+          "mechanisms": "Golden paths, supported templates, developer experience, platform economics",
+          "competencies": [
+            "PE-01",
+            "PE-05",
+            "PE-06",
+            "PE-07"
+          ],
+          "downstreamTeamBenefit": "Reduce repeat work and cross-team waiting while retaining freedom for legitimate domain differences.",
+          "lessons": [
+            {
+              "id": "M03.1",
+              "title": "Make the next service cheaper",
+              "learnerQuestion": "Which decisions can the platform responsibly own?",
+              "investigation": "Compare onboarding journeys before and after shared identity, logging, deployment and test contracts.",
+              "evidenceObligation": "A before/after task inventory and measured or explicitly hypothetical wait-time savings.",
+              "failureCounterexample": "A golden path adds six approvals to perform a simple deployment."
+            },
+            {
+              "id": "M03.2",
+              "title": "Support variation instead of forcing sameness",
+              "learnerQuestion": "When does a team need a new platform primitive?",
+              "investigation": "Classify a change as configuration, domain meaning, provider binding or genuinely new mechanic.",
+              "evidenceObligation": "A decision tree and three examples with distinct owners.",
+              "failureCounterexample": "A platform team adds one-off code every time a product team needs a new report field."
+            },
+            {
+              "id": "M03.3",
+              "title": "Measure cognitive load and delivery outcomes",
+              "learnerQuestion": "What evidence would show the platform actually helps?",
+              "investigation": "Choose adoption, support contacts, repeated work, lead time, change failure rate and developer survey metrics without conflating them.",
+              "evidenceObligation": "An evaluation plan with baseline, sample size and confounding factors.",
+              "failureCounterexample": "The platform boasts more features while teams need more help to ship."
+            }
+          ],
+          "officialReferences": []
+        },
+        {
+          "id": "M04",
+          "title": "Capability sovereignty and evidence",
+          "mechanisms": "Meaning/provider boundaries, change review, cross-apply and receipts",
+          "competencies": [
+            "PE-01",
+            "PE-02",
+            "PE-05",
+            "PE-06",
+            "PE-07"
+          ],
+          "downstreamTeamBenefit": "Keep organizational capability meaning stable as libraries, languages, runtimes and suppliers evolve.",
+          "lessons": [
+            {
+              "id": "M04.1",
+              "title": "Who owns the meaning of the capability?",
+              "learnerQuestion": "Can a provider change a business outcome by changing an API response?",
+              "investigation": "Map the settlement obligation, event, result, source of truth and provider agreement.",
+              "evidenceObligation": "A responsibility/authority matrix and explicit rejection behavior for incompatible results.",
+              "failureCounterexample": "A new provider returns HTTP 200 with a weaker reconciliation meaning."
+            },
+            {
+              "id": "M04.2",
+              "title": "Review a semantic change instead of chasing a diff",
+              "learnerQuestion": "What actually changed from the customer’s perspective?",
+              "investigation": "Compare two capability contracts and inspect affected consumers, tests, providers and SLOs.",
+              "evidenceObligation": "A semantic impact report plus retained evidence and a release decision.",
+              "failureCounterexample": "A one-line change quietly moves authorization to an untrusted adapter."
+            },
+            {
+              "id": "M04.3",
+              "title": "Cross-apply to discover hidden assumptions",
+              "learnerQuestion": "Does one approved contract survive a different runtime?",
+              "investigation": "Translate one bounded scenario into another language or provider and compare canonical output under the same corpus.",
+              "evidenceObligation": "A parity report with named permitted variances and explicit holds.",
+              "failureCounterexample": "A Java-only proxy behavior is copied as if it existed in Python."
+            }
+          ],
+          "officialReferences": []
+        }
+      ]
+    },
+    {
+      "id": "cross-language-engineering",
+      "title": "Cross-Language Engineering",
+      "audience": "Architects designing across language ecosystems",
+      "prerequisites": [
+        "Comfortable in at least one backend language"
+      ],
+      "modules": [
+        {
+          "id": "X01",
+          "title": "Java and C# cross-apply",
+          "mechanisms": "Spring proxy advice, C# transactions, DI and async contexts",
+          "competencies": [
+            "PE-01",
+            "PE-02",
+            "PE-05"
+          ],
+          "downstreamTeamBenefit": "Teach portability of meaning while respecting native runtime guarantees.",
+          "lessons": [
+            {
+              "id": "X01.1",
+              "title": "Same obligation, different transaction syntax",
+              "learnerQuestion": "Can Java and C# both protect commit-before-send?",
+              "investigation": "Model an explicit local-claim transaction in each language. Account for interceptor/proxy behavior and ambient context differences.",
+              "evidenceObligation": "A paired execution timeline and identical outcome corpus; no promise of identical internals.",
+              "failureCounterexample": "An extraction bypasses an advised transaction in one implementation."
+            },
+            {
+              "id": "X01.2",
+              "title": "Identity across request and background work",
+              "learnerQuestion": "What authority survives a scheduled task?",
+              "investigation": "Compare Spring Security context and ASP.NET Core principal/context propagation in representative fixtures.",
+              "evidenceObligation": "A matrix showing permitted scopes and negative tests after sign-out.",
+              "failureCounterexample": "A queued task assumes a previously valid user session is still authorized."
+            },
+            {
+              "id": "X01.3",
+              "title": "Compare first, then optimize",
+              "learnerQuestion": "Do two services have the same observable effect?",
+              "investigation": "Run the same contract fixtures in both language embodiments; profile their performance separately.",
+              "evidenceObligation": "Canonical result parity and target-specific performance testimony.",
+              "failureCounterexample": "The faster implementation silently loses numeric precision."
+            }
+          ],
+          "officialReferences": []
+        },
+        {
+          "id": "X02",
+          "title": "Python, TypeScript/Node and Go provider boundaries",
+          "mechanisms": "Async execution, typing/contracts, IO, native mechanic variance",
+          "competencies": [
+            "PE-01",
+            "PE-02",
+            "PE-05",
+            "PE-06"
+          ],
+          "downstreamTeamBenefit": "Provide consistent capability access without demanding identical toolchains.",
+          "lessons": [
+            {
+              "id": "X02.1",
+              "title": "One provider contract, many clients",
+              "learnerQuestion": "Can a Python and TypeScript client reject the same invalid response?",
+              "investigation": "Project the same JSON Schema contract to each runtime and compare observed validation, parsing and error handling.",
+              "evidenceObligation": "A shared negative corpus and target-specific results.",
+              "failureCounterexample": "A JavaScript number loses decimal precision that Python preserves."
+            },
+            {
+              "id": "X02.2",
+              "title": "Async does not make external effects safe",
+              "learnerQuestion": "What happens when cancellation arrives after the provider accepted work?",
+              "investigation": "Compare Node promises, Python asyncio tasks and Go contexts under a synthetic timeout.",
+              "evidenceObligation": "An outcome matrix separating client cancellation from remote-effect cancellation.",
+              "failureCounterexample": "A client reports CANCELLED and assumes the remote operation was undone."
+            },
+            {
+              "id": "X02.3",
+              "title": "Choose a language because it earns its place",
+              "learnerQuestion": "When does a specialist runtime help more than it costs?",
+              "investigation": "Compare ecosystem, deployment, SLO, support and cross-team operations for one bounded provider.",
+              "evidenceObligation": "A decision record that considers alternatives and portability costs.",
+              "failureCounterexample": "A team adds Go, Java and Python implementations to a tiny workload without a measured benefit."
+            }
+          ],
+          "officialReferences": []
+        }
+      ]
+    }
+  ],
+  "contentMaturity": {
+    "pathLessons": "brief",
+    "fullInstructionalSpecimens": 5,
+    "liveCloudTests": 0,
+    "productionAdmissions": 0
+  },
+  "referenceSystem": {
+    "name": "Retail Settlement & Reconciliation",
+    "status": "synthetic teaching case",
+    "realFinancialOperationAllowed": false
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "$comment": "Proposed additions to src/policy/learning-source.json languages (design draft, not admitted).",
+  "languages": {
+    "xml": {
+      "kind": "code",
+      "extensions": [".xml", ".xsd", ".xsl", ".xslt", ".wsdl"],
+      "fences": ["xml"],
+      "tabWidth": 2,
+      "grammar": {
+        "rules": [
+          { "role": "plain", "pattern": "\\s+" },
+          { "role": "comment", "pattern": "<!--[\\s\\S]*?(?:-->|$)" },
+          { "role": "string", "pattern": "<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>|$)" },
+          { "role": "punctuation", "pattern": "<[/?!]?(?=[A-Za-z_:])" },
+          { "role": "keyword", "pattern": "(?<=<[?!])[A-Za-z_:][\\w:.-]*" },
+          { "role": "type", "pattern": "(?<=<\\/?)[A-Za-z_:][\\w:.-]*" },
+          { "role": "property", "pattern": "[A-Za-z_:][\\w:.-]*(?=\\s*=)(?<=<[^<>\"']*(?:(?:\"[^\"]*\"|'[^']*')[^<>\"']*)*)" },
+          { "role": "string", "pattern": "(?:\"[^\"]*\"|'[^']*')(?<=<[^<>\"']*(?:(?:\"[^\"]*\"|'[^']*')[^<>\"']*)*)" },
+          { "role": "punctuation", "pattern": "(?=[/?]?>|=)(?<=<[^<>\"']*(?:(?:\"[^\"]*\"|'[^']*')[^<>\"']*)*)(?:[/?]?>|=)" },
+          { "role": "literal", "pattern": "&(?:#\\d+|#x[\\da-fA-F]+|[A-Za-z_:][\\w:.-]*);" },
+          { "role": "plain", "pattern": "[^<>&\\s]+" }
+        ]
+      }
+    },
+    "sql": {
+      "kind": "code",
+      "extensions": [".sql", ".ddl"],
+      "fences": ["sql"],
+      "tabWidth": 2,
+      "grammar": {
+        "ignoreCase": true,
+        "rules": [
+          { "role": "plain", "pattern": "\\s+" },
+          { "role": "comment", "pattern": "--.*|/\\*[\\s\\S]*?(?:\\*/|$)" },
+          { "role": "string", "pattern": "(?:(?<![\\w$])(?:rb|br|[bernx]))?(?:'(?:''|\\\\.|[^'\\\\\\n])*'|\"(?:\"\"|\\\\.|[^\"\\\\\\n])*\")" },
+          { "role": "plain", "pattern": "`(?:\\\\.|[^`\\\\\\n])*`" },
+          { "role": "annotation", "pattern": "@\\{[^{}\\n]*\\}" },
+          { "role": "property", "pattern": "@@?[a-z_][\\w$]*|\\$\\d+|(?<![:\\w$]):[a-z_][\\w$]*|\\?" },
+          { "role": "literal", "pattern": "\\b0x[\\da-f]+\\b|(?:\\b\\d+(?:\\.\\d*)?|\\B\\.\\d+)(?:e[+-]?\\d+)?" },
+          { "role": "plain", "pattern": "(?<=\\.)[a-z_][\\w$]*(?![\\w$(])" },
+          { "role": "plain", "pattern": "(?<=\\b(?:into|table|exists|references|on)\\s+)[a-z_][\\w$]*(?:\\.[a-z_][\\w$]*)*(?=\\()" },
+          { "role": "word", "pattern": "[a-z_][\\w$]*" },
+          { "role": "operator", "pattern": "<>|!=|<=|>=|\\|\\||::|=>|[-+*/%=<>~^&|!:]" },
+          { "role": "punctuation", "pattern": "[(),;.[\\]{}]" }
+        ],
+        "words": {
+          "branch": "case when then else end",
+          "type": "array bigint bool boolean bytea bytes char character date datetime decimal double float float32 float64 int int64 integer interval json jsonb numeric precision real smallint string struct text time timestamp timestamptz tinyint uuid varchar varying",
+          "literal": "null true false",
+          "keyword": "add all alter and any as asc at begin between by cascade check collate column commit constraint create cross current database default delete desc distinct drop escape except exists fetch filter first following for foreign from full grant group having if ignore in index inner insert interleave intersect into is isolation join key last lateral left like limit matched merge natural not nulls of offset on options or order outer over parent partition preceding primary qualify range recursive references rename replace return returning revoke right rollback row rows select serializable set some start stored table tablesample to transaction truncate unbounded union unique update using values view where window with within zone"
+        },
+        "names": [
+          { "role": "function", "follows": "\\(" }
+        ]
+      }
+    },
+    "hcl": {
+      "kind": "code",
+      "extensions": [".tf", ".tfvars", ".hcl"],
+      "fences": ["hcl", "terraform", "tf"],
+      "tabWidth": 2,
+      "grammar": {
+        "rules": [
+          { "role": "plain", "pattern": "\\s+" },
+          { "role": "comment", "pattern": "#.*|//.*|/\\*[\\s\\S]*?(?:\\*/|$)" },
+          { "role": "string", "pattern": "<<-?(?:EOT[ \\t]*\\n(?:[^\\n]*\\n)*?[ \\t]*EOT|EOF[ \\t]*\\n(?:[^\\n]*\\n)*?[ \\t]*EOF|YAML[ \\t]*\\n(?:[^\\n]*\\n)*?[ \\t]*YAML|JSON[ \\t]*\\n(?:[^\\n]*\\n)*?[ \\t]*JSON)(?=[ \\t]*(?:\\n|$))" },
+          { "role": "string", "pattern": "\"(?:\\\\.|\\$\\$\\{|%%\\{|[$%]\\{(?:[^{}\"\\n]|\"(?:\\\\.|[^\"\\\\\\n])*\"|\\{(?:[^{}\\n]|\\{[^{}\\n]*\\})*\\})*\\}|\\$(?!\\$?\\{)|%(?!%?\\{)|[^\"\\\\\\n$%])*\"" },
+          { "role": "keyword", "pattern": "(?<=(?:^|\\n|\\{)[ \\t]*)[A-Za-z_][\\w-]*(?=(?:[ \\t]+(?:\"(?:\\\\.|[^\"\\\\\\n])*\"|[A-Za-z_][\\w-]*))*[ \\t]*\\{)" },
+          { "role": "property", "pattern": "(?<=(?:^|\\n|[{,])[ \\t]*)[A-Za-z_][\\w-]*(?=[ \\t]*=(?![=>]))" },
+          { "role": "literal", "pattern": "\\b\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b" },
+          { "role": "plain", "pattern": "(?<=\\.)[A-Za-z_][\\w-]*" },
+          { "role": "word", "pattern": "[A-Za-z_][\\w-]*" },
+          { "role": "operator", "pattern": "==|!=|<=|>=|&&|\\|\\||=>|\\.\\.\\.|[-+*/%!<>=?:]" },
+          { "role": "punctuation", "pattern": "[{}[\\](),.]" }
+        ],
+        "words": {
+          "type": "any bool list map number object optional set string tuple",
+          "literal": "true false null",
+          "keyword": "for in if"
+        },
+        "names": [
+          { "role": "function", "follows": "\\(" }
+        ]
+      }
+    },
+    "gherkin": {
+      "kind": "code",
+      "extensions": [".feature"],
+      "fences": ["gherkin", "cucumber"],
+      "tabWidth": 2,
+      "grammar": {
+        "rules": [
+          { "role": "plain", "pattern": "\\s+" },
+          { "role": "comment", "pattern": "(?<=(?:^|\\n)[ \\t]*)#.*" },
+          { "role": "string", "pattern": "(?<=(?:^|\\n)[ \\t]*)(?:\"\"\"[\\s\\S]*?(?:\"\"\"|$)|```[\\s\\S]*?(?:```|$))" },
+          { "role": "annotation", "pattern": "(?<=(?:^|\\n)[ \\t]*(?:@[^\\s@]+[ \\t]+)*)@[^\\s@]+" },
+          { "role": "keyword", "pattern": "(?<=(?:^|\\n)[ \\t]*)(?:Feature|Business Need|Ability|Rule|Background|Scenario(?: Outline| Template)?|Examples?|Scenarios):" },
+          { "role": "keyword", "pattern": "(?<=(?:^|\\n)[ \\t]*)(?:Given|When|Then|And|But|\\*)(?=[ \\t])" },
+          { "role": "string", "pattern": "\"(?:\\\\.|[^\"\\\\\\n])*\"" },
+          { "role": "property", "pattern": "<[^<>\\s](?:[^<>\\n]*[^<>\\s])?>" },
+          { "role": "punctuation", "pattern": "(?<!\\\\)\\|" },
+          { "role": "plain", "pattern": "[^\\s\"<|]+" }
+        ]
+      }
+    }
+  }
+}
