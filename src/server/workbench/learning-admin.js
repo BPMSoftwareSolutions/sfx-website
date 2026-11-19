@@ -16,17 +16,27 @@
  * once, here, before any page draws them (src/lib/learning-sources.js). The reader answers for a declared file inside
  * the project that hosts the studio, to a viewer who can see that project, the same gate as the course; a held or
  * missing file is a page state, never other bytes. A name the course does not declare is 404.
+ *
+ * Analyze code (INTEGRATION.md v0.8) opens from the reader: a file's published investigation (the catalog's
+ * course.analyses), under the same route, project and gate as the file, drawing the same retained bytes. A declared file
+ * without one is 404 here; the reader draws its unavailable state and stays readable.
+ *
+ * Code tooltips (INTEGRATION.md v0.9): the glossary (content/workbench-learning-hints) is checked against the reader's
+ * languages once, here, and the lesson's notes (lesson.context) against the lesson file: each note's term stands on its
+ * line outside a comment or a string.
  */
 import { readQueryValues } from '../../lib/validate.js';
 import { LESSON_TABS } from '../../lib/workbench-paths.js';
 import { retainSources } from '../../lib/learning-sources.js';
+import { compileHints, termPattern } from '../../lib/code-hints.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../generated/query.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/learning-sources.js').RetainedSource} RetainedSource */
-/** @typedef {'learning'|'learning-path'|'learning-course'|'learning-lesson'|'learning-cases'|'learning-lab'|'learning-review'|'learning-source'} LearningKind */
+/** @typedef {import('../../lib/source-syntax.js').SyntaxToken} SyntaxToken */
+/** @typedef {'learning'|'learning-path'|'learning-course'|'learning-lesson'|'learning-cases'|'learning-lab'|'learning-review'|'learning-source'|'learning-analysis'} LearningKind */
 /**
  * @typedef {{kind: 'learning', id: string}
  *   | {kind: 'learning-path', id: string, path: string}
@@ -35,7 +45,8 @@ import { schemas as querySchemas, validators as queryValidators } from '../../ge
  *   | {kind: 'learning-cases', id: string}
  *   | {kind: 'learning-lab', id: string, lab: string}
  *   | {kind: 'learning-review', id: string, review: string}
- *   | {kind: 'learning-source', id: string, course: string, name: string}} LearningRoute
+ *   | {kind: 'learning-source', id: string, course: string, name: string}
+ *   | {kind: 'learning-analysis', id: string, course: string, name: string}} LearningRoute
  */
 /**
  * @typedef {{
@@ -54,13 +65,17 @@ const EXCERPT_LINES = 24;
 /** A file's lines as the reader numbers them: a final line break ends the last line, it opens no new one. @param {string} text */
 const lineCount = (text) => (text.endsWith('\n') ? text.slice(0, -1) : text).split('\n').length;
 
+/** The code ids an investigation's claims reveal, in order. @param {any} a @returns {string[]} */
+const analysisRefs = (a) => [...a.flow, ...a.findings, ...a.solid, ...a.proof, ...a.alternatives].flatMap((/** @type {{code: string[]}} */ x) => x.code);
+
 /**
  * Check the catalog's references once, against itself and the retained files: a course whose lesson names a file it
  * does not declare, a code reference it does not define, or lines a retained file does not have is wrong content, and
  * the server does not start with it.
  * @param {any} catalog @param {ReadonlyMap<string, RetainedSource>} files @param {string[]} languages
+ * @param {(path: string) => {classify: (text: string) => SyntaxToken[][]}} languageOf
  */
-function checkReferences(catalog, files, languages) {
+function checkReferences(catalog, files, languages, languageOf) {
   const { course } = catalog;
   const { lesson } = course;
   /** @param {string} what @param {boolean} holds */
@@ -75,13 +90,14 @@ function checkReferences(catalog, files, languages) {
   for (const m of course.modules) for (const l of m.lessons) for (const p of l.sources) must(`lesson ${l.id} reads ${p}, which the course does not declare`, files.has(p));
   for (const s of lesson.sections) for (const r of s.ranges) lines(lesson.file, r.first, r.last, `section “${s.title}”`);
   for (const t of lesson.check.limits.tests) lines(t.path, t.line, t.line, `the test citation “${t.label}”`);
-  for (const [id, x] of Object.entries(lesson.code)) {
-    const snippet = /** @type {any} */ (x);
+  /** A pinned excerpt reads lines a declared file has; an example is in a declared language. @param {string} id @param {any} snippet */
+  const code = (id, snippet) => {
     if (snippet.kind === 'pinned') {
       lines(snippet.path, snippet.first, snippet.last, `code ${id}`);
       must(`code ${id} is longer than ${EXCERPT_LINES} lines`, snippet.last - snippet.first < EXCERPT_LINES);
     } else must(`code ${id} is in ${snippet.language}, which the reader does not declare`, languages.includes(snippet.language));
-  }
+  };
+  for (const [id, x] of Object.entries(lesson.code)) code(id, x);
   const refs = [
     ...lesson.predict.answers.flatMap((/** @type {any} */ a) => a.code), ...lesson.predict.code,
     ...lesson.check.answers.flatMap((/** @type {any} */ a) => a.code), ...lesson.check.code,
@@ -90,6 +106,36 @@ function checkReferences(catalog, files, languages) {
     ...lesson.explain.code, ...lesson.check.limits.code, ...lesson.check.plan.code,
   ];
   for (const id of refs) must(`code ${id} is referenced but not defined`, Object.hasOwn(lesson.code, id));
+
+  // The lesson's notes stand on their lines of the lesson file, outside a comment or a string.
+  const labels = new Map(lesson.terms.map((/** @type {any} */ t) => [t.id, t.label]));
+  const own = /** @type {RetainedSource} */ (files.get(lesson.file));
+  const classified = own.text === undefined ? null : languageOf(lesson.file).classify(own.text);
+  for (const [at, ids] of Object.entries(/** @type {Record<string, string[]>} */ (lesson.context))) {
+    const n = Number(at);
+    lines(lesson.file, n, n, `the lesson note at line ${at}`);
+    for (const id of ids) must(`the lesson note at line ${at} names ${id}, which the lesson does not define`, labels.has(id));
+    const tokens = classified?.[n - 1];
+    if (!tokens) continue;
+    const { ids: byLabel, pattern } = termPattern(ids.map((id) => [/** @type {string} */ (labels.get(id)), id]));
+    const text = tokens.map((t) => (t.role === 'comment' || t.role === 'string' ? ' '.repeat(t.text.length) : t.text)).join('');
+    const found = new Set([...text.matchAll(pattern)].map((m) => byLabel.get(m[0])));
+    for (const id of ids) must(`the lesson note ${id} does not stand on line ${at} of ${lesson.file}`, found.has(id));
+  }
+
+  // An investigation reads a declared file, one per file, and reveals the lesson's code or its own, never an id that is both.
+  const seen = new Set();
+  for (const a of course.analyses) {
+    must(`an investigation reads ${a.file}, which the course does not declare`, files.has(a.file));
+    must(`${a.file} has more than one investigation`, !seen.has(a.file));
+    seen.add(a.file);
+    lines(a.file, a.line, a.line, `the investigation of ${a.file}`);
+    for (const [id, x] of Object.entries(a.code)) {
+      must(`the investigation of ${a.file} redefines the lesson's code ${id}`, !Object.hasOwn(lesson.code, id));
+      code(id, x);
+    }
+    for (const id of analysisRefs(a)) must(`the investigation of ${a.file} reveals code ${id}, which is not defined`, Object.hasOwn(a.code, id) || Object.hasOwn(lesson.code, id));
+  }
 }
 
 /**
@@ -97,18 +143,23 @@ function checkReferences(catalog, files, languages) {
  *   catalog: any,
  *   copy: {project: string, pages: Record<LearningKind, {title: string, description: string}>},
  *   sources: Readonly<Record<string, string>>,
- *   sourcePolicy: {maxBytes: number, languages: Record<string, unknown>},
+ *   sourcePolicy: {maxBytes: number, languages: Record<string, {grammar?: {ignoreCase?: boolean}}>},
+ *   languageOf: (path: string) => {classify: (text: string) => SyntaxToken[][]},
+ *   hints: import('../../lib/code-hints.js').Glossary,
  *   renderPage: (req: Req, res: Res, url: URL, viewer: Viewer, kind: LearningKind, page: {title: string, description: string}, data: Record<string, any>) => unknown,
  *   notFound: (req: Req, res: Res, url: URL) => unknown,
  * }} deps
  *   catalog and copy: content/workbench-learning-catalog and content/workbench-learning; sources: the retained objects
- *   (content/workbench-learning-sources); sourcePolicy: policy/learning-source. All handed in by the composition root:
- *   server modules never import content.
+ *   (content/workbench-learning-sources); sourcePolicy: policy/learning-source, and languageOf the language it reads a
+ *   path in; hints: the code tooltips' glossary (content/workbench-learning-hints). All handed in by the composition
+ *   root: server modules never import content.
  */
-export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, renderPage, notFound }) {
+export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, languageOf, hints, renderPage, notFound }) {
   const { course } = catalog;
   const files = retainSources({ files: course.source.files, objects: sources, maxBytes: sourcePolicy.maxBytes });
-  checkReferences(catalog, files, Object.keys(sourcePolicy.languages));
+  checkReferences(catalog, files, Object.keys(sourcePolicy.languages), languageOf);
+  // The glossary names only the reader's languages, and every term that spans tokens has its entry.
+  compileHints(hints, Object.fromEntries(Object.entries(sourcePolicy.languages).map(([id, p]) => [id, { ignoreCase: Boolean(p.grammar?.ignoreCase) }])));
   /** The reader's files by their own name. */
   const byName = new Map([...files.values()].map((f) => [f.name, f]));
   const tests = new Set(course.lesson.check.limits.tests.map((/** @type {any} */ t) => t.path));
@@ -117,6 +168,11 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, rend
   /** The files the lesson draws lines of: its own, every pinned excerpt's and every test it cites, once each. */
   const lessonFiles = [...new Set([course.lesson.file, ...Object.values(course.lesson.code).flatMap((/** @type {any} */ s) => (s.kind === 'pinned' ? [s.path] : [])), ...tests])];
   const lessonSources = Object.fromEntries(lessonFiles.map((p) => [p, drawn(/** @type {RetainedSource} */ (files.get(p)))]));
+  /** Each investigation by its file, with the files it draws lines of: its own and every pinned excerpt's it reveals. */
+  const analyses = new Map(course.analyses.map((/** @type {any} */ a) => {
+    const pinned = [...new Set(analysisRefs(a))].map((id) => a.code[id] ?? course.lesson.code[id]).flatMap((x) => (x.kind === 'pinned' ? [x.path] : []));
+    return [a.file, Object.fromEntries([...new Set([a.file, ...pinned])].map((p) => [p, drawn(/** @type {RetainedSource} */ (files.get(p)))]))];
+  }));
 
   /** @param {URL} url */
   const queryOf = (url) => readQueryValues(/** @type {any} */ (querySchemas)['workbench-learning'], /** @type {any} */ (queryValidators)['workbench-learning'], url.searchParams);
@@ -152,6 +208,12 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, rend
         // Back to the activity the file was opened from; without one, to where the course cites it.
         const from = typeof q.from === 'string' ? q.from : file.path === course.lesson.file ? 'explore' : tests.has(file.path) ? 'check' : 'course';
         return show('learning-source', file.name, { course: course.id, file: drawn(file), from });
+      }
+      case 'learning-analysis': {
+        const file = route.course === course.id ? byName.get(route.name) : undefined;
+        const drawnFiles = file && analyses.get(file.path);
+        if (!file || !drawnFiles) return notFound(req, res, url);
+        return show('learning-analysis', copy.pages['learning-analysis'].title, { course: course.id, file: drawn(file), sources: drawnFiles });
       }
       case 'learning-lesson': {
         if (route.course !== course.id || route.lesson !== course.lesson.id) return notFound(req, res, url);

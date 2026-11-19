@@ -545,6 +545,114 @@
     if (lsHash) lsChoose(lsHash, lsTerms.filter(function (t) { return t.getAttribute('data-wb-ls-term') === lsHash; })[0] || null, false);
   }
 
+  // The studio's code tooltips (designs/learning-studio v0.9): every term the server drew carries a reference to an entry
+  // the page draws once. One tooltip moves between terms: on hover with a pointer, on a tap, and from the keyboard, where
+  // F2 enters a code block's terms, Left and Right move between them and Escape returns to the block. A source term in
+  // Explore keeps its link to its card. Without this script the code reads as it always did.
+  var hintPanel = doc.querySelector('[data-wb-ls-hint-panel]');
+  if (hintPanel) {
+    var hintEntries = {};
+    list(doc.querySelectorAll('[data-wb-ls-hint-entry]')).forEach(function (entry) {
+      hintEntries[entry.getAttribute('data-wb-ls-hint-entry')] = { kind: entry.firstElementChild.textContent, text: entry.lastElementChild.textContent };
+    });
+    var hintKind = hintPanel.querySelector('[data-wb-ls-hint-kind]');
+    var hintToken = hintPanel.querySelector('[data-wb-ls-hint-token]');
+    var hintText = hintPanel.querySelector('[data-wb-ls-hint-text]');
+    var hintAt = null;
+    var hintLeaving = 0;
+    // Escape hides the tooltip under a pointer that has not moved; hover waits for the pointer to move again.
+    var hintPaused = false;
+    var hintTerm = function (el) { return el && el.closest ? el.closest('[data-wb-ls-hint]') : null; };
+    var isButton = function (el) { return Boolean(el) && el.tagName === 'BUTTON'; };
+    var hintRelease = function () {
+      if (!hintAt) return;
+      hintAt.removeAttribute('aria-describedby');
+      hintAt.removeAttribute('data-wb-ls-hint-current');
+      hintAt = null;
+    };
+    var hintHide = function () {
+      clearTimeout(hintLeaving);
+      hintRelease();
+      if (!hintPanel.hasAttribute('data-wb-ls-hint-open')) return;
+      if (hintPanel.hidePopover) { try { hintPanel.hidePopover(); } catch (e) { /* already closed */ } }
+      hintPanel.removeAttribute('data-wb-ls-hint-open');
+    };
+    var hintShow = function (term) {
+      clearTimeout(hintLeaving);
+      if (hintAt === term) return;
+      var entry = hintEntries[term.getAttribute('data-wb-ls-hint')];
+      if (!entry) return;
+      hintRelease();
+      hintAt = term;
+      hintKind.textContent = entry.kind;
+      hintToken.textContent = term.textContent;
+      hintText.textContent = entry.text;
+      if (term.getBoundingClientRect().top > window.innerHeight / 2) hintPanel.setAttribute('data-wb-ls-hint-top', '');
+      else hintPanel.removeAttribute('data-wb-ls-hint-top');
+      term.setAttribute('data-wb-ls-hint-current', '');
+      if (!hintPanel.hasAttribute('data-wb-ls-hint-open')) {
+        hintPanel.setAttribute('data-wb-ls-hint-open', '');
+        if (hintPanel.showPopover) { try { hintPanel.showPopover(); } catch (e) { /* already open */ } }
+      }
+      term.setAttribute('aria-describedby', hintPanel.id);
+    };
+    var hintLeave = function () {
+      clearTimeout(hintLeaving);
+      if (doc.activeElement !== hintAt) hintLeaving = setTimeout(hintHide, 160);
+    };
+    doc.addEventListener('pointerover', function (e) {
+      var term = hintTerm(e.target);
+      if (term && !hintPaused && e.pointerType !== 'touch') hintShow(term);
+    });
+    doc.addEventListener('pointermove', function (e) {
+      if (!hintPaused || (!e.movementX && !e.movementY)) return;
+      hintPaused = false;
+      var term = hintTerm(e.target);
+      if (term && e.pointerType !== 'touch') hintShow(term);
+    });
+    doc.addEventListener('pointerdown', function (e) {
+      // A tapped term is not scrolled into focus: the line stays where the reader put it.
+      if (e.pointerType === 'touch' && isButton(hintTerm(e.target))) e.preventDefault();
+    });
+    doc.addEventListener('pointerout', function (e) {
+      var term = hintTerm(e.target);
+      if (term && hintAt === term && hintTerm(e.relatedTarget) !== term) hintLeave();
+    });
+    hintPanel.addEventListener('pointerenter', function () { clearTimeout(hintLeaving); });
+    hintPanel.addEventListener('pointerleave', hintLeave);
+    doc.addEventListener('focusin', function (e) {
+      var term = hintTerm(e.target);
+      if (term) hintShow(term);
+      else hintHide();
+    });
+    doc.addEventListener('click', function (e) {
+      var term = hintTerm(e.target);
+      if (isButton(term)) hintShow(term);
+      else if (!hintPanel.contains(e.target)) hintHide();
+    });
+    doc.addEventListener('keydown', function (e) {
+      var block = e.target.closest ? e.target.closest('[data-wb-ls-editor]') : null;
+      var term = hintTerm(e.target);
+      if (e.key === 'Escape' && hintAt) {
+        e.preventDefault();
+        e.stopPropagation();
+        hintPaused = true;
+        hintHide();
+        if (term && block) block.focus({ preventScroll: true });
+        return;
+      }
+      if (!block || (e.key !== 'F2' && (!term || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')))) return;
+      var terms = list(block.querySelectorAll('[data-wb-ls-hint]'));
+      var start = term || block.querySelector('.wb-ls-line:target [data-wb-ls-hint]');
+      var next = e.key === 'F2' ? start || terms[0] : terms[terms.indexOf(term) + (e.key === 'ArrowLeft' ? -1 : 1)];
+      if (!next) return;
+      e.preventDefault();
+      next.focus({ preventScroll: true });
+      next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      hintShow(next);
+    }, true);
+  }
+
   /* ----------------------------------------------- dragging onto a project */
   var dragged = null;
   var dropTarget = function (el) { return el && el.closest ? el.closest('[data-wb-drop]') : null; };

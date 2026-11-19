@@ -24,6 +24,8 @@
           { "role": "keyword", "pattern": "\\brecord\\b(?!\\s*[(){}[\\]<>=%~.:,;?+\\-*/&|^])" },
           { "role": "literal", "pattern": "\\b0[bB][01][01_]*[lL]?\\b|\\b0[xX][\\da-fA-F_]+[lL]?\\b|(?:\\b\\d[\\d_]*(?:\\.[\\d_]*)?|\\B\\.\\d[\\d_]*)(?:[eE][+-]?\\d[\\d_]*)?[dDfFlL]?" },
           { "role": "word", "pattern": "[A-Za-z_$][\\w$]*" },
+          { "role": "punctuation", "pattern": "<(?=(?:[\\w\\s,.?]|&(?!&)|<(?:[\\w\\s,.?]|&(?!&)|<(?:[\\w\\s,.?]|&(?!&)|<(?:[\\w\\s,.?]|&(?!&))*>)*>)*>)*>)" },
+          { "role": "punctuation", "pattern": "(?<=<(?:[\\w\\s,.?]|&(?!&)|<(?:[\\w\\s,.?]|&(?!&)|<(?:[\\w\\s,.?]|&(?!&)|<(?:[\\w\\s,.?]|&(?!&))*>)*>)*>)*)>" },
           { "role": "operator", "pattern": "<<=?|>>>?=?|->|--|\\+\\+|&&|\\|\\||::|[?:~]|[-+*/%&|^!=<>]=?" },
           { "role": "punctuation", "pattern": "[{}[\\];(),.]" }
         ],
@@ -57,6 +59,36 @@
         ]
       }
     },
+    "powershell": {
+      "kind": "code",
+      "extensions": [".ps1", ".psm1", ".psd1"],
+      "fences": ["powershell", "ps1"],
+      "tabWidth": 4,
+      "grammar": {
+        "ignoreCase": true,
+        "rules": [
+          { "role": "plain", "pattern": "\\s+" },
+          { "role": "comment", "pattern": "(?<!`)<#[\\s\\S]*?#>" },
+          { "role": "comment", "pattern": "(?<!`)#.*" },
+          { "role": "string", "pattern": "\"(?:`[\\s\\S]|[^`\"])*\"" },
+          { "role": "string", "pattern": "'(?:[^']|'')*'" },
+          { "role": "type", "pattern": "\\[[a-z](?:\\[(?:\\[[^\\]]*\\]|[^\\[\\]])*\\]|[^\\[\\]])*\\]" },
+          { "role": "literal", "pattern": "\\$(?:false|true)\\b" },
+          { "role": "property", "pattern": "\\$\\w+\\b" },
+          { "role": "function", "pattern": "\\b(?:Add|Approve|Assert|Backup|Block|Checkpoint|Clear|Close|Compare|Complete|Compress|Confirm|Connect|Convert|ConvertFrom|ConvertTo|Copy|Debug|Deny|Disable|Disconnect|Dismount|Edit|Enable|Enter|Exit|Expand|Export|Find|ForEach|Format|Get|Grant|Group|Hide|Import|Initialize|Install|Invoke|Join|Limit|Lock|Measure|Merge|Move)-[a-z]+\\b" },
+          { "role": "function", "pattern": "\\b(?:New|Open|Optimize|Out|Ping|Pop|Protect|Publish|Push|Read|Receive|Redo|Register|Remove|Rename|Repair|Request|Reset|Resize|Resolve|Restart|Restore|Resume|Revoke|Save|Search|Select|Send|Set|Show|Skip|Sort|Split|Start|Step|Stop|Submit|Suspend|Switch|Sync|Tee|Test|Trace|Unblock|Undo|Uninstall|Unlock|Unprotect|Unpublish|Unregister|Update|Use|Wait|Watch|Where|Write)-[a-z]+\\b" },
+          { "role": "function", "pattern": "\\b(?:ac|cat|chdir|clc|cli|clp|clv|compare|copy|cp|cpi|cpp|cvpa|dbp|del|diff|dir|ebp|echo|epal|epcsv|epsn|erase|fc|fl|ft|fw|gal|gbp|gc|gci|gcs|gdr|gi|gl|gm|gp|gps|group|gsv|gu|gv|gwmi|iex|ii|ipal|ipcsv|ipsn|irm|iwmi|iwr)\\b" },
+          { "role": "function", "pattern": "\\b(?:kill|lp|ls|measure|mi|mount|move|mp|mv|nal|ndr|ni|nv|ogv|popd|ps|pushd|pwd|rbp|rd|rdr|ren|ri|rm|rmdir|rni|rnp|rp|rv|rvpa|rwmi|sal|saps|sasv|sbp|sc|select|set|shcm|si|sl|sleep|sls|sort|sp|spps|spsv|start|sv|swmi|tee|trcm|type|write)\\b" },
+          { "role": "word", "pattern": "[a-z_]\\w*" },
+          { "role": "operator", "pattern": "(?<!\\w)(?:!|-(?:b?(?:and|x?or)|as|(?:not)?(?:contains|in|like|match)|eq|ge|gt|is(?:not)?|join|le|lt|ne|not|replace|sh[lr])\\b|-[-=]?|\\+[+=]?|[*/%]=?)" },
+          { "role": "punctuation", "pattern": "[|{}[\\];(),.]" }
+        ],
+        "words": {
+          "branch": "break catch continue do else elseif finally for foreach if return switch throw try until while",
+          "keyword": "begin class data define dynamicparam end exit filter from function inlinescript parallel param process sequence trap using var workflow"
+        }
+      }
+    },
     "markdown": {
       "kind": "document",
       "extensions": [".md"],
@@ -66,7 +98,7 @@
     "plain": {
       "kind": "code",
       "extensions": [],
-      "fences": ["text", "plain", "console", "powershell", "shell", "sh", "bash"],
+      "fences": ["text", "plain", "console", "shell", "sh", "bash"],
       "tabWidth": 4
     }
   }

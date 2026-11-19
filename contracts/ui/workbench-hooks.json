@@ -66,7 +66,15 @@
     { "selector": "[aria-current=\"page\"]", "purpose": "The Learning Studio: the open tab of a lesson’s tab bar" },
     { "selector": "[data-wb-ls-inspector]", "purpose": "The Learning Studio: a lesson’s source inspector, which holds a card per source term" },
     { "selector": "[data-wb-ls-term]", "purpose": "The Learning Studio: a source term (or its entry in the list of terms), a link to its card" },
-    { "selector": "[data-wb-ls-clear]", "purpose": "The Learning Studio: the inspector’s Clear link, which returns to the term" }
+    { "selector": "[data-wb-ls-clear]", "purpose": "The Learning Studio: the inspector’s Clear link, which returns to the term" },
+    { "selector": "[data-wb-ls-hint-panel]", "purpose": "The Learning Studio: the one code tooltip a page draws after its content when its code has terms" },
+    { "selector": "[data-wb-ls-hint-entry]", "purpose": "The Learning Studio: an entry the page's code terms reference, its kind then its text" },
+    { "selector": "[data-wb-ls-hint-kind]", "purpose": "The Learning Studio: where the tooltip says what kind of entry it shows" },
+    { "selector": "[data-wb-ls-hint-token]", "purpose": "The Learning Studio: where the tooltip repeats the term it explains" },
+    { "selector": "[data-wb-ls-hint-text]", "purpose": "The Learning Studio: where the tooltip shows the entry's explanation" },
+    { "selector": "[data-wb-ls-hint]", "purpose": "The Learning Studio: a code term (a button, or a source term's link in Explore) and the entry it references" },
+    { "selector": "[data-wb-ls-editor]", "purpose": "The Learning Studio: a code block whose terms F2, Left and Right browse" },
+    { "selector": ".wb-ls-line:target [data-wb-ls-hint]", "purpose": "The Learning Studio: F2 starts at the cited line's first term" }
   ],
   "toggledClasses": [
     { "class": "wb-float", "styledIn": "/css/workbench.css", "purpose": "An open menu whose popover is fixed in the viewport, so no sidebar or scroll area clips it" },
@@ -110,7 +118,10 @@
     { "attribute": "data-wb-advisory", "purpose": "The advisory revision a running card's advisory was rendered at (the person track, RD8), compared with each state answer" },
     { "attribute": "data-copy", "purpose": "The value a swapped-in copy button copies" },
     { "attribute": "aria-selected", "purpose": "Which of the review panel's tabs is open: it keeps the tablist's Tab stop" },
-    { "attribute": "data-wb-ls-term", "purpose": "The Learning Studio: which term a link opens (its card is wb-ls-term-<id>)" }
+    { "attribute": "data-wb-ls-term", "purpose": "The Learning Studio: which term a link opens (its card is wb-ls-term-<id>)" },
+    { "attribute": "data-wb-ls-hint", "purpose": "The Learning Studio: the entry a code term references" },
+    { "attribute": "data-wb-ls-hint-entry", "purpose": "The Learning Studio: the reference an entry answers to" },
+    { "attribute": "data-wb-ls-hint-open", "purpose": "The Learning Studio: whether the code tooltip is open" }
   ],
   "setAttributes": [
     { "attribute": "aria-expanded", "purpose": "The drawer and sidebar buttons say whether what they control is open" },
@@ -121,7 +132,11 @@
     { "attribute": "draggable", "purpose": "Sidebar rows drag; their links don't" },
     { "attribute": "tabindex", "purpose": "The review panel's tabs: the focused tab is the one Tab reaches (a roving tabindex)" },
     { "attribute": "data-wb-ls-chosen", "purpose": "The Learning Studio: the card of the term chosen, shown in the inspector (workbench-learning.css)" },
-    { "attribute": "aria-current", "purpose": "The Learning Studio: the source term whose card is open" }
+    { "attribute": "aria-current", "purpose": "The Learning Studio: the source term whose card is open" },
+    { "attribute": "data-wb-ls-hint-open", "purpose": "The Learning Studio: the code tooltip is open (shown without the popover API too)" },
+    { "attribute": "data-wb-ls-hint-top", "purpose": "The Learning Studio: on a phone the tooltip sits above a term low in the view" },
+    { "attribute": "data-wb-ls-hint-current", "purpose": "The Learning Studio: the term the tooltip explains, marked and its anchor" },
+    { "attribute": "aria-describedby", "purpose": "The Learning Studio: the term the tooltip explains is described by it" }
   ],
   "customProperties": [
     { "name": "--wb-x", "purpose": "A floating popover's left edge" },

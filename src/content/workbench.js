@@ -130,5 +130,12 @@ export const learningCatalog = Object.freeze((({ $schema, ...c }) => c)(loadCont
  */
 export const learningSources = Object.freeze(loadContent('workbench-learning-sources.json').objects);
 
+/**
+ * The glossary the Learning Studio's code tooltips read (content/workbench-learning-hints; designs/learning-studio v0.9):
+ * a term's meaning in its language and in every language, and each role's syntax guide.
+ * @type {import('../lib/code-hints.js').Glossary}
+ */
+export const learningHints = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-learning-hints.json')));
+
 /** The incident operations' words: the frame's and each region's (docs/incident-operations-plan.md 6.6). @type {any} */
 export const operationsCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-operations.json')));

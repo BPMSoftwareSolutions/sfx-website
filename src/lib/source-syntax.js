@@ -11,6 +11,8 @@
  * The whole file is classified before it is split into lines, so a comment or a string that spans lines keeps its role
  * on every line. Text no rule takes is plain. Nothing is dropped or changed: the tokens of a line join to exactly its
  * text. Highlighting describes syntax only: a word drawn as a type is not a claim about what it binds to at run time.
+ * A grammar for a language that ignores case (PowerShell) says so: its patterns then match in any case, and its word
+ * lists name words in lower case.
  */
 
 /** @typedef {'keyword'|'branch'|'type'|'function'|'annotation'|'string'|'literal'|'comment'|'property'|'operator'|'punctuation'} SyntaxRole */
@@ -20,11 +22,13 @@
  *   rules?: {role: SyntaxRole | 'word' | 'plain', pattern: string}[],
  *   words?: Partial<Record<'keyword'|'branch'|'type'|'literal', string>>,
  *   names?: {role: SyntaxRole, pattern?: string, follows?: string}[],
+ *   ignoreCase?: boolean,
  * }} Grammar
  *   rules: tried in order at each position (patterns use non-capturing groups); `plain` takes text without a role
  *   words: space-separated words and the role each list gives; branch, type and literal before keyword
  *   names: for a word in no list, in order: the first whose pattern the word matches and whose `follows` matches
  *          the text right after it gives the role
+ *   ignoreCase: the language ignores case: every pattern matches in any case, and a word is looked up in lower case
  */
 /** @typedef {(text: string) => SyntaxToken[][]} Classifier */
 
@@ -35,8 +39,11 @@
  */
 export function compileGrammar(grammar) {
   const rules = grammar.rules ?? [];
+  const flags = grammar.ignoreCase ? 'iy' : 'y';
+  /** A word as its lists name it. @param {string} word */
+  const fold = grammar.ignoreCase ? (word) => word.toLowerCase() : (word) => word;
   // One sticky alternation: at a position, the first rule that matches there wins.
-  const scanner = rules.length ? new RegExp(rules.map((r, i) => `(?<r${i}>${r.pattern})`).join('|'), 'y') : null;
+  const scanner = rules.length ? new RegExp(rules.map((r, i) => `(?<r${i}>${r.pattern})`).join('|'), flags) : null;
   /** @type {Map<string, SyntaxRole>} */
   const words = new Map();
   for (const role of /** @type {const} */ (['keyword', 'literal', 'type', 'branch'])) {
@@ -44,13 +51,13 @@ export function compileGrammar(grammar) {
   }
   const names = (grammar.names ?? []).map((n) => ({
     role: n.role,
-    shape: n.pattern ? new RegExp(n.pattern) : null,
-    follows: n.follows ? new RegExp(n.follows, 'y') : null,
+    shape: n.pattern ? new RegExp(n.pattern, grammar.ignoreCase ? 'i' : '') : null,
+    follows: n.follows ? new RegExp(n.follows, flags) : null,
   }));
 
   /** @param {string} text @param {string} word @param {number} end @returns {SyntaxRole | ''} */
   const classify = (text, word, end) => {
-    const listed = words.get(word);
+    const listed = words.get(fold(word));
     if (listed) return listed;
     const named = names.find((n) => {
       if (n.shape && !n.shape.test(word)) return false;

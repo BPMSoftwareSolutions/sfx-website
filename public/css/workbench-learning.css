@@ -121,6 +121,24 @@
 .wb-ls-term{color:var(--accent-light);text-decoration:underline dotted;text-underline-offset:3px;border-radius:3px}
 .wb-ls-term:hover,.wb-ls-term[aria-current="true"]{color:var(--text);background:var(--accent-dark)}
 .wb-ls-caption{padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+/* Code tooltips (designs/learning-studio v0.9): a term reads as code; a term the glossary or a lesson note names is
+ * underlined, a role's syntax guide is not. One tooltip moves between terms: beside the term where the browser can anchor
+ * it, otherwise in a corner of the view (on a phone, above the term when it sits low). public/js/workbench.js opens it. */
+.wb-ls-code-term{display:inline;appearance:none;color:inherit;background:none;border:0;padding:0;margin:0;font:inherit;letter-spacing:inherit;white-space:inherit;cursor:help;border-radius:3px}
+.wb-ls-code-term:not([data-wb-ls-hint^="role:"]){text-decoration:underline dotted var(--muted-2);text-underline-offset:3px}
+[data-wb-ls-hint-current]{background:var(--accent-dark)}
+.wb-ls-code-hint{display:none;position:fixed;inset:auto 12px 12px auto;margin:0;width:min(330px,calc(100vw - 24px));max-height:45vh;overflow:auto;padding:12px 14px;color:var(--text);background:var(--raise);border:1px solid var(--line-2);border-radius:var(--radius);font-size:13px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;z-index:5}
+.wb-ls-code-hint[data-wb-ls-hint-open]{display:grid;gap:4px}
+.wb-ls-code-hint [data-wb-ls-hint-token]{color:var(--accent-light)}
+@media (max-width:600px){
+  .wb-ls-code-hint[data-wb-ls-hint-top]{inset:64px 12px auto auto}
+}
+@media (min-width:601px){
+  @supports (position-area:bottom){
+    [data-wb-ls-hint-current]{anchor-name:--wb-ls-code-hint}
+    .wb-ls-code-hint{position-anchor:--wb-ls-code-hint;inset:auto;position-area:block-end span-inline-end;position-try-fallbacks:flip-block,flip-inline,flip-block flip-inline;margin:7px}
+  }
+}
 /* beside the source, the inspector stays in view while the source scrolls */
 .wb-ls-inspector{position:sticky;top:16px}
 .wb-ls-inspector-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
@@ -136,7 +154,7 @@
 .wb-ls-inspector:has(.wb-ls-card:target,.wb-ls-card[data-wb-ls-chosen]) .wb-ls-empty{display:none}
 
 /* a course's file in the reader, inside the course: the way back and the pinned revision stay in view */
-.wb-ls-reader-bar{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.wb-ls-reader-bar{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line)}
 .wb-ls-provenance{margin:16px 0;overflow-wrap:anywhere}
 .wb-ls-provenance .wb-ls-rationale{margin-top:0}
 .wb-ls-provenance .wb-ls-pairs{margin-top:8px}
@@ -160,6 +178,24 @@
 .wb-ls-evidence-meta{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px}
 .wb-ls-evidence-meta > a{overflow-wrap:anywhere}
 .wb-ls-evidence > p{font-size:13px;color:var(--muted)}
+
+/* Analyze code (designs/learning-studio v0.8): a file's investigation, its views linked from the reader's tab bar, the
+ * same pinned excerpts, and the reader's unavailable state, shown when its Analyze code link is followed */
+.wb-ls-analysis-section,.wb-ls-analysis-unavailable{scroll-margin-block-start:60px}
+.wb-ls-analysis-unavailable{display:none;margin-top:12px}
+.wb-ls-analysis-unavailable:target{display:block}
+.wb-ls-analysis-nav{margin-top:12px}
+.wb-ls-analysis-trace{padding-left:24px;margin-top:12px}
+.wb-ls-analysis-trace > li::marker{color:var(--accent-light)}
+.wb-ls-analysis-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:10px}
+.wb-ls-analysis-matrix,.wb-ls-analysis-decision,.wb-ls-analysis-evidence{margin-top:12px}
+.wb-ls-analysis-matrix table{min-width:660px}
+.wb-ls-analysis-matrix :is(th,td){vertical-align:top}
+.wb-ls-analysis-matrix thead{background:var(--bg-2)}
+.wb-ls-analysis-matrix .md-table tbody th{color:var(--text);white-space:nowrap}
+.wb-ls-analysis-matrix tbody tr:last-child :is(th,td){border-bottom:0}
+.wb-ls-analysis-decision .wb-ls-option small{display:none;margin-top:5px;color:var(--muted)}
+.wb-ls-analysis-decision .wb-ls-option:has(input:checked) small{display:block}
 
 /* Predict, Check and the clinic: a GET form, its answers and the feedback the server drew for the answer chosen */
 .wb-ls-exercise,.wb-ls-coverage{scroll-margin-top:16px}
@@ -196,6 +232,9 @@
 .wb-ls-review-item > span > span{font-size:12.5px;color:var(--muted)}
 
 /* narrow content: the studio's own grids stack; the workbench's cards and hero follow its own breakpoints */
+@container (max-width:700px){
+  .wb-ls-analysis-options{grid-template-columns:minmax(0,1fr)}
+}
 @container (max-width:640px){
   .wb-ls-source,.wb-ls-intro,.wb-ls-two{grid-template-columns:minmax(0,1fr)}
   /* the inspector follows the source and, once a term is chosen, stays at the bottom of the view beside the line */

@@ -33,6 +33,10 @@
     "learning-source": {
       "title": "Course source",
       "description": "Read the exact revision used in the course."
+    },
+    "learning-analysis": {
+      "title": "Analyze code",
+      "description": "Follow a method through the pinned source, check what the tests show and compare ways to refactor it."
     }
   },
   "nav": {
@@ -50,7 +54,8 @@
     "course": "Course",
     "lesson": "{course} · Lesson {lesson}",
     "practice": "Practice",
-    "source": "Course source"
+    "source": "Course source",
+    "analysis": "Analyze code"
   },
   "catalog": {
     "lede": "Read real code and incident reports, then decide what you’d change and how you’d test it.",
@@ -186,11 +191,15 @@
     "backLesson": "Back to lesson",
     "backTab": "Back to {tab}",
     "backCourse": "Back to course",
+    "analyze": "Analyze code",
+    "unavailable": "Analysis unavailable",
+    "unavailableText": "There’s no investigation for this file yet. You can read the source below.",
     "held": "The saved file doesn’t match the digest for this revision. Check the source before using it in the lesson.",
     "missing": "This revision of the file isn’t available in the Studio.",
     "languages": {
       "java": "Java",
       "yaml": "YAML",
+      "powershell": "PowerShell",
       "markdown": "Markdown",
       "plain": "Plain text"
     }
@@ -234,5 +243,59 @@
     "independent": "Independent review",
     "back": "Back to the modernization lab",
     "next": "See the learning path"
+  },
+  "hints": {
+    "keys": "Press F2 to explore code terms, then use Left or Right to move between them. Press Escape to return to the code.",
+    "syntax": "Syntax guide",
+    "common": "Language reference",
+    "language": "{language} reference"
+  },
+  "analysis": {
+    "title": "{file} · {symbol}",
+    "navigation": "Analysis source",
+    "back": "Back to source",
+    "lenses": "Analysis views",
+    "lens": {
+      "explain": "Explain",
+      "smells": "Code smells",
+      "solid": "SOLID",
+      "quality": "Quality",
+      "refactor": "Refactor"
+    },
+    "headings": {
+      "smells": "What would you flag in review?",
+      "solid": "Which SOLID principles apply here?",
+      "quality": "What do the tests tell us?",
+      "refactor": "Which version would you keep?"
+    },
+    "guarantee": "What the service has to guarantee",
+    "kinds": {
+      "observed": "Observed fact",
+      "concern": "Candidate concern",
+      "tradeoff": "Accepted trade-off · review example",
+      "unproven": "Proof needed"
+    },
+    "compare": "Compare refactoring options",
+    "principle": "{letter} · {label}",
+    "status": {
+      "investigate": "Investigate",
+      "boundary": "Review boundary",
+      "not-applicable": "Not applicable at this scope"
+    },
+    "proof": {
+      "test-source": "Test source · run not recorded",
+      "proposed-test": "Proposed controlled test"
+    },
+    "nature": {
+      "written": "As written",
+      "proposed": "Proposed"
+    },
+    "matrix": "Refactor comparison",
+    "dimension": "Dimension",
+    "tests": "Inspect the tests and proposed fixture",
+    "decision": "What would you recommend in review?",
+    "draft": "Your review decision",
+    "placeholder": "Tell a teammate what you’d choose, what has to stay true and how you’d check it.",
+    "kept": "Your draft stays on this page until you leave."
   }
 }

@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The Learning Studio in the crawls (designs/learning-studio v0.7; src/server/workbench/learning-admin.js,
+ * The Learning Studio in the crawls (designs/learning-studio v0.9; src/server/workbench/learning-admin.js,
  * src/views/workbench/learning.js), wired into both crawls by the foundation:
  *
  *   renderWorkbenchLearningPages  every page state, through the real app, for G2 and the rendered-classes and
@@ -13,13 +13,15 @@
  * A signed-in viewer (role workbench) walks the studio the way a person does, through the rendered links and forms only:
  * the project's page and its Learning card, the catalog, the path, the course and every file it links in the reader,
  * the lesson's five tabs, every answer of Predict, Check and each case's form (GET forms: the query is what the browser
- * would send), every Reveal code disclosure, the reader's way back from each tab, the lab, and the capstone checklist
- * with none, some and all of its dimensions marked, then cleared. A second app retains one file's bytes changed and
- * another's not at all, and the reader, Explore and Reveal code draw them as held and missing. Undeclared ids and a
- * project that does not host the studio answer 404; a hostile query draws the page and no feedback. Every expectation
- * comes from the content (content/workbench-learning-catalog, content/workbench-learning), the retained source
- * (content/workbench-learning-sources) and the paths, never typed by hand. Nothing the studio does admits a run or
- * stores anything: the crawl asserts it against the fake API and the store.
+ * would send), every Reveal code disclosure, the reader's way back from each tab, Analyze code from the reader and back,
+ * the lab, and the capstone checklist with none, some and all of its dimensions marked, then cleared. On every page that
+ * draws code, every term's tooltip reference is checked against the order that picks it and the entries the page draws.
+ * A second app retains one file's bytes changed and another's not at all, and the reader, Explore and Reveal code
+ * (in a lesson and in Analyze code) draw them as held and missing. Undeclared ids and a project that does not host the
+ * studio answer 404; a hostile query draws the page and no feedback. Every expectation comes from the content
+ * (content/workbench-learning-catalog, content/workbench-learning, content/workbench-learning-hints), the retained source
+ * (content/workbench-learning-sources), the reader's policy and the paths, never typed by hand. Nothing the studio does
+ * admits a run or stores anything: the crawl asserts it against the fake API and the store.
  */
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -30,7 +32,7 @@ import { learningSourcePolicy } from '../../src/policy/learning-source.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { readQueryValues } from '../../src/lib/validate.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
-import { learningCopy, learningCatalog, learningSources, workbenchProjects } from '../../src/content/workbench.js';
+import { learningCopy, learningCatalog, learningSources, learningHints, workbenchProjects } from '../../src/content/workbench.js';
 import { bootIdentity, signIn } from './identity.js';
 import { startApp } from './server-harness.js';
 import { workbenchBrowser } from './workbench-admin.js';
@@ -47,8 +49,12 @@ const R = K.course;
 const L = R.lesson;
 const LESSON = paths.learningLesson(P, R.id, L.id);
 const TABS = ['explore', 'predict', 'compare', 'explain', 'check'];
-const STUDIO_KEYS = ['workbench-learning', 'workbench-learning-path', 'workbench-learning-course', 'workbench-learning-lesson', 'workbench-learning-cases', 'workbench-learning-lab', 'workbench-learning-review', 'workbench-learning-source'];
+const STUDIO_KEYS = ['workbench-learning', 'workbench-learning-path', 'workbench-learning-course', 'workbench-learning-lesson', 'workbench-learning-cases', 'workbench-learning-lab', 'workbench-learning-review', 'workbench-learning-source', 'workbench-learning-analysis'];
 const ROLES = ['keyword', 'branch', 'type', 'function', 'annotation', 'string', 'comment'];
+/** Analyze code's views, in the order its words name them (content/workbench-learning analysis.lens). */
+const LENSES = Object.keys(C.analysis.lens);
+/** @type {any} */
+const H = learningHints;
 
 /** @param {string} s */
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
@@ -107,14 +113,15 @@ function revealsOf(html) {
 /**
  * Whether a Reveal code disclosure draws exactly this code, in order, opened from this tab: a pinned excerpt with its
  * own numbered lines as the retained file has them and a link to its first line in the reader; authored code with
- * its label, its lines and no link. With states, a file drawn as held or missing shows its note and no line.
- * @param {{closed: boolean, figures: string[]} | undefined} reveal @param {string[]} ids @param {string} tab
- * @param {Record<string, 'ok'|'held'|'missing'>} [states] by path
+ * its label, its lines and no link. With states, a file drawn as held or missing shows its note and no line. Without
+ * a tab (Analyze code), the reader link carries no activity to return to.
+ * @param {{closed: boolean, figures: string[]} | undefined} reveal @param {string[]} ids @param {string | undefined} tab
+ * @param {Record<string, 'ok'|'held'|'missing'>} [states] by path @param {Record<string, any>} [code] the code the ids name
  */
-function revealHolds(reveal, ids, tab, states = {}) {
+function revealHolds(reveal, ids, tab, states = {}, code = L.code) {
   if (!reveal || !reveal.closed || reveal.figures.length !== ids.length) return false;
   return ids.every((id, i) => {
-    const x = L.code[id];
+    const x = code[id];
     const figure = reveal.figures[i];
     const lines = codeLines(figure).filter((l) => l !== null);
     if (x.kind !== 'pinned') {
@@ -129,6 +136,107 @@ function revealHolds(reveal, ids, tab, states = {}) {
     const text = linesOf(retained(x.path));
     return linked && JSON.stringify(lines.map((l) => [l?.n, l?.text])) === JSON.stringify(text.slice(x.first - 1, x.last).map((t, k) => [x.first + k, t]));
   });
+}
+
+/* ------------------------------------------------------------------ code tooltips */
+
+/** Whether a language's grammar ignores case, so its glossary names terms in lower case. @param {string} language */
+const folds = (language) => Boolean(/** @type {any} */ (learningSourcePolicy.languages[language])?.grammar?.ignoreCase);
+/** A term as its language's entries name it. @param {string} language @param {string} text */
+const fold = (language, text) => (folds(language) ? text.toLowerCase() : text);
+/**
+ * The entry the order picks for a whole token: the term in its language, in every language, then its role's guide.
+ * @param {string} language @param {string} role @param {string} text
+ */
+const ordered = (language, role, text) => {
+  const term = fold(language, text);
+  if (H.languages[language] && Object.hasOwn(H.languages[language], term)) return `${language}:${term}`;
+  if (Object.hasOwn(H.common, term)) return `common:${term}`;
+  return Object.hasOwn(H.fallbacks, role) ? `role:${role}` : '';
+};
+/**
+ * What an entry says, as the content words it: a lesson note's kind and meaning, or the glossary's text with its kind.
+ * @param {string} key @returns {{kind: string, text: string} | undefined}
+ */
+const entryOf = (key) => {
+  const at = key.indexOf(':');
+  const [scope, term] = [key.slice(0, at), key.slice(at + 1)];
+  if (scope === 'lesson') {
+    const t = L.terms.find((/** @type {any} */ x) => x.id === term);
+    return t && { kind: t.kind, text: t.meaning };
+  }
+  if (scope === 'role') return Object.hasOwn(H.fallbacks, term) ? { kind: C.hints.syntax, text: H.fallbacks[term] } : undefined;
+  if (scope === 'common') return Object.hasOwn(H.common, term) ? { kind: C.hints.common, text: H.common[term] } : undefined;
+  return H.languages[scope] && Object.hasOwn(H.languages[scope], term) ? { kind: C.hints.language.replace('{language}', C.reader.languages[scope] ?? scope), text: H.languages[scope][term] } : undefined;
+};
+/** A code term: a button out of the Tab order, or Explore's source term link, and the entry it references. */
+const TERM = /<button type="button" class="wb-ls-code-term" tabindex="-1" data-wb-ls-hint="([^"]*)">([\s\S]*?)<\/button>|<a class="wb-ls-term" href="[^"]*" data-wb-ls-term="[^"]*" aria-label="[^"]*" data-wb-ls-hint="([^"]*)">([\s\S]*?)<\/a>/g;
+/** Labels of the blocks that draw the lesson file's own lines: the reader's file, Explore's sections and their excerpts. */
+const lessonLabels = new Set([nameOf(L.file), ...L.sections.map((/** @type {any} */ s) => C.lesson.explore.excerpt.replace('{section}', s.title))]);
+const lessonExcerpt = C.reveal.excerpt.replace('{file}', nameOf(L.file)).split('{first}')[0];
+
+/**
+ * The code tooltips of one page, measured: every term carries the reference the order picks (a lesson note only on the
+ * lesson file's noted lines and every noted term there, else the term in its block's language, every language, then its
+ * role's guide; a term spanning tokens a declared compound), no keyword, branch or annotation is drawn outside a term and
+ * no term holds a comment or a string, a block is browsable exactly when it draws terms, and the page draws exactly the
+ * entries its terms reference, once each, as the content words them, with one tooltip and its keys.
+ * @param {string} html
+ * @returns {{resolved: boolean, coverage: boolean, keyboard: boolean, terms: number, notes: number, compound: number}}
+ */
+function hintsOf(html) {
+  const out = { resolved: true, coverage: true, keyboard: true, terms: 0, notes: 0, compound: 0 };
+  /** @type {Set<string>} */
+  const referenced = new Set();
+  for (const block of html.matchAll(/<pre tabindex="0" aria-label="([^"]*)" data-wb-ls-language="([^"]+)"( data-wb-ls-editor aria-describedby="wb-ls-code-keys")?><code>([\s\S]*?)<\/code><\/pre>/g)) {
+    const label = decode(block[1]);
+    const language = block[2];
+    const lessonLines = lessonLabels.has(label) || label.startsWith(lessonExcerpt);
+    let count = 0;
+    for (const chunk of block[4].split('<span class="wb-ls-line"').slice(1)) {
+      const n = Number((/<span class="wb-ls-num" aria-hidden="true">(\d+)<\/span>/.exec(chunk) ?? [])[1]);
+      const noted = lessonLines ? (L.context[String(n)] ?? []) : [];
+      /** @type {Set<string>} */
+      const notesHere = new Set();
+      const terms = [...chunk.matchAll(TERM)];
+      out.resolved &&= terms.length === (chunk.match(/data-wb-ls-hint="/g) ?? []).length;
+      for (const m of terms) {
+        const link = m[3] !== undefined;
+        const key = decode(link ? m[3] : m[1]);
+        const inner = link ? m[4] : m[2];
+        const text = textOf(inner);
+        const one = /^<span class="wb-ls-syn-(\w+)">([^<]*)<\/span>(?:<wbr>)?$/.exec(inner);
+        const note = noted.find((id) => L.terms.find((/** @type {any} */ x) => x.id === id)?.label === text);
+        const compound = !note && !link && !one && (H.compound[language] ?? []).includes(text);
+        const expected = note ? `lesson:${note}` : link ? ordered(language, 'keyword', text) : one ? ordered(language, one[1], decode(one[2])) : compound ? `${language}:${fold(language, text)}` : '';
+        out.resolved &&= key === expected && Boolean(entryOf(key));
+        out.coverage &&= !/wb-ls-syn-(?:comment|string)/.test(inner);
+        if (note) notesHere.add(note);
+        if (note) out.notes += 1;
+        if (compound) out.compound += 1;
+        referenced.add(key);
+        count += 1;
+      }
+      // Every noted term stands on its line (checked at startup): each carries its note.
+      out.resolved &&= noted.every((id) => notesHere.has(id)) || !chunk.includes('class="wb-ls-num"');
+      out.coverage &&= !/class="wb-ls-syn-(?:keyword|branch|annotation)"/.test(chunk.replace(TERM, ''));
+    }
+    out.keyboard &&= Boolean(block[3]) === count > 0;
+    out.terms += count;
+  }
+  // No term outside a code block.
+  out.resolved &&= (html.match(/data-wb-ls-hint="/g) ?? []).length === out.terms;
+  const dl = /<dl hidden data-wb-ls-hints>([\s\S]*?)<\/dl>/.exec(html);
+  const entries = dl ? [...dl[1].matchAll(/<div data-wb-ls-hint-entry="([^"]*)"><dt>([\s\S]*?)<\/dt><dd>([\s\S]*?)<\/dd><\/div>/g)].map((m) => ({ key: decode(m[1]), kind: textOf(m[2]), text: textOf(m[3]) })) : [];
+  const keys = new Set(entries.map((e) => e.key));
+  const panels = (html.match(/ id="wb-ls-code-hint"/g) ?? []).length;
+  const help = /<p id="wb-ls-code-keys" class="visually-hidden">([^<]*)<\/p>/.exec(html);
+  out.resolved &&= referenced.size
+    ? keys.size === entries.length && keys.size === referenced.size && [...referenced].every((k) => keys.has(k))
+      && entries.every((e) => { const want = entryOf(e.key); return want && want.kind === e.kind && want.text === e.text; })
+      && panels === 1 && Boolean(help) && decode(help?.[1] ?? '') === C.hints.keys
+    : !dl && panels === 0 && !help;
+  return out;
 }
 
 /**
@@ -170,6 +278,18 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   const facts = {};
   /** A fact holds only if every measurement of it holds. @param {string} name @param {boolean} holds */
   const fact = (name, holds) => { facts[name] = (facts[name] ?? true) && holds; };
+  /** Where terms carried tooltips, and where lesson notes and compound terms were drawn. */
+  const surfaces = { explore: 0, tabs: 0, reader: 0, document: 0, analysis: 0, notes: 0, compound: 0 };
+  /** Measure a page's code tooltips. @param {string} html @param {keyof typeof surfaces} [where] */
+  const tooltips = (html, where) => {
+    const h = hintsOf(html);
+    fact('tooltipsResolved', h.resolved);
+    fact('tooltipCoverage', h.coverage);
+    fact('tooltipKeyboard', h.keyboard);
+    if (where) surfaces[where] += h.terms;
+    surfaces.notes += h.notes;
+    surfaces.compound += h.compound;
+  };
 
   // The project's page: its Learning card links the catalog.
   const project = await get('the project page', paths.project(P));
@@ -235,14 +355,24 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
     const [back] = backOf(page.text);
     fact('sourcesInStudio', said.includes(file.path) && said.includes(R.source.revision.slice(0, 12)) && said.includes(file.digest.replace('sha256:', '')) && back === paths.learningCourse(P, R.id)
       && !hrefs(page.text).some((h) => h.startsWith('https://github.com/')));
+    let shown = false;
     if (isDocument(file.path)) {
       const doc = element(page.text, /<article class="prose wb-ls-document">/, 'article');
-      fact('documentDrawn', /<h2[ >]/.test(doc) && !/class="wb-ls-line" id="L/.test(page.text));
+      shown = /<h2[ >]/.test(doc) && !/class="wb-ls-line" id="L/.test(page.text);
+      fact('documentDrawn', shown);
     } else {
       const drawn = codeLines(element(page.text, /<section class="wb-ls-panel wb-ls-code wb-ls-file"/, 'section')).filter((l) => l !== null);
       const text = linesOf(retained(file.path));
-      fact('wholeFile', drawn.length === text.length && drawn.every((l, k) => l?.n === k + 1 && l.anchor && l.text === text[k]));
+      shown = drawn.length === text.length && drawn.every((l, k) => l?.n === k + 1 && l.anchor && l.text === text[k]);
+      fact('wholeFile', shown);
     }
+    tooltips(page.text, isDocument(file.path) ? 'document' : 'reader');
+    // Analyze code: the file's investigation, or its unavailable state drawn on this page with the file still drawn.
+    const analyze = [...element(page.text, /<nav class="wb-ls-reader-bar"/, 'nav').matchAll(/<a class="wb-btn wb-btn-ghost" href="([^"]*)">([^<]*)<\/a>/g)].find((m) => decode(m[2]) === C.reader.analyze);
+    const unavailable = element(page.text, /<section id="wb-ls-analysis-unavailable" tabindex="-1" class="wb-ls-panel wb-ls-analysis-unavailable"/, 'section');
+    fact('analysisFromReader', Boolean(analyze) && (R.analyses.some((/** @type {any} */ a) => a.file === file.path)
+      ? decode(analyze?.[1] ?? '') === paths.learningAnalysis(P, R.id, nameOf(file.path)) && !unavailable
+      : decode(analyze?.[1] ?? '') === '#wb-ls-analysis-unavailable' && textOf(unavailable).includes(C.reader.unavailable) && textOf(unavailable).includes(C.reader.unavailableText) && shown));
   }
 
   // The lesson: every tab, through the tab bar's own links.
@@ -256,6 +386,7 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
     const page = tabPages[tab];
     if (!page) { fact('lessonTabs', false); continue; }
     frame(page.text, 'course', true);
+    tooltips(page.text, tab === 'explore' ? 'explore' : 'tabs');
     const bar = element(page.text, /<nav class="wbm-tabs wb-ls-tabs"/, 'nav');
     const tags = [...bar.matchAll(/<a class="wbm-tab"([^>]*)>[\s\S]*?<span>([^<]*)<\/span>/g)];
     fact('lessonTabs', tags.length === TABS.length
@@ -320,6 +451,7 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
       if (tab) {
         const reveals = revealsOf(at);
         fact('codeReveals', reveals.length === 2 && revealHolds(reveals[0], answer.code, tab) && revealHolds(reveals[1], exercise.code, tab));
+        tooltips(res.text, 'tabs');
       }
       answered.push(res.text);
     }
@@ -365,6 +497,77 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
     const page = await get(`the citation of ${test.label}`, href);
     const [back] = backOf(page.text);
     fact('testCitations', page.text.includes(`<span class="wb-ls-line" id="L${test.line}">`) && back === paths.withQuery(LESSON, { tab: 'check' }));
+  }
+
+  // Analyze code: from the reader of each investigated file, its views in order, every claim with its code, the
+  // comparison and the decision draft, and back to the file at the symbol's line.
+  const W = C.analysis;
+  /** A view's articles, in order. @param {string} view */
+  const articles = (view) => [...view.matchAll(/<article class="wb-ls-panel wb-ls-stack">([\s\S]*?)<\/article>/g)].map((m) => m[1]);
+  /** An article's label and title. @param {string | undefined} a */
+  const metaOf = (a) => { const m = /^<p class="wb-ls-meta">([^<]*)<\/p><h3>([^<]*)<\/h3>/.exec(a ?? ''); return m ? [decode(m[1]), decode(m[2])] : ['', '']; };
+  for (const a of R.analyses) {
+    const name = nameOf(a.file);
+    const reader = await get(`the reader: ${name}, to Analyze code`, readerHref(a.file));
+    const to = [...element(reader.text, /<nav class="wb-ls-reader-bar"/, 'nav').matchAll(/<a class="wb-btn wb-btn-ghost" href="([^"]*)">([^<]*)<\/a>/g)].find((m) => decode(m[2]) === C.reader.analyze);
+    fact('analysisFromReader', decode(to?.[1] ?? '') === paths.learningAnalysis(P, R.id, name));
+    if (!to) continue;
+    const html = (await get(`Analyze code: ${name}`, decode(to[1]))).text;
+    frame(html, 'course', true);
+    tooltips(html, 'analysis');
+    const said = textOf(html);
+    // The views: the nav's links in order, each to its section and its question.
+    const links = [...element(html, /<nav class="wbm-tabs wb-ls-tabs wb-ls-analysis-nav"/, 'nav').matchAll(/<a class="wbm-tab" href="#([^"]+)">[\s\S]*?<span>([^<]*)<\/span><\/a>/g)];
+    const sections = [...html.matchAll(/<section id="([^"]+)" tabindex="-1" class="wb-ls-analysis-section" aria-labelledby="[^"]+"><div class="wb-section-h"><h2 id="[^"]+">([^<]*)<\/h2><\/div>/g)];
+    /** @type {Record<string, string>} */
+    const questions = { explain: a.question, ...W.headings };
+    fact('analysisDrawn', links.length === LENSES.length && links.every((m, i) => m[1] === `wb-ls-${LENSES[i]}` && decode(m[2]) === W.lens[LENSES[i]])
+      && sections.length === LENSES.length && sections.every((m, i) => m[1] === `wb-ls-${LENSES[i]}` && decode(m[2]) === questions[LENSES[i]])
+      && decode((/<h1>([^<]*)<\/h1>/.exec(html) ?? [])[1] ?? '') === W.title.replace('{file}', name).replace('{symbol}', a.symbol)
+      && said.includes(a.objective) && said.includes(R.source.revision.slice(0, 12)));
+    /** @param {string} lens */
+    const view = (lens) => element(html, new RegExp(`<section id="wb-ls-${lens}" `), 'section');
+    const explain = view('explain');
+    const steps = articles(explain);
+    fact('analysisDrawn', textOf(explain).includes(W.guarantee) && textOf(explain).includes(a.invariant) && steps.length === a.flow.length
+      && a.flow.every((/** @type {any} */ x, /** @type {number} */ i) => decode((/^<h3>([^<]*)<\/h3>/.exec(steps[i] ?? '') ?? [])[1] ?? '') === x.title && textOf(steps[i] ?? '').includes(x.text)));
+    const smells = view('smells');
+    const findings = articles(smells);
+    fact('analysisDrawn', findings.length === a.findings.length && textOf(smells).includes(a.unverified)
+      && a.findings.every((/** @type {any} */ x, /** @type {number} */ i) => metaOf(findings[i]).join('|') === `${W.kinds[x.kind]}|${x.title}` && textOf(findings[i]).includes(x.text)
+        && (x.kind === 'concern') === hrefs(findings[i]).includes('#wb-ls-refactor')));
+    const principles = articles(view('solid'));
+    fact('analysisDrawn', principles.length === a.solid.length
+      && a.solid.every((/** @type {any} */ x, /** @type {number} */ i) => metaOf(principles[i]).join('|') === `${W.status[x.status]}|${W.principle.replace('{letter}', x.letter).replace('{label}', x.label)}`
+        && textOf(principles[i]).includes(x.question) && textOf(principles[i]).includes(x.judgment)));
+    const proofs = articles(view('quality'));
+    fact('analysisDrawn', proofs.length === a.proof.length
+      && a.proof.every((/** @type {any} */ x, /** @type {number} */ i) => metaOf(proofs[i]).join('|') === `${W.proof[x.kind]}|${x.title}` && textOf(proofs[i]).includes(x.text)));
+    const refactor = view('refactor');
+    const options = articles(refactor);
+    const head = [...element(refactor, /<thead>/, 'thead').matchAll(/<th scope="col">([^<]*)<\/th>/g)].map((m) => decode(m[1]));
+    const rows = [...element(refactor, /<tbody>/, 'tbody').matchAll(/<tr><th scope="row">([^<]*)<\/th>([\s\S]*?)<\/tr>/g)].map((m) => [decode(m[1]), ...[...m[2].matchAll(/<td>([^<]*)<\/td>/g)].map((c) => decode(c[1]))]);
+    fact('analysisDrawn', options.length === a.alternatives.length
+      && a.alternatives.every((/** @type {any} */ x, /** @type {number} */ i) => metaOf(options[i]).join('|') === `${W.nature[x.nature]}|${x.title}` && textOf(options[i]).includes(x.summary))
+      && JSON.stringify(head) === JSON.stringify([W.dimension, ...a.alternatives.map((/** @type {any} */ x) => x.title)])
+      && JSON.stringify(rows) === JSON.stringify(a.dimensions.map((/** @type {any} */ x) => [x.name, ...x.values]))
+      && hrefs(refactor).includes('#wb-ls-quality') && textOf(refactor).includes(W.tests));
+    // The decision: a draft on the page, every alternative a choice with its question, never sent.
+    const draft = element(refactor, /<div class="wb-ls-panel wb-ls-stack wb-ls-analysis-decision">/, 'div');
+    const choices = [...draft.matchAll(/<label class="wb-ls-option"><input type="radio" name="refactor-choice" value="([^"]+)"><span>([^<]*)<small>([^<]*)<\/small><\/span><\/label>/g)];
+    fact('analysisDraft', choices.length === a.alternatives.length
+      && a.alternatives.every((/** @type {any} */ x, /** @type {number} */ i) => choices[i]?.[1] === x.id && decode(choices[i][2]) === x.title && decode(choices[i][3]) === x.decision)
+      && textOf(draft).includes(W.decision) && /<textarea id="wb-ls-decision" /.test(draft) && textOf(draft).includes(W.kept) && !/<form[\s>]/.test(refactor));
+    // Every claim's code, in order: the steps, the findings, the principles, the tests and the alternatives.
+    const code = { ...L.code, ...a.code };
+    const claims = [...a.flow, ...a.findings, ...a.solid, ...a.proof, ...a.alternatives];
+    const reveals = revealsOf(html);
+    fact('analysisCodeReveals', reveals.length === claims.length && claims.every((x, i) => revealHolds(reveals[i], x.code, undefined, {}, code)));
+    // Back to source: the file at the symbol's line, drawn there as a target.
+    const back = [...element(html, /<nav class="wb-ls-reader-bar"/, 'nav').matchAll(/<a class="wb-btn wb-btn-ghost" href="([^"]*)">([^<]*)<\/a>/g)][0];
+    fact('analysisReturns', decode(back?.[1] ?? '') === readerHref(a.file, undefined, a.line) && decode(back?.[2] ?? '') === W.back);
+    const landed = await get(`back to ${name} at line ${a.line}`, readerHref(a.file, undefined, a.line));
+    fact('analysisReturns', landed.text.includes(`<span class="wb-ls-line" id="L${a.line}">`));
   }
 
   // The incident clinic: every case, its sources and exercise input, every answer.
@@ -418,9 +621,15 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
     ['an undeclared review', paths.learningReview(P, 'not-declared')],
     ['an undeclared course file', paths.learningSource(P, R.id, 'Undeclared.java')],
     ['a course file under an undeclared course', paths.learningSource(P, 'not-declared', nameOf(L.file))],
-    ...(elsewhere ? [['a project that does not host the studio', paths.learning(elsewhere.id)], ['a course file under a project that does not host the studio', paths.learningSource(elsewhere.id, R.id, nameOf(L.file))]] : []),
+    ['an investigation the course does not publish', paths.learningAnalysis(P, R.id, nameOf(other))],
+    ['an investigation of an undeclared file', paths.learningAnalysis(P, R.id, 'Undeclared.java')],
+    ...(elsewhere ? [['a project that does not host the studio', paths.learning(elsewhere.id)], ['a course file under a project that does not host the studio', paths.learningSource(elsewhere.id, R.id, nameOf(L.file))],
+      ['an investigation under a project that does not host the studio', paths.learningAnalysis(elsewhere.id, R.id, nameOf(R.analyses[0]?.file ?? L.file))]] : []),
   ]) await get(label, at, 404);
   fact('undeclaredNotFound', true);
+  // Terms carried tooltips in Explore, on every tab's Reveal code, in the reader's code and documents, and in Analyze
+  // code; lesson notes and terms that span tokens were drawn.
+  fact('tooltipSurfaces', Object.values(surfaces).every((n) => n > 0));
 
   // Nothing the studio does admits a run or stores a conversation.
   fact('nothingKept', fake.admissions.length === admissionsBefore && (await app.content.list('workbench')).length === 0);
@@ -465,6 +674,14 @@ async function driveHeld({ t, boot, bootOpts, fetchFor }, fact) {
   const reveals = revealsOf(check);
   fact('heldFailsClosed', reveals.length === 3 && revealHolds(reveals[0], L.check.code, 'check', states) && revealHolds(reveals[1], L.check.limits.code, 'check', states)
     && [L.check.code, L.check.limits.code].flat().some((/** @type {string} */ id) => L.code[id].path === missing) && [L.check.code, L.check.limits.code].flat().some((/** @type {string} */ id) => L.code[id].path === L.file));
+  // Analyze code reveals the same files: held and missing there too.
+  for (const a of R.analyses) {
+    const page = await get(`Analyze code: ${nameOf(a.file)}`, paths.learningAnalysis(P, R.id, nameOf(a.file)));
+    const code = { ...L.code, ...a.code };
+    const claims = [...a.flow, ...a.findings, ...a.solid, ...a.proof, ...a.alternatives];
+    const shown = revealsOf(page);
+    fact('heldFailsClosed', shown.length === claims.length && claims.every((x, i) => revealHolds(shown[i], x.code, undefined, states, code)));
+  }
 }
 
 /**

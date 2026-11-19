@@ -599,12 +599,12 @@
       "description": "The declare page's own words (src/content/workbench.js declareCopy; docs/authoring-flight-foundation.md): navigation, labels, the estate database target, one message per disposition and its labelled fields. The chrome's words only."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning/v3.json",
       "file": "src/content/workbench-learning.json",
       "description": "The Learning Studio's own words (src/content/workbench.js learningCopy; designs/learning-studio): the project that hosts it, each page's title and description, the sidebar's and the palette's words, and each page's headings, labels, notes and buttons. The chrome's words only."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v3.json",
       "file": "src/content/workbench-learning-catalog.json",
       "description": "What the Learning Studio teaches (src/content/workbench.js learningCatalog; designs/learning-studio): the principal engineering path, the Spring Bootcamp course with every lesson's investigation and the files it reads (each bound to the pinned revision and its digest), its interactive lesson as a code review with the code behind its explanations, the incident clinic's cases with their sources and inputs, the modernization lab, the capstone review and the planned paths."
     },
@@ -614,7 +614,12 @@
       "description": "The course source the image retains for the Learning Studio's reader (src/content/workbench.js learningSources): each declared file's exact text under the digest of its bytes, written by scripts/learning/retain-sources.mjs and checked against the catalog's digests before anything draws it (src/lib/learning-sources.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/learning-source/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-hints/v1.json",
+      "file": "src/content/workbench-learning-hints.json",
+      "description": "The glossary the Learning Studio's code tooltips read (src/content/workbench.js learningHints; designs/learning-studio v0.9): a term's meaning in its language and in every language, and each token role's syntax guide; compiled once (src/lib/code-hints.js) and checked against the reader's languages at startup."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/learning-source/v2.json",
       "file": "src/policy/learning-source.json",
       "description": "The Learning Studio's source reader: the bound on one retained file and the declared language profiles of its one editor renderer, each grammar's rules and word roles (src/lib/source-syntax.js); validated and compiled at load (src/policy/learning-source.js)."
     },
@@ -1114,7 +1119,7 @@
       "description": "Consumer Stability C05/C09 target: actual program progression and assessment claims carry estate decision receipts; initially red. Structural provenance is necessary but does not itself prove estate origin."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v2.json",
+      "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v3.json",
       "description": "The Learning Studio's screen facts (designs/learning-studio): measured by the learning crawl (test/helpers/workbench-learning.js) through the rendered pages, links and GET forms only"
     },
     {
@@ -1134,7 +1139,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v31.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v32.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {

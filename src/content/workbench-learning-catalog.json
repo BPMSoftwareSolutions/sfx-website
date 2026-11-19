@@ -1012,6 +1012,29 @@
           "meaning": "When approve() enters through the proxy, Spring suspends an existing caller transaction and resumes it when the method exits. The template still opens a transaction to claim the row and another to save the result. If the caller already locked that row, ask which transaction still holds the lock."
         }
       ],
+      "context": {
+        "34": [
+          "service"
+        ],
+        "35": [
+          "authorize"
+        ],
+        "46": [
+          "private",
+          "final",
+          "template"
+        ],
+        "53": [
+          "template"
+        ],
+        "54": [
+          "requires-new"
+        ],
+        "80": [
+          "transactional",
+          "not-supported"
+        ]
+      },
       "references": [
         {
           "title": "Java SE 21 language specification, final field semantics",
@@ -1450,7 +1473,278 @@
           ]
         }
       }
-    }
+    },
+    "analyses": [
+      {
+        "file": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+        "symbol": "approve()",
+        "line": 80,
+        "objective": "A teammate wants to move the database update out of approve(). Would that make it easier to follow? Check whether the claim would still commit before the service calls the Host.",
+        "invariant": "Commit the reviewed claim before calling the Host. If two callers try to approve the same row, only the one that commits the claim can send. If the service loses the reply or can’t save it, the next read shows UNCERTAIN until there’s evidence of what happened.",
+        "question": "What happens when you approve a request?",
+        "flowLabel": "Approval protocol",
+        "flow": [
+          {
+            "title": "Check that the request can still be approved",
+            "text": "Spring checks the caller’s authority. Then approve() checks the current session, the row’s version and the digest of what the user reviewed. Two callers can both get this far and see READY.",
+            "code": [
+              "authority",
+              "outer-transaction"
+            ]
+          },
+          {
+            "title": "Commit the claim before calling the Host",
+            "text": "The conditional UPDATE decides which caller can send. The service waits for TransactionTemplate to return from a successful commit before it calls the Host.",
+            "code": [
+              "claim",
+              "send"
+            ]
+          },
+          {
+            "title": "Save the result in a second transaction",
+            "text": "The service saves the result in a second transaction. If the row is still SUBMITTING on the next read, the app shows UNCERTAIN. It knows the claim was made and still needs evidence of what the Host did.",
+            "code": [
+              "retention",
+              "read-projection"
+            ]
+          }
+        ],
+        "findings": [
+          {
+            "kind": "observed",
+            "title": "One method handles the approval from start to finish",
+            "text": "Read approve() in order. It checks the request, commits a claim, calls the Host and saves the answer. Those are several steps, and they all serve the same job: safely approving a request.",
+            "code": [
+              "outer-transaction",
+              "claim",
+              "send",
+              "retention"
+            ]
+          },
+          {
+            "kind": "concern",
+            "title": "Would the private helper still commit?",
+            "text": "Moving the SQL into a private method makes approve() shorter. Follow the call. Does it go through Spring’s proxy, and which connection would commit the update?",
+            "code": [
+              "claim",
+              "helper"
+            ]
+          },
+          {
+            "kind": "tradeoff",
+            "title": "Keep the order visible",
+            "text": "You could leave the transaction in approve(). The method stays longer, but a reviewer can see when the claim commits and when the Host call starts.",
+            "code": [
+              "claim",
+              "send"
+            ]
+          },
+          {
+            "kind": "unproven",
+            "title": "Try the refactor with auto-commit off",
+            "text": "The existing test doesn’t run the private helper with auto-commit off. Set up a test that pauses the Host and reads the claim on a separate connection. That will tell you whether the update was visible when the request arrived.",
+            "code": [
+              "concurrent-test",
+              "commit-fixture"
+            ]
+          }
+        ],
+        "unverified": "We haven’t run the proposed test here. To call this a verified defect, reproduce a case where the Host gets the request before the claim commits.",
+        "solid": [
+          {
+            "letter": "S",
+            "label": "Single Responsibility",
+            "status": "investigate",
+            "question": "Is this method doing too much?",
+            "judgment": "approve() checks the request, commits the claim and calls the Host. Those steps can belong to one job: safely approving a request. Ask what would make them change independently. If you split the method, a shorter file is little comfort if the Host starts work before the claim commits.",
+            "code": [
+              "outer-transaction",
+              "claim",
+              "send"
+            ]
+          },
+          {
+            "letter": "O",
+            "label": "Open/Closed",
+            "status": "boundary",
+            "question": "What if we change databases or replace the Host client?",
+            "judgment": "The service reaches the database and the Host through separate collaborators. If you swap one out, run the same ordering and failure tests. Start with what callers need to keep working.",
+            "code": [
+              "manager",
+              "send"
+            ]
+          },
+          {
+            "letter": "L",
+            "label": "Liskov Substitution",
+            "status": "not-applicable",
+            "question": "Are we replacing one implementation with another?",
+            "judgment": "This change moves code into a private method on the same class. There’s no subtype to substitute here. Compare the actual behavior of both call paths in the refactor review.",
+            "code": [
+              "helper"
+            ]
+          },
+          {
+            "letter": "I",
+            "label": "Interface Segregation",
+            "status": "not-applicable",
+            "question": "Does a caller have to depend on methods it never uses?",
+            "judgment": "A look at approve() alone won’t tell you. Pick a client and the interface it uses. See which methods the client really needs before suggesting a narrower interface.",
+            "code": [
+              "adapter"
+            ]
+          },
+          {
+            "letter": "D",
+            "label": "Dependency Inversion",
+            "status": "boundary",
+            "question": "What does approve() need from Spring and the Host?",
+            "judgment": "The service receives a transaction manager and calls the Host through a gateway. The approval flow still decides when to open each transaction. If you replace the manager, check that it controls the same datasource as JdbcClient.",
+            "code": [
+              "manager",
+              "claim"
+            ]
+          }
+        ],
+        "proof": [
+          {
+            "kind": "test-source",
+            "title": "What happens when caller B arrives late?",
+            "text": "The test holds caller A at the fake Host, then starts caller B. By then A has already committed the claim. To see what happens when both callers read READY, you’ll need a test that pauses them before either update.",
+            "code": [
+              "concurrent-test"
+            ]
+          },
+          {
+            "kind": "test-source",
+            "title": "Does the gateway send again after an unclear reply?",
+            "text": "The gateway test counts one HTTP attempt when the response is ambiguous. That tells you what the gateway sent in this fixture. Whether the real Host accepted or deduplicated anything needs separate evidence.",
+            "code": [
+              "gateway-test"
+            ]
+          },
+          {
+            "kind": "proposed-test",
+            "title": "Can a reader see the claim before the Host proceeds?",
+            "text": "In an isolated test, turn off auto-commit for the writer. Pause both callers after they read READY. Let them try the update, hold the sender at the fake Host and read the row from another connection. Record when commit returns, what happens to the losing caller and how many requests reach the Host.",
+            "code": [
+              "commit-fixture"
+            ]
+          }
+        ],
+        "alternatives": [
+          {
+            "id": "retain",
+            "title": "Keep the explicit template",
+            "nature": "written",
+            "summary": "Leave the transaction in approve() so reviewers can see the commit before the Host call.",
+            "code": [
+              "claim",
+              "send"
+            ],
+            "decision": "Why is the longer method worth keeping? What evidence would make you move the update later?"
+          },
+          {
+            "id": "private-helper",
+            "title": "Extract a private annotated helper",
+            "nature": "proposed",
+            "summary": "The call site gets shorter. The call stays on the same object, so the update may only commit because of a connection setting.",
+            "code": [
+              "helper",
+              "send-after-helper"
+            ],
+            "decision": "Why could the current tests pass? What would you need to see to reject the change?"
+          },
+          {
+            "id": "managed-collaborator",
+            "title": "Extract a managed collaborator",
+            "nature": "proposed",
+            "summary": "Pass the exact reviewed claim to a separate Spring bean. Call it through its proxy and send only after its transaction commits.",
+            "code": [
+              "managed-claim"
+            ],
+            "decision": "Who owns the commit in this version? How would you check the wiring and what happens on failure before merging?"
+          }
+        ],
+        "dimensions": [
+          {
+            "name": "Correctness",
+            "values": [
+              "Spring commits the conditional update in an explicit transaction.",
+              "The private call bypasses Spring’s proxy.",
+              "Check that the call crosses the proxy and its transaction manager controls the datasource that receives the update."
+            ]
+          },
+          {
+            "name": "Security",
+            "values": [
+              "Authority and exact reviewed request are checked in the coordinator.",
+              "Keep the same checks and pass the same owner, version and digest to the helper.",
+              "Check that callers can’t reach the new bean in a way that skips the review checks."
+            ]
+          },
+          {
+            "name": "Reliability",
+            "values": [
+              "A second write saves the result. A lost reply stays visible as uncertainty.",
+              "The Host could accept the request before the app has a claim it can update with the result.",
+              "Keep the Host call outside the claim transaction. Test failures before the call and before saving the result."
+            ]
+          },
+          {
+            "name": "Maintainability",
+            "values": [
+              "The longer method shows the sequence in one place.",
+              "The call gets shorter, but the commit becomes harder to find.",
+              "The new bean gives the commit a clear owner and adds another dependency to wire."
+            ]
+          },
+          {
+            "name": "Extensibility",
+            "values": [
+              "Change the approval order in one place.",
+              "Any caller that reuses the helper inherits its reliance on the connection settings.",
+              "Other callers can reuse the bean if they meet the same contract."
+            ]
+          },
+          {
+            "name": "Modernization",
+            "values": [
+              "A replacement store must pass the same ordering tests.",
+              "Test the helper with the replacement pool’s connection settings before switching.",
+              "Test the new datasource and transaction manager together before switching."
+            ]
+          },
+          {
+            "name": "Downstream teams",
+            "values": [
+              "Every adapter gets the same approval rule and the same UNCERTAIN status.",
+              "Changing the pool could change what a team can promise its users.",
+              "Give other teams one verified contract so they can use the bean without coordinating the commit themselves."
+            ]
+          }
+        ],
+        "code": {
+          "managed-claim": {
+            "kind": "hypothetical",
+            "title": "Claim boundary through an injected bean",
+            "language": "java",
+            "note": "This sketch puts the caller and the claim method in separate Spring beans. The store still has to enforce the same conditions on the UPDATE. Check that the transaction manager for the annotation controls the datasource the store uses.",
+            "lines": [
+              "// Inside WorkbenchService.approve, after the review checks",
+              "claims.commitReviewedClaim(id, session.principalId(), expectedVersion, digest);",
+              "// The coordinator proceeds to the existing Host send only after this returns.",
+              "",
+              "@Transactional(propagation = Propagation.REQUIRES_NEW)",
+              "public void commitReviewedClaim(UUID id, String owner, long version, String digest) {",
+              "    int changed = claimStore.claimReady(id, owner, version, digest);",
+              "    if (changed != 1) throw conflict();",
+              "}"
+            ]
+          }
+        }
+      }
+    ]
   },
   "clinic": {
     "title": "Incident clinic",

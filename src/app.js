@@ -50,8 +50,8 @@ import { estateDatabasePolicy } from './policy/estate-database.js';
 import { createEstateDatabase } from './server/workbench/estate-database.js';
 import { estateAuthoringPolicy } from './policy/estate-authoring.js';
 import { createEstateAuthoring } from './server/workbench/estate-authoring.js';
-import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy, machineryCopy, declareCopy, learningCopy, learningCatalog, learningSources } from './content/workbench.js';
-import { learningSourcePolicy } from './policy/learning-source.js';
+import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy, machineryCopy, declareCopy, learningCopy, learningCatalog, learningSources, learningHints } from './content/workbench.js';
+import { learningSourcePolicy, sourceLanguage } from './policy/learning-source.js';
 import { createSfxApiClient } from './sfx-api/client.js';
 import { createIdentity } from './sfx-api/identity.js';
 import { createEstate, estateExample } from './sfx-api/estate.js';
@@ -435,6 +435,9 @@ export function createApp(opts) {
     // see a held or a missing file drawn as one.
     learningSources: opts.learningSources ?? learningSources,
     learningSourcePolicy,
+    learningSourceLanguage: sourceLanguage,
+    // The code tooltips' glossary (content/workbench-learning-hints), checked against the reader's languages at startup.
+    learningHints,
     projects: workbenchProjects,
     services: workbenchServices,
     providers: workbenchProviders,

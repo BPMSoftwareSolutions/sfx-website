@@ -55,6 +55,7 @@ export const SOURCE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/;
  *   | {kind: 'learning-lab', id: string, lab: string}
  *   | {kind: 'learning-review', id: string, review: string}
  *   | {kind: 'learning-source', id: string, course: string, name: string}
+ *   | {kind: 'learning-analysis', id: string, course: string, name: string}
  *   | {kind: 'projects'}
  *   | {kind: 'capabilities'}
  *   | {kind: 'network'}
@@ -116,6 +117,8 @@ export function workbenchPaths(base) {
     learningReview: (id, review) => `${base}/p/${id}/learning/reviews/${review}`,
     /** A course file in the source reader; ?from= the activity it was opened from, #L<n> a line. @param {string} id @param {string} course @param {string} name the file's own name */
     learningSource: (id, course, name) => `${base}/p/${id}/learning/courses/${course}/source/${name}`,
+    /** Analyze code: a course file's published investigation (designs/learning-studio v0.8). @param {string} id @param {string} course @param {string} name */
+    learningAnalysis: (id, course, name) => `${base}/p/${id}/learning/courses/${course}/source/${name}/analysis`,
     projects: () => `${base}/projects`,
     capabilities: () => `${base}/capabilities`,
     network: () => `${base}/network`,
@@ -256,7 +259,7 @@ export function workbenchPaths(base) {
  * @returns {WorkbenchRoute | null}
  */
 function learningRoute(id, rest) {
-  const [what, slug, sub, lesson] = rest;
+  const [what, slug, sub, lesson, view] = rest;
   if (rest.length === 0) return { kind: 'learning', id };
   if (rest.length === 1) return what === 'cases' ? { kind: 'learning-cases', id } : null;
   if (!LEARNING_ID.test(slug)) return null;
@@ -272,6 +275,9 @@ function learningRoute(id, rest) {
   }
   if (rest.length === 4 && what === 'courses' && sub === 'source' && SOURCE_NAME.test(lesson)) {
     return { kind: 'learning-source', id, course: slug, name: lesson };
+  }
+  if (rest.length === 5 && what === 'courses' && sub === 'source' && SOURCE_NAME.test(lesson) && view === 'analysis') {
+    return { kind: 'learning-analysis', id, course: slug, name: lesson };
   }
   return null;
 }

@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/learning-source/v1.json",
+  "$id": "https://www.sidefx.io/contracts/policy/learning-source/v2.json",
   "title": "Learning Studio source reader policy",
   "description": "How the Learning Studio reads and draws a course's pinned source (src/policy/learning-source.json, validated at load by src/policy/learning-source.js; designs/learning-studio, INTEGRATION.md v0.6): the bound on one retained file, and the declared language profiles of the one editor renderer (src/lib/source-syntax.js). A profile names the file extensions and Markdown fence names it reads, its tab stops (the indentation guides), whether it is drawn as code or as a document, and for code its grammar: ordered rules of a role and a pattern, tried at each position as a lexer does, and how a word's role is chosen. The grammar selects token roles for the Workbench's shared palette; it describes syntax only, never what a name binds to at run time.",
-  "$comment": "Adding a language is a data edit here (and its label in content/workbench-learning reader.languages). Patterns are JavaScript regular expressions compiled once at startup, sticky and without flags; an invalid one stops the server at startup. Patterns use non-capturing groups only.",
+  "$comment": "Adding a language is a data edit here (and its label in content/workbench-learning reader.languages). Patterns are JavaScript regular expressions compiled once at startup, sticky, and case-insensitive only in a grammar that says ignoreCase; an invalid one stops the server at startup. Patterns use non-capturing groups only. v2 (designs/learning-studio v0.9): a grammar may ignore case (PowerShell), and the README’s PowerShell fences are drawn in their own profile.",
   "type": "object",
   "additionalProperties": false,
   "required": ["$schema", "maxBytes", "languages"],
@@ -61,6 +61,10 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "ignoreCase": {
+              "type": "boolean",
+              "$comment": "v2: the language ignores case (PowerShell): every pattern matches in any case, and a word is looked up in lower case, so its word lists are written in lower case."
+            },
             "rules": {
               "type": "array",
               "minItems": 1,
