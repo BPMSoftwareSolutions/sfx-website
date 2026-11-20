@@ -751,9 +751,9 @@
       "label": "Fixture frame",
       "parent": "cell",
       "at": [
-        1.25,
+        0.88,
         0,
-        0.35
+        0
       ],
       "yaw": 0
     }
@@ -781,7 +781,7 @@
         0,
         0
       ],
-      "yaw": -20
+      "yaw": 0
     },
     {
       "id": "camera",
@@ -801,11 +801,11 @@
       "label": "Part",
       "frame": "cell",
       "at": [
-        -0.8,
+        -0.58,
         0,
-        0.8
+        0.58
       ],
-      "yaw": 0
+      "yaw": -135
     },
     {
       "id": "fixture",
@@ -851,7 +851,7 @@
       "parameter": "seat",
       "value": [
         0,
-        0.4,
+        0.327,
         0
       ],
       "frame": "fixture-frame",
@@ -882,6 +882,39 @@
       "owner": "part",
       "parameter": "part-number",
       "value": "PN-4471 (sample)"
+    },
+    {
+      "id": "envelope-extent",
+      "owner": "envelope",
+      "parameter": "extent",
+      "value": [
+        0.98,
+        1,
+        0.98
+      ],
+      "frame": "cell"
+    },
+    {
+      "id": "inspection-extent",
+      "owner": "inspection",
+      "parameter": "extent",
+      "value": [
+        0.36,
+        0.42,
+        0.32
+      ],
+      "frame": "cell"
+    },
+    {
+      "id": "keep-out-extent",
+      "owner": "keep-out",
+      "parameter": "extent",
+      "value": [
+        0.5,
+        0.5,
+        0.4
+      ],
+      "frame": "cell"
     }
   ],
   "annotations": [
@@ -902,9 +935,9 @@
       "label": "Inspection region",
       "frame": "cell",
       "at": [
-        -0.8,
+        -0.58,
         0,
-        0.8
+        0.58
       ]
     },
     {
@@ -926,7 +959,7 @@
       "from": "seat",
       "to": [
         0.8,
-        0.4,
+        0.327,
         -0.42
       ],
       "unit": "mm"
@@ -1095,6 +1128,145 @@
           "label": "Assumptions",
           "value": "Rigid part, friction 0.6, no contact damping (sample)"
         }
+      ],
+      "motion": [
+        {
+          "part": "arm",
+          "after": "g-controller-arm",
+          "seconds": 6,
+          "keys": [
+            {
+              "at": 0,
+              "joints": {
+                "turret": 0,
+                "shoulder": 0,
+                "elbow": 0,
+                "wrist": 0,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            },
+            {
+              "at": 0.16,
+              "joints": {
+                "turret": -135,
+                "shoulder": -37.39,
+                "elbow": 44.78,
+                "wrist": -7.4,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            },
+            {
+              "at": 0.3,
+              "joints": {
+                "turret": -135,
+                "shoulder": -46.54,
+                "elbow": 40.27,
+                "wrist": 6.27,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            },
+            {
+              "at": 0.36,
+              "joints": {
+                "turret": -135,
+                "shoulder": -46.54,
+                "elbow": 40.27,
+                "wrist": 6.27,
+                "twist": 0,
+                "grip-left": 0.046,
+                "grip-right": 0.046
+              }
+            },
+            {
+              "at": 0.5,
+              "joints": {
+                "turret": -135,
+                "shoulder": -37.39,
+                "elbow": 44.78,
+                "wrist": -7.4,
+                "twist": 0,
+                "grip-left": 0.046,
+                "grip-right": 0.046
+              }
+            },
+            {
+              "at": 0.7,
+              "joints": {
+                "turret": 0,
+                "shoulder": -44.94,
+                "elbow": 102.4,
+                "wrist": -57.46,
+                "twist": 0,
+                "grip-left": 0.046,
+                "grip-right": 0.046
+              }
+            },
+            {
+              "at": 0.8,
+              "joints": {
+                "turret": 0,
+                "shoulder": -39.95,
+                "elbow": 70.32,
+                "wrist": -30.37,
+                "twist": 0,
+                "grip-left": 0.046,
+                "grip-right": 0.046
+              }
+            },
+            {
+              "at": 0.86,
+              "joints": {
+                "turret": 0,
+                "shoulder": -39.95,
+                "elbow": 70.32,
+                "wrist": -30.37,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            },
+            {
+              "at": 0.92,
+              "joints": {
+                "turret": 0,
+                "shoulder": -44.94,
+                "elbow": 102.4,
+                "wrist": -57.46,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            },
+            {
+              "at": 1,
+              "joints": {
+                "turret": 0,
+                "shoulder": 0,
+                "elbow": 0,
+                "wrist": 0,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            }
+          ]
+        },
+        {
+          "part": "part",
+          "after": "g-controller-arm",
+          "seconds": 6,
+          "carry": {
+            "by": "arm",
+            "from": 0.36,
+            "to": 0.83
+          }
+        }
       ]
     },
     {
@@ -1155,6 +1327,145 @@
             }
           ]
         }
+      ],
+      "motion": [
+        {
+          "part": "arm",
+          "after": "g-controller-arm",
+          "seconds": 6,
+          "keys": [
+            {
+              "at": 0,
+              "joints": {
+                "turret": 0,
+                "shoulder": 0,
+                "elbow": 0,
+                "wrist": 0,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            },
+            {
+              "at": 0.16,
+              "joints": {
+                "turret": -135,
+                "shoulder": -37.39,
+                "elbow": 44.78,
+                "wrist": -7.4,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            },
+            {
+              "at": 0.3,
+              "joints": {
+                "turret": -135,
+                "shoulder": -46.54,
+                "elbow": 40.27,
+                "wrist": 6.27,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            },
+            {
+              "at": 0.36,
+              "joints": {
+                "turret": -135,
+                "shoulder": -46.54,
+                "elbow": 40.27,
+                "wrist": 6.27,
+                "twist": 0,
+                "grip-left": 0.046,
+                "grip-right": 0.046
+              }
+            },
+            {
+              "at": 0.5,
+              "joints": {
+                "turret": -135,
+                "shoulder": -37.39,
+                "elbow": 44.78,
+                "wrist": -7.4,
+                "twist": 0,
+                "grip-left": 0.046,
+                "grip-right": 0.046
+              }
+            },
+            {
+              "at": 0.7,
+              "joints": {
+                "turret": 0,
+                "shoulder": -44.94,
+                "elbow": 102.4,
+                "wrist": -57.46,
+                "twist": 0,
+                "grip-left": 0.046,
+                "grip-right": 0.046
+              }
+            },
+            {
+              "at": 0.8,
+              "joints": {
+                "turret": 0,
+                "shoulder": -39.95,
+                "elbow": 70.32,
+                "wrist": -30.37,
+                "twist": 0,
+                "grip-left": 0.046,
+                "grip-right": 0.046
+              }
+            },
+            {
+              "at": 0.86,
+              "joints": {
+                "turret": 0,
+                "shoulder": -39.95,
+                "elbow": 70.32,
+                "wrist": -30.37,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            },
+            {
+              "at": 0.92,
+              "joints": {
+                "turret": 0,
+                "shoulder": -44.94,
+                "elbow": 102.4,
+                "wrist": -57.46,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            },
+            {
+              "at": 1,
+              "joints": {
+                "turret": 0,
+                "shoulder": 0,
+                "elbow": 0,
+                "wrist": 0,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            }
+          ]
+        },
+        {
+          "part": "part",
+          "after": "g-controller-arm",
+          "seconds": 6,
+          "carry": {
+            "by": "arm",
+            "from": 0.36,
+            "to": 0.83
+          }
+        }
       ]
     },
     {
@@ -1205,6 +1516,145 @@
               "value": "INSUFFICIENT_EVIDENCE"
             }
           ]
+        }
+      ],
+      "motion": [
+        {
+          "part": "arm",
+          "after": "g-controller-arm",
+          "seconds": 6,
+          "keys": [
+            {
+              "at": 0,
+              "joints": {
+                "turret": 0,
+                "shoulder": 0,
+                "elbow": 0,
+                "wrist": 0,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            },
+            {
+              "at": 0.16,
+              "joints": {
+                "turret": -135,
+                "shoulder": -37.39,
+                "elbow": 44.78,
+                "wrist": -7.4,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            },
+            {
+              "at": 0.3,
+              "joints": {
+                "turret": -135,
+                "shoulder": -46.54,
+                "elbow": 40.27,
+                "wrist": 6.27,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            },
+            {
+              "at": 0.36,
+              "joints": {
+                "turret": -135,
+                "shoulder": -46.54,
+                "elbow": 40.27,
+                "wrist": 6.27,
+                "twist": 0,
+                "grip-left": 0.046,
+                "grip-right": 0.046
+              }
+            },
+            {
+              "at": 0.5,
+              "joints": {
+                "turret": -135,
+                "shoulder": -37.39,
+                "elbow": 44.78,
+                "wrist": -7.4,
+                "twist": 0,
+                "grip-left": 0.046,
+                "grip-right": 0.046
+              }
+            },
+            {
+              "at": 0.7,
+              "joints": {
+                "turret": 0,
+                "shoulder": -44.94,
+                "elbow": 102.4,
+                "wrist": -57.46,
+                "twist": 0,
+                "grip-left": 0.046,
+                "grip-right": 0.046
+              }
+            },
+            {
+              "at": 0.8,
+              "joints": {
+                "turret": 0,
+                "shoulder": -39.95,
+                "elbow": 70.32,
+                "wrist": -30.37,
+                "twist": 0,
+                "grip-left": 0.046,
+                "grip-right": 0.046
+              }
+            },
+            {
+              "at": 0.86,
+              "joints": {
+                "turret": 0,
+                "shoulder": -39.95,
+                "elbow": 70.32,
+                "wrist": -30.37,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            },
+            {
+              "at": 0.92,
+              "joints": {
+                "turret": 0,
+                "shoulder": -44.94,
+                "elbow": 102.4,
+                "wrist": -57.46,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            },
+            {
+              "at": 1,
+              "joints": {
+                "turret": 0,
+                "shoulder": 0,
+                "elbow": 0,
+                "wrist": 0,
+                "twist": 0,
+                "grip-left": 0,
+                "grip-right": 0
+              }
+            }
+          ]
+        },
+        {
+          "part": "part",
+          "after": "g-controller-arm",
+          "seconds": 6,
+          "carry": {
+            "by": "arm",
+            "from": 0.36,
+            "to": 0.83
+          }
         }
       ]
     },

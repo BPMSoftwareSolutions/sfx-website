@@ -26,21 +26,6 @@
             "color": "dark"
           },
           {
-            "mesh": "ring",
-            "at": [
-              0,
-              0.15,
-              0
-            ],
-            "size": [
-              0.55,
-              0.12,
-              0.55
-            ],
-            "color": "blue",
-            "glow": 0.4
-          },
-          {
             "mesh": "sphere",
             "at": [
               0,
@@ -56,46 +41,157 @@
             "glow": 0.5
           },
           {
-            "mesh": "cone",
+            "mesh": "cylinder",
             "at": [
-              0.55,
-              0.17,
-              0.04
-            ],
-            "size": [
-              0.06,
-              0.14,
-              0.06
-            ],
-            "color": "blue",
-            "rotate": [
-              1.5708,
               0,
+              0.2,
               0
             ],
-            "glow": 0.6
-          },
-          {
-            "mesh": "cone",
-            "at": [
-              -0.55,
-              0.17,
-              -0.04
-            ],
             "size": [
-              0.06,
-              0.14,
-              0.06
+              0.03,
+              0.12,
+              0.03
             ],
-            "color": "blue",
-            "rotate": [
-              -1.5708,
-              0,
-              0
-            ],
-            "glow": 0.6
+            "color": "metal"
           }
-        ]
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "sweep",
+              "label": "Sweep",
+              "type": "revolute",
+              "axis": "y",
+              "at": [
+                0,
+                0.15,
+                0
+              ],
+              "min": -180,
+              "max": 180,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "ring",
+                  "at": [
+                    0,
+                    0.15,
+                    0
+                  ],
+                  "size": [
+                    0.55,
+                    0.12,
+                    0.55
+                  ],
+                  "color": "blue",
+                  "glow": 0.4
+                },
+                {
+                  "mesh": "cone",
+                  "at": [
+                    0.55,
+                    0.17,
+                    0.04
+                  ],
+                  "size": [
+                    0.06,
+                    0.14,
+                    0.06
+                  ],
+                  "color": "blue",
+                  "rotate": [
+                    1.5708,
+                    0,
+                    0
+                  ],
+                  "glow": 0.6
+                },
+                {
+                  "mesh": "cone",
+                  "at": [
+                    -0.55,
+                    0.17,
+                    -0.04
+                  ],
+                  "size": [
+                    0.06,
+                    0.14,
+                    0.06
+                  ],
+                  "color": "blue",
+                  "rotate": [
+                    -1.5708,
+                    0,
+                    0
+                  ],
+                  "glow": 0.6
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Sweep",
+              "seconds": 1.4,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "sweep": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "sweep": 60
+                  }
+                },
+                {
+                  "at": 0.7,
+                  "joints": {
+                    "sweep": -60
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "sweep": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Overreach",
+              "seconds": 0.8,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "sweep": 0
+                  }
+                },
+                {
+                  "at": 0.35,
+                  "joints": {
+                    "sweep": 110
+                  }
+                },
+                {
+                  "at": 0.55,
+                  "joints": {
+                    "sweep": 95
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "sweep": 100
+                  }
+                }
+              ]
+            }
+          }
+        }
       },
       "volumes": [
         {
@@ -111,7 +207,8 @@
             0.8
           ],
           "color": "blue",
-          "opacity": 0.1
+          "opacity": 0.1,
+          "sizedBy": "extent"
         }
       ],
       "ports": [],
@@ -234,33 +331,129 @@
             "mesh": "box",
             "at": [
               0,
-              0.14,
+              0.125,
               0
             ],
             "size": [
-              0.4,
+              0.12,
               0.02,
-              0.03
+              0.12
             ],
-            "color": "teal",
-            "glow": 0.4
-          },
-          {
-            "mesh": "box",
-            "at": [
-              0,
-              0.14,
-              0
-            ],
-            "size": [
-              0.03,
-              0.02,
-              0.4
-            ],
-            "color": "teal",
-            "glow": 0.4
+            "color": "dark"
           }
-        ]
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "scan",
+              "label": "Scan",
+              "type": "revolute",
+              "axis": "y",
+              "at": [
+                0,
+                0.14,
+                0
+              ],
+              "min": -45,
+              "max": 45,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    0,
+                    0.14,
+                    0
+                  ],
+                  "size": [
+                    0.4,
+                    0.02,
+                    0.03
+                  ],
+                  "color": "teal",
+                  "glow": 0.4
+                },
+                {
+                  "mesh": "box",
+                  "at": [
+                    0,
+                    0.14,
+                    0
+                  ],
+                  "size": [
+                    0.03,
+                    0.02,
+                    0.4
+                  ],
+                  "color": "teal",
+                  "glow": 0.4
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Scan",
+              "seconds": 1.4,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "scan": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "scan": 40
+                  }
+                },
+                {
+                  "at": 0.7,
+                  "joints": {
+                    "scan": -40
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "scan": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Miss",
+              "seconds": 0.8,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "scan": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "scan": 45
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "scan": 38
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "scan": 42
+                  }
+                }
+              ]
+            }
+          }
+        }
       },
       "volumes": [
         {
@@ -276,7 +469,8 @@
             0.7
           ],
           "color": "teal",
-          "opacity": 0.1
+          "opacity": 0.1,
+          "sizedBy": "extent"
         }
       ],
       "ports": [],
@@ -320,34 +514,6 @@
                 "dark",
                 "stop",
                 0.3
-              ]
-            }
-          },
-          {
-            "mesh": "box",
-            "at": [
-              -0.3,
-              0.15,
-              0
-            ],
-            "size": [
-              0.05,
-              0.02,
-              1
-            ],
-            "color": "stop",
-            "rotate": [
-              0,
-              0.785,
-              0
-            ],
-            "glow": 0.4,
-            "repeat": {
-              "count": 4,
-              "step": [
-                0.2,
-                0,
-                0
               ]
             }
           },
@@ -443,7 +609,117 @@
               ]
             }
           }
-        ]
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "stripes",
+              "label": "Stripes",
+              "type": "prismatic",
+              "axis": "x",
+              "at": [
+                0,
+                0.15,
+                0
+              ],
+              "min": 0,
+              "max": 0.1,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    -0.3,
+                    0.15,
+                    0
+                  ],
+                  "size": [
+                    0.05,
+                    0.02,
+                    1
+                  ],
+                  "color": "stop",
+                  "rotate": [
+                    0,
+                    0.785,
+                    0
+                  ],
+                  "glow": 0.4,
+                  "repeat": {
+                    "count": 4,
+                    "step": [
+                      0.2,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Warn",
+              "seconds": 1.2,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "stripes": 0
+                  }
+                },
+                {
+                  "at": 0.35,
+                  "joints": {
+                    "stripes": 0.1
+                  }
+                },
+                {
+                  "at": 0.7,
+                  "joints": {
+                    "stripes": 0
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "stripes": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Breach",
+              "seconds": 0.7,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "stripes": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "stripes": 0.1
+                  }
+                },
+                {
+                  "at": 0.5,
+                  "joints": {
+                    "stripes": 0.03
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "stripes": 0.1
+                  }
+                }
+              ]
+            }
+          }
+        }
       },
       "volumes": [
         {
@@ -465,7 +741,8 @@
               0.2
             ]
           },
-          "opacity": 0.14
+          "opacity": 0.14,
+          "sizedBy": "extent"
         }
       ],
       "ports": [],

@@ -81,6 +81,21 @@
     "declaredShort": "Declared",
     "unitMm": "mm",
     "unitDeg": "deg",
+    "unitUnits": "units",
+    "howItMoves": "How it moves",
+    "jointRevolute": "Turns",
+    "jointPrismatic": "Slides",
+    "jointRange": "Range",
+    "jointHome": "Home",
+    "jointNote": "Posing it here changes nothing kept and commands no equipment. Equipment moves only through a run a person approves.",
+    "triggerArrive": "When the flow reaches it",
+    "triggerSelect": "When it is picked",
+    "triggerConnect": "When a wire reaches it",
+    "triggerSuccess": "When it succeeds",
+    "triggerFailure": "When it fails",
+    "triggerUncertain": "When the outcome is uncertain",
+    "triggerRefused": "When it is refused",
+    "triggerBoard": "Its operations move one after another, in their declared order, when something happens to it.",
     "onlyEstateChecks": "Only the estate's check says whether this wire holds. Until then it is your claim.",
     "noPorts": "This kind connects to nothing.",
     "paramsNone": "This kind has no parameters.",
@@ -631,7 +646,11 @@
     "keyTilt": 5,
     "zoomKey": 1.25,
     "wheel": 0.0016,
-    "wheelPinch": 0.006
+    "wheelPinch": 0.006,
+    "jointStep": {
+      "revolute": 1,
+      "prismatic": 0.001
+    }
   },
   "tools": [
     {
@@ -733,5 +752,16 @@
       "group": "history",
       "change": "redo"
     }
-  ]
+  ],
+  "triggers": {
+    "arrive": "run",
+    "select": "run",
+    "connect": "run",
+    "failure": "fault",
+    "uncertain": "fault",
+    "refused": "fault"
+  },
+  "cascade": {
+    "stagger": 0.12
+  }
 }

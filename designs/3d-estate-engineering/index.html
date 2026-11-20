@@ -94,7 +94,7 @@ footer { margin: 64px 0 40px; padding-top: 16px; border-top: 1px solid var(--lin
     </div>
   </div>
   <nav class="toc" aria-label="On this page">
-    <a href="#pages">1. The pages</a><a href="#gestures">2. What each gesture changes</a><a href="#kinds">3. Every kind</a><a href="#today">4. What exists today</a><a href="#contracts">5. Contracts</a><a href="#read">6. What I read</a><a href="#cost">7. Cost</a><a href="#next">8. Not built yet</a><a href="#check">9. Check it</a>
+    <a href="#pages">1. The pages</a><a href="#gestures">2. What each gesture changes</a><a href="#kinds">3. Every kind</a><a href="#moves">3b. What moves</a><a href="#today">4. What exists today</a><a href="#contracts">5. Contracts</a><a href="#read">6. What I read</a><a href="#cost">7. Cost</a><a href="#next">8. Not built yet</a><a href="#check">9. Check it</a>
   </nav>
 </header>
 
@@ -118,6 +118,32 @@ footer { margin: 64px 0 40px; padding-top: 16px; border-top: 1px solid var(--lin
   <div class="kinds" data-kinds></div>
 </section>
 
+<section id="moves">
+  <h2>3b. What moves, and from where</h2>
+  <p>Every kind declares a rig: joints that turn or slide, each carrying its parts and kept to its range, and two actions of its own, <b>run</b> (its working motion) and <b>fault</b> (how it fails). The catalog's triggers say what plays which: the flow reaching a part, a pick, a wire drawn to it, and an outcome's failure, uncertain or refused light. A capability's board passes its trigger to its operations in their declared order, so a board comes alive as the run reaches it. The renderer composes the joints from values and holds no motion of its own.</p>
+  <p>You confirmed the arm and the press as the exemplars and approved rigging every kind. Every other rig is data under that contract, checked by computation alone: every kind declares what each trigger plays, and every joint is attached where its parts meet. No agent looked at each one. They are yours to try: <b>Every kind</b>, step 5, freezes the whole vocabulary partway through its run.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>On these pages</h3>
+      <ul>
+        <li><b>The robot arm</b> (A cell and its logic, step 7) plays back the motion the exercise kept: it turns to the part, grips it, swings and seats it on the fixture, and the flow waits while it moves. The part rides the gripper from grip to release and comes to rest on the seat. Its stand stays where it was.</li>
+        <li><b>Every machine of c1's circuit</b> (A run becomes an assembly, step 7) runs when the replay's dot reaches its operation, and every board the run calls comes alive in its turn (step 8).</li>
+        <li><b>Any rigged part</b> can be posed with the inspector's sliders, on the sheet as well (Every kind, step 4).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Where the values come from</h3>
+      <ul>
+        <li>A kind's own action, played when a trigger reaches the part: the flow, a pick, a wire, or the outcome's light.</li>
+        <li>A motion an exercise or a run kept: the joint states a cell's controller reports, or a simulation's output. The arm's here is a sample.</li>
+        <li>A pose you try in the inspector, which changes nothing kept.</li>
+      </ul>
+      <p style="margin-top:10px">It never runs the other way. Moving the drawing commands no equipment. Equipment moves only through a run a person approves, and the cell's own controller keeps the real-time loop.</p>
+    </div>
+  </div>
+  <p style="margin-top:14px">The arm's motion is solved from the cell's declared geometry by <code>scripts/arm-motion.mjs</code>. It takes the arm's rig, where the part stands and is held, and the fixture's seat parameter in its frame. Each target is checked by forward kinematics with the renderer's own conventions and hit to within a millionth of a unit, with the gripper upright and every joint inside its range. The cell was laid out so the part and the seat are inside the arm's reach and its envelope. The envelope, the inspection region and the keep-out zone are each drawn as large as their extent parameter says.</p>
+</section>
+
 <section id="today">
   <h2>4. What exists today, and what this design adds</h2>
   <div class="grid2">
@@ -137,6 +163,7 @@ footer { margin: 64px 0 40px; padding-top: 16px; border-top: 1px solid var(--lin
         <li>Parameters as part of the meaning, with a unit and a frame where they are spatial.</li>
         <li>A cell's frames, bodies and spaces as part of the meaning.</li>
         <li>The exploded view, one number in the layout.</li>
+        <li>Rigs on kinds, and the motion an exercise or a run keeps. Today the estate keeps no joint states for this consumer; a cell's controller would report them as evidence of its run.</li>
         <li>Substituting a provider. The estate has no compatibility answer for it yet, so the page offers nothing it would have to judge itself.</li>
       </ul>
     </div>
@@ -148,10 +175,10 @@ footer { margin: 64px 0 40px; padding-top: 16px; border-top: 1px solid var(--lin
   <h2>5. The contracts that hold a build to this design</h2>
   <p>Drafts, in <a href="contracts/">contracts/</a>. Nothing is registered until you approve the design. Then each goes to its contract at its next version with the build.</p>
   <div class="scroll"><table><thead><tr><th>Draft</th><th>Pins</th></tr></thead><tbody>
-    <tr><td><a href="contracts/estate-kinds.draft.schema.json">estate-kinds</a></td><td>What a kind declares: its object in the Spatial vocabulary's own grammar, where its ports sit, its parameters, the edits it permits, and whether the estate declares it or this design proposes it.</td></tr>
+    <tr><td><a href="contracts/estate-kinds.draft.schema.json">estate-kinds</a></td><td>What a kind declares: its object in the Spatial vocabulary's own grammar, where its ports sit, its parameters, the edits it permits, how it moves (its rig: joints, a tool, actions), where it is held, and whether the estate declares it or this design proposes it.</td></tr>
     <tr><td><a href="contracts/estate-catalog.draft.schema.json">estate-catalog</a></td><td>Every setting the scene adds: nesting, sockets, wire states, link kinds, lights, volumes, frames, dimensions, handles, ghosts, explode, drag, flow, camera, tools and the shared words.</td></tr>
-    <tr><td><a href="contracts/estate-assembly.draft.schema.json">estate-assembly</a></td><td>One scene's view data: the candidate in the composer's own shape, what is read by reference to draw it, and the layout apart.</td></tr>
-    <tr><td><a href="contracts/estate-screen.draft.schema.json">estate-screen</a></td><td>A page's words, tools and states. The script holds no word and no state of its own.</td></tr>
+    <tr><td><a href="contracts/estate-assembly.draft.schema.json">estate-assembly</a></td><td>One scene's view data: the candidate in the composer's own shape, what is read by reference to draw it, what an exercise or a run kept (its motion included), and the layout apart.</td></tr>
+    <tr><td><a href="contracts/estate-screen.draft.schema.json">estate-screen</a></td><td>A page's words, tools and states, a still moment of a flow and a pose to try. The script holds no word and no state of its own.</td></tr>
     <tr><td><a href="contracts/estate-changes.draft.schema.json">estate-changes</a></td><td>The table in section 2: each gesture, its layer and what carries it today.</td></tr>
     <tr><td><a href="contracts/screen-facts.draft.schema.json">screen-facts</a></td><td>What you see on the pages, and what is computed on every render.</td></tr>
     <tr><td><a href="contracts/trial.draft.schema.json">trial</a>, <a href="contracts/verified.draft.schema.json">verified</a></td><td>The pages built before you confirm, and your approval by digest.</td></tr>

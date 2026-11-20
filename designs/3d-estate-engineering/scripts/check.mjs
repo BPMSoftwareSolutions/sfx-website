@@ -7,6 +7,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { approvalState, design, makeAjv, pageScripts, readJson, root } from './approval.mjs';
+import { rigFindings } from './rig-checks.mjs';
 
 const read = (file) => (existsSync(join(design, file)) ? readFileSync(join(design, file), 'utf8') : '');
 const dir = (d) => (existsSync(join(design, d)) ? readdirSync(join(design, d)) : []);
@@ -16,6 +17,10 @@ const trial = existsSync(join(design, 'data/trial.json')) ? readJson(join(design
 const trialPages = trial ? [...trial.pages, trial.sheet] : [];
 const pageFiles = () => dir('screens').filter((f) => f.endsWith('.html'));
 const stripC = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
+const catalogNow = readJson(join(design, 'data/catalog.json'));
+const kindsNow = Object.assign({}, ...catalogNow.families.map((f) => readJson(join(design, 'data/kinds', `${f}.json`)).kinds));
+const rigs = rigFindings(kindsNow, catalogNow.triggers);
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 const checks = {
   'approval-current': () => (state.approved || !state.exists ? done([], state.text) : done([state.text], '')),
@@ -86,6 +91,8 @@ const checks = {
     }
     return done(bad, `${pages.length} page(s) keep the app's shell and load the five scripts in order`);
   },
+  'kinds-move': () => done(rigs.moves, `${count(Object.keys(kindsNow).length, 'kind')} move when triggered (${[...new Set(Object.values(catalogNow.triggers))].join(', ')})`),
+  'rigs-attached': () => done(rigs.attached, `${count(Object.values(kindsNow).reduce((n, k) => n + (k.object.rig ? k.object.rig.joints.length : 0), 0), 'joint')} attached where their parts meet`),
   'trial-only': () => {
     if (state.approved) return done([], 'approved: every screen may be drawn');
     const allowed = new Set(trialPages.flatMap((p) => [p, `estate-data-${p.replace(/\.html$/, '')}.js`]));

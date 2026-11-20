@@ -209,3 +209,25 @@ ol.ee-ops { padding-left: 20px; list-style: decimal; }
 .ee-circuit-scenario { margin: 8px 0 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .ee-circuit { margin: 0; padding-left: 20px; font-size: 12.5px; line-height: 1.6; }
 .ee-circuit-kind { color: var(--muted); }
+
+/* How a rigged part moves: one row a joint, its name, kind and range over a slider and its value. */
+.ee-moves { margin: 4px 0 8px; }
+.ee-joints { display: grid; gap: 8px; margin: 6px 0; }
+.ee-joint { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 12.5px; line-height: 1.4; }
+.ee-joint-name { font-weight: 600; }
+.ee-joint-type { color: var(--muted); text-align: right; }
+.ee-joint-range { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 6px; font-size: 11.5px; color: var(--muted); }
+.ee-joint-ctl { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(64px, auto); align-items: center; gap: 10px; }
+.ee-joint-input { width: 100%; min-width: 0; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.ee-joint-input:disabled { opacity: .4; cursor: default; }
+.ee-joint-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ee-joint-val { text-align: right; white-space: nowrap; }
+.ee-moves .ee-actions :disabled { opacity: .4; cursor: default; }
+.ee-triggers { display: grid; gap: 4px; margin: 6px 0; padding: 0; list-style: none; font-size: 12.5px; line-height: 1.4; }
+.ee-trigger { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.ee-trigger-when { color: var(--muted); }
+.ee-trigger-does { font-weight: 600; }
+@media (max-width: 767px) {
+	.ee-joint-input { height: 44px; }
+	.ee-moves .ee-actions .wb-btn { min-height: 44px; }
+}

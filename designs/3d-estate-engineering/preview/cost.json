@@ -7,8 +7,8 @@
         "gzip": 15294
       },
       "data": {
-        "raw": 126019,
-        "gzip": 23334
+        "raw": 158356,
+        "gzip": 28557
       },
       "loads": {
         "public/css/site.css": {
@@ -44,8 +44,8 @@
           "gzip": 13064
         },
         "designs/3d-estate-engineering/scripts/estate.css": {
-          "raw": 18045,
-          "gzip": 3863
+          "raw": 19734,
+          "gzip": 4132
         },
         "designs/sidefx-learning-studio-spatial-v05/screens/spatial-objects.js": {
           "raw": 51288,
@@ -56,21 +56,21 @@
           "gzip": 12829
         },
         "designs/3d-estate-engineering/screens/estate-data-derived-assembly.js": {
-          "raw": 126019,
-          "gzip": 23334
+          "raw": 158356,
+          "gzip": 28557
         },
         "designs/3d-estate-engineering/scripts/estate-renderer.js": {
-          "raw": 48913,
-          "gzip": 16026
+          "raw": 56475,
+          "gzip": 18562
         },
         "designs/3d-estate-engineering/scripts/estate.js": {
-          "raw": 55554,
-          "gzip": 17063
+          "raw": 66669,
+          "gzip": 20707
         }
       },
       "total": {
-        "raw": 962560,
-        "gzip": 208199
+        "raw": 1015263,
+        "gzip": 219871
       }
     },
     "workcell.html": {
@@ -79,8 +79,8 @@
         "gzip": 15267
       },
       "data": {
-        "raw": 99402,
-        "gzip": 19547
+        "raw": 135317,
+        "gzip": 25066
       },
       "loads": {
         "public/css/site.css": {
@@ -116,8 +116,8 @@
           "gzip": 13064
         },
         "designs/3d-estate-engineering/scripts/estate.css": {
-          "raw": 18045,
-          "gzip": 3863
+          "raw": 19734,
+          "gzip": 4132
         },
         "designs/sidefx-learning-studio-spatial-v05/screens/spatial-objects.js": {
           "raw": 51288,
@@ -128,21 +128,21 @@
           "gzip": 12829
         },
         "designs/3d-estate-engineering/screens/estate-data-workcell.js": {
-          "raw": 99402,
-          "gzip": 19547
+          "raw": 135317,
+          "gzip": 25066
         },
         "designs/3d-estate-engineering/scripts/estate-renderer.js": {
-          "raw": 48913,
-          "gzip": 16026
+          "raw": 56475,
+          "gzip": 18562
         },
         "designs/3d-estate-engineering/scripts/estate.js": {
-          "raw": 55554,
-          "gzip": 17063
+          "raw": 66669,
+          "gzip": 20707
         }
       },
       "total": {
-        "raw": 935831,
-        "gzip": 204385
+        "raw": 992112,
+        "gzip": 216353
       }
     },
     "kinds.html": {
@@ -151,8 +151,8 @@
         "gzip": 15242
       },
       "data": {
-        "raw": 81263,
-        "gzip": 15676
+        "raw": 112966,
+        "gzip": 20881
       },
       "loads": {
         "public/css/site.css": {
@@ -188,8 +188,8 @@
           "gzip": 13064
         },
         "designs/3d-estate-engineering/scripts/estate.css": {
-          "raw": 18045,
-          "gzip": 3863
+          "raw": 19734,
+          "gzip": 4132
         },
         "designs/sidefx-learning-studio-spatial-v05/screens/spatial-objects.js": {
           "raw": 51288,
@@ -200,21 +200,21 @@
           "gzip": 12829
         },
         "designs/3d-estate-engineering/screens/estate-data-kinds.js": {
-          "raw": 81263,
-          "gzip": 15676
+          "raw": 112966,
+          "gzip": 20881
         },
         "designs/3d-estate-engineering/scripts/estate-renderer.js": {
-          "raw": 48913,
-          "gzip": 16026
+          "raw": 56475,
+          "gzip": 18562
         },
         "designs/3d-estate-engineering/scripts/estate.js": {
-          "raw": 55554,
-          "gzip": 17063
+          "raw": 66669,
+          "gzip": 20707
         }
       },
       "total": {
-        "raw": 917608,
-        "gzip": 200489
+        "raw": 969677,
+        "gzip": 212143
       }
     }
   },
@@ -228,8 +228,8 @@
       "cells": 105
     },
     "workcell": {
-      "raw": 14685,
-      "gzip": 3287,
+      "raw": 19114,
+      "gzip": 3640,
       "cards": 6,
       "bindings": 5,
       "links": 26,

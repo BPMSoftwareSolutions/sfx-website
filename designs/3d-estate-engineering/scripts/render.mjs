@@ -116,7 +116,7 @@ const kindIds = Object.keys(kind);
 const hash = (v) => JSON.stringify(v);
 const drawn = Object.values(kind).map((k) => {
   if ('type' in k.object) { is(Object.keys(vocabulary), k.object.type, `kind ${k.id} borrows`); return `${k.id} draws ${hash(vocabulary[k.object.type]?.parts)}`; }
-  return `${k.id} draws ${hash(k.object.parts)}`;
+  return `${k.id} draws ${hash([k.object.parts, k.object.rig?.joints.map((j) => j.parts) ?? []])}`;
 });
 {
   const seen = new Map();
@@ -124,6 +124,30 @@ const drawn = Object.values(kind).map((k) => {
     const [id, parts] = [entry.split(' draws ')[0], entry.split(' draws ').slice(1).join(' draws ')];
     if (seen.has(parts)) fail.push(`kinds ${seen.get(parts)} and ${id} draw the same object`); else seen.set(parts, id);
   }
+}
+
+// Rigs: each joint after its parent and its home inside its range; the tool and every action name the kind's own joints, inside their ranges.
+const rangeOf = (rig) => Object.fromEntries(rig.joints.map((j) => [j.id, { type: 'number', minimum: j.min, maximum: j.max }]));
+const holdsKeys = (rig, keys, where) => {
+  holds({ type: 'array', items: { properties: { joints: { propertyNames: { enum: rig.joints.map((j) => j.id) }, properties: rangeOf(rig) } } } }, keys, where);
+  const at = keys.map((x) => x.at);
+  if (at[0] !== 0 || at.at(-1) !== 1 || at.some((v, i) => i && v < at[i - 1])) fail.push(`${where}: keys run from at 0 to at 1, in order`);
+};
+for (const k of Object.values(kind)) {
+  const rig = !('type' in k.object) && k.object.rig;
+  for (const v of k.volumes ?? []) if (v.joint !== undefined) is(rig ? rig.joints.map((j) => j.id) : [], v.joint, `kind ${k.id} volume joint`);
+  for (const port of k.ports) if (port.joint !== undefined) is(rig ? rig.joints.map((j) => j.id) : [], port.joint, `kind ${k.id} port ${port.id} joint`);
+  for (const v of k.volumes ?? []) if (v.sizedBy !== undefined) is(k.parameters.items.filter((q) => q.type === 'region').map((q) => q.id), v.sizedBy, `kind ${k.id} volume sizedBy (a region parameter of the kind)`);
+  if (!rig) continue;
+  const ids = rig.joints.map((j) => j.id);
+  holds({ uniqueItems: true }, ids, `kind ${k.id} joint ids`);
+  rig.joints.forEach((j, i) => {
+    if (j.parent !== undefined) is(ids.slice(0, i), j.parent, `kind ${k.id} joint ${j.id} parent (a joint before it)`);
+    holds({ type: 'number', minimum: j.min, maximum: j.max }, j.home, `kind ${k.id} joint ${j.id} home (inside its range)`);
+    if (!(j.min < j.max)) fail.push(`kind ${k.id} joint ${j.id}: min is below max`);
+  });
+  if (rig.tool) is(ids, rig.tool.joint, `kind ${k.id} tool joint`);
+  for (const [name, a] of Object.entries(rig.actions ?? {})) holdsKeys(rig, a.keys, `kind ${k.id} action ${name}`);
 }
 
 // Colors: a name of the spatial palette; "tint" only inside an object's parts, volumes and miniature.
@@ -199,8 +223,22 @@ for (const [id, a] of Object.entries(assemblies)) {
   // Every reference resolves to an id of the assembly.
   for (const l of a.links) { is(ids, l.from, `${at} link ${l.id} from`); is(ids, l.to, `${at} link ${l.id} to`); }
   for (const f of a.flows ?? []) for (const step of f.steps) for (const ref of step) is(ids, ref, `${at} flow ${f.id} step`);
+  const rigOfPart = (ref) => { const k = kind[kindOf.get(ref)]; return k && !('type' in k.object) ? k.object.rig : undefined; };
   for (const o of a.outcomes ?? []) {
     is(flowIds, o.flow, `${at} outcome ${o.id} flow`);
+    const items = (a.flows ?? []).find((f) => f.id === o.flow)?.steps.flat() ?? [];
+    for (const m of o.motion ?? []) {
+      const w = `${at} outcome ${o.id} motion ${m.part}`;
+      is((a.bodies ?? []).map((b) => b.id), m.part, `${w} part (a body)`);
+      is(items, m.after, `${w} after (an item of the outcome's flow)`);
+      if (m.keys) { const rig = rigOfPart(m.part); if (rig) holdsKeys(rig, m.keys, w); else fail.push(`${w}: its kind has no rig`); }
+      if (m.carry) {
+        if (!kind[kindOf.get(m.part)]?.object.hold) fail.push(`${w}: its kind declares no hold`);
+        if (!rigOfPart(m.carry.by)?.tool) fail.push(`${w}: ${m.carry.by} has no tool to carry it`);
+        if (!(m.carry.from < m.carry.to)) fail.push(`${w}: it is gripped before it is released`);
+        if (!(o.motion ?? []).some((x) => x.part === m.carry.by && x.keys)) fail.push(`${w}: ${m.carry.by} keeps no motion in this outcome`);
+      }
+    }
     for (const ref of Object.keys(o.lights)) is(ids, ref, `${at} outcome ${o.id} lights`);
     for (const e of o.evidence) is(ids, e.part, `${at} outcome ${o.id} evidence`);
   }
@@ -223,7 +261,7 @@ for (const [id, a] of Object.entries(assemblies)) {
   is(cameras, a.layout.camera, `${at} layout.camera`);
   for (const m of a.proposal?.layout ?? []) is(cardIds, m.card, `${at} proposal move`);
   for (const m of a.proposal?.meaning ?? []) { is(cardIds, m.from.card, `${at} proposal from`); is(cardIds, m.to.card, `${at} proposal to`); }
-  a.ref = { ids, cardIds, bindingIds, flowIds, outcomeIds };
+  a.ref = { ids, cardIds, bindingIds, flowIds, outcomeIds, kindOf };
   a.drawn = (set) => { const gone = set.removed ?? [], own = a.cards.filter((c) => !gone.includes(c.id) && (c.within === undefined || gone.includes(c.within))).map((c) => c.id); return { own: own.length ? own : ['<none>'], bindings: a.bindings.filter((b) => (set.bindings ?? bindingIds).includes(b.id)) }; };
 }
 
@@ -242,10 +280,18 @@ for (const [id, s] of Object.entries(screens)) {
     if (set.camera !== undefined) is(cameras, set.camera, `${w} camera`);
     if (set.tool !== undefined) is(s.tools, set.tool, `${w} tool`);
     if (set.select !== undefined) is(a ? a.ref.ids : kindIds.map((k) => `kind:${k}`), set.select, `${w} select`);
+    if (set.act) is([...new Set(Object.values(kind).flatMap((k) => Object.keys(('type' in k.object ? null : k.object.rig?.actions) ?? {})))], set.act.action, `${w} act (an action some kind declares)`);
+    for (const ref of set.frame ?? []) is(a ? a.ref.ids : kindIds.map((k) => `kind:${k}`), ref, `${w} frame`);
+    for (const [ref, vals] of Object.entries(set.pose ?? {})) {
+      const kindId = a ? a.ref.kindOf.get(ref) : ref.replace(/^kind:/, ''), k = kind[kindId], rig = k && !('type' in k.object) ? k.object.rig : undefined;
+      if (!rig) { fail.push(`${w} pose ${ref}: names no part whose kind has a rig`); continue; }
+      holdsKeys(rig, [{ at: 0, joints: vals }, { at: 1, joints: vals }], `${w} pose ${ref}`);
+    }
     if (!a) continue;
     for (const [key, names] of [['enter', a.ref.cardIds], ['flow', a.ref.flowIds], ['outcome', a.ref.outcomeIds]]) if (set[key] !== undefined) is(names, set[key], `${w} ${key}`);
     for (const [key, names] of [['open', a.ref.cardIds], ['removed', a.ref.cardIds], ['bindings', a.ref.bindingIds]]) holds({ items: { enum: names.length ? names : ['<none>'] } }, set[key] ?? [], `${w} ${key}`);
     for (const m of set.moved ?? []) is(a.ref.ids, m.id, `${w} moved`);
+    if (set.at) is((a.flows ?? []).find((f) => f.id === set.flow)?.steps.flat() ?? [], set.at.after, `${w} at (an item of the state's flow)`);
     const drawn = a.drawn(set);
     for (const b of drawn.bindings) holds({ properties: { from: { properties: { card: { enum: drawn.own } } }, to: { properties: { card: { enum: drawn.own } } } } }, b, `${w} binding ${b.id} (neither end inside another card)`);
   }

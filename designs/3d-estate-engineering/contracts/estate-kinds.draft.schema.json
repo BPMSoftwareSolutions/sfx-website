@@ -187,6 +187,13 @@
         },
         "miniature": {
           "$ref": "#/$defs/miniature"
+        },
+        "rig": {
+          "$ref": "#/$defs/rig"
+        },
+        "hold": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/vec3",
+          "description": "Where the object is held when something carries it, from the middle of its foot. A carried object rides its carrier rigidly from the moment it is gripped to the moment it is released."
         }
       }
     },
@@ -226,6 +233,14 @@
         },
         "rotate": {
           "$ref": "spatial-objects.draft.schema.json#/$defs/vec3"
+        },
+        "sizedBy": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "A region parameter of the kind. When the part has a value for it, the volume takes that size, in metres, in its own terms (a box's widths, a cylinder's radii and height), and keeps its bottom where the kind puts it. A space is drawn as large as the model says it is."
+        },
+        "joint": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "The joint the volume rides when the space moves with a part. Absent: the foot."
         }
       }
     },
@@ -257,6 +272,10 @@
         "at": {
           "$ref": "spatial-objects.draft.schema.json#/$defs/vec3",
           "description": "Where the port's socket sits from the middle of the object's foot, in world units. A wire leaves and arrives here."
+        },
+        "joint": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "The joint the socket rides when it stands on a moving part; its wires follow it. Absent: the object's fixed parts."
         }
       }
     },
@@ -483,6 +502,187 @@
         }
       },
       "description": "How a part that is composed of other kinds shows what it is composed of. A capability is a circuit of operations, each a mechanic of one platform port, so its object carries that circuit: every operation of its declaration drawn as its own kind's object, scaled down, standing in its scenario and joined in its declared order. The renderer composes it from the scene's own data (the card's circuit: its scenarios, their operations and each operation's kind) and from these declared places, pads and joins; it draws no stand-in and decides nothing by what a part is. Two capabilities look alike only when their circuits are alike. The owner, 2026-11-20, on capabilities first drawn as identical boxes and then as boards laid out from a digest: “These should not all look the same”; “The capability kind should look like a circuit instead of a box”; and “since a capability is composed of mechanics/kinds, it's circuit composition needs to represent the scaled down version of those kinds on the circuit. We have all the data. Use it effectively with high fidelity and stop acting like that's a limitation.”"
+    },
+    "rig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "joints"
+      ],
+      "properties": {
+        "joints": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/joint"
+          },
+          "description": "The object's joints, each after its parent. A joint carries its parts and every joint below it."
+        },
+        "tool": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "joint",
+            "at"
+          ],
+          "properties": {
+            "joint": {
+              "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+            },
+            "at": {
+              "$ref": "spatial-objects.draft.schema.json#/$defs/vec3",
+              "description": "The point, at home, from the middle of the foot."
+            }
+          },
+          "description": "Where the object holds what it carries: a point riding one joint, such as the middle of a gripper between its fingers."
+        },
+        "actions": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 4,
+          "propertyNames": {
+            "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/action"
+          },
+          "description": "Motions the kind declares for itself by name, such as a press stroke. The catalog names the action a part plays when a flow reaches it."
+        }
+      },
+      "description": "How the object moves. The object's own parts stay fixed to its foot; each joint carries the parts declared under it, and every joint below it, about its pivot. The renderer composes the joints from these values and holds no motion of its own. A joint's value comes from data only: an action the kind declares, a motion a run or an exercise kept, or a pose the person tries in the inspector, which changes nothing and commands no equipment. Every kind moves when it is triggered: it declares an action for each action the catalog's triggers name, unless it is composed of a circuit (its miniature), whose operations move instead. Every joint is attached where its parts meet: a turning joint's pivot touches a part it carries and a part of what it rides on; a sliding joint's parts touch what they slide on across their whole travel (scripts/check-rigs.mjs)."
+    },
+    "joint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "type",
+        "axis",
+        "at",
+        "min",
+        "max",
+        "home",
+        "parts"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "parent": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "The joint this one rides on. Absent: it rides on the foot."
+        },
+        "type": {
+          "enum": [
+            "revolute",
+            "prismatic"
+          ],
+          "description": "revolute: it turns about its axis, in degrees. prismatic: it slides along its axis, in the object's own units."
+        },
+        "axis": {
+          "enum": [
+            "x",
+            "y",
+            "z",
+            "-x",
+            "-y",
+            "-z"
+          ],
+          "description": "The axis it turns about or slides along, in the object's own coordinates at home. A turn follows the right hand about the axis."
+        },
+        "at": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/vec3",
+          "description": "The pivot, at home, from the middle of the foot."
+        },
+        "min": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "max": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "home": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360,
+          "description": "The value at which the parts stand where they are declared."
+        },
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "spatial-objects.draft.schema.json#/$defs/part"
+          },
+          "description": "The parts this joint carries, declared where they stand at home, in the object's own coordinates."
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "seconds",
+        "keys"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "keys": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/key"
+          },
+          "description": "From at 0 to at 1, in order. Between two keys each joint moves evenly, eased as the workbench eases."
+        }
+      }
+    },
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "joints"
+      ],
+      "properties": {
+        "at": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/unit"
+        },
+        "joints": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 8,
+          "propertyNames": {
+            "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": -360,
+            "maximum": 360
+          }
+        }
+      }
     }
   },
   "examples": [

@@ -103,20 +103,6 @@
             "color": "dark"
           },
           {
-            "mesh": "cylinder",
-            "at": [
-              0,
-              0.98,
-              0
-            ],
-            "size": [
-              0.1,
-              0.56,
-              0.1
-            ],
-            "color": "metal"
-          },
-          {
             "mesh": "box",
             "at": [
               -0.4,
@@ -169,7 +155,103 @@
             "color": "warn",
             "glow": 0.5
           }
-        ]
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "gate",
+              "label": "Gate",
+              "type": "prismatic",
+              "axis": "-y",
+              "at": [
+                0,
+                0.98,
+                0
+              ],
+              "min": 0,
+              "max": 0.3,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    0,
+                    0.98,
+                    0
+                  ],
+                  "size": [
+                    0.1,
+                    0.56,
+                    0.1
+                  ],
+                  "color": "metal"
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Drop",
+              "seconds": 0.9,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "gate": 0
+                  }
+                },
+                {
+                  "at": 0.35,
+                  "joints": {
+                    "gate": 0.3
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "gate": 0.3
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "gate": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Jam",
+              "seconds": 0.7,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "gate": 0
+                  }
+                },
+                {
+                  "at": 0.5,
+                  "joints": {
+                    "gate": 0.22
+                  }
+                },
+                {
+                  "at": 0.7,
+                  "joints": {
+                    "gate": 0.12
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "gate": 0.18
+                  }
+                }
+              ]
+            }
+          }
+        }
       },
       "ports": [
         {
@@ -276,31 +358,6 @@
             }
           },
           {
-            "mesh": "wedge",
-            "at": [
-              0,
-              0.7,
-              0.327
-            ],
-            "size": [
-              0.4,
-              0.1,
-              0.01
-            ],
-            "color": {
-              "mix": [
-                "metal",
-                "white",
-                0.5
-              ]
-            },
-            "rotate": [
-              0,
-              0,
-              3.1416
-            ]
-          },
-          {
             "mesh": "ring",
             "at": [
               0,
@@ -350,7 +407,120 @@
             "color": "warn",
             "glow": 0.5
           }
-        ]
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "needle",
+              "label": "Needle",
+              "type": "revolute",
+              "axis": "z",
+              "at": [
+                0,
+                0.62,
+                0.327
+              ],
+              "min": -50,
+              "max": 50,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "wedge",
+                  "at": [
+                    0,
+                    0.7,
+                    0.327
+                  ],
+                  "size": [
+                    0.4,
+                    0.1,
+                    0.01
+                  ],
+                  "color": {
+                    "mix": [
+                      "metal",
+                      "white",
+                      0.5
+                    ]
+                  },
+                  "rotate": [
+                    0,
+                    0,
+                    3.1416
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Sweep",
+              "seconds": 1.1,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "needle": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "needle": -35
+                  }
+                },
+                {
+                  "at": 0.65,
+                  "joints": {
+                    "needle": 30
+                  }
+                },
+                {
+                  "at": 0.85,
+                  "joints": {
+                    "needle": -8
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "needle": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Slam",
+              "seconds": 0.6,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "needle": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "needle": 50
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "needle": 42
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "needle": 48
+                  }
+                }
+              ]
+            }
+          }
+        }
       },
       "ports": [
         {
@@ -445,61 +615,6 @@
             }
           },
           {
-            "mesh": "box",
-            "at": [
-              0.18,
-              0.72,
-              0
-            ],
-            "size": [
-              0.1,
-              0.6,
-              0.2
-            ],
-            "color": {
-              "mix": [
-                "metal",
-                "tint",
-                0.3
-              ]
-            }
-          },
-          {
-            "mesh": "box",
-            "at": [
-              0.18,
-              0.54,
-              0
-            ],
-            "size": [
-              0.22,
-              0.2,
-              0.26
-            ],
-            "color": "metal"
-          },
-          {
-            "mesh": "box",
-            "at": [
-              0.18,
-              0.54,
-              0.131
-            ],
-            "size": [
-              0.16,
-              0.1,
-              0.01
-            ],
-            "color": {
-              "mix": [
-                "tint",
-                "white",
-                0.3
-              ]
-            },
-            "glow": 0.5
-          },
-          {
             "mesh": "cylinder",
             "at": [
               -0.16,
@@ -577,7 +692,144 @@
             "color": "warn",
             "glow": 0.5
           }
-        ]
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "jaw",
+              "label": "Jaw",
+              "type": "prismatic",
+              "axis": "x",
+              "at": [
+                0.18,
+                0.54,
+                0
+              ],
+              "min": -0.5,
+              "max": 0.2,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.18,
+                    0.72,
+                    0
+                  ],
+                  "size": [
+                    0.1,
+                    0.6,
+                    0.2
+                  ],
+                  "color": {
+                    "mix": [
+                      "metal",
+                      "tint",
+                      0.3
+                    ]
+                  }
+                },
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.18,
+                    0.54,
+                    0
+                  ],
+                  "size": [
+                    0.22,
+                    0.2,
+                    0.26
+                  ],
+                  "color": "metal"
+                },
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.18,
+                    0.54,
+                    0.131
+                  ],
+                  "size": [
+                    0.16,
+                    0.1,
+                    0.01
+                  ],
+                  "color": {
+                    "mix": [
+                      "tint",
+                      "white",
+                      0.3
+                    ]
+                  },
+                  "glow": 0.5
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Measure",
+              "seconds": 1.2,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "jaw": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "jaw": -0.45
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "jaw": -0.45
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "jaw": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Slip",
+              "seconds": 0.8,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "jaw": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "jaw": -0.3
+                  }
+                },
+                {
+                  "at": 0.5,
+                  "joints": {
+                    "jaw": 0.2
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "jaw": 0.12
+                  }
+                }
+              ]
+            }
+          }
+        }
       },
       "ports": [
         {

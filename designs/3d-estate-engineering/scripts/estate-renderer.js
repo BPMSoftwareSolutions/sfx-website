@@ -16,10 +16,17 @@
  *   const r = new SFXEstateRenderer(host, { catalog: C, label, onSelect(ref), onFallback(err), onResize() })
  *   r.load(assembly) | r.loadSheet()                one assembly, or every kind family by family
  *   r.setView({ open, removed, bindings, moved, explode, run, proposal, frames, selected, entered, lights, draft })
- *   r.preset(name) | r.fitTo(ref) -> camera;  r.setCamera(c) | r.animateTo(c, ms) | r.zoomAt(k, x, y) | r.pan(dx, dy)
+ *   r.preset(name) | r.fitTo(ref or [refs]) -> camera;  r.setCamera(c) | r.animateTo(c, ms) | r.zoomAt(k, x, y) | r.pan(dx, dy)
  *   r.pick(x, y) -> { type, ref, card?, port?, role? } | null      type: card plate cell body space port handle wire link kind
  *   r.floorAt(x, y, h) -> [x, z] | null;  r.dragCard(ref, x, y) -> [x, z];  r.dragBody(id, x, y) / r.dragHandle(id, x, y) -> metres
- *   r.plan(flowId) -> { steps: [{ items: [{ ref, from, to, length }], start, end }], period };  r.setDots([{ ref, t }])
+ *   r.plan(flowId, waits?) -> { steps: [{ items: [{ ref, from, to, length }], start, end, hold }], period };  r.setDots([{ ref, t }])
+ *       waits: [{ after: ref, seconds }]: the flow holds that long after the dot finishes that item (a kept motion plays there)
+ *   r.setJoints({ ref: { joint: value } | null })   a rigged part's joints (data/kinds rig); null: home. Changes nothing kept.
+ *   r.setCarried({ ref: { by, grip, release? } | null })   a part held by another's tool: it rides rigidly from the grip (the
+ *       carrier's joint values when it gripped) and stays where the release left it; without release it follows the carrier now
+ *   r.rigOf(ref) | r.pose(ref) -> { joint: value } | r.toolAt(ref) -> [x, y, z] | r.ease(u)
+ *   r.circuitRefs(ref) -> the refs of the operations a part's board carries, in their declared order (each moves by its own
+ *       joints, keyed by its ref: a card's operation is <card>:<operation>, a sample on the sheet <ref>:s<i>o<j>)
  *   r.parts() -> what is drawn (for the outline and the read-back); r.measure(id) -> { value, unit }; r.screen(ref) -> { x, y }
  * Plain ES2020; no dependency. */
 (() => {
@@ -44,6 +51,8 @@ const Rxyz = (r) => { let m = I(); if (!r) return m; for (let a = 0; a < 3; a++)
 /* A point turned about the vertical by deg (the same turn as Ry). */
 const turn = (deg, v) => { const c = Math.cos(deg * RAD), s = Math.sin(deg * RAD); return [c * v[0] + s * v[2], v[1], -s * v[0] + c * v[2]]; };
 const snapTo = (v, step) => Math.round(v / step) * step;
+/* The inverse of a turn and a move (no size): the turn transposed, the move undone. */
+const rigidInverse = (m) => { const o = I(); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) o[c * 4 + r] = m[r * 4 + c]; for (let r = 0; r < 3; r++) o[12 + r] = -(o[r] * m[12] + o[4 + r] * m[13] + o[8 + r] * m[14]); return o; };
 
 class SFXEstateRenderer extends Base {
 	/* The catalog the base draws with (the spatial catalog, as approved) and what this design adds to it, by reference. */
@@ -61,7 +70,7 @@ class SFXEstateRenderer extends Base {
 		if (options.label) this.canvas.setAttribute('aria-label', options.label);
 		this.E = this.C.estate; this.A = null; this.sheet = false;
 		this.V = { open: [], removed: [], bindings: null, moved: {}, explode: 0, run: false, proposal: false, frames: false, selected: null, entered: null, lights: {}, draft: null };
-		this.dots = []; this.labelKey = ''; this.minis = new Map();
+		this.dots = []; this.labelKey = ''; this.minis = new Map(); this.joints = new Map(); this.carried = new Map(); this.rigs = new Map();
 	}
 
 	/* ---------------------------------------------------------------- data in */
@@ -70,25 +79,107 @@ class SFXEstateRenderer extends Base {
 	setView(next) { Object.assign(this.V, next); this._build(); }
 	getView() { return { ...this.V }; }
 	setDots(list) { this.dots = list || []; this.dirty = true; this.request(); }
+	setJoints(map) {
+		for (const [ref, vals] of Object.entries(map || {})) { if (vals) this.joints.set(ref, { ...(this.joints.get(ref) || {}), ...vals }); else this.joints.delete(ref); }
+		this.dirty = true; this.request();
+	}
+	setCarried(map) {
+		for (const [ref, c] of Object.entries(map || {})) {
+			if (c) { this.carried.set(ref, c); continue; }
+			this.carried.delete(ref);
+			const o = this.scene.objOf && this.scene.objOf.get(ref);
+			if (o && o.home) { o.pos = o.home; delete o.home; delete o.world; }
+		}
+		this.dirty = true; this.request();
+	}
+	rigOf(ref) { const o = this.scene.objOf && this.scene.objOf.get(ref), k = o && this.C.kinds[o.kind]; return k && !k.object.type && k.object.rig ? k.object.rig : null; }
+	pose(ref) { const rig = this.rigOf(ref); if (!rig) return null; const vals = this.joints.get(ref) || {}; return Object.fromEntries(rig.joints.map((j) => [j.id, vals[j.id] == null ? j.home : vals[j.id]])); }
+	toolAt(ref) { const m = this._toolFrame(ref); return m ? [m[12], m[13], m[14]] : null; }
 
 	/* ---------------------------------------------------------------- the scene, resolved */
-	_kindParts(kindId) { const k = this.C.kinds[kindId]; return k.object.type ? this.C.types[k.object.type].parts : k.object.parts; }
+	_kindParts(kindId) {
+		const k = this.C.kinds[kindId];
+		if (k.object.type) return this.C.types[k.object.type].parts;
+		if (!k.object.rig) return k.object.parts;
+		if (!this.rigs.has(kindId)) this.rigs.set(kindId, [...k.object.parts, ...k.object.rig.joints.flatMap((j) => j.parts)]);
+		return this.rigs.get(kindId);
+	}
 	_kindHeight(kindId) { const k = this.C.kinds[kindId]; return k.object.type ? this.C.types[k.object.type].labelHeight : k.object.labelHeight; }
-	_build() { if (this.sheet) this._buildSheet(); else if (this.A) this._buildAssembly(); this._labels(); this.dirty = true; this.request(); }
+	_build() { this.looks = new Map(); if (this.sheet) this._buildSheet(); else if (this.A) this._buildAssembly(); this._labels(); this.dirty = true; this.request(); }
+	/* A kind's groups of parts: its fixed parts, and one group a joint (each moved by that joint's chain). */
+	_groupsOf(kindId, tint) {
+		const k = this.C.kinds[kindId], rig = !k.object.type && k.object.rig;
+		return rig ? [{ key: `k:${kindId}`, list: k.object.parts, tint }, ...rig.joints.map((j) => ({ key: `k:${kindId}:${j.id}`, list: j.parts, tint, joint: j.id }))] : [{ key: `k:${kindId}`, list: this._kindParts(kindId), tint }];
+	}
 	/* The groups of parts one object is drawn as, each with its tint. A kind whose object carries a miniature (a capability is a
 	 * circuit) is composed here from the scene's own data: every operation of the card's circuit as its own kind's object, scaled
 	 * down, on its scenario's pad and joined in its declared order. Nothing stands in for an operation, and the places, pads and
 	 * joins are the kind's (data/kinds), never this file's. Two parts draw alike only when their circuits are alike. */
 	_look(o) {
-		const k = this.C.kinds[o.kind], M = k.object.miniature, base = { key: `k:${o.kind}`, list: this._kindParts(o.kind), tint: o.tint };
-		if (!M) return [base];
+		const cached = this.looks && this.looks.get(o);
+		if (cached) return cached;
+		const groups = this._lookOf(o);
+		if (this.looks) this.looks.set(o, groups);
+		return groups;
+	}
+	/* A board's operations, each drawn as its own kind, small, at its place, moved by its own joints. */
+	circuitRefs(ref) { const o = this.scene.objOf && this.scene.objOf.get(ref); return o ? this._look(o).filter((g) => g.op && !g.joint && g.first).map((g) => g.op.ref) : []; }
+	_lookOf(o) {
+		const k = this.C.kinds[o.kind], M = k.object.miniature;
+		const own = this._groupsOf(o.kind, o.tint);
+		if (!M) return own;
 		const circuit = o.type === 'card' && this.A ? this.A.circuits.find((c) => c.card === o.card.id) : null;
-		const scenarios = circuit ? circuit.scenarios.map((sc) => sc.cells.map((cl) => ({ kind: cl.kind, call: cl.role === 'call' }))) : o.type === 'kind' ? M.sample.map((sc) => sc.map((kind) => ({ kind, call: false }))) : [];
-		if (!scenarios.length) return [base];
-		const id = `${o.kind}|${JSON.stringify(scenarios)}`;
+		const scenarios = circuit ? circuit.scenarios.map((sc) => sc.cells.map((cl) => ({ kind: cl.kind, call: cl.role === 'call', ref: `${o.card.id}:${cl.id}` }))) : o.type === 'kind' ? M.sample.map((sc, i) => sc.map((kind, j) => ({ kind, call: false, ref: `${o.ref}:s${i}o${j}` }))) : [];
+		if (!scenarios.length) return own;
+		const id = `${o.kind}|${JSON.stringify(scenarios.map((sc) => sc.map(({ kind, call }) => [kind, call])))}`;
 		let hit = this.minis.get(id);
 		if (!hit) { hit = this._miniature(M, scenarios, this.minis.size); this.minis.set(id, hit); }
-		return [base, ...hit];
+		const refs = scenarios.flat().map((x) => x.ref);
+		return [...own, ...hit.groups, ...hit.ops.flatMap((op, n) => this._groupsOf(op.kind, this.C.kinds[op.kind].tint).map((g, i) => ({ ...g, first: i === 0, op: { ref: refs[n], kind: op.kind, at: op.at, k: op.k, glow: M.glow } })))];
+	}
+	/* A joint's own move, from its value: a turn about its pivot, or a slide along its axis, from home. */
+	_jointLocal(j, value) {
+		const v = value - j.home, i = 'xyz'.indexOf(j.axis.slice(-1)), sign = j.axis[0] === '-' ? -1 : 1;
+		if (j.type === 'prismatic') { const d = [0, 0, 0]; d[i] = sign * v; return T(d); }
+		const r = [0, 0, 0]; r[i] = sign * v * RAD;
+		return mul(mul(T(j.at), Rxyz(r)), T(scale(j.at, -1)));
+	}
+	/* Every joint from the foot down to this one, composed: what moves the parts this joint carries. */
+	_chain(o, id, vals) {
+		const rig = this.C.kinds[o.kind].object.rig, V = vals || this.joints.get(o.ref) || {}, byId = new Map(rig.joints.map((j) => [j.id, j])), path = [];
+		for (let j = byId.get(id); j; j = j.parent ? byId.get(j.parent) : null) path.unshift(j);
+		return path.reduce((m, j) => mul(m, this._jointLocal(j, V[j.id] == null ? j.home : V[j.id])), I());
+	}
+	/* Where a rigged part's tool is and how it is turned, in the world: from its foot, its yaw and its joints. */
+	_toolFrame(ref, vals) {
+		const o = this.scene.objOf && this.scene.objOf.get(ref), rig = this.rigOf(ref);
+		if (!o || !rig || !rig.tool) return null;
+		return mul(mul(mul(T(o.home || o.pos), Ry(o.yaw)), this._chain(o, rig.tool.joint, vals)), T(rig.tool.at));
+	}
+	/* A socket on a moving part stands where its joint has taken it; the wires that end on it follow. */
+	_rideSockets() {
+		let moved = false;
+		for (const s of this.scene.sockets) {
+			if (!s.kp || !s.kp.joint || s.plate) continue;
+			const o = this.scene.objOf.get(s.owner);
+			if (!o) continue;
+			const m = mul(mul(T(o.pos), Ry(o.yaw)), this._chain(o, s.kp.joint)), p = s.kp.at;
+			const at = [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]];
+			if (at.some((v, i) => Math.abs(v - s.at[i]) > 1e-9)) { s.at = at; moved = true; }
+		}
+		this._socketsMoved = moved;
+		if (moved) for (const w of this.scene.wires) this.paths.set(w.id, this._wirePath(w));
+	}
+	/* A carried part rides its carrier rigidly from the moment it was gripped. */
+	_carryAll() {
+		for (const [ref, c] of this.carried) {
+			const o = this.scene.objOf.get(ref);
+			if (!o || !this.scene.objOf.get(c.by)) continue;
+			if (!o.home) o.home = o.pos.slice();
+			const grip = this._toolFrame(c.by, c.grip), now = this._toolFrame(c.by, c.release || null);
+			o.world = mul(mul(now, rigidInverse(grip)), mul(T(o.home), Ry(o.yaw)));
+			o.pos = [o.world[12], o.world[13], o.world[14]];
+		}
 	}
 	_miniature(M, scenarios, n) {
 		const [W, D] = M.area.size, tints = this.C.tints.length;
@@ -98,26 +189,23 @@ class SFXEstateRenderer extends Base {
 		const k = Math.min(M.scaleMax, best.pitch / M.footprint), step = k * M.footprint, x0 = M.area.at[0] - best.cols * step / 2, z0 = M.area.at[2] - best.rows * step / 2, y = M.area.at[1];
 		const small = (part, at) => { const { repeat, ...q } = part; return { ...q, at: [at[0] + q.at[0] * k, at[1] + q.at[1] * k, at[2] + q.at[2] * k], size: q.size.map((v) => v * k), glow: Math.min(1, (q.glow || 0) + M.glow) }; };
 		const join = (part, a, b) => { const dx = b[0] - a[0], dz = b[2] - a[2]; return { ...part, at: [(a[0] + b[0]) / 2, y + part.at[1], (a[2] + b[2]) / 2], size: [Math.hypot(dx, dz) * part.size[0], part.size[1], part.size[2]], rotate: [0, Math.atan2(-dz, dx), 0] }; };
-		const groups = [];
+		const groups = [], laid = [];
 		let col = 0, last = null;
 		scenarios.forEach((ops, i) => {
-			const cols = Math.ceil(ops.length / best.rows), gap = step * 0.1, list = [], byTint = new Map();
+			const cols = Math.ceil(ops.length / best.rows), gap = step * 0.1, list = [];
 			list.push({ ...M.bay, at: [x0 + (col + cols / 2) * step, y + M.bay.at[1], M.area.at[2]], size: [cols * step * M.bay.size[0] - gap, M.bay.size[1], best.rows * step * M.bay.size[2] - gap] });
 			const places = ops.map((op, j) => { const c = Math.floor(j / best.rows), r = c % 2 ? best.rows - 1 - (j % best.rows) : j % best.rows; return [x0 + (col + c + 0.5) * step, y, z0 + (r + 0.5) * step]; });
 			places.forEach((at, j) => {
 				if (j) list.push(join(M.traces.sequence, places[j - 1], at));
-				const tint = this.C.kinds[ops[j].kind].tint;
-				if (!byTint.has(tint)) byTint.set(tint, []);
-				for (const part of this._expand(this._kindParts(ops[j].kind))) byTint.get(tint).push(small(part, at));
+				laid.push({ kind: ops[j].kind, at, k });
 				if (ops[j].call) list.push(small(M.call, at));
 			});
 			if (last && places.length) list.push(join(M.traces.selection, last, places[0]));
 			last = places[places.length - 1] || last;
 			groups.push({ key: `m:${n}:${i}`, list, tint: i % tints });
-			for (const [tint, parts] of byTint) groups.push({ key: `m:${n}:${i}:${tint}`, list: parts, tint });
 			col += cols;
 		});
-		return groups;
+		return { groups, ops: laid };
 	}
 
 	_frameIndex() {
@@ -139,6 +227,7 @@ class SFXEstateRenderer extends Base {
 		const removed = new Set(V.removed), open = new Set(V.open);
 		this._frameIndex();
 		this.params = new Map((A.parameters || []).map((p) => [p.id, p]));
+		this.paramBy = new Map((A.parameters || []).map((p) => [`${p.owner}|${p.parameter}`, p]));
 		const cards = A.cards.filter((c) => !removed.has(c.id)).map((c) => ({ ...c, within: c.within && !removed.has(c.within) ? c.within : null }));
 		const posOf = (id) => { const m = V.moved[id]; if (m) return m; const q = A.layout.positions.find((x) => x.card === id); return q ? q.at : [0, 0]; };
 		const children = (id) => cards.filter((c) => c.within === id);
@@ -171,7 +260,7 @@ class SFXEstateRenderer extends Base {
 			}
 			return P;
 		};
-		const portsOn = (c, pos) => { for (const q of c.ports) { const kp = this.C.kinds[c.kind].ports.find((x) => x.id === q.id); sockets.push({ ref: `${c.id}.${q.id}`, card: c.id, port: q.id, role: kp.role, contractId: q.contractId, at: add(pos, kp.at), dir: kp.role === 'input' ? -1 : 1 }); } };
+		const portsOn = (c, pos) => { for (const q of c.ports) { const kp = this.C.kinds[c.kind].ports.find((x) => x.id === q.id); sockets.push({ ref: `${c.id}.${q.id}`, card: c.id, port: q.id, role: kp.role, contractId: q.contractId, at: add(pos, kp.at), dir: kp.role === 'input' ? -1 : 1, owner: c.id, kp }); } };
 		let tintNext = 0;
 		const placeCard = (c, floor, base, depth) => {
 			const kids = children(c.id), bays = baysOf(c, floor);
@@ -201,7 +290,7 @@ class SFXEstateRenderer extends Base {
 				for (const cl of b.cells) {
 					const pos = [cl.floor[0] + dx, bTop + lift, cl.floor[1] + dz], ref = `${c.id}:${cl.id}`;
 					objs.push({ ref, type: 'cell', kind: cl.kind, label: cl.label, value: false, pos, yaw: 0, depth: depth + 2, tint: this.C.kinds[cl.kind].tint, cell: cl, card: c, owned: b.owned });
-					for (const kp of this.C.kinds[cl.kind].ports) sockets.push({ ref: `${ref}.${kp.id}`, cell: ref, port: kp.id, role: kp.role, at: add(pos, kp.at), dir: kp.role === 'input' ? -1 : 1 });
+					for (const kp of this.C.kinds[cl.kind].ports) sockets.push({ ref: `${ref}.${kp.id}`, cell: ref, port: kp.id, role: kp.role, at: add(pos, kp.at), dir: kp.role === 'input' ? -1 : 1, owner: ref, kp });
 				}
 			}
 		};
@@ -269,12 +358,12 @@ class SFXEstateRenderer extends Base {
 			ids.forEach((id, j) => {
 				const pos = [x0 + Sp.margin + (j % cols + 0.5) * Sp.gap[0], this.E.nest.step, z + Sp.margin + (Math.floor(j / cols) + 0.5) * Sp.gap[1]];
 				objs.push({ ref: `kind:${id}`, type: 'kind', kind: id, label: C.kinds[id].label, value: false, pos, yaw: 0, depth: 1, tint: i % C.tints.length, standing: C.kinds[id].standing });
-				for (const kp of C.kinds[id].ports) sockets.push({ ref: `kind:${id}.${kp.id}`, port: kp.id, role: kp.role, at: add(pos, kp.at), dir: kp.role === 'input' ? -1 : 1 });
+				for (const kp of C.kinds[id].ports) sockets.push({ ref: `kind:${id}.${kp.id}`, port: kp.id, role: kp.role, at: add(pos, kp.at), dir: kp.role === 'input' ? -1 : 1, owner: `kind:${id}`, kp });
 			});
 			rowDepth = Math.max(rowDepth, d); col += 1; width = Math.max(width, x0 + w);
 		});
 		const xs = plates.flatMap((p) => [p.x1, p.x2]), zs = plates.flatMap((p) => [p.z1, p.z2]);
-		this.F = new Map(); this.params = new Map();
+		this.F = new Map(); this.params = new Map(); this.paramBy = new Map();
 		this.scene = { plates, objs, objOf: new Map(objs.map((o) => [o.ref, o])), plateOf: new Map(), sockets, socketOf: new Map(sockets.map((s) => [s.ref, s])), links: [], wires: [], ghosts: [], ghostWires: [], handles: [], dims: [], bounds: { low: [Math.min(...xs), 0, Math.min(...zs)], high: [Math.max(...xs), 2, Math.max(...zs)] } };
 		this.paths = new Map();
 	}
@@ -301,12 +390,14 @@ class SFXEstateRenderer extends Base {
 
 	/* ---------------------------------------------------------------- drawing */
 	_paint(parts, foot, yaw, o = {}) {
-		const Y = yaw ? Ry(yaw) : null;
+		const Y = !o.world && yaw ? Ry(yaw) : null;
 		for (const p of parts) {
-			const m = (Y ? mul(Y, p.m) : p.m).slice(); m[12] += foot[0]; m[13] += foot[1]; m[14] += foot[2];
+			let m = o.pre ? mul(o.pre, p.m) : p.m;
+			if (o.world) m = mul(o.world, m);
+			else { m = (Y ? mul(Y, m) : m).slice(); m[12] += foot[0]; m[13] += foot[1]; m[14] += foot[2]; }
 			let color = o.dim ? p.dim : p.color;
 			if (o.toward) color = blend(color, o.toward, o.amount);
-			this._draw(p.mesh, m, color, p.glow, o.alpha == null ? 1 : o.alpha);
+			this._draw(p.mesh, m, color, Math.min(1, p.glow + (o.glow || 0)), o.alpha == null ? 1 : o.alpha);
 		}
 	}
 	_part(p, tint) { return { mesh: this._shape(p), m: mul(mul(T(p.at), Rxyz(p.rotate)), S(p.size)), color: this._color(p.color, tint), glow: p.glow || 0 }; }
@@ -351,12 +442,20 @@ class SFXEstateRenderer extends Base {
 	_objectsE() {
 		const C = this.C, L = this.E.lights, V = this.V;
 		for (const o of this.scene.objs) {
-			const dim = this._dimmed(o.ref), foot = o.pos;
+			// A carried part leaves its stand where it was declared; its rings stay at the stand too.
+			const dim = this._dimmed(o.ref), foot = o.home || o.pos;
 			if (o.type !== 'space') this._paint(this._parts('base', [C.base.disc, C.base.pedestal], o.tint), foot, 0, { dim });
 			const light = V.lights[o.ref];
 			if (V.selected === o.ref) this._paint(this._parts('selected', C.selected, o.tint), foot, 0);
 			else if (light && light !== 'idle') { const st = L.states[light]; this._paint([this._part({ mesh: 'ring', at: L.ring.at, size: L.ring.size, color: st.color, glow: st.glow }, C.palette[C.tints[o.tint]])], foot, 0); }
-			for (const g of this._look(o)) this._paint(this._parts(g.key, g.list, g.tint), foot, o.yaw, { dim });
+			this._paintLook(o, { dim, world: o.world || null });
+		}
+	}
+	_paintLook(o, opts, at = o.pos) {
+		for (const g of this._look(o)) {
+			let pre = g.joint ? this._chain(g.op ? { kind: g.op.kind, ref: g.op.ref } : o, g.joint) : null;
+			if (g.op) { const place = mul(T(g.op.at), S([g.op.k, g.op.k, g.op.k])); pre = pre ? mul(place, pre) : place; }
+			this._paint(this._parts(g.key, g.list, g.tint), at, o.yaw, { ...opts, pre, glow: g.op ? g.op.glow : 0 });
 		}
 	}
 	_socketsE() {
@@ -404,12 +503,17 @@ class SFXEstateRenderer extends Base {
 	_glass() {
 		const C = this.C, Vo = this.E.volumes, G = this.E.ghost, toward = C.palette[G.toward];
 		if (this.gl) this.gl.depthMask(false);
-		for (const o of this.scene.ghosts) for (const g of this._look(o)) this._paint(this._parts(g.key, g.list, g.tint), o.pos, o.yaw, { alpha: G.opacity, toward, amount: G.amount });
+		for (const o of this.scene.ghosts) this._paintLook(o, { alpha: G.opacity, toward, amount: G.amount });
 		for (const o of this.scene.objs) {
 			const k = this.C.kinds[o.kind]; if (!k.volumes) continue;
 			const tint = C.palette[C.tints[o.tint]], sel = this.V.selected === o.ref, dim = this._dimmed(o.ref);
 			for (const v of k.volumes) {
-				const local = mul(mul(T(v.at), Rxyz(v.rotate)), S(v.size)), m = mul(T(o.pos), mul(Ry(o.yaw), local)), color = this._color(v.color, tint);
+				let at = v.at, size = v.size;
+				const sized = v.sizedBy && this.paramBy && this.paramBy.get(`${o.ref}|${v.sizedBy}`);
+				if (sized) { size = this._paramPoint(sized.id).map((x) => Math.abs(x) * this.E.world.metre); at = [v.at[0], v.at[1] - v.size[1] / 2 + size[1] / 2, v.at[2]]; }
+				let local = mul(mul(T(at), Rxyz(v.rotate)), S(size));
+				if (v.joint) local = mul(this._chain(o, v.joint), local);
+				const m = mul(T(o.pos), mul(Ry(o.yaw), local)), color = this._color(v.color, tint);
 				this._draw(this._shape(v), m, color, 0.15, (v.opacity + (sel ? Vo.selected : 0)) * (dim ? 0.4 : 1));
 			}
 		}
@@ -426,6 +530,8 @@ class SFXEstateRenderer extends Base {
 		const { tilt, az, dist, px, py } = this.cam, view = this._view(tilt, az, dist, this.target);
 		this.eye = view.eye; this.vp = this._pan(view.vp, px, py);
 		if (this.software) { this._softwareFaces = []; this._softwareBack = []; this._back = true; } else { const g = this.gl; g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.useProgram(this.program); g.uniform3fv(this.loc.uEye, this.eye); }
+		if (this.carried.size) this._carryAll();
+		if (this.joints.size || this._socketsMoved) this._rideSockets();
 		this._floor(); this._podiums(); this._back = false;
 		this._linksE(); this._wiresE(); this._objectsE(); this._socketsE(); this._framesE(); this._dimsE(); this._handlesE(); this._dotsE(); this._glass();
 		if (this.software) this._paintSoftware();
@@ -515,7 +621,8 @@ class SFXEstateRenderer extends Base {
 
 	/* ---------------------------------------------------------------- the camera */
 	_points(only) {
-		const S0 = this.scene, pts = [], inside = (ref) => !only || ref === only || ref.startsWith(`${only}:`) || ref.startsWith(`${only}.`) || (S0.objOf.get(ref) && S0.objOf.get(ref).card && S0.objOf.get(ref).card.within === only);
+		const S0 = this.scene, pts = [], list = only == null ? null : [].concat(only);
+		const inside = (ref) => !list || list.some((x) => ref === x || ref.startsWith(`${x}:`) || ref.startsWith(`${x}.`) || (S0.objOf.get(ref) && S0.objOf.get(ref).card && S0.objOf.get(ref).card.within === x));
 		for (const p of S0.plates) if (inside(p.ref)) for (const x of [p.x1, p.x2]) for (const z of [p.z1, p.z2]) pts.push([x, p.top, z]);
 		// An object is framed with its foot's corners and the room its name needs; a proposal's ghosts are framed too.
 		const foot = this.C.base.pedestal.size[0];
@@ -589,14 +696,15 @@ class SFXEstateRenderer extends Base {
 	}
 
 	/* ---------------------------------------------------------------- flows: one dot that splits at a fork and rejoins */
-	plan(flowId) {
+	plan(flowId, waits = []) {
 		const f = this.A.flows.find((q) => q.id === flowId), F = this.E.flow, steps = [];
 		let t = 0;
 		for (const refs of f.steps) {
 			const items = refs.filter((ref) => this.paths.has(ref)).map((ref) => { const w = this.scene.wires.find((q) => q.id === ref), l = this.scene.links.find((q) => q.id === ref); return { ref, from: w ? w.from.card : l.from, to: w ? w.to.card : l.to, length: this._length(this.paths.get(ref)) }; });
 			if (!items.length) continue;
 			const dur = Math.max(...items.map((i) => i.length)) / F.speed;
-			steps.push({ items, start: t, end: t + dur }); t += dur + F.dwell;
+			const hold = Math.max(0, ...waits.filter((w) => items.some((i) => i.ref === w.after)).map((w) => w.seconds));
+			steps.push({ items, start: t, end: t + dur, hold }); t += dur + F.dwell + hold;
 		}
 		return { steps, period: t + F.rest };
 	}
@@ -604,7 +712,7 @@ class SFXEstateRenderer extends Base {
 	/* ---------------------------------------------------------------- read back */
 	parts() {
 		const S0 = this.scene;
-		return [...S0.plates.map((p) => ({ ref: p.ref, type: p.type, label: p.label, depth: p.depth })), ...S0.objs.map((o) => ({ ref: o.ref, type: o.type, kind: o.kind, kindLabel: this.C.kinds[o.kind].label, label: o.label, depth: o.depth, standing: this.C.kinds[o.kind].standing, parts: this._look(o).reduce((t, g) => t + this._expand(g.list).length, 0) })), ...S0.wires.map((w) => ({ ref: w.id, type: 'wire', state: w.state })), ...S0.links.map((l) => ({ ref: l.id, type: 'link', kind: l.kind }))];
+		return [...S0.plates.map((p) => ({ ref: p.ref, type: p.type, label: p.label, depth: p.depth })), ...S0.objs.map((o) => ({ ref: o.ref, type: o.type, kind: o.kind, kindLabel: this.C.kinds[o.kind].label, label: o.label, depth: o.depth, standing: this.C.kinds[o.kind].standing, parts: this._look(o).reduce((t, g) => t + this._expand(g.list).length, 0), ...(this.rigOf(o.ref) ? { pose: this.pose(o.ref) } : {}), ...(o.world ? { carried: o.pos.map((v) => Math.round(v * 1000) / 1000) } : {}) })), ...S0.wires.map((w) => ({ ref: w.id, type: 'wire', state: w.state })), ...S0.links.map((l) => ({ ref: l.id, type: 'link', kind: l.kind }))];
 	}
 	measure(id) {
 		const d = this.scene.dims.find((q) => q.id === id), metres = len3(sub(d.b, d.a)) / this.E.world.metre;
@@ -615,7 +723,7 @@ class SFXEstateRenderer extends Base {
 		const at = o ? add(o.pos, [0, this._kindHeight(o.kind) * 0.5, 0]) : p ? [(p.x1 + p.x2) / 2, p.top, (p.z1 + p.z2) / 2] : s ? s.at : null;
 		const q = at && this.vp && this._project(at); return q ? { x: q.x, y: q.y } : null;
 	}
-	snapshot() { const S0 = this.scene; return { renderer: this.renderer, plates: S0.plates.length, objects: S0.objs.length, sockets: S0.sockets.length, wires: S0.wires.length, links: S0.links.length, camera: { ...this.cam }, zoom: this.fitDist / this.cam.dist, selected: this.V.selected, entered: this.V.entered, explode: this.V.explode }; }
+	snapshot() { const S0 = this.scene; return { renderer: this.renderer, plates: S0.plates.length, objects: S0.objs.length, sockets: S0.sockets.length, wires: S0.wires.length, links: S0.links.length, camera: { ...this.cam }, zoom: this.fitDist / this.cam.dist, selected: this.V.selected, entered: this.V.entered, explode: this.V.explode, joints: Object.fromEntries(this.joints), carried: [...this.carried.keys()] }; }
 }
 window.SFXEstateRenderer = SFXEstateRenderer;
 })();

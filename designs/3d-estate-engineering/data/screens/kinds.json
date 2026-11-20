@@ -4,9 +4,19 @@
   "page": "kinds",
   "title": "Every kind · Compose in Spatial",
   "about": "Each kind of thing an engineering scene can show, family by family: its object, its ports, its parameters and the edits it permits.",
-  "scene": { "sheet": "kinds" },
-  "flat": { "href": "#outline", "note": "The same kinds as a list, family by family." },
-  "tools": ["select", "zoom-out", "zoom-in", "fit"],
+  "scene": {
+    "sheet": "kinds"
+  },
+  "flat": {
+    "href": "#outline",
+    "note": "The same kinds as a list, family by family."
+  },
+  "tools": [
+    "select",
+    "zoom-out",
+    "zoom-in",
+    "fit"
+  ],
   "words": {
     "journey": "The vocabulary"
   },
@@ -16,21 +26,66 @@
       "mode": "compose",
       "title": "Every kind",
       "note": "Each kind stands on its family's plate with its own object and its ports. Pick one to see what it is, what it exposes and whether the estate declares it today or this design proposes it.",
-      "set": { "camera": "tilted" }
+      "set": {
+        "camera": "tilted"
+      }
     },
     {
       "id": "capability",
       "mode": "compose",
       "title": "A declared kind",
       "note": "A capability is what every card is. Its ports carry the contracts its declaration answers, and its edits are the composer's own.",
-      "set": { "select": "kind:capability", "question": "what" }
+      "set": {
+        "select": "kind:capability",
+        "question": "what"
+      }
     },
     {
       "id": "proposed",
       "mode": "compose",
       "title": "A proposed kind",
       "note": "The physical kinds are proposals of this design. Nothing in the estate declares them, and the sheet says so on each one.",
-      "set": { "select": "kind:robot-arm", "question": "change" }
+      "set": {
+        "select": "kind:robot-arm",
+        "question": "change"
+      }
+    },
+    {
+      "id": "moves",
+      "mode": "compose",
+      "title": "A kind that moves",
+      "note": "The robot arm declares its joints: each turns or slides, carries its parts and keeps to its range. Move them in the inspector. Posing it changes nothing kept.",
+      "set": {
+        "select": "kind:robot-arm",
+        "question": "what",
+        "pose": {
+          "kind:robot-arm": {
+            "turret": 35,
+            "shoulder": -35,
+            "elbow": 45,
+            "wrist": -10,
+            "twist": 20,
+            "grip-left": 0.04,
+            "grip-right": 0.04
+          }
+        },
+        "frame": [
+          "kind:robot-arm"
+        ]
+      }
+    },
+    {
+      "id": "at-work",
+      "mode": "compose",
+      "title": "Every kind at work",
+      "note": "Every kind stands frozen partway through its run action, as its rig declares it. Pick one and press its actions in the inspector to see the whole motion, or how it fails.",
+      "set": {
+        "camera": "tilted",
+        "act": {
+          "action": "run",
+          "at": 0.45
+        }
+      }
     }
   ]
 }

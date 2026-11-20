@@ -213,6 +213,95 @@
       }
     },
     {
+      "id": "press",
+      "mode": "simulate",
+      "title": "Each machine acts",
+      "note": "When the dot reaches an operation, its machine acts as its kind declares: each Embodiment plan press strokes as its operation runs. The replay keeps the run's order; nothing runs.",
+      "shows": [
+        "replay"
+      ],
+      "set": {
+        "open": [
+          "c1"
+        ],
+        "run": true,
+        "flow": "replay",
+        "outcome": "run-321bffd5",
+        "select": "c1:decide",
+        "question": "what",
+        "bindings": [],
+        "ledger": [
+          {
+            "change": "derive",
+            "what": "15 cards from run 321bffd5",
+            "from": 0,
+            "to": 1,
+            "digest": "sha256:0d3c5a17 (sample)"
+          },
+          {
+            "change": "expand",
+            "what": "c1 opened in place",
+            "from": 1,
+            "to": 2
+          }
+        ],
+        "at": {
+          "after": "c1.e11",
+          "seconds": 0.36
+        },
+        "frame": [
+          "c1:prepare-variation",
+          "c1:compose-model",
+          "c1:decide",
+          "c1:act",
+          "c1:observe",
+          "c1:retain"
+        ]
+      }
+    },
+    {
+      "id": "boards",
+      "mode": "simulate",
+      "title": "Boards come alive",
+      "note": "When the replay reaches a capability, its board runs: each operation on it acts in its declared order. Here generate-executive-financial-report's eighteen operations work through as the run calls it.",
+      "shows": [
+        "replay"
+      ],
+      "set": {
+        "open": [
+          "c1"
+        ],
+        "run": true,
+        "flow": "replay",
+        "outcome": "run-321bffd5",
+        "select": "c5",
+        "question": "what",
+        "bindings": [],
+        "ledger": [
+          {
+            "change": "derive",
+            "what": "15 cards from run 321bffd5",
+            "from": 0,
+            "to": 1,
+            "digest": "sha256:0d3c5a17 (sample)"
+          },
+          {
+            "change": "expand",
+            "what": "c1 opened in place",
+            "from": 1,
+            "to": 2
+          }
+        ],
+        "at": {
+          "after": "c1.call.act",
+          "seconds": 0.9
+        },
+        "frame": [
+          "c5"
+        ]
+      }
+    },
+    {
       "id": "review",
       "mode": "review",
       "title": "Review and promote",

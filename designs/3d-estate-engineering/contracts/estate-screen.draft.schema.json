@@ -5,77 +5,351 @@
   "description": "data/screens/<page>.json, named for its page. What one page of the spatial workbench draws beside its scene: every word, the tools it offers and the states it can stand in. A state is one screen of the journey: a mode of the composer, what is chosen, what is open, how the camera looks and what the ledger holds. The page's script builds no word of its own and holds no state of its own: it draws these. A state is reached by the page's own tools and by its address (?state=<id>), so each one can be linked and reviewed. On approval the words join the composer's content file and the states become the cases the shared crawl walks. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["v", "page", "title", "about", "scene", "flat", "tools", "words", "states"],
+  "required": [
+    "v",
+    "page",
+    "title",
+    "about",
+    "scene",
+    "flat",
+    "tools",
+    "words",
+    "states"
+  ],
   "properties": {
-    "$schema": { "type": "string" },
-    "v": { "const": 1 },
-    "page": { "$ref": "estate-assembly.draft.schema.json#/$defs/id" },
-    "title": { "type": "string", "minLength": 1, "maxLength": 80, "description": "The page's title in the browser." },
-    "about": { "type": "string", "minLength": 20, "maxLength": 280, "description": "What the page is for, in one or two plain sentences." },
+    "$schema": {
+      "type": "string"
+    },
+    "v": {
+      "const": 1
+    },
+    "page": {
+      "$ref": "estate-assembly.draft.schema.json#/$defs/id"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "The page's title in the browser."
+    },
+    "about": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 280,
+      "description": "What the page is for, in one or two plain sentences."
+    },
     "scene": {
       "oneOf": [
-        { "type": "object", "additionalProperties": false, "required": ["assembly"], "properties": { "assembly": { "$ref": "estate-assembly.draft.schema.json#/$defs/id" } } },
-        { "type": "object", "additionalProperties": false, "required": ["sheet"], "properties": { "sheet": { "const": "kinds" } } }
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "assembly"
+          ],
+          "properties": {
+            "assembly": {
+              "$ref": "estate-assembly.draft.schema.json#/$defs/id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sheet"
+          ],
+          "properties": {
+            "sheet": {
+              "const": "kinds"
+            }
+          }
+        }
       ],
       "description": "What the viewport draws: an assembly of data/assemblies, or the sheet of every kind."
     },
     "flat": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["href", "note"],
+      "required": [
+        "href",
+        "note"
+      ],
       "properties": {
-        "href": { "type": "string", "pattern": "^[A-Za-z0-9_./#?=&+-]+$", "maxLength": 200, "description": "Where the same composition is drawn flat: the composer as the app draws it today." },
-        "note": { "type": "string", "minLength": 10, "maxLength": 200 }
+        "href": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_./#?=&+-]+$",
+          "maxLength": 200,
+          "description": "Where the same composition is drawn flat: the composer as the app draws it today."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 200
+        }
       },
       "description": "Flat and Spatial are two views of one composition. Neither is limited: what one can do the other can."
     },
-    "tools": { "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": { "$ref": "spatial-objects.draft.schema.json#/$defs/name" }, "description": "The tools of data/catalog.json this page offers, by id." },
+    "tools": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+      },
+      "description": "The tools of data/catalog.json this page offers, by id."
+    },
     "words": {
       "type": "object",
       "minProperties": 1,
       "maxProperties": 240,
-      "propertyNames": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$", "maxLength": 60 },
-      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 320 },
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$",
+        "maxLength": 60
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 320
+      },
       "description": "Every word the page draws that its scene, its kinds, its catalog and its changes do not already hold, by key. A word in braces is filled from the data: {name}. scripts/check.mjs proves every key the script reads is here and every word drawn is one the data declares."
     },
-    "states": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/state" }, "description": "The states of the page, in the order the journey walks them. The first is how the page opens." }
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/state"
+      },
+      "description": "The states of the page, in the order the journey walks them. The first is how the page opens."
+    }
   },
   "$defs": {
     "state": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "mode", "title", "note", "set"],
+      "required": [
+        "id",
+        "mode",
+        "title",
+        "note",
+        "set"
+      ],
       "properties": {
-        "id": { "$ref": "estate-assembly.draft.schema.json#/$defs/id" },
-        "mode": { "enum": ["compose", "simulate", "review"], "description": "The composer's own three modes (content/workbench-compose frame.modes): compose is authoring, simulate is exercising, review is promoting." },
-        "title": { "type": "string", "minLength": 1, "maxLength": 60 },
-        "note": { "type": "string", "minLength": 20, "maxLength": 320, "description": "What the state shows and what to try, in the page's own words." },
-        "shows": { "type": "array", "maxItems": 6, "uniqueItems": true, "items": { "$ref": "spatial-objects.draft.schema.json#/$defs/name" }, "description": "The changes of data/changes.json this state demonstrates." },
+        "id": {
+          "$ref": "estate-assembly.draft.schema.json#/$defs/id"
+        },
+        "mode": {
+          "enum": [
+            "compose",
+            "simulate",
+            "review"
+          ],
+          "description": "The composer's own three modes (content/workbench-compose frame.modes): compose is authoring, simulate is exercising, review is promoting."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "note": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 320,
+          "description": "What the state shows and what to try, in the page's own words."
+        },
+        "shows": {
+          "type": "array",
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+          },
+          "description": "The changes of data/changes.json this state demonstrates."
+        },
         "set": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "select": { "$ref": "estate-assembly.draft.schema.json#/$defs/ref", "description": "The part that is chosen." },
-            "question": { "enum": ["what", "change", "happened"], "description": "The inspector's question that is open." },
-            "enter": { "$ref": "estate-assembly.draft.schema.json#/$defs/cardId", "description": "The assembly the camera has closed in on." },
-            "open": { "type": "array", "maxItems": 40, "uniqueItems": true, "items": { "$ref": "estate-assembly.draft.schema.json#/$defs/cardId" }, "description": "The cards whose circuit is drawn." },
-            "explode": { "$ref": "spatial-objects.draft.schema.json#/$defs/unit" },
-            "camera": { "$ref": "spatial-objects.draft.schema.json#/$defs/name" },
-            "tool": { "$ref": "spatial-objects.draft.schema.json#/$defs/name" },
-            "run": { "type": "boolean", "description": "The run's calls are drawn." },
-            "proposal": { "type": "boolean", "description": "OV3's proposal is drawn as ghosts." },
-            "frames": { "type": "boolean", "description": "The coordinate frames are drawn." },
-            "flow": { "$ref": "estate-assembly.draft.schema.json#/$defs/id" },
-            "outcome": { "$ref": "estate-assembly.draft.schema.json#/$defs/id" },
-            "bindings": { "type": "array", "maxItems": 80, "uniqueItems": true, "items": { "$ref": "estate-assembly.draft.schema.json#/$defs/bindingId" }, "description": "The bindings that exist in this state. Absent: all of the scene's." },
-            "removed": { "type": "array", "maxItems": 40, "uniqueItems": true, "items": { "$ref": "estate-assembly.draft.schema.json#/$defs/cardId" }, "description": "The cards removed in this state. A card that was inside a removed card stands on its own, as the composer does it." },
+            "select": {
+              "$ref": "estate-assembly.draft.schema.json#/$defs/ref",
+              "description": "The part that is chosen."
+            },
+            "question": {
+              "enum": [
+                "what",
+                "change",
+                "happened"
+              ],
+              "description": "The inspector's question that is open."
+            },
+            "enter": {
+              "$ref": "estate-assembly.draft.schema.json#/$defs/cardId",
+              "description": "The assembly the camera has closed in on."
+            },
+            "open": {
+              "type": "array",
+              "maxItems": 40,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "estate-assembly.draft.schema.json#/$defs/cardId"
+              },
+              "description": "The cards whose circuit is drawn."
+            },
+            "explode": {
+              "$ref": "spatial-objects.draft.schema.json#/$defs/unit"
+            },
+            "camera": {
+              "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+            },
+            "tool": {
+              "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+            },
+            "run": {
+              "type": "boolean",
+              "description": "The run's calls are drawn."
+            },
+            "proposal": {
+              "type": "boolean",
+              "description": "OV3's proposal is drawn as ghosts."
+            },
+            "frames": {
+              "type": "boolean",
+              "description": "The coordinate frames are drawn."
+            },
+            "flow": {
+              "$ref": "estate-assembly.draft.schema.json#/$defs/id"
+            },
+            "outcome": {
+              "$ref": "estate-assembly.draft.schema.json#/$defs/id"
+            },
+            "bindings": {
+              "type": "array",
+              "maxItems": 80,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "estate-assembly.draft.schema.json#/$defs/bindingId"
+              },
+              "description": "The bindings that exist in this state. Absent: all of the scene's."
+            },
+            "removed": {
+              "type": "array",
+              "maxItems": 40,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "estate-assembly.draft.schema.json#/$defs/cardId"
+              },
+              "description": "The cards removed in this state. A card that was inside a removed card stands on its own, as the composer does it."
+            },
             "moved": {
               "type": "array",
               "maxItems": 8,
-              "items": { "type": "object", "additionalProperties": false, "required": ["id", "at"], "properties": { "id": { "$ref": "estate-assembly.draft.schema.json#/$defs/ref" }, "at": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number", "minimum": -60, "maximum": 60 } } } },
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "at"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "estate-assembly.draft.schema.json#/$defs/ref"
+                  },
+                  "at": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": -60,
+                      "maximum": 60
+                    }
+                  }
+                }
+              },
               "description": "What stands somewhere else in this state: a card (a place on the floor) or a parameter's value (a point in its frame)."
             },
-            "ledger": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/entry" }, "description": "What the ledger holds when the state is reached." }
+            "ledger": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/entry"
+              },
+              "description": "What the ledger holds when the state is reached."
+            },
+            "at": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "after",
+                "seconds"
+              ],
+              "properties": {
+                "after": {
+                  "$ref": "estate-assembly.draft.schema.json#/$defs/ref",
+                  "description": "An item of the state's flow."
+                },
+                "seconds": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 30
+                }
+              },
+              "description": "A still moment of the flow: this long after the dot finishes that item. Shown when the page is still; otherwise the flow plays from the start."
+            },
+            "pose": {
+              "type": "object",
+              "maxProperties": 8,
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$",
+                "maxLength": 96
+              },
+              "additionalProperties": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 8,
+                "propertyNames": {
+                  "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+                },
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": -360,
+                  "maximum": 360
+                }
+              },
+              "description": "Joint values to try, by part: a pose shown in the scene and the inspector. It changes nothing kept and commands no equipment."
+            },
+            "frame": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 24,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$",
+                "maxLength": 96
+              },
+              "description": "The parts the camera frames, from the state's view: a machine that moves fills the view. Absent: the whole scene."
+            },
+            "act": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "action",
+                "at"
+              ],
+              "properties": {
+                "action": {
+                  "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+                },
+                "at": {
+                  "$ref": "spatial-objects.draft.schema.json#/$defs/unit"
+                }
+              },
+              "description": "Every part whose kind declares this action stands at this point of it, the operations on a board included: the scene frozen mid-action, for review. It changes nothing kept."
+            }
           },
           "description": "What the state sets. Anything absent is as the scene declares it."
         }
@@ -84,13 +358,38 @@
     "entry": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["change", "what", "from", "to"],
+      "required": [
+        "change",
+        "what",
+        "from",
+        "to"
+      ],
       "properties": {
-        "change": { "$ref": "spatial-objects.draft.schema.json#/$defs/name", "description": "A change of data/changes.json: its layer says which revision moved." },
-        "what": { "type": "string", "minLength": 3, "maxLength": 120, "description": "What was changed, in words." },
-        "from": { "type": "integer", "minimum": 0, "maximum": 9999 },
-        "to": { "type": "integer", "minimum": 0, "maximum": 9999 },
-        "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{8,64} \\(sample\\)$", "description": "The candidate's new digest, for a change of meaning. Every digest a design state makes up says it is a sample." }
+        "change": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "A change of data/changes.json: its layer says which revision moved."
+        },
+        "what": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "What was changed, in words."
+        },
+        "from": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{8,64} \\(sample\\)$",
+          "description": "The candidate's new digest, for a change of meaning. Every digest a design state makes up says it is a sample."
+        }
       }
     }
   }

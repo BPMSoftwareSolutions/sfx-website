@@ -5,99 +5,302 @@
   "description": "data/catalog.json. The engineering scene is drawn by the Learning Studio spatial engine, extended by reference (scripts/estate-renderer.js extends the approved renderer, unchanged). Its palette, tints, lighting, object base, plates, floor, labels and the sixty types of its vocabulary are that catalog's and are not repeated here. This file declares only what an authoring scene adds: nested plates, port sockets, wires, links, state lights, see-through volumes, coordinate frames, dimension lines, handles, proposals drawn as ghosts, the exploded view, dragging, flow motion, picking, the camera's extra views and the tools. Every color is a name of the spatial palette. The renderer and the controller hold none of these values. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8); on approval these settings join policy/learning-spatial's successor at its next version.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["v", "extends", "world", "families", "camera", "nest", "sockets", "wires", "links", "lights", "volumes", "frames", "dimensions", "handles", "ghost", "explode", "drag", "flow", "pick", "labels", "controls", "tools", "words"],
+  "required": [
+    "v",
+    "extends",
+    "world",
+    "families",
+    "camera",
+    "nest",
+    "sockets",
+    "wires",
+    "links",
+    "lights",
+    "volumes",
+    "frames",
+    "dimensions",
+    "handles",
+    "ghost",
+    "explode",
+    "drag",
+    "flow",
+    "pick",
+    "labels",
+    "controls",
+    "tools",
+    "words",
+    "triggers",
+    "cascade"
+  ],
   "properties": {
-    "$schema": { "type": "string" },
-    "v": { "const": 1 },
+    "$schema": {
+      "type": "string"
+    },
+    "v": {
+      "const": 1
+    },
     "words": {
       "type": "object",
       "minProperties": 1,
       "maxProperties": 240,
-      "propertyNames": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$", "maxLength": 60 },
-      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 320 },
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$",
+        "maxLength": 60
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 320
+      },
       "description": "The words every engineering page shares (the inspector's questions, the ledger, the player, the outline), by key. A page's own words are its screen's (estate-screen words) and are read first. A word in braces is filled from the data: {name}."
     },
-    "extends": { "const": "designs/sidefx-learning-studio-spatial-v05/data/spatial-objects.json", "description": "The catalog this one adds to, by reference." },
+    "extends": {
+      "const": "designs/sidefx-learning-studio-spatial-v05/data/spatial-objects.json",
+      "description": "The catalog this one adds to, by reference."
+    },
     "world": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["metre"],
-      "properties": { "metre": { "type": "number", "minimum": 0.5, "maximum": 10, "description": "World units to one metre of a physical cell. A logical part has no physical size, so only bodies, frames and spatial parameters are scaled by it." } }
+      "required": [
+        "metre"
+      ],
+      "properties": {
+        "metre": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 10,
+          "description": "World units to one metre of a physical cell. A logical part has no physical size, so only bodies, frames and spatial parameters are scaled by it."
+        }
+      }
     },
-    "families": { "type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true, "items": { "$ref": "spatial-objects.draft.schema.json#/$defs/name" }, "description": "The kind families, in the order their plates stand on the sheet. Each has its file data/kinds/<family>.json." },
+    "families": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+      },
+      "description": "The kind families, in the order their plates stand on the sheet. Each has its file data/kinds/<family>.json."
+    },
     "camera": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["fov", "start", "presets", "limits", "enterMs"],
+      "required": [
+        "fov",
+        "start",
+        "presets",
+        "limits",
+        "enterMs"
+      ],
       "properties": {
-        "fov": { "type": "number", "minimum": 0.2, "maximum": 1.4, "description": "The lens, in radians. An authoring scene uses a narrower one than a figure: near and far parts keep nearly the same size, as in a drawing." },
-        "start": { "$ref": "spatial-objects.draft.schema.json#/$defs/name", "description": "The view a scene opens in: one of presets or of the spatial catalog's own (tilted, top)." },
+        "fov": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 1.4,
+          "description": "The lens, in radians. An authoring scene uses a narrower one than a figure: near and far parts keep nearly the same size, as in a drawing."
+        },
+        "start": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "The view a scene opens in: one of presets or of the spatial catalog's own (tilted, top)."
+        },
         "presets": {
           "type": "object",
           "minProperties": 1,
           "maxProperties": 8,
-          "propertyNames": { "$ref": "spatial-objects.draft.schema.json#/$defs/name" },
+          "propertyNames": {
+            "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+          },
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["label", "tilt", "azimuth"],
-            "properties": { "label": { "type": "string", "minLength": 1, "maxLength": 16 }, "tilt": { "type": "number", "minimum": 0, "maximum": 88 }, "azimuth": { "type": "number", "minimum": -180, "maximum": 180 } }
+            "required": [
+              "label",
+              "tilt",
+              "azimuth"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16
+              },
+              "tilt": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 88
+              },
+              "azimuth": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
+            }
           },
           "description": "The views an engineering scene adds: tilt in degrees from straight down (0 is the plan view), azimuth about the vertical."
         },
         "limits": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["tiltMax", "pitchMax", "zoomMin", "zoomMax"],
-          "properties": { "tiltMax": { "type": "number", "minimum": 10, "maximum": 88 }, "pitchMax": { "type": "number", "minimum": 60, "maximum": 89.5 }, "zoomMin": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }, "zoomMax": { "type": "number", "minimum": 1, "maximum": 12 } },
+          "required": [
+            "tiltMax",
+            "pitchMax",
+            "zoomMin",
+            "zoomMax"
+          ],
+          "properties": {
+            "tiltMax": {
+              "type": "number",
+              "minimum": 10,
+              "maximum": 88
+            },
+            "pitchMax": {
+              "type": "number",
+              "minimum": 60,
+              "maximum": 89.5
+            },
+            "zoomMin": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "zoomMax": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 12
+            }
+          },
           "description": "How far the camera may tilt and zoom. An authoring scene looks from the side and closes in on one part, so these reach further than a figure's."
         },
-        "enterMs": { "type": "number", "minimum": 0, "maximum": 3000, "description": "How long the camera takes to close in on an assembly that is entered." }
+        "enterMs": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3000,
+          "description": "How long the camera takes to close in on an assembly that is entered."
+        }
       }
     },
     "nest": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["step", "pad", "front", "rim"],
+      "required": [
+        "step",
+        "pad",
+        "front",
+        "rim"
+      ],
       "properties": {
-        "step": { "type": "number", "minimum": 0.1, "maximum": 2, "description": "How much higher a plate stands than the plate it is inside, in world units." },
-        "pad": { "type": "number", "minimum": 0.2, "maximum": 3, "description": "The room a plate keeps between its edge and what stands on it." },
-        "front": { "type": "number", "minimum": 0, "maximum": 3, "description": "Extra room at a plate's front edge, for its name." },
-        "rim": { "type": "number", "minimum": 0, "maximum": 2, "description": "How far outside a plate's edge its own boundary ports sit." }
+        "step": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 2,
+          "description": "How much higher a plate stands than the plate it is inside, in world units."
+        },
+        "pad": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 3,
+          "description": "The room a plate keeps between its edge and what stands on it."
+        },
+        "front": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "Extra room at a plate's front edge, for its name."
+        },
+        "rim": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "How far outside a plate's edge its own boundary ports sit."
+        }
       },
       "description": "Containment: an assembly that is open is a plate, and what it holds stands on it. Its boundary ports sit on its rim, so its interfaces stay visible when its inside is."
     },
     "sockets": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["input", "outcome", "reach"],
+      "required": [
+        "input",
+        "outcome",
+        "reach"
+      ],
       "properties": {
-        "input": { "$ref": "#/$defs/shape" },
-        "outcome": { "$ref": "#/$defs/shape" },
-        "reach": { "type": "number", "minimum": 0, "maximum": 2, "description": "How far a wire runs straight out of a socket before it rises." }
+        "input": {
+          "$ref": "#/$defs/shape"
+        },
+        "outcome": {
+          "$ref": "#/$defs/shape"
+        },
+        "reach": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "How far a wire runs straight out of a socket before it rises."
+        }
       },
       "description": "A port, drawn where its kind says it sits. The two roles differ in shape as well as color."
     },
     "wires": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["lift", "liftMax", "segments", "states"],
+      "required": [
+        "lift",
+        "liftMax",
+        "segments",
+        "states"
+      ],
       "properties": {
-        "lift": { "type": "number", "minimum": 0, "maximum": 1 },
-        "liftMax": { "type": "number", "minimum": 0, "maximum": 4 },
-        "segments": { "type": "integer", "minimum": 4, "maximum": 64 },
+        "lift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "liftMax": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "segments": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 64
+        },
         "states": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["unchecked", "holds", "does-not-hold", "stale", "unavailable", "not-published", "proposed"],
+          "required": [
+            "unchecked",
+            "holds",
+            "does-not-hold",
+            "stale",
+            "unavailable",
+            "not-published",
+            "proposed"
+          ],
           "properties": {
-            "unchecked": { "$ref": "#/$defs/line" },
-            "holds": { "$ref": "#/$defs/line" },
-            "does-not-hold": { "$ref": "#/$defs/line" },
-            "stale": { "$ref": "#/$defs/line" },
-            "unavailable": { "$ref": "#/$defs/line" },
-            "not-published": { "$ref": "#/$defs/line" },
-            "proposed": { "$ref": "#/$defs/line" }
+            "unchecked": {
+              "$ref": "#/$defs/line"
+            },
+            "holds": {
+              "$ref": "#/$defs/line"
+            },
+            "does-not-hold": {
+              "$ref": "#/$defs/line"
+            },
+            "stale": {
+              "$ref": "#/$defs/line"
+            },
+            "unavailable": {
+              "$ref": "#/$defs/line"
+            },
+            "not-published": {
+              "$ref": "#/$defs/line"
+            },
+            "proposed": {
+              "$ref": "#/$defs/line"
+            }
           },
           "description": "A binding's states, as the composer names them (workbench/compose-defs bindingState with the estate's finding), and a binding OV3 proposes. The page never judges a binding: holds and does-not-hold are the estate's finding only."
         }
@@ -107,23 +310,60 @@
     "links": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["lift", "liftMax", "kinds"],
+      "required": [
+        "lift",
+        "liftMax",
+        "kinds"
+      ],
       "properties": {
-        "lift": { "type": "number", "minimum": 0, "maximum": 1 },
-        "liftMax": { "type": "number", "minimum": 0, "maximum": 4 },
+        "lift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "liftMax": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
         "kinds": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["request-named", "scenario-child", "port-mechanic", "unmapped", "sequence", "return", "selection", "governs"],
+          "required": [
+            "request-named",
+            "scenario-child",
+            "port-mechanic",
+            "unmapped",
+            "sequence",
+            "return",
+            "selection",
+            "governs"
+          ],
           "properties": {
-            "request-named": { "$ref": "#/$defs/line" },
-            "scenario-child": { "$ref": "#/$defs/line" },
-            "port-mechanic": { "$ref": "#/$defs/line" },
-            "unmapped": { "$ref": "#/$defs/line" },
-            "sequence": { "$ref": "#/$defs/line" },
-            "return": { "$ref": "#/$defs/line" },
-            "selection": { "$ref": "#/$defs/line" },
-            "governs": { "$ref": "#/$defs/line" }
+            "request-named": {
+              "$ref": "#/$defs/line"
+            },
+            "scenario-child": {
+              "$ref": "#/$defs/line"
+            },
+            "port-mechanic": {
+              "$ref": "#/$defs/line"
+            },
+            "unmapped": {
+              "$ref": "#/$defs/line"
+            },
+            "sequence": {
+              "$ref": "#/$defs/line"
+            },
+            "return": {
+              "$ref": "#/$defs/line"
+            },
+            "selection": {
+              "$ref": "#/$defs/line"
+            },
+            "governs": {
+              "$ref": "#/$defs/line"
+            }
           },
           "description": "What a link means. The first four are the kinds of call a run kept (policy/workbench compose.callKinds: REQUEST_NAMED, SCENARIO_CHILD, PORT_MECHANIC, and a platform it does not map). The next three are the edges of an execution graph (sequence, return, selection). governs joins a capability to the equipment behind its provider boundary (proposed)."
         }
@@ -133,20 +373,57 @@
     "lights": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["ring", "states"],
+      "required": [
+        "ring",
+        "states"
+      ],
       "properties": {
-        "ring": { "type": "object", "additionalProperties": false, "required": ["at", "size"], "properties": { "at": { "$ref": "spatial-objects.draft.schema.json#/$defs/vec3" }, "size": { "$ref": "spatial-objects.draft.schema.json#/$defs/dim3" } } },
+        "ring": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at",
+            "size"
+          ],
+          "properties": {
+            "at": {
+              "$ref": "spatial-objects.draft.schema.json#/$defs/vec3"
+            },
+            "size": {
+              "$ref": "spatial-objects.draft.schema.json#/$defs/dim3"
+            }
+          }
+        },
         "states": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["idle", "running", "success", "failure", "uncertain", "refused"],
+          "required": [
+            "idle",
+            "running",
+            "success",
+            "failure",
+            "uncertain",
+            "refused"
+          ],
           "properties": {
-            "idle": { "$ref": "#/$defs/light" },
-            "running": { "$ref": "#/$defs/light" },
-            "success": { "$ref": "#/$defs/light" },
-            "failure": { "$ref": "#/$defs/light" },
-            "uncertain": { "$ref": "#/$defs/light" },
-            "refused": { "$ref": "#/$defs/light" }
+            "idle": {
+              "$ref": "#/$defs/light"
+            },
+            "running": {
+              "$ref": "#/$defs/light"
+            },
+            "success": {
+              "$ref": "#/$defs/light"
+            },
+            "failure": {
+              "$ref": "#/$defs/light"
+            },
+            "uncertain": {
+              "$ref": "#/$defs/light"
+            },
+            "refused": {
+              "$ref": "#/$defs/light"
+            }
           },
           "description": "What a part's ring says of its invocation in the run or exercise being shown. success and failure are the classification of the outcome variant it returned (workbench/authoring-defs variant classification); uncertain and refused are the run's own phases. The page takes each from the evidence and computes none."
         }
@@ -155,128 +432,494 @@
     "volumes": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["outlineOpacity", "selected"],
-      "properties": { "outlineOpacity": { "$ref": "spatial-objects.draft.schema.json#/$defs/unit" }, "selected": { "$ref": "spatial-objects.draft.schema.json#/$defs/unit", "description": "How much more solid a selected volume looks." } }
+      "required": [
+        "outlineOpacity",
+        "selected"
+      ],
+      "properties": {
+        "outlineOpacity": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/unit"
+        },
+        "selected": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/unit",
+          "description": "How much more solid a selected volume looks."
+        }
+      }
     },
     "frames": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["length", "width", "opacity", "axes", "origin"],
+      "required": [
+        "length",
+        "width",
+        "opacity",
+        "axes",
+        "origin"
+      ],
       "properties": {
-        "length": { "type": "number", "minimum": 0.1, "maximum": 3 },
-        "width": { "type": "number", "minimum": 0.5, "maximum": 6 },
-        "opacity": { "$ref": "spatial-objects.draft.schema.json#/$defs/unit" },
-        "axes": { "type": "object", "additionalProperties": false, "required": ["x", "y", "z"], "properties": { "x": { "$ref": "#/$defs/axis" }, "y": { "$ref": "#/$defs/axis" }, "z": { "$ref": "#/$defs/axis" } } },
-        "origin": { "type": "object", "additionalProperties": false, "required": ["radius", "color"], "properties": { "radius": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }, "color": { "$ref": "spatial-objects.draft.schema.json#/$defs/name" } } }
+        "length": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 3
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 6
+        },
+        "opacity": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/unit"
+        },
+        "axes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "properties": {
+            "x": {
+              "$ref": "#/$defs/axis"
+            },
+            "y": {
+              "$ref": "#/$defs/axis"
+            },
+            "z": {
+              "$ref": "#/$defs/axis"
+            }
+          }
+        },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "radius",
+            "color"
+          ],
+          "properties": {
+            "radius": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "color": {
+              "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+            }
+          }
+        }
       },
       "description": "A coordinate frame, drawn as three axes at its origin. Each axis is named as well as colored."
     },
     "dimensions": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["color", "width", "opacity", "tick", "rise"],
+      "required": [
+        "color",
+        "width",
+        "opacity",
+        "tick",
+        "rise"
+      ],
       "properties": {
-        "color": { "$ref": "spatial-objects.draft.schema.json#/$defs/name" },
-        "width": { "type": "number", "minimum": 0.5, "maximum": 6 },
-        "opacity": { "$ref": "spatial-objects.draft.schema.json#/$defs/unit" },
-        "tick": { "type": "number", "minimum": 0, "maximum": 1 },
-        "rise": { "type": "number", "minimum": 0, "maximum": 3, "description": "How far above its two points a dimension line stands." }
+        "color": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 6
+        },
+        "opacity": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/unit"
+        },
+        "tick": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "rise": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "How far above its two points a dimension line stands."
+        }
       },
       "description": "A measured distance between two declared points. A measurement is arithmetic, never a finding: whether it meets a constraint is the estate's to say."
     },
     "handles": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["pose", "grab"],
-      "properties": { "pose": { "$ref": "#/$defs/shape" }, "grab": { "type": "number", "minimum": 8, "maximum": 60, "description": "How close a pointer must come to take a handle, in pixels." } },
+      "required": [
+        "pose",
+        "grab"
+      ],
+      "properties": {
+        "pose": {
+          "$ref": "#/$defs/shape"
+        },
+        "grab": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 60,
+          "description": "How close a pointer must come to take a handle, in pixels."
+        }
+      },
       "description": "What a spatial parameter is moved by. A handle is the only thing in a scene whose drag changes the model."
     },
     "ghost": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["opacity", "toward", "amount"],
-      "properties": { "opacity": { "$ref": "spatial-objects.draft.schema.json#/$defs/unit" }, "toward": { "$ref": "spatial-objects.draft.schema.json#/$defs/name" }, "amount": { "$ref": "spatial-objects.draft.schema.json#/$defs/unit" } },
+      "required": [
+        "opacity",
+        "toward",
+        "amount"
+      ],
+      "properties": {
+        "opacity": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/unit"
+        },
+        "toward": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+        },
+        "amount": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/unit"
+        }
+      },
       "description": "How a part a proposal would place is drawn before the person applies it: see-through, and tinted toward the color of inference."
     },
     "explode": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["lift", "spread", "easeMs"],
-      "properties": { "lift": { "type": "number", "minimum": 0, "maximum": 4 }, "spread": { "type": "number", "minimum": 1, "maximum": 3 }, "easeMs": { "type": "number", "minimum": 0, "maximum": 3000 } },
+      "required": [
+        "lift",
+        "spread",
+        "easeMs"
+      ],
+      "properties": {
+        "lift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "spread": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "easeMs": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3000
+        }
+      },
       "description": "The exploded view: each level of containment lifts by lift, and what stands on a plate spreads from its middle by spread. It is a view and changes no revision."
     },
     "drag": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["snap", "start"],
-      "properties": { "snap": { "type": "number", "minimum": 0.05, "maximum": 2, "description": "The step a moved part snaps to, in world units; a handle snaps to its parameter's own unit." }, "start": { "type": "number", "minimum": 1, "maximum": 20, "description": "How far a pointer moves before a press becomes a drag, in pixels." } }
+      "required": [
+        "snap",
+        "start"
+      ],
+      "properties": {
+        "snap": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 2,
+          "description": "The step a moved part snaps to, in world units; a handle snaps to its parameter's own unit."
+        },
+        "start": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "How far a pointer moves before a press becomes a drag, in pixels."
+        }
+      }
     },
     "flow": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["speed", "dwell", "rest"],
-      "properties": { "speed": { "type": "number", "exclusiveMinimum": 0, "maximum": 40, "description": "World units a second." }, "dwell": { "type": "number", "minimum": 0, "maximum": 5 }, "rest": { "type": "number", "minimum": 0, "maximum": 10 } },
+      "required": [
+        "speed",
+        "dwell",
+        "rest"
+      ],
+      "properties": {
+        "speed": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "World units a second."
+        },
+        "dwell": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "rest": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        }
+      },
       "description": "How the dot moves through a flow's steps. Which links move together is the flow's own data (a step is the links that run at once), so a fork splits the dot and a join brings it back as one."
     },
     "pick": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["object", "port"],
-      "properties": { "object": { "type": "number", "minimum": 8, "maximum": 120 }, "port": { "type": "number", "minimum": 6, "maximum": 60 } },
+      "required": [
+        "object",
+        "port"
+      ],
+      "properties": {
+        "object": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 120
+        },
+        "port": {
+          "type": "number",
+          "minimum": 6,
+          "maximum": 60
+        }
+      },
       "description": "How close a pointer must come to choose an object or a port, in pixels."
     },
     "controls": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["turn", "tilt", "keyTurn", "keyTilt", "zoomKey", "wheel", "wheelPinch"],
+      "required": [
+        "turn",
+        "tilt",
+        "keyTurn",
+        "keyTilt",
+        "zoomKey",
+        "wheel",
+        "wheelPinch",
+        "jointStep"
+      ],
       "properties": {
-        "turn": { "type": "number", "exclusiveMinimum": 0, "maximum": 2, "description": "Degrees the scene turns for each pixel dragged across." },
-        "tilt": { "type": "number", "exclusiveMinimum": 0, "maximum": 2, "description": "Degrees it tilts for each pixel dragged up or down." },
-        "keyTurn": { "type": "number", "exclusiveMinimum": 0, "maximum": 90 },
-        "keyTilt": { "type": "number", "exclusiveMinimum": 0, "maximum": 45 },
-        "zoomKey": { "type": "number", "exclusiveMinimum": 1, "maximum": 3 },
-        "wheel": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.05 },
-        "wheelPinch": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.05 }
+        "turn": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 2,
+          "description": "Degrees the scene turns for each pixel dragged across."
+        },
+        "tilt": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 2,
+          "description": "Degrees it tilts for each pixel dragged up or down."
+        },
+        "keyTurn": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 90
+        },
+        "keyTilt": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 45
+        },
+        "zoomKey": {
+          "type": "number",
+          "exclusiveMinimum": 1,
+          "maximum": 3
+        },
+        "wheel": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.05
+        },
+        "wheelPinch": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.05
+        },
+        "jointStep": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revolute",
+            "prismatic"
+          ],
+          "properties": {
+            "revolute": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 45,
+              "description": "Degrees a turning joint's slider moves by."
+            },
+            "prismatic": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 0.5,
+              "description": "Object units a sliding joint's slider moves by."
+            }
+          },
+          "description": "How finely the inspector poses a joint."
+        }
       },
       "description": "How the pointer, the wheel and the keys move the camera: the values of the Learning Studio spatial view (policy/learning-spatial controls), so one hand works both."
     },
     "labels": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["names", "ports", "narrow"],
+      "required": [
+        "names",
+        "ports",
+        "narrow"
+      ],
       "properties": {
-        "narrow": { "type": "integer", "minimum": 240, "maximum": 1200, "description": "A viewport narrower than this many pixels names only the chosen part and the plates: on a phone every name at once hides the scene, and the outline lists them all." },
-        "names": { "enum": ["all", "level"], "description": "Which objects carry their name: every one, or those of the level being worked on (the rest name themselves when chosen)." },
-        "ports": { "enum": ["chosen", "all"], "description": "Which ports carry their contract's name: those of the chosen part, or every one." }
+        "narrow": {
+          "type": "integer",
+          "minimum": 240,
+          "maximum": 1200,
+          "description": "A viewport narrower than this many pixels names only the chosen part and the plates: on a phone every name at once hides the scene, and the outline lists them all."
+        },
+        "names": {
+          "enum": [
+            "all",
+            "level"
+          ],
+          "description": "Which objects carry their name: every one, or those of the level being worked on (the rest name themselves when chosen)."
+        },
+        "ports": {
+          "enum": [
+            "chosen",
+            "all"
+          ],
+          "description": "Which ports carry their contract's name: those of the chosen part, or every one."
+        }
       }
     },
     "tools": {
       "type": "array",
       "minItems": 1,
       "maxItems": 32,
-      "items": { "$ref": "#/$defs/tool" },
+      "items": {
+        "$ref": "#/$defs/tool"
+      },
       "description": "The tools, in the order they stand on the bar. Every tool is a button and a key."
+    },
+    "triggers": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "arrive": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "The flow reaches the part: the dot arrives at it."
+        },
+        "select": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "The person picks the part."
+        },
+        "connect": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "A wire is drawn to or from one of its ports."
+        },
+        "success": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "The flow reaches it and its light says it returned a success variant."
+        },
+        "failure": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "The flow reaches it and its light says it returned a failure variant."
+        },
+        "uncertain": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "The flow reaches it and its light says the outcome is uncertain."
+        },
+        "refused": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "The flow reaches it and its light says it was refused."
+        }
+      },
+      "description": "What makes a part move: each event names the action a part plays when it happens to it, an action its kind declares by that name (data/kinds rig actions). A light's event takes the place of arrive when the outcome lights the part. The page triggers nothing else, and a trigger moves the drawing only."
+    },
+    "cascade": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stagger"
+      ],
+      "properties": {
+        "stagger": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Seconds between one operation and the next."
+        }
+      },
+      "description": "A part composed of a circuit passes its trigger on to its operations, one after another in their declared order: a capability's board comes alive as it runs."
     }
   },
   "$defs": {
     "shape": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["parts"],
-      "properties": { "parts": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "$ref": "spatial-objects.draft.schema.json#/$defs/part" } } },
+      "required": [
+        "parts"
+      ],
+      "properties": {
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "$ref": "spatial-objects.draft.schema.json#/$defs/part"
+          }
+        }
+      },
       "description": "A small object in the spatial vocabulary's own part grammar, drawn about the point it marks."
     },
     "line": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["label", "color", "width", "opacity", "dash"],
+      "required": [
+        "label",
+        "color",
+        "width",
+        "opacity",
+        "dash"
+      ],
       "properties": {
-        "label": { "type": "string", "minLength": 1, "maxLength": 40, "description": "The words the page uses for this state or kind, wherever it names it." },
-        "color": { "$ref": "spatial-objects.draft.schema.json#/$defs/name" },
-        "width": { "type": "number", "minimum": 0.5, "maximum": 6, "description": "In pixels." },
-        "opacity": { "$ref": "spatial-objects.draft.schema.json#/$defs/unit" },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "The words the page uses for this state or kind, wherever it names it."
+        },
+        "color": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 6,
+          "description": "In pixels."
+        },
+        "opacity": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/unit"
+        },
         "dash": {
-          "oneOf": [{ "type": "null" }, { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 4 } }],
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 4
+              }
+            }
+          ],
           "description": "null: a solid line. Otherwise how long each stroke and each gap is, in world units. Color never carries a meaning alone: every state and kind differs in its line as well."
         }
       }
@@ -284,26 +927,84 @@
     "light": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["label", "color", "glow"],
-      "properties": { "label": { "type": "string", "minLength": 1, "maxLength": 32 }, "color": { "$ref": "spatial-objects.draft.schema.json#/$defs/name" }, "glow": { "$ref": "spatial-objects.draft.schema.json#/$defs/unit" } }
+      "required": [
+        "label",
+        "color",
+        "glow"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "color": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+        },
+        "glow": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/unit"
+        }
+      }
     },
     "axis": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["label", "color"],
-      "properties": { "label": { "type": "string", "minLength": 1, "maxLength": 4 }, "color": { "$ref": "spatial-objects.draft.schema.json#/$defs/name" } }
+      "required": [
+        "label",
+        "color"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "color": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+        }
+      }
     },
     "tool": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "label", "icon", "key", "group"],
+      "required": [
+        "id",
+        "label",
+        "icon",
+        "key",
+        "group"
+      ],
       "properties": {
-        "id": { "$ref": "spatial-objects.draft.schema.json#/$defs/name" },
-        "label": { "type": "string", "minLength": 1, "maxLength": 32 },
-        "icon": { "$ref": "spatial-objects.draft.schema.json#/$defs/name", "description": "An icon of the workbench's own sprite (src/views/workbench/icons.js), by name: the tools add no icon of their own." },
-        "key": { "type": "string", "minLength": 1, "maxLength": 12, "description": "The key that takes the tool." },
-        "group": { "enum": ["view", "edit", "history"], "description": "view: changes what is seen and no revision. edit: makes a change the ledger names. history: undoes or redoes one." },
-        "change": { "$ref": "spatial-objects.draft.schema.json#/$defs/name", "description": "The change the tool makes, an id of data/changes.json. Absent for a tool that changes nothing kept (the camera)." }
+        "id": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "icon": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "An icon of the workbench's own sprite (src/views/workbench/icons.js), by name: the tools add no icon of their own."
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12,
+          "description": "The key that takes the tool."
+        },
+        "group": {
+          "enum": [
+            "view",
+            "edit",
+            "history"
+          ],
+          "description": "view: changes what is seen and no revision. edit: makes a change the ledger names. history: undoes or redoes one."
+        },
+        "change": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "The change the tool makes, an id of data/changes.json. Absent for a tool that changes nothing kept (the camera)."
+        }
       }
     }
   }

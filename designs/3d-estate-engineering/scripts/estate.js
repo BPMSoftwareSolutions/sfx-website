@@ -191,6 +191,7 @@ function select(ref, question) {
 	S.selected = ref || null;
 	if (question) S.question = question;
 	push(); ui();
+	if (ref && !PL.playing) playEvent([ref], 'select');
 }
 function enter(ref) {
 	if (!S.entered) S.cameraBefore = { ...r.cam };
@@ -355,6 +356,7 @@ const up = (e) => {
 			S.bindings.push({ id, from: { card: done.hit.card, port: done.hit.port }, to: { card: to.card, port: to.port }, state: newState() });
 			S.selected = id;
 			commit('connect', F(T('whatConnect'), { id, from: capName(done.hit.card), fromPort: done.hit.port, to: capName(to.card), toPort: to.port }), before);
+			playEvent([done.hit.card, to.card], 'connect');
 		} else push();
 	}
 };
@@ -378,7 +380,116 @@ function activate(ref) {
 }
 
 /* ---------------------------------------------------------------- simulate: one dot, in the order of the flow */
-const PL = { plan: null, total: 0, t: 0, playing: false, last: 0, raf: 0, litKey: '', stepEl: null };
+const PL = { plan: null, total: 0, t: 0, playing: false, last: 0, raf: 0, litKey: '', stepEl: null, motions: [], starts: new Map(), triggers: [], setJ: new Set(), setC: new Set() };
+/* Moving parts. A kind's rig, an action it declares, a motion an outcome kept and a pose a state sets are data; the renderer composes
+ * them. What the player sets on the renderer is remembered, so choosing another outcome, leaving Simulate or applying another state
+ * puts every part back. What a person tries in the inspector, and what a state's pose sets, is remembered the same way. */
+const POSED = new Set();
+const keysAt = (keys, u) => {
+	const last = keys[keys.length - 1];
+	if (u <= keys[0].at) return { ...keys[0].joints };
+	if (u >= last.at) return { ...last.joints };
+	const i = keys.findIndex((k, n) => n < keys.length - 1 && u >= k.at && u <= keys[n + 1].at), a = keys[i], b = keys[i + 1], e = r.ease((u - a.at) / Math.max(1e-6, b.at - a.at)), out = {};
+	for (const id of new Set([...Object.keys(a.joints), ...Object.keys(b.joints)])) { const va = a.joints[id] ?? b.joints[id], vb = b.joints[id] ?? a.joints[id]; out[id] = va + (vb - va) * e; }
+	return out;
+};
+const nulls = (refs) => Object.fromEntries([...refs].map((x) => [x, null]));
+/* What a state holds (its pose and its act) stands again when the player or a trigger lets go of a part. */
+const HELD = new Map();
+function releaseParts() {
+	const refs = [...PL.setJ];
+	r.setJoints(nulls(refs)); r.setCarried(nulls(PL.setC)); PL.setJ.clear(); PL.setC.clear();
+	for (const ref of refs) if (HELD.has(ref)) r.setJoints({ [ref]: HELD.get(ref) });
+}
+function clearPosed() { r.setJoints(nulls(POSED)); POSED.clear(); HELD.clear(); }
+function applyPose(pose) { if (!pose) return; r.setJoints(pose); for (const [ref, vals] of Object.entries(pose)) { POSED.add(ref); HELD.set(ref, vals); } }
+/* The rig a ref moves by: a drawn part's own, or the kind of an operation on a board (an operation is no drawn part of its own). */
+function rigFor(ref) {
+	const own = r.rigOf(ref);
+	if (own) return own;
+	let kind = null;
+	if (sheet) { const m = /^kind:(.+):s(\d+)o(\d+)$/.exec(ref), k = m && C.kinds[m[1]], M = k && k.object.miniature; kind = M && M.sample[+m[2]] ? M.sample[+m[2]][+m[3]] : null; }
+	else { const p = part(ref); kind = p && p.type === 'cell' ? p.cell.kind : null; }
+	const k = kind && C.kinds[kind];
+	return k && !k.object.type && k.object.rig ? k.object.rig : null;
+}
+const actionFor = (ref, name) => { const rig = name && rigFor(ref); return rig && rig.actions && rig.actions[name] ? rig.actions[name] : null; };
+/* Triggers. An event happens to a part at a time; the part's kind says what it does (catalog.triggers: event -> action name). A part
+ * composed of a board passes the event on to each of its operations in their declared order, catalog.cascade.stagger apart. */
+const eventOf = (state) => (state && state !== 'arrive' && state !== 'select' && state !== 'connect' && E.triggers[state] ? state : 'arrive');
+function triggersFor(refs, event, at) {
+	const out = [], name = E.triggers[event];
+	for (const ref of refs) {
+		out.push({ ref, at, a: actionFor(ref, name) });
+		r.circuitRefs(ref).forEach((op, i) => out.push({ ref: op, at: at + i * E.cascade.stagger, a: actionFor(op, name) }));
+	}
+	return out;
+}
+/* The joints every triggered ref stands at, at time t: the latest trigger at or before t decides, a finished action holds its last key,
+ * a ref whose latest trigger names no action it declares is left as it is, a ref not triggered yet stands at home. */
+function triggerPose(list, t) {
+	const latest = new Map(), moves = new Set(list.filter((x) => x.a).map((x) => x.ref)), out = {};
+	for (const tr of list) if (tr.at <= t + 1e-6 && (!latest.has(tr.ref) || tr.at >= latest.get(tr.ref).at)) latest.set(tr.ref, tr);
+	for (const ref of moves) { const tr = latest.get(ref); if (!tr) out[ref] = null; else if (tr.a) out[ref] = keysAt(tr.a.keys, clamp((t - tr.at) / tr.a.seconds, 0, 1)); }
+	return out;
+}
+/* A trigger the person causes (a part picked, a wire drawn): its parts play their action once, then stand home. */
+const EV = { raf: 0, refs: new Set() };
+function endEvent() {
+	if (EV.raf) window.cancelAnimationFrame(EV.raf);
+	EV.raf = 0;
+	if (!EV.refs.size) return;
+	const refs = [...EV.refs]; EV.refs.clear();
+	r.setJoints(nulls(refs));
+	for (const ref of refs) if (HELD.has(ref)) r.setJoints({ [ref]: HELD.get(ref) });
+	if (PL.plan) moveParts(PL.t);
+	syncJoints();
+}
+function playEvent(refs, event) {
+	endEvent();
+	if (calm || PL.playing || !S) return;
+	const list = triggersFor(refs, event, 0), live = list.filter((x) => x.a);
+	if (!live.length) return;
+	const span = Math.max(...live.map((x) => x.at + x.a.seconds)), t0 = performance.now();
+	const step = (now) => {
+		const t = (now - t0) / 1000;
+		if (t >= span) { endEvent(); return; }
+		const pose = triggerPose(list, t);
+		r.setJoints(pose); for (const ref of Object.keys(pose)) EV.refs.add(ref);
+		syncJoints(); EV.raf = window.requestAnimationFrame(step);
+	};
+	EV.raf = window.requestAnimationFrame(step);
+}
+/* A state's act: every part, and every operation on every board, whose kind declares the action stands at its point of it. */
+function applyAct(act) {
+	if (!act) return;
+	const pose = {};
+	for (const p of r.parts()) {
+		if (!p.kind) continue;
+		for (const ref of [p.ref, ...r.circuitRefs(p.ref)]) { const a = actionFor(ref, act.action); if (a) pose[ref] = keysAt(a.keys, act.at); }
+	}
+	applyPose(pose);
+}
+/* Every motion, carried part and arrival action at player time t. */
+function moveParts(t) {
+	const put = (ref, vals) => { r.setJoints({ [ref]: vals }); PL.setJ.add(ref); };
+	for (const m of PL.motions) {
+		if (m.keys) put(m.part, keysAt(m.keys, clamp((t - PL.starts.get(m)) / m.seconds, 0, 1)));
+		if (!m.carry) continue;
+		const by = PL.motions.find((x) => x.part === m.carry.by && x.keys), s0 = PL.starts.get(by), grip = keysAt(by.keys, m.carry.from);
+		const gripAt = s0 + m.carry.from * by.seconds, releaseAt = s0 + m.carry.to * by.seconds;
+		r.setCarried({ [m.part]: t < gripAt ? null : t < releaseAt ? { by: m.carry.by, grip } : { by: m.carry.by, grip, release: keysAt(by.keys, m.carry.to) } });
+		PL.setC.add(m.part);
+	}
+	const kept = new Set(PL.motions.filter((m) => m.keys).map((m) => m.part)), pose = triggerPose(PL.triggers, t), map = {};
+	for (const [ref, vals] of Object.entries(pose)) { if (kept.has(ref)) continue; map[ref] = vals; PL.setJ.add(ref); }
+	r.setJoints(map);
+}
+/* The moment a still page shows: the state's own, or the end of the flow. */
+const stillAt = () => {
+	const at = S.state.set.at, s = at && PL.plan.steps.find((x) => x.items.some((i) => i.ref === at.after));
+	return s ? clamp(s.end + at.seconds, 0, PL.total) : PL.total;
+};
 const outcomeOf = () => outcomes.find((o) => o.id === S.outcome) || null;
 const doneCount = (t) => PL.plan.steps.filter((s) => s.end <= t + 1e-6).length;
 const stepAt = (n) => (n <= 0 ? 0 : PL.plan.steps[Math.min(n, PL.plan.steps.length) - 1].end);
@@ -394,6 +505,7 @@ function frame() {
 	let i = -1; steps.forEach((s, n) => { if (s.start <= t + 1e-6) i = n; });
 	if (i < 0 || (t >= PL.total - 1e-6 && !PL.playing && calm)) r.setDots([]);
 	else { const s = steps[i], f = clamp((t - s.start) / Math.max(1e-6, s.end - s.start), 0, 1); r.setDots(t >= PL.total - 1e-6 ? [] : s.items.map((it) => ({ ref: it.ref, t: f }))); }
+	moveParts(t); syncJoints();
 	const lit = litAt(t), key = JSON.stringify(lit);
 	if (key !== PL.litKey) { PL.litKey = key; S.lights = lit; push(); }
 	if (PL.stepEl) PL.stepEl.textContent = F(T('stepOf'), { k: Math.max(1, i + 1), n: steps.length });
@@ -407,24 +519,30 @@ function tick(now) {
 function play() {
 	if (!PL.plan || !PL.plan.steps.length) return;
 	if (PL.t >= PL.total - 1e-6) PL.t = 0;
+	cancelAction(); endEvent();
 	if (calm) { PL.t = PL.total; frame(); renderPlayer(); return; }
 	PL.playing = true; PL.last = performance.now(); PL.raf = window.requestAnimationFrame(tick); renderPlayer();
 }
 function pause() { PL.playing = false; window.cancelAnimationFrame(PL.raf); renderPlayer(); }
 function stepTo(t) { PL.playing = false; window.cancelAnimationFrame(PL.raf); PL.t = clamp(t, 0, PL.total); frame(); renderPlayer(); }
 function startOutcome(id) {
-	stopPlay();
+	stopPlay(); endEvent();
 	const o = outcomes.find((x) => x.id === id) || outcomes[0];
 	if (!o) return;
 	S.outcome = o.id; S.run = true; PL.litKey = '';
-	PL.plan = r.plan(o.flow); PL.total = PL.plan.steps.length ? PL.plan.steps[PL.plan.steps.length - 1].end : 0; PL.t = 0;
+	PL.motions = o.motion || [];
+	PL.plan = r.plan(o.flow, PL.motions.map((m) => ({ after: m.after, seconds: m.seconds })));
+	const steps = PL.plan.steps, endOf = (ref) => { const s = steps.find((x) => x.items.some((i) => i.ref === ref)); return s ? s.end : 0; };
+	PL.total = steps.length ? steps[steps.length - 1].end + steps[steps.length - 1].hold : 0; PL.t = 0;
+	PL.starts = new Map(PL.motions.map((m) => [m, endOf(m.after)]));
+	PL.triggers = steps.flatMap((s) => s.items.flatMap((i) => triggersFor([i.to], eventOf(o.lights[i.to]), s.end)));
 	push(); frame();
-	if (calm) { PL.t = PL.total; frame(); } else play();
+	if (calm) { PL.t = stillAt(); frame(); } else play();
 	ui();
 }
 function stopPlay() {
 	PL.playing = false; window.cancelAnimationFrame(PL.raf); PL.plan = null; PL.litKey = ''; PL.stepEl = null;
-	r.setDots([]);
+	releaseParts(); r.setDots([]);
 	if (S) S.lights = {};
 }
 function setMode(m) {
@@ -438,6 +556,7 @@ function setMode(m) {
 /* ---------------------------------------------------------------- the state of the journey */
 function loadState(st, first) {
 	if (PL.plan) stopPlay();
+	endEvent(); cancelAction(); clearPosed();
 	if (anim) { window.cancelAnimationFrame(anim.raf); anim = null; }
 	const set = st.set, prev = S;
 	S = {
@@ -450,10 +569,12 @@ function loadState(st, first) {
 		view: set.camera || (A ? A.layout.camera : E.camera.start),
 	};
 	Object.assign(S, counters(S.entries));
-	S.auto = () => (S.entered ? r.fitTo(S.entered) : r.preset(S.view));
+	const frame = set.frame, view = () => { const p = E.camera.presets[S.view] || C.camera.presets[S.view]; return frame ? r.fit(p.tilt, p.azimuth, frame) : r.preset(S.view); };
+	S.auto = () => (S.entered ? r.fitTo(S.entered) : view());
 	if (!sheet && S.selected && !part(S.selected)) S.selected = null;
 	push();
 	if (!first) r.animateTo(S.auto(), ms(E.camera.enterMs));
+	applyPose(set.pose); applyAct(set.act);
 	if (S.mode === 'simulate' && outcomes.length) startOutcome(set.outcome || (outcomes[0] && outcomes[0].id)); else ui();
 }
 
@@ -575,6 +696,7 @@ const player = el('section', 'ee-player');
 function renderPlayer() {
 	const on_ = S.mode === 'simulate' && !sheet;
 	player.hidden = !on_;
+	syncJoints();
 	if (!on_) { PL.stepEl = null; return; }
 	player.setAttribute('aria-label', T('player'));
 	if (!outcomes.length) { player.replaceChildren(note(T('noOutcomes'))); return; }
@@ -609,6 +731,7 @@ function renderPlayer() {
 const inspector = el('section', 'ee-inspector');
 const questionWord = { what: T('qWhat'), change: T('qChange'), happened: T('qHappened') };
 function renderInspector() {
+	JS = null;
 	const p = part(S.selected), tabs = el('div', 'wbm-tabs ee-qtabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', T('questions'));
 	for (const k of ['what', 'change', 'happened']) {
 		const b = button('wbm-tab', questionWord[k], { fk: `q-${k}`, click: () => { S.question = k; ui(); } });
@@ -624,6 +747,51 @@ function renderInspector() {
 	}
 	inspector.replaceChildren(el('h2', 'ee-h', ic('inspector'), el('span', null, T('inspector'))), tabs, panel);
 }
+/* How a rigged part moves: its joints as sliders, Home, and the actions its kind declares. Posing changes nothing kept and makes no
+ * ledger entry; while the player plays it owns the joints. */
+let JS = null, ACT = 0;
+const jointText = (j, v) => `${round(v)} ${j.type === 'revolute' ? T('unitDeg') : T('unitUnits')}`;
+const cancelAction = () => { if (ACT) window.cancelAnimationFrame(ACT); ACT = 0; };
+function syncJoints() {
+	if (!JS) return;
+	const p = r.pose(JS.ref);
+	if (!p) return;
+	for (const row of JS.rows) { const v = p[row.j.id]; row.input.value = v; row.valueEl.textContent = jointText(row.j, v); row.input.disabled = PL.playing; }
+	for (const b of JS.controls) b.disabled = PL.playing;
+}
+function playAction(ref, a) {
+	cancelAction();
+	const pose = (u) => { r.setJoints({ [ref]: keysAt(a.keys, u) }); POSED.add(ref); syncJoints(); };
+	if (calm) { pose(1); return; }
+	const t0 = performance.now(), step = (now) => { const u = clamp((now - t0) / (a.seconds * 1000), 0, 1); pose(u); ACT = u < 1 ? window.requestAnimationFrame(step) : 0; };
+	ACT = window.requestAnimationFrame(step);
+}
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+function jointsSection(ref) {
+	const rig = r.rigOf(ref), board = r.circuitRefs(ref).length > 0;
+	JS = null;
+	if (!rig && !board) return null;
+	if (!rig) return el('div', 'ee-moves', el('h4', 'ee-sub', T('howItMoves')), el('p', 'ee-says', T('triggerBoard')));
+	const pose = r.pose(ref), rows = [], controls = [], grid = el('div', 'ee-joints');
+	for (const j of rig.joints) {
+		const rev = j.type === 'revolute', unit = rev ? T('unitDeg') : T('unitUnits');
+		const input = el('input', 'ee-joint-input'); input.type = 'range'; input.min = j.min; input.max = j.max;
+		input.step = E.controls.jointStep[j.type]; input.value = pose[j.id]; input.setAttribute('aria-label', j.label); input.disabled = PL.playing;
+		const valueEl = val(jointText(j, pose[j.id]), 'span', 'ee-joint-val');
+		on(input, 'input', () => { r.setJoints({ [ref]: { [j.id]: Number(input.value) } }); POSED.add(ref); valueEl.textContent = jointText(j, Number(input.value)); });
+		rows.push({ j, input, valueEl });
+		grid.append(el('div', 'ee-joint',
+			el('span', 'ee-joint-name', j.label), el('span', 'ee-joint-type', rev ? T('jointRevolute') : T('jointPrismatic')),
+			el('span', 'ee-joint-range', el('span', null, T('jointRange')), ' ', val(`${round(j.min)} … ${round(j.max)} ${unit}`)),
+			el('span', 'ee-joint-ctl', input, valueEl)));
+	}
+	const home = button('wb-btn wb-btn-ghost wb-btn-sm', T('jointHome'), { fk: 'joint-home', disabled: PL.playing, click: () => { cancelAction(); r.setJoints({ [ref]: null }); POSED.delete(ref); HELD.delete(ref); syncJoints(); } });
+	controls.push(home);
+	const acts = Object.entries(rig.actions || {}).map(([id, a]) => { const b = button('wb-btn wb-btn-ghost wb-btn-sm', a.label, { fk: `joint-action-${id}`, disabled: PL.playing, click: () => playAction(ref, a) }); controls.push(b); return b; });
+	JS = { ref, rows, controls };
+	const answers = Object.entries(E.triggers).filter(([, name]) => rig.actions && rig.actions[name]).map(([event, name]) => el('li', 'ee-trigger', el('span', 'ee-trigger-when', T(`trigger${cap(event)}`)), el('span', 'ee-trigger-does', rig.actions[name].label)));
+	return el('div', 'ee-moves', el('h4', 'ee-sub', T('howItMoves')), grid, answers.length ? el('ul', 'ee-triggers', answers) : null, el('div', 'ee-actions', home, acts), el('p', 'ee-says', T('jointNote')));
+}
 const standingWord = (k) => (k.standing === 'proposed' ? T('standingProposed') : T('standingDeclared'));
 const portLine = (portId, contractId, variants, kindDef) => {
 	const kp = kindDef && kindDef.ports.find((x) => x.id === portId);
@@ -633,6 +801,8 @@ const gotoCard = (cardId, fk) => button('ee-link', null, { fk, click: () => sele
 function whatPanel(p) {
 	const k = p.kindDef, out = [];
 	if (k) out.push(el('p', 'ee-kind-says', el('b', null, k.label), ' ', k.meaning));
+	const moves = jointsSection(p.ref);
+	if (moves) out.push(moves);
 	if (p.type === 'card') {
 		const c = p.card, within = c.within ? cardById(c.within) : null;
 		const inside = gotoCard(c.within, 'goto-within'); if (within) inside.append(val(within.capabilityId));
@@ -824,7 +994,7 @@ const first = screen.states.find((s) => s.id === q.get('state')) || screen.state
 loadState(first, true);
 window.SFXEstateView = {
 	ready: false, renderer: r,
-	state: () => ({ page: screen.page, state: S.state.id, mode: S.mode, tool: S.tool, selected: S.selected, question: S.question, meaning: S.meaning, layout: S.layout, entries: S.entries.length, ...r.snapshot() }),
+	state: () => ({ page: screen.page, state: S.state.id, mode: S.mode, tool: S.tool, selected: S.selected, question: S.question, meaning: S.meaning, layout: S.layout, entries: S.entries.length, ...(S.mode === 'simulate' && PL.plan ? { t: round(PL.t), period: round(PL.plan.period) } : {}), ...r.snapshot() }),
 };
 window.requestAnimationFrame(() => { r.resize(); r.setCamera(S.auto()); window.SFXEstateView.ready = true; });
 })();

@@ -113,7 +113,7 @@
             "id": "seat",
             "at": [
               0.012,
-              0.4,
+              0.327,
               0
             ]
           }
@@ -148,6 +148,31 @@
         "outcome": "seated",
         "select": "c5",
         "question": "happened"
+      }
+    },
+    {
+      "id": "transfer",
+      "mode": "simulate",
+      "title": "The arm moves",
+      "note": "The arm plays back the joint states the exercise kept: it turns to the part, grips it, swings and seats it on the fixture. The flow waits while it moves. Playing it back moves the drawing only; equipment moves only through a run a person approves.",
+      "shows": [
+        "exercise"
+      ],
+      "set": {
+        "flow": "exercise",
+        "outcome": "seated",
+        "select": "arm",
+        "question": "what",
+        "at": {
+          "after": "g-controller-arm",
+          "seconds": 3.2
+        },
+        "frame": [
+          "arm",
+          "part",
+          "fixture"
+        ],
+        "camera": "front"
       }
     },
     {
