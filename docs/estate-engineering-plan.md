@@ -1,6 +1,6 @@
 # Estate engineering in the composer: the build plan
 
-**2026-11-20 · built, checked, waiting for the owner's local proof · first scope: compositions derived from a run**
+**2026-11-20 · built, proven by the owner and pushed · first scope: compositions derived from a run · the record: [contract-driven-spatial.md](contract-driven-spatial.md)**
 
 The approved design is [designs/3d-estate-engineering](../designs/3d-estate-engineering/README.md): the composer's second view, Spatial, where a composition stands as an assembly of capability boards, each carrying its real circuit as small machines of the ports its operations run through, joined by flow paths on the floor that light only while a payload moves. The owner, 2026-11-20: “Approved. Let's push and proceed with the implementation.”
 

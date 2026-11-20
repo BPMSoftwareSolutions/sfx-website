@@ -1,0 +1,89 @@
+# Contract-driven content at full fidelity
+
+**2026-11-20 · a record of what was built in one day, and why it held without deep testing**
+
+The owner, after trying it in the app: “Our contract-driven development for content is at its highest level of fidelity that I've ever seen. The fact that you didn't even how to do deep testing to make those changes is compelling.”
+
+This page records what was built, the method that made it safe to build that fast, and how to extend it. The build plan and its costs are in [estate-engineering-plan.md](estate-engineering-plan.md); the approved design is [designs/3d-estate-engineering](../designs/3d-estate-engineering/README.md).
+
+## What was built
+
+In one session, from an approved design to the product. The owner tried each step in the app before the next one started.
+
+- **The composer's Spatial view.** A composition derived from a run stands as an assembly of capability boards. Each board carries its capability's real circuit: every operation drawn as the machine of the port it ran through, in its scenario's order, read from the run the composer already reads. Spatial adds no estate read and admits no run.
+- **Stickers.** Every machine wears its mechanic's name and every board its capability's, printed on the part and read by coming close. The floating labels are off by default.
+- **Play through the circuits.** The dot moves machine to machine through each circuit and along each call to the circuit it reached and back. The camera follows the execution, live or replayed, and lets go when the person moves it.
+- **One set of controls on every Spatial diagram.** Top view, Tilted view, Zoom out, Zoom in, Fit and Expand, in that order, on the composer and on every Learning Studio figure.
+- **Every object moves.** The composer's 46 mechanics (67 joints) and the Learning Studio's 60 entity types (142 joints): 106 rigs, each playing its action when the flow reaches it or it is picked.
+
+## Why it held without deep testing
+
+Every visual fact is data under a contract, and no renderer holds one. A change is therefore either data, which its contract validates when it loads, or engine and renderer code, which the type check, the hooks comparison and the data-driven tests hold. Nothing needed a browser to be proven correct; the owner's own use was the acceptance ([sdlc.md](sdlc.md#who-does-what)).
+
+| What | Where it lives | Its contract |
+|---|---|---|
+| Each mechanic's object, ports and rig | `src/content/workbench-estate-kinds/<family>.json` | `content/workbench-estate-kinds` |
+| Each entity type's object and rig | `src/content/workbench-learning-objects.json` | `content/workbench-learning-objects`, the rig by reference to the one rig grammar |
+| Camera, controls, triggers, stickers, paths, budgets | `src/policy/workbench-estate.json`, `src/policy/learning-spatial.json` | `policy/workbench-estate`, `policy/learning-spatial` |
+| Every word the composer's view draws | `src/content/workbench-estate.json` | `content/workbench-estate` |
+| What a page carries for the scene | the page catalog and the view data, built by the server | `workbench/compose/spatial-catalog`, `workbench/compose/spatial`, `workbench/learning-spatial-catalog` |
+| Every selector, class, attribute and custom property a script uses | `contracts/ui/*-hooks.json` | `ui/hooks`, compared with the script's own text |
+
+Three things are implemented once and shared by every Spatial diagram:
+
+- **One engine**, [public/js/spatial-engine.js](../public/js/spatial-engine.js): the camera, both painters, framing a part (`fitOn`) and motion (`jointMove`, `chainOf`, `poseAt`, `setJoints`).
+- **One rig grammar**, declared in `content/workbench-estate-kinds` and referenced by the Learning Studio's objects.
+- **One set of rig rules**, [test/helpers/rigs.js](../test/helpers/rigs.js): an action for every trigger, every joint attached where its parts meet, every action inside its joints' ranges. Both data tests use it, and so does the author's check.
+
+## The checks, and what they cost
+
+Every check runs in seconds. None of them is a crawl, a browser run or a reviewer.
+
+| Check | What it holds |
+|---|---|
+| `node scripts/contracts/generate.mjs --check` | the generated validators, bundles and enums match the contracts and the data |
+| the type check | the server and the loaders against their types |
+| `node scripts/contracts/compat.mjs` | every contract change is a new version; `node scripts/contracts/bump.mjs` moves a contract and every contract that refers to it |
+| the contract suite (936 tests) | every data file, editor bundle, registry claim and hooks file against its contract |
+| the data-driven tests | the rigs, the page budgets and the page catalogs, from the data alone |
+| `node --test test/critical/*.test.js` | the app boots and every page answers |
+| `node scripts/spatial/check-rigs.mjs` | a rig author's answer, for one family or a draft |
+
+## What the cheap checks caught before any push
+
+- **The Learning Studio's page budget, twice.** The shared engine grew with the composer's sticker drawing. The drawing moved into the composer's own script, and the engine gained a generic hook (a face that paints itself) in place of composer-only code. Later the owner lifted the budget for movement.
+- **The composer's catalog contract** still required three camera views after the toolbar became Top and Tilted.
+- **The hooks comparison** found two selectors passed through variables, which it cannot see. Both became literals.
+- **The contract suite** found a hooks purpose over its 200-character limit.
+- **The version gate** required new versions of contracts already on `main`, and the bump tool carried every reference.
+- **The dependency rule** found a server module reaching content through the Learning Studio's modules. The composition root now hands it the mechanics.
+- **The rig checker** held all 106 rigs, and held each Learning Studio type to look exactly as before at rest: every original part kept once, unchanged, fixed or carried by a joint.
+
+## How the work was split
+
+The session directing the work designed the contracts and built the shared pieces. Lighter-tier agents did the volume against them:
+
+- Five agents built the composer's Spatial view from the pinned interface: data, interface, server, script, then the crawl.
+- Nine agents authored 61 rigs in parallel in about two minutes. Each was gated by the rig checker before it returned, and none edited the repository's data. The drafts were merged with [scripts/learning/merge-rigs.mjs](../scripts/learning/merge-rigs.mjs).
+
+## The owner's decisions on the way
+
+Each was written into this repository the same day ([AGENTS.md](../AGENTS.md) rule 15).
+
+- “You've already generated the JSON data contracts for the mechanics, so I don't see what the problem is and why estate authoring was even brought up.” The build draws the approved design's own data.
+- “STOP CRAWLING!!!” A change comes back with only its cheap checks.
+- “We need to put the label of the mechanic on each of these components like a small sticker.”
+- “When I click play, I want the camera to zoom in on each circuit so that the user can doesn't have to manually zoom in just to follow the execution.”
+- “there's supposed to be these same controls on every spatial diagram where I can expand it, change to top or tillted view, etc.”
+- “every mechanic and diagram component is to have a movement defined. No limitations are to be imposed on this.”
+
+## How to extend it
+
+- **A new mechanic or entity type:** add its parts and rig to its family's JSON, then run `node scripts/spatial/check-rigs.mjs estate <family>` or `learning <family>`. The data tests hold the rest, and no code changes.
+- **A new movement for an existing object:** move parts from its fixed list into a joint and declare the action. The checker proves it still looks the same at rest.
+- **A new control:** a policy tool and its word, its handler in the script, and its hooks declared.
+- **A new setting:** a policy member under its contract. The renderer reads it, never a literal.
+
+## Still open
+
+- CI's whole-site observed crawl ran out of memory at 4 GB on this work when run locally. Whether it stays in CI is the owner's call.
