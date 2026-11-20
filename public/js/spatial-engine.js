@@ -10,6 +10,8 @@
  *   draw(key, m, color, emission, alpha)  one shape with its matrix, color (r, g, b in 0..1), glow and opacity
  *   lines(points, color, alpha)           straight segments, two points each; tube(a, b, px, color, alpha) a line px pixels wide
  *   faces / back           the software painter's lists, painted far to near: a subclass may add { depth, draw(ctx) }, a face that paints itself
+ *   jointMove(j, v), chainOf(rig, values, id), poseAt(triggers, t), setJoints(map), joints   a rig's motion: one joint's move, the chain to a joint,
+ *                          the pose triggers hold at a time, and each part's joint values (every Spatial object moves by one rig grammar)
  *   project(p)             a world point as { x, y, depth } in viewport pixels, or null behind the eye; size() is [width, height]
  *   pick(items, x, y)      the id of the item [{ id, at }] nearest a point in viewport pixels, or null
  *   frame(points, target)  the points a camera must show and the point it looks at; fit(tilt, az) is the camera that frames them
@@ -102,6 +104,17 @@ const geometry = (kind, param) => {
 	return { positions: p, normals: n };
 };
 
+/* A rig's action at a point u (0..1) of its keys: the joints' values, eased between the two keys it stands between. Every Spatial object moves by one
+ * rig grammar (content/workbench-estate-kinds rig). */
+const keysAt = (ease, keys, u) => {
+	const last = keys[keys.length - 1];
+	if (u <= keys[0].at) return { ...keys[0].joints };
+	if (u >= last.at) return { ...last.joints };
+	const i = keys.findIndex((k, n) => n < keys.length - 1 && u >= k.at && u <= keys[n + 1].at), a = keys[i], b = keys[i + 1], e = ease((u - a.at) / Math.max(1e-6, b.at - a.at)), out = {};
+	for (const id of new Set([...Object.keys(a.joints), ...Object.keys(b.joints)])) { const va = a.joints[id] ?? b.joints[id], vb = b.joints[id] ?? a.joints[id]; out[id] = va + (vb - va) * e; }
+	return out;
+};
+
 /* The canvas's context: WebGL, else the 2D context the software fallback draws with. A canvas keeps the first kind it gives. */
 const acquire = (canvas) => {
 	try { const gl = canvas.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: 'low-power' }); if (gl) return { gl }; } catch (e) { /* no WebGL */ }
@@ -125,7 +138,7 @@ class SFXSpatialEngine {
 		this.soft = !got.gl; this.gl = got.gl; this.ctx = got.ctx;
 		this.live = false; this.lost = false; this.ready = false; this.behind = true;
 		this.width = 1; this.height = 1; this.dpr = 1; this.fitDist = 20; this.target = [0, 0, 0]; this.vp = null; this.eye = null;
-		this.framing = null; this.frameId = 0; this.anim = null; this.faces = []; this.back = [];
+		this.framing = null; this.frameId = 0; this.anim = null; this.faces = []; this.back = []; this.joints = new Map();
 		const gl = this.gl;
 		if (!this.soft) {
 			const compile = (kind, source) => { const s = gl.createShader(kind); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -228,6 +241,34 @@ class SFXSpatialEngine {
 			for (let i = 1; i < face.points.length; i++) ctx.lineTo(face.points[i].x, face.points[i].y);
 			if (face.line) { ctx.strokeStyle = face.color; ctx.lineWidth = 1; ctx.stroke(); } else { ctx.closePath(); ctx.fillStyle = face.color; ctx.fill(); ctx.strokeStyle = face.color; ctx.lineWidth = .45; ctx.stroke(); }
 		}
+	}
+
+	/* moving parts */
+	/* A joint's own move from its value: a turn about its pivot, or a slide along its axis, from home. */
+	jointMove(j, value) {
+		const v = value - j.home, i = 'xyz'.indexOf(j.axis.slice(-1)), sign = j.axis[0] === '-' ? -1 : 1, d = [0, 0, 0], one = [1, 1, 1];
+		if (j.type === 'prismatic') { d[i] = sign * v; return model(d, one); }
+		d[i] = sign * v * RAD;
+		return mul(mul(model(j.at, one), model([0, 0, 0], one, d)), model(scale(j.at, -1), one));
+	}
+	/* Every joint from the foot down to one, composed from the values a part stands at (a joint not among them at home): what moves the parts it carries. */
+	chainOf(rig, values, id) {
+		const byId = new Map(rig.joints.map((j) => [j.id, j])), path = [];
+		for (let j = byId.get(id); j; j = j.parent ? byId.get(j.parent) : null) path.unshift(j);
+		return path.reduce((m, j) => mul(m, this.jointMove(j, values && values[j.id] != null ? values[j.id] : j.home)), ident());
+	}
+	/* The joints each triggered part stands at, at time t, from triggers { ref, at, a: its action }: the latest at or before t decides, and a finished
+	 * action holds its last key. */
+	poseAt(list, t) {
+		const latest = new Map(), moves = new Set(list.filter((x) => x.a).map((x) => x.ref)), out = {};
+		for (const tr of list) if (tr.at <= t + 1e-6 && (!latest.has(tr.ref) || tr.at >= latest.get(tr.ref).at)) latest.set(tr.ref, tr);
+		for (const ref of moves) { const tr = latest.get(ref); if (!tr) out[ref] = null; else if (tr.a) out[ref] = keysAt(this.ease, tr.a.keys, clamp((t - tr.at) / tr.a.seconds, 0, 1)); }
+		return out;
+	}
+	/* Parts' joints, from a map of the values each part is set to (null: home). */
+	setJoints(map) {
+		for (const [ref, vals] of Object.entries(map)) { if (vals) this.joints.set(ref, { ...(this.joints.get(ref) || {}), ...vals }); else this.joints.delete(ref); }
+		this.request();
 	}
 
 	/* the camera */
@@ -334,6 +375,7 @@ class SFXSpatialEngine {
 }
 SFXSpatialEngine.math = { clamp, add, sub, scale, dot, cross, len3, norm, blend, rgb, ident, mul, xform, model, perspective, lookAt };
 SFXSpatialEngine.geometry = geometry;
+SFXSpatialEngine.keysAt = keysAt;
 SFXSpatialEngine.acquire = acquire;
 window.SFXSpatialEngine = SFXSpatialEngine;
 })();

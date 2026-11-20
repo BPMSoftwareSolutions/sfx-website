@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/compose/spatial-catalog/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/spatial-catalog/v4.json",
   "title": "Capability Composer Spatial page catalog",
   "description": "The catalog a Spatial composer page carries as JSON in its stage root's data-ee-catalog attribute (src/policy/workbench-estate.js pageCatalog), read once by public/js/workbench-estate.js: the Learning Studio scene's system with every color resolved to [r, g, b] in 0 to 1 (palette, tints, base, selected, dim, lighting, plates, floor, edges, dot, controls: policy/learning-spatial, as workbench/learning-spatial-catalog carries them), the camera with the estate's own views, the estate's own settings the script uses (policy/workbench-estate: nest, sockets, wires, links, lights, flow, pick, labels, tools, triggers, cascade and paths; its families and layout stay with the server), and only the kinds the page draws, by id, each packed as [mesh, at, size, color, options] with a mix as [a, b, amount]. A kind carries its tint, its object (label height, parts, circuit rule, rig, hold), its volumes and where its ports stand and what role each has; its words (name, meaning, standing, source, the names of its ports, joints and actions), its parameters and its edits are not carried: the server draws every word.",
   "$comment": "Observed contract (the compose crawl validates every Spatial composer page's catalog). The kinds are those of the cards and the operations the page draws, and a port no kind names has no entry (the page draws that operation as a machine not yet represented, C11). The whole of a catalog is bounded by what the data holds: the 46 kinds of content/workbench-estate-kinds are about 65 KB packed and a page of 11 kinds about 18 KB (the 15 cards of run 321bffd5), and the engine and the page's script and stylesheet are cached files; the page's byte budget is declared in policy when the first build is measured, as the Learning Studio's is, and a passed budget is a stop, never raised. The settings are the policy's own, by reference (policy/workbench-estate v1), so a change to the settings is a new version of that contract and of this one; the shared system is by reference to workbench/learning-spatial-catalog v2. A catalog carries no word, color name that is not in the palette, or setting the policy does not declare (a script holds none of its own).",
@@ -24,37 +24,37 @@
   ],
   "properties": {
     "palette": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/properties/palette"
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/properties/palette"
     },
     "tints": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/properties/tints"
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/properties/tints"
     },
     "base": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/properties/base"
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/properties/base"
     },
     "selected": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/properties/selected"
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/properties/selected"
     },
     "dim": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/properties/dim"
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/properties/dim"
     },
     "lighting": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/properties/lighting"
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/properties/lighting"
     },
     "plates": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/properties/plates"
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/properties/plates"
     },
     "floor": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/properties/floor"
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/properties/floor"
     },
     "edges": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/properties/edges"
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/properties/edges"
     },
     "dot": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/properties/dot"
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/properties/dot"
     },
     "controls": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/properties/controls",
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/properties/controls",
       "$comment": "How a drag, a key, the wheel and a pinch move the scene: the Learning Studio's, shared (policy/learning-spatial controls), not a copy."
     },
     "camera": {
@@ -71,12 +71,12 @@
       ],
       "properties": {
         "fov": {
-          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json#/properties/camera/properties/fov",
+          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json#/properties/camera/properties/fov",
           "$comment": "The estate's field of view (policy/workbench-estate camera.fov), in place of the Learning Studio's."
         },
         "presets": {
           "type": "object",
-          "minProperties": 3,
+          "minProperties": 2,
           "maxProperties": 10,
           "required": [
             "tilted",
@@ -108,21 +108,21 @@
           "$comment": "The shared scene's tilted and top and the estate's own views (policy/workbench-estate camera.presets), each by id; the words for the estate's are content/workbench-estate camera."
         },
         "limits": {
-          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json#/properties/camera/properties/limits",
+          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json#/properties/camera/properties/limits",
           "$comment": "The estate's limits, in place of the Learning Studio's."
         },
         "fit": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/properties/camera/properties/fit"
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/properties/camera/properties/fit"
         },
         "easeMs": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/properties/camera/properties/easeMs"
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/properties/camera/properties/easeMs"
         },
         "start": {
           "$ref": "#/$defs/name",
           "$comment": "The preset the camera opens in unless the view names one (policy/workbench-estate camera.start): one of presets."
         },
         "moveMs": {
-          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json#/properties/camera/properties/moveMs"
+          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json#/properties/camera/properties/moveMs"
         }
       }
     },
@@ -146,43 +146,43 @@
       ],
       "properties": {
         "stickers": {
-          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json#/properties/stickers"
+          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json#/properties/stickers"
         },
         "nest": {
-          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json#/properties/nest"
+          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json#/properties/nest"
         },
         "sockets": {
-          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json#/properties/sockets"
+          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json#/properties/sockets"
         },
         "wires": {
-          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json#/properties/wires"
+          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json#/properties/wires"
         },
         "links": {
-          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json#/properties/links"
+          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json#/properties/links"
         },
         "lights": {
-          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json#/properties/lights"
+          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json#/properties/lights"
         },
         "flow": {
-          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json#/properties/flow"
+          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json#/properties/flow"
         },
         "pick": {
-          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json#/properties/pick"
+          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json#/properties/pick"
         },
         "labels": {
-          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json#/properties/labels"
+          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json#/properties/labels"
         },
         "tools": {
-          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json#/properties/tools"
+          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json#/properties/tools"
         },
         "triggers": {
-          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json#/properties/triggers"
+          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json#/properties/triggers"
         },
         "cascade": {
-          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json#/properties/cascade"
+          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json#/properties/cascade"
         },
         "paths": {
-          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json#/properties/paths"
+          "$ref": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json#/properties/paths"
         }
       },
       "$comment": "policy/workbench-estate's members the script uses, as the policy holds them (not packed): the families and the layout stay with the server."
@@ -200,16 +200,16 @@
   },
   "$defs": {
     "name": {
-      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/name"
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/name"
     },
     "unit": {
-      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/unit"
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/unit"
     },
     "vec3": {
-      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/vec3"
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/vec3"
     },
     "packedPart": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/$defs/packedPart",
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/$defs/packedPart",
       "$comment": "A part of an object, a joint or a circuit rule packed as the Learning Studio's catalog packs it: [mesh, at, size, color] or with an options object (rotate, glow, taper, apex, repeat)."
     },
     "packedVolume": {
@@ -229,7 +229,7 @@
           "$ref": "#/$defs/vec3"
         },
         {
-          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/dim3"
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/dim3"
         },
         {
           "$ref": "#/$defs/packedColor"
@@ -344,7 +344,7 @@
           "minItems": 2,
           "maxItems": 12,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v1.json#/$defs/key"
+            "$ref": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v2.json#/$defs/key"
           }
         }
       },
@@ -579,7 +579,7 @@
     "packedColor": {
       "oneOf": [
         {
-          "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/$defs/colorName"
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/$defs/colorName"
         },
         {
           "const": "tint"
@@ -592,7 +592,7 @@
             {
               "oneOf": [
                 {
-                  "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/$defs/colorName"
+                  "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/$defs/colorName"
                 },
                 {
                   "const": "tint"
@@ -602,7 +602,7 @@
             {
               "oneOf": [
                 {
-                  "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json#/$defs/colorName"
+                  "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json#/$defs/colorName"
                 },
                 {
                   "const": "tint"

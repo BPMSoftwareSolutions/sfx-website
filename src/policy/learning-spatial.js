@@ -2,9 +2,10 @@
 /**
  * The Learning Studio's Spatial view (designs/sidefx-learning-studio-spatial-v05, approved by the owner 2026-11-19): every teaching
  * figure can also be drawn as a scene of 3D objects, one for each node by its entity type, on a tinted plate for each group, with an
- * arc for each edge and the flow's dot. Three pieces of data drive it, each loaded through the contract-validating data loader: the
- * scene's system (policy/learning-spatial: colors, tints, plates, floor, arcs, dot, camera, controls, budgets), every entity type
- * with its own object (content/workbench-learning-objects) and each diagram's scene, the type of each of its nodes
+ * arc for each edge and the flow's dot; every object moves when the dot reaches it or it is picked. Three pieces of data drive it, each
+ * loaded through the contract-validating data loader: the scene's system (policy/learning-spatial: colors, tints, plates, floor, arcs,
+ * dot, camera, controls, triggers, budgets), every entity type with its own object and its rig (content/workbench-learning-objects) and
+ * each diagram's scene, the type of each of its nodes
  * (content/workbench-learning-scene, src/content/workbench-learning-scenes/<diagram>.json).
  *
  * The data is trusted: its contracts, with the names generated from the data (contracts/generated/learning-object-types,
@@ -34,7 +35,7 @@ const withoutSchema = (data) => (({ $schema, ...rest }) => rest)(data);
 
 /** The scene's system. @type {any} */
 export const spatialPolicy = Object.freeze(withoutSchema(loadData('policy/learning-spatial.json')));
-/** Every entity type, by id, and the families. @type {{families: {id: string, label: string}[], types: Record<string, {family: string, label: string, meaning: string, labelHeight: number, parts: any[]}>}} */
+/** Every entity type, by id, and the families: each type's parts that stay and its rig, how it moves. @type {{families: {id: string, label: string}[], types: Record<string, {family: string, label: string, meaning: string, labelHeight: number, parts: any[], rig: any}>}} */
 export const spatialObjects = Object.freeze(withoutSchema(loadData('content/workbench-learning-objects.json')));
 
 /** Every diagram's scene, by diagram id: the type of each of its nodes. @type {ReadonlyMap<string, Readonly<Record<string, string>>>} */
@@ -174,10 +175,16 @@ export function unpackView(packed) {
 
 /** A part packed as [mesh, at, size, color, options?], a mix as its [a, b, amount]: the same declaration in about half the bytes. @param {any} part */
 const pack = ({ mesh, at, size, color, ...more }) => [mesh, at, size, typeof color === 'string' ? color : color.mix, ...(Object.keys(more).length ? [more] : [])];
+/** A rig as a page carries it: its joints' parts packed, and no word (a joint's or an action's label), which the scene never draws. @param {any} rig */
+const packRig = ({ joints, actions, ...rest }) => ({
+  ...rest,
+  joints: joints.map((/** @type {any} */ { label: _label, parts, ...j }) => ({ ...j, parts: parts.map(pack) })),
+  actions: Object.fromEntries(Object.entries(actions).map(([name, { label: _label, ...a }]) => [name, a])),
+});
 /** The system every page's catalog carries, its palette resolved. */
 const system = Object.freeze({
   palette: resolvePalette(spatialPolicy.palette),
-  ...Object.fromEntries(['tints', 'world', 'base', 'selected', 'current', 'dim', 'lighting', 'plates', 'floor', 'edges', 'dot', 'camera', 'controls'].map((k) => [k, spatialPolicy[k]])),
+  ...Object.fromEntries(['tints', 'world', 'base', 'selected', 'current', 'dim', 'lighting', 'plates', 'floor', 'edges', 'dot', 'camera', 'controls', 'triggers'].map((k) => [k, spatialPolicy[k]])),
 });
 /** The catalog of a set of diagrams, by their ids sorted. @type {Map<string, any>} */
 const catalogs = new Map();
@@ -192,7 +199,7 @@ export function pageCatalog(ids) {
   const known = catalogs.get(key);
   if (known) return known;
   const used = new Set([...new Set(ids)].flatMap((id) => Object.values(/** @type {Readonly<Record<string, string>>} */ (scenes.get(id)))));
-  const types = Object.fromEntries(Object.entries(spatialObjects.types).filter(([id]) => used.has(id)).map(([id, { family: _family, ...t }]) => [id, { ...t, parts: t.parts.map(pack) }]));
+  const types = Object.fromEntries(Object.entries(spatialObjects.types).filter(([id]) => used.has(id)).map(([id, { family: _family, rig, ...t }]) => [id, { ...t, parts: t.parts.map(pack), ...(rig ? { rig: packRig(rig) } : {}) }]));
   const catalog = Object.freeze({ ...system, types });
   catalogs.set(key, catalog);
   return catalog;

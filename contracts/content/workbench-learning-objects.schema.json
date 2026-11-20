@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json",
   "title": "Learning Studio entity types",
   "description": "Every kind of thing a Learning Studio diagram shows, by family, each with its own 3D object and one plain sentence on what it is (src/content/workbench-learning-objects.json, held at load by src/policy/learning-spatial.js). A type is its word, its meaning, the height its label hangs at and the shapes of its object, drawn on the shared base of policy/learning-spatial: its own shapes start just above the pedestal's top, about 0.115, within about 1.3 wide by 1.0 deep and 0.9 to 1.9 high, the front facing +z. Every type is modeled as the thing it is, so a learner can tell a test from a service by its object alone: there is no stand-in, and the load stops if two types draw the same shapes. Colors are palette names of policy/learning-spatial, \"tint\" or a mix of two.",
   "$comment": "v1 (designs/sidefx-learning-studio-spatial-v05, approved by the owner 2026-11-19, admitted): the design's ten family files in one, each type naming its family.",
@@ -204,7 +204,8 @@
         "label",
         "meaning",
         "labelHeight",
-        "parts"
+        "parts",
+        "rig"
       ],
       "properties": {
         "family": {
@@ -231,15 +232,19 @@
         },
         "parts": {
           "type": "array",
-          "minItems": 3,
+          "minItems": 1,
           "maxItems": 24,
           "items": {
             "$ref": "#/$defs/part"
           },
-          "description": "The shapes, in the order they are drawn."
+          "description": "The shapes, in the order they are drawn: the ones that stay; the ones that move are its rig's joints'."
+        },
+        "rig": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v2.json#/$defs/rig",
+          "description": "How it moves: its joints, each with the parts it carries, and its actions (the one each trigger of policy/learning-spatial names, played when the flow reaches it or it is picked), in the grammar every Spatial object moves by (content/workbench-estate-kinds rig). The owner, 2026-11-20: “every mechanic and diagram component is to have a movement defined. No limitations are to be imposed on this.”"
         }
       },
-      "description": "One entity type: its family, what it is called, what it means and the object that depicts it."
+      "description": "One entity type: its family, what it is called, what it means, the object that depicts it and how it moves."
     },
     "colorName": {
       "$ref": "https://www.sidefx.io/contracts/generated/learning-spatial-colors.json",

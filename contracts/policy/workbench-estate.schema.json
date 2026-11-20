@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json",
+  "$id": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json",
   "title": "Capability Composer Spatial view settings",
   "description": "src/policy/workbench-estate.json: everything the Composer's Spatial view of a composition (designs/3d-estate-engineering) draws and does apart from the kinds' objects (content/workbench-estate-kinds) and the words (content/workbench-estate), so neither the views nor the script hold a geometry, a color, a size, a setting or a word. It adds to the Learning Studio's scene (policy/learning-spatial: the palette, tints, base, plates, floor, lighting, fit and the pointer's controls), which the scene shares: where cards stand, the camera's own views, containment, sockets, wires, links, state lights, flow, picking, labels, tools, triggers, cascade and paths. Every color is a name of that palette; every label of a wire state, link kind, light state, tool or view is a word, kept in the words under the same id.",
   "$comment": "v1 (designs/3d-estate-engineering, approved by the owner 2026-11-20, admitted): the first build's members of the design's catalog (data/catalog.json). Left out, to come with what draws them: the physical cell (world, volumes, frames, dimensions, handles, drag), the proposal's ghosts, the exploded view, and the edit tools. Not repeated: controls (the pointer, wheel and keys are policy/learning-spatial's, one hand for both views) and the scene's palette, tints and lighting. The graph links (sequence, return, selection) and the governs link are not here: a circuit's joins are its kind's own miniature traces, and governs belongs to the physical cell.",
@@ -794,16 +794,16 @@
       ]
     },
     "name": {
-      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/name"
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/name"
     },
     "unit": {
-      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/unit"
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/unit"
     },
     "vec3": {
-      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/vec3"
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/vec3"
     },
     "dim3": {
-      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/dim3"
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/dim3"
     },
     "colorName": {
       "$ref": "https://www.sidefx.io/contracts/generated/learning-spatial-colors.json",
@@ -821,7 +821,7 @@
           "minItems": 1,
           "maxItems": 6,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/part"
+            "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/part"
           }
         }
       },

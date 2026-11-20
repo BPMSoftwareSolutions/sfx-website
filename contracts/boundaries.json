@@ -88,7 +88,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/learning-spatial/v2.json",
+          "schema": "https://www.sidefx.io/contracts/policy/learning-spatial/v3.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -102,7 +102,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json",
           "enforcedBy": [
             "observed"
           ]
@@ -116,7 +116,7 @@
       "carries": "The Composer's Spatial view (docs/estate-engineering-plan.md): the kinds, settings and words held at load; the page carries the catalog of the kinds it draws and the scene (cards, circuits, bindings, calls, flow, layout).",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json",
+          "schema": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -132,7 +132,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v1.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -140,13 +140,13 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/compose/spatial/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/compose/spatial/v2.json",
           "enforcedBy": [
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/compose/spatial-catalog/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/compose/spatial-catalog/v4.json",
           "enforcedBy": [
             "observed"
           ]
@@ -284,7 +284,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v40.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v42.json",
           "enforcedBy": [
             "observed"
           ]
@@ -1199,7 +1199,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v2.json",
   "title": "Estate engineering kinds",
   "description": "One family of kinds (src/content/workbench-estate-kinds/<family>.json, named for its family, held at load by src/policy/workbench-estate.js). A kind is a kind of thing a composition's Spatial view shows: a capability, a scenario, a mechanic of one platform port, a port, a piece of evidence, or a physical thing a capability governs. Everything the page knows about a kind is declared here and nothing is held by the renderer or the views: its object, where its ports sit on that object, how it moves, the parameters it exposes and the edits it permits. The page is generic over this contract and never branches on a kind's identity (consumer stability C01, C02), so a kind added is a data edit under it and needs no code. A mechanic's kind id is the estate's own id of its platform port, so nothing is renamed between the estate and the scene.",
   "$comment": "v1 (designs/3d-estate-engineering, approved by the owner 2026-11-20, admitted): the design's estate-kinds contract, resolved against the shipped grammar: an object is the Learning Studio's part (content/workbench-learning-objects $defs/part: the seven meshes and the shared palette's color names and mixes), so the primitive is defined once. The design's borrowed object (a Learning Studio type named by reference) is not here: no kind uses it, and a kind that borrowed an object could not move. Every kind has its own object; the load stops if two kinds draw the same one (test/contracts/workbench-estate.test.js).",
@@ -48,22 +48,22 @@
   },
   "$defs": {
     "name": {
-      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/name"
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/name"
     },
     "unit": {
-      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/unit"
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/unit"
     },
     "vec3": {
-      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/vec3"
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/vec3"
     },
     "dim3": {
-      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/dim3"
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/dim3"
     },
     "part": {
-      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/part"
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/part"
     },
     "partColor": {
-      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/partColor"
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/partColor"
     },
     "kindId": {
       "type": "string",

@@ -23,7 +23,7 @@ const figs = [];
 let raf = 0;
 
 // The 3D layer (public/js/spatial-engine.js) holds the vectors, the shapes, the camera and both painters; this file holds the scene.
-const GL = window.SFXSpatialEngine, { clamp, add, sub, scale, cross, norm, blend, rgb, model } = GL.math;
+const GL = window.SFXSpatialEngine, { clamp, add, sub, scale, cross, norm, blend, rgb, mul, model } = GL.math;
 const d = (e, k) => e.dataset[k];
 const by = (list, k) => new Map([...list].map((e) => [d(e, k), e]));
 const pressed = (e, on) => e.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -63,7 +63,8 @@ const make = (f, onResize) => {
 		}
 		return cache.get(id);
 	};
-	const paintParts = (list, foot, dim) => { for (const p of list) { const m = p.m.slice(); m[12] += foot[0]; m[13] += foot[1]; m[14] += foot[2]; draw(p.mesh, m, dim ? p.dim : p.color, p.glow); } };
+	/* Parts at a foot, a joint's moved first by its chain (pre). */
+	const paintParts = (list, foot, dim, pre) => { for (const p of list) { const m = pre ? mul(pre, p.m) : p.m.slice(); m[12] += foot[0]; m[13] += foot[1]; m[14] += foot[2]; draw(p.mesh, m, dim ? p.dim : p.color, p.glow); } };
 
 	/* the scene */
 	r.setScene = (view) => {
@@ -92,6 +93,8 @@ const make = (f, onResize) => {
 		}
 		r.setState({});
 	};
+	/* The action an object's type plays for a name (its rig's), or null. */
+	r.actionOf = (id, name) => { const o = scene.byId.get(id); return o ? C.types[o.kind].rig.actions[name] || null : null; };
 	/* What frames some nodes: each one's foot and the top of its label's room. */
 	r.pointsOf = (ids) => ids.flatMap((id) => { const o = scene.byId.get(id); return o ? [o.pos, add(o.pos, [0, C.types[o.kind].labelHeight, 0])] : []; });
 	r.setState = (next) => {
@@ -148,6 +151,9 @@ const make = (f, onResize) => {
 			if (o.id === st.selectedId) paintParts(parts('selected', C.selected, o.tint), o.pos, false);
 			else if (st.currentIds.has(o.id)) paintParts(parts('current', C.current, o.tint), o.pos, false);
 			paintParts(parts(o.kind, C.types[o.kind].parts, o.tint), o.pos, dim);
+			// Every object moves (its type's rig): each joint's parts, moved by the chain from the foot down to that joint.
+			const rig = C.types[o.kind].rig, values = r.joints.get(o.id);
+			for (const j of rig.joints) paintParts(parts(o.kind + ':' + j.id, j.parts, o.tint), o.pos, dim, values ? r.chainOf(rig, values, j.id) : null);
 		}
 	};
 	/* One dot for each arc of the step, every dot at the same fraction of its own arc: a fork shows them splitting, a join meeting. */
@@ -267,7 +273,7 @@ const tick = () => {
 		if (!f.r || !f.r.live || !isRun(f)) continue;
 		const k = clockStep(f);
 		sync(f); again = true;
-		if (k !== f.lastStep) { f.lastStep = k; follow(f, k); updateUi(f); }
+		if (k !== f.lastStep) { f.lastStep = k; follow(f, k); move(f, arriving(f, k), 'arrive'); updateUi(f); }
 	}
 	if (again) raf = window.requestAnimationFrame(tick);
 };
@@ -290,10 +296,28 @@ const follow = (f, k) => {
 	f.auto = () => f.r.fitOn(pts, f.r.cam.tilt, f.r.cam.az);
 	f.r.animateTo(f.auto(), ms());
 };
+/* Movement (policy triggers): every object moves. The objects an event happens to play their type's action once, then stand home; an
+ * earlier one's objects stand home at once. Reduced motion holds them still. */
+const move = (f, ids, event) => {
+	if (!f.r || reduced.matches) return;
+	const name = C.triggers[event], list = ids.map((id) => ({ ref: id, at: 0, a: f.r.actionOf(id, name) })).filter((x) => x.a);
+	if (!list.length) return;
+	const home = (refs) => f.r.setJoints(Object.fromEntries([...refs].map((ref) => [ref, null])));
+	if (f.moving) { window.cancelAnimationFrame(f.moving.raf); home(f.moving.refs); }
+	const span = Math.max(...list.map((x) => x.a.seconds)), t0 = performance.now(), m = (f.moving = { raf: 0, refs: list.map((x) => x.ref) });
+	const step = (now) => {
+		const t = (now - t0) / 1000;
+		if (t >= span) { home(m.refs); f.moving = null; return; }
+		f.r.setJoints(f.r.poseAt(list, t)); m.raf = window.requestAnimationFrame(step);
+	};
+	m.raf = window.requestAnimationFrame(step);
+};
+/* The objects a step's dots arrive at. */
+const arriving = (f, k) => flow(f).steps[k - 1].map((id) => f.edge[id].to);
 const goStep = (f, k) => {
 	f.s.clock = 'step'; f.s.step = clamp(k, 1, flow(f).steps.length); f.follows = true;
 	f.svg.pauseAnimations(); f.svg.setCurrentTime(Math.max(0, arrival(f, f.s.step) - 0.02));
-	sync(f); follow(f, f.s.step); updateUi(f); wake();
+	sync(f); follow(f, f.s.step); move(f, arriving(f, f.s.step), 'arrive'); updateUi(f); wake();
 };
 const play = (f) => {
 	if (frozen(f)) return;
@@ -308,6 +332,7 @@ const select = (f, id) => {
 	f.s.selected = id && f.nodes[id] ? id : null;
 	for (const b of f.chips) pressed(b, d(b, 'spChip') === f.s.selected);
 	sync(f); inspect(f);
+	if (f.s.selected) move(f, [f.s.selected], 'select');
 };
 const inspect = (f) => {
 	const id = f.s.selected, n = id && f.nodes[id];

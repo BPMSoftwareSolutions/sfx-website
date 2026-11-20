@@ -15,6 +15,7 @@ import { sectionOf } from '../../src/lib/learning-modules.js';
 import { LESSON_TABS } from '../../src/lib/workbench-paths.js';
 import { diagramKit, learningDiagrams } from '../../src/policy/learning-diagram.js';
 import { spatialPolicy, spatialObjects, sceneOf, spatialView, packView, pageCatalog, jsonAttribute, figurePrefix, SPATIAL_ENGINE, SPATIAL_SCRIPT, SPATIAL_STYLES } from '../../src/policy/learning-spatial.js';
+import { rigProblems } from '../helpers/rigs.js';
 
 const SCENES = new URL('../../src/content/workbench-learning-scenes/', import.meta.url);
 
@@ -31,11 +32,18 @@ test('every entity type is drawn as its own object, and every family has a type'
   /** @type {Map<string, string>} */
   const drawn = new Map();
   for (const [id, type] of Object.entries(spatialObjects.types)) {
-    const shapes = JSON.stringify(type.parts);
+    const shapes = JSON.stringify([type.parts, type.rig.joints.map((/** @type {any} */ j) => j.parts)]);
     assert.ok(!drawn.has(shapes), `${id} draws the same shapes as ${drawn.get(shapes)}`);
     drawn.set(shapes, id);
   }
   for (const family of spatialObjects.families) assert.ok(Object.values(spatialObjects.types).some((t) => t.family === family.id), `the family ${family.id} has a type`);
+});
+
+test('every entity type moves when triggered, every joint is attached where its parts meet, and every action runs inside its joints\' ranges', () => {
+  // The owner, 2026-11-20: “every mechanic and diagram component is to have a movement defined. No limitations are to be imposed on this.”
+  const wanted = [...new Set(/** @type {string[]} */ (Object.values(spatialPolicy.triggers)))];
+  const problems = Object.entries(spatialObjects.types).flatMap(([id, type]) => rigProblems(id, type.parts, type.rig, { wanted }));
+  assert.deepEqual(problems, [], problems.join('\n'));
 });
 
 test('every named color reaches a six-digit hex color through a design token, the diagram theme or a mix, with no cycle', () => {

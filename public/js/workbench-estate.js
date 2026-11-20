@@ -90,21 +90,12 @@ const imageOf = (text) => {
 	return made;
 };
 
-/* A rig's action at a point u (0..1) of its keys: the joints' values, eased between the two keys it stands between. */
-const keysAt = (ease, keys, u) => {
-	const last = keys[keys.length - 1];
-	if (u <= keys[0].at) return { ...keys[0].joints };
-	if (u >= last.at) return { ...last.joints };
-	const i = keys.findIndex((k, n) => n < keys.length - 1 && u >= k.at && u <= keys[n + 1].at), a = keys[i], b = keys[i + 1], e = ease((u - a.at) / Math.max(1e-6, b.at - a.at)), out = {};
-	for (const id of new Set([...Object.keys(a.joints), ...Object.keys(b.joints)])) { const va = a.joints[id] ?? b.joints[id], vb = b.joints[id] ?? a.joints[id]; out[id] = va + (vb - va) * e; }
-	return out;
-};
 
 /* ---------------------------------------------------------------- the scene */
 class EstateScene extends GL {
 	constructor(cnv, host, hooks) {
 		super(cnv, host, { palette: P, lighting: C.lighting, camera: CAM, controls: CTL }, hooks);
-		this.cache = new Map(); this.minis = new Map(); this.joints = new Map(); this.dots = []; this.lit = new Set(); this.rigs = new Map();
+		this.cache = new Map(); this.minis = new Map(); this.dots = []; this.lit = new Set(); this.rigs = new Map();
 		this.stand = C.base.pedestal.size[0];
 	}
 
@@ -229,25 +220,7 @@ class EstateScene extends GL {
 		return o;
 	}
 
-	/* ---------------------------------------------------------------- moving parts */
-	/* A joint's own move from its value: a turn about its pivot, or a slide along its axis, from home. */
-	jointLocal(j, value) {
-		const v = value - j.home, i = 'xyz'.indexOf(j.axis.slice(-1)), sign = j.axis[0] === '-' ? -1 : 1;
-		if (j.type === 'prismatic') { const dv = [0, 0, 0]; dv[i] = sign * v; return T(dv); }
-		const r = [0, 0, 0]; r[i] = sign * v * RAD;
-		return mul(mul(T(j.at), R(r)), T(scale(j.at, -1)));
-	}
-	/* Every joint from the foot down to this one, composed: what moves the parts this joint carries. */
-	chain(rig, ref, id) {
-		const vals = this.joints.get(ref), byId = new Map(rig.joints.map((j) => [j.id, j])), path = [];
-		for (let j = byId.get(id); j; j = j.parent ? byId.get(j.parent) : null) path.unshift(j);
-		return path.reduce((m, j) => mul(m, this.jointLocal(j, vals[j.id] == null ? j.home : vals[j.id])), model(ZERO, ONE));
-	}
-	/* A part's joints, from the map of the values it is set to (null: home). */
-	setJoints(map) {
-		for (const [ref, vals] of Object.entries(map)) { if (vals) this.joints.set(ref, { ...(this.joints.get(ref) || {}), ...vals }); else this.joints.delete(ref); }
-		this.request();
-	}
+	/* ---------------------------------------------------------------- moving parts: the engine's (jointMove, chainOf, poseAt, setJoints) */
 	setDots(list) { this.dots = list; this.request(); }
 
 	/* ---------------------------------------------------------------- paths: from the base of one part to the base of the next */
@@ -405,7 +378,7 @@ class EstateScene extends GL {
 			else if (exchange.has(o.id)) this.stamp(this.parts('light', [{ mesh: C.selected[0].mesh, at: L.ring.at, size: L.ring.size, color: st.color, glow: st.glow }], o.tint), o.pos);
 			for (const g of o.look) {
 				const ref = g.op ? g.op.ref : o.id;
-				let pre = g.joint && this.joints.has(ref) ? this.chain(g.rig, ref, g.joint) : null;
+				let pre = g.joint && this.joints.has(ref) ? this.chainOf(g.rig, this.joints.get(ref), g.joint) : null;
 				if (g.op) { const place = mul(T(g.op.at), S([g.op.k, g.op.k, g.op.k])); pre = pre ? mul(place, pre) : place; }
 				this.stamp(g.parts, o.pos, { pre, glow: g.op ? o.kind.object.miniature.glow : 0 });
 			}
@@ -604,13 +577,8 @@ const triggersFor = (cards, event, at) => {
 	}
 	return out;
 };
-/* The joints every triggered part stands at, at time t: the latest trigger at or before t decides and a finished action holds its last key. */
-const triggerPose = (list, t) => {
-	const latest = new Map(), moves = new Set(list.filter((x) => x.a).map((x) => x.ref)), out = {};
-	for (const tr of list) if (tr.at <= t + 1e-6 && (!latest.has(tr.ref) || tr.at >= latest.get(tr.ref).at)) latest.set(tr.ref, tr);
-	for (const ref of moves) { const tr = latest.get(ref); if (!tr) out[ref] = null; else if (tr.a) out[ref] = keysAt(scene.ease, tr.a.keys, clamp((t - tr.at) / tr.a.seconds, 0, 1)); }
-	return out;
-};
+/* The joints every triggered part stands at, at time t: the engine's (poseAt). */
+const triggerPose = (list, t) => scene.poseAt(list, t);
 const nulls = (refs) => Object.fromEntries([...refs].map((x) => [x, null]));
 /* A trigger the person causes (a part picked): its parts play their action once, then stand home. */
 const ev = { raf: 0, refs: new Set() };

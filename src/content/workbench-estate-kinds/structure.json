@@ -121,92 +121,6 @@
                 0
               ]
             }
-          },
-          {
-            "mesh": "box",
-            "at": [
-              -1.26,
-              0.31,
-              0
-            ],
-            "size": [
-              0.12,
-              0.12,
-              0.72
-            ],
-            "color": {
-              "mix": [
-                "metal",
-                "ice",
-                0.35
-              ]
-            }
-          },
-          {
-            "mesh": "box",
-            "at": [
-              -1.18,
-              0.262,
-              -0.27
-            ],
-            "size": [
-              0.08,
-              0.008,
-              0.06
-            ],
-            "color": "gold",
-            "glow": 0.4,
-            "repeat": {
-              "count": 4,
-              "step": [
-                0,
-                0,
-                0.18
-              ]
-            }
-          },
-          {
-            "mesh": "box",
-            "at": [
-              1.26,
-              0.31,
-              0
-            ],
-            "size": [
-              0.12,
-              0.12,
-              0.72
-            ],
-            "color": {
-              "mix": [
-                "metal",
-                "accent",
-                0.45
-              ]
-            }
-          },
-          {
-            "mesh": "box",
-            "at": [
-              1.18,
-              0.262,
-              -0.27
-            ],
-            "size": [
-              0.08,
-              0.008,
-              0.06
-            ],
-            "color": "gold",
-            "glow": 0.4,
-            "repeat": {
-              "count": 4,
-              "step": [
-                0,
-                0,
-                0.18
-              ]
-            }
           }
         ],
         "miniature": {
@@ -303,6 +217,266 @@
             ]
           ],
           "glow": 0.3
+        },
+        "rig": {
+          "joints": [
+            {
+              "id": "input",
+              "label": "Input connector",
+              "type": "prismatic",
+              "axis": "x",
+              "at": [
+                -1.26,
+                0.31,
+                0
+              ],
+              "min": -0.12,
+              "max": 0.12,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    -1.26,
+                    0.31,
+                    0
+                  ],
+                  "size": [
+                    0.12,
+                    0.12,
+                    0.72
+                  ],
+                  "color": {
+                    "mix": [
+                      "metal",
+                      "ice",
+                      0.35
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "input-contacts",
+              "label": "Input contacts",
+              "parent": "input",
+              "type": "prismatic",
+              "axis": "z",
+              "at": [
+                -1.18,
+                0.262,
+                0
+              ],
+              "min": -0.09,
+              "max": 0.09,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    -1.18,
+                    0.262,
+                    -0.27
+                  ],
+                  "size": [
+                    0.08,
+                    0.008,
+                    0.06
+                  ],
+                  "color": "gold",
+                  "glow": 0.4,
+                  "repeat": {
+                    "count": 4,
+                    "step": [
+                      0,
+                      0,
+                      0.18
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "outcome",
+              "label": "Outcome connector",
+              "type": "prismatic",
+              "axis": "x",
+              "at": [
+                1.26,
+                0.31,
+                0
+              ],
+              "min": -0.12,
+              "max": 0.12,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    1.26,
+                    0.31,
+                    0
+                  ],
+                  "size": [
+                    0.12,
+                    0.12,
+                    0.72
+                  ],
+                  "color": {
+                    "mix": [
+                      "metal",
+                      "accent",
+                      0.45
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "outcome-contacts",
+              "label": "Outcome contacts",
+              "parent": "outcome",
+              "type": "prismatic",
+              "axis": "z",
+              "at": [
+                1.18,
+                0.262,
+                0
+              ],
+              "min": -0.09,
+              "max": 0.09,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    1.18,
+                    0.262,
+                    -0.27
+                  ],
+                  "size": [
+                    0.08,
+                    0.008,
+                    0.06
+                  ],
+                  "color": "gold",
+                  "glow": 0.4,
+                  "repeat": {
+                    "count": 4,
+                    "step": [
+                      0,
+                      0,
+                      0.18
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Seat and run",
+              "seconds": 1.4,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "input": 0,
+                    "input-contacts": 0,
+                    "outcome": 0,
+                    "outcome-contacts": 0
+                  }
+                },
+                {
+                  "at": 0.25,
+                  "joints": {
+                    "input": 0.1,
+                    "input-contacts": 0,
+                    "outcome": -0.1,
+                    "outcome-contacts": 0
+                  }
+                },
+                {
+                  "at": 0.55,
+                  "joints": {
+                    "input": 0.1,
+                    "input-contacts": 0.09,
+                    "outcome": -0.1,
+                    "outcome-contacts": -0.09
+                  }
+                },
+                {
+                  "at": 0.8,
+                  "joints": {
+                    "input": 0.1,
+                    "input-contacts": -0.09,
+                    "outcome": -0.1,
+                    "outcome-contacts": 0.09
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "input": 0,
+                    "input-contacts": 0,
+                    "outcome": 0,
+                    "outcome-contacts": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Unseat",
+              "seconds": 1,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "input": 0,
+                    "input-contacts": 0,
+                    "outcome": 0,
+                    "outcome-contacts": 0
+                  }
+                },
+                {
+                  "at": 0.2,
+                  "joints": {
+                    "input": -0.1,
+                    "input-contacts": 0,
+                    "outcome": 0.1,
+                    "outcome-contacts": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "input": -0.05,
+                    "input-contacts": 0.06,
+                    "outcome": 0.05,
+                    "outcome-contacts": -0.06
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "input": -0.1,
+                    "input-contacts": -0.06,
+                    "outcome": 0.1,
+                    "outcome-contacts": 0.06
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "input": 0,
+                    "input-contacts": 0,
+                    "outcome": 0,
+                    "outcome-contacts": 0
+                  }
+                }
+              ]
+            }
+          }
         }
       },
       "ports": [

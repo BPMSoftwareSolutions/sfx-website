@@ -340,8 +340,12 @@
     "wideAt": 1100,
     "nearScreen": 120
   },
+  "triggers": {
+    "arrive": "run",
+    "select": "run"
+  },
   "budgets": {
     "viewData": 2560,
-    "layer": 102400
+    "layer": 131072
   }
 }
