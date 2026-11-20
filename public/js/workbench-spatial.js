@@ -92,6 +92,8 @@ const make = (f, onResize) => {
 		}
 		r.setState({});
 	};
+	/* What frames some nodes: each one's foot and the top of its label's room. */
+	r.pointsOf = (ids) => ids.flatMap((id) => { const o = scene.byId.get(id); return o ? [o.pos, add(o.pos, [0, C.types[o.kind].labelHeight, 0])] : []; });
 	r.setState = (next) => {
 		for (const k of Object.keys(next)) st[k] = ['reached', 'dim', 'tags', 'currentIds', 'activeEdges', 'focus'].includes(k) ? new Set(next[k]) : next[k];
 		const key = st.selectedId + '|' + [...st.currentIds] + '|' + [...st.dim];
@@ -265,7 +267,7 @@ const tick = () => {
 		if (!f.r || !f.r.live || !isRun(f)) continue;
 		const k = clockStep(f);
 		sync(f); again = true;
-		if (k !== f.lastStep) { f.lastStep = k; updateUi(f); }
+		if (k !== f.lastStep) { f.lastStep = k; follow(f, k); updateUi(f); }
 	}
 	if (again) raf = window.requestAnimationFrame(tick);
 };
@@ -280,14 +282,22 @@ const reapply = (f) => {
 	if (f.s.clock !== 'playing') f.svg.pauseAnimations();
 	sync(f); updateUi(f); wake();
 };
+/* Following the flow (AGENTS.md rule 6): Play or a step frames the step's nodes, from where the dot leaves to where it arrives, and the camera glides
+ * there as the dot goes; a hand on the camera or a view chosen stops it until Play or a step again. */
+const follow = (f, k) => {
+	if (!f.follows || !f.r) return;
+	const pts = f.r.pointsOf(flow(f).steps[k - 1].flatMap((id) => [f.edge[id].from, f.edge[id].to]));
+	f.auto = () => f.r.fitOn(pts, f.r.cam.tilt, f.r.cam.az);
+	f.r.animateTo(f.auto(), ms());
+};
 const goStep = (f, k) => {
-	f.s.clock = 'step'; f.s.step = clamp(k, 1, flow(f).steps.length);
+	f.s.clock = 'step'; f.s.step = clamp(k, 1, flow(f).steps.length); f.follows = true;
 	f.svg.pauseAnimations(); f.svg.setCurrentTime(Math.max(0, arrival(f, f.s.step) - 0.02));
-	sync(f); updateUi(f); wake();
+	sync(f); follow(f, f.s.step); updateUi(f); wake();
 };
 const play = (f) => {
 	if (frozen(f)) return;
-	f.s.clock = 'playing'; f.lastStep = 0;
+	f.s.clock = 'playing'; f.lastStep = 0; f.follows = true;
 	f.svg.unpauseAnimations();
 	updateUi(f); wake();
 };
@@ -345,12 +355,12 @@ const setSwitch = (f) => { for (const b of f.opts) pressed(b, d(b, 'spMode') ===
 /* ---------------------------------------------------------------- the camera */
 /* A view is a camera the renderer fits to the whole scene. It stays fitted (also when the viewport changes) until a hand moves it. */
 const viewKind = (f, kind) => {
-	f.s.kind = kind; f.auto = () => f.r.preset(kind);
+	f.s.kind = kind; f.follows = false; f.auto = () => f.r.preset(kind);
 	f.r.animateTo(f.auto(), ms()).then(() => updateUi(f));
 	updateUi(f);
 };
-const manual = (f) => { f.auto = null; f.frame.classList.add('sp-seen'); };
-const refit = (f) => { f.auto = () => f.r.preset(f.s.kind); f.r.animateTo(f.auto(), ms() && 220); };
+const manual = (f) => { f.auto = null; f.follows = false; f.frame.classList.add('sp-seen'); };
+const refit = (f) => { f.follows = false; f.auto = () => f.r.preset(f.s.kind); f.r.animateTo(f.auto(), ms() && 220); };
 const zoomBy = (f, k) => { manual(f); f.r.zoomAt(k, 0, 0); };
 
 /* Pointer and keyboard on the camera. Returns the key handler, which answers whether it used the key. */

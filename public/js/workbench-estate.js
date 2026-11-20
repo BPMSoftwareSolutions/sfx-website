@@ -339,7 +339,10 @@ class EstateScene extends GL {
 	image(key, source, m) {
 		if (this.soft) {
 			const corners = [[-.5, .5, 0], [.5, .5, 0], [-.5, -.5, 0]].map((c) => xform(m, c)), facing = cross(sub(corners[2], corners[0]), sub(corners[1], corners[0])), screen = corners.map((c) => this.project(c));
-			if (dot(facing, sub(this.eye, corners[0])) > 0 && screen.every(Boolean)) (this.behind ? this.back : this.faces).push({ image: source, points: screen, depth: screen.reduce((v, s) => v + s.depth, 0) / 3, alpha: 1 });
+			if (dot(facing, sub(this.eye, corners[0])) <= 0 || !screen.every(Boolean)) return;
+			// The image's corners (0, 0), (width, 0) and (0, height) onto the square's top left, top right and bottom left, among the faces by depth.
+			const [a, b, c] = screen, w = source.width, h = source.height, r = this.dpr;
+			(this.behind ? this.back : this.faces).push({ depth: (a.depth + b.depth + c.depth) / 3, draw: (ctx) => { ctx.save(); ctx.setTransform(r * (b.x - a.x) / w, r * (b.y - a.y) / w, r * (c.x - a.x) / h, r * (c.y - a.y) / h, r * a.x, r * a.y); ctx.drawImage(source, 0, 0); ctx.restore(); } });
 			return;
 		}
 		const gl = this.gl, im = this.images || this.imageProgram();
@@ -359,16 +362,6 @@ class EstateScene extends GL {
 		gl.bindBuffer(gl.ARRAY_BUFFER, im.uv); gl.vertexAttribPointer(im.loc.aUV, 2, gl.FLOAT, false, 0, 0);
 		gl.drawArrays(gl.TRIANGLES, 0, 6);
 		gl.useProgram(this.prog);
-	}
-	/* The camera that frames some points from this angle, looking at their middle (target), for following one circuit: the scene's own framing, the
-	 * point it looks at and its zoom stay as they were. */
-	fitOn(points, tilt, az) {
-		const kept = { framing: this.framing, fitDist: this.fitDist, target: this.target };
-		const lo = [0, 1, 2].map((i) => Math.min(...points.map((p) => p[i]))), hi = [0, 1, 2].map((i) => Math.max(...points.map((p) => p[i])));
-		this.frame(points, lo.map((v, i) => (v + hi[i]) / 2));
-		const c = this.fit(tilt, az), target = this.target;
-		Object.assign(this, kept);
-		return { ...c, target };
 	}
 	floor() {
 		const F = C.floor, b = this.bounds, step = F.grid;

@@ -9,12 +9,12 @@
  *   mesh(kind, param)      the key of one of the seven unit shapes (box, cylinder, sphere, hex, ring, cone with its taper, wedge with its apex)
  *   draw(key, m, color, emission, alpha)  one shape with its matrix, color (r, g, b in 0..1), glow and opacity
  *   lines(points, color, alpha)           straight segments, two points each; tube(a, b, px, color, alpha) a line px pixels wide
- *   faces / back           the software painter's lists: a subclass may add { image, points, depth, alpha }, an image over three corners
+ *   faces / back           the software painter's lists, painted far to near: a subclass may add { depth, draw(ctx) }, a face that paints itself
  *   project(p)             a world point as { x, y, depth } in viewport pixels, or null behind the eye; size() is [width, height]
  *   pick(items, x, y)      the id of the item [{ id, at }] nearest a point in viewport pixels, or null
  *   frame(points, target)  the points a camera must show and the point it looks at; fit(tilt, az) is the camera that frames them
  *   preset(name)           the fitted camera of a declared view; setCamera(c), zoomAt(k, x, y) and animateTo(c, ms) move cam {tilt, az, dist, px, py}
- *                          (and, given target, the point it looks at)
+ *                          (and, given target, the point it looks at); fitOn(points, tilt, az) frames some points (following a flow)
  *   zoom()                 how far in the camera is, 1 at the fit; stop() ends a camera move
  *   resize()               follows the host's size and devicePixelRatio; request() schedules one render while this.live
  *   soft                   true while the software fallback draws; lost is true after a WebGL context loss (onLost is told)
@@ -223,14 +223,7 @@ class SFXSpatialEngine {
 		ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); ctx.fillStyle = rgb(this.palette.bg); ctx.fillRect(0, 0, this.width, this.height);
 		faces.sort((a, b) => b.depth - a.depth);
 		for (const face of [...this.back, ...faces]) {
-			if (face.image) {
-				// The image's corners (0, 0), (width, 0) and (0, height) onto the square's top left, top right and bottom left.
-				const [a, b, c] = face.points, w = face.image.width, h = face.image.height, r = this.dpr;
-				ctx.save(); ctx.globalAlpha = face.alpha;
-				ctx.setTransform(r * (b.x - a.x) / w, r * (b.y - a.y) / w, r * (c.x - a.x) / h, r * (c.y - a.y) / h, r * a.x, r * a.y);
-				ctx.drawImage(face.image, 0, 0); ctx.restore();
-				continue;
-			}
+			if (face.draw) { face.draw(ctx); continue; }
 			ctx.beginPath(); ctx.moveTo(face.points[0].x, face.points[0].y);
 			for (let i = 1; i < face.points.length; i++) ctx.lineTo(face.points[i].x, face.points[i].y);
 			if (face.line) { ctx.strokeStyle = face.color; ctx.lineWidth = 1; ctx.stroke(); } else { ctx.closePath(); ctx.fillStyle = face.color; ctx.fill(); ctx.strokeStyle = face.color; ctx.lineWidth = .45; ctx.stroke(); }
@@ -262,6 +255,14 @@ class SFXSpatialEngine {
 		return { tilt, az, dist: hi, px: width / 2 - e.cx, py: height / 2 - e.cy };
 	}
 	preset(name) { const K = this.camera; return this.fit(K.presets[name].tilt, K.presets[name].azimuth); }
+	/* The camera framing some points from this angle, looking at their middle (target): following a flow. The scene's own framing stays. */
+	fitOn(points, tilt, az) {
+		const kept = { framing: this.framing, fitDist: this.fitDist, target: this.target }, mid = [0, 1, 2].map((i) => (Math.min(...points.map((p) => p[i])) + Math.max(...points.map((p) => p[i]))) / 2);
+		this.frame(points, mid);
+		const c = { ...this.fit(tilt, az), target: this.target };
+		Object.assign(this, kept);
+		return c;
+	}
 	/* Moves the camera; a target moves the point it looks at too. */
 	setCamera(c) {
 		const K = this.camera, cam = this.cam, { target, ...rest } = c;
