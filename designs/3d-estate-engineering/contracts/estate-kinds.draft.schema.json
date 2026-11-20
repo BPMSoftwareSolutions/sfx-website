@@ -1,0 +1,611 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "estate-kinds.draft.schema.json",
+  "title": "Estate engineering kinds: what a kind declares so the workbench can draw it and work with it (DRAFT for review)",
+  "description": "One family of kinds (data/kinds/<family>.json, named for the family). A kind is a kind of thing an engineering scene shows: a capability, a scenario, a mechanic of one platform port, a port, a piece of evidence, or a physical thing a capability governs. Everything the workbench knows about a kind is declared here and nothing is held by the renderer: its object, where its ports sit on that object, the parameters it exposes and the edits it permits. The workbench is generic over this contract and never branches on a kind's identity (consumer stability C01, C02), so a kind the estate adds is data under this contract and needs no code. In the product the estate declares a kind's representation with the kind and the page reads it by reference; in this design the families are fixture data in the design's folder. The object grammar is the Learning Studio spatial vocabulary's, by reference (spatial-objects.draft.schema.json): the same seven shapes, the same palette. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "family",
+    "label",
+    "about",
+    "kinds"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "family": {
+      "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+      "description": "The family's id: the file is named for it, and data/catalog.json lists it."
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "description": "The family's name on its plate of the sheet."
+    },
+    "about": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 220,
+      "description": "One plain sentence on what the family's kinds have in common."
+    },
+    "kinds": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 16,
+      "propertyNames": {
+        "$ref": "#/$defs/kindId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/kind"
+      },
+      "description": "The family's kinds by id. A kind's id is unique across every family, and no two kinds draw the same object (scripts/check.mjs)."
+    }
+  },
+  "$defs": {
+    "kindId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$",
+      "maxLength": 80,
+      "description": "A kind's identity. A mechanic's kind is the estate's own id of its platform port (for example sda-authority-transformation-port.v1), so nothing is renamed between the estate and the scene."
+    },
+    "kind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "meaning",
+        "standing",
+        "object",
+        "ports",
+        "parameters",
+        "edits"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "The kind's name, drawn under an object's own name and on the sheet."
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 220,
+          "description": "One plain sentence on what the kind is. It says only what its source states."
+        },
+        "standing": {
+          "enum": [
+            "declared",
+            "proposed"
+          ],
+          "description": "declared: the estate declares this kind today and this repository's retained evidence names it (source says where). proposed: this design proposes it and nothing in the estate declares it; the page says so wherever it is drawn."
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_./-]+$",
+          "maxLength": 200,
+          "description": "The file of this repository that names the kind, for a declared kind."
+        },
+        "object": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/borrowed"
+            },
+            {
+              "$ref": "#/$defs/own"
+            }
+          ],
+          "description": "What the kind is drawn as."
+        },
+        "volumes": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/volume"
+          },
+          "description": "See-through shapes drawn with the object after everything solid: a space rather than a thing (a region, an envelope). Absent: none."
+        },
+        "ports": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/port"
+          },
+          "description": "Where the kind's connection points sit on its object. A scene's part states which contract each port carries; the kind states only where a port of that role is drawn. Empty: the kind connects to nothing."
+        },
+        "parameters": {
+          "$ref": "#/$defs/parameters"
+        },
+        "edits": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+          },
+          "description": "The edits the kind permits, each an id of data/changes.json. The page offers no other edit on a part of this kind."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "standing"
+            ],
+            "properties": {
+              "standing": {
+                "const": "declared"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "source"
+            ]
+          }
+        }
+      ]
+    },
+    "borrowed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "A type of the Learning Studio spatial vocabulary (designs/sidefx-learning-studio-spatial-v05/data/objects). The kind is drawn as that vocabulary declares the type: named, never copied. No two kinds borrow the same type."
+        }
+      }
+    },
+    "own": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "labelHeight",
+        "parts"
+      ],
+      "properties": {
+        "labelHeight": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 4,
+          "description": "How high above the object's foot its name floats, in world units."
+        },
+        "parts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 24,
+          "items": {
+            "$ref": "spatial-objects.draft.schema.json#/$defs/part"
+          },
+          "description": "The object, part by part, in the spatial vocabulary's own grammar."
+        },
+        "miniature": {
+          "$ref": "#/$defs/miniature"
+        }
+      }
+    },
+    "volume": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mesh",
+        "at",
+        "size",
+        "color",
+        "opacity"
+      ],
+      "properties": {
+        "mesh": {
+          "enum": [
+            "box",
+            "cylinder",
+            "hex",
+            "sphere"
+          ]
+        },
+        "at": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/vec3"
+        },
+        "size": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/dim3"
+        },
+        "color": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/color"
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0.04,
+          "maximum": 0.6,
+          "description": "How solid the space looks. It stays see-through: a volume never hides what stands inside it."
+        },
+        "rotate": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/vec3"
+        }
+      }
+    },
+    "port": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "role",
+        "label",
+        "at"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+        },
+        "role": {
+          "enum": [
+            "input",
+            "outcome"
+          ],
+          "description": "The two roles a port has in the estate today: what a part takes, and what it answers (policy/workbench compose.roles: INPUT, OUTCOME; an execution cell's ports.input and ports.outcome)."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "at": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/vec3",
+          "description": "Where the port's socket sits from the middle of the object's foot, in world units. A wire leaves and arrives here."
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "items"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "declared",
+            "none",
+            "not-read"
+          ],
+          "description": "declared: the items are the kind's parameters. none: the kind has no parameter. not-read: this repository keeps nothing of the kind's configuration, so the sheet says so instead of guessing."
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/parameter"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "state": {
+            "const": "declared"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "items": {
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "items": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "type": {
+          "enum": [
+            "text",
+            "number",
+            "choice",
+            "reference",
+            "path",
+            "pose",
+            "length",
+            "region"
+          ],
+          "description": "What kind of value the parameter holds. pose, length and region are spatial: they carry a unit and a coordinate frame, and the scene gives each a handle. Moving that handle changes the model, never the view."
+        },
+        "unit": {
+          "enum": [
+            "mm",
+            "m",
+            "deg",
+            "s",
+            "ms"
+          ]
+        },
+        "framed": {
+          "const": true,
+          "description": "The value is expressed in a declared coordinate frame."
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_./#-]+$",
+          "maxLength": 200,
+          "description": "Where this repository shows the parameter, for a declared kind."
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "enum": [
+              "pose",
+              "length",
+              "region"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "unit",
+          "framed"
+        ]
+      }
+    },
+    "miniature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "of",
+        "area",
+        "rows",
+        "footprint",
+        "scaleMax",
+        "glow",
+        "bay",
+        "traces",
+        "call",
+        "sample"
+      ],
+      "properties": {
+        "of": {
+          "const": "circuit",
+          "description": "What is drawn small on the object: the part's own circuit, the operations its declaration holds."
+        },
+        "area": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at",
+            "size"
+          ],
+          "properties": {
+            "at": {
+              "$ref": "spatial-objects.draft.schema.json#/$defs/vec3",
+              "description": "The middle of the room the circuit has on the object, from the middle of the object's foot."
+            },
+            "size": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 4
+              },
+              "description": "That room, across and from back to front."
+            }
+          }
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6,
+          "description": "At most this many operations stand in one column. A scenario's operations run down a column and on to the next, so the order reads from the input side to the outcome side."
+        },
+        "footprint": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 4,
+          "description": "The room one full-size mechanic takes, in world units: what an operation's place is scaled from."
+        },
+        "scaleMax": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1,
+          "description": "The largest an operation is drawn, as a part of its full size. A circuit of many operations draws them smaller, so every one is on the object."
+        },
+        "bay": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/part",
+          "description": "The pad under one scenario's operations, stretched across and from back to front over the places they take."
+        },
+        "traces": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sequence",
+            "selection"
+          ],
+          "properties": {
+            "sequence": {
+              "$ref": "spatial-objects.draft.schema.json#/$defs/part",
+              "description": "A join from one operation to the next of its scenario, one unit long across and stretched between the two."
+            },
+            "selection": {
+              "$ref": "spatial-objects.draft.schema.json#/$defs/part",
+              "description": "A join from one scenario to the scenario it selects."
+            }
+          }
+        },
+        "call": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/part",
+          "description": "What marks an operation that calls another capability, in the mechanic's own full-size units."
+        },
+        "sample": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/$defs/kindId"
+            }
+          },
+          "description": "A circuit the kind is drawn with where no part is pinned (the sheet): its scenarios, each the kinds of its operations in order."
+        },
+        "glow": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/unit",
+          "description": "How much more an operation shines when it is drawn small, so its own colors still read at that size."
+        }
+      },
+      "description": "How a part that is composed of other kinds shows what it is composed of. A capability is a circuit of operations, each a mechanic of one platform port, so its object carries that circuit: every operation of its declaration drawn as its own kind's object, scaled down, standing in its scenario and joined in its declared order. The renderer composes it from the scene's own data (the card's circuit: its scenarios, their operations and each operation's kind) and from these declared places, pads and joins; it draws no stand-in and decides nothing by what a part is. Two capabilities look alike only when their circuits are alike. The owner, 2026-11-20, on capabilities first drawn as identical boxes and then as boards laid out from a digest: “These should not all look the same”; “The capability kind should look like a circuit instead of a box”; and “since a capability is composed of mechanics/kinds, it's circuit composition needs to represent the scaled down version of those kinds on the circuit. We have all the data. Use it effectively with high fidelity and stop acting like that's a limitation.”"
+    }
+  },
+  "examples": [
+    {
+      "family": "example",
+      "label": "Example",
+      "about": "A family with one proposed kind, to show the shape of a family file.",
+      "kinds": {
+        "example-kind": {
+          "label": "Example kind",
+          "meaning": "A kind that shows every member a kind declares.",
+          "standing": "proposed",
+          "object": {
+            "labelHeight": 1.2,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  0.5,
+                  0
+                ],
+                "size": [
+                  1,
+                  0.7,
+                  0.8
+                ],
+                "color": {
+                  "mix": [
+                    "metal",
+                    "tint",
+                    0.3
+                  ]
+                }
+              },
+              {
+                "mesh": "cylinder",
+                "at": [
+                  0,
+                  0.92,
+                  0
+                ],
+                "size": [
+                  0.3,
+                  0.14,
+                  0.3
+                ],
+                "color": "metal"
+              },
+              {
+                "mesh": "sphere",
+                "at": [
+                  0.3,
+                  0.6,
+                  0.41
+                ],
+                "size": [
+                  0.04,
+                  0.04,
+                  0.04
+                ],
+                "color": "ok",
+                "glow": 0.6
+              }
+            ]
+          },
+          "volumes": [
+            {
+              "mesh": "box",
+              "at": [
+                0,
+                1.4,
+                0
+              ],
+              "size": [
+                1.2,
+                0.8,
+                1
+              ],
+              "color": "teal",
+              "opacity": 0.12
+            }
+          ],
+          "ports": [
+            {
+              "id": "input",
+              "role": "input",
+              "label": "Input",
+              "at": [
+                -0.62,
+                0.5,
+                0
+              ]
+            },
+            {
+              "id": "outcome",
+              "role": "outcome",
+              "label": "Outcome",
+              "at": [
+                0.62,
+                0.5,
+                0
+              ]
+            }
+          ],
+          "parameters": {
+            "state": "declared",
+            "items": [
+              {
+                "id": "target",
+                "label": "Target pose",
+                "type": "pose",
+                "unit": "mm",
+                "framed": true
+              }
+            ]
+          },
+          "edits": [
+            "place",
+            "connect"
+          ]
+        }
+      }
+    }
+  ]
+}

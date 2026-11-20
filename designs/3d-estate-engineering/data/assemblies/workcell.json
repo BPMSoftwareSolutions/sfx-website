@@ -1,0 +1,1303 @@
+{
+  "$schema": "../../contracts/estate-assembly.draft.schema.json",
+  "v": 1,
+  "id": "workcell",
+  "title": "Seat a part in its fixture",
+  "standing": "sample",
+  "source": {
+    "text": "A sample cell made for this design. Nothing in the estate declares these capabilities, their operations, this equipment or these findings: every revision, digest and reading here is a sample."
+  },
+  "check": "published",
+  "candidate": {
+    "revision": 4,
+    "digest": "sha256:7c41e09b (sample)"
+  },
+  "cards": [
+    {
+      "id": "c1",
+      "kind": "capability",
+      "capabilityId": "identify-part",
+      "revision": "3 (sample)",
+      "digest": "sha256:1a7f20c4 (sample)",
+      "declaration": "current",
+      "takes": "request",
+      "ports": [
+        {
+          "id": "input",
+          "contractId": "part-identification-request.v1"
+        },
+        {
+          "id": "outcome",
+          "contractId": "part-identity.v1",
+          "variants": [
+            "IDENTIFIED",
+            "UNKNOWN_PART"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "kind": "capability",
+      "capabilityId": "estimate-part-pose",
+      "revision": "5 (sample)",
+      "digest": "sha256:2b8e31d5 (sample)",
+      "declaration": "current",
+      "takes": "previous",
+      "ports": [
+        {
+          "id": "input",
+          "contractId": "part-pose-request.v1"
+        },
+        {
+          "id": "outcome",
+          "contractId": "part-pose-estimate.v1",
+          "variants": [
+            "ADMISSIBLE",
+            "INADMISSIBLE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "kind": "capability",
+      "capabilityId": "establish-cell-readiness",
+      "revision": "2 (sample)",
+      "digest": "sha256:3c9f42e6 (sample)",
+      "declaration": "current",
+      "takes": "previous",
+      "ports": [
+        {
+          "id": "input",
+          "contractId": "cell-readiness-request.v1"
+        },
+        {
+          "id": "outcome",
+          "contractId": "cell-readiness.v1",
+          "variants": [
+            "READY",
+            "NOT_READY"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "kind": "capability",
+      "capabilityId": "transfer-part-to-fixture",
+      "revision": "7 (sample)",
+      "digest": "sha256:4da053f7 (sample)",
+      "declaration": "current",
+      "takes": "previous",
+      "ports": [
+        {
+          "id": "input",
+          "contractId": "part-transfer-request.v1"
+        },
+        {
+          "id": "outcome",
+          "contractId": "part-transfer-receipt.v1",
+          "variants": [
+            "ACCEPTED",
+            "REFUSED"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "kind": "capability",
+      "capabilityId": "verify-part-seated",
+      "revision": "4 (sample)",
+      "digest": "sha256:5eb16408 (sample)",
+      "declaration": "current",
+      "takes": "previous",
+      "ports": [
+        {
+          "id": "input",
+          "contractId": "part-seating-request.v1"
+        },
+        {
+          "id": "outcome",
+          "contractId": "part-seating-finding.v1",
+          "variants": [
+            "SEATED",
+            "OUT_OF_TOLERANCE",
+            "INSUFFICIENT_EVIDENCE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "kind": "capability",
+      "capabilityId": "record-production-result",
+      "revision": "2 (sample)",
+      "digest": "sha256:6fc27519 (sample)",
+      "declaration": "current",
+      "takes": "previous",
+      "ports": [
+        {
+          "id": "input",
+          "contractId": "production-record-request.v1"
+        },
+        {
+          "id": "outcome",
+          "contractId": "production-record.v1",
+          "variants": [
+            "RECORDED"
+          ]
+        }
+      ]
+    }
+  ],
+  "bindings": [
+    {
+      "id": "b1",
+      "from": {
+        "card": "c1",
+        "port": "outcome"
+      },
+      "to": {
+        "card": "c2",
+        "port": "input"
+      },
+      "state": "holds"
+    },
+    {
+      "id": "b2",
+      "from": {
+        "card": "c2",
+        "port": "outcome"
+      },
+      "to": {
+        "card": "c3",
+        "port": "input"
+      },
+      "state": "holds"
+    },
+    {
+      "id": "b3",
+      "from": {
+        "card": "c3",
+        "port": "outcome"
+      },
+      "to": {
+        "card": "c4",
+        "port": "input"
+      },
+      "state": "holds"
+    },
+    {
+      "id": "b4",
+      "from": {
+        "card": "c4",
+        "port": "outcome"
+      },
+      "to": {
+        "card": "c5",
+        "port": "input"
+      },
+      "state": "holds"
+    },
+    {
+      "id": "b5",
+      "from": {
+        "card": "c5",
+        "port": "outcome"
+      },
+      "to": {
+        "card": "c6",
+        "port": "input"
+      },
+      "state": "holds"
+    }
+  ],
+  "links": [
+    {
+      "id": "g-c1-camera",
+      "kind": "governs",
+      "from": "c1",
+      "to": "camera",
+      "label": "observations",
+      "shown": "cell"
+    },
+    {
+      "id": "g-c2-camera",
+      "kind": "governs",
+      "from": "c2",
+      "to": "camera",
+      "label": "observations",
+      "shown": "cell"
+    },
+    {
+      "id": "g-c3-controller",
+      "kind": "governs",
+      "from": "c3",
+      "to": "controller",
+      "label": "readiness",
+      "shown": "cell"
+    },
+    {
+      "id": "g-c4-controller",
+      "kind": "governs",
+      "from": "c4",
+      "to": "controller",
+      "label": "authorized transfer",
+      "shown": "cell"
+    },
+    {
+      "id": "g-controller-arm",
+      "kind": "governs",
+      "from": "controller",
+      "to": "arm",
+      "label": "commands, in its own loop",
+      "shown": "cell"
+    },
+    {
+      "id": "g-c5-probe",
+      "kind": "governs",
+      "from": "c5",
+      "to": "probe",
+      "label": "measure seat depth",
+      "shown": "cell"
+    },
+    {
+      "id": "g-c5-load",
+      "kind": "governs",
+      "from": "c5",
+      "to": "load-cell",
+      "label": "measure seating force",
+      "shown": "cell"
+    },
+    {
+      "id": "r-probe-c5",
+      "kind": "return",
+      "from": "probe",
+      "to": "c5",
+      "label": "depth reading",
+      "shown": "cell"
+    },
+    {
+      "id": "r-load-c5",
+      "kind": "return",
+      "from": "load-cell",
+      "to": "c5",
+      "label": "force reading",
+      "shown": "cell"
+    },
+    {
+      "id": "c1.e1",
+      "kind": "sequence",
+      "from": "c1:prepare",
+      "to": "c1:observe",
+      "shown": "circuit"
+    },
+    {
+      "id": "c1.e2",
+      "kind": "sequence",
+      "from": "c1:observe",
+      "to": "c1:identify",
+      "shown": "circuit"
+    },
+    {
+      "id": "c1.e3",
+      "kind": "sequence",
+      "from": "c1:identify",
+      "to": "c1:return",
+      "shown": "circuit"
+    },
+    {
+      "id": "c2.e1",
+      "kind": "sequence",
+      "from": "c2:prepare",
+      "to": "c2:observe",
+      "shown": "circuit"
+    },
+    {
+      "id": "c2.e2",
+      "kind": "sequence",
+      "from": "c2:observe",
+      "to": "c2:estimate",
+      "shown": "circuit"
+    },
+    {
+      "id": "c2.e3",
+      "kind": "sequence",
+      "from": "c2:estimate",
+      "to": "c2:admit",
+      "shown": "circuit"
+    },
+    {
+      "id": "c3.e1",
+      "kind": "sequence",
+      "from": "c3:request",
+      "to": "c3:interlocks",
+      "shown": "circuit"
+    },
+    {
+      "id": "c3.e2",
+      "kind": "sequence",
+      "from": "c3:interlocks",
+      "to": "c3:ready",
+      "shown": "circuit"
+    },
+    {
+      "id": "c4.e1",
+      "kind": "sequence",
+      "from": "c4:prepare",
+      "to": "c4:authorize",
+      "shown": "circuit"
+    },
+    {
+      "id": "c4.e2",
+      "kind": "sequence",
+      "from": "c4:authorize",
+      "to": "c4:move",
+      "shown": "circuit"
+    },
+    {
+      "id": "c4.e3",
+      "kind": "sequence",
+      "from": "c4:move",
+      "to": "c4:acknowledge",
+      "shown": "circuit"
+    },
+    {
+      "id": "c5.e1",
+      "kind": "sequence",
+      "from": "c5:prepare",
+      "to": "c5:depth",
+      "shown": "circuit"
+    },
+    {
+      "id": "c5.e2",
+      "kind": "sequence",
+      "from": "c5:depth",
+      "to": "c5:force",
+      "shown": "circuit"
+    },
+    {
+      "id": "c5.e3",
+      "kind": "sequence",
+      "from": "c5:force",
+      "to": "c5:decide",
+      "shown": "circuit"
+    },
+    {
+      "id": "c5.e4",
+      "kind": "sequence",
+      "from": "c5:decide",
+      "to": "c5:return",
+      "shown": "circuit"
+    },
+    {
+      "id": "c6.e1",
+      "kind": "sequence",
+      "from": "c6:request",
+      "to": "c6:write",
+      "shown": "circuit"
+    },
+    {
+      "id": "c6.e2",
+      "kind": "sequence",
+      "from": "c6:write",
+      "to": "c6:receipt",
+      "shown": "circuit"
+    }
+  ],
+  "circuits": [
+    {
+      "card": "c1",
+      "owned": false,
+      "scenarios": [
+        {
+          "id": "identify-part",
+          "label": "root",
+          "at": [
+            0,
+            0
+          ],
+          "cells": [
+            {
+              "id": "prepare",
+              "kind": "sda-embodiment-plan-port.v1",
+              "label": "prepare",
+              "role": "step",
+              "at": [
+                -3,
+                0
+              ]
+            },
+            {
+              "id": "observe",
+              "kind": "physical-observation-port",
+              "label": "observe",
+              "role": "step",
+              "at": [
+                -1,
+                0
+              ]
+            },
+            {
+              "id": "identify",
+              "kind": "sda-embodiment-plan-port.v1",
+              "label": "identify",
+              "role": "step",
+              "at": [
+                1,
+                0
+              ]
+            },
+            {
+              "id": "return",
+              "kind": "sda-embodiment-plan-port.v1",
+              "label": "return",
+              "role": "step",
+              "at": [
+                3,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "card": "c2",
+      "owned": false,
+      "scenarios": [
+        {
+          "id": "estimate-part-pose",
+          "label": "root",
+          "at": [
+            0,
+            0
+          ],
+          "cells": [
+            {
+              "id": "prepare",
+              "kind": "sda-embodiment-plan-port.v1",
+              "label": "prepare",
+              "role": "step",
+              "at": [
+                -3,
+                0
+              ]
+            },
+            {
+              "id": "observe",
+              "kind": "physical-observation-port",
+              "label": "observe",
+              "role": "step",
+              "at": [
+                -1,
+                0
+              ]
+            },
+            {
+              "id": "estimate",
+              "kind": "sda-embodiment-plan-port.v1",
+              "label": "estimate",
+              "role": "step",
+              "at": [
+                1,
+                0
+              ]
+            },
+            {
+              "id": "admit",
+              "kind": "sda-authority-transformation-port.v1",
+              "label": "admit",
+              "role": "step",
+              "at": [
+                3,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "card": "c3",
+      "owned": false,
+      "scenarios": [
+        {
+          "id": "establish-cell-readiness",
+          "label": "root",
+          "at": [
+            0,
+            0
+          ],
+          "cells": [
+            {
+              "id": "request",
+              "kind": "sda-authority-transformation-port.v1",
+              "label": "request",
+              "role": "step",
+              "at": [
+                -2,
+                0
+              ]
+            },
+            {
+              "id": "interlocks",
+              "kind": "physical-measurement-port",
+              "label": "interlocks",
+              "role": "step",
+              "at": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "ready",
+              "kind": "sda-embodiment-plan-port.v1",
+              "label": "ready",
+              "role": "step",
+              "at": [
+                2,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "card": "c4",
+      "owned": false,
+      "scenarios": [
+        {
+          "id": "transfer-part-to-fixture",
+          "label": "root",
+          "at": [
+            0,
+            0
+          ],
+          "cells": [
+            {
+              "id": "prepare",
+              "kind": "sda-embodiment-plan-port.v1",
+              "label": "prepare",
+              "role": "step",
+              "at": [
+                -3,
+                0
+              ]
+            },
+            {
+              "id": "authorize",
+              "kind": "sda-authority-transformation-port.v1",
+              "label": "authorize",
+              "role": "step",
+              "at": [
+                -1,
+                0
+              ]
+            },
+            {
+              "id": "move",
+              "kind": "physical-motion-port",
+              "label": "move",
+              "role": "step",
+              "at": [
+                1,
+                0
+              ]
+            },
+            {
+              "id": "acknowledge",
+              "kind": "sda-embodiment-plan-port.v1",
+              "label": "acknowledge",
+              "role": "step",
+              "at": [
+                3,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "card": "c5",
+      "owned": false,
+      "scenarios": [
+        {
+          "id": "verify-part-seated",
+          "label": "root",
+          "at": [
+            0,
+            0
+          ],
+          "cells": [
+            {
+              "id": "prepare",
+              "kind": "sda-embodiment-plan-port.v1",
+              "label": "prepare",
+              "role": "step",
+              "at": [
+                -4,
+                0
+              ]
+            },
+            {
+              "id": "depth",
+              "kind": "physical-measurement-port",
+              "label": "depth",
+              "role": "step",
+              "at": [
+                -2,
+                0
+              ]
+            },
+            {
+              "id": "force",
+              "kind": "physical-measurement-port",
+              "label": "force",
+              "role": "step",
+              "at": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "decide",
+              "kind": "sda-embodiment-plan-port.v1",
+              "label": "decide",
+              "role": "step",
+              "at": [
+                2,
+                0
+              ]
+            },
+            {
+              "id": "return",
+              "kind": "sda-embodiment-plan-port.v1",
+              "label": "return",
+              "role": "step",
+              "at": [
+                4,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "card": "c6",
+      "owned": false,
+      "scenarios": [
+        {
+          "id": "record-production-result",
+          "label": "root",
+          "at": [
+            0,
+            0
+          ],
+          "cells": [
+            {
+              "id": "request",
+              "kind": "sda-authority-transformation-port.v1",
+              "label": "request",
+              "role": "step",
+              "at": [
+                -2,
+                0
+              ]
+            },
+            {
+              "id": "write",
+              "kind": "sfx-sqlserver-execute-port.v1",
+              "label": "write",
+              "role": "step",
+              "at": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "receipt",
+              "kind": "sda-authority-transformation-port.v1",
+              "label": "receipt",
+              "role": "step",
+              "at": [
+                2,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "id": "cell",
+      "label": "Cell frame",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "fixture-frame",
+      "label": "Fixture frame",
+      "parent": "cell",
+      "at": [
+        1.25,
+        0,
+        0.35
+      ],
+      "yaw": 0
+    }
+  ],
+  "bodies": [
+    {
+      "id": "controller",
+      "kind": "motion-controller",
+      "label": "Cell controller",
+      "frame": "cell",
+      "at": [
+        -1.6,
+        0,
+        -0.2
+      ],
+      "yaw": 20
+    },
+    {
+      "id": "arm",
+      "kind": "robot-arm",
+      "label": "Transfer arm",
+      "frame": "cell",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "yaw": -20
+    },
+    {
+      "id": "camera",
+      "kind": "vision-camera",
+      "label": "Part camera",
+      "frame": "cell",
+      "at": [
+        -0.7,
+        0,
+        -0.9
+      ],
+      "yaw": 25
+    },
+    {
+      "id": "part",
+      "kind": "workpiece",
+      "label": "Part",
+      "frame": "cell",
+      "at": [
+        -0.8,
+        0,
+        0.8
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "fixture",
+      "kind": "fixture",
+      "label": "Fixture",
+      "frame": "fixture-frame",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "probe",
+      "kind": "seat-probe",
+      "label": "Seat probe",
+      "frame": "fixture-frame",
+      "at": [
+        0.8,
+        0,
+        -0.42
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "load-cell",
+      "kind": "force-sensor",
+      "label": "Load cell",
+      "frame": "fixture-frame",
+      "at": [
+        0.8,
+        0,
+        0.42
+      ],
+      "yaw": 0
+    }
+  ],
+  "parameters": [
+    {
+      "id": "seat",
+      "owner": "fixture",
+      "parameter": "seat",
+      "value": [
+        0,
+        0.4,
+        0
+      ],
+      "frame": "fixture-frame",
+      "limit": {
+        "text": "Stays inside the arm's motion envelope and outside the keep-out zone."
+      }
+    },
+    {
+      "id": "tolerance",
+      "owner": "probe",
+      "parameter": "tolerance",
+      "value": 0.05
+    },
+    {
+      "id": "cycle",
+      "owner": "controller",
+      "parameter": "cycle",
+      "value": 1
+    },
+    {
+      "id": "exposure",
+      "owner": "camera",
+      "parameter": "exposure",
+      "value": 8
+    },
+    {
+      "id": "part-number",
+      "owner": "part",
+      "parameter": "part-number",
+      "value": "PN-4471 (sample)"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "envelope",
+      "kind": "motion-envelope",
+      "label": "Arm envelope",
+      "frame": "cell",
+      "at": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "inspection",
+      "kind": "inspection-region",
+      "label": "Inspection region",
+      "frame": "cell",
+      "at": [
+        -0.8,
+        0,
+        0.8
+      ]
+    },
+    {
+      "id": "keep-out",
+      "kind": "keep-out-zone",
+      "label": "Keep-out zone",
+      "frame": "cell",
+      "at": [
+        -1.65,
+        0,
+        0.75
+      ]
+    },
+    {
+      "id": "seat-to-probe",
+      "measure": "distance",
+      "label": "Seat to probe",
+      "frame": "fixture-frame",
+      "from": "seat",
+      "to": [
+        0.8,
+        0.4,
+        -0.42
+      ],
+      "unit": "mm"
+    }
+  ],
+  "flows": [
+    {
+      "id": "exercise",
+      "label": "The whole obligation, once",
+      "steps": [
+        [
+          "g-c1-camera"
+        ],
+        [
+          "b1"
+        ],
+        [
+          "g-c2-camera"
+        ],
+        [
+          "b2"
+        ],
+        [
+          "g-c3-controller"
+        ],
+        [
+          "b3"
+        ],
+        [
+          "g-c4-controller"
+        ],
+        [
+          "g-controller-arm"
+        ],
+        [
+          "b4"
+        ],
+        [
+          "g-c5-probe",
+          "g-c5-load"
+        ],
+        [
+          "r-probe-c5",
+          "r-load-c5"
+        ],
+        [
+          "b5"
+        ]
+      ]
+    },
+    {
+      "id": "exercise-refused",
+      "label": "Up to the pose boundary",
+      "steps": [
+        [
+          "g-c1-camera"
+        ],
+        [
+          "b1"
+        ],
+        [
+          "g-c2-camera"
+        ]
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "seated",
+      "label": "Seated",
+      "says": "Depth and force are inside tolerance, so the part is established as seated and the result is recorded.",
+      "flow": "exercise",
+      "lights": {
+        "c1": "success",
+        "c2": "success",
+        "c3": "success",
+        "c4": "success",
+        "c5": "success",
+        "c6": "success",
+        "camera": "success",
+        "controller": "success",
+        "arm": "success",
+        "probe": "success",
+        "load-cell": "success"
+      },
+      "evidence": [
+        {
+          "part": "c2",
+          "facts": [
+            {
+              "label": "Pose confidence",
+              "value": "0.94, in the fixture frame (sample)"
+            },
+            {
+              "label": "Boundary",
+              "value": "0.80 or more is admissible"
+            },
+            {
+              "label": "Returned",
+              "value": "ADMISSIBLE"
+            }
+          ]
+        },
+        {
+          "part": "c4",
+          "facts": [
+            {
+              "label": "Controller answered",
+              "value": "ACCEPTED: the command was taken (sample)"
+            },
+            {
+              "label": "Establishes",
+              "value": "That the command was accepted. Whether the part is seated is for verify-part-seated to establish."
+            }
+          ]
+        },
+        {
+          "part": "c5",
+          "facts": [
+            {
+              "label": "Seat depth",
+              "value": "0.02 mm, tolerance 0.05 mm (sample)"
+            },
+            {
+              "label": "Seating force",
+              "value": "41 N (sample)"
+            },
+            {
+              "label": "Returned",
+              "value": "SEATED"
+            }
+          ]
+        },
+        {
+          "part": "c6",
+          "facts": [
+            {
+              "label": "Returned",
+              "value": "RECORDED"
+            }
+          ]
+        }
+      ],
+      "context": [
+        {
+          "label": "Candidate",
+          "value": "Revision 4, sha256:7c41e09b (sample)"
+        },
+        {
+          "label": "Input",
+          "value": "One part, PN-4471 (sample), on the infeed"
+        },
+        {
+          "label": "Initial state",
+          "value": "Fixture empty, arm at home, readings zeroed (sample)"
+        },
+        {
+          "label": "Bindings",
+          "value": "Transfer arm through the cell controller; seat probe; load cell"
+        },
+        {
+          "label": "Simulator",
+          "value": "MuJoCo 3.3.2 on x86-64, the build this cell was exercised on (sample)"
+        },
+        {
+          "label": "Assumptions",
+          "value": "Rigid part, friction 0.6, no contact damping (sample)"
+        }
+      ]
+    },
+    {
+      "id": "out-of-tolerance",
+      "label": "Out of tolerance",
+      "says": "The transfer was accepted, and the measured depth is outside tolerance: the declared outcome is a correction obligation, and it is recorded as one.",
+      "flow": "exercise",
+      "lights": {
+        "c1": "success",
+        "c2": "success",
+        "c3": "success",
+        "c4": "success",
+        "c5": "failure",
+        "c6": "success",
+        "camera": "success",
+        "controller": "success",
+        "arm": "success",
+        "probe": "success",
+        "load-cell": "success"
+      },
+      "evidence": [
+        {
+          "part": "c4",
+          "facts": [
+            {
+              "label": "Controller answered",
+              "value": "ACCEPTED: the command was taken (sample)"
+            }
+          ]
+        },
+        {
+          "part": "c5",
+          "facts": [
+            {
+              "label": "Seat depth",
+              "value": "0.11 mm, tolerance 0.05 mm (sample)"
+            },
+            {
+              "label": "Seating force",
+              "value": "39 N (sample)"
+            },
+            {
+              "label": "Returned",
+              "value": "OUT_OF_TOLERANCE"
+            },
+            {
+              "label": "Obligation",
+              "value": "Reseat the part (sample)"
+            }
+          ]
+        },
+        {
+          "part": "c6",
+          "facts": [
+            {
+              "label": "Returned",
+              "value": "RECORDED, with the obligation"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "insufficient-evidence",
+      "label": "Insufficient evidence",
+      "says": "The controller accepted the command and the probe returned no reading: the outcome is uncertain. Acceptance is never taken for fulfilment.",
+      "flow": "exercise",
+      "lights": {
+        "c1": "success",
+        "c2": "success",
+        "c3": "success",
+        "c4": "success",
+        "c5": "uncertain",
+        "c6": "idle",
+        "camera": "success",
+        "controller": "success",
+        "arm": "success",
+        "probe": "uncertain",
+        "load-cell": "success"
+      },
+      "evidence": [
+        {
+          "part": "c4",
+          "facts": [
+            {
+              "label": "Controller answered",
+              "value": "ACCEPTED: the command was taken (sample)"
+            },
+            {
+              "label": "Establishes",
+              "value": "That the command was accepted, and nothing about the part."
+            }
+          ]
+        },
+        {
+          "part": "c5",
+          "facts": [
+            {
+              "label": "Seat depth",
+              "value": "No reading (sample)"
+            },
+            {
+              "label": "Seating force",
+              "value": "40 N (sample)"
+            },
+            {
+              "label": "Returned",
+              "value": "INSUFFICIENT_EVIDENCE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inadmissible-pose",
+      "label": "Inadmissible pose",
+      "says": "The estimated pose is below the declared boundary, so the composition refuses before any motion is asked of the arm.",
+      "flow": "exercise-refused",
+      "lights": {
+        "c1": "success",
+        "c2": "refused",
+        "c3": "idle",
+        "c4": "idle",
+        "c5": "idle",
+        "c6": "idle",
+        "camera": "success"
+      },
+      "evidence": [
+        {
+          "part": "c2",
+          "facts": [
+            {
+              "label": "Pose confidence",
+              "value": "0.41, in the fixture frame (sample)"
+            },
+            {
+              "label": "Boundary",
+              "value": "0.80 or more is admissible"
+            },
+            {
+              "label": "Returned",
+              "value": "INADMISSIBLE"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "layout": {
+    "revision": 2,
+    "camera": "bench",
+    "positions": [
+      {
+        "card": "c1",
+        "at": [
+          -9.25,
+          -5.4
+        ]
+      },
+      {
+        "card": "c2",
+        "at": [
+          -5.55,
+          -5.4
+        ]
+      },
+      {
+        "card": "c3",
+        "at": [
+          -1.85,
+          -5.4
+        ]
+      },
+      {
+        "card": "c4",
+        "at": [
+          1.85,
+          -5.4
+        ]
+      },
+      {
+        "card": "c5",
+        "at": [
+          5.55,
+          -5.4
+        ]
+      },
+      {
+        "card": "c6",
+        "at": [
+          9.25,
+          -5.4
+        ]
+      }
+    ],
+    "open": [],
+    "explode": 0,
+    "cell": {
+      "at": [
+        0,
+        0.4
+      ],
+      "yaw": 0
+    }
+  }
+}

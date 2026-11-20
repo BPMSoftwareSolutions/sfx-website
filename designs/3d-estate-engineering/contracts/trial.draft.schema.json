@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trial.draft.schema.json",
+  "title": "Estate engineering trial: the pages built before the owner confirms (DRAFT for review)",
+  "description": "data/trial.json. A heavy visual is tried on two pages first (docs/sdlc.md, who does what): the pages that carry the scene, plus the sheet that shows every kind of thing it can draw. scripts/render.mjs builds these and nothing else while verified.json does not hold for the current contracts and renderer. Every other screen of the journey is listed as planned and is built only after the owner confirms these: then it is its own data under the confirmed contracts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pages", "sheet", "planned"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "pages": { "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/page" }, "description": "The two pages that carry the scene." },
+    "sheet": { "$ref": "#/$defs/page", "description": "The page that shows every kind." },
+    "planned": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["page", "title", "is"],
+        "properties": {
+          "page": { "$ref": "#/$defs/page" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "is": { "type": "string", "minLength": 20, "maxLength": 240, "description": "What the page will be, and which approved contract its data falls under." }
+        }
+      },
+      "description": "The screens not built yet. None is rendered, drawn or checked before the owner confirms the trial."
+    }
+  },
+  "$defs": {
+    "page": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*\\.html$", "maxLength": 64 }
+  }
+}

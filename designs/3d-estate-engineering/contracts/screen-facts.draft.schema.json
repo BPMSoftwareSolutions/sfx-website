@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "screen-facts.draft.schema.json",
+  "title": "Estate engineering screen facts: what a person sees on the pages, and what holds each to it (DRAFT for review)",
+  "description": "data/screen-facts.json. The facts of the design, in two kinds. An approved fact is something the owner sees on the first pages and says is right; nothing but the owner's look holds it, once (docs/testing.md rule 9). An every-render fact is computed for every page on every render by scripts/render.mjs or scripts/check.mjs, with no agent and, after the first exemplar, no browser. Every every-render fact has a check and every check has a fact: scripts/check.mjs stops when the two lists differ. On approval the every-render facts become what the shared crawl measures on the app's rendered pages (docs/testing.md rule 8). DRAFT: registered nowhere until the owner approves the design.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["designStatus", "facts"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "designStatus": { "const": "DRAFT_NOT_ADMITTED" },
+    "facts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "scope", "screens", "observable", "check"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 48 },
+          "scope": { "enum": ["approved", "every-render"] },
+          "screens": { "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true, "items": { "type": "string", "pattern": "^(all|[a-z0-9-]+\\.html)$" } },
+          "observable": { "type": "string", "minLength": 20, "maxLength": 320, "description": "What is seen or computed, in one plain sentence." },
+          "check": { "enum": ["owner", "render.mjs", "check.mjs"] }
+        },
+        "allOf": [
+          { "if": { "properties": { "scope": { "const": "approved" } } }, "then": { "properties": { "check": { "const": "owner" } } }, "else": { "properties": { "check": { "enum": ["render.mjs", "check.mjs"] } } } }
+        ]
+      }
+    }
+  }
+}

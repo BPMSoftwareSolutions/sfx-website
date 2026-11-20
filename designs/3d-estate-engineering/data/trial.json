@@ -1,0 +1,12 @@
+{
+  "$schema": "../contracts/trial.draft.schema.json",
+  "pages": ["derived-assembly.html", "workcell.html"],
+  "sheet": "kinds.html",
+  "planned": [
+    { "page": "run-orchestration.html", "title": "A run, in Spatial", "is": "The run page's Orchestration tab with the same Flat and Spatial switch: the run as it called, before anything is derived. An assembly under the approved contract, with the Derive sheet the app already has." },
+    { "page": "place-from-catalogue.html", "title": "Place from the catalogue", "is": "The composer's catalogue beside the scene: a capability dragged onto the floor becomes a card. The same assembly and screen contracts, with the place change." },
+    { "page": "second-cycle.html", "title": "The second cycle", "is": "A run of the promoted capability, derived again: the capabilities it bound stand as cards. Another assembly under the approved contract." },
+    { "page": "another-cell.html", "title": "One capability, another cell", "is": "The promoted capability bound to a second cell's equipment, with its own calibration and history. The workcell's contract with other bodies, frames and parameters." },
+    { "page": "authoring-run.html", "title": "The authoring run", "is": "The run that declared a capability, as an assembly: the engineering process as evidence of its own. Another assembly under the approved contract." }
+  ]
+}

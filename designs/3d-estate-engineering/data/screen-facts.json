@@ -1,0 +1,25 @@
+{
+  "$schema": "../contracts/screen-facts.draft.schema.json",
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "facts": [
+    { "id": "assembly-in-space", "scope": "approved", "screens": ["derived-assembly.html"], "observable": "A derived composition stands as an assembly: the run's capability is a plate, the capabilities it called stand on it, and each is named.", "check": "owner" },
+    { "id": "open-in-place", "scope": "approved", "screens": ["derived-assembly.html"], "observable": "An opened card draws its declared operations inside its boundary, each as the machine of its kind, with the card's ports on its rim.", "check": "owner" },
+    { "id": "three-questions", "scope": "approved", "screens": ["derived-assembly.html", "workcell.html", "kinds.html"], "observable": "For any part the inspector answers three questions: what it is, how it may change, and what happened when it ran.", "check": "owner" },
+    { "id": "layout-or-meaning", "scope": "approved", "screens": ["derived-assembly.html", "workcell.html"], "observable": "Every change says whether the layout or the meaning changed, and the ledger shows the revision that moved and whether the digest did.", "check": "owner" },
+    { "id": "wires-are-claims", "scope": "approved", "screens": ["derived-assembly.html", "workcell.html"], "observable": "A wire runs from an outcome socket to an input socket, and its line says the estate's finding or why there is none.", "check": "owner" },
+    { "id": "cell-beside-logic", "scope": "approved", "screens": ["workcell.html"], "observable": "A cell's equipment, frames, spaces and measured distance stand beside the capabilities that govern them, each tied to what it governs.", "check": "owner" },
+    { "id": "fork-and-join", "scope": "approved", "screens": ["workcell.html"], "observable": "One dot carries a flow in order; where two things run at once it splits, the dots move together, and they return as one.", "check": "owner" },
+    { "id": "kinds-sheet", "scope": "approved", "screens": ["kinds.html"], "observable": "Every kind draws its own object on its family's plate, and each says whether the estate declares it or this design proposes it.", "check": "owner" },
+    { "id": "camera-and-tools", "scope": "approved", "screens": ["derived-assembly.html", "workcell.html", "kinds.html"], "observable": "The scene turns, zooms, opens, enters and explodes, and every tool is a button and a key.", "check": "owner" },
+    { "id": "phone-width", "scope": "approved", "screens": ["derived-assembly.html", "workcell.html", "kinds.html"], "observable": "At phone width the scene, the inspector and the ledger stack, with no sideways scroll of the page.", "check": "owner" },
+    { "id": "contracts-hold", "scope": "every-render", "screens": ["all"], "observable": "Every data file passes its contract, and every contract's own examples pass it.", "check": "render.mjs" },
+    { "id": "names-resolve", "scope": "every-render", "screens": ["all"], "observable": "Every kind, port, color, icon, change and reference a data file names exists in the data that declares it.", "check": "render.mjs" },
+    { "id": "kinds-distinct", "scope": "every-render", "screens": ["all"], "observable": "No two kinds draw the same object, and no two kinds borrow the same type.", "check": "render.mjs" },
+    { "id": "approval-current", "scope": "every-render", "screens": ["all"], "observable": "The contracts, the vocabulary and the renderer are the ones the owner approved, or the trial pages are due for the owner.", "check": "check.mjs" },
+    { "id": "styles-use-tokens", "scope": "every-render", "screens": ["all"], "observable": "The design's stylesheet takes every color, size and motion from the Workbench's tokens and type scale.", "check": "check.mjs" },
+    { "id": "scripts-no-color", "scope": "every-render", "screens": ["all"], "observable": "The renderer and the controller hold no color of their own.", "check": "check.mjs" },
+    { "id": "words-declared", "scope": "every-render", "screens": ["all"], "observable": "Every word the controller reads by key is declared in the catalog's words or the page's.", "check": "check.mjs" },
+    { "id": "shell-kept", "scope": "every-render", "screens": ["all"], "observable": "Every page is the Workbench's own shell with the scene's root in it and the engine loaded by reference, in order.", "check": "check.mjs" },
+    { "id": "trial-only", "scope": "every-render", "screens": ["all"], "observable": "Until the owner approves, only the two trial pages and the sheet are rendered.", "check": "check.mjs" }
+  ]
+}

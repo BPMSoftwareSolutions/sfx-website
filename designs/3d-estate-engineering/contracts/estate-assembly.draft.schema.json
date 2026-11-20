@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "estate-assembly.draft.schema.json",
+  "title": "Estate engineering assembly: the view data of one scene (DRAFT for review)",
+  "description": "data/assemblies/<id>.json, named for its id. What one engineering scene draws. The meaning is the composer's own candidate, unchanged in shape (workbench/compose-defs: cards that pin a capability by identity, revision and digest, containment by within, bindings from a product port to an input port), so the scene is a second view of the same composition and never a second model. Around it the scene carries what the page reads by reference when it draws: a card's declared circuit, the calls a run kept, an exercise's outcomes. None of that is stored in a composition (composition by reference, CE1 to CE3). Meaning and view are apart, as in the composer (CC2): layout holds where things stand, what is open and how the camera looks, with a revision of its own and no part in the digest. The members marked proposed have no counterpart in the estate's contracts today: parameters, frames, bodies and annotations are the physical extension this design proposes, and each is meaning, so a change to one is a change of the candidate. Read cost in the product: the composition (one document, at most 64 KiB), plus one scenario read for each card that is open, plus one events read for a run being replayed, each kept for policy declarationCacheSeconds; nothing grows with the size of what a card refers to. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "id", "title", "standing", "source", "check", "candidate", "cards", "bindings", "links", "circuits", "layout"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "v": { "const": 1 },
+    "id": { "$ref": "#/$defs/id" },
+    "check": {
+      "enum": ["published", "not-published"],
+      "description": "Whether the estate publishes a check of a composition's bindings to this consumer. not-published (today, U31): every wire, a new one included, is drawn as a claim with that state. published: a new wire is unchecked until the estate's check answers."
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 80, "description": "The composition's title." },
+    "standing": {
+      "enum": ["read", "sample"],
+      "description": "read: the identities, revisions, digests and calls are real, read from the estate and kept where source.readFrom says. sample: made for this design; nothing in the estate declares them, and the page says so."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string", "minLength": 10, "maxLength": 240, "description": "Where the scene's values come from, in one sentence the page shows." },
+        "runId": { "type": "string", "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$", "description": "The run the composition was derived from: provenance by reference, outside the digest (workbench/compose/orchestration-defs derivedFrom)." },
+        "objective": { "type": "string", "maxLength": 200 },
+        "readFrom": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+$", "maxLength": 200, "description": "The file of this repository that keeps the real read the scene's values were taken from." }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "digest"],
+      "properties": {
+        "revision": { "type": "integer", "minimum": 0, "maximum": 9999 },
+        "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{8,64}( \\(sample\\))?$", "description": "The digest of the meaning, as the page shows it. A sample's digest says it is one." }
+      },
+      "description": "The revision and digest of the meaning: cards, bindings and, where proposed, parameters, frames, bodies and annotations. Nothing of layout is in it."
+    },
+    "cards": { "type": "array", "minItems": 1, "maxItems": 40, "items": { "$ref": "#/$defs/card" }, "description": "The composition's cards. At most policy/workbench compose.cardsMax (40): the bound is the composer's and is not raised." },
+    "bindings": { "type": "array", "maxItems": 80, "items": { "$ref": "#/$defs/binding" }, "description": "The composition's bindings, each the person's claim. At most policy/workbench compose.bindingsMax (80)." },
+    "links": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/link" }, "description": "Relations the page reads and never stores: the calls a run kept, the edges of an open circuit, what governs a body. At most policy/workbench compose.tree.callsMax (200)." },
+    "circuits": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/circuit" }, "description": "A card's own declared circuit: read by reference from its declaration or from the graphs a run kept, never copied into the composition. It is drawn small on the card's own object, and at full size when the card is open. At most one a card." },
+    "frames": { "type": "array", "maxItems": 12, "items": { "$ref": "#/$defs/frame" }, "description": "Proposed. The coordinate frames of a physical cell. The first has no parent: it is the cell's own." },
+    "bodies": { "type": "array", "maxItems": 24, "items": { "$ref": "#/$defs/body" }, "description": "Proposed. The physical things of a cell, each at a pose in a frame." },
+    "parameters": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/parameter" }, "description": "Proposed. A value a part's behavior depends on. A spatial one has a handle in the scene." },
+    "annotations": { "type": "array", "maxItems": 24, "items": { "oneOf": [{ "$ref": "#/$defs/space" }, { "$ref": "#/$defs/dimension" }] }, "description": "Proposed. Spaces (a region, an envelope) and measured distances." },
+    "flows": { "type": "array", "maxItems": 6, "items": { "$ref": "#/$defs/flow" }, "description": "Paths the dot can take: a replayed run, or an exercise. At most six, as in every diagram." },
+    "outcomes": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/outcome" }, "description": "What a run or an exercise left, as its evidence states it. The page computes none of it." },
+    "proposal": { "$ref": "#/$defs/proposal" },
+    "layout": { "$ref": "#/$defs/layout" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 64 },
+    "cardId": { "type": "string", "pattern": "^c[0-9]{1,4}$", "description": "A card's id, as the composer mints it (workbench/compose-defs cardId)." },
+    "bindingId": { "type": "string", "pattern": "^b[0-9]{1,4}$" },
+    "ref": { "type": "string", "pattern": "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$", "maxLength": 96, "description": "The id of something in this scene: a card, a cell (card:cell), a body, a frame, a parameter or a link." },
+    "kind": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$", "maxLength": 80, "description": "A kind of data/kinds: the scene declares the kind of every part, so nothing is guessed from a name and nothing falls back to a default." },
+    "floor": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": -60, "maximum": 60 }, "description": "A place on the floor: x across and z toward the viewer, in world units." },
+    "metres": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -20, "maximum": 20 }, "description": "A point in a frame: x, y (up) and z, in metres." },
+    "contractId": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$", "maxLength": 100 },
+    "port": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "contractId"],
+      "properties": {
+        "id": { "$ref": "spatial-objects.draft.schema.json#/$defs/name", "description": "A port of the part's kind." },
+        "contractId": { "$ref": "#/$defs/contractId", "description": "The contract the port carries, as the declaration answered it." },
+        "variants": { "type": "array", "maxItems": 20, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,39}$" }, "description": "An outcome port's variants, as declared." }
+      }
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "capabilityId", "revision", "digest", "declaration", "ports"],
+      "properties": {
+        "id": { "$ref": "#/$defs/cardId" },
+        "kind": { "const": "capability", "description": "A card is always a capability (workbench/compose-defs: kind is const, so another kind of thing on the canvas is a version and a review)." },
+        "capabilityId": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 120 },
+        "revision": { "type": "string", "pattern": "^[0-9]{1,12}( \\(sample\\))?$" },
+        "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{8,64}( \\(sample\\))?$", "description": "The definition digest the card pins, as the page shows it." },
+        "declaration": { "enum": ["current", "newer", "gone", "unreadable"], "description": "What the estate declares now beside the pin (workbench/compose-defs declarationState)." },
+        "within": { "$ref": "#/$defs/cardId", "description": "The card this one is inside (workbench/compose-defs card.within): by reference, and no operation of the composition." },
+        "takes": { "enum": ["request", "previous", "nothing"], "description": "For a card that is an operation: what it takes (workbench/compose/promotion-defs operations). Absent for a card inside another." },
+        "calls": { "type": "integer", "minimum": 1, "maximum": 200, "description": "How many times the run the composition was derived from called it." },
+        "ports": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "$ref": "#/$defs/port" } }
+      }
+    },
+    "end": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["card", "port"],
+      "properties": { "card": { "$ref": "#/$defs/cardId" }, "port": { "$ref": "spatial-objects.draft.schema.json#/$defs/name" } }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "from", "to", "state"],
+      "properties": {
+        "id": { "$ref": "#/$defs/bindingId" },
+        "from": { "$ref": "#/$defs/end", "description": "An outcome port." },
+        "to": { "$ref": "#/$defs/end", "description": "An input port of another card." },
+        "state": { "enum": ["unchecked", "holds", "does-not-hold", "stale", "unavailable", "not-published"], "description": "The estate's finding, or why there is none. The page judges no binding." }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "from", "to"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ref" },
+        "kind": { "enum": ["request-named", "scenario-child", "port-mechanic", "unmapped", "sequence", "return", "selection", "governs"] },
+        "from": { "$ref": "#/$defs/ref" },
+        "to": { "$ref": "#/$defs/ref" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40, "description": "The operation that made a call, or what a governing relation carries." },
+        "shown": { "enum": ["run", "circuit", "cell"], "description": "When the link is drawn: with a run being replayed, with an open circuit, or with a physical cell." }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "label", "role", "at"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/kind", "description": "The platform port the operation runs through: the kind of the mechanic." },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40, "description": "The operation's own name." },
+        "role": { "enum": ["step", "call"], "description": "step: done through the capability's own port. call: invokes another capability (workbench/compose/orchestration-defs role)." },
+        "calls": { "$ref": "#/$defs/cardId", "description": "For a call: the card of the capability it invoked." },
+        "does": { "type": "string", "maxLength": 160, "description": "What the operation does, as its source states it." },
+        "portDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{8,64}$", "description": "The digest of the port's selected definition." },
+        "at": { "$ref": "#/$defs/floor", "description": "Where it stands, from the middle of its scenario's bay." }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "at", "cells"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "at": { "$ref": "#/$defs/floor", "description": "Where the bay's middle stands, from where its card stands." },
+        "cells": { "type": "array", "minItems": 1, "maxItems": 81, "items": { "$ref": "#/$defs/cell" } }
+      }
+    },
+    "circuit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["card", "owned", "scenarios"],
+      "properties": {
+        "card": { "$ref": "#/$defs/cardId" },
+        "owned": { "type": "boolean", "description": "false: the circuit is its capability's own declaration, shown by reference and changed only by authoring that capability. true: these are the composition's own operations." },
+        "scenarios": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "$ref": "#/$defs/scenario" } }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "at", "yaw"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "parent": { "$ref": "#/$defs/id", "description": "The frame this one is placed in. Absent for the cell's own frame." },
+        "at": { "$ref": "#/$defs/metres" },
+        "yaw": { "type": "number", "minimum": -180, "maximum": 180, "description": "Degrees about the vertical." }
+      }
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "label", "frame", "at", "yaw"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/kind" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "frame": { "$ref": "#/$defs/id" },
+        "at": { "$ref": "#/$defs/metres" },
+        "yaw": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "owner", "parameter", "value"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "owner": { "$ref": "#/$defs/ref", "description": "The part whose kind declares the parameter." },
+        "parameter": { "$ref": "spatial-objects.draft.schema.json#/$defs/name", "description": "A parameter of the owner's kind." },
+        "value": {
+          "oneOf": [{ "type": "string", "maxLength": 200 }, { "type": "number" }, { "$ref": "#/$defs/metres" }],
+          "description": "The value. A pose or a region is a point in its frame, in metres; the page shows it in the parameter's own unit."
+        },
+        "frame": { "$ref": "#/$defs/id", "description": "The frame a spatial value is expressed in." },
+        "limit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text"],
+          "properties": { "text": { "type": "string", "minLength": 4, "maxLength": 120 } },
+          "description": "A declared constraint on the value, in words. The page states it and never rules on it."
+        }
+      }
+    },
+    "space": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "label", "frame", "at"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/kind", "description": "A kind whose representation is a volume." },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "frame": { "$ref": "#/$defs/id" },
+        "at": { "$ref": "#/$defs/metres" }
+      }
+    },
+    "dimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "measure", "label", "frame", "from", "to", "unit"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "measure": { "const": "distance" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "frame": { "$ref": "#/$defs/id" },
+        "from": { "oneOf": [{ "$ref": "#/$defs/metres" }, { "$ref": "#/$defs/id" }], "description": "A point, or the id of a parameter whose value is the point." },
+        "to": { "oneOf": [{ "$ref": "#/$defs/metres" }, { "$ref": "#/$defs/id" }] },
+        "unit": { "enum": ["mm", "m"] }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "steps"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 48,
+          "items": { "type": "array", "minItems": 1, "maxItems": 6, "uniqueItems": true, "items": { "$ref": "#/$defs/ref" } },
+          "description": "The flow, step by step. A step is the links that run at once: one link is a step of one, a fork is a step of several, and the dot splits and rejoins with them."
+        }
+      }
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "value"],
+      "properties": { "label": { "type": "string", "minLength": 1, "maxLength": 40 }, "value": { "type": "string", "minLength": 1, "maxLength": 160 } }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "says", "flow", "lights", "evidence"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "says": { "type": "string", "minLength": 10, "maxLength": 240, "description": "What the outcome establishes, in one sentence." },
+        "flow": { "$ref": "#/$defs/id" },
+        "lights": {
+          "type": "object",
+          "maxProperties": 60,
+          "propertyNames": { "$ref": "#/$defs/ref" },
+          "additionalProperties": { "enum": ["idle", "running", "success", "failure", "uncertain", "refused"] },
+          "description": "What each part's ring shows once the flow has passed it."
+        },
+        "evidence": { "type": "array", "maxItems": 24, "items": { "$ref": "#/$defs/evidence" }, "description": "What each invocation left, by part." },
+        "context": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/fact" }, "description": "What the exercise ran against: the revision, the initial state, the assumptions, the simulator and its version." }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["part", "facts"],
+      "properties": { "part": { "$ref": "#/$defs/ref" }, "facts": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/fact" } } }
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "meaning", "layout"],
+      "properties": {
+        "summary": { "type": "string", "minLength": 10, "maxLength": 240 },
+        "meaning": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["op", "binding", "from", "to"],
+            "properties": { "op": { "const": "bind" }, "binding": { "$ref": "#/$defs/bindingId" }, "from": { "$ref": "#/$defs/end" }, "to": { "$ref": "#/$defs/end" } }
+          }
+        },
+        "layout": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["op", "card", "at"],
+            "properties": { "op": { "const": "move" }, "card": { "$ref": "#/$defs/cardId" }, "at": { "$ref": "#/$defs/floor" } }
+          }
+        }
+      },
+      "description": "A change OV3 proposes (workbench/composition-proposal: a meaning part and a layout part, each applied by the person or dismissed). Drawn as ghosts until then."
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "camera", "positions", "open", "explode"],
+      "properties": {
+        "revision": { "type": "integer", "minimum": 0, "maximum": 9999 },
+        "camera": { "$ref": "spatial-objects.draft.schema.json#/$defs/name", "description": "The view the scene opens in." },
+        "positions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": { "type": "object", "additionalProperties": false, "required": ["card", "at"], "properties": { "card": { "$ref": "#/$defs/cardId" }, "at": { "$ref": "#/$defs/floor" } } },
+          "description": "Where each card stands. The composer's layout holds a card's place on a grid (workbench/compose-defs layout.positions: card, x, y); in the scene the same two numbers are x across and z toward the viewer."
+        },
+        "open": { "type": "array", "maxItems": 40, "uniqueItems": true, "items": { "$ref": "#/$defs/cardId" }, "description": "The cards whose circuit is drawn in place (workbench/compose-defs layout.expanded)." },
+        "explode": { "$ref": "spatial-objects.draft.schema.json#/$defs/unit", "description": "How far apart the levels of containment are drawn, 0 (as built) to 1." },
+        "cell": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["at", "yaw"],
+          "properties": { "at": { "$ref": "#/$defs/floor" }, "yaw": { "type": "number", "minimum": -180, "maximum": 180 } },
+          "description": "Where a physical cell's own frame is drawn in the scene. Moving the whole cell here is arrangement; moving a body or a target inside it is the model."
+        }
+      },
+      "description": "Presentation only, with a revision of its own and no part in the candidate's digest (CC2)."
+    }
+  }
+}

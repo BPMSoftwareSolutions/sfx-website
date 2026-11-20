@@ -1,0 +1,209 @@
+{
+  "$schema": "../../contracts/estate-screen.draft.schema.json",
+  "v": 1,
+  "page": "workcell",
+  "title": "Seat a part in its fixture · Compose in Spatial",
+  "about": "A sample manufacturing cell: the capabilities that carry one obligation, and the equipment, frames and spaces they govern, in one environment.",
+  "scene": {
+    "assembly": "workcell"
+  },
+  "flat": {
+    "href": "#outline",
+    "note": "The same composition as a list: every card, wire, body and parameter, with every action a button."
+  },
+  "tools": [
+    "select",
+    "move",
+    "connect",
+    "explode",
+    "arrange",
+    "frames",
+    "zoom-out",
+    "zoom-in",
+    "fit",
+    "undo",
+    "redo"
+  ],
+  "words": {
+    "journey": "Physical work through the same boundaries",
+    "sampleExercise": "These outcomes are samples of what an exercise would keep. Today the estate declares no fixture test for a composition, so in the app this panel says Not declared."
+  },
+  "states": [
+    {
+      "id": "cell",
+      "mode": "compose",
+      "title": "Responsibilities and equipment",
+      "note": "Six capabilities carry one obligation: seat a part and establish that it is seated. Behind their provider boundaries stands the equipment each one governs. One environment holds the logic and the cell.",
+      "set": {
+        "camera": "bench"
+      }
+    },
+    {
+      "id": "governed",
+      "mode": "compose",
+      "title": "Through the same boundary",
+      "note": "transfer-part-to-fixture authorizes one transfer. The cell controller performs it inside its own real-time loop and moves the arm. The estate governs the obligation and the evidence, never each motor update.",
+      "set": {
+        "select": "c4",
+        "question": "what"
+      }
+    },
+    {
+      "id": "frames",
+      "mode": "compose",
+      "title": "Geometry the model owns",
+      "note": "The cell's frames, units and poses belong to the declared model. The fixture's seat pose is a parameter in the fixture frame, in millimetres, with a declared limit the page states and never rules on.",
+      "set": {
+        "frames": true,
+        "select": "fixture",
+        "question": "change"
+      }
+    },
+    {
+      "id": "arrange",
+      "mode": "compose",
+      "title": "Change the view",
+      "note": "Moving a card changes where it is drawn. The ledger says Layout: the layout's revision moved, the composition's digest did not, and nothing the machine is asked to do is different.",
+      "shows": [
+        "move"
+      ],
+      "set": {
+        "tool": "move",
+        "select": "c6",
+        "moved": [
+          {
+            "id": "c6",
+            "at": [
+              9.25,
+              -2.6
+            ]
+          }
+        ],
+        "ledger": [
+          {
+            "change": "move",
+            "what": "c6 moved for reading",
+            "from": 2,
+            "to": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "target",
+      "mode": "compose",
+      "title": "Change the model",
+      "note": "Dragging the seat's handle 12 mm changes what the machine is asked to do. The ledger says Meaning: a new revision with a new digest, the measured distance follows, and every earlier finding now belongs to the revision before.",
+      "shows": [
+        "set-parameter"
+      ],
+      "set": {
+        "frames": true,
+        "select": "seat",
+        "question": "change",
+        "moved": [
+          {
+            "id": "c6",
+            "at": [
+              9.25,
+              -2.6
+            ]
+          },
+          {
+            "id": "seat",
+            "at": [
+              0.012,
+              0.4,
+              0
+            ]
+          }
+        ],
+        "ledger": [
+          {
+            "change": "move",
+            "what": "c6 moved for reading",
+            "from": 2,
+            "to": 3
+          },
+          {
+            "change": "set-parameter",
+            "what": "Seat pose moved 12 mm along X in the fixture frame",
+            "from": 4,
+            "to": 5,
+            "digest": "sha256:e913b7d2 (sample)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "exercise",
+      "mode": "simulate",
+      "title": "Exercise the assembly",
+      "note": "One dot carries the obligation through. At verify-part-seated it splits: the probe and the load cell measure at once and return together. The exercise keeps what it ran against: revision, input, initial state, bindings and simulator.",
+      "shows": [
+        "exercise"
+      ],
+      "set": {
+        "flow": "exercise",
+        "outcome": "seated",
+        "select": "c5",
+        "question": "happened"
+      }
+    },
+    {
+      "id": "accepted",
+      "mode": "simulate",
+      "title": "Accepted is not fulfilled",
+      "note": "The controller accepted the command. The probe returned no reading, so nothing establishes that the part is seated: the outcome is uncertain and the result is not claimed.",
+      "shows": [
+        "exercise"
+      ],
+      "set": {
+        "flow": "exercise",
+        "outcome": "insufficient-evidence",
+        "select": "c4",
+        "question": "happened"
+      }
+    },
+    {
+      "id": "correction",
+      "mode": "simulate",
+      "title": "Out of tolerance",
+      "note": "The part went in and the depth is outside tolerance. That is a declared outcome, not a breakdown: the composition returns a correction obligation and records it.",
+      "shows": [
+        "exercise"
+      ],
+      "set": {
+        "flow": "exercise",
+        "outcome": "out-of-tolerance",
+        "select": "c5",
+        "question": "happened"
+      }
+    },
+    {
+      "id": "refused",
+      "mode": "simulate",
+      "title": "Refused at the boundary",
+      "note": "The pose estimate is below the declared boundary. The composition refuses before any motion is asked of the arm, and the cards after it are never reached.",
+      "shows": [
+        "exercise"
+      ],
+      "set": {
+        "flow": "exercise-refused",
+        "outcome": "inadmissible-pose",
+        "select": "c2",
+        "question": "happened"
+      }
+    },
+    {
+      "id": "review",
+      "mode": "review",
+      "title": "Review and promote",
+      "note": "Promotion declares the composition as one capability. What travels to another cell is the obligation, the composition, its interfaces and the evidence it requires. Each cell keeps its own equipment bindings, calibration and history.",
+      "shows": [
+        "promote"
+      ],
+      "set": {}
+    }
+  ]
+}

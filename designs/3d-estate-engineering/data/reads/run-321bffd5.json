@@ -1,0 +1,1308 @@
+{
+  "read": {
+    "runId": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+    "at": "2026-11-20T15:16:32.512Z",
+    "by": "designs/3d-estate-engineering/scripts/read-run.mjs",
+    "through": "src/sfx-api readRunEvents, reduced by src/lib/run-calls.js",
+    "events": 1919,
+    "calls": 35
+  },
+  "root": "request-capability-from-objective-v3",
+  "capabilities": {
+    "request-capability-from-objective-v3": {
+      "executions": 1,
+      "graph": true,
+      "graphDigest": "sha256:8a1819bc39f30320ee7362a7cb43c9534caca5ee3f078e09ebdecef7ad987028",
+      "operations": [
+        {
+          "id": "prepare-catalogue",
+          "scenario": "request-capability-from-objective-v3",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "compose",
+          "scenario": "request-capability-from-objective-v3-turn",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "select",
+          "scenario": "request-capability-from-objective-v3-turn",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "ask-system-one"
+          ]
+        },
+        {
+          "id": "prepare-variation",
+          "scenario": "request-capability-from-objective-v3-turn",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "compose-model",
+          "scenario": "request-capability-from-objective-v3-turn",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "model",
+          "scenario": "request-capability-from-objective-v3-turn",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "ask-model"
+          ]
+        },
+        {
+          "id": "decide",
+          "scenario": "request-capability-from-objective-v3-turn",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "act",
+          "scenario": "request-capability-from-objective-v3-turn",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "generate-executive-financial-report"
+          ]
+        },
+        {
+          "id": "observe",
+          "scenario": "request-capability-from-objective-v3-turn",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "retain",
+          "scenario": "request-capability-from-objective-v3-turn",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "apply-declared-change"
+          ]
+        },
+        {
+          "id": "route",
+          "scenario": "request-capability-from-objective-v3-turn",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "remember-prepare",
+          "scenario": "request-capability-from-objective-v3-finish",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "remember",
+          "scenario": "request-capability-from-objective-v3-finish",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "read-dsl-authoring-fingerprint"
+          ]
+        },
+        {
+          "id": "record-prepare",
+          "scenario": "request-capability-from-objective-v3-finish",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "record",
+          "scenario": "request-capability-from-objective-v3-finish",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "apply-declared-change"
+          ]
+        },
+        {
+          "id": "return",
+          "scenario": "request-capability-from-objective-v3-finish",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        }
+      ],
+      "edges": [
+        {
+          "kind": "selection",
+          "fromScenario": "request-capability-from-objective-v3",
+          "toScenario": "request-capability-from-objective-v3-turn"
+        },
+        {
+          "kind": "selection",
+          "fromScenario": "request-capability-from-objective-v3-turn",
+          "toScenario": "request-capability-from-objective-v3-finish"
+        },
+        {
+          "kind": "sequence",
+          "from": "remember-prepare",
+          "to": "remember"
+        },
+        {
+          "kind": "sequence",
+          "from": "remember",
+          "to": "record-prepare"
+        },
+        {
+          "kind": "sequence",
+          "from": "record-prepare",
+          "to": "record"
+        },
+        {
+          "kind": "sequence",
+          "from": "record",
+          "to": "return"
+        },
+        {
+          "kind": "sequence",
+          "from": "compose",
+          "to": "select"
+        },
+        {
+          "kind": "sequence",
+          "from": "select",
+          "to": "prepare-variation"
+        },
+        {
+          "kind": "sequence",
+          "from": "prepare-variation",
+          "to": "compose-model"
+        },
+        {
+          "kind": "sequence",
+          "from": "compose-model",
+          "to": "model"
+        },
+        {
+          "kind": "sequence",
+          "from": "model",
+          "to": "decide"
+        },
+        {
+          "kind": "sequence",
+          "from": "decide",
+          "to": "act"
+        },
+        {
+          "kind": "sequence",
+          "from": "act",
+          "to": "observe"
+        },
+        {
+          "kind": "sequence",
+          "from": "observe",
+          "to": "retain"
+        },
+        {
+          "kind": "sequence",
+          "from": "retain",
+          "to": "route"
+        }
+      ]
+    },
+    "ask-system-one": {
+      "executions": 1,
+      "graph": true,
+      "graphDigest": "sha256:a977b6efab3a452dd4fa06f8247a599964132f904272e67c1e3e03f6fc8b108d",
+      "operations": [
+        {
+          "id": "vault",
+          "scenario": "ask-system-one",
+          "platform": "sfx-vault-host-read-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "credential",
+          "scenario": "ask-system-one",
+          "platform": "sfx-estate-credential-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "open",
+          "scenario": "ask-system-one",
+          "platform": "sfx-vault-reference-carry-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "compose",
+          "scenario": "ask-system-one",
+          "platform": "sfx-estate-run-statement-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "exchange",
+          "scenario": "ask-system-one",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "http-exchange"
+          ]
+        },
+        {
+          "id": "answer-vault",
+          "scenario": "ask-system-one",
+          "platform": "sfx-vault-host-read-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "answer-credential",
+          "scenario": "ask-system-one",
+          "platform": "sfx-estate-credential-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "answer-open",
+          "scenario": "ask-system-one",
+          "platform": "sfx-vault-reference-carry-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "answer",
+          "scenario": "ask-system-one",
+          "platform": "sfx-estate-run-statement-port.v1",
+          "role": "step"
+        }
+      ],
+      "edges": [
+        {
+          "kind": "sequence",
+          "from": "vault",
+          "to": "credential"
+        },
+        {
+          "kind": "sequence",
+          "from": "credential",
+          "to": "open"
+        },
+        {
+          "kind": "sequence",
+          "from": "open",
+          "to": "compose"
+        },
+        {
+          "kind": "sequence",
+          "from": "compose",
+          "to": "exchange"
+        },
+        {
+          "kind": "sequence",
+          "from": "exchange",
+          "to": "answer-vault"
+        },
+        {
+          "kind": "sequence",
+          "from": "answer-vault",
+          "to": "answer-credential"
+        },
+        {
+          "kind": "sequence",
+          "from": "answer-credential",
+          "to": "answer-open"
+        },
+        {
+          "kind": "sequence",
+          "from": "answer-open",
+          "to": "answer"
+        }
+      ]
+    },
+    "http-exchange": {
+      "executions": 12,
+      "graph": true,
+      "graphDigest": "sha256:f5720e21411ad2b9f0b2c07feb0f48303c9c6695edc93f5397ffbb98591e2359",
+      "operations": [
+        {
+          "id": "credential-request",
+          "scenario": "http-exchange",
+          "platform": "sda-authority-transformation-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "credential",
+          "scenario": "http-exchange",
+          "platform": "sfx-vault-reference-read-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "assign",
+          "scenario": "http-exchange",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "exchange",
+          "scenario": "http-exchange",
+          "platform": "sfx-http-vault-exchange-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "return",
+          "scenario": "http-exchange",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        }
+      ],
+      "edges": [
+        {
+          "kind": "sequence",
+          "from": "credential-request",
+          "to": "credential"
+        },
+        {
+          "kind": "sequence",
+          "from": "credential",
+          "to": "assign"
+        },
+        {
+          "kind": "sequence",
+          "from": "assign",
+          "to": "exchange"
+        },
+        {
+          "kind": "sequence",
+          "from": "exchange",
+          "to": "return"
+        }
+      ]
+    },
+    "ask-model": {
+      "executions": 3,
+      "graph": true,
+      "graphDigest": "sha256:f6563ca4e5e09732a861f0743c092e8023df1cf31c57cc6144deb226d60e8751",
+      "operations": [
+        {
+          "id": "vault",
+          "scenario": "ask-model",
+          "platform": "sfx-vault-host-read-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "credential",
+          "scenario": "ask-model",
+          "platform": "sfx-estate-credential-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "open",
+          "scenario": "ask-model",
+          "platform": "sfx-vault-reference-carry-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "compose",
+          "scenario": "ask-model",
+          "platform": "sfx-estate-run-statement-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "exchange",
+          "scenario": "ask-model",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "http-exchange"
+          ]
+        },
+        {
+          "id": "answer-vault",
+          "scenario": "ask-model",
+          "platform": "sfx-vault-host-read-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "answer-credential",
+          "scenario": "ask-model",
+          "platform": "sfx-estate-credential-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "answer-open",
+          "scenario": "ask-model",
+          "platform": "sfx-vault-reference-carry-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "normalize",
+          "scenario": "ask-model",
+          "platform": "sfx-estate-run-statement-port.v1",
+          "role": "step"
+        }
+      ],
+      "edges": [
+        {
+          "kind": "sequence",
+          "from": "vault",
+          "to": "credential"
+        },
+        {
+          "kind": "sequence",
+          "from": "credential",
+          "to": "open"
+        },
+        {
+          "kind": "sequence",
+          "from": "open",
+          "to": "compose"
+        },
+        {
+          "kind": "sequence",
+          "from": "compose",
+          "to": "exchange"
+        },
+        {
+          "kind": "sequence",
+          "from": "exchange",
+          "to": "answer-vault"
+        },
+        {
+          "kind": "sequence",
+          "from": "answer-vault",
+          "to": "answer-credential"
+        },
+        {
+          "kind": "sequence",
+          "from": "answer-credential",
+          "to": "answer-open"
+        },
+        {
+          "kind": "sequence",
+          "from": "answer-open",
+          "to": "normalize"
+        }
+      ]
+    },
+    "generate-executive-financial-report": {
+      "executions": 1,
+      "graph": true,
+      "graphDigest": "sha256:d36b1ecf49b763bdc038f179057dc0b1409e43bb026ddd662b304932ced7e074",
+      "operations": [
+        {
+          "id": "prepare",
+          "scenario": "generate-executive-financial-report",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "analyze",
+          "scenario": "generate-executive-financial-report",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "analyze-financial-position"
+          ]
+        },
+        {
+          "id": "identify",
+          "scenario": "generate-executive-financial-report",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "scrape",
+          "scenario": "generate-executive-financial-report",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "scrape-web-page"
+          ]
+        },
+        {
+          "id": "compose",
+          "scenario": "generate-executive-financial-report",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "compose-model",
+          "scenario": "generate-executive-financial-report",
+          "platform": "sda-authority-transformation-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "model",
+          "scenario": "generate-executive-financial-report",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "ask-model"
+          ]
+        },
+        {
+          "id": "review",
+          "scenario": "generate-executive-financial-report",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "review-compose-model",
+          "scenario": "generate-executive-financial-report",
+          "platform": "sda-authority-transformation-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "review-model",
+          "scenario": "generate-executive-financial-report",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "ask-model"
+          ]
+        },
+        {
+          "id": "render",
+          "scenario": "generate-executive-financial-report",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "validate",
+          "scenario": "generate-executive-financial-report",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "validate-rules",
+          "scenario": "generate-executive-financial-report",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "finish",
+          "scenario": "generate-executive-financial-report",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "retain",
+          "scenario": "generate-executive-financial-report",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "apply-declared-change"
+          ]
+        },
+        {
+          "id": "deliver-prepare",
+          "scenario": "generate-executive-financial-report",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "deliver",
+          "scenario": "generate-executive-financial-report",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "download-artifact"
+          ]
+        },
+        {
+          "id": "return",
+          "scenario": "generate-executive-financial-report",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        }
+      ],
+      "edges": [
+        {
+          "kind": "sequence",
+          "from": "prepare",
+          "to": "analyze"
+        },
+        {
+          "kind": "sequence",
+          "from": "review-model",
+          "to": "render"
+        },
+        {
+          "kind": "sequence",
+          "from": "render",
+          "to": "validate"
+        },
+        {
+          "kind": "sequence",
+          "from": "validate",
+          "to": "validate-rules"
+        },
+        {
+          "kind": "sequence",
+          "from": "validate-rules",
+          "to": "finish"
+        },
+        {
+          "kind": "sequence",
+          "from": "finish",
+          "to": "retain"
+        },
+        {
+          "kind": "sequence",
+          "from": "retain",
+          "to": "deliver-prepare"
+        },
+        {
+          "kind": "sequence",
+          "from": "deliver-prepare",
+          "to": "deliver"
+        },
+        {
+          "kind": "sequence",
+          "from": "deliver",
+          "to": "return"
+        },
+        {
+          "kind": "sequence",
+          "from": "analyze",
+          "to": "identify"
+        },
+        {
+          "kind": "sequence",
+          "from": "identify",
+          "to": "scrape"
+        },
+        {
+          "kind": "sequence",
+          "from": "scrape",
+          "to": "compose"
+        },
+        {
+          "kind": "sequence",
+          "from": "compose",
+          "to": "compose-model"
+        },
+        {
+          "kind": "sequence",
+          "from": "compose-model",
+          "to": "model"
+        },
+        {
+          "kind": "sequence",
+          "from": "model",
+          "to": "review"
+        },
+        {
+          "kind": "sequence",
+          "from": "review",
+          "to": "review-compose-model"
+        },
+        {
+          "kind": "sequence",
+          "from": "review-compose-model",
+          "to": "review-model"
+        }
+      ]
+    },
+    "analyze-financial-position": {
+      "executions": 1,
+      "graph": true,
+      "graphDigest": "sha256:c3554dfdbf12f6dba55aa133c2ffb34e38f5b335601dedc4e3ec6c9e176a126f",
+      "operations": [
+        {
+          "id": "prepare",
+          "scenario": "analyze-financial-position",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "score",
+          "scenario": "analyze-financial-position",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "score-financial-performance"
+          ]
+        },
+        {
+          "id": "analyze",
+          "scenario": "analyze-financial-position",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        }
+      ],
+      "edges": [
+        {
+          "kind": "sequence",
+          "from": "prepare",
+          "to": "score"
+        },
+        {
+          "kind": "sequence",
+          "from": "score",
+          "to": "analyze"
+        }
+      ]
+    },
+    "score-financial-performance": {
+      "executions": 1,
+      "graph": true,
+      "graphDigest": "sha256:7f8966d14a49633be4d1aa2c8021a68edb16fa0c806727f444915721a19858b1",
+      "operations": [
+        {
+          "id": "prepare",
+          "scenario": "score-financial-performance",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "normalize",
+          "scenario": "score-financial-performance",
+          "platform": "sda-node-consumer-runtime.v1",
+          "role": "call",
+          "calls": [
+            "normalize-financial-position"
+          ]
+        },
+        {
+          "id": "return",
+          "scenario": "score-financial-performance",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        }
+      ],
+      "edges": [
+        {
+          "kind": "sequence",
+          "from": "prepare",
+          "to": "normalize"
+        },
+        {
+          "kind": "sequence",
+          "from": "normalize",
+          "to": "return"
+        }
+      ]
+    },
+    "normalize-financial-position": {
+      "executions": 1,
+      "graph": true,
+      "graphDigest": "sha256:87f434658e92d4b3578d3f239fbcbff4435c4491442cf9e29000bd61039660c7",
+      "operations": [
+        {
+          "id": "prepare",
+          "scenario": "normalize-financial-position",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "fetch-financial-data",
+          "scenario": "normalize-financial-position",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "fetch-finance15-module"
+          ]
+        },
+        {
+          "id": "keep-financial-data",
+          "scenario": "normalize-financial-position",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "fetch-statistics",
+          "scenario": "normalize-financial-position",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "fetch-finance15-module"
+          ]
+        },
+        {
+          "id": "keep-statistics",
+          "scenario": "normalize-financial-position",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "read-statements",
+          "scenario": "normalize-financial-position",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "read-yahoo-financial-statements"
+          ]
+        },
+        {
+          "id": "keep-statements",
+          "scenario": "normalize-financial-position",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "scrape-price",
+          "scenario": "normalize-financial-position",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "scrape-web-page"
+          ]
+        },
+        {
+          "id": "keep-price",
+          "scenario": "normalize-financial-position",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "scrape-key-statistics",
+          "scenario": "normalize-financial-position",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "scrape-web-page"
+          ]
+        },
+        {
+          "id": "return",
+          "scenario": "normalize-financial-position",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        }
+      ],
+      "edges": [
+        {
+          "kind": "sequence",
+          "from": "prepare",
+          "to": "fetch-financial-data"
+        },
+        {
+          "kind": "sequence",
+          "from": "scrape-key-statistics",
+          "to": "return"
+        },
+        {
+          "kind": "sequence",
+          "from": "fetch-financial-data",
+          "to": "keep-financial-data"
+        },
+        {
+          "kind": "sequence",
+          "from": "keep-financial-data",
+          "to": "fetch-statistics"
+        },
+        {
+          "kind": "sequence",
+          "from": "fetch-statistics",
+          "to": "keep-statistics"
+        },
+        {
+          "kind": "sequence",
+          "from": "keep-statistics",
+          "to": "read-statements"
+        },
+        {
+          "kind": "sequence",
+          "from": "read-statements",
+          "to": "keep-statements"
+        },
+        {
+          "kind": "sequence",
+          "from": "keep-statements",
+          "to": "scrape-price"
+        },
+        {
+          "kind": "sequence",
+          "from": "scrape-price",
+          "to": "keep-price"
+        },
+        {
+          "kind": "sequence",
+          "from": "keep-price",
+          "to": "scrape-key-statistics"
+        }
+      ]
+    },
+    "fetch-finance15-module": {
+      "executions": 2,
+      "graph": true,
+      "graphDigest": "sha256:69ccef6b8be2d9c83803d17466eb1e5ac5b9711cff96e7933494de879fa73143",
+      "operations": [
+        {
+          "id": "prepare-credential",
+          "scenario": "fetch-finance15-module",
+          "platform": "sda-authority-transformation-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "bind-credential",
+          "scenario": "fetch-finance15-module",
+          "platform": "sda-authority-transformation-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "prepare-request",
+          "scenario": "fetch-finance15-module",
+          "platform": "sda-authority-transformation-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "exchange",
+          "scenario": "fetch-finance15-module",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "http-exchange"
+          ]
+        },
+        {
+          "id": "result",
+          "scenario": "fetch-finance15-module",
+          "platform": "sda-authority-transformation-port.v1",
+          "role": "step"
+        }
+      ],
+      "edges": [
+        {
+          "kind": "sequence",
+          "from": "prepare-credential",
+          "to": "bind-credential"
+        },
+        {
+          "kind": "sequence",
+          "from": "bind-credential",
+          "to": "prepare-request"
+        },
+        {
+          "kind": "sequence",
+          "from": "prepare-request",
+          "to": "exchange"
+        },
+        {
+          "kind": "sequence",
+          "from": "exchange",
+          "to": "result"
+        }
+      ]
+    },
+    "read-yahoo-financial-statements": {
+      "executions": 1,
+      "graph": true,
+      "graphDigest": "sha256:626e3caeb10b7f9720a300d8c85c9b441c4a38bb702e052d599cffd22a84a306",
+      "operations": [
+        {
+          "id": "prepare",
+          "scenario": "read-yahoo-financial-statements",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "scrape-balance-sheet",
+          "scenario": "read-yahoo-financial-statements",
+          "platform": "sda-node-consumer-runtime.v1",
+          "role": "call",
+          "calls": [
+            "scrape-web-page"
+          ]
+        },
+        {
+          "id": "keep-balance-sheet",
+          "scenario": "read-yahoo-financial-statements",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "scrape-financials",
+          "scenario": "read-yahoo-financial-statements",
+          "platform": "sda-node-consumer-runtime.v1",
+          "role": "call",
+          "calls": [
+            "scrape-web-page"
+          ]
+        },
+        {
+          "id": "keep-financials",
+          "scenario": "read-yahoo-financial-statements",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "scrape-cash-flow",
+          "scenario": "read-yahoo-financial-statements",
+          "platform": "sda-node-consumer-runtime.v1",
+          "role": "call",
+          "calls": [
+            "scrape-web-page"
+          ]
+        },
+        {
+          "id": "return",
+          "scenario": "read-yahoo-financial-statements",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        }
+      ],
+      "edges": [
+        {
+          "kind": "sequence",
+          "from": "prepare",
+          "to": "scrape-balance-sheet"
+        },
+        {
+          "kind": "sequence",
+          "from": "scrape-balance-sheet",
+          "to": "keep-balance-sheet"
+        },
+        {
+          "kind": "sequence",
+          "from": "keep-balance-sheet",
+          "to": "scrape-financials"
+        },
+        {
+          "kind": "sequence",
+          "from": "scrape-financials",
+          "to": "keep-financials"
+        },
+        {
+          "kind": "sequence",
+          "from": "keep-financials",
+          "to": "scrape-cash-flow"
+        },
+        {
+          "kind": "sequence",
+          "from": "scrape-cash-flow",
+          "to": "return"
+        }
+      ]
+    },
+    "scrape-web-page": {
+      "executions": 6,
+      "graph": true,
+      "graphDigest": "sha256:91b41510b1492d355d45bfb1bd24f871ef3cd48021286dd88281ff7f3db3c9d1",
+      "operations": [
+        {
+          "id": "prepare",
+          "scenario": "scrape-web-page",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "prepare-credential",
+          "scenario": "scrape-web-page",
+          "platform": "sda-authority-transformation-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "bind-credential",
+          "scenario": "scrape-web-page",
+          "platform": "sda-authority-transformation-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "prepare-request",
+          "scenario": "scrape-web-page",
+          "platform": "sda-authority-transformation-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "exchange",
+          "scenario": "scrape-web-page",
+          "platform": "sda-node-consumer-runtime.v1",
+          "role": "call",
+          "calls": [
+            "http-exchange"
+          ]
+        },
+        {
+          "id": "extract",
+          "scenario": "scrape-web-page",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        }
+      ],
+      "edges": [
+        {
+          "kind": "sequence",
+          "from": "prepare",
+          "to": "prepare-credential"
+        },
+        {
+          "kind": "sequence",
+          "from": "prepare-credential",
+          "to": "bind-credential"
+        },
+        {
+          "kind": "sequence",
+          "from": "bind-credential",
+          "to": "prepare-request"
+        },
+        {
+          "kind": "sequence",
+          "from": "prepare-request",
+          "to": "exchange"
+        },
+        {
+          "kind": "sequence",
+          "from": "exchange",
+          "to": "extract"
+        }
+      ]
+    },
+    "apply-declared-change": {
+      "executions": 3,
+      "graph": true,
+      "graphDigest": "sha256:e9a36b01e3d5e7979c86de7f49f242fc680034fe5b7785580ef63e0f211b4763",
+      "operations": [
+        {
+          "id": "request",
+          "scenario": "apply-declared-change",
+          "platform": "sda-authority-transformation-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "data-source",
+          "scenario": "apply-declared-change",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "credential-request",
+          "scenario": "apply-declared-change",
+          "platform": "sda-authority-transformation-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "credential",
+          "scenario": "apply-declared-change",
+          "platform": "sfx-vault-reference-read-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "credential-assign",
+          "scenario": "apply-declared-change",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "execute",
+          "scenario": "apply-declared-change",
+          "platform": "sfx-sqlserver-execute-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "result",
+          "scenario": "apply-declared-change",
+          "platform": "sda-authority-transformation-port.v1",
+          "role": "step"
+        }
+      ],
+      "edges": [
+        {
+          "kind": "sequence",
+          "from": "request",
+          "to": "data-source"
+        },
+        {
+          "kind": "sequence",
+          "from": "data-source",
+          "to": "credential-request"
+        },
+        {
+          "kind": "sequence",
+          "from": "credential-request",
+          "to": "credential"
+        },
+        {
+          "kind": "sequence",
+          "from": "credential",
+          "to": "credential-assign"
+        },
+        {
+          "kind": "sequence",
+          "from": "credential-assign",
+          "to": "execute"
+        },
+        {
+          "kind": "sequence",
+          "from": "execute",
+          "to": "result"
+        }
+      ]
+    },
+    "download-artifact": {
+      "executions": 1,
+      "graph": true,
+      "graphDigest": "sha256:1b2f887c2c258d76dda461da9bdb154f4c6a1748bfa8ff9c579d44c81ffd9cf0",
+      "operations": [
+        {
+          "id": "prepare",
+          "scenario": "download-artifact",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "deliver",
+          "scenario": "download-artifact",
+          "platform": "generic-capability-invocation.v1",
+          "role": "call",
+          "calls": [
+            "deliver-estate-artifact"
+          ]
+        },
+        {
+          "id": "return",
+          "scenario": "download-artifact",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        }
+      ],
+      "edges": [
+        {
+          "kind": "sequence",
+          "from": "prepare",
+          "to": "deliver"
+        },
+        {
+          "kind": "sequence",
+          "from": "deliver",
+          "to": "return"
+        }
+      ]
+    },
+    "deliver-estate-artifact": {
+      "executions": 1,
+      "graph": true,
+      "graphDigest": "sha256:87e2c4cea767e12aed13b0bb106aac8990a6a98939b258418f102415e29c5e02",
+      "operations": [
+        {
+          "id": "build",
+          "scenario": "deliver-estate-artifact",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        },
+        {
+          "id": "deliver",
+          "scenario": "deliver-estate-artifact",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        }
+      ],
+      "edges": [
+        {
+          "kind": "sequence",
+          "from": "build",
+          "to": "deliver"
+        }
+      ]
+    },
+    "read-dsl-authoring-fingerprint": {
+      "executions": 1,
+      "graph": true,
+      "graphDigest": "sha256:fa4257e3a5073203cabb5fdd847040bccd1b9c84f0d3752c20a50a23a68f63ac",
+      "operations": [
+        {
+          "id": "read",
+          "scenario": "read-dsl-authoring-fingerprint",
+          "platform": "sda-embodiment-plan-port.v1",
+          "role": "step"
+        }
+      ],
+      "edges": []
+    }
+  }
+}

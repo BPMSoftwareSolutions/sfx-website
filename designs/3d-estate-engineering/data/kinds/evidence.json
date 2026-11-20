@@ -1,0 +1,541 @@
+{
+  "$schema": "../../contracts/estate-kinds.draft.schema.json",
+  "family": "evidence",
+  "label": "Evidence",
+  "about": "What an execution leaves behind, kept as tags, seals and ledgers that name what happened.",
+  "kinds": {
+    "testimony": {
+      "label": "Testimony",
+      "meaning": "What a cell execution leaves behind as testimony of what happened, of type cell-execution-testimony.v1.",
+      "standing": "declared",
+      "source": "contracts/external/sfx-api/event.schema.json",
+      "object": {
+        "type": "record"
+      },
+      "ports": [],
+      "parameters": {
+        "state": "none",
+        "items": []
+      },
+      "edits": []
+    },
+    "payload": {
+      "label": "Payload",
+      "meaning": "An outcome payload, kept by its digest and byte length rather than copied into the event.",
+      "standing": "declared",
+      "source": "contracts/external/sfx-api/event.schema.json",
+      "object": {
+        "labelHeight": 1.2,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.46,
+              0
+            ],
+            "size": [
+              0.9,
+              0.5,
+              0.7
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.15
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.75,
+              0
+            ],
+            "size": [
+              0.94,
+              0.06,
+              0.74
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.3,
+              0.47,
+              0
+            ],
+            "size": [
+              0.05,
+              0.54,
+              0.74
+            ],
+            "color": "dark",
+            "repeat": {
+              "count": 3,
+              "step": [
+                0.3,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              0,
+              0.5,
+              0.37
+            ],
+            "size": [
+              0.16,
+              0.03,
+              0.16
+            ],
+            "color": "gold",
+            "rotate": [
+              1.5708,
+              0,
+              0
+            ],
+            "glow": 0.3
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0.3,
+              0.62,
+              0.375
+            ],
+            "size": [
+              0.2,
+              0.26,
+              0.01
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "white",
+                0.75
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0.3,
+              0.68,
+              0.382
+            ],
+            "size": [
+              0.14,
+              0.02,
+              0.004
+            ],
+            "color": "dark",
+            "repeat": {
+              "count": 3,
+              "step": [
+                0,
+                -0.06,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.4,
+              0.2,
+              0.36
+            ],
+            "size": [
+              0.012,
+              0.06,
+              0.01
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "white",
+                0.5
+              ]
+            },
+            "repeat": {
+              "count": 9,
+              "step": [
+                0.1,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              -0.4,
+              0.9,
+              0
+            ],
+            "size": [
+              0.04,
+              0.04,
+              0.04
+            ],
+            "color": "ok",
+            "glow": 0.6
+          }
+        ]
+      },
+      "ports": [],
+      "parameters": {
+        "state": "none",
+        "items": []
+      },
+      "edits": []
+    },
+    "run-record": {
+      "label": "Run record",
+      "meaning": "The retained account of one run, reduced from its reads and kept by the content store.",
+      "standing": "declared",
+      "source": "contracts/workbench/run-account.schema.json",
+      "object": {
+        "labelHeight": 1.4,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.35,
+              0
+            ],
+            "size": [
+              1,
+              0.4,
+              0.7
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.3
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.37,
+              0.355
+            ],
+            "size": [
+              0.7,
+              0.2,
+              0.01
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.45,
+              0.362
+            ],
+            "size": [
+              0.4,
+              0.03,
+              0.006
+            ],
+            "color": "tint",
+            "glow": 0.4
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.35,
+              0.78,
+              0
+            ],
+            "size": [
+              0.04,
+              0.5,
+              0.55
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "white",
+                0.7
+              ]
+            },
+            "repeat": {
+              "count": 8,
+              "step": [
+                0.1,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.35,
+              1.06,
+              0.1
+            ],
+            "size": [
+              0.04,
+              0.06,
+              0.2
+            ],
+            "color": "gold",
+            "glow": 0.3,
+            "repeat": {
+              "count": 4,
+              "step": [
+                0.2,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              0.38,
+              0.3,
+              0.36
+            ],
+            "size": [
+              0.035,
+              0.035,
+              0.035
+            ],
+            "color": "ok",
+            "glow": 0.6
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.58,
+              -0.3
+            ],
+            "size": [
+              1,
+              0.04,
+              0.05
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0.4,
+              0.42,
+              0.362
+            ],
+            "size": [
+              0.12,
+              0.1,
+              0.006
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "white",
+                0.75
+              ]
+            }
+          }
+        ]
+      },
+      "ports": [],
+      "parameters": {
+        "state": "none",
+        "items": []
+      },
+      "edits": []
+    },
+    "finding": {
+      "label": "Finding",
+      "meaning": "The estate check answer on a composition: whether the candidate is admissible and whether each binding holds.",
+      "standing": "declared",
+      "source": "contracts/workbench/compose-defs.schema.json",
+      "object": {
+        "labelHeight": 1.5,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.2,
+              0
+            ],
+            "size": [
+              0.8,
+              0.1,
+              0.6
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.27,
+              0
+            ],
+            "size": [
+              0.56,
+              0.02,
+              0.4
+            ],
+            "color": "ok",
+            "glow": 0.4
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.5,
+              0
+            ],
+            "size": [
+              0.6,
+              0.06,
+              0.5
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              0,
+              0.8,
+              0
+            ],
+            "size": [
+              0.2,
+              0.5,
+              0.2
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.4
+              ]
+            }
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              0,
+              1.1,
+              0
+            ],
+            "size": [
+              0.28,
+              0.18,
+              0.28
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0.42,
+              0.6,
+              0.15
+            ],
+            "size": [
+              0.2,
+              0.28,
+              0.01
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "white",
+                0.75
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0.42,
+              0.66,
+              0.157
+            ],
+            "size": [
+              0.14,
+              0.03,
+              0.004
+            ],
+            "color": "ok",
+            "glow": 0.5
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              -0.42,
+              0.3,
+              0.28
+            ],
+            "size": [
+              0.035,
+              0.035,
+              0.035
+            ],
+            "color": "ok",
+            "glow": 0.6
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              -0.32,
+              0.3,
+              0.28
+            ],
+            "size": [
+              0.035,
+              0.035,
+              0.035
+            ],
+            "color": "warn",
+            "glow": 0.5
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              -0.22,
+              0.3,
+              0.28
+            ],
+            "size": [
+              0.035,
+              0.035,
+              0.035
+            ],
+            "color": "stop",
+            "glow": 0.5
+          }
+        ]
+      },
+      "ports": [],
+      "parameters": {
+        "state": "none",
+        "items": []
+      },
+      "edits": []
+    }
+  }
+}

@@ -1,0 +1,533 @@
+{
+  "$schema": "../../contracts/estate-kinds.draft.schema.json",
+  "family": "structure",
+  "label": "Structure",
+  "about": "The composer building blocks: a capability and the scenario it is entered through.",
+  "kinds": {
+    "capability": {
+      "label": "Capability",
+      "meaning": "A declared capability, drawn as its circuit: the operations its declaration holds, each the machine of the port it runs through. The composer pins it by identity, revision and digest.",
+      "standing": "declared",
+      "source": "contracts/workbench/compose-defs.schema.json",
+      "object": {
+        "labelHeight": 1.2,
+        "parts": [
+          {
+            "mesh": "cylinder",
+            "at": [
+              -1.18,
+              0.17,
+              -0.8
+            ],
+            "size": [
+              0.05,
+              0.1,
+              0.05
+            ],
+            "color": "metal",
+            "repeat": {
+              "count": 2,
+              "step": [
+                2.36,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              -1.18,
+              0.17,
+              0.8
+            ],
+            "size": [
+              0.05,
+              0.1,
+              0.05
+            ],
+            "color": "metal",
+            "repeat": {
+              "count": 2,
+              "step": [
+                2.36,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.235,
+              0
+            ],
+            "size": [
+              2.6,
+              0.045,
+              1.84
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "slate",
+                0.14
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.2595,
+              -0.9
+            ],
+            "size": [
+              2.54,
+              0.006,
+              0.014
+            ],
+            "color": "slate",
+            "glow": 0.3,
+            "repeat": {
+              "count": 2,
+              "step": [
+                0,
+                0,
+                1.8
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -1.28,
+              0.2595,
+              0
+            ],
+            "size": [
+              0.014,
+              0.006,
+              1.78
+            ],
+            "color": "slate",
+            "glow": 0.3,
+            "repeat": {
+              "count": 2,
+              "step": [
+                2.56,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -1.26,
+              0.31,
+              0
+            ],
+            "size": [
+              0.12,
+              0.12,
+              0.72
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "ice",
+                0.35
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -1.18,
+              0.262,
+              -0.27
+            ],
+            "size": [
+              0.08,
+              0.008,
+              0.06
+            ],
+            "color": "gold",
+            "glow": 0.4,
+            "repeat": {
+              "count": 4,
+              "step": [
+                0,
+                0,
+                0.18
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              1.26,
+              0.31,
+              0
+            ],
+            "size": [
+              0.12,
+              0.12,
+              0.72
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "accent",
+                0.45
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              1.18,
+              0.262,
+              -0.27
+            ],
+            "size": [
+              0.08,
+              0.008,
+              0.06
+            ],
+            "color": "gold",
+            "glow": 0.4,
+            "repeat": {
+              "count": 4,
+              "step": [
+                0,
+                0,
+                0.18
+              ]
+            }
+          }
+        ],
+        "miniature": {
+          "of": "circuit",
+          "area": {
+            "at": [
+              0,
+              0.2585,
+              0
+            ],
+            "size": [
+              2.2,
+              1.6
+            ]
+          },
+          "rows": 3,
+          "footprint": 1.75,
+          "scaleMax": 0.42,
+          "bay": {
+            "mesh": "box",
+            "at": [
+              0,
+              0.006,
+              0
+            ],
+            "size": [
+              1,
+              0.012,
+              1
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.42
+              ]
+            }
+          },
+          "traces": {
+            "sequence": {
+              "mesh": "box",
+              "at": [
+                0,
+                0.018,
+                0
+              ],
+              "size": [
+                1,
+                0.01,
+                0.03
+              ],
+              "color": "tint",
+              "glow": 0.7
+            },
+            "selection": {
+              "mesh": "box",
+              "at": [
+                0,
+                0.02,
+                0
+              ],
+              "size": [
+                1,
+                0.01,
+                0.022
+              ],
+              "color": "white",
+              "glow": 0.6
+            }
+          },
+          "call": {
+            "mesh": "ring",
+            "at": [
+              0,
+              0.06,
+              0
+            ],
+            "size": [
+              0.82,
+              1.2,
+              0.82
+            ],
+            "color": "gold",
+            "glow": 0.5
+          },
+          "sample": [
+            [
+              "sda-authority-transformation-port.v1",
+              "sda-embodiment-plan-port.v1",
+              "generic-capability-invocation.v1",
+              "sda-embodiment-plan-port.v1",
+              "sfx-estate-run-statement-port.v1"
+            ]
+          ],
+          "glow": 0.3
+        }
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -1.42,
+            0.31,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            1.42,
+            0.31,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "not-read",
+        "items": []
+      },
+      "edits": [
+        "place",
+        "connect",
+        "disconnect",
+        "expand",
+        "enter",
+        "explode",
+        "move",
+        "arrange",
+        "extract",
+        "substitute",
+        "repin",
+        "remove"
+      ]
+    },
+    "scenario": {
+      "label": "Scenario",
+      "meaning": "An execution cell of kind scenario, whose operations are ordered from it.",
+      "standing": "declared",
+      "source": "contracts/external/sfx-api/event.schema.json",
+      "object": {
+        "labelHeight": 1.55,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.16,
+              0
+            ],
+            "size": [
+              1.1,
+              0.08,
+              0.8
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.52,
+              0.78,
+              0
+            ],
+            "size": [
+              0.06,
+              1.26,
+              0.8
+            ],
+            "color": "metal",
+            "repeat": {
+              "count": 2,
+              "step": [
+                1.04,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.26,
+              0
+            ],
+            "size": [
+              1,
+              0.04,
+              0.8
+            ],
+            "color": "metal",
+            "repeat": {
+              "count": 4,
+              "step": [
+                0,
+                0.28,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.3,
+              0.35,
+              0
+            ],
+            "size": [
+              0.5,
+              0.16,
+              0.6
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.35
+              ]
+            },
+            "repeat": {
+              "count": 4,
+              "step": [
+                0.08,
+                0.28,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              -0.4,
+              0.35,
+              0.42
+            ],
+            "size": [
+              0.04,
+              0.04,
+              0.03
+            ],
+            "color": "tint",
+            "glow": 0.6,
+            "repeat": {
+              "count": 4,
+              "step": [
+                0,
+                0.28,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              1.43,
+              0
+            ],
+            "size": [
+              1.1,
+              0.06,
+              0.8
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "cone",
+            "at": [
+              0.3,
+              1.5,
+              0
+            ],
+            "size": [
+              0.07,
+              0.2,
+              0.07
+            ],
+            "color": "tint",
+            "rotate": [
+              0,
+              0,
+              -1.5707963267948966
+            ],
+            "glow": 0.6
+          }
+        ]
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -0.66,
+            0.5,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            0.66,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "none",
+        "items": []
+      },
+      "edits": [
+        "expand",
+        "enter"
+      ]
+    }
+  }
+}

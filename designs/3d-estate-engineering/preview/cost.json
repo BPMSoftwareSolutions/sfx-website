@@ -1,0 +1,239 @@
+{
+  "generated": "designs/3d-estate-engineering/scripts/render.mjs",
+  "pages": {
+    "derived-assembly.html": {
+      "page": {
+        "raw": 98088,
+        "gzip": 15294
+      },
+      "data": {
+        "raw": 126019,
+        "gzip": 23334
+      },
+      "loads": {
+        "public/css/site.css": {
+          "raw": 40321,
+          "gzip": 9527
+        },
+        "public/css/workbench.css": {
+          "raw": 126879,
+          "gzip": 24837
+        },
+        "public/css/workbench-operations.css": {
+          "raw": 123350,
+          "gzip": 21793
+        },
+        "public/css/workbench-machinery.css": {
+          "raw": 18284,
+          "gzip": 4013
+        },
+        "public/css/workbench-views.css": {
+          "raw": 7026,
+          "gzip": 1898
+        },
+        "public/css/workbench-compose.css": {
+          "raw": 152994,
+          "gzip": 29976
+        },
+        "public/js/site.js": {
+          "raw": 9808,
+          "gzip": 3037
+        },
+        "public/js/workbench.js": {
+          "raw": 47947,
+          "gzip": 13064
+        },
+        "designs/3d-estate-engineering/scripts/estate.css": {
+          "raw": 18045,
+          "gzip": 3863
+        },
+        "designs/sidefx-learning-studio-spatial-v05/screens/spatial-objects.js": {
+          "raw": 51288,
+          "gzip": 11645
+        },
+        "designs/sidefx-learning-studio-spatial-v05/scripts/spatial-renderer.js": {
+          "raw": 38044,
+          "gzip": 12829
+        },
+        "designs/3d-estate-engineering/screens/estate-data-derived-assembly.js": {
+          "raw": 126019,
+          "gzip": 23334
+        },
+        "designs/3d-estate-engineering/scripts/estate-renderer.js": {
+          "raw": 48913,
+          "gzip": 16026
+        },
+        "designs/3d-estate-engineering/scripts/estate.js": {
+          "raw": 55554,
+          "gzip": 17063
+        }
+      },
+      "total": {
+        "raw": 962560,
+        "gzip": 208199
+      }
+    },
+    "workcell.html": {
+      "page": {
+        "raw": 97976,
+        "gzip": 15267
+      },
+      "data": {
+        "raw": 99402,
+        "gzip": 19547
+      },
+      "loads": {
+        "public/css/site.css": {
+          "raw": 40321,
+          "gzip": 9527
+        },
+        "public/css/workbench.css": {
+          "raw": 126879,
+          "gzip": 24837
+        },
+        "public/css/workbench-operations.css": {
+          "raw": 123350,
+          "gzip": 21793
+        },
+        "public/css/workbench-machinery.css": {
+          "raw": 18284,
+          "gzip": 4013
+        },
+        "public/css/workbench-views.css": {
+          "raw": 7026,
+          "gzip": 1898
+        },
+        "public/css/workbench-compose.css": {
+          "raw": 152994,
+          "gzip": 29976
+        },
+        "public/js/site.js": {
+          "raw": 9808,
+          "gzip": 3037
+        },
+        "public/js/workbench.js": {
+          "raw": 47947,
+          "gzip": 13064
+        },
+        "designs/3d-estate-engineering/scripts/estate.css": {
+          "raw": 18045,
+          "gzip": 3863
+        },
+        "designs/sidefx-learning-studio-spatial-v05/screens/spatial-objects.js": {
+          "raw": 51288,
+          "gzip": 11645
+        },
+        "designs/sidefx-learning-studio-spatial-v05/scripts/spatial-renderer.js": {
+          "raw": 38044,
+          "gzip": 12829
+        },
+        "designs/3d-estate-engineering/screens/estate-data-workcell.js": {
+          "raw": 99402,
+          "gzip": 19547
+        },
+        "designs/3d-estate-engineering/scripts/estate-renderer.js": {
+          "raw": 48913,
+          "gzip": 16026
+        },
+        "designs/3d-estate-engineering/scripts/estate.js": {
+          "raw": 55554,
+          "gzip": 17063
+        }
+      },
+      "total": {
+        "raw": 935831,
+        "gzip": 204385
+      }
+    },
+    "kinds.html": {
+      "page": {
+        "raw": 97892,
+        "gzip": 15242
+      },
+      "data": {
+        "raw": 81263,
+        "gzip": 15676
+      },
+      "loads": {
+        "public/css/site.css": {
+          "raw": 40321,
+          "gzip": 9527
+        },
+        "public/css/workbench.css": {
+          "raw": 126879,
+          "gzip": 24837
+        },
+        "public/css/workbench-operations.css": {
+          "raw": 123350,
+          "gzip": 21793
+        },
+        "public/css/workbench-machinery.css": {
+          "raw": 18284,
+          "gzip": 4013
+        },
+        "public/css/workbench-views.css": {
+          "raw": 7026,
+          "gzip": 1898
+        },
+        "public/css/workbench-compose.css": {
+          "raw": 152994,
+          "gzip": 29976
+        },
+        "public/js/site.js": {
+          "raw": 9808,
+          "gzip": 3037
+        },
+        "public/js/workbench.js": {
+          "raw": 47947,
+          "gzip": 13064
+        },
+        "designs/3d-estate-engineering/scripts/estate.css": {
+          "raw": 18045,
+          "gzip": 3863
+        },
+        "designs/sidefx-learning-studio-spatial-v05/screens/spatial-objects.js": {
+          "raw": 51288,
+          "gzip": 11645
+        },
+        "designs/sidefx-learning-studio-spatial-v05/scripts/spatial-renderer.js": {
+          "raw": 38044,
+          "gzip": 12829
+        },
+        "designs/3d-estate-engineering/screens/estate-data-kinds.js": {
+          "raw": 81263,
+          "gzip": 15676
+        },
+        "designs/3d-estate-engineering/scripts/estate-renderer.js": {
+          "raw": 48913,
+          "gzip": 16026
+        },
+        "designs/3d-estate-engineering/scripts/estate.js": {
+          "raw": 55554,
+          "gzip": 17063
+        }
+      },
+      "total": {
+        "raw": 917608,
+        "gzip": 200489
+      }
+    }
+  },
+  "assemblies": {
+    "derived-assembly": {
+      "raw": 39169,
+      "gzip": 6423,
+      "cards": 15,
+      "bindings": 1,
+      "links": 133,
+      "cells": 105
+    },
+    "workcell": {
+      "raw": 14685,
+      "gzip": 3287,
+      "cards": 6,
+      "bindings": 5,
+      "links": 26,
+      "cells": 23
+    }
+  }
+}

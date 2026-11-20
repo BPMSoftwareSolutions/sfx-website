@@ -1,0 +1,397 @@
+{
+  "$schema": "../../contracts/estate-screen.draft.schema.json",
+  "v": 1,
+  "page": "derived-assembly",
+  "title": "Generate the executive financial report for AVGO · Compose in Spatial",
+  "about": "A composition derived from a run, as an assembly you can turn, open and change. Every capability here is the one that ran, bound by reference.",
+  "scene": {
+    "assembly": "derived-assembly"
+  },
+  "flat": {
+    "href": "../../derived-lifecycle/workbench.html#compose",
+    "note": "The same composition as the composer draws it today: a chain of cards. Flat and Spatial are two views of one composition."
+  },
+  "tools": [
+    "select",
+    "move",
+    "connect",
+    "open",
+    "enter",
+    "explode",
+    "arrange",
+    "frames",
+    "zoom-out",
+    "zoom-in",
+    "fit",
+    "undo",
+    "redo"
+  ],
+  "words": {
+    "journey": "From a run to a capability"
+  },
+  "states": [
+    {
+      "id": "derived",
+      "mode": "compose",
+      "title": "Derived from the run",
+      "note": "Deriving placed a card for every capability the run called, each once and by reference. Each card is its capability's circuit: its real operations, small, each the machine of its port. c1 takes the composition's input, and the 14 it called stand inside it.",
+      "shows": [
+        "derive"
+      ],
+      "set": {
+        "camera": "bench",
+        "bindings": [],
+        "ledger": [
+          {
+            "change": "derive",
+            "what": "15 cards from run 321bffd5",
+            "from": 0,
+            "to": 1,
+            "digest": "sha256:0d3c5a17 (sample)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "open",
+      "mode": "compose",
+      "title": "Open c1 in place",
+      "note": "Each board already carries its capability's circuit, small. Opening c1 draws its own at full size inside its boundary: 16 operations in three scenarios, six of which call the cards behind them. Opening is a way of looking: the layout's revision moved and the digest did not.",
+      "shows": [
+        "expand"
+      ],
+      "set": {
+        "open": [
+          "c1"
+        ],
+        "bindings": [],
+        "ledger": [
+          {
+            "change": "derive",
+            "what": "15 cards from run 321bffd5",
+            "from": 0,
+            "to": 1,
+            "digest": "sha256:0d3c5a17 (sample)"
+          },
+          {
+            "change": "expand",
+            "what": "c1 opened in place",
+            "from": 1,
+            "to": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "what",
+      "mode": "compose",
+      "title": "What is this?",
+      "note": "Pick an operation and the inspector answers the first question: its kind, the port it runs through, the digest of that port's definition and what the step does, as its declaration states it.",
+      "set": {
+        "open": [
+          "c1"
+        ],
+        "select": "c1:decide",
+        "question": "what",
+        "bindings": [],
+        "ledger": [
+          {
+            "change": "derive",
+            "what": "15 cards from run 321bffd5",
+            "from": 0,
+            "to": 1,
+            "digest": "sha256:0d3c5a17 (sample)"
+          },
+          {
+            "change": "expand",
+            "what": "c1 opened in place",
+            "from": 1,
+            "to": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "change",
+      "mode": "compose",
+      "title": "How may I change it?",
+      "note": "The second question. This operation belongs to request-capability-from-objective-v3, so it is shown by reference and changes only by authoring that capability. What this composition owns is the card and its wires.",
+      "set": {
+        "open": [
+          "c1"
+        ],
+        "select": "c1:act",
+        "question": "change",
+        "bindings": [],
+        "ledger": [
+          {
+            "change": "derive",
+            "what": "15 cards from run 321bffd5",
+            "from": 0,
+            "to": 1,
+            "digest": "sha256:0d3c5a17 (sample)"
+          },
+          {
+            "change": "expand",
+            "what": "c1 opened in place",
+            "from": 1,
+            "to": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "explode",
+      "mode": "compose",
+      "title": "Pull the levels apart",
+      "note": "The exploded view lifts each level of containment: the composition, c1's plate, its scenarios and their operations. Nothing about the composition changes.",
+      "shows": [
+        "explode"
+      ],
+      "set": {
+        "open": [
+          "c1"
+        ],
+        "explode": 1,
+        "bindings": [],
+        "ledger": [
+          {
+            "change": "derive",
+            "what": "15 cards from run 321bffd5",
+            "from": 0,
+            "to": 1,
+            "digest": "sha256:0d3c5a17 (sample)"
+          },
+          {
+            "change": "expand",
+            "what": "c1 opened in place",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "change": "explode",
+            "what": "Levels pulled apart",
+            "from": 2,
+            "to": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "replay",
+      "mode": "simulate",
+      "title": "What happened when it ran?",
+      "note": "The third question. Replay walks run 321bffd5 through the assembly from its kept evidence: one dot, in the order the run kept. Each operation lights as the dot reaches it, and the inspector shows what it left. Nothing runs.",
+      "shows": [
+        "replay"
+      ],
+      "set": {
+        "open": [
+          "c1"
+        ],
+        "run": true,
+        "flow": "replay",
+        "outcome": "run-321bffd5",
+        "select": "c1:act",
+        "question": "happened",
+        "bindings": [],
+        "ledger": [
+          {
+            "change": "derive",
+            "what": "15 cards from run 321bffd5",
+            "from": 0,
+            "to": 1,
+            "digest": "sha256:0d3c5a17 (sample)"
+          },
+          {
+            "change": "expand",
+            "what": "c1 opened in place",
+            "from": 1,
+            "to": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "review",
+      "mode": "review",
+      "title": "Review and promote",
+      "note": "Promotion declares a new capability whose operations bind these capabilities as their providers. As derived, that is three operations: form c1's request, call c1, return its answer. It copies nothing and calls nothing.",
+      "shows": [
+        "promote"
+      ],
+      "set": {
+        "bindings": [],
+        "ledger": [
+          {
+            "change": "derive",
+            "what": "15 cards from run 321bffd5",
+            "from": 0,
+            "to": 1,
+            "digest": "sha256:0d3c5a17 (sample)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lift-out",
+      "mode": "compose",
+      "title": "Lift the cards out",
+      "note": "To own the steps yourself, remove c1: each capability that stood inside it becomes a card of its own, ready to be wired. This changes what the composition is, so a new revision is kept.",
+      "shows": [
+        "extract"
+      ],
+      "set": {
+        "removed": [
+          "c1"
+        ],
+        "bindings": [],
+        "ledger": [
+          {
+            "change": "derive",
+            "what": "15 cards from run 321bffd5",
+            "from": 0,
+            "to": 1,
+            "digest": "sha256:0d3c5a17 (sample)"
+          },
+          {
+            "change": "extract",
+            "what": "c1 removed: 14 cards stand on their own",
+            "from": 1,
+            "to": 2,
+            "digest": "sha256:51be9a04 (sample)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wire",
+      "mode": "compose",
+      "title": "Connect two ports",
+      "note": "Two things happened here, and the ledger keeps them apart. Moving the cards forward changed the layout only. Drawing the wire from the report's outcome to the download's input changed the meaning: your claim, which only the estate's check can judge.",
+      "shows": [
+        "move",
+        "connect"
+      ],
+      "set": {
+        "removed": [
+          "c1"
+        ],
+        "bindings": [
+          "b1"
+        ],
+        "select": "b1",
+        "tool": "connect",
+        "moved": [
+          {
+            "id": "c5",
+            "at": [
+              -1.85,
+              1
+            ]
+          },
+          {
+            "id": "c13",
+            "at": [
+              1.85,
+              1
+            ]
+          }
+        ],
+        "ledger": [
+          {
+            "change": "derive",
+            "what": "15 cards from run 321bffd5",
+            "from": 0,
+            "to": 1,
+            "digest": "sha256:0d3c5a17 (sample)"
+          },
+          {
+            "change": "extract",
+            "what": "c1 removed: 14 cards stand on their own",
+            "from": 1,
+            "to": 2,
+            "digest": "sha256:51be9a04 (sample)"
+          },
+          {
+            "change": "move",
+            "what": "c5 and c13 moved forward",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "change": "connect",
+            "what": "b1: c5 outcome to c13 input",
+            "from": 2,
+            "to": 3,
+            "digest": "sha256:a27c63f8 (sample)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "proposal",
+      "mode": "compose",
+      "title": "OV3 proposes",
+      "note": "OV3 proposes the next wire and a place for its card, drawn as ghosts. Nothing is yours until you apply a part: the meaning part and the layout part are applied separately, and either can be dismissed.",
+      "shows": [
+        "apply-meaning",
+        "apply-layout"
+      ],
+      "set": {
+        "removed": [
+          "c1"
+        ],
+        "bindings": [
+          "b1"
+        ],
+        "proposal": true,
+        "moved": [
+          {
+            "id": "c5",
+            "at": [
+              -1.85,
+              1
+            ]
+          },
+          {
+            "id": "c13",
+            "at": [
+              1.85,
+              1
+            ]
+          }
+        ],
+        "ledger": [
+          {
+            "change": "derive",
+            "what": "15 cards from run 321bffd5",
+            "from": 0,
+            "to": 1,
+            "digest": "sha256:0d3c5a17 (sample)"
+          },
+          {
+            "change": "extract",
+            "what": "c1 removed: 14 cards stand on their own",
+            "from": 1,
+            "to": 2,
+            "digest": "sha256:51be9a04 (sample)"
+          },
+          {
+            "change": "move",
+            "what": "c5 and c13 moved forward",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "change": "connect",
+            "what": "b1: c5 outcome to c13 input",
+            "from": 2,
+            "to": 3,
+            "digest": "sha256:a27c63f8 (sample)"
+          }
+        ]
+      }
+    }
+  ]
+}

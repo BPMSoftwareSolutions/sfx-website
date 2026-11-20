@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/estate-screen.draft.schema.json",
+  "v": 1,
+  "page": "kinds",
+  "title": "Every kind · Compose in Spatial",
+  "about": "Each kind of thing an engineering scene can show, family by family: its object, its ports, its parameters and the edits it permits.",
+  "scene": { "sheet": "kinds" },
+  "flat": { "href": "#outline", "note": "The same kinds as a list, family by family." },
+  "tools": ["select", "zoom-out", "zoom-in", "fit"],
+  "words": {
+    "journey": "The vocabulary"
+  },
+  "states": [
+    {
+      "id": "sheet",
+      "mode": "compose",
+      "title": "Every kind",
+      "note": "Each kind stands on its family's plate with its own object and its ports. Pick one to see what it is, what it exposes and whether the estate declares it today or this design proposes it.",
+      "set": { "camera": "tilted" }
+    },
+    {
+      "id": "capability",
+      "mode": "compose",
+      "title": "A declared kind",
+      "note": "A capability is what every card is. Its ports carry the contracts its declaration answers, and its edits are the composer's own.",
+      "set": { "select": "kind:capability", "question": "what" }
+    },
+    {
+      "id": "proposed",
+      "mode": "compose",
+      "title": "A proposed kind",
+      "note": "The physical kinds are proposals of this design. Nothing in the estate declares them, and the sheet says so on each one.",
+      "set": { "select": "kind:robot-arm", "question": "change" }
+    }
+  ]
+}

@@ -1,0 +1,987 @@
+{
+  "$schema": "../../contracts/estate-kinds.draft.schema.json",
+  "family": "stores",
+  "label": "Stores",
+  "about": "Ports that read or write retained state, drawn as vaults, tanks and ledgers.",
+  "kinds": {
+    "sfx-estate-run-statement-port.v1": {
+      "label": "Estate statement port",
+      "meaning": "The estate platform port that runs the one statement declaring a capability in the estate database, provided by sfx-estate-database-run-statement.",
+      "standing": "declared",
+      "source": "src/policy/estate-authoring.json",
+      "object": {
+        "labelHeight": 1.7,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.7,
+              0
+            ],
+            "size": [
+              1,
+              1.1,
+              0.8
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.2
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              1.27,
+              0
+            ],
+            "size": [
+              1.06,
+              0.06,
+              0.86
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.68,
+              0.405
+            ],
+            "size": [
+              0.84,
+              0.92,
+              0.014
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "ring",
+            "at": [
+              0,
+              0.72,
+              0.42
+            ],
+            "size": [
+              0.17,
+              0.5,
+              0.17
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "white",
+                0.5
+              ]
+            },
+            "rotate": [
+              1.5708,
+              0,
+              0
+            ]
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.72,
+              0.43
+            ],
+            "size": [
+              0.3,
+              0.03,
+              0.02
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.72,
+              0.43
+            ],
+            "size": [
+              0.03,
+              0.3,
+              0.02
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              0,
+              0.72,
+              0.435
+            ],
+            "size": [
+              0.08,
+              0.04,
+              0.08
+            ],
+            "color": "gold",
+            "rotate": [
+              1.5708,
+              0,
+              0
+            ],
+            "glow": 0.3
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.44,
+              0.5,
+              0.41
+            ],
+            "size": [
+              0.06,
+              0.14,
+              0.04
+            ],
+            "color": "metal",
+            "repeat": {
+              "count": 2,
+              "step": [
+                0,
+                0.4,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0.25,
+              1.31,
+              0
+            ],
+            "size": [
+              0.4,
+              0.02,
+              0.06
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0.25,
+              1.4,
+              0
+            ],
+            "size": [
+              0.34,
+              0.16,
+              0.01
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "white",
+                0.75
+              ]
+            }
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              -0.3,
+              1.1,
+              0.42
+            ],
+            "size": [
+              0.035,
+              0.035,
+              0.035
+            ],
+            "color": "ok",
+            "glow": 0.6
+          }
+        ]
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -0.66,
+            0.5,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            0.66,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "not-read",
+        "items": []
+      },
+      "edits": []
+    },
+    "sfx-identity-read-flight-plan-port.v1": {
+      "label": "Flight plan reader",
+      "meaning": "A platform capability the estate names for reading a flight plan from the identity database.",
+      "standing": "declared",
+      "source": "docs/records/compose-evidence-2026-11-13.json",
+      "object": {
+        "labelHeight": 1.6,
+        "parts": [
+          {
+            "mesh": "cylinder",
+            "at": [
+              0,
+              0.65,
+              0
+            ],
+            "size": [
+              0.9,
+              1,
+              0.9
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.25
+              ]
+            }
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              0,
+              1.2,
+              0
+            ],
+            "size": [
+              0.9,
+              0.3,
+              0.9
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.35
+              ]
+            }
+          },
+          {
+            "mesh": "ring",
+            "at": [
+              0,
+              0.4,
+              0
+            ],
+            "size": [
+              0.46,
+              0.3,
+              0.46
+            ],
+            "color": "gold",
+            "glow": 0.2
+          },
+          {
+            "mesh": "ring",
+            "at": [
+              0,
+              0.92,
+              0
+            ],
+            "size": [
+              0.46,
+              0.3,
+              0.46
+            ],
+            "color": "gold",
+            "glow": 0.2
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0.2,
+              0.65,
+              0.452
+            ],
+            "size": [
+              0.14,
+              0.7,
+              0.02
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0.2,
+              0.5,
+              0.46
+            ],
+            "size": [
+              0.07,
+              0.4,
+              0.01
+            ],
+            "color": "tint",
+            "glow": 0.6
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              0.5,
+              0.3,
+              0
+            ],
+            "size": [
+              0.1,
+              0.2,
+              0.1
+            ],
+            "color": "metal",
+            "rotate": [
+              0,
+              0,
+              1.5708
+            ]
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.22,
+              0.8,
+              0.456
+            ],
+            "size": [
+              0.2,
+              0.28,
+              0.01
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "white",
+                0.75
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.22,
+              0.76,
+              0.462
+            ],
+            "size": [
+              0.14,
+              0.02,
+              0.004
+            ],
+            "color": "dark",
+            "repeat": {
+              "count": 3,
+              "step": [
+                0,
+                0.06,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              0,
+              1.38,
+              0
+            ],
+            "size": [
+              0.04,
+              0.04,
+              0.04
+            ],
+            "color": "ok",
+            "glow": 0.6
+          }
+        ]
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -0.66,
+            0.5,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            0.66,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "not-read",
+        "items": []
+      },
+      "edits": []
+    },
+    "sfx-sqlserver-execute-port.v1": {
+      "label": "SQL Server execute port",
+      "meaning": "A platform port that, in run 321bffd5, runs the execute operation of apply-declared-change.",
+      "standing": "declared",
+      "source": "designs/3d-estate-engineering/data/reads/run-321bffd5.json",
+      "object": {
+        "labelHeight": 1.6,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.2,
+              0
+            ],
+            "size": [
+              1.1,
+              0.16,
+              0.8
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.25
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.33,
+              -0.05
+            ],
+            "size": [
+              0.9,
+              0.02,
+              0.04
+            ],
+            "color": "dark",
+            "repeat": {
+              "count": 3,
+              "step": [
+                0,
+                0,
+                0.2
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.5,
+              0
+            ],
+            "size": [
+              0.62,
+              0.16,
+              0.42
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              0,
+              0.78,
+              0
+            ],
+            "size": [
+              0.1,
+              0.45,
+              0.1
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              0,
+              1.12,
+              0
+            ],
+            "size": [
+              0.32,
+              0.32,
+              0.32
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.4
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.3,
+              0.3
+            ],
+            "size": [
+              0.62,
+              0.03,
+              0.12
+            ],
+            "color": "gold",
+            "glow": 0.6
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              0.45,
+              0.3,
+              0.34
+            ],
+            "size": [
+              0.04,
+              0.04,
+              0.04
+            ],
+            "color": "ok",
+            "glow": 0.6
+          }
+        ]
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -0.66,
+            0.5,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            0.66,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "not-read",
+        "items": []
+      },
+      "edits": []
+    },
+    "sfx-vault-host-read-port.v1": {
+      "label": "Vault host read port",
+      "meaning": "A platform port that, in run 321bffd5, runs the vault and answer-vault operations of ask-system-one and ask-model.",
+      "standing": "declared",
+      "source": "designs/3d-estate-engineering/data/reads/run-321bffd5.json",
+      "object": {
+        "labelHeight": 1.7,
+        "parts": [
+          {
+            "mesh": "hex",
+            "at": [
+              0,
+              0.15,
+              0
+            ],
+            "size": [
+              0.7,
+              0.06,
+              0.7
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "hex",
+            "at": [
+              0,
+              0.72,
+              0
+            ],
+            "size": [
+              0.58,
+              1.1,
+              0.58
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.3
+              ]
+            }
+          },
+          {
+            "mesh": "hex",
+            "at": [
+              0,
+              1.31,
+              0
+            ],
+            "size": [
+              0.62,
+              0.08,
+              0.62
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              0,
+              0.8,
+              0.44
+            ],
+            "size": [
+              0.3,
+              0.08,
+              0.3
+            ],
+            "color": "dark",
+            "rotate": [
+              1.5708,
+              0,
+              0
+            ]
+          },
+          {
+            "mesh": "ring",
+            "at": [
+              0,
+              0.8,
+              0.5
+            ],
+            "size": [
+              0.3,
+              0.12,
+              0.3
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "white",
+                0.5
+              ]
+            },
+            "rotate": [
+              1.5708,
+              0,
+              0
+            ]
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.8,
+              0.52
+            ],
+            "size": [
+              0.4,
+              0.06,
+              0.02
+            ],
+            "color": "gold",
+            "glow": 0.3
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.4,
+              0.46
+            ],
+            "size": [
+              0.44,
+              0.07,
+              0.06
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.42,
+              0.52
+            ],
+            "size": [
+              0.3,
+              0.04,
+              0.1
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "white",
+                0.75
+              ]
+            }
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              0.25,
+              1.1,
+              0.45
+            ],
+            "size": [
+              0.04,
+              0.04,
+              0.04
+            ],
+            "color": "ok",
+            "glow": 0.6
+          }
+        ]
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -0.66,
+            0.5,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            0.66,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "not-read",
+        "items": []
+      },
+      "edits": []
+    },
+    "sfx-vault-reference-read-port.v1": {
+      "label": "Vault reference read port",
+      "meaning": "A platform port that, in run 321bffd5, runs the credential operation of http-exchange and apply-declared-change.",
+      "standing": "declared",
+      "source": "designs/3d-estate-engineering/data/reads/run-321bffd5.json",
+      "object": {
+        "labelHeight": 1.3,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.4,
+              -0.05
+            ],
+            "size": [
+              1,
+              0.55,
+              0.7
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.2
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.72,
+              -0.05
+            ],
+            "size": [
+              1.06,
+              0.06,
+              0.76
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.55,
+              0.32
+            ],
+            "size": [
+              0.8,
+              0.2,
+              0.04
+            ],
+            "color": "dark",
+            "repeat": {
+              "count": 2,
+              "step": [
+                0,
+                -0.22,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.4,
+              0.32
+            ],
+            "size": [
+              0.8,
+              0.3,
+              0.3
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.4
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.42,
+              0.48
+            ],
+            "size": [
+              0.34,
+              0.14,
+              0.02
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "white",
+                0.75
+              ]
+            }
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              0,
+              0.3,
+              0.49
+            ],
+            "size": [
+              0.04,
+              0.44,
+              0.04
+            ],
+            "color": "gold",
+            "rotate": [
+              0,
+              0,
+              1.5708
+            ],
+            "glow": 0.3
+          },
+          {
+            "mesh": "ring",
+            "at": [
+              0.3,
+              0.86,
+              -0.05
+            ],
+            "size": [
+              0.14,
+              0.35,
+              0.14
+            ],
+            "color": "gold",
+            "glow": 0.4
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              -0.42,
+              0.62,
+              0.33
+            ],
+            "size": [
+              0.035,
+              0.035,
+              0.035
+            ],
+            "color": "ok",
+            "glow": 0.6
+          }
+        ]
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -0.66,
+            0.5,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            0.66,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "not-read",
+        "items": []
+      },
+      "edits": []
+    }
+  }
+}

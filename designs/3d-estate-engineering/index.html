@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<!-- Estate engineering in Spatial: design review (draft 1, 2026-11-20). A design never ships.
+     The owner's brief is design-discussion.md in this folder. Everything this page lists (states, kinds, changes, tools)
+     is read from the pages' own data (screens/estate-data-*.js), so nothing is typed twice. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Estate engineering in Spatial · design review</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%238b93f0' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='3.4' fill='%238b93f0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root { --bg: #f4f4f8; --surface: #ffffff; --fg: #16181d; --muted: #5d6370; --line: #dcdde5; --accent: #4b53c4; --accent-soft: #ececfb; --frame: #0d0f11; --gold: #9a7410; --green: #1f7a5c; --danger: #b3261e; --code-bg: #eeeef4; --site: #08090a; --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; --mono: "IBM Plex Mono", Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0c0d10; --surface: #14161b; --fg: #f1f2f4; --muted: #9aa0ac; --line: #262932; --accent: #9aa0ff; --accent-soft: #1c1e33; --frame: #060708; --gold: #e2b53e; --green: #4ec9a0; --danger: #ff8f8f; --code-bg: #1b1e24; } }
+:root[data-theme="dark"] { --bg: #0c0d10; --surface: #14161b; --fg: #f1f2f4; --muted: #9aa0ac; --line: #262932; --accent: #9aa0ff; --accent-soft: #1c1e33; --frame: #060708; --gold: #e2b53e; --green: #4ec9a0; --danger: #ff8f8f; --code-bg: #1b1e24; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--sans); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+header.hero { padding: 56px 0 28px; }
+.eyebrow { margin: 0 0 10px; font: 500 13px/1.4 var(--mono); color: var(--accent); }
+h1 { margin: 0 0 14px; font-size: 40px; line-height: 1.15; font-weight: 600; text-wrap: balance; }
+h2 { margin: 56px 0 12px; font-size: 26px; line-height: 1.25; font-weight: 600; }
+h3 { margin: 28px 0 8px; font-size: 18px; font-weight: 600; }
+p { margin: 0 0 14px; max-width: 76ch; }
+.lede { font-size: 19px; color: var(--muted); max-width: 70ch; }
+a { color: var(--accent); }
+code { font: 400 13.5px/1.4 var(--mono); background: var(--code-bg); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+.ask { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin: 26px 0 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.card h3 { margin-top: 0; }
+.card ol, .card ul { margin: 0; padding-left: 20px; }
+.card li { margin: 0 0 8px; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 26px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+nav.toc a { text-decoration: none; }
+figure.shot { margin: 18px 0 30px; }
+.browser { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--frame); }
+.chrome { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--line); font: 400 12.5px/1 var(--mono); color: var(--muted); }
+.dots { display: inline-flex; gap: 5px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.frame { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; }
+.frame iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; transform: scale(var(--s, 1)); pointer-events: none; }
+.states { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.states button { font: 500 13.5px/1 var(--sans); padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg); cursor: pointer; }
+.states button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.states button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 12px 0 0; font-size: 15px; }
+.cap b { font-weight: 600; }
+.cap .note { color: var(--muted); flex: 1 1 320px; }
+.open { font-weight: 500; white-space: nowrap; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-top: 1px solid var(--line); }
+thead th { border-top: 0; font-weight: 600; color: var(--muted); font-size: 13.5px; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); font: 500 12.5px/1.6 var(--sans); white-space: nowrap; }
+.chip.meaning { color: var(--gold); border-color: currentColor; }
+.chip.view { color: var(--accent); border-color: currentColor; }
+.chip.declares, .chip.runs { color: var(--green); border-color: currentColor; }
+.chip.new { color: var(--danger); border-color: currentColor; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin: 14px 0 0; }
+.kinds .card { padding: 12px 14px; font-size: 14.5px; }
+.kinds .card b { display: block; margin-bottom: 4px; }
+.kinds .card span { color: var(--muted); }
+pre { margin: 10px 0 14px; padding: 12px 14px; background: var(--code-bg); border-radius: 10px; overflow-x: auto; font: 400 13.5px/1.5 var(--mono); }
+footer { margin: 64px 0 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+@media (max-width: 760px) { h1 { font-size: 30px; } .ask, .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <p class="eyebrow">Design · draft 1 · 2026-11-20 · not admitted</p>
+  <h1>Estate engineering in Spatial</h1>
+  <p class="lede">The composer gets a second view. The same composition stands as an assembly you can turn, open, wire and exercise, and every change says whether you changed the view or the model. Two pages and the sheet of every kind are built for you to try. Nothing else is built until you confirm them.</p>
+  <div class="ask">
+    <div class="card">
+      <h3>What I need from you</h3>
+      <ol>
+        <li>Open the three pages and use them: turn the scene, pick parts, walk the steps along the top.</li>
+        <li>Say what is off: the objects, the way an assembly opens, the three questions, the ledger, the cell.</li>
+        <li>When they are right, record it: <code>node designs/3d-estate-engineering/scripts/approve.mjs derived-assembly.html workcell.html kinds.html</code></li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>The pages</h3>
+      <ul>
+        <li><a href="screens/derived-assembly.html">A run becomes an assembly</a>: run 321bffd5, as derived. Real identities, by reference.</li>
+        <li><a href="screens/workcell.html">A cell and its logic</a>: a sample manufacturing cell.</li>
+        <li><a href="screens/kinds.html">Every kind</a>: the vocabulary, family by family.</li>
+      </ul>
+    </div>
+  </div>
+  <nav class="toc" aria-label="On this page">
+    <a href="#pages">1. The pages</a><a href="#gestures">2. What each gesture changes</a><a href="#kinds">3. Every kind</a><a href="#today">4. What exists today</a><a href="#contracts">5. Contracts</a><a href="#read">6. What I read</a><a href="#cost">7. Cost</a><a href="#next">8. Not built yet</a><a href="#check">9. Check it</a>
+  </nav>
+</header>
+
+<section id="pages">
+  <h2>1. The pages</h2>
+  <p>Each page is the app's own shell with the scene inside it. Pick a step under a frame to see that state, or open the page and use it. A page opens straight from this checkout, with fixture data and a fake identity.</p>
+  <div data-pages></div>
+</section>
+
+<section id="gestures">
+  <h2>2. What each gesture changes</h2>
+  <p>This is your table from the discussion, as the page's own data. Every gesture names the layer it touches. A change of the layout moves the layout's revision and no digest. A change of the meaning keeps a new revision with a new digest. The ledger at the bottom of each page says which, every time.</p>
+  <div class="scroll"><table><thead><tr><th>In the scene</th><th>In the estate</th><th>Changes</th><th>Carried today by</th></tr></thead><tbody data-changes></tbody></table></div>
+</section>
+
+<section id="kinds">
+  <h2>3. Every kind</h2>
+  <p data-kinds-lede></p>
+  <p>A capability is drawn as its circuit. Its board carries every operation its declaration holds, each as the machine of the port it runs through, scaled down, standing on its scenario's pad and joined in its declared order. An operation that calls another capability wears a ring. Nothing on a board is a stand-in: two capabilities look alike only when their circuits are alike. Opening a card draws the same circuit at full size.</p>
+  <p>A kind's object, the place of its ports, its parameters and the edits it permits are data under one contract. The renderer holds none of it and never branches on a kind. So a kind the estate adds is one more declaration, and the workbench can already draw it, inspect it and wire it. In the product the estate declares that representation with the kind, and the page reads it by reference.</p>
+  <div class="kinds" data-kinds></div>
+</section>
+
+<section id="today">
+  <h2>4. What exists today, and what this design adds</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>The scene reuses</h3>
+      <ul>
+        <li>The composition as it is: cards that pin a capability, <code>within</code>, bindings from a product port to an input port, and a layout apart from the meaning.</li>
+        <li>The composer's own posts for derive, place, bind, unbind, move, arrange, expand, remove, re-pin, undo, redo, apply and promote. The scene is another way to make them.</li>
+        <li>The Spatial engine you approved on 2026-11-19, loaded unchanged. This design extends it by reference and adds no second engine.</li>
+        <li>The evidence replay the composer already has, for "what happened when it ran".</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>New, and marked new on the pages</h3>
+      <ul>
+        <li>A representation each kind declares: object, ports, parameters, permitted edits.</li>
+        <li>Parameters as part of the meaning, with a unit and a frame where they are spatial.</li>
+        <li>A cell's frames, bodies and spaces as part of the meaning.</li>
+        <li>The exploded view, one number in the layout.</li>
+        <li>Substituting a provider. The estate has no compatibility answer for it yet, so the page offers nothing it would have to judge itself.</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:14px">Nothing here adds a SideFX API operation. Each new item is a member of the composition and a composer input, at a next contract version, with its review.</p>
+</section>
+
+<section id="contracts">
+  <h2>5. The contracts that hold a build to this design</h2>
+  <p>Drafts, in <a href="contracts/">contracts/</a>. Nothing is registered until you approve the design. Then each goes to its contract at its next version with the build.</p>
+  <div class="scroll"><table><thead><tr><th>Draft</th><th>Pins</th></tr></thead><tbody>
+    <tr><td><a href="contracts/estate-kinds.draft.schema.json">estate-kinds</a></td><td>What a kind declares: its object in the Spatial vocabulary's own grammar, where its ports sit, its parameters, the edits it permits, and whether the estate declares it or this design proposes it.</td></tr>
+    <tr><td><a href="contracts/estate-catalog.draft.schema.json">estate-catalog</a></td><td>Every setting the scene adds: nesting, sockets, wire states, link kinds, lights, volumes, frames, dimensions, handles, ghosts, explode, drag, flow, camera, tools and the shared words.</td></tr>
+    <tr><td><a href="contracts/estate-assembly.draft.schema.json">estate-assembly</a></td><td>One scene's view data: the candidate in the composer's own shape, what is read by reference to draw it, and the layout apart.</td></tr>
+    <tr><td><a href="contracts/estate-screen.draft.schema.json">estate-screen</a></td><td>A page's words, tools and states. The script holds no word and no state of its own.</td></tr>
+    <tr><td><a href="contracts/estate-changes.draft.schema.json">estate-changes</a></td><td>The table in section 2: each gesture, its layer and what carries it today.</td></tr>
+    <tr><td><a href="contracts/screen-facts.draft.schema.json">screen-facts</a></td><td>What you see on the pages, and what is computed on every render.</td></tr>
+    <tr><td><a href="contracts/trial.draft.schema.json">trial</a>, <a href="contracts/verified.draft.schema.json">verified</a></td><td>The pages built before you confirm, and your approval by digest.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="read">
+  <h2>6. What I read before proposing anything</h2>
+  <ul>
+    <li><b>No list of mechanic kinds is kept in this repository.</b> A cell's kind and its platform are open strings in the estate's contracts. The closed lists are the three call kinds and the composer's own enums.</li>
+    <li><b>Run 321bffd5's own graphs</b>, read on 2026-11-20 with the website's reads and the app's own <code>run-calls</code>: 1,919 events, 35 calls, 15 capabilities, 105 operations through 11 platform ports. Every board on the first page is drawn from that read, kept in <code>data/reads/run-321bffd5.json</code> with structural members only.</li>
+    <li><b>27 platform ports are named</b> across that read and the repository's retained evidence (<code>docs/records/compose-evidence-2026-11-13.json</code>, the policy). The sheet draws all 27 and says where each is named. The estate's full list is not claimed.</li>
+    <li><b>The composer already keeps layout apart from meaning</b>, pins every card and never judges a binding. The scene keeps each of those rules.</li>
+    <li><b>Parameters, frames, units, permitted edits and substitution have no contract today.</b> Each is marked new.</li>
+  </ul>
+</section>
+
+<section id="cost">
+  <h2>7. Cost</h2>
+  <div class="scroll"><table><thead><tr><th>What</th><th>Cost</th><th>How it grows</th></tr></thead><tbody>
+    <tr><td>Estate runs to view, turn, open, enter or explode</td><td>None</td><td>Never</td></tr>
+    <tr><td>Reads for a view</td><td>The composition, one document, and each card's circuit: its operations and their ports. A derived composition gets every circuit from the one events read its chain already makes. A placed card's comes with the declaration read the composer already makes for it. Both are kept as long as a declaration is.</td><td>With the cards, at most 40, never with the size of what a card refers to. An operation is about 80 bytes of view data.</td></tr>
+    <tr><td>Stored composition</td><td>The 64 KiB bound stays. The layout gains one number. Parameters, frames, bodies and spaces are closed and bounded (40, 12, 24 and 24 items), about 20 KiB at their bounds by my estimate.</td><td>With what you author</td></tr>
+    <tr><td>A kind's representation</td><td>1 to 4 KB each in this design. Read by reference with the kind, kept as long as a declaration is.</td><td>With the kinds a page draws</td></tr>
+    <tr><td>This design's pages</td><td>The first page's scene data is 126 KB (23 KB compressed), with every kind and all 105 operations in it. The engine is the approved Spatial renderer and catalog by reference (38 KB and 51 KB) plus this design's renderer, controller and styles (46, 55 and 18 KB). <code>preview/cost.json</code> has every file, as the render measured it.</td><td>The engine is fixed. Data grows with the scene.</td></tr>
+  </tbody></table></div>
+  <p style="margin-top:12px">A page bound for the composer's Spatial view is not set yet. It is set with the build, from these measured bytes.</p>
+</section>
+
+<section id="next">
+  <h2>8. Not built yet</h2>
+  <p>These are data under the same contracts once you confirm the first pages. None is drawn, rendered or checked before that.</p>
+  <ul>
+    <li><b>A run, in Spatial</b>: the run's Orchestration tab with the same switch, before anything is derived.</li>
+    <li><b>Place from the catalogue</b>: a capability dragged onto the floor becomes a card.</li>
+    <li><b>The second cycle</b>: a run of the promoted capability, derived again.</li>
+    <li><b>One capability, another cell</b>: the same definition bound to a second cell's equipment.</li>
+    <li><b>The authoring run</b>: the run that declared a capability, as an assembly of its own.</li>
+  </ul>
+</section>
+
+<section id="check">
+  <h2>9. Check it</h2>
+  <p>From the repository root, with Node only:</p>
+<pre>node designs/3d-estate-engineering/scripts/render.mjs    # validates every data file, draws the trial pages
+node designs/3d-estate-engineering/scripts/check.mjs     # the computed facts; opens no browser</pre>
+  <p>The first exemplars are yours. Once you approve them, every further page is verified by computation alone: its data passes the contracts and the renderer is the one you approved. A changed contract or renderer file brings the pages back to you, once.</p>
+</section>
+
+<footer>design draft 1 · 2026-11-20 · a design never ships; the build follows what you approve. Source: <a href="design-discussion.md">design-discussion.md</a>, <a href="README.md">README.md</a>.</footer>
+</div>
+
+<script src="screens/estate-data-derived-assembly.js"></script><script>window.EE = { 'derived-assembly': window.SFXEstate };</script>
+<script src="screens/estate-data-workcell.js"></script><script>window.EE.workcell = window.SFXEstate;</script>
+<script src="screens/estate-data-kinds.js"></script><script>window.EE.kinds = window.SFXEstate;</script>
+<script>
+(() => {
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const E = window.EE, any = E.kinds;
+  // 1. One frame a page; its states are the page's own.
+  const host = document.querySelector('[data-pages]');
+  for (const id of ['derived-assembly', 'workcell', 'kinds']) {
+    const S = E[id].screen, fig = el('figure', 'shot'), browser = el('div', 'browser'), chrome = el('div', 'chrome'), frame = el('div', 'frame');
+    const dots = el('span', 'dots'); dots.append(el('i'), el('i'), el('i')); chrome.append(dots, el('span', '', `sidefx.io/admin/workbench/compose · ${S.title}`));
+    const iframe = el('iframe'); iframe.title = S.title; iframe.loading = 'lazy'; iframe.tabIndex = -1; iframe.setAttribute('aria-hidden', 'true');
+    frame.append(iframe); browser.append(chrome, frame);
+    const cap = el('div', 'cap'), name = el('b'), note = el('span', 'note'), open = el('a', 'open', 'Open the screen');
+    cap.append(name, note, open);
+    const list = el('ul', 'states');
+    const show = (st) => {
+      const at = `screens/${id}.html?state=${st.id}`;
+      iframe.src = `${at}&still=1&embed=1`; open.href = at; name.textContent = st.title; note.textContent = st.note;
+      for (const b of list.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.state === st.id));
+    };
+    S.states.forEach((st, i) => { const li = el('li'), b = el('button', '', `${i + 1}. ${st.title}`); b.type = 'button'; b.dataset.state = st.id; b.addEventListener('click', () => show(st)); li.append(b); list.append(li); });
+    fig.append(el('h3', '', S.about), browser, list, cap); host.append(fig);
+    show(S.states[0]);
+  }
+  const fit = () => { for (const f of document.querySelectorAll('.frame')) f.style.setProperty('--s', String(f.clientWidth / 1440)); };
+  window.addEventListener('resize', fit); fit();
+  // 2. The changes, as the pages hold them.
+  const body = document.querySelector('[data-changes]'), L = any.changes.layers;
+  for (const c of any.changes.changes) {
+    const tr = el('tr'), layer = el('td'), today = el('td');
+    layer.append(el('span', `chip ${c.layer}`, L[c.layer].label));
+    if (c.today.state === 'exists') today.append(el('code', '', c.today.contract));
+    else if (c.today.state === 'new') { today.append(el('span', 'chip new', 'New'), document.createTextNode(` ${c.today.needs}`)); }
+    else { today.append(el('code', '', c.today.contract), document.createTextNode(` ${c.today.note}`)); }
+    tr.append(el('td', '', c.gesture), el('td', '', c.means), layer, today); body.append(tr);
+  }
+  // 3. The kinds, family by family.
+  const kinds = document.querySelector('[data-kinds]');
+  let declared = 0, proposed = 0;
+  for (const f of any.kinds) {
+    const all = Object.values(f.kinds), card = el('div', 'card'), isProposed = all.every((k) => k.standing === 'proposed');
+    declared += all.filter((k) => k.standing === 'declared').length; proposed += all.filter((k) => k.standing === 'proposed').length;
+    card.append(el('b', '', `${f.label} · ${all.length}${isProposed ? ' · proposed' : ''}`), el('span', '', all.map((k) => k.label).join(', ')));
+    kinds.append(card);
+  }
+  document.querySelector('[data-kinds-lede]').textContent = `${declared + proposed} kinds in ${any.kinds.length} families. ${declared} are things the estate declares today, named in this repository's retained evidence. ${proposed} are proposed by this design for physical work and say so wherever they are drawn.`;
+})();
+</script>
+</body>
+</html>

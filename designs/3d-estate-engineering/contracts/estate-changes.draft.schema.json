@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "estate-changes.draft.schema.json",
+  "title": "Estate engineering changes: what each gesture in the scene changes, and through which contract (DRAFT for review)",
+  "description": "data/changes.json. Every change the spatial workbench can make, with the layer it changes and the composer operation that carries it today. The page reads this to say, before and after every gesture, whether the view or the model changed: a change of the view moves a layout revision and no digest; a change of the meaning makes a kept candidate revision with a new digest. Nothing in the scene changes anything that is not listed here. A change with no operation today is marked new and names the contract version it needs; the design builds none of those into sfx-api (the Host API boundary is fixed): each is a composer input and a member of the composition, with its review. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "layers", "changes"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "v": { "const": 1 },
+    "layers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["view", "meaning", "declares", "runs"],
+      "properties": {
+        "view": { "$ref": "#/$defs/layer" },
+        "meaning": { "$ref": "#/$defs/layer" },
+        "declares": { "$ref": "#/$defs/layer" },
+        "runs": { "$ref": "#/$defs/layer" }
+      },
+      "description": "The four things a gesture can touch. view: how the composition is drawn. meaning: what the composition is. declares: the estate's catalogue. runs: an execution in the estate, which only the person's approval admits."
+    },
+    "changes": { "type": "array", "minItems": 1, "maxItems": 40, "items": { "$ref": "#/$defs/change" } }
+  },
+  "$defs": {
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "moves", "says"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "moves": { "enum": ["layout", "candidate", "catalogue", "nothing"], "description": "Which revision a change of this layer moves." },
+        "says": { "type": "string", "minLength": 10, "maxLength": 160, "description": "What the ledger says of a change of this layer." }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "gesture", "means", "layer", "today"],
+      "properties": {
+        "id": { "$ref": "spatial-objects.draft.schema.json#/$defs/name" },
+        "gesture": { "type": "string", "minLength": 3, "maxLength": 60, "description": "What the engineer does in the scene." },
+        "means": { "type": "string", "minLength": 10, "maxLength": 200, "description": "What that means in the estate." },
+        "layer": { "enum": ["view", "meaning", "declares", "runs"] },
+        "today": { "oneOf": [{ "$ref": "#/$defs/exists" }, { "$ref": "#/$defs/next" }, { "$ref": "#/$defs/absent" }] }
+      }
+    },
+    "exists": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "contract"],
+      "properties": {
+        "state": { "const": "exists" },
+        "contract": { "type": "string", "pattern": "^workbench/[a-z0-9/-]+ v[0-9]+$", "maxLength": 80, "description": "The composer contract that carries the change today, at its version." },
+        "note": { "type": "string", "maxLength": 200 }
+      },
+      "description": "The app does this today: the scene is another way to make the same post."
+    },
+    "next": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "needs"],
+      "properties": {
+        "state": { "const": "new" },
+        "nearest": { "type": "string", "pattern": "^workbench/[a-z0-9/-]+ v[0-9]+$", "maxLength": 80, "description": "The nearest thing the app has today." },
+        "needs": { "type": "string", "minLength": 10, "maxLength": 240, "description": "The contract version the change needs before it is built." }
+      },
+      "description": "Nothing carries this change today. It is drawn in the design and marked new."
+    },
+    "absent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "contract", "note"],
+      "properties": {
+        "state": { "enum": ["not-published", "not-declared"] },
+        "contract": { "type": "string", "pattern": "^workbench/[a-z0-9/-]+ v[0-9]+$", "maxLength": 80 },
+        "note": { "type": "string", "minLength": 10, "maxLength": 240 }
+      },
+      "description": "The app has a place for it and the estate publishes or declares nothing there yet: a state the page draws truthfully."
+    }
+  }
+}

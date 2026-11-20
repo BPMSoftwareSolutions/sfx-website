@@ -1,0 +1,57 @@
+# Estate engineering in Spatial
+
+**Design draft 1 · 2026-11-20 · two pages and the sheet built, waiting for the owner · DRAFT_NOT_ADMITTED**
+
+[Open the design review](index.html). The pages open directly from this checkout, with fixture data and a fake identity. The owner's brief is [design-discussion.md](design-discussion.md).
+
+## The pages to try
+
+- [A run becomes an assembly](screens/derived-assembly.html): run `321bffd5`, derived. The run's capability is a plate, the 14 capabilities it called stand on it, each as its own circuit, and opening it draws its 16 declared operations as machines. Every capability's operations, ports, order and calls are the run's own kept graphs ([data/reads/run-321bffd5.json](data/reads/run-321bffd5.json), read 2026-11-20 by [scripts/read-run.mjs](scripts/read-run.mjs)); every revision, digest and contract is the read kept in [designs/derived-wiring](../derived-wiring/js/data.js).
+- [A cell and its logic](screens/workcell.html): a sample manufacturing cell. Six capabilities, the equipment they govern, frames, spaces, a measured distance, and an exercise whose dot forks and joins. Nothing in the estate declares it, and the page says so.
+- [Every kind](screens/kinds.html): 46 kinds in 10 families, each with its own object.
+
+Nothing else is built until the owner confirms these ([docs/sdlc.md](../../docs/sdlc.md#who-does-what)). The five screens that follow are listed in [data/trial.json](data/trial.json) and are data under the same contracts.
+
+## What it is
+
+The composer's second view. The composition is unchanged: cards that pin a capability, `within`, bindings and a layout apart from the meaning. In Spatial it stands as an assembly:
+
+- A card is its capability's circuit: a board that carries every operation of its declaration, each as the machine of the port it runs through, scaled down, on its scenario's pad and joined in its declared order. An operation that calls another capability wears a ring. Two capabilities look alike only when their circuits are alike. The owner, 2026-11-20: “The capability kind should look like a circuit instead of a box”, and “since a capability is composed of mechanics/kinds, it's circuit composition needs to represent the scaled down version of those kinds on the circuit. We have all the data. Use it effectively with high fidelity and stop acting like that's a limitation.” A card that holds others, or is opened, is a plate with its ports on its rim.
+- An opened card draws its declared circuit: each operation is the machine of the platform port it runs through.
+- A binding is a wire from an outcome socket to an input socket. Its line says the estate's finding, or why there is none. The page judges no binding.
+- The inspector answers three questions about any part: what it is, how it may change, what happened when it ran.
+- The ledger says, for every change, whether the layout or the meaning changed and which revision moved.
+
+## What drives it
+
+- **The engine** is the Learning Studio Spatial renderer the owner approved on 2026-11-19, loaded unchanged from [its design](../sidefx-learning-studio-spatial-v05/scripts/spatial-renderer.js). [scripts/estate-renderer.js](scripts/estate-renderer.js) extends it by reference. Neither holds a geometry, a color, a setting or a word.
+- **The kinds** ([data/kinds/](data/kinds/)): each kind declares its object, how a composed kind carries what it is composed of (its miniature), where its ports sit, its parameters and the edits it permits, under [contracts/estate-kinds.draft.schema.json](contracts/estate-kinds.draft.schema.json). The object grammar and the palette are the Spatial vocabulary's own. A mechanic's kind id is the estate's own id of its platform port.
+- **The catalog** ([data/catalog.json](data/catalog.json)): sockets, wire states, link kinds, lights, volumes, frames, dimensions, handles, ghosts, explode, camera, tools and the shared words.
+- **Each scene** ([data/assemblies/](data/assemblies/)) and **each page** ([data/screens/](data/screens/)): what is drawn, and the page's words and states.
+- **The changes** ([data/changes.json](data/changes.json)): what every gesture changes, and the composer contract that carries it today.
+
+## Tools
+
+From the repository root, with Node only:
+
+```powershell
+node designs/3d-estate-engineering/scripts/render.mjs            # validate the data, draw the trial pages
+node designs/3d-estate-engineering/scripts/check.mjs             # the computed facts; opens no browser
+node designs/3d-estate-engineering/scripts/read-run.mjs          # read a run's graphs again (needs the SideFX CLI signed in)
+node designs/3d-estate-engineering/scripts/derive-assembly.mjs   # remake the derived scene from the kept reads
+node designs/3d-estate-engineering/scripts/look.mjs OUT_DIR derived-assembly:open   # one look in Chrome
+```
+
+When the owner approves the pages:
+
+```powershell
+node designs/3d-estate-engineering/scripts/approve.mjs derived-assembly.html workcell.html kinds.html
+```
+
+That writes `verified.json` by digest. From then on every further page is verified by computation ([docs/testing.md rule 9](../../docs/testing.md#2-rules-for-every-test)).
+
+## What is real and what is a sample
+
+- Real, by reference: every capability, revision, digest, contract, operation and call on the first page (15 capabilities, 105 operations, 11 platform ports), and the 33 declared kinds, each with the file that names it.
+- Samples, each marked: the first page's candidate digest and OV3's proposal, and the whole workcell, its capabilities' circuits included.
+- Proposed: the 13 physical and space kinds, parameters, frames and bodies. The estate declares none of them today.

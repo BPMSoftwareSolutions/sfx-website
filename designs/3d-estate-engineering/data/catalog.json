@@ -1,0 +1,737 @@
+{
+  "$schema": "../contracts/estate-catalog.draft.schema.json",
+  "v": 1,
+  "extends": "designs/sidefx-learning-studio-spatial-v05/data/spatial-objects.json",
+  "words": {
+    "canvas": "The composition as an assembly you can turn, enter and change. Drag to turn, scroll to zoom. The buttons over it name each part.",
+    "viewport": "The assembly. Shift and the arrow keys turn it. Plus and minus zoom. Zero fits it to the view.",
+    "modes": "Modes",
+    "modeCompose": "Compose",
+    "modeSimulate": "Simulate",
+    "modeReview": "Review",
+    "modeNeedsAssembly": "This mode needs a composition. Open one to use it.",
+    "meaningRev": "Meaning r{n}",
+    "layoutRev": "Layout r{n}",
+    "standingRead": "Read from the estate",
+    "standingSample": "Sample, made for this design",
+    "checkNotPublished": "Check: Not published",
+    "checkPublished": "Check: Published",
+    "sheetChip": "Every kind of part",
+    "viewSwitch": "View",
+    "viewFlat": "Flat",
+    "viewSpatial": "Spatial",
+    "outline": "Outline",
+    "outlineHint": "The same parts as a list. Every action is a button.",
+    "outlineTitle": "Outline of the scene",
+    "journeyGo": "Show this state",
+    "toolbar": "Tools",
+    "toolTitle": "{label} ({key})",
+    "views": "Camera views",
+    "legend": "Legend",
+    "legendWires": "Wires",
+    "legendLinks": "Calls and relations",
+    "legendLights": "Lights",
+    "legendEmpty": "Nothing with a line or a light is drawn yet.",
+    "inspector": "Inspector",
+    "questions": "Questions about this part",
+    "qWhat": "What is this?",
+    "qChange": "How may I change it?",
+    "qHappened": "What happened when it ran?",
+    "nothingSelected": "Nothing selected",
+    "pickPrompt": "Pick a part in the scene or in the outline. The inspector answers three questions about it.",
+    "rowKind": "Kind",
+    "rowRevision": "Revision",
+    "rowDigest": "Digest",
+    "rowDeclaration": "Declaration",
+    "rowPorts": "Ports",
+    "rowInside": "Inside",
+    "rowTakes": "Takes",
+    "rowCalls": "Calls",
+    "rowPort": "Runs through",
+    "rowRole": "Role",
+    "rowDoes": "Does",
+    "rowPortDigest": "Port digest",
+    "rowScenario": "Scenario",
+    "rowOwner": "Part",
+    "rowFrame": "Frame",
+    "rowPose": "Pose",
+    "rowYaw": "Turned",
+    "rowFrom": "From",
+    "rowTo": "To",
+    "rowState": "State",
+    "rowValue": "Value",
+    "rowLimit": "Limit",
+    "rowSource": "Source",
+    "rowParams": "Parameters",
+    "rowEdits": "Edits it permits",
+    "declCurrent": "Current",
+    "declNewer": "A newer revision is declared",
+    "declGone": "No longer declared",
+    "declUnreadable": "The declaration cannot be read",
+    "takesRequest": "The composition's request",
+    "takesPrevious": "What the card before it returned",
+    "takesNothing": "Nothing",
+    "calledOnce": "The run called it once",
+    "calledTimes": "The run called it {n} times",
+    "roleStep": "A step through the capability's own port",
+    "roleCall": "A call to another capability",
+    "standingProposed": "Proposed. Nothing in the estate declares this kind yet.",
+    "standingDeclared": "Declared in the estate",
+    "proposedShort": "Proposed",
+    "declaredShort": "Declared",
+    "unitMm": "mm",
+    "unitDeg": "deg",
+    "onlyEstateChecks": "Only the estate's check says whether this wire holds. Until then it is your claim.",
+    "noPorts": "This kind connects to nothing.",
+    "paramsNone": "This kind has no parameters.",
+    "paramsNotRead": "This repository keeps nothing of this kind's configuration, so none is listed.",
+    "noEdits": "This part permits no edit.",
+    "carriedBy": "Carried today by",
+    "newChange": "New",
+    "carrierNeeds": "Needed first:",
+    "notPublished": "Not published",
+    "notDeclared": "Not declared",
+    "notOwned": "This belongs to {name}'s own declaration. It changes only by authoring that capability.",
+    "actClose": "Close",
+    "leave": "Leave",
+    "remove": "Remove",
+    "noRun": "No run or exercise is shown. Simulate replays one.",
+    "evidenceHead": "What it left",
+    "noEvidence": "Nothing was kept for this part.",
+    "ov3": "OV3",
+    "ov3Idle": "Ask OV3 and it proposes a turn: a wire, a place for a card. Nothing runs until you approve it.",
+    "proposalMeaning": "Meaning part",
+    "proposalLayout": "Layout part",
+    "connectsTo": "connects to",
+    "movesTo": "moves to",
+    "applyMeaning": "Apply the meaning part",
+    "applyLayout": "Apply the layout part",
+    "dismiss": "Dismiss the proposal",
+    "promoteTitle": "Promote to a new capability",
+    "operations": "Operations, in order",
+    "usesProvider": "uses provider",
+    "noOperations": "No card is wired into an operation yet.",
+    "unwired": "Not wired yet",
+    "unwiredSays": "These cards are in no chain, so they are not operations yet.",
+    "boundByReference": "Bound by reference",
+    "layoutNotMeaning": "Where a card stands is layout. It is not part of the meaning and not part of what is promoted.",
+    "declare": "Declare in the estate database",
+    "designDeclares": "This is a design. It declares nothing in the estate.",
+    "ledger": "Changes made",
+    "ledgerEmpty": "Nothing has changed yet. Move a card or draw a wire and it is recorded here.",
+    "revMoved": "{layer} r{from} → r{to}",
+    "newDigest": "New digest",
+    "player": "Replay",
+    "play": "Play",
+    "pause": "Pause",
+    "stepBack": "Step back",
+    "stepForward": "Step forward",
+    "restart": "Restart",
+    "stepOf": "Step {k} of {n}",
+    "outcomes": "Outcomes",
+    "context": "What it ran against",
+    "noOutcomes": "This composition keeps no run or exercise to replay.",
+    "outlineCards": "Cards",
+    "outlineWires": "Wires",
+    "outlineBodies": "Equipment",
+    "outlineSpaces": "Spaces",
+    "outlineParams": "Parameters",
+    "whatMoved": "{name} moved for reading",
+    "whatPosed": "{name} moved in its frame",
+    "whatSet": "{name} changed",
+    "whatConnect": "{id}: {from} {fromPort} to {to} {toPort}",
+    "whatOpen": "{name} opened in place",
+    "whatClose": "{name} closed",
+    "whatExplode": "Levels pulled apart",
+    "whatImplode": "Levels pushed together",
+    "whatArrange": "Cards stood in a row, in wire order",
+    "whatRemove": "{name} removed",
+    "whatApplyMeaning": "OV3's proposed wires applied",
+    "whatApplyLayout": "OV3's proposed places applied",
+    "digestPrefix": "sha256:",
+    "sampleMark": "(sample)",
+    "opRequestName": "{card}-request",
+    "opRequest": "forms the request of",
+    "opAnswerName": "answer",
+    "opAnswer": "returns what the last operation answered",
+    "circuitHead": "Its circuit",
+    "circuitSays": "{n} operations, in the order its declaration holds them. Its board draws each one small, as the machine of its port.",
+    "circuitNone": "Its circuit has not been read.",
+    "callsWord": "calls"
+  },
+  "world": {
+    "metre": 2.4
+  },
+  "families": [
+    "structure",
+    "invocation",
+    "shaping",
+    "stores",
+    "binding",
+    "meaning",
+    "checking",
+    "evidence",
+    "physical",
+    "spaces"
+  ],
+  "camera": {
+    "fov": 0.4,
+    "start": "bench",
+    "presets": {
+      "bench": {
+        "label": "Bench",
+        "tilt": 44,
+        "azimuth": 14
+      },
+      "front": {
+        "label": "Front",
+        "tilt": 80,
+        "azimuth": 0
+      },
+      "side": {
+        "label": "Side",
+        "tilt": 80,
+        "azimuth": 90
+      }
+    },
+    "limits": {
+      "tiltMax": 86,
+      "pitchMax": 88,
+      "zoomMin": 0.3,
+      "zoomMax": 8
+    },
+    "enterMs": 700
+  },
+  "nest": {
+    "step": 0.3,
+    "pad": 1.1,
+    "front": 0.6,
+    "rim": 0.3
+  },
+  "sockets": {
+    "input": {
+      "parts": [
+        {
+          "mesh": "cylinder",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.085,
+            0.07,
+            0.085
+          ],
+          "color": {
+            "mix": [
+              "metal",
+              "ice",
+              0.35
+            ]
+          },
+          "rotate": [
+            0,
+            0,
+            1.5708
+          ]
+        },
+        {
+          "mesh": "ring",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.105,
+            0.6,
+            0.105
+          ],
+          "color": "ice",
+          "rotate": [
+            0,
+            0,
+            1.5708
+          ],
+          "glow": 0.45
+        }
+      ]
+    },
+    "outcome": {
+      "parts": [
+        {
+          "mesh": "cylinder",
+          "at": [
+            -0.04,
+            0,
+            0
+          ],
+          "size": [
+            0.095,
+            0.04,
+            0.095
+          ],
+          "color": {
+            "mix": [
+              "metal",
+              "accent",
+              0.4
+            ]
+          },
+          "rotate": [
+            0,
+            0,
+            1.5708
+          ]
+        },
+        {
+          "mesh": "cone",
+          "at": [
+            0.04,
+            0,
+            0
+          ],
+          "size": [
+            0.085,
+            0.15,
+            0.085
+          ],
+          "color": "accent",
+          "rotate": [
+            0,
+            0,
+            -1.5708
+          ],
+          "glow": 0.4,
+          "taper": 0.25
+        }
+      ]
+    },
+    "reach": 0.35
+  },
+  "wires": {
+    "lift": 0.14,
+    "liftMax": 1.4,
+    "segments": 24,
+    "states": {
+      "unchecked": {
+        "label": "Unchecked",
+        "color": "slate",
+        "width": 2,
+        "opacity": 0.85,
+        "dash": [
+          0.22,
+          0.14
+        ]
+      },
+      "holds": {
+        "label": "Holds",
+        "color": "ok",
+        "width": 2.4,
+        "opacity": 0.95,
+        "dash": null
+      },
+      "does-not-hold": {
+        "label": "Does not hold",
+        "color": "stop",
+        "width": 2.4,
+        "opacity": 0.95,
+        "dash": [
+          0.08,
+          0.12
+        ]
+      },
+      "stale": {
+        "label": "Stale",
+        "color": "warn",
+        "width": 2,
+        "opacity": 0.8,
+        "dash": [
+          0.34,
+          0.1
+        ]
+      },
+      "unavailable": {
+        "label": "Unavailable",
+        "color": "stroke",
+        "width": 1.6,
+        "opacity": 0.7,
+        "dash": [
+          0.1,
+          0.22
+        ]
+      },
+      "not-published": {
+        "label": "Not published",
+        "color": "slate",
+        "width": 2,
+        "opacity": 0.7,
+        "dash": [
+          0.44,
+          0.18
+        ]
+      },
+      "proposed": {
+        "label": "Proposed by OV3, not yet yours",
+        "color": "orchid",
+        "width": 2,
+        "opacity": 0.85,
+        "dash": [
+          0.12,
+          0.12
+        ]
+      }
+    }
+  },
+  "links": {
+    "lift": 0.1,
+    "liftMax": 1.2,
+    "kinds": {
+      "request-named": {
+        "label": "Named at run time",
+        "color": "warn",
+        "width": 1.8,
+        "opacity": 0.8,
+        "dash": [
+          0.18,
+          0.12
+        ]
+      },
+      "scenario-child": {
+        "label": "Declared child",
+        "color": "ok",
+        "width": 1.8,
+        "opacity": 0.8,
+        "dash": null
+      },
+      "port-mechanic": {
+        "label": "Through a port",
+        "color": "slate",
+        "width": 1.8,
+        "opacity": 0.8,
+        "dash": [
+          0.4,
+          0.1
+        ]
+      },
+      "unmapped": {
+        "label": "A call, its kind not read here",
+        "color": "stroke",
+        "width": 1.6,
+        "opacity": 0.8,
+        "dash": [
+          0.06,
+          0.14
+        ]
+      },
+      "sequence": {
+        "label": "Then",
+        "color": "edge",
+        "width": 1.6,
+        "opacity": 0.75,
+        "dash": null
+      },
+      "return": {
+        "label": "Returns",
+        "color": "edge",
+        "width": 1.4,
+        "opacity": 0.6,
+        "dash": [
+          0.14,
+          0.1
+        ]
+      },
+      "selection": {
+        "label": "Selects",
+        "color": "accent",
+        "width": 1.6,
+        "opacity": 0.75,
+        "dash": [
+          0.3,
+          0.12
+        ]
+      },
+      "governs": {
+        "label": "Governs",
+        "color": "teal",
+        "width": 1.6,
+        "opacity": 0.75,
+        "dash": [
+          0.1,
+          0.1
+        ]
+      }
+    }
+  },
+  "lights": {
+    "ring": {
+      "at": [
+        0,
+        0.13,
+        0
+      ],
+      "size": [
+        1.01,
+        0.4,
+        1.01
+      ]
+    },
+    "states": {
+      "idle": {
+        "label": "Not reached",
+        "color": "stroke",
+        "glow": 0
+      },
+      "running": {
+        "label": "Running",
+        "color": "accent",
+        "glow": 0.6
+      },
+      "success": {
+        "label": "Returned a success variant",
+        "color": "ok",
+        "glow": 0.6
+      },
+      "failure": {
+        "label": "Returned a failure variant",
+        "color": "stop",
+        "glow": 0.6
+      },
+      "uncertain": {
+        "label": "Uncertain",
+        "color": "warn",
+        "glow": 0.5
+      },
+      "refused": {
+        "label": "Refused",
+        "color": "slate",
+        "glow": 0.25
+      }
+    }
+  },
+  "volumes": {
+    "outlineOpacity": 0.55,
+    "selected": 0.1
+  },
+  "frames": {
+    "length": 0.7,
+    "width": 2,
+    "opacity": 0.9,
+    "axes": {
+      "x": {
+        "label": "X",
+        "color": "stop"
+      },
+      "y": {
+        "label": "Y",
+        "color": "ok"
+      },
+      "z": {
+        "label": "Z",
+        "color": "blue"
+      }
+    },
+    "origin": {
+      "radius": 0.05,
+      "color": "white"
+    }
+  },
+  "dimensions": {
+    "color": "ice",
+    "width": 1.4,
+    "opacity": 0.9,
+    "tick": 0.12,
+    "rise": 0.5
+  },
+  "handles": {
+    "pose": {
+      "parts": [
+        {
+          "mesh": "ring",
+          "at": [
+            0,
+            0.02,
+            0
+          ],
+          "size": [
+            0.26,
+            0.5,
+            0.26
+          ],
+          "color": "warn",
+          "glow": 0.5
+        },
+        {
+          "mesh": "cylinder",
+          "at": [
+            0,
+            0.22,
+            0
+          ],
+          "size": [
+            0.015,
+            0.4,
+            0.015
+          ],
+          "color": "warn",
+          "glow": 0.3
+        },
+        {
+          "mesh": "sphere",
+          "at": [
+            0,
+            0.44,
+            0
+          ],
+          "size": [
+            0.06,
+            0.06,
+            0.06
+          ],
+          "color": "core",
+          "glow": 0.7
+        }
+      ]
+    },
+    "grab": 22
+  },
+  "ghost": {
+    "opacity": 0.38,
+    "toward": "orchid",
+    "amount": 0.45
+  },
+  "explode": {
+    "lift": 1.6,
+    "spread": 1.35,
+    "easeMs": 600
+  },
+  "drag": {
+    "snap": 0.25,
+    "start": 5
+  },
+  "flow": {
+    "speed": 5,
+    "dwell": 0.25,
+    "rest": 1.2
+  },
+  "pick": {
+    "object": 60,
+    "port": 16
+  },
+  "labels": {
+    "names": "level",
+    "ports": "chosen",
+    "narrow": 600
+  },
+  "controls": {
+    "turn": 0.35,
+    "tilt": 0.25,
+    "keyTurn": 15,
+    "keyTilt": 5,
+    "zoomKey": 1.25,
+    "wheel": 0.0016,
+    "wheelPinch": 0.006
+  },
+  "tools": [
+    {
+      "id": "select",
+      "label": "Select",
+      "icon": "pointer",
+      "key": "V",
+      "group": "view"
+    },
+    {
+      "id": "move",
+      "label": "Move",
+      "icon": "move",
+      "key": "M",
+      "group": "edit",
+      "change": "move"
+    },
+    {
+      "id": "connect",
+      "label": "Connect",
+      "icon": "connect",
+      "key": "C",
+      "group": "edit",
+      "change": "connect"
+    },
+    {
+      "id": "open",
+      "label": "Open in place",
+      "icon": "expand",
+      "key": "O",
+      "group": "edit",
+      "change": "expand"
+    },
+    {
+      "id": "enter",
+      "label": "Enter",
+      "icon": "nest",
+      "key": "Enter",
+      "group": "edit",
+      "change": "enter"
+    },
+    {
+      "id": "explode",
+      "label": "Explode",
+      "icon": "layers",
+      "key": "X",
+      "group": "edit",
+      "change": "explode"
+    },
+    {
+      "id": "arrange",
+      "label": "Arrange",
+      "icon": "arrange",
+      "key": "A",
+      "group": "edit",
+      "change": "arrange"
+    },
+    {
+      "id": "frames",
+      "label": "Frames",
+      "icon": "target",
+      "key": "F",
+      "group": "view"
+    },
+    {
+      "id": "zoom-out",
+      "label": "Zoom out",
+      "icon": "zoom-out",
+      "key": "-",
+      "group": "view"
+    },
+    {
+      "id": "zoom-in",
+      "label": "Zoom in",
+      "icon": "zoom-in",
+      "key": "+",
+      "group": "view"
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "icon": "fit",
+      "key": "0",
+      "group": "view"
+    },
+    {
+      "id": "undo",
+      "label": "Undo",
+      "icon": "undo",
+      "key": "Ctrl Z",
+      "group": "history",
+      "change": "undo"
+    },
+    {
+      "id": "redo",
+      "label": "Redo",
+      "icon": "redo",
+      "key": "Ctrl Shift Z",
+      "group": "history",
+      "change": "redo"
+    }
+  ]
+}
