@@ -1,9 +1,36 @@
 name: CI/CD
 
+# A push or pull request that changes only files nothing here reads (Markdown, documents, designs, flight working files)
+# runs no checks and deploys nothing (docs/deploy.md, "What runs CI"). The two path lists are the same; the last pattern
+# that matches a file decides, so the data the checks do read under docs/ and designs/ is listed back in after its folder.
 on:
   push:
     branches: [main]
+    paths:
+      - '**'
+      - '!docs/**'
+      - 'docs/records/**'
+      - 'docs/gcp-integration/**'
+      - '!designs/**'
+      - 'designs/tokens.json'
+      - 'designs/sign-in-experience/screens.json'
+      - 'designs/sign-in-experience/walkthrough.json'
+      - 'designs/templates/**'
+      - '!flight-work/**'
+      - '!**/*.md'
   pull_request:
+    paths:
+      - '**'
+      - '!docs/**'
+      - 'docs/records/**'
+      - 'docs/gcp-integration/**'
+      - '!designs/**'
+      - 'designs/tokens.json'
+      - 'designs/sign-in-experience/screens.json'
+      - 'designs/sign-in-experience/walkthrough.json'
+      - 'designs/templates/**'
+      - '!flight-work/**'
+      - '!**/*.md'
   workflow_dispatch:
 
 permissions:

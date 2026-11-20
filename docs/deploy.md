@@ -159,9 +159,13 @@ azd up
 
 ## Path C: GitHub Actions (CI/CD)
 
-`.github/workflows/ci-cd.yml` runs on every push and pull request:
+`.github/workflows/ci-cd.yml` runs on every push to `main` and every pull request that changes something the image or a check reads:
 - **On Ubuntu:** `npm ci`, `node scripts/contracts/generate.mjs --check`, `npm run typecheck`, the schema version gate (`scripts/contracts/compat.mjs` against the PR base or the previous push) and `npm test` (contracts plus behavior tests).
 - **On Windows PowerShell 5.1:** the offline deploy-script tests.
+
+### What runs CI
+
+A change only to Markdown, documents, designs or flight working files runs nothing and deploys nothing: the image holds only `package.json`, `server.js`, `src/` and `public/`, and no check reads those files. The workflow's `paths` lists say so, and list back in the few files under `docs/` and `designs/` that the checks do read: the manifest's sources `docs/records/` (a closed folder), `docs/gcp-integration/`, `designs/tokens.json`, the sign-in walkthrough's two JSON files and `designs/templates/`. When a check starts reading another file there, add it to both lists in the same change. The owner, 2026-11-20: "We need to ensure that document changes, design changes, and changes that are not relevant to CI/CD do not trigger git workflows. This is standard cost efficiency." `workflow_dispatch` still runs everything on demand.
 
 On pushes to `main`, once both pass, it builds the container image in ACR with `--build-arg BUILD_ID=<sha>` and points the web app at it. It then waits until `/healthz` reports that build, and requires `/healthz/ready` to report `"store": "azure-table"`.
 
