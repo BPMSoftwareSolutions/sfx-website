@@ -9,15 +9,15 @@
   "subtitle": ["Retry", "Isolate", "Follow"],
   "groups": [
     { "id": "request", "label": "The settlement request", "icon": "route", "nodes": ["caller", "retry", "submission", "provider"], "means": "category" },
-    { "id": "beside", "label": "Beside the request", "icon": "eye", "nodes": ["analytics", "isolation", "timeline"], "means": "category" }
+    { "id": "beside", "label": "Beside the request", "icon": "eye", "nodes": ["isolation", "analytics", "timeline"], "means": "category" }
   ],
   "nodes": [
     { "id": "caller", "label": "Caller", "icon": "browser", "at": [0, 0] },
     { "id": "retry", "label": "Retry decision", "icon": "refresh", "at": [0, 1] },
     { "id": "submission", "label": "Settlement submission", "icon": "lock", "tone": "violet", "at": [0, 2] },
     { "id": "provider", "label": "Settlement provider", "icon": "globe", "at": [0, 3] },
-    { "id": "analytics", "label": "Analytics provider", "icon": "cloud", "at": [1, 1] },
-    { "id": "isolation", "label": "Dependency isolation", "icon": "layers", "at": [1, 2] },
+    { "id": "analytics", "label": "Analytics provider", "icon": "cloud", "at": [1, 2] },
+    { "id": "isolation", "label": "Dependency isolation", "icon": "layers", "at": [1, 1] },
     { "id": "timeline", "label": "Request timeline", "icon": "document", "at": [1, 3] }
   ],
   "edges": [
@@ -26,7 +26,8 @@
     { "id": "submit", "from": "submission", "to": "provider", "means": "invocation" },
     { "id": "guard", "from": "submission", "to": "isolation", "means": "invocation" },
     { "id": "call", "from": "isolation", "to": "analytics", "means": "invocation" },
-    { "id": "receipt", "from": "provider", "to": "timeline", "means": "evidence" }
+    { "id": "receipt", "from": "provider", "to": "timeline", "means": "evidence" },
+    { "id": "degrade", "from": "analytics", "to": "timeline", "means": "evidence" }
   ],
   "notes": [
     { "node": "caller", "label": "timeout means refused?", "icon": "alert" },
@@ -35,7 +36,7 @@
   ],
   "flows": [
     { "id": "r04-1", "label": "R04.1 A timeout has an unknown result", "unit": "R04.1", "edges": ["request", "admit", "submit"] },
-    { "id": "r04-2", "label": "R04.2 Protect the system from one slow provider", "unit": "R04.2", "edges": ["guard", "call"] },
+    { "id": "r04-2", "label": "R04.2 Protect the system from one slow provider", "unit": "R04.2", "edges": ["guard", "submit", "call", "receipt", "degrade"], "steps": [["guard", "submit"], ["call"], ["receipt", "degrade"]] },
     { "id": "r04-3", "label": "R04.3 Follow evidence across boundaries", "unit": "R04.3", "edges": ["submit", "receipt"] }
   ]
 }

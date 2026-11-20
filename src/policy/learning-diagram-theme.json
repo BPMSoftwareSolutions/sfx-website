@@ -1207,6 +1207,9 @@
       }
     }
   },
+  "concurrency": {
+    "words": ["concurrent", "concurrently", "concurrency", "parallel", "in parallel", "race", "races", "racing", "at once", "at the same time", "simultaneous", "simultaneously"]
+  },
   "routes": {
     "margin": 26,
     "gap": 34,

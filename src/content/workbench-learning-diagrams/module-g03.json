@@ -10,20 +10,22 @@
   "description": "Two callers compete to move a claim from READY to SUBMITTING in Spanner; the remote provider is invoked outside that transaction. A report reads Spanner through a read-only snapshot or a stale read. Contract tests run against the Spanner emulator, which leaves IAM and production contention unproven.",
   "groups": [
     { "id": "read-only", "label": "Read-only work", "icon": "eye", "nodes": ["report"], "detail": "(snapshot or stale read)", "means": "category" },
-    { "id": "read-write", "label": "Read-write work", "icon": "lock", "nodes": ["spanner", "callers"], "means": "category" },
+    { "id": "read-write", "label": "Read-write work", "icon": "lock", "nodes": ["spanner", "callers", "second"], "means": "category" },
     { "id": "outside", "label": "Outside the transaction", "icon": "globe", "nodes": ["provider"], "means": "category" },
     { "id": "local-testing", "label": "Local testing", "icon": "terminal", "nodes": ["tests", "emulator"], "means": "category" }
   ],
   "nodes": [
     { "id": "report", "label": "Report", "icon": "document", "at": [0, 0] },
-    { "id": "callers", "label": "Two callers", "icon": "users", "at": [1, 1] },
-    { "id": "spanner", "label": "Spanner", "icon": "database", "tone": "violet", "at": [1, 0] },
-    { "id": "provider", "label": "Remote provider", "icon": "globe", "at": [1, 2] },
+    { "id": "callers", "label": "Two callers", "icon": "users", "at": [1, 2] },
+    { "id": "second", "label": "Second caller", "icon": "users", "at": [1, 0] },
+    { "id": "spanner", "label": "Spanner", "icon": "database", "tone": "violet", "at": [1, 1] },
+    { "id": "provider", "label": "Remote provider", "icon": "globe", "at": [1, 3] },
     { "id": "tests", "label": "Contract tests", "icon": "terminal", "at": [2, 0] },
     { "id": "emulator", "label": "Spanner emulator", "icon": "chip", "at": [2, 1] }
   ],
   "edges": [
     { "id": "compete", "from": "callers", "to": "spanner", "means": "invocation" },
+    { "id": "compete-second", "from": "second", "to": "spanner", "means": "invocation" },
     { "id": "invoke", "from": "callers", "to": "provider", "means": "invocation" },
     { "id": "read", "from": "spanner", "to": "report", "means": "return" },
     { "id": "test", "from": "tests", "to": "emulator", "means": "invocation" }
@@ -33,7 +35,7 @@
     { "node": "emulator", "label": "IAM, contention unproven", "icon": "alert" }
   ],
   "flows": [
-    { "id": "g03-1", "label": "G03.1 The claim must commit first", "unit": "G03.1", "edges": ["compete", "invoke"] },
+    { "id": "g03-1", "label": "G03.1 The claim must commit first", "unit": "G03.1", "edges": ["compete", "compete-second", "invoke"], "steps": [["compete", "compete-second"], ["invoke"]] },
     { "id": "g03-2", "label": "G03.2 Read-only work versus read-write work", "unit": "G03.2", "edges": ["compete", "read"] },
     { "id": "g03-3", "label": "G03.3 Test the emulator honestly", "unit": "G03.3", "edges": ["test"] }
   ]

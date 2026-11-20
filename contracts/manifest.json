@@ -1189,7 +1189,7 @@
       "description": "The Learning Studio's source reader: the bound on one retained file and the declared language profiles of its one editor renderer, each grammar's rules and word roles (src/lib/source-syntax.js); validated and compiled at load (src/policy/learning-source.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/learning-diagram-theme/v3.json",
+      "schema": "https://www.sidefx.io/contracts/policy/learning-diagram-theme/v4.json",
       "file": "src/policy/learning-diagram-theme.json",
       "description": "The Learning Studio's diagram theme: every color, size, radius, dash, effect and motion setting its teaching diagrams draw with, measured from the design's reference image (src/lib/learning-diagram.js); validated at load (src/policy/learning-diagram.js)."
     },

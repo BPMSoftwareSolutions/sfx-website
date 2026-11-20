@@ -8,19 +8,22 @@
   "title": "An Approval Across Its Boundaries",
   "subtitle": ["Claim", "Commit", "Send"],
   "groups": [
-    { "id": "approve", "label": "Approve and send", "icon": "check-circle", "nodes": ["approvers", "claim", "transaction", "send"], "means": "category" },
+    { "id": "approvals", "label": "Two approvals at once", "icon": "users", "nodes": ["approvers", "second"], "means": "category" },
+    { "id": "approve", "label": "Claim and send", "icon": "check-circle", "nodes": ["claim", "transaction", "send"], "means": "category" },
     { "id": "effects", "label": "Where the effects land", "icon": "globe", "nodes": ["schema", "host"], "caption": "A local transaction can never undo a remote admission.", "means": "category" }
   ],
   "nodes": [
     { "id": "approvers", "label": "Approvers", "icon": "users", "at": [0, 0] },
-    { "id": "claim", "label": "Claim", "icon": "check-circle", "at": [0, 1] },
-    { "id": "transaction", "label": "Local transaction", "lines": ["Local", "transaction"], "icon": "lock", "at": [0, 2] },
-    { "id": "send", "label": "Host send", "icon": "route", "at": [0, 3] },
-    { "id": "schema", "label": "Schema rules", "icon": "database", "tone": "violet", "at": [1, 2] },
-    { "id": "host", "label": "Host", "icon": "server", "at": [1, 3] }
+    { "id": "claim", "label": "Claim", "icon": "check-circle", "at": [1, 0] },
+    { "id": "transaction", "label": "Local transaction", "lines": ["Local", "transaction"], "icon": "lock", "at": [1, 1] },
+    { "id": "send", "label": "Host send", "icon": "route", "at": [1, 2] },
+    { "id": "schema", "label": "Schema rules", "icon": "database", "tone": "violet", "at": [2, 1] },
+    { "id": "host", "label": "Host", "icon": "server", "at": [2, 2] },
+    { "id": "second", "label": "Second approval", "icon": "users", "at": [0, 1] }
   ],
   "edges": [
-    { "id": "review", "from": "approvers", "to": "claim", "means": "invocation" },
+    { "id": "review", "from": "approvers", "to": "claim", "means": "invocation", "via": [[261, 451.5]] },
+    { "id": "review-second", "from": "second", "to": "claim", "means": "invocation", "via": [[693.5, 451.5], [405, 451.5]] },
     { "id": "decide", "from": "claim", "to": "transaction", "means": "invocation" },
     { "id": "dispatch", "from": "transaction", "to": "send", "means": "invocation" },
     { "id": "constrain", "from": "transaction", "to": "schema", "means": "dependency" },
@@ -33,8 +36,8 @@
   "flows": [
     { "id": "04-1", "unit": "04.1", "label": "04.1 JdbcClient, Flyway and local consistency", "edges": ["constrain"] },
     { "id": "04-2", "unit": "04.2", "label": "04.2 TransactionTemplate versus proxy interception", "edges": ["decide", "dispatch", "call"] },
-    { "id": "04-3", "unit": "04.3", "label": "04.3 Compare-and-set protects intent", "edges": ["review", "decide"] },
+    { "id": "04-3", "unit": "04.3", "label": "04.3 Compare-and-set protects intent", "edges": ["review", "review-second", "decide"], "steps": [["review", "review-second"], ["decide"]] },
     { "id": "04-4", "unit": "04.4", "label": "04.4 The remote effect cannot be rolled back", "edges": ["dispatch", "call"] },
-    { "id": "04-5", "unit": "04.5", "label": "04.5 Concurrent approval and transaction isolation", "edges": ["review", "decide", "dispatch", "call"] }
+    { "id": "04-5", "unit": "04.5", "label": "04.5 Concurrent approval and transaction isolation", "edges": ["review", "review-second", "decide", "dispatch", "call"], "steps": [["review", "review-second"], ["decide"], ["dispatch"], ["call"]] }
   ]
 }

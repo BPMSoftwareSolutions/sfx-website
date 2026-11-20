@@ -484,6 +484,7 @@ export function lintDiagram(spec, kit) {
   const list = [...L.nodes.values()];
   const ids = new Set(list.map((n) => n.id));
   const edgeIds = new Set(L.edges.map((e) => e.id));
+  const concurrent = new RegExp(`\\b(?:${T.concurrency.words.map((w) => w.replace(/ /g, '\\s+')).join('|')})\\b`, 'i');
 
   // Size: a diagram a learner can read in one look.
   if (list.length < 3 || list.length > 9) say(`has ${list.length} nodes; a diagram holds 3 to 9`);
@@ -501,6 +502,9 @@ export function lintDiagram(spec, kit) {
     for (const id of f.edges) if (!edgeIds.has(id)) say(`flow ${f.id} names a missing edge ${id}`);
     // A flow's steps are its edges in order, grouped: each step the edges that set out and arrive together.
     if (f.steps.flat().join() !== f.edges.join()) say(`flow ${f.id}'s steps are not its edges in order`);
+    // A flow whose name says its work runs at once draws it: a step of several edges, a fork or a join (the theme's concurrency words).
+    const atOnce = concurrent.exec(f.label ?? '');
+    if (atOnce && !f.steps.some((step) => step.length > 1)) say(`flow ${f.id} says it runs at once ("${atOnce[0]}"), but no step forks or joins`);
   }
   for (const n of L.notes) if (!ids.has(n.node)) say(`a note names a missing node ${n.node}`);
 

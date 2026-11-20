@@ -17,19 +17,20 @@
     { "id": "api", "label": "API", "icon": "server", "at": [0, 1] },
     { "id": "database", "label": "Database", "icon": "database", "tone": "violet", "at": [0, 2] },
     { "id": "provider", "label": "Settlement provider", "icon": "globe", "at": [0, 3] },
-    { "id": "analytics", "label": "Analytics provider", "icon": "cloud", "at": [1, 0] },
+    { "id": "analytics", "label": "Analytics provider", "icon": "cloud", "at": [1, 2] },
     { "id": "bulkhead", "label": "Bulkhead", "icon": "layers", "at": [1, 1] },
-    { "id": "trace", "label": "Request trace", "icon": "eye", "at": [1, 2] },
-    { "id": "receipt", "label": "Evidence receipts", "icon": "document", "at": [1, 3] }
+    { "id": "trace", "label": "Request trace", "icon": "eye", "at": [2, 2] },
+    { "id": "receipt", "label": "Evidence receipts", "icon": "document", "at": [2, 3] }
   ],
   "edges": [
     { "id": "request", "from": "client", "to": "api", "means": "invocation" },
-    { "id": "admit", "from": "api", "to": "database", "means": "invocation" },
+    { "id": "admit", "from": "api", "to": "database", "means": "invocation", "via": [[626, 370.5], [850.5, 370.5]] },
     { "id": "submit", "from": "database", "to": "provider", "means": "invocation" },
-    { "id": "record", "from": "provider", "to": "receipt", "means": "evidence" },
+    { "id": "record", "from": "provider", "to": "receipt", "means": "evidence", "via": [[1187, 812]] },
     { "id": "correlate", "from": "receipt", "to": "trace", "means": "evidence" },
-    { "id": "isolate", "from": "api", "to": "bulkhead", "means": "invocation" },
-    { "id": "call", "from": "bulkhead", "to": "analytics", "means": "invocation" }
+    { "id": "isolate", "from": "api", "to": "bulkhead", "means": "invocation", "via": [[523.5, 370.5]] },
+    { "id": "call", "from": "bulkhead", "to": "analytics", "means": "invocation" },
+    { "id": "degrade", "from": "analytics", "to": "receipt", "means": "evidence", "via": [[850.5, 812], [1074.5, 812]] }
   ],
   "notes": [
     { "node": "client", "label": "unknown result", "icon": "clock" },
@@ -38,7 +39,7 @@
   ],
   "flows": [
     { "id": "r04-1", "label": "R04.1 A timeout has an unknown result", "unit": "R04.1", "edges": ["request", "admit", "submit"] },
-    { "id": "r04-2", "label": "R04.2 Protect the system from one slow provider", "unit": "R04.2", "edges": ["isolate", "call"] },
+    { "id": "r04-2", "label": "R04.2 Protect the system from one slow provider", "unit": "R04.2", "edges": ["isolate", "admit", "call", "submit", "record", "degrade"], "steps": [["isolate", "admit"], ["call", "submit"], ["record", "degrade"]] },
     { "id": "r04-3", "label": "R04.3 Follow evidence across boundaries", "unit": "R04.3", "edges": ["request", "admit", "submit", "record", "correlate"] }
   ]
 }

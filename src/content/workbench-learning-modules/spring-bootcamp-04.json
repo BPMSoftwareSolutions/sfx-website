@@ -738,6 +738,7 @@
           "proxy": "claim",
           "service": "claim",
           "template": "transaction",
+          "rival": "transaction",
           "drafts": "transaction",
           "database": "schema",
           "gateway": "send",

@@ -1,5 +1,5 @@
 {
   "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
   "diagram": "spring-08-boundaries",
-  "objects": { "operator": "person", "obligation": "contract", "claim": "gate", "admission": "connector", "outcome": "record", "proof": "test", "reuse": "check" }
+  "objects": { "operator": "person", "obligation": "contract", "claim": "gate", "admission": "connector", "outcome": "record", "proof": "test", "reuse": "check", "second": "person" }
 }

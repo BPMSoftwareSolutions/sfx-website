@@ -36,7 +36,7 @@
   "flows": [
     { "id": "07-1", "label": "07.1 Which settings choose the resources?", "unit": "07.1", "edges": ["configure", "request"] },
     { "id": "07-2", "label": "07.2 What does each health answer check?", "unit": "07.2", "edges": ["declare", "request"] },
-    { "id": "07-3", "label": "07.3 What happens at the executor's limit?", "unit": "07.3", "edges": ["dispatch", "run", "send"] },
+    { "id": "07-3", "label": "07.3 What happens at the executor's limit?", "unit": "07.3", "edges": ["dispatch", "run", "request", "send"], "steps": [["dispatch"], ["run", "request"], ["send"]] },
     { "id": "07-4", "label": "07.4 What must both presentations share?", "unit": "07.4", "edges": ["dispatch", "run", "request", "send"] }
   ]
 }

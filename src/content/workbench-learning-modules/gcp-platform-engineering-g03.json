@@ -517,6 +517,7 @@
         "diagram": "module-g03",
         "realizes": {
           "callers": "callers",
+          "second": "callers",
           "spanner": "claim",
           "provider": "provider",
           "report": "report",

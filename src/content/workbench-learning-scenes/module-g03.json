@@ -1,5 +1,5 @@
 {
   "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
   "diagram": "module-g03",
-  "objects": { "report": "report", "callers": "client", "spanner": "database", "provider": "partner", "tests": "test", "emulator": "emulator" }
+  "objects": { "report": "report", "callers": "client", "spanner": "database", "provider": "partner", "tests": "test", "emulator": "emulator", "second": "client" }
 }

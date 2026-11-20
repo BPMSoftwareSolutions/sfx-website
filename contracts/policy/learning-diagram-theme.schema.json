@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/learning-diagram-theme/v3.json",
+  "$id": "https://www.sidefx.io/contracts/policy/learning-diagram-theme/v4.json",
   "title": "Learning diagram theme",
   "description": "Every color, size, radius, dash, effect and motion setting the Learning Studio's diagram renderer draws with (src/policy/learning-diagram-theme.json, validated at load by src/policy/learning-diagram.js; src/lib/learning-diagram.js), measured from the design's reference image (designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md). Diagrams carry no visual values of their own, so every infographic is one family. The font names its family only: the stylesheet declares the face (public/css/workbench-learning.css, public/fonts), never a third-party stylesheet.",
   "$comment": "v1 (designs/sidefx-learning-studio-enterprise-v04 diagram theme draft, admitted): the font carries its family only. v2 (the owner, 2026-11-19: “These should be contractual to leave room for variability without code changes, and to facilitate our standard contract testing/governance.”): the glyphs the renderer drew from literals in its code are the theme’s, each as its declared shapes and its ink (icons.glyphs), with the cut that crosses a filled shape (icons.cut), the edge label’s glyph when it names none (edgeLabel.glyph) and the header glyph’s three plates (header.plates); the renderer holds no glyph, no color and no fallback of its own.",
@@ -22,7 +22,8 @@
     "auto",
     "page",
     "meanings",
-    "routes"
+    "routes",
+    "concurrency"
   ],
   "properties": {
     "$schema": {
@@ -708,6 +709,28 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 4
+        }
+      }
+    },
+    "concurrency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "words"
+      ],
+      "description": "The words a flow's name uses to say its work runs at once. A flow whose name says so has a step of several edges, a fork or a join; the lint refuses it otherwise (src/lib/learning-diagram.js lintDiagram; AGENTS.md rule 7; the owner, 2026-11-20: “Didn't I request that concurrency must be properly represented??”). Matched as whole words, in any case.",
+      "properties": {
+        "words": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 40,
+            "pattern": "^[a-z]+(?: [a-z]+)*$"
+          }
         }
       }
     }

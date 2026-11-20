@@ -9,7 +9,8 @@
   "subtitle": ["Claim", "Cache", "Fallback"],
   "groups": [
     { "id": "truth", "label": "Truth and claim", "icon": "shield-check", "nodes": ["operator", "claim", "authority"], "means": "category" },
-    { "id": "derived", "label": "Derived state", "icon": "layers", "nodes": ["profile", "cache", "fallback"], "means": "category" }
+    { "id": "derived", "label": "Derived state", "icon": "layers", "nodes": ["profile", "cache", "fallback"], "means": "category" },
+    { "id": "race", "label": "At the same time", "icon": "user", "nodes": ["second"], "means": "category" }
   ],
   "nodes": [
     { "id": "operator", "label": "Store operator", "icon": "user", "at": [0, 0] },
@@ -17,7 +18,8 @@
     { "id": "authority", "label": "Authoritative read", "icon": "database", "tone": "violet", "at": [0, 2] },
     { "id": "profile", "label": "Provider profile", "icon": "scale", "at": [1, 0] },
     { "id": "cache", "label": "Cache lookup", "icon": "bolt", "at": [1, 1] },
-    { "id": "fallback", "label": "Bounded fallback", "icon": "gauge", "at": [1, 2] }
+    { "id": "fallback", "label": "Bounded fallback", "icon": "gauge", "at": [1, 2] },
+    { "id": "second", "label": "Second request", "icon": "user", "at": [1, 4] }
   ],
   "edges": [
     { "id": "ask", "from": "operator", "to": "claim", "means": "invocation" },
@@ -25,7 +27,8 @@
     { "id": "read-authority", "from": "claim", "to": "authority", "means": "invocation" },
     { "id": "miss", "from": "cache", "to": "fallback", "means": "event" },
     { "id": "bounded-read", "from": "fallback", "to": "authority", "means": "invocation" },
-    { "id": "admit", "from": "profile", "to": "cache", "means": "evidence" }
+    { "id": "admit", "from": "profile", "to": "cache", "means": "evidence" },
+    { "id": "ask-second", "from": "second", "to": "claim", "means": "invocation" }
   ],
   "notes": [
     { "node": "cache", "label": "how outdated?", "icon": "clock" },
@@ -34,7 +37,7 @@
   ],
   "flows": [
     { "id": "g04-1", "label": "G04.1 The cache disagrees with the database", "unit": "G04.1", "edges": ["ask", "lookup", "read-authority"] },
-    { "id": "g04-2", "label": "G04.2 Cache outage under load", "unit": "G04.2", "edges": ["ask", "lookup", "miss", "bounded-read"] },
+    { "id": "g04-2", "label": "G04.2 Cache outage under load", "unit": "G04.2", "edges": ["ask", "ask-second", "lookup", "miss", "bounded-read"], "steps": [["ask", "ask-second"], ["lookup"], ["miss"], ["bounded-read"]] },
     { "id": "g04-3", "label": "G04.3 Choosing a managed cache", "unit": "G04.3", "edges": ["admit"] }
   ]
 }
