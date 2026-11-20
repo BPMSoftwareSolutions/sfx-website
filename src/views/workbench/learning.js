@@ -539,7 +539,7 @@ function revealFlows(id, scope) {
       return html`<details class="dg-reveal" data-flow-reveal data-section="${section}" data-dg-template="${template}" data-dg-prefix="${figurePrefix(section)}" data-dg-flow="${String(n + 1)}" data-dg-focus="${pairing.focus.join(' ')}">${revealSummary(context)}<div class="dg-reveal-body">
         <p class="dg-reveal-path"><span class="wb-ls-meta">${G.path}</span> <b>${flows[n].label}</b></p>
         <ol class="dg-flow-steps">${flows[n].steps.map((step) => html`<li${step.some((s) => marked.has(s.id)) ? raw(' class="dg-focus"') : ''}>${stepWords(step, marked)}</li>`)}</ol>
-        <p class="dg-hint dg-marked">${G.marked}</p>
+        <p class="dg-hint">${G.marked}</p>
       </div></details>`;
     },
     /** The diagram, drawn once for the page's Reveal flows to copy; nothing when the page drew none. */

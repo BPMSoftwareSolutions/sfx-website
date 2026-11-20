@@ -46,9 +46,9 @@ async function tokenFrom(app, path) {
 }
 
 test('G2: every page the server can render is CSP-safe, and static scripts and styles load nothing external', async (t) => {
-  const rendered = await renderAllPages(t);
-  assert.ok(rendered.length > 0);
-  for (const page of rendered) assertCspSafe(page.html, page.origin, `${page.label} (${page.status})`);
+  // Each page is checked as it is drawn and kept nowhere (renderAllPages).
+  const drawn = await renderAllPages(t, (page) => assertCspSafe(page.html, page.origin, `${page.label} (${page.status})`));
+  assert.ok(drawn > 0);
   // The review's delivered document (GD12) is checked against its own response class, not the site's.
   const documents = await renderDeliveredDocuments({ t, bootReal });
   assert.ok(documents.length > 0 && documents.every((d) => d.status === 200), 'the page route served the delivered documents');

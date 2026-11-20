@@ -62,31 +62,34 @@ async function seededStore() {
  */
 
 /**
- * Render every kind of HTML page the server produces.
- * @param {import('node:test').TestContext} t
- * @returns {Promise<RenderedPage[]>}
+ * Render every kind of HTML page the server produces, handing each page to `visit` as it is drawn and keeping none: a run draws
+ * thousands of pages, and holding them all at once outgrew the observed suite's heap (AGENTS.md rule 13: a limit passed is a stop,
+ * so the pages are not kept and the limit is not raised). Returns how many pages it drew.
+ * @param {import('node:test').TestContext} t @param {(page: RenderedPage) => void} visit
+ * @returns {Promise<number>}
  */
-export async function renderAllPages(t) {
-  /** @type {RenderedPage[]} */
-  const out = [];
+export async function renderAllPages(t, visit) {
+  let drawn = 0;
+  /** @param {RenderedPage} page */
+  const keep = (page) => { drawn += 1; visit(page); };
   /** @param {Awaited<ReturnType<typeof bootReal>>} app @param {string} label @param {import('./server-harness.js').RequestOptions} req */
   const grab = async (app, label, req) => {
     const res = await app.request(req);
-    if (/text\/html/.test(String(res.headers['content-type']))) out.push({ label, status: res.status, html: res.text, origin: app.origin });
+    if (/text\/html/.test(String(res.headers['content-type']))) keep({ label, status: res.status, html: res.text, origin: app.origin });
     return res;
   };
 
   const app = await bootReal(t, { env: { ADMIN_PASSWORD }, store: await seededStore() });
   const admin = { Authorization: `Basic ${Buffer.from(`admin:${ADMIN_PASSWORD}`).toString('base64')}` };
 
-  // Every registry route.
-  for (const page of pages) await grab(app, page.path, { path: page.path });
-
-  // Links that render extra page state through query parameters (e.g. a careers "apply" link that
-  // prefills the contact form), discovered from the rendered pages rather than listed here.
+  // Every registry route, and the links on those pages that render extra page state through query parameters (e.g. a careers
+  // "apply" link that prefills the contact form), discovered from the rendered pages rather than listed here.
   const stateLinks = new Set();
-  for (const p of [...out]) {
-    for (const m of p.html.matchAll(/<a\b[^>]*\shref="(\/[^"#]*\?[^"#]+)"/g)) stateLinks.add(decodeEntities(m[1]));
+  for (const page of pages) {
+    const res = await grab(app, page.path, { path: page.path });
+    if (/text\/html/.test(String(res.headers['content-type']))) {
+      for (const m of String(res.text).matchAll(/<a\b[^>]*\shref="(\/[^"#]*\?[^"#]+)"/g)) stateLinks.add(decodeEntities(m[1]));
+    }
   }
   for (const link of stateLinks) await grab(app, link, { path: link });
 
@@ -140,7 +143,7 @@ export async function renderAllPages(t) {
   await renderWorkbenchAdminPages({ t, grab, bootReal });
   await renderWorkbenchPublicPages({ t, grab, bootReal });
   // The workbench's views from contract-valid fixtures: every state, beside the engine's real crawl.
-  await renderWorkbenchViews({ t, push: (label, html) => out.push({ label: `workbench view: ${label}`, status: 200, html, origin: app.origin }) });
+  await renderWorkbenchViews({ t, push: (label, html) => keep({ label: `workbench view: ${label}`, status: 200, html, origin: app.origin }) });
   // The workbench's machinery tabs and programs (docs/gcp-integration-plan.md M1, M2, R1-R3).
   await renderWorkbenchProgramPages({ t, grab, bootReal });
   // The Capability Composer (docs/capability-composer-plan.md section 10): every page state.
@@ -169,7 +172,7 @@ export async function renderAllPages(t) {
     await grab(app, '415', { method: 'POST', path: formPage.path, headers: { 'Content-Type': 'application/json' }, body: '{}' });
     await grab(app, '403', { method: 'POST', path: formPage.path, headers: { ...FORM_HEADERS, Origin: 'https://evil.example' }, body: 'a=1' });
   }
-  return out;
+  return drawn;
 }
 
 export { ViewNotFoundError };

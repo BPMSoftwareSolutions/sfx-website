@@ -31,6 +31,7 @@
  * admits a run or stores anything: the crawl asserts it against the fake API and the store.
  */
 import assert from 'node:assert/strict';
+import { escapeHtml } from '../../src/lib/html.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT_DIR } from '../../src/config.js';
@@ -490,8 +491,8 @@ function figureFacts(p, drawn) {
   const offered = p.flows ? p.flows.map((id) => flows.find((/** @type {any} */ x) => x.id === id)) : flows;
   /** @param {string} id */
   const label = (id) => spec.nodes.find((/** @type {any} */ n) => n.id === id).label;
-  /** @param {string} s */
-  const escaped = (s) => s.replace(/&/g, '&amp;');
+  // As the page and the drawing escape text: & < > " and ' (src/lib/html.js, src/lib/learning-diagram.js).
+  const escaped = escapeHtml;
   const h = drawn.html;
   const svg = element(h, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, 'svg');
   const ids = /aria-labelledby="([^"]+) ([^"]+)"/.exec(svg);

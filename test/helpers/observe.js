@@ -306,18 +306,19 @@ export async function observeSite(t) {
 
   // Classes on every page the server can render, and the classes each client script adds. Each script must
   // use exactly the hooks its contracts/ui/ hooks file declares, and every selector it queries must match markup.
-  const rendered = await renderAllPages(t);
-  for (const page of rendered) add('observed/rendered-classes.schema.json', `${page.label} (${page.status})`, { source: 'page', classes: [...renderedClasses(page.html)] });
+  // Each page is measured as it is drawn and kept nowhere (renderAllPages).
   /** @param {Iterable<string>} a */
   const sorted = (a) => [...new Set(a)].sort();
   const markup = { classes: new Set(), ids: new Set(), attrs: new Set(), tags: new Set() };
-  for (const page of rendered) {
-    renderedClasses(page.html).forEach((c) => markup.classes.add(c));
+  await renderAllPages(t, (page) => {
+    const classes = renderedClasses(page.html);
+    add('observed/rendered-classes.schema.json', `${page.label} (${page.status})`, { source: 'page', classes: [...classes] });
+    classes.forEach((c) => markup.classes.add(c));
     const hooks = renderedHooks(page.html);
     hooks.ids.forEach((v) => markup.ids.add(v));
     hooks.attrs.forEach((v) => markup.attrs.add(v));
     hooks.tags.forEach((v) => markup.tags.add(v));
-  }
+  });
   for (const file of HOOK_FILES) {
     const declared = declaredHooks(file);
     const used = scriptHooks(readPublic(`/${declared.script.replace(/^public\//, '')}`));
