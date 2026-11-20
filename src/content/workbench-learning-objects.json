@@ -1,0 +1,1033 @@
+{
+  "$schema": "../../contracts/editor/content/workbench-learning-objects.schema.json",
+  "families": [
+    { "id": "people", "label": "People" },
+    { "id": "clients", "label": "Clients" },
+    { "id": "edge", "label": "Edge" },
+    { "id": "compute", "label": "Compute" },
+    { "id": "data", "label": "Data" },
+    { "id": "records", "label": "Records" },
+    { "id": "delivery", "label": "Delivery" },
+    { "id": "security", "label": "Security" },
+    { "id": "observability", "label": "Observability" },
+    { "id": "external", "label": "External" }
+  ],
+  "types": {
+    "person": {
+      "family": "people",
+      "label": "Person",
+      "meaning": "Someone who uses or operates the system.",
+      "labelHeight": 1.5,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.14, 0], "size": [0.24, 0.05, 0.2], "color": "metal" },
+        { "mesh": "box", "at": [-0.08, 0.33, 0], "size": [0.11, 0.36, 0.13], "color": { "mix": ["metal", "tint", 0.2]}, "repeat": { "count": 2, "step": [0.16, 0, 0]} },
+        { "mesh": "cone", "at": [0, 0.72, 0], "size": [0.27, 0.44, 0.17], "color": { "mix": ["metal", "tint", 0.45]}, "rotate": [3.1416, 0, 0], "taper": 0.62 },
+        { "mesh": "sphere", "at": [0, 0.93, 0], "size": [0.28, 0.08, 0.18], "color": { "mix": ["metal", "tint", 0.45]} },
+        { "mesh": "box", "at": [-0.3, 0.71, 0], "size": [0.09, 0.42, 0.11], "color": { "mix": ["metal", "tint", 0.3]}, "rotate": [0, 0, -0.12] },
+        { "mesh": "box", "at": [0.3, 0.71, 0], "size": [0.09, 0.42, 0.11], "color": { "mix": ["metal", "tint", 0.3]}, "rotate": [0, 0, 0.12] },
+        { "mesh": "cylinder", "at": [0, 1, 0], "size": [0.06, 0.08, 0.06], "color": "metal" },
+        { "mesh": "sphere", "at": [0, 1.13, 0], "size": [0.15, 0.17, 0.15], "color": { "mix": ["metal", "white", 0.45]} },
+        { "mesh": "box", "at": [0.09, 0.8, 0.16], "size": [0.08, 0.1, 0.015], "color": "tint", "glow": 0.55 }
+      ]
+    },
+    "team": {
+      "family": "people",
+      "label": "Team",
+      "meaning": "A group of people who share a job, such as operators or approvers.",
+      "labelHeight": 1.3,
+      "parts": [
+        { "mesh": "ring", "at": [0, 0.17, 0], "size": [0.62, 0.4, 0.5], "color": "tint", "glow": 0.35 },
+        { "mesh": "cone", "at": [-0.36, 0.48, -0.18], "size": [0.2, 0.68, 0.13], "color": { "mix": ["metal", "tint", 0.25]}, "rotate": [3.1416, 0, 0], "taper": 0.6, "repeat": { "count": 2, "step": [0.72, 0, 0]} },
+        { "mesh": "sphere", "at": [-0.36, 0.81, -0.18], "size": [0.2, 0.06, 0.13], "color": { "mix": ["metal", "tint", 0.25]}, "repeat": { "count": 2, "step": [0.72, 0, 0]} },
+        { "mesh": "sphere", "at": [-0.36, 0.96, -0.18], "size": [0.12, 0.13, 0.12], "color": { "mix": ["metal", "white", 0.4]}, "repeat": { "count": 2, "step": [0.72, 0, 0]} },
+        { "mesh": "cone", "at": [0, 0.43, 0.22], "size": [0.2, 0.6, 0.13], "color": { "mix": ["metal", "tint", 0.45]}, "rotate": [3.1416, 0, 0], "taper": 0.6 },
+        { "mesh": "sphere", "at": [0, 0.72, 0.22], "size": [0.2, 0.06, 0.13], "color": { "mix": ["metal", "tint", 0.45]} },
+        { "mesh": "sphere", "at": [0, 0.86, 0.22], "size": [0.12, 0.13, 0.12], "color": { "mix": ["metal", "white", 0.45]} },
+        { "mesh": "box", "at": [0.06, 0.58, 0.34], "size": [0.07, 0.08, 0.012], "color": "tint", "glow": 0.55 }
+      ]
+    },
+    "client": {
+      "family": "clients",
+      "label": "Client app",
+      "meaning": "A program a person or a team uses to call the system.",
+      "labelHeight": 1.45,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.24, 0.18], "size": [1.45, 0.13, 1.05], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.85, -0.18], "size": [1.42, 1.05, 0.15], "color": { "mix": ["metal", "tint", 0.15]}, "rotate": [-0.15, 0, 0] },
+        { "mesh": "box", "at": [0, 0.87, -0.079], "size": [1.22, 0.81, 0.025], "color": { "mix": ["dark", "tint", 0.25]}, "rotate": [-0.15, 0, 0] },
+        { "mesh": "box", "at": [-0.2, 0.63, 0.02], "size": [0.55, 0.045, 0.02], "color": { "mix": ["tint", "white", 0.15]}, "glow": 0.6 },
+        { "mesh": "box", "at": [-0.2, 0.8, 0.043], "size": [0.65, 0.045, 0.02], "color": { "mix": ["tint", "white", 0.15]}, "glow": 0.6 },
+        { "mesh": "box", "at": [-0.2, 0.97, 0.066], "size": [0.75, 0.045, 0.02], "color": { "mix": ["tint", "white", 0.15]}, "glow": 0.6 },
+        { "mesh": "box", "at": [0, 0.315, 0.21], "size": [1.05, 0.02, 0.36], "color": "dark" }
+      ]
+    },
+    "browser": {
+      "family": "clients",
+      "label": "Browser",
+      "meaning": "A web browser showing the app's pages.",
+      "labelHeight": 1.6,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.15, 0], "size": [1, 0.07, 0.36], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.74, 0], "size": [1.3, 1.12, 0.07], "color": { "mix": ["metal", "tint", 0.18]} },
+        { "mesh": "box", "at": [-0.36, 1.345, 0], "size": [0.42, 0.09, 0.07], "color": { "mix": ["metal", "tint", 0.4]} },
+        { "mesh": "sphere", "at": [-0.5, 1.345, 0.04], "size": [0.025, 0.025, 0.015], "color": "tint", "glow": 0.7 },
+        { "mesh": "sphere", "at": [-0.56, 1.2, 0.04], "size": [0.022, 0.022, 0.012], "color": { "mix": ["tint", "white", 0.4]}, "glow": 0.4, "repeat": { "count": 3, "step": [0.07, 0, 0]} },
+        { "mesh": "box", "at": [0.1, 1.2, 0.04], "size": [0.86, 0.075, 0.012], "color": { "mix": ["metal", "white", 0.55]} },
+        { "mesh": "box", "at": [-0.27, 1.2, 0.05], "size": [0.03, 0.035, 0.01], "color": "ok", "glow": 0.5 },
+        { "mesh": "box", "at": [0, 0.66, 0.038], "size": [1.2, 0.86, 0.01], "color": { "mix": ["dark", "tint", 0.22]} },
+        { "mesh": "box", "at": [-0.2, 0.93, 0.046], "size": [0.68, 0.22, 0.008], "color": { "mix": ["tint", "white", 0.25]}, "glow": 0.35 },
+        { "mesh": "box", "at": [-0.2, 0.7, 0.046], "size": [0.68, 0.035, 0.008], "color": { "mix": ["metal", "white", 0.5]}, "repeat": { "count": 4, "step": [0, -0.1, 0]} },
+        { "mesh": "box", "at": [0.38, 0.7, 0.046], "size": [0.3, 0.5, 0.008], "color": { "mix": ["metal", "tint", 0.4]} },
+        { "mesh": "box", "at": [0.38, 0.85, 0.052], "size": [0.22, 0.14, 0.006], "color": "tint", "glow": 0.4 }
+      ]
+    },
+    "desktop": {
+      "family": "clients",
+      "label": "Desktop app",
+      "meaning": "An application installed on a person's computer, such as a JavaFX client.",
+      "labelHeight": 1.6,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.14, -0.18], "size": [0.5, 0.05, 0.32], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.38, -0.22], "size": [0.1, 0.46, 0.07], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.98, -0.18], "size": [1.3, 0.8, 0.08], "color": { "mix": ["metal", "tint", 0.15]} },
+        { "mesh": "box", "at": [0, 0.99, -0.134], "size": [1.2, 0.7, 0.01], "color": { "mix": ["dark", "tint", 0.25]} },
+        { "mesh": "box", "at": [0, 1.3, -0.127], "size": [1.2, 0.06, 0.006], "color": { "mix": ["metal", "tint", 0.5]} },
+        { "mesh": "box", "at": [-0.43, 0.96, -0.127], "size": [0.3, 0.6, 0.006], "color": { "mix": ["tint", "white", 0.1]}, "glow": 0.25 },
+        { "mesh": "box", "at": [-0.43, 1.15, -0.122], "size": [0.22, 0.035, 0.005], "color": { "mix": ["metal", "white", 0.6]}, "repeat": { "count": 4, "step": [0, -0.1, 0]} },
+        { "mesh": "box", "at": [0.15, 1.17, -0.127], "size": [0.82, 0.07, 0.006], "color": { "mix": ["metal", "white", 0.35]}, "repeat": { "count": 3, "step": [0, -0.13, 0]} },
+        { "mesh": "box", "at": [0.4, 0.75, -0.122], "size": [0.24, 0.07, 0.006], "color": "tint", "glow": 0.5 },
+        { "mesh": "box", "at": [0, 0.15, 0.28], "size": [0.95, 0.05, 0.3], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.18, 0.28], "size": [0.86, 0.012, 0.22], "color": "dark" },
+        { "mesh": "sphere", "at": [0.62, 0.16, 0.3], "size": [0.07, 0.04, 0.1], "color": { "mix": ["metal", "tint", 0.3]} }
+      ]
+    },
+    "terminal": {
+      "family": "clients",
+      "label": "Terminal",
+      "meaning": "A command line or script that calls the system directly.",
+      "labelHeight": 1.3,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.15, -0.05], "size": [0.8, 0.07, 0.55], "color": "dark" },
+        { "mesh": "box", "at": [0, 0.6, -0.05], "size": [0.92, 0.82, 0.62], "color": { "mix": ["metal", "tint", 0.15]} },
+        { "mesh": "box", "at": [0, 0.62, -0.5], "size": [0.66, 0.6, 0.3], "color": { "mix": ["metal", "tint", 0.08]} },
+        { "mesh": "box", "at": [0, 0.64, 0.262], "size": [0.74, 0.58, 0.01], "color": { "mix": ["dark", "tint", 0.12]} },
+        { "mesh": "box", "at": [-0.26, 0.82, 0.27], "size": [0.1, 0.026, 0.008], "color": "ok", "glow": 0.75, "rotate": [0, 0, -0.6] },
+        { "mesh": "box", "at": [-0.26, 0.764, 0.27], "size": [0.1, 0.026, 0.008], "color": "ok", "glow": 0.75, "rotate": [0, 0, 0.6] },
+        { "mesh": "box", "at": [-0.15, 0.768, 0.27], "size": [0.08, 0.022, 0.008], "color": "ok", "glow": 0.75 },
+        { "mesh": "box", "at": [-0.06, 0.66, 0.267], "size": [0.52, 0.022, 0.006], "color": { "mix": ["ok", "dark", 0.45]}, "glow": 0.3, "repeat": { "count": 3, "step": [0, -0.08, 0]} },
+        { "mesh": "sphere", "at": [0.36, 0.3, 0.265], "size": [0.022, 0.022, 0.012], "color": "ok", "glow": 0.6 },
+        { "mesh": "box", "at": [0, 0.15, 0.48], "size": [0.86, 0.06, 0.3], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.185, 0.48], "size": [0.76, 0.012, 0.22], "color": "dark" }
+      ]
+    },
+    "gateway": {
+      "family": "edge",
+      "label": "Gateway",
+      "meaning": "The front door requests pass through, where traffic and tokens are checked.",
+      "labelHeight": 1.9,
+      "parts": [
+        { "mesh": "box", "at": [-0.62, 0.95, 0], "size": [0.25, 1.6, 0.42], "color": "metal" },
+        { "mesh": "box", "at": [0.62, 0.95, 0], "size": [0.25, 1.6, 0.42], "color": "metal" },
+        { "mesh": "box", "at": [0, 1.75, 0], "size": [1.5, 0.22, 0.42], "color": { "mix": ["metal", "tint", 0.45]} },
+        { "mesh": "box", "at": [-0.47, 0.95, 0.23], "size": [0.035, 1.4, 0.035], "color": "tint", "glow": 0.7 },
+        { "mesh": "box", "at": [0.47, 0.95, 0.23], "size": [0.035, 1.4, 0.035], "color": "tint", "glow": 0.7 },
+        { "mesh": "box", "at": [0, 1.63, 0.23], "size": [0.96, 0.035, 0.035], "color": "tint", "glow": 0.7 },
+        { "mesh": "hex", "at": [0, 0.92, 0], "size": [0.28, 0.18, 0.28], "color": { "mix": ["tint", "white", 0.15]}, "rotate": [1.5708, 0, 0], "glow": 0.3 }
+      ]
+    },
+    "adapter": {
+      "family": "edge",
+      "label": "Web adapter",
+      "meaning": "Turns an HTTP request into a call on the application, and the answer back into a response.",
+      "labelHeight": 1.35,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.13, 0], "size": [0.84, 0.03, 0.66], "color": "dark" },
+        { "mesh": "box", "at": [0, 0.5, 0], "size": [0.92, 0.72, 0.74], "color": { "mix": ["metal", "tint", 0.22]} },
+        { "mesh": "box", "at": [0, 0.885, 0], "size": [0.96, 0.05, 0.78], "color": "metal" },
+        { "mesh": "box", "at": [-0.14, 1.03, 0], "size": [0.05, 0.24, 0.17], "color": { "mix": ["metal", "white", 0.6]}, "repeat": { "count": 2, "step": [0.28, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.5, 0.378], "size": [0.64, 0.5, 0.02], "color": { "mix": ["dark", "tint", 0.15]} },
+        { "mesh": "box", "at": [-0.13, 0.56, 0.39], "size": [0.05, 0.17, 0.01], "color": "tint", "glow": 0.65, "repeat": { "count": 2, "step": [0.26, 0, 0]} },
+        { "mesh": "cylinder", "at": [0, 0.37, 0.39], "size": [0.045, 0.01, 0.045], "color": "tint", "rotate": [1.5708, 0, 0], "glow": 0.65 },
+        { "mesh": "sphere", "at": [0.34, 0.79, 0.38], "size": [0.025, 0.025, 0.012], "color": "ok", "glow": 0.6 }
+      ]
+    },
+    "interceptor": {
+      "family": "edge",
+      "label": "Interceptor",
+      "meaning": "Wraps a call to add behavior before and after it, such as security or a transaction.",
+      "labelHeight": 1.15,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.15, 0], "size": [1.15, 0.06, 0.32], "color": "metal" },
+        { "mesh": "box", "at": [-0.42, 0.33, 0], "size": [0.08, 0.32, 0.1], "color": "metal", "repeat": { "count": 2, "step": [0.84, 0, 0]} },
+        { "mesh": "cylinder", "at": [-0.43, 0.62, 0], "size": [0.17, 0.34, 0.17], "color": { "mix": ["metal", "tint", 0.2]}, "rotate": [0, 0, 1.5708], "repeat": { "count": 2, "step": [0.86, 0, 0]} },
+        { "mesh": "cylinder", "at": [0, 0.62, 0], "size": [0.05, 0.4, 0.05], "color": "metal", "rotate": [0, 0, 1.5708] },
+        { "mesh": "cylinder", "at": [-0.24, 0.62, 0], "size": [0.27, 0.09, 0.27], "color": { "mix": ["metal", "tint", 0.5]}, "rotate": [0, 0, 1.5708], "repeat": { "count": 2, "step": [0.48, 0, 0]} },
+        { "mesh": "ring", "at": [-0.24, 0.62, 0], "size": [0.28, 0.6, 0.28], "color": "tint", "rotate": [0, 0, 1.5708], "glow": 0.6, "repeat": { "count": 2, "step": [0.48, 0, 0]} },
+        { "mesh": "sphere", "at": [0, 0.62, 0], "size": [0.17, 0.17, 0.17], "color": { "mix": ["tint", "white", 0.35]}, "glow": 0.55 },
+        { "mesh": "ring", "at": [0, 0.62, 0], "size": [0.22, 0.5, 0.22], "color": "tint", "rotate": [1.5708, 0, 0], "glow": 0.4 }
+      ]
+    },
+    "connector": {
+      "family": "edge",
+      "label": "Client library",
+      "meaning": "Code the application uses to call another system, such as an HTTP or JDBC client.",
+      "labelHeight": 1.1,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.14, -0.05], "size": [0.6, 0.05, 0.5], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.33, -0.1], "size": [0.1, 0.34, 0.1], "color": "metal" },
+        { "mesh": "cylinder", "at": [0, 0.62, 0], "size": [0.22, 0.56, 0.22], "color": { "mix": ["metal", "tint", 0.3]}, "rotate": [1.5708, 0, 0] },
+        { "mesh": "ring", "at": [0, 0.62, -0.18], "size": [0.225, 0.6, 0.225], "color": "metal", "rotate": [1.5708, 0, 0], "repeat": { "count": 3, "step": [0, 0, 0.07]} },
+        { "mesh": "ring", "at": [0, 0.62, 0.12], "size": [0.23, 0.7, 0.23], "color": "tint", "rotate": [1.5708, 0, 0], "glow": 0.65 },
+        { "mesh": "cylinder", "at": [0, 0.62, 0.285], "size": [0.19, 0.01, 0.19], "color": "dark", "rotate": [1.5708, 0, 0] },
+        { "mesh": "cylinder", "at": [-0.07, 0.66, 0.34], "size": [0.025, 0.11, 0.025], "color": { "mix": ["metal", "white", 0.65]}, "rotate": [1.5708, 0, 0], "repeat": { "count": 2, "step": [0.14, 0, 0]} },
+        { "mesh": "cylinder", "at": [0, 0.56, 0.34], "size": [0.025, 0.11, 0.025], "color": { "mix": ["metal", "white", 0.65]}, "rotate": [1.5708, 0, 0] },
+        { "mesh": "cone", "at": [0, 0.62, -0.36], "size": [0.13, 0.16, 0.13], "color": { "mix": ["metal", "tint", 0.15]}, "rotate": [-1.5708, 0, 0], "taper": 0.5 },
+        { "mesh": "box", "at": [0, 0.42, -0.45], "size": [0.06, 0.4, 0.06], "color": "dark", "rotate": [0.3, 0, 0] }
+      ]
+    },
+    "balancer": {
+      "family": "edge",
+      "label": "Load balancer",
+      "meaning": "Spreads requests across the instances that can take them.",
+      "labelHeight": 1.15,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.5, 0.45], "size": [0.1, 0.08, 0.3], "color": "metal" },
+        { "mesh": "cylinder", "at": [0, 0.5, 0.18], "size": [0.24, 0.76, 0.24], "color": { "mix": ["metal", "tint", 0.3]} },
+        { "mesh": "cylinder", "at": [0, 0.9, 0.18], "size": [0.26, 0.05, 0.26], "color": "tint", "glow": 0.5 },
+        { "mesh": "box", "at": [-0.275, 0.5, -0.06], "size": [0.07, 0.07, 0.6], "color": "metal", "rotate": [0, 0.88, 0] },
+        { "mesh": "box", "at": [0.275, 0.5, -0.06], "size": [0.07, 0.07, 0.6], "color": "metal", "rotate": [0, -0.88, 0] },
+        { "mesh": "box", "at": [0, 0.5, -0.14], "size": [0.07, 0.07, 0.5], "color": "metal" },
+        { "mesh": "box", "at": [-0.55, 0.37, -0.33], "size": [0.26, 0.5, 0.26], "color": { "mix": ["metal", "tint", 0.15]}, "repeat": { "count": 2, "step": [1.1, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.37, -0.42], "size": [0.26, 0.5, 0.26], "color": { "mix": ["metal", "tint", 0.15]} },
+        { "mesh": "sphere", "at": [-0.55, 0.66, -0.33], "size": [0.05, 0.05, 0.05], "color": "ok", "glow": 0.6, "repeat": { "count": 2, "step": [1.1, 0, 0]} },
+        { "mesh": "sphere", "at": [0, 0.66, -0.42], "size": [0.05, 0.05, 0.05], "color": "ok", "glow": 0.6 }
+      ]
+    },
+    "router": {
+      "family": "edge",
+      "label": "Router",
+      "meaning": "Sends each request one way or another, or maps one identifier to another.",
+      "labelHeight": 1.6,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.15, 0], "size": [0.26, 0.07, 0.26], "color": "metal" },
+        { "mesh": "cylinder", "at": [0, 0.78, 0], "size": [0.045, 1.26, 0.045], "color": "metal" },
+        { "mesh": "sphere", "at": [0, 1.43, 0], "size": [0.06, 0.06, 0.06], "color": "tint", "glow": 0.55 },
+        { "mesh": "box", "at": [0.24, 1.24, 0.06], "size": [0.48, 0.15, 0.04], "color": { "mix": ["tint", "white", 0.25]}, "glow": 0.2 },
+        { "mesh": "wedge", "at": [0.555, 1.24, 0.06], "size": [0.22, 0.15, 0.04], "color": { "mix": ["tint", "white", 0.25]}, "rotate": [0, 0, -1.5708], "glow": 0.2 },
+        { "mesh": "box", "at": [-0.24, 1, 0.06], "size": [0.48, 0.15, 0.04], "color": { "mix": ["metal", "tint", 0.45]} },
+        { "mesh": "wedge", "at": [-0.555, 1, 0.06], "size": [0.22, 0.15, 0.04], "color": { "mix": ["metal", "tint", 0.45]}, "rotate": [0, 0, 1.5708] },
+        { "mesh": "box", "at": [0.22, 0.76, 0.06], "size": [0.44, 0.15, 0.04], "color": { "mix": ["metal", "tint", 0.3]} },
+        { "mesh": "wedge", "at": [0.515, 0.76, 0.06], "size": [0.22, 0.15, 0.04], "color": { "mix": ["metal", "tint", 0.3]}, "rotate": [0, 0, -1.5708] }
+      ]
+    },
+    "dns": {
+      "family": "edge",
+      "label": "DNS",
+      "meaning": "Turns a name into the address a caller connects to.",
+      "labelHeight": 1.3,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.14, 0], "size": [0.3, 0.05, 0.3], "color": "metal" },
+        { "mesh": "cylinder", "at": [0, 0.27, 0], "size": [0.04, 0.22, 0.04], "color": "metal" },
+        { "mesh": "sphere", "at": [0, 0.72, 0], "size": [0.36, 0.36, 0.36], "color": { "mix": ["dark", "tint", 0.4]} },
+        { "mesh": "ring", "at": [0, 0.72, 0], "size": [0.375, 0.6, 0.375], "color": "tint", "glow": 0.5 },
+        { "mesh": "ring", "at": [0, 0.72, 0], "size": [0.375, 0.6, 0.375], "color": { "mix": ["tint", "white", 0.3]}, "rotate": [0, 0, 1.5708], "glow": 0.4 },
+        { "mesh": "ring", "at": [0, 0.72, 0], "size": [0.375, 0.6, 0.375], "color": { "mix": ["tint", "white", 0.3]}, "rotate": [1.5708, 0, 0], "glow": 0.3 },
+        { "mesh": "box", "at": [0.42, 0.17, 0.33], "size": [0.3, 0.06, 0.12], "color": "metal" },
+        { "mesh": "box", "at": [0.42, 0.33, 0.36], "size": [0.4, 0.24, 0.03], "color": { "mix": ["metal", "white", 0.7]} },
+        { "mesh": "box", "at": [0.38, 0.37, 0.38], "size": [0.24, 0.03, 0.01], "color": "dark" },
+        { "mesh": "box", "at": [0.42, 0.3, 0.38], "size": [0.3, 0.03, 0.01], "color": "tint", "glow": 0.55 }
+      ]
+    },
+    "firewall": {
+      "family": "edge",
+      "label": "Network policy",
+      "meaning": "Decides which traffic may reach a workload.",
+      "labelHeight": 1.3,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.57, -0.01], "size": [1.24, 0.9, 0.26], "color": "dark" },
+        { "mesh": "box", "at": [-0.42, 0.2, 0], "size": [0.4, 0.16, 0.3], "color": { "mix": ["metal", "tint", 0.35]}, "repeat": { "count": 3, "step": [0.42, 0, 0]} },
+        { "mesh": "box", "at": [-0.21, 0.38, 0], "size": [0.4, 0.16, 0.3], "color": { "mix": ["metal", "tint", 0.22]}, "repeat": { "count": 2, "step": [0.42, 0, 0]} },
+        { "mesh": "box", "at": [-0.525, 0.38, 0], "size": [0.19, 0.16, 0.3], "color": { "mix": ["metal", "tint", 0.22]}, "repeat": { "count": 2, "step": [1.05, 0, 0]} },
+        { "mesh": "box", "at": [-0.42, 0.56, 0], "size": [0.4, 0.16, 0.3], "color": { "mix": ["metal", "tint", 0.35]}, "repeat": { "count": 3, "step": [0.42, 0, 0]} },
+        { "mesh": "box", "at": [-0.21, 0.74, 0], "size": [0.4, 0.16, 0.3], "color": { "mix": ["metal", "tint", 0.22]}, "repeat": { "count": 2, "step": [0.42, 0, 0]} },
+        { "mesh": "box", "at": [-0.525, 0.74, 0], "size": [0.19, 0.16, 0.3], "color": { "mix": ["metal", "tint", 0.22]}, "repeat": { "count": 2, "step": [1.05, 0, 0]} },
+        { "mesh": "box", "at": [-0.42, 0.92, 0], "size": [0.4, 0.16, 0.3], "color": { "mix": ["metal", "tint", 0.35]}, "repeat": { "count": 3, "step": [0.42, 0, 0]} },
+        { "mesh": "box", "at": [0, 1.03, 0], "size": [1.27, 0.05, 0.34], "color": "metal" },
+        { "mesh": "box", "at": [0, 1.065, 0], "size": [1.2, 0.02, 0.08], "color": "tint", "glow": 0.5 },
+        { "mesh": "box", "at": [0, 0.56, 0.155], "size": [0.12, 0.08, 0.01], "color": "ok", "glow": 0.6 }
+      ]
+    },
+    "service": {
+      "family": "compute",
+      "label": "Service",
+      "meaning": "Application code that runs on a server and answers requests.",
+      "labelHeight": 1.9,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.96, 0], "size": [1.12, 1.65, 0.82], "color": { "mix": ["metal", "tint", 0.15]} },
+        { "mesh": "box", "at": [0, 1.81, 0], "size": [1.22, 0.12, 0.94], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.36, 0.44], "size": [0.96, 0.2, 0.1], "color": "dark", "repeat": { "count": 5, "step": [0, 0.29, 0]} },
+        { "mesh": "box", "at": [-0.32, 0.36, 0.505], "size": [0.21, 0.025, 0.014], "color": "tint", "glow": 0.7, "repeat": { "count": 5, "step": [0, 0.29, 0]} },
+        { "mesh": "sphere", "at": [0.35, 0.36, 0.505], "size": [0.025, 0.025, 0.02], "color": "ok", "glow": 0.5, "repeat": { "count": 4, "step": [0, 0.29, 0]} },
+        { "mesh": "sphere", "at": [0.35, 1.52, 0.505], "size": [0.025, 0.025, 0.02], "color": "warn", "glow": 0.5 }
+      ]
+    },
+    "component": {
+      "family": "compute",
+      "label": "Component",
+      "meaning": "A part inside an application, such as a renderer or a formatter.",
+      "labelHeight": 1.1,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.43, 0], "size": [0.92, 0.62, 0.66], "color": { "mix": ["metal", "tint", 0.32]} },
+        { "mesh": "cylinder", "at": [-0.23, 0.79, -0.16], "size": [0.12, 0.1, 0.12], "color": { "mix": ["metal", "tint", 0.5]}, "repeat": { "count": 2, "step": [0.46, 0, 0]} },
+        { "mesh": "cylinder", "at": [-0.23, 0.79, 0.16], "size": [0.12, 0.1, 0.12], "color": { "mix": ["metal", "tint", 0.5]}, "repeat": { "count": 2, "step": [0.46, 0, 0]} },
+        { "mesh": "cylinder", "at": [-0.23, 0.845, 0.16], "size": [0.07, 0.01, 0.07], "color": "tint", "glow": 0.5, "repeat": { "count": 2, "step": [0.46, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.43, 0.335], "size": [0.56, 0.12, 0.01], "color": { "mix": ["tint", "white", 0.3]}, "glow": 0.35 },
+        { "mesh": "box", "at": [0.52, 0.43, 0], "size": [0.12, 0.2, 0.26], "color": { "mix": ["metal", "tint", 0.5]} },
+        { "mesh": "box", "at": [-0.465, 0.43, 0], "size": [0.015, 0.2, 0.26], "color": "dark" }
+      ]
+    },
+    "pod": {
+      "family": "compute",
+      "label": "Pod",
+      "meaning": "One running copy of a workload in Kubernetes: its containers, run together.",
+      "labelHeight": 1.1,
+      "parts": [
+        { "mesh": "hex", "at": [0, 0.15, 0], "size": [0.62, 0.07, 0.62], "color": "metal" },
+        { "mesh": "hex", "at": [0, 0.195, 0], "size": [0.64, 0.02, 0.64], "color": "tint", "glow": 0.4 },
+        { "mesh": "box", "at": [-0.17, 0.52, 0.02], "size": [0.34, 0.62, 0.5], "color": { "mix": ["metal", "tint", 0.38]} },
+        { "mesh": "box", "at": [-0.17, 0.32, 0.275], "size": [0.29, 0.03, 0.01], "color": { "mix": ["metal", "white", 0.35]}, "repeat": { "count": 5, "step": [0, 0.1, 0]} },
+        { "mesh": "box", "at": [0.22, 0.38, 0.06], "size": [0.3, 0.34, 0.42], "color": { "mix": ["metal", "tint", 0.2]} },
+        { "mesh": "box", "at": [0.22, 0.3, 0.275], "size": [0.25, 0.025, 0.01], "color": { "mix": ["metal", "white", 0.3]}, "repeat": { "count": 3, "step": [0, 0.09, 0]} },
+        { "mesh": "sphere", "at": [0.22, 0.6, 0.06], "size": [0.045, 0.045, 0.045], "color": "ok", "glow": 0.65 }
+      ]
+    },
+    "cluster": {
+      "family": "compute",
+      "label": "Cluster",
+      "meaning": "The machines that run the pods and decide where they go.",
+      "labelHeight": 1.15,
+      "parts": [
+        { "mesh": "hex", "at": [0, 0.15, 0], "size": [0.78, 0.07, 0.78], "color": "metal" },
+        { "mesh": "cylinder", "at": [0, 0.5, 0], "size": [0.15, 0.66, 0.15], "color": { "mix": ["tint", "white", 0.3]}, "glow": 0.3 },
+        { "mesh": "sphere", "at": [0, 0.88, 0], "size": [0.1, 0.1, 0.1], "color": "tint", "glow": 0.65 },
+        { "mesh": "box", "at": [-0.46, 0.44, -0.18], "size": [0.3, 0.52, 0.3], "color": { "mix": ["metal", "tint", 0.22]}, "repeat": { "count": 2, "step": [0.92, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.44, 0.44], "size": [0.3, 0.52, 0.3], "color": { "mix": ["metal", "tint", 0.22]} },
+        { "mesh": "box", "at": [-0.46, 0.4, -0.025], "size": [0.2, 0.025, 0.01], "color": { "mix": ["metal", "white", 0.3]}, "repeat": { "count": 2, "step": [0.92, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.4, 0.595], "size": [0.2, 0.025, 0.01], "color": { "mix": ["metal", "white", 0.3]} },
+        { "mesh": "box", "at": [-0.46, 0.55, -0.025], "size": [0.18, 0.025, 0.01], "color": "tint", "glow": 0.6, "repeat": { "count": 2, "step": [0.92, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.55, 0.595], "size": [0.18, 0.025, 0.01], "color": "tint", "glow": 0.6 },
+        { "mesh": "box", "at": [-0.23, 0.6, -0.09], "size": [0.49, 0.03, 0.03], "color": "tint", "rotate": [0, -0.37, 0], "glow": 0.45 },
+        { "mesh": "box", "at": [0.23, 0.6, -0.09], "size": [0.49, 0.03, 0.03], "color": "tint", "rotate": [0, 0.37, 0], "glow": 0.45 },
+        { "mesh": "box", "at": [0, 0.6, 0.15], "size": [0.03, 0.03, 0.3], "color": "tint", "glow": 0.45 }
+      ]
+    },
+    "machine": {
+      "family": "compute",
+      "label": "Machine",
+      "meaning": "One computer, physical or virtual, that runs workloads, such as a Kubernetes node.",
+      "labelHeight": 1.4,
+      "parts": [
+        { "mesh": "box", "at": [-0.18, 0.13, 0], "size": [0.06, 0.03, 0.7], "color": "dark", "repeat": { "count": 2, "step": [0.36, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.64, 0], "size": [0.5, 1.02, 0.82], "color": { "mix": ["metal", "tint", 0.12]} },
+        { "mesh": "box", "at": [0, 1.16, 0], "size": [0.52, 0.02, 0.84], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.64, 0.415], "size": [0.44, 0.96, 0.012], "color": "dark" },
+        { "mesh": "box", "at": [0, 0.98, 0.425], "size": [0.36, 0.08, 0.01], "color": { "mix": ["metal", "white", 0.3]}, "repeat": { "count": 2, "step": [0, -0.12, 0]} },
+        { "mesh": "cylinder", "at": [0, 0.5, 0.425], "size": [0.05, 0.015, 0.05], "color": "ok", "rotate": [1.5708, 0, 0], "glow": 0.65 },
+        { "mesh": "sphere", "at": [0.14, 0.5, 0.425], "size": [0.02, 0.02, 0.01], "color": "tint", "glow": 0.7 },
+        { "mesh": "box", "at": [0, 0.3, 0.425], "size": [0.3, 0.02, 0.008], "color": { "mix": ["metal", "tint", 0.2]}, "repeat": { "count": 3, "step": [0, -0.05, 0]} },
+        { "mesh": "box", "at": [0.252, 0.75, 0.05], "size": [0.008, 0.025, 0.55], "color": "dark", "repeat": { "count": 6, "step": [0, 0.07, 0]} }
+      ]
+    },
+    "runtime": {
+      "family": "compute",
+      "label": "Runtime",
+      "meaning": "The engine that runs code in one language, such as Python or Node.",
+      "labelHeight": 1.2,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.15, 0], "size": [0.94, 0.06, 0.62], "color": "dark" },
+        { "mesh": "box", "at": [0, 0.44, 0], "size": [0.78, 0.52, 0.54], "color": { "mix": ["metal", "tint", 0.25]} },
+        { "mesh": "cylinder", "at": [-0.24, 0.82, 0], "size": [0.1, 0.24, 0.1], "color": "metal", "repeat": { "count": 3, "step": [0.24, 0, 0]} },
+        { "mesh": "cylinder", "at": [-0.24, 0.95, 0], "size": [0.12, 0.04, 0.12], "color": "tint", "glow": 0.45, "repeat": { "count": 3, "step": [0.24, 0, 0]} },
+        { "mesh": "cylinder", "at": [0.46, 0.44, 0], "size": [0.3, 0.08, 0.3], "color": "metal", "rotate": [0, 0, 1.5708] },
+        { "mesh": "cylinder", "at": [0.51, 0.44, 0], "size": [0.09, 0.04, 0.09], "color": "tint", "rotate": [0, 0, 1.5708], "glow": 0.5 },
+        { "mesh": "cylinder", "at": [-0.47, 0.62, -0.12], "size": [0.05, 0.5, 0.05], "color": "metal" },
+        { "mesh": "cylinder", "at": [-0.15, 0.46, 0.275], "size": [0.09, 0.015, 0.09], "color": { "mix": ["metal", "white", 0.7]}, "rotate": [1.5708, 0, 0] },
+        { "mesh": "box", "at": [-0.12, 0.48, 0.285], "size": [0.012, 0.07, 0.005], "color": "dark", "rotate": [0, 0, -0.6] },
+        { "mesh": "box", "at": [0.15, 0.44, 0.275], "size": [0.26, 0.025, 0.01], "color": "dark", "repeat": { "count": 4, "step": [0, 0.06, 0]} }
+      ]
+    },
+    "worker": {
+      "family": "compute",
+      "label": "Worker",
+      "meaning": "Threads that take tasks and run them, such as a task executor or a desktop worker.",
+      "labelHeight": 1.15,
+      "parts": [
+        { "mesh": "box", "at": [0.15, 0.15, 0.35], "size": [0.9, 0.06, 0.25], "color": "metal" },
+        { "mesh": "box", "at": [-0.15, 0.24, 0.35], "size": [0.14, 0.12, 0.14], "color": { "mix": ["metal", "tint", 0.3]}, "repeat": { "count": 3, "step": [0.2, 0, 0]} },
+        { "mesh": "cylinder", "at": [-0.2, 0.15, -0.05], "size": [0.26, 0.07, 0.26], "color": "metal" },
+        { "mesh": "cylinder", "at": [-0.2, 0.23, -0.05], "size": [0.19, 0.09, 0.19], "color": { "mix": ["metal", "tint", 0.4]} },
+        { "mesh": "box", "at": [-0.1, 0.575, -0.05], "size": [0.12, 0.64, 0.12], "color": { "mix": ["metal", "tint", 0.45]}, "rotate": [0, 0, -0.315] },
+        { "mesh": "sphere", "at": [0, 0.88, -0.05], "size": [0.09, 0.09, 0.09], "color": "tint", "glow": 0.4 },
+        { "mesh": "box", "at": [0.19, 0.75, -0.05], "size": [0.1, 0.46, 0.1], "color": { "mix": ["metal", "tint", 0.45]}, "rotate": [0, 0, -2.17] },
+        { "mesh": "sphere", "at": [0.38, 0.62, -0.05], "size": [0.06, 0.06, 0.06], "color": "metal" },
+        { "mesh": "box", "at": [0.38, 0.5, -0.13], "size": [0.03, 0.16, 0.03], "color": "metal", "repeat": { "count": 2, "step": [0, 0, 0.16]} },
+        { "mesh": "box", "at": [0.38, 0.42, -0.05], "size": [0.18, 0.14, 0.18], "color": { "mix": ["tint", "white", 0.35]}, "glow": 0.3 }
+      ]
+    },
+    "job": {
+      "family": "compute",
+      "label": "Job",
+      "meaning": "Work that runs to completion, such as a Host run, a reconciliation pass or a garbage collection.",
+      "labelHeight": 1.45,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.15, 0], "size": [0.56, 0.06, 0.34], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.27, 0], "size": [0.1, 0.2, 0.1], "color": "metal" },
+        { "mesh": "hex", "at": [0, 0.74, 0], "size": [0.36, 0.14, 0.36], "color": { "mix": ["metal", "tint", 0.35]}, "rotate": [1.5708, 0, 0] },
+        { "mesh": "hex", "at": [0, 0.74, 0], "size": [0.36, 0.14, 0.36], "color": { "mix": ["metal", "tint", 0.35]}, "rotate": [1.5708, 0.5236, 0] },
+        { "mesh": "cylinder", "at": [0, 0.74, 0], "size": [0.3, 0.16, 0.3], "color": { "mix": ["metal", "tint", 0.45]}, "rotate": [1.5708, 0, 0] },
+        { "mesh": "cylinder", "at": [0, 0.74, 0.06], "size": [0.12, 0.1, 0.12], "color": "tint", "rotate": [1.5708, 0, 0], "glow": 0.45 },
+        { "mesh": "cylinder", "at": [0, 0.74, 0.1], "size": [0.05, 0.04, 0.05], "color": "dark", "rotate": [1.5708, 0, 0] },
+        { "mesh": "ring", "at": [0, 0.74, 0], "size": [0.5, 0.8, 0.5], "color": "tint", "rotate": [1.5708, 0, 0], "glow": 0.5 },
+        { "mesh": "cone", "at": [0.354, 1.094, 0], "size": [0.08, 0.17, 0.08], "color": "tint", "rotate": [0, 0, -2.356], "glow": 0.6 },
+        { "mesh": "cone", "at": [-0.354, 0.386, 0], "size": [0.08, 0.17, 0.08], "color": "tint", "rotate": [0, 0, 0.785], "glow": 0.6 }
+      ]
+    },
+    "scheduler": {
+      "family": "compute",
+      "label": "Scheduler",
+      "meaning": "Starts work at set times.",
+      "labelHeight": 1.55,
+      "parts": [
+        { "mesh": "cylinder", "at": [-0.24, 0.2, 0], "size": [0.04, 0.18, 0.04], "color": "metal", "rotate": [0, 0, 0.35] },
+        { "mesh": "cylinder", "at": [0.24, 0.2, 0], "size": [0.04, 0.18, 0.04], "color": "metal", "rotate": [0, 0, -0.35] },
+        { "mesh": "cylinder", "at": [0, 0.72, 0], "size": [0.46, 0.26, 0.46], "color": { "mix": ["metal", "tint", 0.32]}, "rotate": [1.5708, 0, 0] },
+        { "mesh": "cylinder", "at": [0, 0.72, 0.135], "size": [0.39, 0.02, 0.39], "color": { "mix": ["metal", "white", 0.78]}, "rotate": [1.5708, 0, 0] },
+        { "mesh": "sphere", "at": [-0.27, 1.2, -0.02], "size": [0.15, 0.11, 0.15], "color": { "mix": ["metal", "tint", 0.5]}, "repeat": { "count": 2, "step": [0.54, 0, 0]} },
+        { "mesh": "box", "at": [0, 1.31, -0.02], "size": [0.62, 0.03, 0.03], "color": "metal" },
+        { "mesh": "box", "at": [0, 1.04, 0.15], "size": [0.03, 0.07, 0.01], "color": "dark", "repeat": { "count": 2, "step": [0, -0.64, 0]} },
+        { "mesh": "box", "at": [-0.32, 0.72, 0.15], "size": [0.07, 0.03, 0.01], "color": "dark", "repeat": { "count": 2, "step": [0.64, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.86, 0.155], "size": [0.025, 0.28, 0.008], "color": "dark" },
+        { "mesh": "box", "at": [0.071, 0.766, 0.158], "size": [0.025, 0.17, 0.008], "color": "dark", "rotate": [0, 0, -1] },
+        { "mesh": "box", "at": [-0.053, 0.817, 0.152], "size": [0.018, 0.22, 0.006], "color": "tint", "rotate": [0, 0, 0.5], "glow": 0.6 },
+        { "mesh": "cylinder", "at": [0, 0.72, 0.165], "size": [0.025, 0.015, 0.025], "color": "tint", "rotate": [1.5708, 0, 0], "glow": 0.6 }
+      ]
+    },
+    "transaction": {
+      "family": "compute",
+      "label": "Transaction",
+      "meaning": "A boundary that makes several changes commit or roll back together.",
+      "labelHeight": 1.35,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.15, 0], "size": [0.96, 0.06, 0.66], "color": "metal" },
+        { "mesh": "box", "at": [0, 1.08, 0], "size": [0.96, 0.06, 0.66], "color": "metal" },
+        { "mesh": "box", "at": [-0.455, 0.615, -0.305], "size": [0.05, 0.87, 0.05], "color": "tint", "glow": 0.45, "repeat": { "count": 2, "step": [0.91, 0, 0]} },
+        { "mesh": "box", "at": [-0.455, 0.615, 0.305], "size": [0.05, 0.87, 0.05], "color": "tint", "glow": 0.45, "repeat": { "count": 2, "step": [0.91, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.31, 0], "size": [0.66, 0.2, 0.44], "color": { "mix": ["metal", "tint", 0.3]}, "repeat": { "count": 3, "step": [0, 0.24, 0]} },
+        { "mesh": "box", "at": [-0.15, 0.31, 0.225], "size": [0.22, 0.05, 0.01], "color": { "mix": ["tint", "white", 0.4]}, "glow": 0.3, "repeat": { "count": 3, "step": [0, 0.24, 0]} },
+        { "mesh": "sphere", "at": [0.24, 0.31, 0.225], "size": [0.03, 0.03, 0.01], "color": "ok", "glow": 0.6, "repeat": { "count": 3, "step": [0, 0.24, 0]} },
+        { "mesh": "cylinder", "at": [0, 0.98, 0.34], "size": [0.09, 0.02, 0.09], "color": "gold", "rotate": [1.5708, 0, 0], "glow": 0.35 }
+      ]
+    },
+    "legacy": {
+      "family": "compute",
+      "label": "Legacy system",
+      "meaning": "An older system that still does part of the job.",
+      "labelHeight": 1.65,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.76, 0], "size": [0.94, 1.28, 0.6], "color": { "mix": ["metal", "slate", 0.25]} },
+        { "mesh": "box", "at": [0, 1.415, 0], "size": [0.98, 0.03, 0.64], "color": "metal" },
+        { "mesh": "box", "at": [0, 1.08, 0.302], "size": [0.82, 0.46, 0.01], "color": { "mix": ["dark", "tint", 0.15]} },
+        { "mesh": "cylinder", "at": [-0.2, 1.08, 0.315], "size": [0.17, 0.02, 0.17], "color": { "mix": ["metal", "tint", 0.35]}, "rotate": [1.5708, 0, 0], "repeat": { "count": 2, "step": [0.4, 0, 0]} },
+        { "mesh": "ring", "at": [-0.2, 1.08, 0.33], "size": [0.12, 0.4, 0.12], "color": "dark", "rotate": [1.5708, 0, 0], "repeat": { "count": 2, "step": [0.4, 0, 0]} },
+        { "mesh": "cylinder", "at": [-0.2, 1.08, 0.33], "size": [0.05, 0.02, 0.05], "color": "dark", "rotate": [1.5708, 0, 0], "repeat": { "count": 2, "step": [0.4, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.7, 0.302], "size": [0.82, 0.16, 0.01], "color": "dark" },
+        { "mesh": "sphere", "at": [-0.32, 0.7, 0.31], "size": [0.025, 0.025, 0.012], "color": "warn", "glow": 0.6, "repeat": { "count": 5, "step": [0.16, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.42, 0.302], "size": [0.7, 0.03, 0.008], "color": { "mix": ["metal", "dark", 0.5]}, "repeat": { "count": 3, "step": [0, -0.08, 0]} }
+      ]
+    },
+    "emulator": {
+      "family": "compute",
+      "label": "Emulator",
+      "meaning": "A local stand-in for a real system, used in tests.",
+      "labelHeight": 1.4,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.22, 0], "size": [0.84, 0.2, 0.62], "color": { "mix": ["metal", "tint", 0.2]} },
+        { "mesh": "cylinder", "at": [0, 0.335, 0], "size": [0.2, 0.03, 0.2], "color": "tint", "glow": 0.65 },
+        { "mesh": "box", "at": [-0.26, 0.22, 0.315], "size": [0.08, 0.05, 0.01], "color": "ok", "glow": 0.5, "repeat": { "count": 3, "step": [0.11, 0, 0]} },
+        { "mesh": "ring", "at": [0, 0.55, 0], "size": [0.38, 0.35, 0.38], "color": "tint", "glow": 0.5, "repeat": { "count": 4, "step": [0, 0.2, 0]} },
+        { "mesh": "box", "at": [-0.38, 0.85, 0], "size": [0.012, 0.6, 0.012], "color": "tint", "glow": 0.45, "repeat": { "count": 2, "step": [0.76, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.85, -0.38], "size": [0.012, 0.6, 0.012], "color": "tint", "glow": 0.45, "repeat": { "count": 2, "step": [0, 0, 0.76]} },
+        { "mesh": "cylinder", "at": [0, 1.15, 0], "size": [0.38, 0.008, 0.38], "color": { "mix": ["tint", "white", 0.3]}, "glow": 0.25 }
+      ]
+    },
+    "environment": {
+      "family": "compute",
+      "label": "Environment",
+      "meaning": "A place the system runs, such as staging or production.",
+      "labelHeight": 1.25,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.15, 0], "size": [1.22, 0.07, 0.92], "color": { "mix": ["dark", "tint", 0.3]} },
+        { "mesh": "box", "at": [-0.18, 0.19, 0.27], "size": [0.14, 0.01, 0.3], "color": { "mix": ["metal", "tint", 0.3]} },
+        { "mesh": "box", "at": [-0.18, 0.42, -0.1], "size": [0.52, 0.48, 0.42], "color": { "mix": ["metal", "tint", 0.2]} },
+        { "mesh": "wedge", "at": [-0.18, 0.77, -0.1], "size": [0.58, 0.22, 0.46], "color": "metal" },
+        { "mesh": "box", "at": [-0.18, 0.32, 0.115], "size": [0.12, 0.2, 0.01], "color": "dark" },
+        { "mesh": "box", "at": [-0.34, 0.5, 0.115], "size": [0.09, 0.08, 0.01], "color": { "mix": ["tint", "white", 0.4]}, "glow": 0.5, "repeat": { "count": 2, "step": [0.32, 0, 0]} },
+        { "mesh": "box", "at": [-0.56, 0.27, 0.42], "size": [0.035, 0.2, 0.035], "color": "metal", "repeat": { "count": 8, "step": [0.16, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.31, 0.42], "size": [1.14, 0.025, 0.025], "color": "metal" },
+        { "mesh": "box", "at": [-0.58, 0.31, 0], "size": [0.025, 0.025, 0.84], "color": "metal", "repeat": { "count": 2, "step": [1.16, 0, 0]} },
+        { "mesh": "cylinder", "at": [0.4, 0.62, -0.25], "size": [0.02, 0.9, 0.02], "color": "metal" },
+        { "mesh": "box", "at": [0.52, 0.97, -0.25], "size": [0.22, 0.15, 0.02], "color": "tint", "glow": 0.45 }
+      ]
+    },
+    "cloud": {
+      "family": "compute",
+      "label": "Cloud platform",
+      "meaning": "A provider's platform that runs work for you, such as Cloud Run or the SideFX Host.",
+      "labelHeight": 1.79,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.21, 0], "size": [0.68, 0.17, 0.68], "color": "metal" },
+        { "mesh": "sphere", "at": [-0.43, 0.85, 0], "size": [0.5, 0.43, 0.44], "color": { "mix": ["tint", "white", 0.38]} },
+        { "mesh": "sphere", "at": [0, 1.1, 0], "size": [0.6, 0.62, 0.55], "color": { "mix": ["tint", "white", 0.5]} },
+        { "mesh": "sphere", "at": [0.5, 0.89, 0], "size": [0.42, 0.43, 0.42], "color": { "mix": ["tint", "white", 0.25]} },
+        { "mesh": "box", "at": [0, 0.65, 0], "size": [1.27, 0.29, 0.63], "color": { "mix": ["tint", "white", 0.36]} },
+        { "mesh": "box", "at": [0, 0.65, 0.34], "size": [0.55, 0.055, 0.04], "color": "tint", "glow": 0.5 }
+      ]
+    },
+    "database": {
+      "family": "data",
+      "label": "Database",
+      "meaning": "Keeps data durably, so it survives restarts.",
+      "labelHeight": 1.58,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.37, 0], "size": [0.58, 0.34, 0.58], "color": { "mix": ["metal", "tint", 0.31]}, "repeat": { "count": 3, "step": [0, 0.43, 0]} },
+        { "mesh": "ring", "at": [0, 0.55, 0], "size": [0.58, 0.42, 0.58], "color": "tint", "glow": 0.3, "repeat": { "count": 3, "step": [0, 0.43, 0]} },
+        { "mesh": "cylinder", "at": [0, 1.49, 0], "size": [0.55, 0.08, 0.55], "color": { "mix": ["tint", "white", 0.45]} }
+      ]
+    },
+    "cache": {
+      "family": "data",
+      "label": "Cache",
+      "meaning": "A fast copy of data that can be out of date.",
+      "labelHeight": 1.24,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.62, 0], "size": [1.05, 0.96, 0.72], "color": { "mix": ["dark", "tint", 0.2]} },
+        { "mesh": "box", "at": [0, 0.33, 0.38], "size": [0.82, 0.1, 0.09], "color": { "mix": ["tint", "white", 0.1]}, "glow": 0.2, "repeat": { "count": 4, "step": [0, 0.2, 0]} },
+        { "mesh": "box", "at": [-0.3, 0.33, 0.44], "size": [0.13, 0.045, 0.02], "color": "white", "glow": 0.3, "repeat": { "count": 4, "step": [0, 0.2, 0]} },
+        { "mesh": "box", "at": [0, 0.33, 0.44], "size": [0.13, 0.045, 0.02], "color": "white", "glow": 0.3, "repeat": { "count": 4, "step": [0, 0.2, 0]} },
+        { "mesh": "box", "at": [0.3, 0.33, 0.44], "size": [0.13, 0.045, 0.02], "color": "white", "glow": 0.3, "repeat": { "count": 4, "step": [0, 0.2, 0]} },
+        { "mesh": "box", "at": [0, 1.13, 0], "size": [1.13, 0.09, 0.83], "color": "metal" }
+      ]
+    },
+    "queue": {
+      "family": "data",
+      "label": "Queue",
+      "meaning": "Holds messages until a worker takes them.",
+      "labelHeight": 1.39,
+      "parts": [
+        { "mesh": "box", "at": [-0.2, 0.44, -0.23], "size": [1.04, 0.29, 0.59], "color": { "mix": ["metal", "tint", 0.18]} },
+        { "mesh": "box", "at": [-0.2, 0.45, 0.08], "size": [0.64, 0.035, 0.02], "color": "tint", "glow": 0.3 },
+        { "mesh": "box", "at": [0, 0.8, -0.05], "size": [1.04, 0.29, 0.59], "color": { "mix": ["metal", "tint", 0.31]} },
+        { "mesh": "box", "at": [0, 0.81, 0.26], "size": [0.64, 0.035, 0.02], "color": "tint", "glow": 0.3 },
+        { "mesh": "box", "at": [0.2, 1.16, 0.13], "size": [1.04, 0.29, 0.59], "color": { "mix": ["metal", "tint", 0.44]} },
+        { "mesh": "box", "at": [0.2, 1.17, 0.44], "size": [0.64, 0.035, 0.02], "color": "tint", "glow": 0.3 }
+      ]
+    },
+    "stream": {
+      "family": "data",
+      "label": "Stream",
+      "meaning": "A connection that keeps sending events as they happen.",
+      "labelHeight": 1.4,
+      "parts": [
+        { "mesh": "cylinder", "at": [-0.5, 0.15, 0], "size": [0.14, 0.06, 0.14], "color": "metal" },
+        { "mesh": "cylinder", "at": [-0.5, 0.62, 0], "size": [0.04, 1, 0.04], "color": "metal" },
+        { "mesh": "sphere", "at": [-0.5, 1.14, 0], "size": [0.06, 0.06, 0.06], "color": "tint", "glow": 0.65 },
+        { "mesh": "ring", "at": [-0.5, 1.14, 0], "size": [0.14, 0.6, 0.14], "color": "tint", "rotate": [1.5708, 0, 0], "glow": 0.45 },
+        { "mesh": "ring", "at": [-0.5, 1.14, 0], "size": [0.24, 0.6, 0.24], "color": "tint", "rotate": [1.5708, 0, 0], "glow": 0.3 },
+        { "mesh": "box", "at": [-0.25, 0.24, 0], "size": [0.06, 0.22, 0.2], "color": "dark", "repeat": { "count": 3, "step": [0.36, 0, 0]} },
+        { "mesh": "box", "at": [0.12, 0.36, 0], "size": [1, 0.05, 0.3], "color": "metal" },
+        { "mesh": "box", "at": [0.12, 0.42, -0.15], "size": [1, 0.12, 0.03], "color": { "mix": ["metal", "tint", 0.3]}, "repeat": { "count": 2, "step": [0, 0, 0.3]} },
+        { "mesh": "box", "at": [-0.24, 0.45, 0], "size": [0.1, 0.08, 0.16], "color": "tint", "glow": 0.55, "repeat": { "count": 5, "step": [0.18, 0, 0]} },
+        { "mesh": "cone", "at": [0.67, 0.45, 0], "size": [0.09, 0.14, 0.09], "color": "tint", "rotate": [0, 0, -1.5708], "glow": 0.6 }
+      ]
+    },
+    "bucket": {
+      "family": "data",
+      "label": "Object storage",
+      "meaning": "Stores files and objects, each by name.",
+      "labelHeight": 1.4,
+      "parts": [
+        { "mesh": "cone", "at": [0, 0.5, 0], "size": [0.48, 0.74, 0.48], "color": { "mix": ["metal", "tint", 0.3]}, "rotate": [3.1416, 0, 0], "taper": 0.75 },
+        { "mesh": "ring", "at": [0, 0.35, 0], "size": [0.4, 0.5, 0.4], "color": "tint", "glow": 0.4 },
+        { "mesh": "ring", "at": [0, 0.62, 0], "size": [0.44, 0.5, 0.44], "color": "tint", "glow": 0.4 },
+        { "mesh": "cylinder", "at": [0, 0.86, 0], "size": [0.45, 0.01, 0.45], "color": "dark" },
+        { "mesh": "ring", "at": [0, 0.87, 0], "size": [0.49, 0.8, 0.49], "color": { "mix": ["metal", "tint", 0.5]} },
+        { "mesh": "ring", "at": [0, 0.87, 0], "size": [0.47, 0.6, 0.47], "color": "metal", "rotate": [1.5708, 0, 0] },
+        { "mesh": "box", "at": [-0.14, 0.98, 0], "size": [0.2, 0.26, 0.03], "color": { "mix": ["metal", "white", 0.75]}, "rotate": [0, 0, 0.25] },
+        { "mesh": "box", "at": [0.1, 0.96, 0.08], "size": [0.18, 0.22, 0.03], "color": { "mix": ["tint", "white", 0.4]}, "rotate": [0, 0, -0.2], "glow": 0.25 },
+        { "mesh": "sphere", "at": [0.12, 0.92, -0.15], "size": [0.09, 0.09, 0.09], "color": { "mix": ["metal", "tint", 0.5]} }
+      ]
+    },
+    "version": {
+      "family": "data",
+      "label": "Version",
+      "meaning": "An earlier copy kept alongside the current one.",
+      "labelHeight": 1.45,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.15, -0.08], "size": [0.95, 0.06, 0.62], "color": "metal" },
+        { "mesh": "box", "at": [-0.18, 0.72, -0.3], "size": [0.68, 0.98, 0.035], "color": { "mix": ["metal", "white", 0.2]} },
+        { "mesh": "box", "at": [-0.06, 0.68, -0.14], "size": [0.68, 0.98, 0.035], "color": { "mix": ["metal", "white", 0.42]} },
+        { "mesh": "box", "at": [0.06, 0.64, 0.02], "size": [0.68, 0.98, 0.035], "color": { "mix": ["metal", "white", 0.72]} },
+        { "mesh": "box", "at": [0.04, 1.04, 0.042], "size": [0.48, 0.06, 0.008], "color": "tint", "glow": 0.35 },
+        { "mesh": "box", "at": [0.04, 0.92, 0.042], "size": [0.48, 0.035, 0.008], "color": "metal", "repeat": { "count": 4, "step": [0, -0.11, 0]} },
+        { "mesh": "cylinder", "at": [0.36, 0.34, 0.07], "size": [0.14, 0.04, 0.14], "color": { "mix": ["tint", "white", 0.2]}, "rotate": [1.5708, 0, 0], "glow": 0.35 },
+        { "mesh": "ring", "at": [0.36, 0.34, 0.095], "size": [0.085, 0.4, 0.085], "color": "dark", "rotate": [1.5708, 0, 0] },
+        { "mesh": "box", "at": [0.36, 0.37, 0.1], "size": [0.015, 0.06, 0.005], "color": "dark" }
+      ]
+    },
+    "memory": {
+      "family": "data",
+      "label": "Memory",
+      "meaning": "The space a running program keeps its objects in, such as the JVM heap.",
+      "labelHeight": 1.2,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.16, 0], "size": [1.2, 0.09, 0.22], "color": "dark" },
+        { "mesh": "box", "at": [0, 0.58, 0], "size": [1.16, 0.74, 0.04], "color": { "mix": ["metal", "tint", 0.35]} },
+        { "mesh": "box", "at": [-0.42, 0.62, 0.035], "size": [0.2, 0.34, 0.03], "color": "dark", "repeat": { "count": 4, "step": [0.28, 0, 0]} },
+        { "mesh": "box", "at": [-0.42, 0.68, 0.052], "size": [0.12, 0.03, 0.005], "color": { "mix": ["metal", "white", 0.4]}, "repeat": { "count": 4, "step": [0.28, 0, 0]} },
+        { "mesh": "box", "at": [-0.52, 0.26, 0.025], "size": [0.05, 0.07, 0.01], "color": "gold", "glow": 0.2, "repeat": { "count": 12, "step": [0.0945, 0, 0]} },
+        { "mesh": "box", "at": [-0.15, 0.91, 0.03], "size": [0.8, 0.03, 0.01], "color": "tint", "glow": 0.5 }
+      ]
+    },
+    "schema": {
+      "family": "data",
+      "label": "Schema",
+      "meaning": "The shape data must have: values that don't fit it are refused.",
+      "labelHeight": 1.2,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.3, 0], "size": [1.12, 0.36, 0.72], "color": { "mix": ["metal", "tint", 0.3]} },
+        { "mesh": "cylinder", "at": [-0.34, 0.482, 0], "size": [0.13, 0.01, 0.13], "color": "dark" },
+        { "mesh": "box", "at": [0, 0.482, 0], "size": [0.22, 0.01, 0.22], "color": "dark" },
+        { "mesh": "wedge", "at": [0.34, 0.482, 0], "size": [0.26, 0.24, 0.01], "color": "dark", "rotate": [-1.5708, 0, 0] },
+        { "mesh": "ring", "at": [-0.34, 0.49, 0], "size": [0.14, 0.5, 0.14], "color": "tint", "glow": 0.5 },
+        { "mesh": "cylinder", "at": [-0.34, 0.75, 0], "size": [0.12, 0.16, 0.12], "color": { "mix": ["tint", "white", 0.3]}, "glow": 0.25 },
+        { "mesh": "box", "at": [0, 0.75, 0], "size": [0.2, 0.16, 0.2], "color": { "mix": ["tint", "white", 0.3]}, "glow": 0.25 },
+        { "mesh": "wedge", "at": [0.34, 0.75, 0], "size": [0.24, 0.22, 0.16], "color": { "mix": ["tint", "white", 0.3]}, "rotate": [-1.5708, 0, 0], "glow": 0.25 },
+        { "mesh": "box", "at": [0, 0.3, 0.365], "size": [0.6, 0.06, 0.01], "color": { "mix": ["metal", "white", 0.5]} }
+      ]
+    },
+    "value": {
+      "family": "data",
+      "label": "Data object",
+      "meaning": "Values one part hands another in memory, such as a Java record or a Spring MVC model.",
+      "labelHeight": 1.2,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.15, 0], "size": [0.3, 0.06, 0.3], "color": "metal" },
+        { "mesh": "cylinder", "at": [0, 0.36, 0], "size": [0.06, 0.38, 0.06], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.58, 0], "size": [1.04, 0.06, 0.62], "color": { "mix": ["metal", "tint", 0.35]} },
+        { "mesh": "box", "at": [0, 0.65, -0.3], "size": [1.04, 0.1, 0.025], "color": "metal", "repeat": { "count": 2, "step": [0, 0, 0.6]} },
+        { "mesh": "box", "at": [-0.508, 0.65, 0], "size": [0.025, 0.1, 0.62], "color": "metal", "repeat": { "count": 2, "step": [1.016, 0, 0]} },
+        { "mesh": "box", "at": [-0.17, 0.65, 0], "size": [0.02, 0.1, 0.58], "color": "metal", "repeat": { "count": 2, "step": [0.34, 0, 0]} },
+        { "mesh": "box", "at": [-0.34, 0.72, 0], "size": [0.2, 0.2, 0.2], "color": { "mix": ["tint", "white", 0.3]}, "glow": 0.2 },
+        { "mesh": "cylinder", "at": [0, 0.74, 0], "size": [0.1, 0.24, 0.1], "color": { "mix": ["tint", "white", 0.15]}, "glow": 0.25 },
+        { "mesh": "sphere", "at": [0.34, 0.73, 0], "size": [0.11, 0.11, 0.11], "color": { "mix": ["tint", "white", 0.45]}, "glow": 0.2 },
+        { "mesh": "box", "at": [0, 0.65, 0.315], "size": [0.26, 0.05, 0.01], "color": { "mix": ["metal", "white", 0.6]} }
+      ]
+    },
+    "contract": {
+      "family": "records",
+      "label": "Contract",
+      "meaning": "The agreed shape of a request or an answer, written down.",
+      "labelHeight": 1.6,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.15, 0], "size": [0.9, 0.06, 0.36], "color": "metal" },
+        { "mesh": "box", "at": [-0.5, 0.75, 0], "size": [0.05, 1.2, 0.05], "color": "metal", "repeat": { "count": 2, "step": [1, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.82, 0], "size": [0.86, 0.92, 0.02], "color": { "mix": ["metal", "white", 0.78]} },
+        { "mesh": "cylinder", "at": [0, 1.28, 0], "size": [0.07, 1.04, 0.07], "color": { "mix": ["metal", "tint", 0.5]}, "rotate": [0, 0, 1.5708] },
+        { "mesh": "cylinder", "at": [0, 0.36, 0], "size": [0.07, 0.96, 0.07], "color": { "mix": ["metal", "tint", 0.5]}, "rotate": [0, 0, 1.5708] },
+        { "mesh": "box", "at": [0, 1.16, 0.015], "size": [0.5, 0.06, 0.006], "color": "dark" },
+        { "mesh": "box", "at": [-0.08, 1.03, 0.015], "size": [0.6, 0.03, 0.006], "color": "metal", "repeat": { "count": 4, "step": [0, -0.09, 0]} },
+        { "mesh": "box", "at": [-0.22, 0.55, 0.015], "size": [0.3, 0.02, 0.006], "color": "dark", "repeat": { "count": 2, "step": [0.44, 0, 0]} },
+        { "mesh": "box", "at": [-0.22, 0.6, 0.015], "size": [0.22, 0.03, 0.006], "color": "tint", "rotate": [0, 0, 0.15], "glow": 0.45, "repeat": { "count": 2, "step": [0.44, 0, 0]} },
+        { "mesh": "cylinder", "at": [0, 0.58, 0.02], "size": [0.07, 0.02, 0.07], "color": "gold", "rotate": [1.5708, 0, 0], "glow": 0.3 }
+      ]
+    },
+    "record": {
+      "family": "records",
+      "label": "Record",
+      "meaning": "Something kept as evidence of what happened.",
+      "labelHeight": 1.65,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.85, 0], "size": [1.05, 1.45, 0.16], "color": { "mix": ["metal", "white", 0.65]}, "rotate": [0, 0, -0.08] },
+        { "mesh": "box", "at": [-0.04, 1.32, 0.11], "size": [0.61, 0.12, 0.035], "color": "tint", "rotate": [0, 0, -0.08], "glow": 0.25 },
+        { "mesh": "box", "at": [-0.02, 1.09, 0.11], "size": [0.69, 0.045, 0.035], "color": "metal", "rotate": [0, 0, -0.08], "repeat": { "count": 3, "step": [-0.013, -0.18, 0]} },
+        { "mesh": "box", "at": [-0.059, 0.55, 0.11], "size": [0.39, 0.045, 0.035], "color": "tint", "rotate": [0, 0, -0.08] },
+        { "mesh": "cylinder", "at": [0.43, 0.39, 0.15], "size": [0.22, 0.08, 0.22], "color": "tint", "rotate": [1.5708, 0, 0], "glow": 0.15 }
+      ]
+    },
+    "message": {
+      "family": "records",
+      "label": "Message",
+      "meaning": "A request or a notice sent from one part to another.",
+      "labelHeight": 1.3,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.15, 0], "size": [0.7, 0.06, 0.3], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.62, 0], "size": [1.12, 0.76, 0.05], "color": { "mix": ["metal", "white", 0.72]} },
+        { "mesh": "wedge", "at": [0, 0.81, 0.03], "size": [1.12, 0.38, 0.01], "color": { "mix": ["metal", "white", 0.5]}, "rotate": [0, 0, 3.1416] },
+        { "mesh": "cylinder", "at": [0, 0.64, 0.04], "size": [0.06, 0.015, 0.06], "color": "gold", "rotate": [1.5708, 0, 0], "glow": 0.3 },
+        { "mesh": "box", "at": [0.4, 0.88, 0.035], "size": [0.16, 0.18, 0.01], "color": "tint", "glow": 0.4 },
+        { "mesh": "box", "at": [0.4, 0.88, 0.042], "size": [0.1, 0.12, 0.005], "color": { "mix": ["tint", "white", 0.5]} },
+        { "mesh": "box", "at": [-0.05, 0.46, 0.03], "size": [0.42, 0.03, 0.008], "color": "metal", "repeat": { "count": 3, "step": [0, -0.07, 0]} },
+        { "mesh": "box", "at": [-0.7, 0.72, 0], "size": [0.14, 0.025, 0.025], "color": "tint", "glow": 0.5, "repeat": { "count": 3, "step": [0, -0.1, 0]} }
+      ]
+    },
+    "signal": {
+      "family": "records",
+      "label": "Signal",
+      "meaning": "A notice that stops work already under way, such as cancelling a stream. It stops only what it names.",
+      "labelHeight": 1.45,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.14, 0], "size": [0.22, 0.05, 0.22], "color": "metal" },
+        { "mesh": "cylinder", "at": [0, 0.5, 0], "size": [0.035, 0.72, 0.035], "color": "metal" },
+        { "mesh": "cylinder", "at": [0, 0.98, -0.01], "size": [0.33, 0.02, 0.33], "color": "metal", "rotate": [1.5708, 0, 0] },
+        { "mesh": "cylinder", "at": [0, 0.98, 0.02], "size": [0.31, 0.05, 0.31], "color": "stop", "rotate": [1.5708, 0, 0], "glow": 0.2 },
+        { "mesh": "ring", "at": [0, 0.98, 0.05], "size": [0.29, 0.5, 0.29], "color": "white", "rotate": [1.5708, 0, 0], "glow": 0.2 },
+        { "mesh": "box", "at": [0, 0.98, 0.05], "size": [0.36, 0.09, 0.01], "color": "white", "glow": 0.3 }
+      ]
+    },
+    "report": {
+      "family": "records",
+      "label": "Report",
+      "meaning": "A document people read to see results, or what a change will do, such as a Terraform plan.",
+      "labelHeight": 1.55,
+      "parts": [
+        { "mesh": "box", "at": [-0.36, 0.67, -0.05], "size": [0.05, 1.11, 0.05], "color": "metal", "rotate": [0, 0, -0.145] },
+        { "mesh": "box", "at": [0.36, 0.67, -0.05], "size": [0.05, 1.11, 0.05], "color": "metal", "rotate": [0, 0, 0.145] },
+        { "mesh": "box", "at": [0, 0.62, -0.32], "size": [0.05, 1.05, 0.05], "color": "metal", "rotate": [-0.4, 0, 0] },
+        { "mesh": "box", "at": [0, 0.43, 0.07], "size": [0.92, 0.04, 0.12], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.82, 0.04], "size": [0.86, 0.74, 0.03], "color": { "mix": ["metal", "white", 0.78]} },
+        { "mesh": "box", "at": [0, 1.2, 0.05], "size": [0.2, 0.05, 0.06], "color": "metal" },
+        { "mesh": "box", "at": [-0.1, 1.1, 0.06], "size": [0.4, 0.04, 0.006], "color": "dark" },
+        { "mesh": "box", "at": [0.03, 0.505, 0.06], "size": [0.7, 0.012, 0.008], "color": "dark" },
+        { "mesh": "box", "at": [-0.33, 0.8, 0.06], "size": [0.012, 0.6, 0.008], "color": "dark" },
+        { "mesh": "box", "at": [-0.21, 0.62, 0.06], "size": [0.12, 0.22, 0.01], "color": { "mix": ["tint", "white", 0.1]}, "glow": 0.3 },
+        { "mesh": "box", "at": [-0.04, 0.7, 0.06], "size": [0.12, 0.38, 0.01], "color": { "mix": ["tint", "white", 0.1]}, "glow": 0.3 },
+        { "mesh": "box", "at": [0.13, 0.66, 0.06], "size": [0.12, 0.3, 0.01], "color": { "mix": ["tint", "white", 0.1]}, "glow": 0.3 },
+        { "mesh": "box", "at": [0.3, 0.76, 0.06], "size": [0.12, 0.5, 0.01], "color": "tint", "glow": 0.45 }
+      ]
+    },
+    "config": {
+      "family": "records",
+      "label": "Configuration",
+      "meaning": "Settings that change how the system runs.",
+      "labelHeight": 1.25,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.3, 0.06], "size": [1.1, 0.36, 0.62], "color": { "mix": ["metal", "tint", 0.2]} },
+        { "mesh": "box", "at": [0, 0.485, 0.06], "size": [1.02, 0.01, 0.54], "color": "dark" },
+        { "mesh": "box", "at": [-0.36, 0.492, 0.08], "size": [0.03, 0.01, 0.44], "color": { "mix": ["metal", "dark", 0.5]}, "repeat": { "count": 4, "step": [0.24, 0, 0]} },
+        { "mesh": "box", "at": [-0.36, 0.53, 0.2], "size": [0.12, 0.07, 0.07], "color": { "mix": ["tint", "white", 0.3]}, "glow": 0.35 },
+        { "mesh": "box", "at": [-0.12, 0.53, -0.02], "size": [0.12, 0.07, 0.07], "color": { "mix": ["tint", "white", 0.3]}, "glow": 0.35 },
+        { "mesh": "box", "at": [0.12, 0.53, 0.13], "size": [0.12, 0.07, 0.07], "color": { "mix": ["tint", "white", 0.3]}, "glow": 0.35 },
+        { "mesh": "box", "at": [0.36, 0.53, -0.06], "size": [0.12, 0.07, 0.07], "color": "tint", "glow": 0.55 },
+        { "mesh": "box", "at": [0, 0.72, -0.33], "size": [1.1, 0.5, 0.08], "color": { "mix": ["metal", "tint", 0.3]} },
+        { "mesh": "cylinder", "at": [-0.33, 0.8, -0.28], "size": [0.08, 0.04, 0.08], "color": { "mix": ["metal", "white", 0.5]}, "rotate": [1.5708, 0, 0], "repeat": { "count": 3, "step": [0.22, 0, 0]} },
+        { "mesh": "box", "at": [0.33, 0.8, -0.285], "size": [0.22, 0.12, 0.01], "color": { "mix": ["dark", "tint", 0.3]}, "glow": 0.3 },
+        { "mesh": "box", "at": [-0.33, 0.62, -0.285], "size": [0.03, 0.03, 0.01], "color": "ok", "glow": 0.6, "repeat": { "count": 3, "step": [0.22, 0, 0]} }
+      ]
+    },
+    "snapshot": {
+      "family": "records",
+      "label": "Snapshot",
+      "meaning": "A capture of a running program's state, such as a thread or heap dump.",
+      "labelHeight": 1.15,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.14, 0], "size": [0.2, 0.04, 0.2], "color": "metal" },
+        { "mesh": "cylinder", "at": [0, 0.19, 0], "size": [0.04, 0.08, 0.04], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.5, 0], "size": [0.9, 0.56, 0.42], "color": { "mix": ["metal", "tint", 0.2]} },
+        { "mesh": "box", "at": [-0.1, 0.83, 0], "size": [0.36, 0.12, 0.3], "color": { "mix": ["metal", "tint", 0.2]} },
+        { "mesh": "cylinder", "at": [0.05, 0.5, 0.28], "size": [0.2, 0.18, 0.2], "color": "metal", "rotate": [1.5708, 0, 0] },
+        { "mesh": "cylinder", "at": [0.05, 0.5, 0.375], "size": [0.15, 0.02, 0.15], "color": { "mix": ["dark", "tint", 0.45]}, "rotate": [1.5708, 0, 0], "glow": 0.2 },
+        { "mesh": "ring", "at": [0.05, 0.5, 0.37], "size": [0.2, 0.5, 0.2], "color": "tint", "rotate": [1.5708, 0, 0], "glow": 0.5 },
+        { "mesh": "cylinder", "at": [0.3, 0.81, 0.05], "size": [0.05, 0.05, 0.05], "color": "tint", "glow": 0.5 },
+        { "mesh": "box", "at": [0.3, 0.68, 0.215], "size": [0.16, 0.08, 0.01], "color": { "mix": ["metal", "white", 0.8]}, "glow": 0.4 }
+      ]
+    },
+    "test": {
+      "family": "delivery",
+      "label": "Test",
+      "meaning": "Runs code with a fixed input and checks the result.",
+      "labelHeight": 1.55,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.14, 0], "size": [0.5, 0.04, 0.5], "color": "metal" },
+        { "mesh": "cone", "at": [0, 0.5, 0], "size": [0.45, 0.7, 0.45], "color": { "mix": ["metal", "white", 0.55]}, "taper": 0.3 },
+        { "mesh": "cone", "at": [0, 0.285, 0], "size": [0.462, 0.27, 0.462], "color": "tint", "taper": 0.736, "glow": 0.35 },
+        { "mesh": "ring", "at": [0, 0.42, 0], "size": [0.335, 0.5, 0.335], "color": { "mix": ["tint", "white", 0.4]}, "glow": 0.5 },
+        { "mesh": "cylinder", "at": [0, 0.98, 0], "size": [0.13, 0.28, 0.13], "color": { "mix": ["metal", "white", 0.55]} },
+        { "mesh": "ring", "at": [0, 1.12, 0], "size": [0.14, 0.9, 0.14], "color": { "mix": ["metal", "white", 0.7]} },
+        { "mesh": "sphere", "at": [0.03, 1.25, 0], "size": [0.045, 0.045, 0.045], "color": { "mix": ["tint", "white", 0.5]}, "glow": 0.4, "repeat": { "count": 2, "step": [-0.06, 0.13, 0]} },
+        { "mesh": "box", "at": [-0.065, 0.6, 0.26], "size": [0.035, 0.08, 0.01], "color": "ok", "rotate": [0, 0, 0.69], "glow": 0.65 },
+        { "mesh": "box", "at": [0.01, 0.635, 0.26], "size": [0.035, 0.17, 0.01], "color": "ok", "rotate": [0, 0, -0.66], "glow": 0.65 }
+      ]
+    },
+    "pipeline": {
+      "family": "delivery",
+      "label": "Build pipeline",
+      "meaning": "Builds, checks and packages the code on every change.",
+      "labelHeight": 1.2,
+      "parts": [
+        { "mesh": "box", "at": [-0.55, 0.2, -0.17], "size": [0.05, 0.17, 0.05], "color": "metal", "repeat": { "count": 2, "step": [1.1, 0, 0]} },
+        { "mesh": "box", "at": [-0.55, 0.2, 0.17], "size": [0.05, 0.17, 0.05], "color": "metal", "repeat": { "count": 2, "step": [1.1, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.3, 0], "size": [1.26, 0.06, 0.4], "color": "dark" },
+        { "mesh": "box", "at": [0, 0.32, -0.215], "size": [1.26, 0.09, 0.03], "color": "metal", "repeat": { "count": 2, "step": [0, 0, 0.43]} },
+        { "mesh": "cylinder", "at": [-0.63, 0.3, 0], "size": [0.045, 0.42, 0.045], "color": { "mix": ["metal", "tint", 0.4]}, "rotate": [1.5708, 0, 0], "repeat": { "count": 2, "step": [1.26, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.62, -0.24], "size": [0.07, 0.62, 0.07], "color": { "mix": ["metal", "tint", 0.4]}, "repeat": { "count": 2, "step": [0, 0, 0.48]} },
+        { "mesh": "box", "at": [0, 0.95, 0], "size": [0.12, 0.08, 0.58], "color": { "mix": ["metal", "tint", 0.5]} },
+        { "mesh": "box", "at": [0, 0.9, 0], "size": [0.08, 0.02, 0.44], "color": "tint", "glow": 0.7 },
+        { "mesh": "box", "at": [-0.4, 0.42, 0], "size": [0.22, 0.18, 0.22], "color": { "mix": ["metal", "tint", 0.15]} },
+        { "mesh": "box", "at": [0.4, 0.42, 0], "size": [0.22, 0.18, 0.22], "color": { "mix": ["tint", "white", 0.35]}, "glow": 0.25 },
+        { "mesh": "sphere", "at": [0.4, 0.53, 0], "size": [0.04, 0.04, 0.04], "color": "ok", "glow": 0.7 }
+      ]
+    },
+    "artifact": {
+      "family": "delivery",
+      "label": "Artifact",
+      "meaning": "A built package, named by its digest so it can't change.",
+      "labelHeight": 1.1,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.47, 0], "size": [0.82, 0.7, 0.66], "color": { "mix": ["metal", "tint", 0.4]} },
+        { "mesh": "box", "at": [0, 0.82, 0], "size": [0.84, 0.02, 0.68], "color": { "mix": ["metal", "tint", 0.55]} },
+        { "mesh": "box", "at": [0, 0.83, 0], "size": [0.18, 0.01, 0.67], "color": { "mix": ["tint", "white", 0.45]}, "glow": 0.15 },
+        { "mesh": "box", "at": [0, 0.68, 0.332], "size": [0.18, 0.28, 0.008], "color": { "mix": ["tint", "white", 0.45]}, "glow": 0.15 },
+        { "mesh": "box", "at": [0.16, 0.36, 0.335], "size": [0.34, 0.2, 0.01], "color": { "mix": ["metal", "white", 0.85]} },
+        { "mesh": "box", "at": [0.04, 0.37, 0.342], "size": [0.014, 0.13, 0.004], "color": "dark", "repeat": { "count": 9, "step": [0.03, 0, 0]} },
+        { "mesh": "box", "at": [0.16, 0.28, 0.342], "size": [0.26, 0.015, 0.004], "color": "dark" },
+        { "mesh": "cylinder", "at": [-0.24, 0.36, 0.336], "size": [0.08, 0.015, 0.08], "color": "gold", "rotate": [1.5708, 0, 0], "glow": 0.35 }
+      ]
+    },
+    "library": {
+      "family": "delivery",
+      "label": "Library",
+      "meaning": "Code shared by several applications.",
+      "labelHeight": 1.15,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.15, 0], "size": [1.2, 0.06, 0.5], "color": "metal" },
+        { "mesh": "box", "at": [-0.57, 0.4, 0], "size": [0.04, 0.5, 0.4], "color": { "mix": ["metal", "tint", 0.3]} },
+        { "mesh": "box", "at": [-0.46, 0.47, 0], "size": [0.14, 0.6, 0.44], "color": { "mix": ["metal", "tint", 0.55]} },
+        { "mesh": "box", "at": [-0.3, 0.43, 0], "size": [0.13, 0.52, 0.42], "color": { "mix": ["metal", "tint", 0.3]} },
+        { "mesh": "box", "at": [-0.15, 0.5, 0], "size": [0.15, 0.66, 0.44], "color": { "mix": ["tint", "white", 0.2]} },
+        { "mesh": "box", "at": [0, 0.45, 0], "size": [0.12, 0.56, 0.4], "color": { "mix": ["metal", "tint", 0.4]} },
+        { "mesh": "box", "at": [0.2, 0.44, 0], "size": [0.13, 0.6, 0.42], "color": { "mix": ["metal", "tint", 0.2]}, "rotate": [0, 0, -0.3] },
+        { "mesh": "box", "at": [-0.46, 0.62, 0.225], "size": [0.1, 0.03, 0.006], "color": { "mix": ["tint", "white", 0.5]}, "glow": 0.3, "repeat": { "count": 4, "step": [0.153, 0, 0]} },
+        { "mesh": "box", "at": [0.5, 0.4, 0], "size": [0.04, 0.5, 0.4], "color": { "mix": ["metal", "tint", 0.3]} }
+      ]
+    },
+    "release": {
+      "family": "delivery",
+      "label": "Release",
+      "meaning": "A version put into an environment.",
+      "labelHeight": 1.75,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.15, 0], "size": [0.5, 0.07, 0.5], "color": "metal" },
+        { "mesh": "ring", "at": [0, 0.19, 0], "size": [0.42, 0.6, 0.42], "color": "tint", "glow": 0.45 },
+        { "mesh": "cone", "at": [0, 0.22, 0], "size": [0.1, 0.16, 0.1], "color": { "mix": ["gold", "white", 0.3]}, "rotate": [3.1416, 0, 0], "glow": 0.75 },
+        { "mesh": "cone", "at": [0, 0.34, 0], "size": [0.12, 0.1, 0.12], "color": "metal", "taper": 0.7 },
+        { "mesh": "cylinder", "at": [0, 0.78, 0], "size": [0.17, 0.8, 0.17], "color": { "mix": ["metal", "white", 0.5]} },
+        { "mesh": "cone", "at": [0, 1.33, 0], "size": [0.17, 0.3, 0.17], "color": { "mix": ["tint", "white", 0.2]}, "glow": 0.2 },
+        { "mesh": "ring", "at": [0, 0.62, 0], "size": [0.175, 0.8, 0.175], "color": "tint", "glow": 0.45 },
+        { "mesh": "cylinder", "at": [0, 0.95, 0.16], "size": [0.06, 0.03, 0.06], "color": { "mix": ["dark", "tint", 0.5]}, "rotate": [1.5708, 0, 0], "glow": 0.4 },
+        { "mesh": "ring", "at": [0, 0.95, 0.17], "size": [0.065, 0.6, 0.065], "color": "metal", "rotate": [1.5708, 0, 0] },
+        { "mesh": "wedge", "at": [-0.27, 0.45, 0], "size": [0.2, 0.3, 0.04], "color": { "mix": ["metal", "tint", 0.45]}, "apex": 1 },
+        { "mesh": "wedge", "at": [0.27, 0.45, 0], "size": [0.2, 0.3, 0.04], "color": { "mix": ["metal", "tint", 0.45]}, "apex": 0 },
+        { "mesh": "wedge", "at": [0, 0.45, 0.27], "size": [0.2, 0.3, 0.04], "color": { "mix": ["metal", "tint", 0.45]}, "rotate": [0, -1.5708, 0], "apex": 0 }
+      ]
+    },
+    "source": {
+      "family": "delivery",
+      "label": "Source code",
+      "meaning": "The code as written, at one revision.",
+      "labelHeight": 1.25,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.17, 0], "size": [1.1, 0.1, 0.42], "color": { "mix": ["metal", "tint", 0.2]} },
+        { "mesh": "box", "at": [0, 0.24, 0.1], "size": [0.8, 0.015, 0.015], "color": "tint", "glow": 0.3 },
+        { "mesh": "sphere", "at": [-0.4, 0.25, 0.1], "size": [0.04, 0.04, 0.04], "color": "tint", "glow": 0.5, "repeat": { "count": 4, "step": [0.27, 0, 0]} },
+        { "mesh": "box", "at": [-0.31, 0.73, 0], "size": [0.36, 0.1, 0.14], "color": { "mix": ["tint", "white", 0.3]}, "rotate": [0, 0, 0.868], "glow": 0.45 },
+        { "mesh": "box", "at": [-0.31, 0.47, 0], "size": [0.36, 0.1, 0.14], "color": { "mix": ["tint", "white", 0.3]}, "rotate": [0, 0, -0.868], "glow": 0.45 },
+        { "mesh": "box", "at": [0, 0.6, 0], "size": [0.1, 0.64, 0.14], "color": { "mix": ["tint", "white", 0.5]}, "rotate": [0, 0, -0.261], "glow": 0.55 },
+        { "mesh": "box", "at": [0.31, 0.73, 0], "size": [0.36, 0.1, 0.14], "color": { "mix": ["tint", "white", 0.3]}, "rotate": [0, 0, -0.868], "glow": 0.45 },
+        { "mesh": "box", "at": [0.31, 0.47, 0], "size": [0.36, 0.1, 0.14], "color": { "mix": ["tint", "white", 0.3]}, "rotate": [0, 0, 0.868], "glow": 0.45 },
+        { "mesh": "box", "at": [0.32, 0.17, 0.215], "size": [0.3, 0.06, 0.01], "color": { "mix": ["metal", "white", 0.6]} },
+        { "mesh": "box", "at": [0.32, 0.17, 0.222], "size": [0.2, 0.02, 0.004], "color": "dark" }
+      ]
+    },
+    "bulkhead": {
+      "family": "delivery",
+      "label": "Bulkhead",
+      "meaning": "Keeps one part's load from sinking the others.",
+      "labelHeight": 1.15,
+      "parts": [
+        { "mesh": "hex", "at": [0, 0.3, 0], "size": [0.62, 0.34, 0.3], "color": { "mix": ["metal", "tint", 0.3]} },
+        { "mesh": "hex", "at": [0, 0.475, 0], "size": [0.64, 0.03, 0.31], "color": "metal" },
+        { "mesh": "hex", "at": [0, 0.492, 0], "size": [0.58, 0.01, 0.27], "color": "dark" },
+        { "mesh": "box", "at": [-0.24, 0.7, 0], "size": [0.03, 0.42, 0.44], "color": { "mix": ["metal", "tint", 0.5]}, "repeat": { "count": 3, "step": [0.24, 0, 0]} },
+        { "mesh": "box", "at": [0.35, 0.6, 0], "size": [0.2, 0.2, 0.26], "color": { "mix": ["tint", "white", 0.2]}, "glow": 0.45 },
+        { "mesh": "box", "at": [-0.24, 0.92, 0], "size": [0.05, 0.03, 0.46], "color": "tint", "glow": 0.5, "repeat": { "count": 3, "step": [0.24, 0, 0]} }
+      ]
+    },
+    "identity": {
+      "family": "security",
+      "label": "Identity",
+      "meaning": "Says who a person or a workload is.",
+      "labelHeight": 1.55,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.15, 0], "size": [0.5, 0.06, 0.3], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.68, 0], "size": [0.72, 0.96, 0.04], "color": { "mix": ["metal", "white", 0.75]} },
+        { "mesh": "box", "at": [0, 1.06, 0.022], "size": [0.72, 0.14, 0.006], "color": "tint", "glow": 0.35 },
+        { "mesh": "box", "at": [0, 0.78, 0.024], "size": [0.32, 0.36, 0.006], "color": { "mix": ["metal", "tint", 0.4]} },
+        { "mesh": "sphere", "at": [0, 0.83, 0.03], "size": [0.07, 0.08, 0.02], "color": { "mix": ["metal", "white", 0.4]} },
+        { "mesh": "sphere", "at": [0, 0.65, 0.03], "size": [0.12, 0.06, 0.02], "color": { "mix": ["metal", "white", 0.4]} },
+        { "mesh": "box", "at": [0, 0.47, 0.024], "size": [0.46, 0.04, 0.006], "color": "dark" },
+        { "mesh": "box", "at": [0, 0.39, 0.024], "size": [0.32, 0.03, 0.006], "color": "metal" },
+        { "mesh": "box", "at": [-0.22, 0.28, 0.024], "size": [0.1, 0.08, 0.006], "color": "gold" },
+        { "mesh": "box", "at": [0, 1.2, 0], "size": [0.14, 0.06, 0.04], "color": "metal" },
+        { "mesh": "ring", "at": [0, 1.27, 0], "size": [0.07, 0.6, 0.07], "color": "metal", "rotate": [1.5708, 0, 0] }
+      ]
+    },
+    "key": {
+      "family": "security",
+      "label": "Key",
+      "meaning": "Grants a specific permission or scope.",
+      "labelHeight": 1.55,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.14, 0], "size": [0.25, 0.05, 0.25], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.52, 0], "size": [0.08, 0.66, 0.06], "color": { "mix": ["metal", "white", 0.5]} },
+        { "mesh": "box", "at": [0.09, 0.28, 0], "size": [0.12, 0.06, 0.05], "color": { "mix": ["metal", "white", 0.5]} },
+        { "mesh": "box", "at": [0.07, 0.4, 0], "size": [0.08, 0.06, 0.05], "color": { "mix": ["metal", "white", 0.5]} },
+        { "mesh": "box", "at": [0.1, 0.52, 0], "size": [0.14, 0.06, 0.05], "color": { "mix": ["metal", "white", 0.5]} },
+        { "mesh": "box", "at": [0, 0.84, 0], "size": [0.14, 0.06, 0.07], "color": { "mix": ["metal", "white", 0.5]} },
+        { "mesh": "cylinder", "at": [0, 1.07, 0], "size": [0.24, 0.07, 0.24], "color": { "mix": ["metal", "white", 0.5]}, "rotate": [1.5708, 0, 0] },
+        { "mesh": "cylinder", "at": [0, 1.07, 0], "size": [0.1, 0.08, 0.1], "color": "dark", "rotate": [1.5708, 0, 0] },
+        { "mesh": "ring", "at": [0, 1.07, 0.04], "size": [0.17, 0.5, 0.17], "color": "tint", "rotate": [1.5708, 0, 0], "glow": 0.5 },
+        { "mesh": "box", "at": [0.2, 1, 0], "size": [0.12, 0.012, 0.012], "color": "metal", "rotate": [0, 0, -0.6] },
+        { "mesh": "box", "at": [0.3, 0.92, 0.02], "size": [0.22, 0.14, 0.02], "color": { "mix": ["tint", "white", 0.4]}, "rotate": [0, 0, -0.3], "glow": 0.3 }
+      ]
+    },
+    "check": {
+      "family": "security",
+      "label": "Check",
+      "meaning": "Decides whether something may continue.",
+      "labelHeight": 1.9,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.19, 0], "size": [0.48, 0.2, 0.48], "color": "metal" },
+        { "mesh": "hex", "at": [0, 1.02, 0], "size": [0.68, 0.2, 0.78], "color": { "mix": ["metal", "tint", 0.5]}, "rotate": [1.5708, 0, 0] },
+        { "mesh": "hex", "at": [0, 1.02, 0.115], "size": [0.53, 0.04, 0.61], "color": { "mix": ["dark", "tint", 0.18]}, "rotate": [1.5708, 0, 0] },
+        { "mesh": "box", "at": [-0.17, 0.92, 0.18], "size": [0.13, 0.39, 0.06], "color": { "mix": ["tint", "white", 0.6]}, "rotate": [0, 0, 0.75], "glow": 0.5 },
+        { "mesh": "box", "at": [0.13, 1.04, 0.18], "size": [0.13, 0.64, 0.06], "color": { "mix": ["tint", "white", 0.6]}, "rotate": [0, 0, -0.65], "glow": 0.5 }
+      ]
+    },
+    "gate": {
+      "family": "security",
+      "label": "Gate",
+      "meaning": "A point where work stops until it is admitted.",
+      "labelHeight": 1.2,
+      "parts": [
+        { "mesh": "box", "at": [-0.42, 0.45, 0], "size": [0.28, 0.66, 0.3], "color": { "mix": ["metal", "tint", 0.3]} },
+        { "mesh": "box", "at": [-0.42, 0.8, 0], "size": [0.32, 0.04, 0.34], "color": "metal" },
+        { "mesh": "box", "at": [-0.42, 0.4, 0.155], "size": [0.18, 0.3, 0.01], "color": "dark" },
+        { "mesh": "sphere", "at": [-0.42, 0.88, 0], "size": [0.06, 0.06, 0.06], "color": "warn", "glow": 0.65 },
+        { "mesh": "cylinder", "at": [-0.42, 0.66, 0.17], "size": [0.07, 0.06, 0.07], "color": "metal", "rotate": [1.5708, 0, 0] },
+        { "mesh": "box", "at": [0.18, 0.66, 0.2], "size": [1.1, 0.07, 0.04], "color": { "mix": ["metal", "white", 0.75]} },
+        { "mesh": "box", "at": [0, 0.66, 0.222], "size": [0.1, 0.072, 0.006], "color": "tint", "glow": 0.5, "repeat": { "count": 4, "step": [0.22, 0, 0]} },
+        { "mesh": "box", "at": [0.66, 0.38, 0.2], "size": [0.04, 0.5, 0.04], "color": "metal" }
+      ]
+    },
+    "telemetry": {
+      "family": "observability",
+      "label": "Telemetry",
+      "meaning": "Traces and logs that show what a request did.",
+      "labelHeight": 1.3,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.15, 0], "size": [1, 0.06, 0.4], "color": "metal" },
+        { "mesh": "box", "at": [-0.45, 0.62, 0], "size": [0.04, 0.9, 0.04], "color": "metal" },
+        { "mesh": "box", "at": [0.05, 0.3, 0], "size": [1, 0.02, 0.02], "color": { "mix": ["metal", "white", 0.4]} },
+        { "mesh": "box", "at": [-0.4, 0.32, 0], "size": [0.012, 0.05, 0.012], "color": { "mix": ["metal", "white", 0.4]}, "repeat": { "count": 5, "step": [0.22, 0, 0]} },
+        { "mesh": "box", "at": [-0.15, 1, 0], "size": [0.6, 0.08, 0.18], "color": { "mix": ["tint", "white", 0.3]}, "glow": 0.35 },
+        { "mesh": "box", "at": [-0.06, 0.86, 0], "size": [0.42, 0.08, 0.18], "color": { "mix": ["tint", "white", 0.15]}, "glow": 0.3 },
+        { "mesh": "box", "at": [0.08, 0.72, 0], "size": [0.3, 0.08, 0.18], "color": "tint", "glow": 0.3 },
+        { "mesh": "box", "at": [0.2, 0.58, 0], "size": [0.36, 0.08, 0.18], "color": { "mix": ["metal", "tint", 0.5]} },
+        { "mesh": "box", "at": [0.16, 0.44, 0], "size": [0.14, 0.08, 0.18], "color": { "mix": ["tint", "white", 0.4]}, "glow": 0.35 }
+      ]
+    },
+    "dashboard": {
+      "family": "observability",
+      "label": "Status view",
+      "meaning": "A screen people watch to see the current state.",
+      "labelHeight": 1.5,
+      "parts": [
+        { "mesh": "box", "at": [-0.42, 0.135, -0.05], "size": [0.08, 0.03, 0.3], "color": "metal", "repeat": { "count": 2, "step": [0.84, 0, 0]} },
+        { "mesh": "box", "at": [-0.42, 0.32, -0.05], "size": [0.05, 0.4, 0.05], "color": "metal", "repeat": { "count": 2, "step": [0.84, 0, 0]} },
+        { "mesh": "box", "at": [0, 0.88, -0.05], "size": [1.3, 0.76, 0.07], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.88, -0.012], "size": [1.22, 0.68, 0.01], "color": { "mix": ["dark", "tint", 0.15]} },
+        { "mesh": "ring", "at": [-0.38, 1, -0.002], "size": [0.13, 0.9, 0.13], "color": "ok", "rotate": [1.5708, 0, 0], "glow": 0.6 },
+        { "mesh": "box", "at": [-0.38, 1, -0.004], "size": [0.08, 0.04, 0.004], "color": { "mix": ["metal", "white", 0.6]} },
+        { "mesh": "box", "at": [0.08, 1.08, -0.004], "size": [0.34, 0.16, 0.004], "color": { "mix": ["tint", "white", 0.2]}, "glow": 0.35 },
+        { "mesh": "box", "at": [0.42, 1.08, -0.004], "size": [0.26, 0.16, 0.004], "color": "warn", "glow": 0.4 },
+        { "mesh": "box", "at": [0, 0.7, -0.004], "size": [0.05, 0.12, 0.004], "color": "tint", "glow": 0.4, "repeat": { "count": 7, "step": [0.09, 0, 0]} },
+        { "mesh": "sphere", "at": [-0.48, 0.66, 0], "size": [0.03, 0.03, 0.012], "color": "ok", "glow": 0.6, "repeat": { "count": 3, "step": [0.09, 0, 0]} }
+      ]
+    },
+    "gauge": {
+      "family": "observability",
+      "label": "Measure",
+      "meaning": "A number the team watches, such as an SLO or an error budget.",
+      "labelHeight": 1.5,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.15, 0], "size": [0.6, 0.06, 0.36], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.26, 0], "size": [0.1, 0.18, 0.1], "color": "metal" },
+        { "mesh": "cylinder", "at": [0, 0.72, 0], "size": [0.46, 0.18, 0.46], "color": { "mix": ["metal", "tint", 0.3]}, "rotate": [1.5708, 0, 0] },
+        { "mesh": "ring", "at": [0, 0.72, 0.09], "size": [0.465, 0.6, 0.465], "color": "metal", "rotate": [1.5708, 0, 0] },
+        { "mesh": "cylinder", "at": [0, 0.72, 0.095], "size": [0.4, 0.01, 0.4], "color": { "mix": ["dark", "tint", 0.15]}, "rotate": [1.5708, 0, 0] },
+        { "mesh": "box", "at": [-0.26, 0.87, 0.102], "size": [0.04, 0.1, 0.01], "color": "ok", "rotate": [0, 0, 1.047], "glow": 0.5 },
+        { "mesh": "box", "at": [-0.15, 0.98, 0.102], "size": [0.04, 0.1, 0.01], "color": "ok", "rotate": [0, 0, 0.524], "glow": 0.5 },
+        { "mesh": "box", "at": [0, 1.02, 0.102], "size": [0.04, 0.1, 0.01], "color": "tint", "glow": 0.5 },
+        { "mesh": "box", "at": [0.15, 0.98, 0.102], "size": [0.04, 0.1, 0.01], "color": "warn", "rotate": [0, 0, -0.524], "glow": 0.5 },
+        { "mesh": "box", "at": [0.26, 0.87, 0.102], "size": [0.04, 0.1, 0.01], "color": "warn", "rotate": [0, 0, -1.047], "glow": 0.5 },
+        { "mesh": "box", "at": [0.077, 0.812, 0.105], "size": [0.025, 0.24, 0.008], "color": { "mix": ["metal", "white", 0.85]}, "rotate": [0, 0, -0.7], "glow": 0.3 },
+        { "mesh": "cylinder", "at": [0, 0.72, 0.11], "size": [0.04, 0.02, 0.04], "color": "tint", "rotate": [1.5708, 0, 0], "glow": 0.5 },
+        { "mesh": "box", "at": [0, 0.56, 0.102], "size": [0.18, 0.06, 0.005], "color": { "mix": ["tint", "white", 0.4]}, "glow": 0.45 }
+      ]
+    },
+    "probe": {
+      "family": "observability",
+      "label": "Probe",
+      "meaning": "A check that asks a workload whether it is alive or ready.",
+      "labelHeight": 1.3,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.14, 0], "size": [0.3, 0.05, 0.3], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.3, 0], "size": [0.06, 0.28, 0.06], "color": "metal" },
+        { "mesh": "sphere", "at": [-0.14, 0.86, 0], "size": [0.2, 0.2, 0.16], "color": { "mix": ["tint", "white", 0.15]}, "glow": 0.3, "repeat": { "count": 2, "step": [0.28, 0, 0]} },
+        { "mesh": "cone", "at": [0, 0.6, 0], "size": [0.3, 0.4, 0.16], "color": { "mix": ["tint", "white", 0.15]}, "rotate": [3.1416, 0, 0], "glow": 0.3 },
+        { "mesh": "box", "at": [-0.32, 0.78, 0.19], "size": [0.2, 0.025, 0.01], "color": "ok", "glow": 0.6 },
+        { "mesh": "box", "at": [-0.17, 0.88, 0.19], "size": [0.025, 0.224, 0.01], "color": "ok", "rotate": [0, 0, -0.464], "glow": 0.6 },
+        { "mesh": "box", "at": [-0.06, 0.79, 0.19], "size": [0.025, 0.4, 0.01], "color": "ok", "rotate": [0, 0, 0.305], "glow": 0.6 },
+        { "mesh": "box", "at": [0.04, 0.69, 0.19], "size": [0.025, 0.197, 0.01], "color": "ok", "rotate": [0, 0, -0.418], "glow": 0.6 },
+        { "mesh": "box", "at": [0.25, 0.78, 0.19], "size": [0.34, 0.025, 0.01], "color": "ok", "glow": 0.6 }
+      ]
+    },
+    "partner": {
+      "family": "external",
+      "label": "Partner",
+      "meaning": "Another organization's system you depend on.",
+      "labelHeight": 1.95,
+      "parts": [
+        { "mesh": "box", "at": [-0.45, 0.4, 0.05], "size": [0.32, 0.56, 0.46], "color": { "mix": ["metal", "tint", 0.12]} },
+        { "mesh": "box", "at": [-0.45, 0.48, 0.282], "size": [0.22, 0.05, 0.01], "color": { "mix": ["tint", "white", 0.35]}, "glow": 0.35, "repeat": { "count": 3, "step": [0, -0.1, 0]} },
+        { "mesh": "box", "at": [0.08, 0.78, 0], "size": [0.62, 1.32, 0.56], "color": { "mix": ["metal", "tint", 0.25]} },
+        { "mesh": "box", "at": [-0.1, 0.86, 0.285], "size": [0.1, 0.9, 0.01], "color": { "mix": ["tint", "white", 0.35]}, "glow": 0.4, "repeat": { "count": 3, "step": [0.18, 0, 0]} },
+        { "mesh": "box", "at": [0.08, 0.5, 0.29], "size": [0.6, 0.02, 0.01], "color": "metal", "repeat": { "count": 6, "step": [0, 0.15, 0]} },
+        { "mesh": "box", "at": [0.08, 0.24, 0.285], "size": [0.2, 0.22, 0.01], "color": "dark" },
+        { "mesh": "box", "at": [0.08, 1.46, 0], "size": [0.66, 0.04, 0.6], "color": "metal" },
+        { "mesh": "cylinder", "at": [0.23, 1.62, 0], "size": [0.015, 0.3, 0.015], "color": "metal" },
+        { "mesh": "sphere", "at": [0.23, 1.78, 0], "size": [0.03, 0.03, 0.03], "color": "warn", "glow": 0.7 }
+      ]
+    }
+  }
+}

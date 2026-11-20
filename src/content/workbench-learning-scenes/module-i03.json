@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "module-i03",
+  "objects": {
+    "legacy": "legacy",
+    "mapping": "router",
+    "canonical": "contract",
+    "ledger": "database",
+    "live": "partner",
+    "contract": "contract",
+    "simulator": "emulator"
+  }
+}

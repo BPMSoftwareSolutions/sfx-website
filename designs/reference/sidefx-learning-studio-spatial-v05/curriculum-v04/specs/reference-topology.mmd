@@ -1,0 +1,20 @@
+flowchart TD
+  Store[Store or partner client] --> API[Published API and request admission]
+  API --> Auth[Authentication and domain authorization]
+  Auth --> Claim[Durable submission claim]
+  Claim --> FX[Admitted external provider effect]
+  FX --> Confirm[Partner confirmation / reconciliation]
+  Confirm --> Status[Authorized status read]
+  Claim --> Status
+  Cache[(Derived cache)] -.-> Status
+  Evidence[(Receipts, trace and immutable artifact refs)] -.-> Claim
+  Evidence -.-> FX
+  Evidence -.-> Confirm
+  Apigee[Apigee as candidate gateway] -. provides API mechanics .-> API
+  GKE[GKE or alternative runtime] -. realizes workload .-> Claim
+  Spanner[Spanner candidate] -. stores transactional claim .-> Claim
+  Memorystore[Memorystore candidate] -. derived state .-> Cache
+  GCS[Cloud Storage candidate] -. artifact bytes .-> Evidence
+  Terraform[Terraform] -. provisions chosen infrastructure .-> GKE
+  Helm[Helm] -. packages Kubernetes workload .-> GKE
+  CICD[CI/CD promotion] -. applies release policy .-> GKE

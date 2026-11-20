@@ -1,0 +1,510 @@
+{
+  "$comment": "The spatial reveal package as delivered on 2026-11-19 (a ZIP extracted into this folder). Kept files are in handoff/ unchanged; a held file was removed because the repository already has its exact bytes at heldAt. scripts/handoff.mjs wrote this and checks it (--check).",
+  "delivered": "2026-11-19",
+  "files": [
+    {
+      "path": "CODE-REVELATION-CONTRACT.md",
+      "bytes": 20516,
+      "sha256": "80c8e88f78ed7421edd3501cbaac382c0af11591048ba292a7dd9ecfb15a68da",
+      "heldAt": {
+        "commit": "f0e8858",
+        "path": "designs/learning-studio/CODE-REVELATION-CONTRACT.md"
+      }
+    },
+    {
+      "path": "COURSE.md",
+      "bytes": 32262,
+      "sha256": "81a35ca72f15352c236a4b2325eef65e52a806142e2c32cbfae0dc211b1149d3",
+      "kept": true
+    },
+    {
+      "path": "DESIGN.md",
+      "bytes": 21587,
+      "sha256": "f2bb09e915c2580777a457995f10399c03fb81de708c2d015d29c81f2a308228",
+      "kept": true
+    },
+    {
+      "path": "FILE-MANIFEST.json",
+      "bytes": 6431,
+      "sha256": "9ce343babded817064fce7e884f19f0e3e0b7c097834d3f02dd295a134dc3a52",
+      "kept": true
+    },
+    {
+      "path": "INTEGRATION.md",
+      "bytes": 11764,
+      "sha256": "d9e309a41123d69938e7d4912fe4d4eed8205095d1f304a947916dea2b05f39c",
+      "kept": true
+    },
+    {
+      "path": "PRINCIPAL-CAPSTONE.md",
+      "bytes": 6357,
+      "sha256": "d70b80e8c74da6e818fad274c461b5727b51c38f418373882a5a26d0ee6c0260",
+      "heldAt": {
+        "commit": "a0a1379",
+        "path": "designs/learning-studio/PRINCIPAL-CAPSTONE.md"
+      }
+    },
+    {
+      "path": "PRINCIPAL-PATH.md",
+      "bytes": 14990,
+      "sha256": "adcd8f74a6f9147601e7763efb3b5fc8ebbf8fd911474529614335649ab06e45",
+      "heldAt": {
+        "commit": "a0a1379",
+        "path": "designs/learning-studio/PRINCIPAL-PATH.md"
+      }
+    },
+    {
+      "path": "README.md",
+      "bytes": 5080,
+      "sha256": "e82045f96743145e54263aa58f7d95327e667d4bbbc284563e7f635697a6869f",
+      "kept": true
+    },
+    {
+      "path": "RELIABILITY-CASES.md",
+      "bytes": 11920,
+      "sha256": "604014052c35094170cb6bb21c3ba1e8bf3448489dd1e72a7c1db183ab456805",
+      "kept": true
+    },
+    {
+      "path": "SPATIAL-REVEAL-HANDOFF.md",
+      "bytes": 12586,
+      "sha256": "fe349ed0b16837e753e0df9329e13576f488c2d3def6f162267b830751e5b8a2",
+      "kept": true
+    },
+    {
+      "path": "START-HERE.txt",
+      "bytes": 286,
+      "sha256": "c2246ec83b79c78feff4a1127707f4e490efb3d8667b48a001d7557c880089cf",
+      "kept": true
+    },
+    {
+      "path": "contracts/course-outline.draft.schema.json",
+      "bytes": 2395,
+      "sha256": "ab8ae18d9a3ee5bc908f99435555878fce173afafef320d776addcc81a5766ce",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/learning-studio/contracts/course-outline.draft.schema.json"
+      }
+    },
+    {
+      "path": "contracts/incident-cases.draft.schema.json",
+      "bytes": 2236,
+      "sha256": "d0b85e0c6aa47ceeb8b8d82650bab495a71ed3aafda5318896043b228dc49938",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/learning-studio/contracts/incident-cases.draft.schema.json"
+      }
+    },
+    {
+      "path": "contracts/principal-path.draft.schema.json",
+      "bytes": 5845,
+      "sha256": "af9fe82c5d1b2b2ebec1fd1c25ffbd0cf80628d6140160b7f15915e30941dca4",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/learning-studio/contracts/principal-path.draft.schema.json"
+      }
+    },
+    {
+      "path": "contracts/review-artifact.draft.schema.json",
+      "bytes": 1715,
+      "sha256": "a8bc1135033c23ad642e75b3f772975c4a5b24a5c791d1725b89e0e1866b1e35",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/learning-studio/contracts/review-artifact.draft.schema.json"
+      }
+    },
+    {
+      "path": "contracts/screen-facts.draft.schema.json",
+      "bytes": 905,
+      "sha256": "fcc8a21ea3f4a4c6d7f22f1abae9574d64e63805083c707761d2a409ac7524ce",
+      "kept": true
+    },
+    {
+      "path": "course-outline.json",
+      "bytes": 20593,
+      "sha256": "6cdac08374d00843e8bd5db2b8fac16682c74a2ce20f39bdfa1a54ab58209324",
+      "heldAt": {
+        "commit": "a0a1379",
+        "path": "designs/learning-studio/course-outline.json"
+      }
+    },
+    {
+      "path": "curriculum-v04/INTEGRATION-HANDOFF.md",
+      "bytes": 8201,
+      "sha256": "92e403e9db577ebc61c69a7bb7978414b723cc8f3255b4a2ad19c3efebac7410",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/INTEGRATION-HANDOFF.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/LEARNING-ARCHITECTURE.md",
+      "bytes": 8834,
+      "sha256": "a2704fb046738ae8f872e69cdfcc0f5added1d4af550f0d445c100ceaba446a3",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/LEARNING-ARCHITECTURE.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/MANIFEST.json",
+      "bytes": 3418,
+      "sha256": "94e142e0dae2dcf0085c9b97ee3b73c3998f22a91446064a366600601df5cddb",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/MANIFEST.json"
+      }
+    },
+    {
+      "path": "curriculum-v04/NATURAL-TECHNICAL-INSTRUCTION.md",
+      "bytes": 2393,
+      "sha256": "3366920d0ace77122e464a166a1f89da2ad0f6f15f1adbbaaf6b7ea5d32afc43",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/NATURAL-TECHNICAL-INSTRUCTION.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/README.md",
+      "bytes": 5330,
+      "sha256": "a660125462f1cc46f06130e3fd25fde1955a3d98614d4344ee94cfaa629efbf1",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/README.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/acceptance/ACCEPTANCE.md",
+      "bytes": 7405,
+      "sha256": "98734740c8a6a4fe9eb1acf7c41c789e9a190cb78741f4690494fe5c4a61745f",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/acceptance/ACCEPTANCE.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/labs/01-apigee-oauth-trust-boundary.md",
+      "bytes": 6185,
+      "sha256": "1df3356bd366ff3f1629c9f08ee2e4d552c82e06d273eaf0253bf4cadbf768e3",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/labs/01-apigee-oauth-trust-boundary.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/labs/02-spanner-memorystore-reconciliation.md",
+      "bytes": 5785,
+      "sha256": "95b131cd335c4bec66a43e128956273f2b569c2c9abc1eb5fcfefb141933e5f2",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/labs/02-spanner-memorystore-reconciliation.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/labs/03-gke-helm-release-recovery.md",
+      "bytes": 5019,
+      "sha256": "8861aa48217d68856ccd93ccd9b8467cd17d431d33f902a23ee04e46df3342ec",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/labs/03-gke-helm-release-recovery.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/labs/04-jvm-slo-incident-diagnosis.md",
+      "bytes": 5832,
+      "sha256": "79a81066d32e42217f0095043342f1e5148f3f54cf7c905bc67c966c1ba004af",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/labs/04-jvm-slo-incident-diagnosis.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/labs/05-terraform-helm-ci-governance.md",
+      "bytes": 6091,
+      "sha256": "3b16dfd8268f4d2af5bb8ba493cdd7df5bf2a764149c3d658b65ef66dff2eae7",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/labs/05-terraform-helm-ci-governance.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/paths/cross-language-engineering.md",
+      "bytes": 3579,
+      "sha256": "45ae3c6905f42d9f47bba77a24b6648e041f2d9eb701342e0636eae5bf5d371e",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/paths/cross-language-engineering.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/paths/enterprise-integration-security.md",
+      "bytes": 8472,
+      "sha256": "4fc1b6e63ad61d7b6720b84af12a1a7bfc67ca84b8a10788bad481e36c67f8bc",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/paths/enterprise-integration-security.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/paths/gcp-platform-engineering.md",
+      "bytes": 14369,
+      "sha256": "a1938562934d62711bca0e6a5a993494e49783407b977b1a2df474d846da5cd6",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/paths/gcp-platform-engineering.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/paths/modernization-governance.md",
+      "bytes": 6772,
+      "sha256": "2fde63055c99898b1cca4796032cc68b8f0af82c3f604ae4fa0ed56afe6a40d0",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/paths/modernization-governance.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/paths/reliability-performance.md",
+      "bytes": 6744,
+      "sha256": "65bb6d985ef9e400eec6747b70e5baa0928f89281a2b52b1ac2e33d9f88b05cb",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/paths/reliability-performance.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/references/OFFICIAL-SOURCES.md",
+      "bytes": 5174,
+      "sha256": "38c60a595630accbf5ca5896ad340c8bebe15dfb781d5c13cff2acd6794ce5e7",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/references/OFFICIAL-SOURCES.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/specs/README.md",
+      "bytes": 1191,
+      "sha256": "964aa68794be6e55ab00a9f1667dc746dc4c45d29bc66009e71b99ef0fb2ab02",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/specs/README.md"
+      }
+    },
+    {
+      "path": "curriculum-v04/specs/curriculum.json",
+      "bytes": 56175,
+      "sha256": "af1ab8a58705506c221721f7b9a897891f242e19a8a49e05bd3675a69e7848fe",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/specs/curriculum.json"
+      }
+    },
+    {
+      "path": "curriculum-v04/specs/reference-topology.mmd",
+      "bytes": 1019,
+      "sha256": "1c5f4bfe3efa9a2d5a1c8e4765bda5b8b50a9f9bc83514c30bc9dae752634e92",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/specs/reference-topology.mmd"
+      }
+    },
+    {
+      "path": "curriculum-v04/specs/retail-settlement.feature",
+      "bytes": 2514,
+      "sha256": "1c286cb36223bfca548e1a0ad28cd422c9bbb687eb8535c72eec3bae8cadb809",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/sidefx-learning-studio-enterprise-v04/specs/retail-settlement.feature"
+      }
+    },
+    {
+      "path": "design-data.js",
+      "bytes": 24329,
+      "sha256": "11016d6f95e4c50d3a0eb9616e5c5a98a7d644aacaf3298ef5321cd11c4e27a4",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/learning-studio/design-data.js"
+      }
+    },
+    {
+      "path": "design-gallery.html",
+      "bytes": 10287,
+      "sha256": "363143a99f8ccf45cbc21b40b74d32b53878ca490d56410796ac23c668f11aca",
+      "kept": true
+    },
+    {
+      "path": "incident-cases.json",
+      "bytes": 4483,
+      "sha256": "f892ce46b5fea84ea56431d7c612da7a555c817cd993abab2c4a6177189d843f",
+      "kept": true
+    },
+    {
+      "path": "index.html",
+      "bytes": 379,
+      "sha256": "eb805c3e63d5a42c10cf51e4fcd465ab5fa39f30e6afaa916961ae28331ddbc8",
+      "kept": true
+    },
+    {
+      "path": "preview-compare.png",
+      "bytes": 139384,
+      "sha256": "de5b9f58b5bccf6de00d3a7e40ef4cc1f6bf787bd937e6c62965c7735f4d67b2",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/learning-studio/preview-compare.png"
+      }
+    },
+    {
+      "path": "preview-incident.png",
+      "bytes": 156637,
+      "sha256": "86b633b564a893dea7716e4eeac3551886a6e5d8a037b0a8668c0c749f56ebfb",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/learning-studio/preview-incident.png"
+      }
+    },
+    {
+      "path": "preview-lesson.png",
+      "bytes": 167287,
+      "sha256": "c04ac11bf9ce7d9df14903a47acedec42b499fa64ac7c8b94d082541a5093cd5",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/learning-studio/preview-lesson.png"
+      }
+    },
+    {
+      "path": "preview-mobile-v02.png",
+      "bytes": 68806,
+      "sha256": "d9ac79a70e33baf75be432f43a37eca1461f379cd37a580185e237f8abf4e432",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/learning-studio/preview-mobile-v02.png"
+      }
+    },
+    {
+      "path": "preview-mobile.png",
+      "bytes": 54786,
+      "sha256": "55f13b6c0a18b2b761158b47ee51e969127c80debe25fa71fa0d8919afe27fd1",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/learning-studio/preview-mobile.png"
+      }
+    },
+    {
+      "path": "preview-modernization.png",
+      "bytes": 118082,
+      "sha256": "b27c50572daafed94f82640095d203519e587d05b88471a165e7b51d7ea4b8d5",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/learning-studio/preview-modernization.png"
+      }
+    },
+    {
+      "path": "preview-principal.png",
+      "bytes": 139955,
+      "sha256": "d63f8e6d865add80c624e08e7430b80f5df57650ce7361389064743fad3c98bd",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/learning-studio/preview-principal.png"
+      }
+    },
+    {
+      "path": "preview-review.png",
+      "bytes": 134783,
+      "sha256": "92869cd56d325a512d78b3c44360fbd80e7e08a54db27b9396d3156494b76262",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/learning-studio/preview-review.png"
+      }
+    },
+    {
+      "path": "principal-path.json",
+      "bytes": 26362,
+      "sha256": "1f93974e7a84d4418688c7dde126377ee962a652db5f6819bf66e4fa4bbda29a",
+      "heldAt": {
+        "commit": "a0a1379",
+        "path": "designs/learning-studio/principal-path.json"
+      }
+    },
+    {
+      "path": "principal.css",
+      "bytes": 9358,
+      "sha256": "b77e6ede1770f00e2dde4824ef420612e3399c97bac140ac638b64123e5f74f7",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/learning-studio/principal.css"
+      }
+    },
+    {
+      "path": "principal.js",
+      "bytes": 10663,
+      "sha256": "fbca82174d6ae0e187b870f9b6e1d67fe2ee783cb478d91bb57e55b64d8a9274",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/learning-studio/principal.js"
+      }
+    },
+    {
+      "path": "screen-facts.json",
+      "bytes": 5429,
+      "sha256": "6b6643cba5c953a5247d77a1a4934a72f1c175a4d40e61933f772c14f14e935c",
+      "kept": true
+    },
+    {
+      "path": "scripts/verify-design.mjs",
+      "bytes": 3655,
+      "sha256": "017b2e4b585941cbf26ada921e8c019fb5474669799c8384dd25eda998d30b53",
+      "kept": true
+    },
+    {
+      "path": "scripts/verify-spatial-reveal.mjs",
+      "bytes": 7658,
+      "sha256": "b8c14811729fea52d62fdd55af4285912ba98d8d007911e903e7a8debfffa2b7",
+      "kept": true
+    },
+    {
+      "path": "spatial-renderer.js",
+      "bytes": 39837,
+      "sha256": "a5bc88adeaa1bfd2412d50d731b58617a7a4b23a6f1be9b6d39df215eaf683fa",
+      "kept": true
+    },
+    {
+      "path": "spatial-reveal.css",
+      "bytes": 16341,
+      "sha256": "16dd9dda2784bb08da9e70b85b3ad3535405d657d5fdead9e05f6ff3dbc0d5c6",
+      "kept": true
+    },
+    {
+      "path": "spatial-reveal.js",
+      "bytes": 21969,
+      "sha256": "4e0181750b699460486943d6dbdeadc0d640b57e4ee73079f292b65b6efd17ed",
+      "kept": true
+    },
+    {
+      "path": "spatial-scenes.js",
+      "bytes": 43193,
+      "sha256": "86e63d474b209511fa45c1d9b7b165c06a5ac67678dd359d30a289b2558b1c08",
+      "kept": true
+    },
+    {
+      "path": "studio.css",
+      "bytes": 17583,
+      "sha256": "ee7bff343caa18bd199646d31337c3afd758378b88ffb0faef2779c474df1f6a",
+      "heldAt": {
+        "commit": "HEAD",
+        "path": "designs/learning-studio/studio.css"
+      }
+    },
+    {
+      "path": "studio.js",
+      "bytes": 13827,
+      "sha256": "f055976eea7cd4624ec12593e40fd31140b3178a4677362f5068d991a237a245",
+      "kept": true
+    },
+    {
+      "path": "workbench.html",
+      "bytes": 33843,
+      "sha256": "06c59e4b719885d0f8670f07f9d71c9f201c2f88859d15cdc0d921e30957e202",
+      "kept": true
+    }
+  ]
+}

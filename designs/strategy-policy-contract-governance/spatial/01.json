@@ -1,0 +1,48 @@
+{
+  "$schema": "../../sidefx-learning-studio-spatial-v05/contracts/spatial-view.draft.schema.json",
+  "v": 4,
+  "diagram": "governance-01-strategy-policy",
+  "prefix": "governance-01",
+  "viewBox": [2120, 400],
+  "content": [60, 60, 2000, 280],
+  "scale": 1,
+  "groups": [
+    {
+      "id": "strategy-policy",
+      "label": "Strategy and policy",
+      "box": [60, 60, 2000, 280]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "strategy",
+      "object": "strategy",
+      "label": "Strategy",
+      "group": "strategy-policy",
+      "box": [353, 165, 110, 70]
+    },
+    {
+      "id": "policy",
+      "object": "policy",
+      "label": "Policy",
+      "group": "strategy-policy",
+      "box": [1658, 165, 110, 70]
+    }
+  ],
+  "notes": [],
+  "edges": [
+    {
+      "id": "strategy-policy",
+      "from": "strategy",
+      "to": "policy"
+    }
+  ],
+  "flows": [
+    {
+      "n": 1,
+      "edges": [
+        "strategy-policy"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "module-g07",
+  "objects": {
+    "values": "config",
+    "chart": "artifact",
+    "release": "release",
+    "profile": "config",
+    "schema": "schema",
+    "pods": "pod",
+    "partner": "partner"
+  }
+}

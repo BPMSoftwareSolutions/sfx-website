@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "request-authorization-architecture",
+  "objects": {
+    "user": "person",
+    "idp": "identity",
+    "client": "browser",
+    "apigee": "gateway",
+    "spring": "service",
+    "batch": "database"
+  }
+}

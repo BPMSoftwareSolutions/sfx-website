@@ -1,0 +1,987 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/policy/learning-spatial/v1.json",
+  "title": "Learning Studio spatial scene",
+  "description": "How the Learning Studio's Spatial view draws a teaching diagram as a scene (src/policy/learning-spatial.json, held at load by src/policy/learning-spatial.js and drawn by public/js/workbench-spatial.js): the named colors, resolved at load to design tokens (designs/tokens.json through src/generated/tokens.js) and to the diagram theme (policy/learning-diagram-theme); the plate tints; the world scale; what every object stands on; the rings; how objects off the flow fade; the light; the plates; the floor; the arcs; the dot; the camera; and the byte budgets. The objects are content (content/workbench-learning-objects) and each diagram's scene names its nodes' types (content/workbench-learning-scene), so the renderer holds no geometry, color or size of its own (docs/testing.md rule 8).",
+  "$comment": "v1 (designs/sidefx-learning-studio-spatial-v05, approved by the owner 2026-11-19, admitted): the design's catalog without the object sheet's layout and the label styles, which the stylesheet holds (public/css/workbench-spatial.css); the controls, which the design held as constants in its scripts, and the budgets, the design's holds.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "palette",
+    "tints",
+    "world",
+    "base",
+    "selected",
+    "current",
+    "dim",
+    "lighting",
+    "plates",
+    "floor",
+    "edges",
+    "dot",
+    "camera",
+    "controls",
+    "budgets"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/editor/policy/learning-spatial.schema.json"
+    },
+    "palette": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/paletteEntry"
+      },
+      "description": "The named colors. A mix names two other entries, never itself; \"tint\" is not an entry, it is each plate's own."
+    },
+    "tints": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/colorName"
+      },
+      "description": "The palette names of the plate tints, in the order of the diagram's groups (violet, blue, teal, gold); a fifth group would start over."
+    },
+    "world": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit"
+      ],
+      "properties": {
+        "unit": {
+          "type": "number",
+          "minimum": 50,
+          "maximum": 600,
+          "description": "How many viewBox units of the drawing make one world unit, chosen so a node's card footprint is about the size of the object that replaces it."
+        }
+      }
+    },
+    "base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disc",
+        "pedestal"
+      ],
+      "description": "What every object stands on, drawn before its parts.",
+      "properties": {
+        "disc": {
+          "$ref": "#/$defs/part",
+          "description": "The dark disc on the plate."
+        },
+        "pedestal": {
+          "$ref": "#/$defs/part",
+          "description": "The hexagonal pedestal on the disc."
+        }
+      }
+    },
+    "selected": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/part"
+      },
+      "description": "The rings around the selected object."
+    },
+    "current": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/part"
+      },
+      "description": "The rings around the object the dot has just arrived at."
+    },
+    "dim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "toward",
+        "amount"
+      ],
+      "description": "An object that is not on the picked flow keeps its shape and fades toward the floor.",
+      "properties": {
+        "toward": {
+          "$ref": "#/$defs/colorName",
+          "description": "The palette name its colors fade to."
+        },
+        "amount": {
+          "$ref": "#/$defs/unit",
+          "description": "How far they go: 0 none, 1 all the way."
+        }
+      }
+    },
+    "lighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "direction",
+        "ambient",
+        "diffuse",
+        "rim"
+      ],
+      "description": "How a surface is shaded: the delivered renderer's one directional light and its rim.",
+      "properties": {
+        "direction": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": -10,
+            "maximum": 10
+          },
+          "description": "Where the light comes from, as a direction (it is normalised)."
+        },
+        "ambient": {
+          "$ref": "#/$defs/unit",
+          "description": "The share of its color a surface keeps in shade."
+        },
+        "diffuse": {
+          "$ref": "#/$defs/unit",
+          "description": "The share added by facing the light."
+        },
+        "rim": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "power"
+          ],
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/colorName",
+              "description": "The palette name of the edge light added where a surface turns from the eye."
+            },
+            "power": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 8,
+              "description": "How narrow that edge light is."
+            }
+          }
+        }
+      }
+    },
+    "plates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "thickness",
+        "sink",
+        "outlineLift",
+        "outlineOpacity",
+        "tintMix",
+        "base",
+        "terraceStep"
+      ],
+      "description": "One thin slab for each diagram group, at the group's box, outlined in its tint.",
+      "properties": {
+        "thickness": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 0.5,
+          "description": "The slab's height in world units."
+        },
+        "sink": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2,
+          "description": "How far the slab's top lies below the surface the objects stand on."
+        },
+        "outlineLift": {
+          "type": "number",
+          "minimum": -0.2,
+          "maximum": 0.2,
+          "description": "Where the outline runs, relative to the standing surface."
+        },
+        "outlineOpacity": {
+          "$ref": "#/$defs/unit",
+          "description": "The outline's opacity."
+        },
+        "tintMix": {
+          "$ref": "#/$defs/unit",
+          "description": "How far the slab's fill is tinted from its base toward the plate's tint."
+        },
+        "base": {
+          "$ref": "#/$defs/colorName",
+          "description": "The palette name the slab's fill starts from."
+        },
+        "terraceStep": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "How much higher each layout row stands than the row in front of it, in world units: the back rows sit on a terrace."
+        }
+      }
+    },
+    "floor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grid",
+        "pad",
+        "slab",
+        "lines"
+      ],
+      "properties": {
+        "grid": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 4,
+          "description": "The spacing of the grid lines in world units."
+        },
+        "pad": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "How far the floor reaches past the outermost plate, in world units."
+        },
+        "slab": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "thickness",
+            "y"
+          ],
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/colorName",
+              "description": "The slab's palette name."
+            },
+            "thickness": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "Its height in world units."
+            },
+            "y": {
+              "type": "number",
+              "minimum": -2,
+              "maximum": 0,
+              "description": "Where its center lies."
+            }
+          }
+        },
+        "lines": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "opacity",
+            "y"
+          ],
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/colorName",
+              "description": "The grid lines' palette name."
+            },
+            "opacity": {
+              "$ref": "#/$defs/unit",
+              "description": "Their opacity."
+            },
+            "y": {
+              "type": "number",
+              "minimum": -2,
+              "maximum": 0,
+              "description": "The height they run at."
+            }
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "color",
+        "anchor",
+        "lift",
+        "liftMax",
+        "segments",
+        "arrow",
+        "states"
+      ],
+      "description": "An arc from the top of one object to the top of the next.",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/colorName",
+          "description": "The arcs' palette name."
+        },
+        "anchor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "How far above an object's foot an arc starts and ends."
+        },
+        "lift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How high the arc rises at its middle, as a part of its flat length."
+        },
+        "liftMax": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4,
+          "description": "The most it rises, in world units."
+        },
+        "segments": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 64,
+          "description": "How many straight pieces an arc is drawn in."
+        },
+        "arrow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at",
+            "before",
+            "length",
+            "half"
+          ],
+          "properties": {
+            "at": {
+              "$ref": "#/$defs/unit",
+              "description": "Where along the arc the arrowhead's tip stands."
+            },
+            "before": {
+              "$ref": "#/$defs/unit",
+              "description": "A point before the tip, giving the arrow its direction."
+            },
+            "length": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 2,
+              "description": "How far back the arrowhead's wings start, in world units."
+            },
+            "half": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "Half the arrowhead's width, in world units."
+            }
+          }
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "active",
+            "reached",
+            "dim"
+          ],
+          "description": "How an arc is drawn: the step's own, one the picked flow has passed, and the rest.",
+          "properties": {
+            "active": {
+              "$ref": "#/$defs/edgeState",
+              "description": "The arc of the current step (and any arc touching the selected object)."
+            },
+            "reached": {
+              "$ref": "#/$defs/edgeState",
+              "description": "An arc of the picked flow before the current step."
+            },
+            "dim": {
+              "$ref": "#/$defs/edgeState",
+              "description": "Every other arc."
+            }
+          }
+        }
+      }
+    },
+    "dot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "radius",
+        "color",
+        "core",
+        "coreScale"
+      ],
+      "description": "The dot that runs along the picked flow's current arc.",
+      "properties": {
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "Its radius in world units."
+        },
+        "color": {
+          "$ref": "#/$defs/colorName",
+          "description": "The palette name of its body."
+        },
+        "core": {
+          "$ref": "#/$defs/colorName",
+          "description": "The palette name of the bright core inside it."
+        },
+        "coreScale": {
+          "$ref": "#/$defs/unit",
+          "description": "The core's radius as a part of the body's."
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fov",
+        "presets",
+        "limits",
+        "fit",
+        "easeMs"
+      ],
+      "properties": {
+        "fov": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 1.4,
+          "description": "The vertical field of view in radians."
+        },
+        "presets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tilted",
+            "top"
+          ],
+          "description": "The two named views. Tilt is degrees from looking straight down; azimuth is degrees of turn about the vertical.",
+          "properties": {
+            "tilted": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tilt",
+                "azimuth"
+              ],
+              "description": "The angle the delivered screenshot is taken from.",
+              "properties": {
+                "tilt": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 85,
+                  "description": "Degrees from straight down."
+                },
+                "azimuth": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180,
+                  "description": "Degrees of turn."
+                }
+              }
+            },
+            "top": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tilt",
+                "azimuth"
+              ],
+              "description": "The plan view: straight down, no turn.",
+              "properties": {
+                "tilt": {
+                  "const": 0,
+                  "description": "Straight down."
+                },
+                "azimuth": {
+                  "const": 0,
+                  "description": "No turn."
+                }
+              }
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tiltMax",
+            "pitchMax",
+            "zoomMin",
+            "zoomMax"
+          ],
+          "properties": {
+            "tiltMax": {
+              "type": "number",
+              "minimum": 10,
+              "maximum": 85,
+              "description": "The most a hand can tilt the view from straight down, in degrees."
+            },
+            "pitchMax": {
+              "type": "number",
+              "minimum": 60,
+              "maximum": 89.5,
+              "description": "The highest the camera rises above the floor, in degrees: the plan view stops just short of straight down, where the camera's up has no direction."
+            },
+            "zoomMin": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "The least zoom, a part of the fitted view."
+            },
+            "zoomMax": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 8,
+              "description": "The most zoom, a multiple of the fitted view."
+            }
+          }
+        },
+        "fit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height",
+            "headroom"
+          ],
+          "description": "How the fitted view frames the scene.",
+          "properties": {
+            "width": {
+              "$ref": "#/$defs/unit",
+              "description": "The part of the viewport's width the scene may fill."
+            },
+            "height": {
+              "$ref": "#/$defs/unit",
+              "description": "The part of its height."
+            },
+            "headroom": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3,
+              "description": "World units added above the tallest object so its label has room."
+            }
+          }
+        },
+        "easeMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3000,
+          "description": "How long the camera takes to move between the views, in milliseconds, on the Workbench's own easing (var(--ease)); under reduced motion it cuts."
+        }
+      }
+    },
+    "controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "turn",
+        "tilt",
+        "keyTurn",
+        "keyTilt",
+        "zoomKey",
+        "zoomTool",
+        "wheel",
+        "wheelPinch",
+        "pixelRatio",
+        "wideAt",
+        "nearScreen"
+      ],
+      "description": "How the scene answers the reader: a drag, a key, the wheel, a pinch, the screen it is on.",
+      "properties": {
+        "turn": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 4,
+          "description": "Degrees the scene turns for each pixel dragged across."
+        },
+        "tilt": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 4,
+          "description": "Degrees the scene tilts for each pixel dragged up or down."
+        },
+        "keyTurn": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 90,
+          "description": "Degrees one Shift+arrow press turns the scene."
+        },
+        "keyTilt": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 45,
+          "description": "Degrees one Shift+arrow press tilts the scene."
+        },
+        "zoomKey": {
+          "type": "number",
+          "minimum": 1.01,
+          "maximum": 4,
+          "description": "How much one plus or minus key press zooms."
+        },
+        "zoomTool": {
+          "type": "number",
+          "minimum": 1.01,
+          "maximum": 4,
+          "description": "How much one zoom button press zooms."
+        },
+        "wheel": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.1,
+          "description": "How much the wheel zooms for each unit it turns."
+        },
+        "wheelPinch": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.1,
+          "description": "How much a pinch on a trackpad (the wheel with Ctrl) zooms for each unit."
+        },
+        "pixelRatio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "webgl",
+            "software"
+          ],
+          "description": "The most device pixels drawn for each CSS pixel: WebGL, and the Canvas 2D software fallback.",
+          "properties": {
+            "webgl": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "software": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 4
+            }
+          }
+        },
+        "wideAt": {
+          "type": "integer",
+          "minimum": 600,
+          "maximum": 3000,
+          "description": "The width in CSS pixels at which an expanded figure puts the inspector beside the scene."
+        },
+        "nearScreen": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000,
+          "description": "How near the screen, in CSS pixels, a figure starts drawing; farther off it rests."
+        }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "viewData",
+        "layer"
+      ],
+      "description": "Bytes, held at load (src/policy/learning-spatial.js): a change that passes one stops the server rather than raising it (AGENTS.md rule 13).",
+      "properties": {
+        "viewData": {
+          "type": "integer",
+          "minimum": 512,
+          "maximum": 8192,
+          "description": "The most bytes one figure's view data may take (its data-sp-view)."
+        },
+        "layer": {
+          "type": "integer",
+          "minimum": 32768,
+          "maximum": 262144,
+          "description": "The most bytes the spatial layer may take on the heaviest page with figures, raw: the script, the stylesheet and the page's catalog."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 32,
+      "description": "A name: lowercase words joined by hyphens."
+    },
+    "unit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "A share from 0 to 1."
+    },
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "minimum": -10,
+        "maximum": 10
+      },
+      "description": "An x, y and z in world units."
+    },
+    "dim3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 10
+      },
+      "description": "An extent along x, y and z in world units, more than zero."
+    },
+    "repeat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "step"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 16,
+          "description": "How many copies of the part stand in all, the part itself included."
+        },
+        "step": {
+          "$ref": "#/$defs/vec3",
+          "description": "How far each copy stands from the one before it along x, y and z, in world units. A copy turns and shines as the part does."
+        }
+      },
+      "description": "Regular features (teeth, rollers, lines, bays) as one part drawn count times, each copy one step further on."
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mesh",
+        "at",
+        "size",
+        "color"
+      ],
+      "properties": {
+        "mesh": {
+          "enum": [
+            "box",
+            "cylinder",
+            "hex",
+            "ring",
+            "sphere",
+            "cone",
+            "wedge"
+          ],
+          "description": "The shape: a unit box, a cylinder, a hexagonal prism, a ring (a torus of unit radius), a sphere, a cone (a cylinder whose top radius is size x times its taper, with a closed base) or a wedge (a triangular prism: the triangle's base is the shape's full width at the bottom, its apex at the top, extruded along z)."
+        },
+        "at": {
+          "$ref": "#/$defs/vec3",
+          "description": "Where the shape's center stands from the middle of the object's foot, in world units. The foot's pedestal top is about 0.115 high; an object's own parts start just above it."
+        },
+        "size": {
+          "$ref": "#/$defs/dim3",
+          "description": "The shape's extent along x, y and z in world units; a box and a wedge take their full width, height and depth; a cylinder, hex, ring and cone take x and z as their radius and y as their height (a ring's tube is a fraction of its size)."
+        },
+        "color": {
+          "$ref": "#/$defs/partColor",
+          "description": "The part’s color."
+        },
+        "rotate": {
+          "$ref": "#/$defs/vec3",
+          "description": "Turns about x, y and z in radians, applied in that order. Absent: none."
+        },
+        "glow": {
+          "$ref": "#/$defs/unit",
+          "description": "How much the part shines past its lighting, 0 to 1. Absent: none."
+        },
+        "taper": {
+          "$ref": "#/$defs/unit",
+          "description": "A cone only: the top radius as a part of the base radius, 0 (a point) to 1 (a cylinder). Absent: 0."
+        },
+        "apex": {
+          "$ref": "#/$defs/unit",
+          "description": "A wedge only: where the apex stands across the base, 0 the left corner, 0.5 the middle, 1 the right corner. Absent: 0.5, a gable; 0 or 1 is a ramp."
+        },
+        "repeat": {
+          "$ref": "#/$defs/repeat",
+          "description": "Regular features (teeth, rollers, lines, bays) as one part drawn count times. Absent: the part is drawn once."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "taper"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mesh": {
+                "const": "cone"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "apex"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mesh": {
+                "const": "wedge"
+              }
+            }
+          }
+        }
+      ],
+      "description": "One shape of an object: a unit box, cylinder, hexagonal prism, ring, sphere, cone or wedge, placed from the middle of the object's foot, sized, colored, turned and repeated."
+    },
+    "tokenRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token"
+      ],
+      "properties": {
+        "token": {
+          "$ref": "#/$defs/name",
+          "description": "A design token (designs/tokens.json) whose value is a hex color."
+        }
+      }
+    },
+    "paletteMix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mix"
+      ],
+      "properties": {
+        "mix": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/colorName"
+            },
+            {
+              "$ref": "#/$defs/colorName"
+            },
+            {
+              "$ref": "#/$defs/unit"
+            }
+          ],
+          "items": false,
+          "description": "Two palette names and how far toward the second the color goes: 0 is the first, 1 the second."
+        }
+      }
+    },
+    "paletteEntry": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/tokenRef"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "theme"
+          ],
+          "properties": {
+            "theme": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z0-9]+)*$",
+              "description": "A dotted path into the diagram theme; a number picks an array member (edgeLabel.icon.0). It must reach a hex color."
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/paletteMix"
+        }
+      ]
+    },
+    "edgeState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "opacity",
+        "arrow"
+      ],
+      "properties": {
+        "width": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 6,
+          "description": "The arc's width in CSS pixels."
+        },
+        "opacity": {
+          "$ref": "#/$defs/unit",
+          "description": "The arc's opacity."
+        },
+        "arrow": {
+          "$ref": "#/$defs/unit",
+          "description": "The arrowhead's opacity."
+        }
+      }
+    },
+    "colorName": {
+      "$ref": "https://www.sidefx.io/contracts/generated/learning-spatial-colors.json",
+      "description": "One of the palette’s named colors (contracts/generated/learning-spatial-colors.json)."
+    },
+    "partColor": {
+      "description": "A part’s color: one of the palette’s, \"tint\" (the tint of the plate the object stands on), or a mix of two of those.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/colorName"
+        },
+        {
+          "const": "tint"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mix"
+          ],
+          "properties": {
+            "mix": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "prefixItems": [
+                {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/colorName"
+                    },
+                    {
+                      "const": "tint"
+                    }
+                  ]
+                },
+                {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/colorName"
+                    },
+                    {
+                      "const": "tint"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/unit"
+                }
+              ],
+              "items": false,
+              "description": "Two colors and how far toward the second the color goes."
+            }
+          }
+        }
+      ]
+    }
+  }
+}

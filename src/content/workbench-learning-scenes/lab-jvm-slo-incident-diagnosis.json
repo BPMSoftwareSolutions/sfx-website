@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "lab-jvm-slo-incident-diagnosis",
+  "objects": {
+    "admitted": "message",
+    "queue": "queue",
+    "auth": "check",
+    "database": "database",
+    "provider": "partner",
+    "formatting": "component",
+    "client": "client"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "../../sidefx-learning-studio-spatial-v05/contracts/spatial-view.draft.schema.json",
+  "v": 4,
+  "diagram": "governance-02-capability-contract",
+  "prefix": "governance-02",
+  "viewBox": [2120, 400],
+  "content": [60, 60, 2000, 280],
+  "scale": 1,
+  "groups": [
+    {
+      "id": "capability-contract",
+      "label": "Capability contract",
+      "box": [60, 60, 2000, 280]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "contract",
+      "object": "contract",
+      "label": "Contract",
+      "group": "capability-contract",
+      "box": [1005, 165, 110, 70]
+    },
+    {
+      "id": "obligations",
+      "object": "obligation",
+      "label": "Obligations",
+      "group": "capability-contract",
+      "box": [599, 55, 110, 70]
+    },
+    {
+      "id": "outcomes",
+      "object": "outcome",
+      "label": "Outcomes",
+      "group": "capability-contract",
+      "box": [1411, 55, 110, 70]
+    },
+    {
+      "id": "conditions",
+      "object": "check",
+      "label": "Conditions",
+      "group": "capability-contract",
+      "box": [280, 275, 110, 70]
+    },
+    {
+      "id": "evidence",
+      "object": "record",
+      "label": "Admissible evidence",
+      "group": "capability-contract",
+      "box": [1730, 275, 110, 70]
+    }
+  ],
+  "notes": [],
+  "edges": [
+    {
+      "id": "contract-obligations",
+      "from": "contract",
+      "to": "obligations"
+    },
+    {
+      "id": "contract-outcomes",
+      "from": "contract",
+      "to": "outcomes"
+    },
+    {
+      "id": "contract-conditions",
+      "from": "contract",
+      "to": "conditions"
+    },
+    {
+      "id": "contract-evidence",
+      "from": "contract",
+      "to": "evidence"
+    }
+  ],
+  "flows": [
+    {
+      "n": 1,
+      "edges": [
+        "contract-obligations",
+        "contract-outcomes",
+        "contract-conditions",
+        "contract-evidence"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spatial-trial.draft.schema.json",
+  "title": "The pages the spatial design renders (draft 0.5)",
+  "description": "data/trial.json: while the visuals are being revised, only these Learning Studio pages are rendered, opened and tested, beside the object sheet and outside.html (docs/sdlc.md, 'A heavy visual is tried on two pages first'). The visuals are being revised when the owner's approval (verified.json) no longer holds: a contract or renderer file it records has a different digest. While it holds, scripts/render.mjs draws every page of the studio instead. Each is a file the app's content names (course-<id>.html or lab-<id>.html); scripts/render.mjs stops if the app has no such page. Draft: not admitted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pages"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(?:course|lab)-[a-z0-9-]+\\.html$"
+      },
+      "description": "The screens to render, as files in screens/."
+    }
+  },
+  "examples": [
+    {
+      "pages": [
+        "course-example.html",
+        "lab-example.html"
+      ]
+    }
+  ]
+}

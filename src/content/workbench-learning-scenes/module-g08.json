@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "module-g08",
+  "objects": {
+    "build": "pipeline",
+    "digest": "artifact",
+    "release": "release",
+    "staging": "environment",
+    "partner": "partner",
+    "production": "environment",
+    "gate": "gate"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spatial-observed.schema.json",
+  "title": "What the spatial poster draws (draft)",
+  "description": "spatial/observed.json: the facts spatial.mjs measures on the SVG it wrote, read back from the drawing in Chrome by the names the drawing gives its parts, never from the tool's own state. This contract holds the poster's invariants: the governed flow (one dot, the stages in order, every fork moving together and every merge arriving together, each step only after the one before it), an object lighting as the dot reaches it, a stage's badge lit while its dot moves, one dot an edge and one period for every animation. spatial.mjs also holds the facts to what spatial/poster.json and each stage's view data declare: the stages, their words, frames and tones, their edges and objects. Draft: not admitted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["canvas", "period", "onePeriod", "texts", "stages"],
+  "properties": {
+    "texts": { "type": "array", "minItems": 1, "items": { "type": "string" }, "uniqueItems": true, "description": "Every word the drawing shows, each once: its title and description, its heading, every stage's words and number, and every label in the scenes. spatial.mjs holds them to the words poster.json and the stages declare, both ways: nothing drawn that the data doesn't declare, nothing declared that isn't drawn." },
+    "canvas": {
+      "type": "object", "additionalProperties": false, "required": ["width", "height"],
+      "properties": { "width": { "type": "number", "exclusiveMinimum": 0 }, "height": { "type": "number", "exclusiveMinimum": 0 } }
+    },
+    "period": { "type": "number", "exclusiveMinimum": 0, "description": "One pass, in seconds." },
+    "onePeriod": { "const": true, "description": "Every animation in the drawing repeats on the same period." },
+    "stages": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/stage" } }
+  },
+  "$defs": {
+    "window": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0 }, "description": "From and to, in seconds of the pass." },
+    "stage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["n", "title", "line", "frame", "badge", "lit", "moves", "edges", "pulses", "checks"],
+      "properties": {
+        "n": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "line": { "type": "string", "minLength": 1 },
+        "frame": {
+          "type": "object", "additionalProperties": false, "required": ["x", "y", "width", "height"],
+          "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "width": { "type": "number", "exclusiveMinimum": 0 }, "height": { "type": "number", "exclusiveMinimum": 0 } }
+        },
+        "badge": {
+          "type": "object", "additionalProperties": false, "required": ["fill", "stroke"],
+          "properties": { "fill": { "type": "string" }, "stroke": { "type": "string" } }
+        },
+        "lit": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/window" }, "description": "When the stage's badge is fully lit." },
+        "moves": { "$ref": "#/$defs/window", "description": "From the stage's first dot setting out to its last arriving." },
+        "edges": {
+          "type": "object", "minProperties": 1,
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["dots", "moves", "shown"],
+            "properties": {
+              "dots": { "const": 1, "description": "Each edge has its one dot." },
+              "moves": { "$ref": "#/$defs/window", "description": "From the dot leaving its object to reaching the next." },
+              "shown": { "$ref": "#/$defs/window", "description": "While the dot is in the open, between the objects." }
+            }
+          }
+        },
+        "pulses": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number", "minimum": 0 }, "description": "When each object is at its brightest." },
+        "checks": {
+          "type": "object", "additionalProperties": false,
+          "required": ["afterPrevious", "framesInOrder", "forksTogether", "joinsTogether", "stepsInOrder", "litOnArrival", "badgeLit"],
+          "properties": {
+            "afterPrevious": { "const": true, "description": "The stage's dot sets out only after the previous stage's last dot has arrived." },
+            "framesInOrder": { "const": true, "description": "The stage's frame stands below the previous stage's, without overlapping it." },
+            "forksTogether": { "const": true, "description": "Every edge leaving one object sets out and arrives at the same time as the others." },
+            "joinsTogether": { "const": true, "description": "Every edge entering one object arrives at the same time as the others." },
+            "stepsInOrder": { "const": true, "description": "No edge leaves an object before every edge entering it has arrived." },
+            "litOnArrival": { "const": true, "description": "Each object lights as the dot reaches it, a stage's first objects as the dot sets out." },
+            "badgeLit": { "const": true, "description": "The stage's badge is lit the whole time its dots move." }
+          }
+        }
+      }
+    }
+  }
+}

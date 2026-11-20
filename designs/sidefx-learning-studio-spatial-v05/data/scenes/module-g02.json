@@ -1,0 +1,11 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "module-g02",
+  "objects": {
+    "new-backend": "service",
+    "client": "client",
+    "proxy": "gateway",
+    "backend": "legacy",
+    "settlement": "record"
+  }
+}

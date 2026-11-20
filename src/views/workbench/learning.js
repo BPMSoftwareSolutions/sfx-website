@@ -57,6 +57,7 @@ import { renderDiagram } from '../../lib/learning-diagram.js';
 import { learningCopy, learningCatalog, learningHints, learningReferences, learningCaseStudy, learningLabs } from '../../content/workbench.js';
 import { learningSourcePolicy, sourceLanguage, fenceLanguage, languageById } from '../../policy/learning-source.js';
 import { diagramKit, learningDiagrams } from '../../policy/learning-diagram.js';
+import { spatialView, pageCatalog, jsonAttribute, figurePrefix, spatialObjects, SPATIAL_SCRIPT, SPATIAL_STYLES } from '../../policy/learning-spatial.js';
 import { workbenchPage, crumb, pageTitle, paths } from './shell.js';
 import { studioEntries, interactiveCourse, referenceLabel } from './learning-nav.js';
 import { icon } from './icons.js';
@@ -366,12 +367,17 @@ function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, b
   const catalogEntry = studioEntries(p.id)[0];
   const inCourse = screen === 'lesson' || screen === 'source' || screen === 'analysis';
   const top = html`${crumb(paths.projects(), 'folders', ui.side.projects)}${crumb(paths.project(p.id), 'folder', p.name, `wb-pc-${p.color}`)}${screen === 'catalog' ? '' : crumb(catalogEntry.href, catalogEntry.icon, catalogEntry.title)}${inCourse ? crumb(paths.learningCourse(p.id, S.id), S.icon, S.title) : ''}${course ? crumb(paths.learningCourse(p.id, course.id), course.icon, course.navTitle) : ''}${pageTitle(glyph, crumbTitle ?? title)}`;
+  // A page that draws figures carries the Spatial view's catalog of the types they draw (contracts/workbench/learning-spatial-catalog),
+  // read from its own figures as they were drawn, and loads the layer's script and stylesheet; a page without one loads neither.
+  const figures = [...String(body).matchAll(/<figure class="dg-figure" data-evidence="teaching-example" data-diagram="([^"]+)"/g)].map((m) => /** @type {string} */ (m[1]));
+  const spatial = figures.length > 0;
   return workbenchPage(ctx, {
     title: `${title} · ${p.name} · ${ui.brand}`,
     where: { kind: 'project', id: p.id, entry, ...(inside ? { inside: true } : {}) },
-    styles: ['/css/workbench-machinery.css', '/css/workbench-learning.css'],
+    styles: ['/css/workbench-machinery.css', '/css/workbench-learning.css', ...(spatial ? [SPATIAL_STYLES] : [])],
+    ...(spatial ? { scripts: [SPATIAL_SCRIPT] } : {}),
     top,
-    body: html`<div class="${cx('wb-page wb-ls-page', (screen === 'source' || screen === 'analysis') && 'wb-ls-reader')}">${body}${hints ? hints.panel() : ''}</div>`,
+    body: html`<div class="${cx('wb-page wb-ls-page', (screen === 'source' || screen === 'analysis') && 'wb-ls-reader')}"${spatial ? raw(` data-sp-catalog='${jsonAttribute(pageCatalog(figures))}'`) : ''}>${body}${hints ? hints.panel() : ''}</div>`,
   });
 }
 
@@ -401,22 +407,71 @@ function diagramFigure(placed, section, extra, note) {
   const all = text.flows.map((flow, i) => ({ ...flow, n: i + 1 }));
   const shown = placed.flows ? placed.flows.map((id) => all.find((flow) => flow.id === id)).filter((flow) => flow !== undefined) : all;
   const several = all.length > 1;
-  const prefix = `dg-${section.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
+  const prefix = figurePrefix(section);
+  const view = spatialView(diagram.id, prefix);
   const figure = html`<figure class="dg-figure" data-evidence="teaching-example" data-diagram="${diagram.id}" data-section="${section}">
-    <figcaption class="dg-cap"><span class="dg-tag">${G.tag}</span><b>${diagram.title}</b><span class="dg-meta">${G.animated}</span></figcaption>
+    <figcaption class="dg-cap"><span class="dg-tag">${G.tag}</span><b>${diagram.title}</b><span class="dg-meta">${G.animated}</span>${spatialSwitch()}</figcaption>
     ${note ? html`<p class="dg-note">${note}</p>` : ''}
     ${several ? html`<fieldset class="dg-picks"><legend>${G.trace}</legend>${shown.map((flow, i) => html`<label class="dg-pick"><input type="radio" class="dg-pick-input" name="${prefix}-flow" value="${String(flow.n)}"${i === 0 ? raw(' checked') : ''}><span>${flow.label}</span></label>`)}</fieldset>` : ''}
-    <div class="dg-frame" tabindex="0" role="region" aria-label="${diagram.title}">${raw(drawing(diagram.id, prefix))}</div>
-    <div class="dg-tools"><label class="dg-stop"><input type="checkbox" class="dg-stop-input" data-dg-motion> ${G.stop}</label><span class="dg-hint">${G.motionNote}</span></div>
+    <div class="dg-frame" tabindex="0" role="region" aria-label="${diagram.title}"><div class="sp-stage" data-sp-view=${raw(`'${jsonAttribute(view)}'`)}>${raw(drawing(diagram.id, prefix))}${spatialScene(view)}</div>${spatialTools()}</div>
+    ${spatialSteps()}
+    ${spatialSide(view, several ? shown : [])}
+    <div class="dg-tools"><label class="dg-stop"><input type="checkbox" class="dg-stop-input" data-dg-motion> ${G.stop}</label><span class="dg-hint">${G.motionNote}</span>${spatialKeys()}</div>
     <details class="dg-text"><summary>${icon('chev-right', 'wb-i-xs')}<span>${G.text}</span></summary><div class="dg-text-body">
       ${text.groups.map((g) => html`<p><b>${g.label}${g.detail ? ` ${g.detail}` : ''}:</b> ${g.nodes.join(', ')}.${g.caption ? html` <span class="dg-muted">${g.caption}</span>` : ''}</p>`)}
-      ${shown.map((flow) => html`${several ? html`<p class="dg-flow-name"><b>${flow.label}</b></p>` : ''}<ol class="dg-steps">${flow.steps.map((s) => html`<li>${fill(G.step, { from: s.from, to: s.to })}${s.label ? html` <span class="dg-muted">(${s.label})</span>` : ''}</li>`)}</ol>`)}
+      ${shown.map((flow) => html`${several ? html`<p class="dg-flow-name"><b>${flow.label}</b></p>` : ''}<ol class="dg-steps" data-flow="${String(flow.n)}">${flow.steps.map((s) => html`<li>${fill(G.step, { from: s.from, to: s.to })}${s.label ? html` <span class="dg-muted">(${s.label})</span>` : ''}</li>`)}</ol>`)}
       ${text.notes.length ? html`<p>${text.notes.map((n, i) => html`${i ? ' ' : ''}<b>${n.node}:</b> ${n.label}.`)}</p>` : ''}
       ${extra ?? ''}
     </div></details>
   </figure>`;
   return figure;
 }
+
+/* The Spatial view (designs/sidefx-learning-studio-spatial-v05, policy/learning-spatial): every figure carries what the scene needs
+ * and is drawn by the server, hidden until public/js/workbench-spatial.js turns the figure to Spatial. Without the script the figure
+ * is exactly the animated drawing above, its picker, stop control and text version; the switch stays hidden. */
+
+/** The Spatial view's words. @type {any} */
+const SP = G.spatial;
+
+/** The Flat and Spatial switch in the figure's head, hidden until the script can draw the scene. */
+const spatialSwitch = () => html`<span class="sp-switch" role="group" aria-label="${SP.presentation}" hidden><button type="button" class="sp-opt" data-sp-mode="flat" aria-pressed="true">${icon('figure')}${SP.flat}</button><button type="button" class="sp-opt" data-sp-mode="spatial" aria-pressed="false">${icon('cube')}${SP.spatial}</button></span>`;
+
+/**
+ * The scene's canvas and the words over it: each plate's name, a pill for each node with its type's word, a tag for each note and
+ * labeled edge, and a leader from each pill to its object. The script places them; their color is the plate's tint.
+ * @param {any} view the figure's spatial view data
+ */
+const spatialScene = (view) => html`<canvas class="sp-canvas" role="img" aria-label="${SP.scene}"></canvas><div class="sp-labels"><svg class="sp-leaders" aria-hidden="true" focusable="false">${view.nodes.map((/** @type {any} */ n) => html`<line data-sp-leader="${n.id}"></line><circle data-sp-tip="${n.id}"></circle>`)}</svg>${view.groups.map((/** @type {any} */ g) => html`<span class="sp-plate-label" data-sp-plate="${g.id}">${g.label}</span>`)}${view.nodes.map((/** @type {any} */ n) => html`<button type="button" class="sp-pill" data-sp-pill="${n.id}" aria-pressed="false" title="${n.label}"><span class="sp-pill-name">${n.label}</span><small class="sp-pill-kind">${spatialObjects.types[n.object].label}</small></button>`)}${view.notes.map((/** @type {any} */ n) => html`<span class="sp-tag sp-note" data-sp-note="${n.node}">${n.label}</span>`)}${view.edges.filter((/** @type {any} */ e) => e.label).map((/** @type {any} */ e) => html`<span class="sp-tag sp-edge-tag" data-sp-edge="${e.id}">${e.label}</span>`)}</div>`;
+
+/** One camera tool. @param {string} name @param {string} glyph @param {string} label @param {boolean} [toggle] whether it is pressed or not */
+const spatialTool = (name, glyph, label, toggle) => html`<button type="button" class="wb-icon-btn sp-tool" data-sp-tool="${name}" aria-label="${label}" title="${label}"${toggle ? raw(' aria-pressed="false"') : ''}>${icon(glyph, 'wb-i-sm')}</button>`;
+
+/** The camera's toolbar over the scene, and the hint under it (for a pointer, or for touch). */
+const spatialTools = () => html`<div class="sp-tools" role="toolbar" aria-label="${SP.camera}">${spatialTool('top', 'viewpoint', SP.top, true)}${spatialTool('tilted', 'cube', SP.tilted, true)}${spatialTool('zoom-out', 'zoom-out', SP.zoomOut)}${spatialTool('zoom-in', 'zoom-in', SP.zoomIn)}${spatialTool('fit', 'fit', SP.fit)}<button type="button" class="wb-icon-btn sp-tool" data-sp-tool="expand" aria-label="${SP.expand}" title="${SP.expand}" aria-pressed="false" data-sp-on="${SP.collapse}" data-sp-off="${SP.expand}">${icon('expand', 'wb-i-sm sp-when-off')}${icon('collapse', 'wb-i-sm sp-when-on')}</button></div><p class="sp-hint"><span class="sp-hint-fine">${SP.hint}</span><span class="sp-hint-coarse">${SP.hintTouch}</span></p>`;
+
+/** The step bar: Previous, Play or Pause, Next, which step it is ("Step {k} of {n}") and the step's line from the text version. */
+const spatialSteps = () => html`<div class="sp-stepbar" role="group" aria-label="${SP.steps}"><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm sp-step-btn" data-sp-step="prev">${icon('step-back')}${SP.previous}</button><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm sp-step-btn" data-sp-step="play" aria-pressed="false">${icon('play', 'sp-when-off')}${icon('pause', 'sp-when-on')}<span class="sp-when-off">${SP.play}</span><span class="sp-when-on">${SP.pause}</span></button><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm sp-step-btn" data-sp-step="next">${icon('step-fwd')}${SP.next}</button><span class="sp-step-count" data-sp-count="${SP.stepOf}"></span><p class="sp-step-text" aria-live="polite"></p></div>`;
+
+/**
+ * The object inspector and the components list. The inspector's card holds every row once: the script writes the picked object's
+ * name, type, meaning, group and note into it and shows the edges in and out of it and the flows it is on; the rest stay hidden.
+ * @param {any} view the figure's spatial view data @param {{n: number, label: string}[]} flows the flows the Trace picker offers (none for one flow)
+ */
+const spatialSide = (view, flows) => {
+  const name = (/** @type {string} */ id) => /** @type {any} */ (view.nodes.find((/** @type {any} */ n) => n.id === id)).label;
+  const edge = (/** @type {any} */ e, /** @type {'in' | 'out'} */ way) => html`<span class="sp-ins-edge" data-sp-${raw(way)}="${way === 'in' ? e.to : e.from}" hidden><button type="button" class="sp-link" data-sp-select="${way === 'in' ? e.from : e.to}">${name(way === 'in' ? e.from : e.to)}</button>${e.label ? html`<span class="sp-ins-label">${e.label}</span>` : ''}</span>`;
+  return html`<div class="sp-side"><section class="sp-inspector" aria-label="${SP.inspector}" aria-live="polite"><p class="sp-empty">${SP.empty}</p><div class="sp-card" hidden><h4 class="sp-ins-h" data-sp-field="name"></h4><dl class="sp-ins">
+    <dt>${SP.type}</dt><dd data-sp-field="type"></dd><dt>${SP.means}</dt><dd data-sp-field="means"></dd><dt>${SP.inside}</dt><dd data-sp-field="inside"></dd>
+    <dt data-sp-row="note">${SP.note}</dt><dd data-sp-row="note" data-sp-field="note"></dd>
+    <dt data-sp-row="in">${SP.comesIn}</dt><dd data-sp-row="in">${view.edges.map((/** @type {any} */ e) => edge(e, 'in'))}</dd>
+    <dt data-sp-row="out">${SP.goesOut}</dt><dd data-sp-row="out">${view.edges.map((/** @type {any} */ e) => edge(e, 'out'))}</dd>
+    ${flows.length ? html`<dt data-sp-row="flows">${SP.onFlows}</dt><dd data-sp-row="flows">${flows.map((flow) => html`<button type="button" class="sp-flow" data-sp-flow="${String(flow.n)}" hidden>${flow.label}</button>`)}</dd>` : ''}
+  </dl></div></section><ul class="sp-chips" aria-label="${SP.components}">${view.nodes.map((/** @type {any} */ n) => html`<li><button type="button" class="sp-chip" data-sp-chip="${n.id}" aria-pressed="false">${n.label}</button></li>`)}</ul></div>`;
+};
+
+/** The keyboard, in the figure's tools, as a disclosure. */
+const spatialKeys = () => html`<details class="sp-keys"><summary>${SP.keys}</summary><dl>${SP.keyList.map((/** @type {{key: string, does: string}} */ k) => html`<dt>${k.key}</dt><dd>${k.does}</dd>`)}</dl></details>`;
 
 /**
  * A closed "Reveal flow" holding a diagram the catalog places: its figure, behind a disclosure named for what it is for.

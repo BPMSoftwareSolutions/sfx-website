@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spatial-scene.draft.schema.json",
+  "title": "One visual's scene (draft 0.5)",
+  "description": "data/scenes/<diagram-id>.json: which entity type each node of one Learning Studio diagram is, by node id. The spatial view draws a node as the 3D object of its type (data/objects/<family>.json); it never infers a type from the node's icon or its words. The file is named for the diagram (a diagram's id is the figure's data-diagram), and scripts/render.mjs stops unless every figure's diagram has a scene, every node of the diagram is declared, the types exist and no node id is unknown. The render writes each node's type into the figure's view data (contracts/spatial-view.draft.schema.json). Draft: not admitted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["diagram", "objects"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "diagram": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 64, "description": "The diagram's id, as the file's name without .json." },
+    "objects": {
+      "type": "object",
+      "minProperties": 2,
+      "maxProperties": 16,
+      "propertyNames": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 64 },
+      "additionalProperties": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 32 },
+      "description": "Each node's id and the id of its entity type."
+    }
+  },
+  "examples": [
+    { "diagram": "example-path", "objects": { "api": "service", "store": "database" } }
+  ]
+}

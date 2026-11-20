@@ -1,0 +1,61 @@
+{
+  "$schema": "../../sidefx-learning-studio-spatial-v05/contracts/spatial-view.draft.schema.json",
+  "v": 4,
+  "diagram": "governance-04-governed-execution",
+  "prefix": "governance-04",
+  "viewBox": [2120, 400],
+  "content": [60, 60, 2000, 280],
+  "scale": 1,
+  "groups": [
+    {
+      "id": "governed-execution",
+      "label": "Governed execution",
+      "box": [60, 60, 2000, 280]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mechanics",
+      "object": "service",
+      "label": "Existing mechanics",
+      "group": "governed-execution",
+      "box": [353, 165, 110, 70]
+    },
+    {
+      "id": "provider-a",
+      "object": "cloud",
+      "label": "Bound provider",
+      "group": "governed-execution",
+      "box": [1658, 55, 110, 70]
+    },
+    {
+      "id": "provider-b",
+      "object": "cloud",
+      "label": "Bound provider",
+      "group": "governed-execution",
+      "box": [1295, 275, 110, 70]
+    }
+  ],
+  "notes": [],
+  "edges": [
+    {
+      "id": "mechanics-provider-a",
+      "from": "mechanics",
+      "to": "provider-a"
+    },
+    {
+      "id": "mechanics-provider-b",
+      "from": "mechanics",
+      "to": "provider-b"
+    }
+  ],
+  "flows": [
+    {
+      "n": 1,
+      "edges": [
+        "mechanics-provider-a",
+        "mechanics-provider-b"
+      ]
+    }
+  ]
+}

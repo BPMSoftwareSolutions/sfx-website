@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "module-r03",
+  "objects": {
+    "dns": "dns",
+    "gateway": "gateway",
+    "service": "balancer",
+    "endpoints": "balancer",
+    "scheduler": "scheduler",
+    "node": "machine",
+    "pod": "pod"
+  }
+}

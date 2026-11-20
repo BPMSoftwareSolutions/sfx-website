@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spatial-poster.schema.json",
+  "title": "The spatial poster (draft)",
+  "description": "spatial/poster.json: everything spatial.mjs draws the poster's spatial version from. Each stage's scene is view data under the spatial design's view contract, and the types its vocabulary lacks are a family file under its object-types contract; this file names them and sets the poster around them: its arrangement, sizes, words, colors, tones, camera and flow. Every setting is here or is this contract's default, and the tool holds none of its own; spatial/observed.schema.json holds what the drawing must then show. Paths are relative to this file. Draft: not admitted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "title", "description", "heading", "stages"],
+  "properties": {
+    "$schema": { "const": "poster.schema.json", "description": "This contract, which spatial.mjs reads the defaults from." },
+    "reference": { "type": "string", "minLength": 1, "default": "../../sidefx-learning-studio-spatial-v05", "description": "The spatial design whose renderer, catalog, label styles and contracts draw the scenes, used as it is." },
+    "types": { "type": "string", "minLength": 1, "default": "governance.json", "description": "The family file of the types the spatial vocabulary lacks, under its object-types contract." },
+    "output": {
+      "type": "object", "additionalProperties": false, "default": {},
+      "properties": {
+        "svg": { "type": "string", "minLength": 1, "default": "../strategy-to-outcome-spatial.svg", "description": "The animated SVG." },
+        "png": { "type": "string", "minLength": 1, "default": "../strategy-to-outcome-spatial.png", "description": "The still: the SVG with motion off." },
+        "scale": { "type": "number", "minimum": 1, "maximum": 4, "default": 2, "description": "The still's pixels per SVG unit." },
+        "observed": { "type": "string", "minLength": 1, "default": "observed.json", "description": "The facts the check measured on the SVG, under spatial/observed.schema.json." }
+      }
+    },
+    "box": {
+      "type": "object", "additionalProperties": false, "default": {},
+      "properties": {
+        "pad": { "type": "integer", "minimum": 0, "maximum": 80, "default": 14, "description": "How far the outcome box stands out around a boxed stage." },
+        "radius": { "type": "number", "minimum": 0, "maximum": 60, "default": 18 },
+        "strokeOpacity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.24 }
+      }
+    },
+    "strokes": {
+      "type": "object", "additionalProperties": false, "default": {},
+      "properties": {
+        "spine": { "type": "number", "minimum": 0, "maximum": 10, "default": 1.5 },
+        "chevron": { "type": "number", "minimum": 0, "maximum": 10, "default": 1.8 },
+        "badge": { "type": "number", "minimum": 0, "maximum": 10, "default": 1.5 },
+        "rule": { "type": "number", "minimum": 0, "maximum": 10, "default": 2 },
+        "accentRule": { "type": "number", "minimum": 0, "maximum": 10, "default": 3 }
+      }
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120, "description": "The SVG's accessible name. Every word the poster shows is in this file or a stage's view data: none has a default." },
+    "description": { "type": "string", "minLength": 1, "maxLength": 1200, "description": "The SVG's accessible description." },
+    "arrangement": { "enum": ["stacked", "beside"], "default": "stacked", "description": "stacked: each stage's title above its scene and its line below it. beside: the title and line at the left, the scene at the right." },
+    "canvas": {
+      "type": "object", "additionalProperties": false, "default": {},
+      "properties": {
+        "width": { "type": "integer", "minimum": 640, "maximum": 4000, "default": 1440 },
+        "top": { "type": "integer", "minimum": 0, "maximum": 1000, "default": 196, "description": "Where the first stage starts, below the heading." },
+        "bottom": { "type": "integer", "minimum": 0, "maximum": 400, "default": 40, "description": "The room below the last stage." },
+        "gap": { "type": "integer", "minimum": 0, "maximum": 400, "default": 30, "description": "The space between one stage and the next." }
+      }
+    },
+    "heading": {
+      "type": "object", "additionalProperties": false, "required": ["text", "accent"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "description": "The heading's words before its accent." },
+        "accent": { "type": "string", "minLength": 1, "description": "The heading's last words, drawn in the accent color." },
+        "x": { "type": "number", "minimum": 0, "default": 79 },
+        "y": { "type": "number", "minimum": 0, "default": 121, "description": "The heading's baseline." },
+        "rule": { "type": "number", "minimum": 0, "default": 172, "description": "Where the rule under the heading runs." },
+        "accentRule": { "type": "number", "minimum": 0, "default": 59, "description": "How long the rule's accented start is." },
+        "size": { "type": "number", "minimum": 12, "maximum": 160, "default": 76 },
+        "color": { "$ref": "#/$defs/color", "default": "#f4f8fa" },
+        "accentColor": { "$ref": "#/$defs/color", "default": "#91ecdd" }
+      }
+    },
+    "frame": {
+      "type": "object", "additionalProperties": false, "default": {},
+      "properties": {
+        "x": { "type": "integer", "minimum": 0, "default": 160, "description": "The scenes' left edge." },
+        "width": { "type": "integer", "minimum": 320, "maximum": 3600, "default": 1240 },
+        "height": { "type": "integer", "minimum": 120, "maximum": 1600, "default": 300 },
+        "radius": { "type": "number", "minimum": 0, "maximum": 60, "default": 14 },
+        "above": { "type": "integer", "minimum": 0, "maximum": 400, "default": 52, "description": "Stacked: the room for a stage's title above its scene." },
+        "below": { "type": "integer", "minimum": 0, "maximum": 400, "default": 50, "description": "Stacked: the room for a stage's line below its scene." },
+        "seam": { "type": "number", "minimum": 0, "maximum": 2, "default": 0.45, "description": "The stroke each painted face takes in its own color, closing the seams between faces, as the renderer's Canvas path paints them." }
+      }
+    },
+    "text": {
+      "type": "object", "additionalProperties": false, "default": {},
+      "properties": {
+        "x": { "type": "integer", "minimum": 0, "default": 162, "description": "Beside: where each stage's title and line start." },
+        "titleSize": { "type": "number", "minimum": 8, "maximum": 120, "default": 35 },
+        "lineSize": { "type": "number", "minimum": 8, "maximum": 80, "default": 24 },
+        "titleColor": { "$ref": "#/$defs/color", "default": "#f0f6f8" },
+        "lineColor": { "$ref": "#/$defs/color", "default": "#c0d0d9" }
+      }
+    },
+    "labels": {
+      "type": "object", "additionalProperties": false, "default": {},
+      "description": "The sizes of the scenes' labels, in pixels. The spatial design sets its own for the app; these replace them for the poster, which is seen much smaller. The renderer lays the labels out at these sizes.",
+      "properties": {
+        "pill": { "type": "number", "minimum": 8, "maximum": 48, "default": 13, "description": "An object's name." },
+        "kind": { "type": "number", "minimum": 8, "maximum": 40, "default": 12, "description": "The kind under a selected object's name." },
+        "plate": { "type": "number", "minimum": 8, "maximum": 40, "default": 12, "description": "A plate's name." },
+        "plateTick": { "type": "number", "minimum": 8, "maximum": 60, "default": 14, "description": "The height of the tick before a plate's name, which is also its line height." },
+        "tag": { "type": "number", "minimum": 8, "maximum": 40, "default": 12, "description": "A note's or an edge label's words." }
+      }
+    },
+    "fonts": {
+      "type": "object", "additionalProperties": false, "default": {},
+      "properties": {
+        "text": { "type": "string", "default": "\"Aptos\", \"Segoe UI\", Arial, sans-serif" },
+        "heading": { "type": "string", "default": "\"Aptos Display\", \"Aptos\", \"Segoe UI\", Arial, sans-serif" },
+        "number": { "type": "string", "default": "\"Consolas\", monospace" },
+        "labels": { "type": "string", "minLength": 1, "default": "../../../public/fonts/inter-latin.woff2", "description": "The font file the scenes' labels are set in, embedded in the SVG: the spatial design's labels use Inter." }
+      }
+    },
+    "badge": {
+      "type": "object", "additionalProperties": false, "default": {},
+      "properties": {
+        "x": { "type": "integer", "minimum": 0, "default": 105, "description": "Where the badges and the spine stand." },
+        "radius": { "type": "number", "minimum": 8, "maximum": 60, "default": 25 },
+        "numberSize": { "type": "number", "minimum": 8, "maximum": 60, "default": 20 }
+      }
+    },
+    "colors": {
+      "type": "object", "additionalProperties": false, "default": {},
+      "properties": {
+        "paper": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/$defs/color" }, "default": ["#152631", "#101c27", "#0a131d"], "description": "The background's diagonal, top left to bottom right." },
+        "wash": { "$ref": "#/$defs/color", "default": "#2d6264" },
+        "rule": { "$ref": "#/$defs/color", "default": "#78b6bf" },
+        "spine": { "$ref": "#/$defs/color", "default": "#407079" },
+        "chevron": { "$ref": "#/$defs/color", "default": "#73bcba" },
+        "frame": { "$ref": "#/$defs/color", "default": "#ffffff" },
+        "frameOpacity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.14 },
+        "box": { "$ref": "#/$defs/color", "default": "#eace92", "description": "The outcome box's wash." },
+        "boxStroke": { "$ref": "#/$defs/color", "default": "#e3c88e" }
+      }
+    },
+    "camera": {
+      "type": "object", "additionalProperties": false, "default": {},
+      "properties": {
+        "preset": { "type": "string", "minLength": 1, "default": "tilted", "description": "One of the spatial design's camera presets." },
+        "tilt": { "type": "number", "minimum": 0, "maximum": 70, "description": "When present, replaces the preset's tilt." },
+        "azimuth": { "type": "number", "minimum": -180, "maximum": 180, "description": "When present, replaces the preset's azimuth." }
+      }
+    },
+    "flow": {
+      "type": "object", "additionalProperties": false, "default": {},
+      "properties": {
+        "speed": { "type": "number", "exclusiveMinimum": 0, "maximum": 40, "default": 4.6, "description": "The dot's speed, in world units a second." },
+        "dwell": { "type": "number", "minimum": 0, "maximum": 5, "default": 0.3, "description": "How long the dot rests in an object between two of a stage's steps." },
+        "handoff": { "type": "number", "minimum": 0, "maximum": 5, "default": 0.4, "description": "The pause between one stage's end and the next one's start, while the badges hand the light on." },
+        "rest": { "type": "number", "minimum": 0, "maximum": 10, "default": 1.2, "description": "The pause after the last stage, before the pass starts again." },
+        "samples": { "type": "integer", "minimum": 4, "maximum": 96, "multipleOf": 2, "default": 24, "description": "How many points along each arc the dot's route runs through." },
+        "clearance": { "type": "number", "minimum": 0, "maximum": 2, "default": 0.55, "description": "How near an object's center, in world units, the dot is hidden inside it." },
+        "fade": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.06, "description": "How long the dot takes to appear and to go." },
+        "arcRise": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.08, "description": "How long an arc takes to light as the dot sets out on it." },
+        "arcFall": { "type": "number", "minimum": 0, "maximum": 2, "default": 0.25, "description": "How long an arc takes to dim after the dot arrives." }
+      }
+    },
+    "pulse": {
+      "type": "object", "additionalProperties": false, "default": {},
+      "properties": {
+        "rise": { "type": "number", "minimum": 0.01, "maximum": 2, "default": 0.12, "description": "How long an object takes to light as the dot reaches it." },
+        "fall": { "type": "number", "minimum": 0.1, "maximum": 5, "default": 1.05, "description": "How long after the dot reaches it an object has gone dark again." },
+        "peak": { "type": "number", "minimum": 0.1, "maximum": 1, "default": 0.95 }
+      }
+    },
+    "tones": {
+      "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" }, "additionalProperties": { "$ref": "#/$defs/tone" },
+      "default": {
+        "teal": { "tint": "teal", "badge": "#17303a", "badgeStroke": "#6bc1ba", "number": "#8de7db", "lit": "#8de7db", "litStroke": "#d2fbf3", "litNumber": "#0f2229", "halo": "#9beee0" },
+        "gold": { "tint": "gold", "badge": "#342e26", "badgeStroke": "#e6cc91", "number": "#f0d59c", "lit": "#e6cc91", "litStroke": "#fbe7bb", "litNumber": "#2b2316", "halo": "#f0d59c", "title": "#f4dda8" }
+      },
+      "description": "The color sets a stage takes by name."
+    },
+    "stages": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "$ref": "#/$defs/stage" }, "description": "The stages in order: the dot moves through them one after another." }
+  },
+  "$defs": {
+    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "tone": {
+      "type": "object", "additionalProperties": false,
+      "required": ["tint", "badge", "badgeStroke", "number", "lit", "litStroke", "litNumber", "halo"],
+      "properties": {
+        "tint": { "enum": ["violet", "blue", "teal", "gold"], "description": "The spatial palette's tint the stage's plate and objects take." },
+        "badge": { "$ref": "#/$defs/color" },
+        "badgeStroke": { "$ref": "#/$defs/color" },
+        "number": { "$ref": "#/$defs/color" },
+        "lit": { "$ref": "#/$defs/color", "description": "The badge's fill while the dot is in the stage." },
+        "litStroke": { "$ref": "#/$defs/color" },
+        "litNumber": { "$ref": "#/$defs/color" },
+        "halo": { "$ref": "#/$defs/color", "description": "The glow around a lit badge." },
+        "title": { "$ref": "#/$defs/color", "description": "The stage title's color, when it differs from the text's." }
+      }
+    },
+    "stage": {
+      "type": "object", "additionalProperties": false, "required": ["view", "title", "line"],
+      "properties": {
+        "view": { "type": "string", "minLength": 1, "description": "The stage's scene: view data under the spatial design's view contract." },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "line": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "tone": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "default": "teal", "description": "The name of the stage's tone." },
+        "boxed": { "type": "boolean", "default": false, "description": "Whether the stage stands in the outcome box." }
+      }
+    }
+  }
+}

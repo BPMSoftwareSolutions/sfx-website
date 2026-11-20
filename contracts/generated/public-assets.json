@@ -20,6 +20,7 @@
     "/css/workbench-learning.css",
     "/css/workbench-machinery.css",
     "/css/workbench-operations.css",
+    "/css/workbench-spatial.css",
     "/css/workbench-views.css",
     "/css/workbench.css",
     "/favicon.ico",
@@ -32,6 +33,7 @@
     "/js/workbench-compose.js",
     "/js/workbench-door.js",
     "/js/workbench-operations.js",
+    "/js/workbench-spatial.js",
     "/js/workbench-views.js",
     "/js/workbench.js",
     "/site.webmanifest"

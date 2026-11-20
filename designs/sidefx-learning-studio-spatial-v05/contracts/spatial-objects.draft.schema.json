@@ -1,0 +1,465 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spatial-objects.draft.schema.json",
+  "title": "Spatial objects (draft 0.5)",
+  "description": "data/spatial-objects.json: everything the spatial renderer draws apart from the objects themselves: the palette, the base every object stands on, the plates, floor, arcs and dot they stand among, the label styles and the camera, so the renderer holds no geometry, no color and no size. The objects are entity types, each with its own 3D object and a one-line meaning, grouped into the families this file lists in order; a family's types live in data/objects/<family>.json (contracts/spatial-object-types.draft.schema.json), so authors of different families never share a file. Which type a diagram's node is comes from the diagram's own scene file (data/scenes/<diagram>.json, contracts/spatial-scene.draft.schema.json), never from the node's icon. A color is a Workbench token (designs/tokens.json), a value of the diagram theme (src/policy/learning-diagram-theme.json) or a mix of two; there are no hex literals. An object is world units: x across, y up, z toward the viewer, one unit about the width of a rack. scripts/render.mjs holds that every family file validates, every type has a family that exists, and every palette name resolves; it merges the families and their types into screens/spatial-objects.js with the palette resolved, and writes the sheet of every object (screens/objects.html), the exemplar of this contract. Draft: not admitted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "palette", "tints", "world", "families", "base", "selected", "current", "dim", "lighting", "plates", "floor", "edges", "dot", "labels", "camera", "specimen"],
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 32 },
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "vec3": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -10, "maximum": 10 } },
+    "dim3": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 } },
+    "tokenRef": { "type": "object", "additionalProperties": false, "required": ["token"], "properties": { "token": { "$ref": "#/$defs/name", "description": "The name of a token in designs/tokens.json whose value is a hex color." } } },
+    "paletteMix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mix"],
+      "properties": {
+        "mix": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [{ "$ref": "#/$defs/name" }, { "$ref": "#/$defs/name" }, { "$ref": "#/$defs/unit" }],
+          "items": false,
+          "description": "Two palette names and how far toward the second the color goes: 0 is the first, 1 the second."
+        }
+      }
+    },
+    "paletteEntry": {
+      "oneOf": [
+        { "$ref": "#/$defs/tokenRef" },
+        { "type": "object", "additionalProperties": false, "required": ["theme"], "properties": { "theme": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z0-9]+)*$", "description": "A dotted path into the diagram theme; a number picks an array member (edgeLabel.icon.0). It must reach a hex color." } } },
+        { "$ref": "#/$defs/paletteMix" }
+      ]
+    },
+    "color": {
+      "description": "A part's color: a palette name, \"tint\" (the tint of the plate the object stands on), or a mix of two of those.",
+      "oneOf": [
+        { "$ref": "#/$defs/name" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mix"],
+          "properties": {
+            "mix": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "prefixItems": [{ "$ref": "#/$defs/name" }, { "$ref": "#/$defs/name" }, { "$ref": "#/$defs/unit" }],
+              "items": false,
+              "description": "Two palette names or \"tint\", and how far toward the second the color goes."
+            }
+          }
+        }
+      ]
+    },
+    "repeat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "step"],
+      "properties": {
+        "count": { "type": "integer", "minimum": 2, "maximum": 16, "description": "How many copies of the part stand in all, the part itself included." },
+        "step": { "$ref": "#/$defs/vec3", "description": "How far each copy stands from the one before it along x, y and z, in world units. A copy turns and shines as the part does." }
+      }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mesh", "at", "size", "color"],
+      "properties": {
+        "mesh": { "enum": ["box", "cylinder", "hex", "ring", "sphere", "cone", "wedge"], "description": "The shape: a unit box, a cylinder, a hexagonal prism, a ring (a torus of unit radius), a sphere, a cone (a cylinder whose top radius is size x times its taper, with a closed base) or a wedge (a triangular prism: the triangle's base is the shape's full width at the bottom, its apex at the top, extruded along z)." },
+        "at": { "$ref": "#/$defs/vec3", "description": "Where the shape's center stands from the middle of the object's foot, in world units. The foot's pedestal top is about 0.115 high; an object's own parts start just above it." },
+        "size": { "$ref": "#/$defs/dim3", "description": "The shape's extent along x, y and z in world units; a box and a wedge take their full width, height and depth; a cylinder, hex, ring and cone take x and z as their radius and y as their height (a ring's tube is a fraction of its size)." },
+        "color": { "$ref": "#/$defs/color", "description": "The part's color." },
+        "rotate": { "$ref": "#/$defs/vec3", "description": "Turns about x, y and z in radians, applied in that order. Absent: none." },
+        "glow": { "$ref": "#/$defs/unit", "description": "How much the part shines past its lighting, 0 to 1. Absent: none." },
+        "taper": { "$ref": "#/$defs/unit", "description": "A cone only: the top radius as a part of the base radius, 0 (a point) to 1 (a cylinder). Absent: 0." },
+        "apex": { "$ref": "#/$defs/unit", "description": "A wedge only: where the apex stands across the base, 0 the left corner, 0.5 the middle, 1 the right corner. Absent: 0.5, a gable; 0 or 1 is a ramp." },
+        "repeat": { "$ref": "#/$defs/repeat", "description": "Regular features (teeth, rollers, lines, bays) as one part drawn count times. Absent: the part is drawn once." }
+      },
+      "allOf": [
+        { "if": { "required": ["taper"] }, "then": { "properties": { "mesh": { "const": "cone" } } } },
+        { "if": { "required": ["apex"] }, "then": { "properties": { "mesh": { "const": "wedge" } } } }
+      ]
+    },
+    "type": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "meaning", "labelHeight", "parts"],
+      "description": "One entity type: what it is called, what it means and the object that depicts it.",
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 24, "description": "The plain word the label shows as its subtitle when an object of the type is selected, and the word under it on the sheet." },
+        "meaning": { "type": "string", "minLength": 20, "maxLength": 160, "description": "One line, in plain words, that says what the type is. The inspector shows it." },
+        "labelHeight": { "type": "number", "minimum": 0.5, "maximum": 4, "description": "How far above the object's foot its label hangs, in world units: a little above the object's top." },
+        "parts": { "type": "array", "minItems": 3, "maxItems": 24, "items": { "$ref": "#/$defs/part" }, "description": "The shapes, in the order they are drawn. Every type is modeled as the thing it is: there is no stand-in box, and scripts/render.mjs stops if two types draw the same parts." }
+      }
+    },
+    "label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size", "weight"],
+      "properties": {
+        "size": { "type": "number", "minimum": 9, "maximum": 20, "description": "Type size in CSS pixels." },
+        "weight": { "enum": [400, 500, 600, 700], "description": "Type weight; the face is the Workbench's Inter." },
+        "color": { "$ref": "#/$defs/tokenRef", "description": "The text color, a Workbench token." },
+        "background": { "$ref": "#/$defs/tokenRef", "description": "The label's fill, a Workbench token." },
+        "border": { "$ref": "#/$defs/tokenRef", "description": "The label's border, a Workbench token." },
+        "radius": { "type": "number", "minimum": 0, "maximum": 16, "description": "Corner radius in CSS pixels." }
+      }
+    },
+    "edgeState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "opacity", "arrow"],
+      "properties": {
+        "width": { "type": "number", "minimum": 0.5, "maximum": 6, "description": "The arc's width in CSS pixels." },
+        "opacity": { "$ref": "#/$defs/unit", "description": "The arc's opacity." },
+        "arrow": { "$ref": "#/$defs/unit", "description": "The arrowhead's opacity." }
+      }
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "v": { "const": 1, "description": "The version of this contract." },
+    "palette": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/paletteEntry" },
+      "description": "The named colors. A mix names two other entries, never itself; \"tint\" is not an entry, it is each plate's own."
+    },
+    "tints": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "$ref": "#/$defs/name" },
+      "description": "The palette names of the plate tints, in the order of the diagram's groups (violet, blue, teal, gold); a fifth group would start over."
+    },
+    "world": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit"],
+      "properties": { "unit": { "type": "number", "minimum": 50, "maximum": 600, "description": "How many viewBox units of the drawing make one world unit, chosen so a node's card footprint is about the size of the object that replaces it." } }
+    },
+    "families": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "description": "The families of entity types, in the order the sheet shows them: each is a plate on the sheet and a file data/objects/<id>.json that declares its types.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "$ref": "#/$defs/name", "description": "The family's id and the name of its file in data/objects/." },
+          "label": { "type": "string", "minLength": 1, "maxLength": 24, "description": "The plate's name on the sheet." }
+        }
+      }
+    },
+    "base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["disc", "pedestal"],
+      "description": "What every object stands on, drawn before its parts.",
+      "properties": {
+        "disc": { "$ref": "#/$defs/part", "description": "The dark disc on the plate." },
+        "pedestal": { "$ref": "#/$defs/part", "description": "The hexagonal pedestal on the disc." }
+      }
+    },
+    "selected": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/part" }, "description": "The rings around the selected object." },
+    "current": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/part" }, "description": "The rings around the object the dot has just arrived at." },
+    "dim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["toward", "amount"],
+      "description": "An object that is not on the picked flow keeps its shape and fades toward the floor.",
+      "properties": {
+        "toward": { "$ref": "#/$defs/name", "description": "The palette name its colors fade to." },
+        "amount": { "$ref": "#/$defs/unit", "description": "How far they go: 0 none, 1 all the way." }
+      }
+    },
+    "lighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["direction", "ambient", "diffuse", "rim"],
+      "description": "How a surface is shaded: the delivered renderer's one directional light and its rim.",
+      "properties": {
+        "direction": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -10, "maximum": 10 }, "description": "Where the light comes from, as a direction (it is normalised)." },
+        "ambient": { "$ref": "#/$defs/unit", "description": "The share of its color a surface keeps in shade." },
+        "diffuse": { "$ref": "#/$defs/unit", "description": "The share added by facing the light." },
+        "rim": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["color", "power"],
+          "properties": {
+            "color": { "$ref": "#/$defs/name", "description": "The palette name of the edge light added where a surface turns from the eye." },
+            "power": { "type": "number", "minimum": 1, "maximum": 8, "description": "How narrow that edge light is." }
+          }
+        }
+      }
+    },
+    "plates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["thickness", "sink", "outlineLift", "outlineOpacity", "tintMix", "base", "terraceStep"],
+      "description": "One thin slab for each diagram group, at the group's box, outlined in its tint.",
+      "properties": {
+        "thickness": { "type": "number", "minimum": 0.01, "maximum": 0.5, "description": "The slab's height in world units." },
+        "sink": { "type": "number", "minimum": 0, "maximum": 0.2, "description": "How far the slab's top lies below the surface the objects stand on." },
+        "outlineLift": { "type": "number", "minimum": -0.2, "maximum": 0.2, "description": "Where the outline runs, relative to the standing surface." },
+        "outlineOpacity": { "$ref": "#/$defs/unit", "description": "The outline's opacity." },
+        "tintMix": { "$ref": "#/$defs/unit", "description": "How far the slab's fill is tinted from its base toward the plate's tint." },
+        "base": { "$ref": "#/$defs/name", "description": "The palette name the slab's fill starts from." },
+        "terraceStep": { "type": "number", "minimum": 0, "maximum": 2, "description": "How much higher each layout row stands than the row in front of it, in world units: the back rows sit on a terrace." }
+      }
+    },
+    "floor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["grid", "pad", "slab", "lines"],
+      "properties": {
+        "grid": { "type": "number", "exclusiveMinimum": 0, "maximum": 4, "description": "The spacing of the grid lines in world units." },
+        "pad": { "type": "number", "minimum": 0, "maximum": 8, "description": "How far the floor reaches past the outermost plate, in world units." },
+        "slab": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["color", "thickness", "y"],
+          "properties": {
+            "color": { "$ref": "#/$defs/name", "description": "The slab's palette name." },
+            "thickness": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Its height in world units." },
+            "y": { "type": "number", "minimum": -2, "maximum": 0, "description": "Where its center lies." }
+          }
+        },
+        "lines": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["color", "opacity", "y"],
+          "properties": {
+            "color": { "$ref": "#/$defs/name", "description": "The grid lines' palette name." },
+            "opacity": { "$ref": "#/$defs/unit", "description": "Their opacity." },
+            "y": { "type": "number", "minimum": -2, "maximum": 0, "description": "The height they run at." }
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["color", "anchor", "lift", "liftMax", "segments", "arrow", "states"],
+      "description": "An arc from the top of one object to the top of the next.",
+      "properties": {
+        "color": { "$ref": "#/$defs/name", "description": "The arcs' palette name." },
+        "anchor": { "type": "number", "minimum": 0, "maximum": 3, "description": "How far above an object's foot an arc starts and ends." },
+        "lift": { "type": "number", "minimum": 0, "maximum": 1, "description": "How high the arc rises at its middle, as a part of its flat length." },
+        "liftMax": { "type": "number", "minimum": 0, "maximum": 4, "description": "The most it rises, in world units." },
+        "segments": { "type": "integer", "minimum": 4, "maximum": 64, "description": "How many straight pieces an arc is drawn in." },
+        "arrow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["at", "before", "length", "half"],
+          "properties": {
+            "at": { "$ref": "#/$defs/unit", "description": "Where along the arc the arrowhead's tip stands." },
+            "before": { "$ref": "#/$defs/unit", "description": "A point before the tip, giving the arrow its direction." },
+            "length": { "type": "number", "exclusiveMinimum": 0, "maximum": 2, "description": "How far back the arrowhead's wings start, in world units." },
+            "half": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Half the arrowhead's width, in world units." }
+          }
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["active", "reached", "dim"],
+          "description": "How an arc is drawn: the step's own, one the picked flow has passed, and the rest.",
+          "properties": {
+            "active": { "$ref": "#/$defs/edgeState", "description": "The arc of the current step (and any arc touching the selected object)." },
+            "reached": { "$ref": "#/$defs/edgeState", "description": "An arc of the picked flow before the current step." },
+            "dim": { "$ref": "#/$defs/edgeState", "description": "Every other arc." }
+          }
+        }
+      }
+    },
+    "dot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["radius", "color", "core", "coreScale"],
+      "description": "The dot that runs along the picked flow's current arc.",
+      "properties": {
+        "radius": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Its radius in world units." },
+        "color": { "$ref": "#/$defs/name", "description": "The palette name of its body." },
+        "core": { "$ref": "#/$defs/name", "description": "The palette name of the bright core inside it." },
+        "coreScale": { "$ref": "#/$defs/unit", "description": "The core's radius as a part of the body's." }
+      }
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pill", "kind", "leader", "tag", "plate"],
+      "description": "The words over the scene are HTML, styled by the page's stylesheet with Workbench tokens; this is every value that stylesheet takes. scripts/render.mjs writes it into screens/spatial-theme.css as custom properties.",
+      "properties": {
+        "pill": { "$ref": "#/$defs/label", "description": "The object's name above it." },
+        "kind": { "$ref": "#/$defs/label", "description": "The kind word under the name when the object is selected." },
+        "leader": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["width", "dot"],
+          "description": "The line from a label down to its object.",
+          "properties": {
+            "width": { "type": "number", "minimum": 0.5, "maximum": 4, "description": "Its width in CSS pixels." },
+            "dot": { "type": "number", "minimum": 0.5, "maximum": 6, "description": "The radius of the dot where it meets the object." }
+          }
+        },
+        "tag": { "$ref": "#/$defs/label", "description": "A node's note under its object, and a labeled edge's words at the top of its arc." },
+        "plate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["size", "weight", "tick"],
+          "description": "A plate's name at its front-left corner, in its tint.",
+          "properties": {
+            "size": { "type": "number", "minimum": 9, "maximum": 20, "description": "Type size in CSS pixels." },
+            "weight": { "enum": [400, 500, 600, 700], "description": "Type weight." },
+            "tick": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["width", "height"],
+              "properties": {
+                "width": { "type": "number", "minimum": 1, "maximum": 6, "description": "The tick's width in CSS pixels." },
+                "height": { "type": "number", "minimum": 6, "maximum": 30, "description": "The tick's height in CSS pixels." }
+              }
+            }
+          }
+        }
+      }
+    },
+    "specimen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["columns", "gap", "room", "margin", "across", "gutter"],
+      "description": "How the object sheet lays the families out: each family is a plate, the plates stand this many across; on a plate the family's types stand in rows of this many, each object this far from the next. The sheet of one family (render.mjs --family) is one plate laid out the same way.",
+      "properties": {
+        "columns": { "type": "integer", "minimum": 1, "maximum": 12, "description": "Objects in a full row on a plate." },
+        "gap": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 1, "maximum": 8 }, "description": "The distance between neighbors across and down, in world units." },
+        "room": { "type": "number", "minimum": 0, "maximum": 8, "description": "How far a plate reaches past its front row, in world units." },
+        "margin": { "type": "number", "minimum": 0, "maximum": 4, "description": "How far a plate reaches past its outermost objects at the sides and the back, in world units." },
+        "across": { "type": "integer", "minimum": 1, "maximum": 6, "description": "Plates in a full row of plates; a family's plate follows the one before it in the order of families." },
+        "gutter": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0, "maximum": 8 }, "description": "The space between plates across and down, in world units." }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fov", "presets", "limits", "fit", "easeMs"],
+      "properties": {
+        "fov": { "type": "number", "minimum": 0.2, "maximum": 1.4, "description": "The vertical field of view in radians." },
+        "presets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tilted", "top"],
+          "description": "The two named views. Tilt is degrees from looking straight down; azimuth is degrees of turn about the vertical.",
+          "properties": {
+            "tilted": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["tilt", "azimuth"],
+              "description": "The angle the delivered screenshot is taken from.",
+              "properties": { "tilt": { "type": "number", "minimum": 0, "maximum": 85, "description": "Degrees from straight down." }, "azimuth": { "type": "number", "minimum": -180, "maximum": 180, "description": "Degrees of turn." } }
+            },
+            "top": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["tilt", "azimuth"],
+              "description": "The plan view: straight down, no turn.",
+              "properties": { "tilt": { "const": 0, "description": "Straight down." }, "azimuth": { "const": 0, "description": "No turn." } }
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tiltMax", "pitchMax", "zoomMin", "zoomMax"],
+          "properties": {
+            "tiltMax": { "type": "number", "minimum": 10, "maximum": 85, "description": "The most a hand can tilt the view from straight down, in degrees." },
+            "pitchMax": { "type": "number", "minimum": 60, "maximum": 89.5, "description": "The highest the camera rises above the floor, in degrees: the plan view stops just short of straight down, where the camera's up has no direction." },
+            "zoomMin": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "The least zoom, a part of the fitted view." },
+            "zoomMax": { "type": "number", "minimum": 1, "maximum": 8, "description": "The most zoom, a multiple of the fitted view." }
+          }
+        },
+        "fit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["width", "height", "headroom"],
+          "description": "How the fitted view frames the scene.",
+          "properties": {
+            "width": { "$ref": "#/$defs/unit", "description": "The part of the viewport's width the scene may fill." },
+            "height": { "$ref": "#/$defs/unit", "description": "The part of its height." },
+            "headroom": { "type": "number", "minimum": 0, "maximum": 3, "description": "World units added above the tallest object so its label has room." }
+          }
+        },
+        "easeMs": { "type": "integer", "minimum": 0, "maximum": 3000, "description": "How long the camera takes to move between the views, in milliseconds, on the Workbench's own easing (var(--ease)); under reduced motion it cuts." }
+      }
+    }
+  },
+  "examples": [
+    {
+      "v": 1,
+      "palette": {
+        "bg": { "token": "bg" },
+        "dark": { "theme": "canvas.background.2" },
+        "slate": { "theme": "caption.color" },
+        "metal": { "mix": ["dark", "slate", 0.25] },
+        "white": { "token": "text" },
+        "violet": { "token": "accent-2" },
+        "blue": { "token": "accent" },
+        "teal": { "token": "green" },
+        "gold": { "token": "gold" },
+        "edge": { "theme": "edge.color" },
+        "dot": { "theme": "motion.dot.color" },
+        "core": { "theme": "motion.dot.core" },
+        "floor": { "mix": ["bg", "dark", 0.6] },
+        "grid": { "mix": ["dark", "slate", 0.3] }
+      },
+      "tints": ["violet", "blue", "teal", "gold"],
+      "world": { "unit": 200 },
+      "families": [{ "id": "compute", "label": "Compute" }],
+      "base": {
+        "disc": { "mesh": "cylinder", "at": [0, 0.025, 0], "size": [0.94, 0.04, 0.94], "color": "dark" },
+        "pedestal": { "mesh": "hex", "at": [0, 0.07, 0], "size": [0.94, 0.09, 0.94], "color": { "mix": ["dark", "tint", 0.11] } }
+      },
+      "selected": [{ "mesh": "ring", "at": [0, 0.13, 0], "size": [1.01, 0.4, 1.01], "color": "violet", "glow": 0.55 }],
+      "current": [{ "mesh": "ring", "at": [0, 0.13, 0], "size": [1.01, 0.4, 1.01], "color": { "mix": ["tint", "white", 0.18] }, "glow": 0.55 }],
+      "dim": { "toward": "floor", "amount": 0.6 },
+      "lighting": { "direction": [-0.5, 1.2, 0.7], "ambient": 0.48, "diffuse": 0.5, "rim": { "color": "rim", "power": 2.8 } },
+      "specimen": { "columns": 5, "gap": [2.3, 2.5], "room": 1.2, "margin": 0.9, "across": 2, "gutter": [1.4, 1.4] },
+      "plates": { "thickness": 0.06, "sink": 0.027, "outlineLift": -0.012, "outlineOpacity": 0.45, "tintMix": 0.07, "base": "dark", "terraceStep": 0.45 },
+      "floor": { "grid": 1, "pad": 2, "slab": { "color": "floor", "thickness": 0.1, "y": -0.1 }, "lines": { "color": "grid", "opacity": 0.36, "y": -0.035 } },
+      "edges": {
+        "color": "edge",
+        "anchor": 0.8,
+        "lift": 0.1,
+        "liftMax": 1.2,
+        "segments": 24,
+        "arrow": { "at": 0.79, "before": 0.77, "length": 0.24, "half": 0.11 },
+        "states": {
+          "active": { "width": 2.4, "opacity": 0.95, "arrow": 0.95 },
+          "reached": { "width": 1.6, "opacity": 0.68, "arrow": 0.9 },
+          "dim": { "width": 1, "opacity": 0.19, "arrow": 0.3 }
+        }
+      },
+      "dot": { "radius": 0.09, "color": "dot", "core": "core", "coreScale": 0.55 },
+      "labels": {
+        "pill": { "size": 13, "weight": 600, "color": { "token": "text" }, "background": { "token": "raise" }, "border": { "token": "line-2" }, "radius": 8 },
+        "kind": { "size": 12, "weight": 500, "color": { "token": "muted" } },
+        "leader": { "width": 1, "dot": 2 },
+        "tag": { "size": 12, "weight": 500, "color": { "token": "text" }, "background": { "token": "raise" }, "border": { "token": "line" }, "radius": 8 },
+        "plate": { "size": 12, "weight": 600, "tick": { "width": 2, "height": 14 } }
+      },
+      "camera": {
+        "fov": 0.75,
+        "presets": { "tilted": { "tilt": 56, "azimuth": 8 }, "top": { "tilt": 0, "azimuth": 0 } },
+        "limits": { "tiltMax": 70, "pitchMax": 88, "zoomMin": 0.35, "zoomMax": 3 },
+        "fit": { "width": 0.92, "height": 0.8, "headroom": 0.6 },
+        "easeMs": 900
+      }
+    }
+  ]
+}

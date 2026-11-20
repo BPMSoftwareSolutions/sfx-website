@@ -314,7 +314,78 @@
     "reveal": "Reveal flow",
     "revealFor": "for {context}",
     "topology": "The topology as the case’s architecture notes draw it",
-    "sketch": "The lab’s original sketch"
+    "sketch": "The lab’s original sketch",
+    "spatial": {
+      "presentation": "Presentation",
+      "flat": "Flat",
+      "spatial": "Spatial",
+      "scene": "The diagram as physical objects. Drag to turn, scroll to zoom. The buttons over it name each object.",
+      "camera": "Camera",
+      "top": "Top view",
+      "tilted": "Tilted view",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "fit": "Fit",
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "hint": "Drag to turn. Scroll to zoom. Arrow keys pick an object.",
+      "hintTouch": "Drag to turn. Pinch to zoom.",
+      "steps": "Steps",
+      "previous": "Previous",
+      "play": "Play",
+      "pause": "Pause",
+      "next": "Next",
+      "stepOf": "Step {k} of {n}",
+      "inspector": "Object inspector",
+      "empty": "Pick an object to see what crosses it.",
+      "type": "Type",
+      "means": "Means",
+      "inside": "Inside",
+      "note": "Note",
+      "comesIn": "Comes in from",
+      "goesOut": "Goes out to",
+      "onFlows": "On these flows",
+      "components": "Components",
+      "keys": "Keys",
+      "keyList": [
+        {
+          "key": "Arrow keys",
+          "does": "Select the nearest object in that direction."
+        },
+        {
+          "key": "Enter or Space",
+          "does": "Select the focused object."
+        },
+        {
+          "key": "Escape",
+          "does": "Clear the selection and collapse the figure."
+        },
+        {
+          "key": "Shift with arrows",
+          "does": "Turn and tilt the scene."
+        },
+        {
+          "key": "Plus and minus",
+          "does": "Zoom in and out."
+        },
+        {
+          "key": "0",
+          "does": "Fit the whole scene."
+        },
+        {
+          "key": "T and V",
+          "does": "Top view and tilted view."
+        },
+        {
+          "key": "[ and ]",
+          "does": "Previous and next step."
+        },
+        {
+          "key": "P",
+          "does": "Play or pause."
+        }
+      ]
+    }
   },
   "analysis": {
     "title": "{file} · {symbol}",

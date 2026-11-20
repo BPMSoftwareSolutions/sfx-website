@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v1.json",
+  "title": "Learning Studio figure spatial view",
+  "description": "What the Spatial view reads from one teaching figure beyond what the page already shows, carried as JSON in the figure stage's data-sp-view attribute (src/policy/learning-spatial.js spatialView, drawn by public/js/workbench-spatial.js): the content box the scene is centered on, the groups with their labels and boxes (each a plate), the nodes with their entity type and card box (each the object of its type at its card's center), the notes (each a tag under its object), the edges (each an arc between object tops) and the order of each flow's edges. Every value comes from layoutDiagram(spec, diagramKit) and the diagram's scene (content/workbench-learning-scene); nothing is chosen by a node's icon. A flow's name and its step lines come from the figure itself (the Trace picker and the text version). The learning crawl validates every figure's view data against this contract, and the load holds each within policy/learning-spatial budgets.viewData.",
+  "$comment": "v1 (designs/sidefx-learning-studio-spatial-v05, approved by the owner 2026-11-19, admitted): the design's view data v4, carried in an attribute rather than a script element, without its version field.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "diagram",
+    "prefix",
+    "viewBox",
+    "content",
+    "scale",
+    "groups",
+    "nodes",
+    "notes",
+    "edges",
+    "flows"
+  ],
+  "properties": {
+    "diagram": {
+      "$ref": "#/$defs/slug"
+    },
+    "prefix": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 96
+    },
+    "viewBox": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "type": "number",
+          "minimum": 320,
+          "maximum": 4000
+        },
+        {
+          "type": "number",
+          "minimum": 320,
+          "maximum": 4000
+        }
+      ],
+      "items": false
+    },
+    "content": {
+      "$ref": "#/$defs/box"
+    },
+    "scale": {
+      "type": "number",
+      "minimum": 0.2,
+      "maximum": 2
+    },
+    "groups": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "box"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/slug"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65
+          },
+          "box": {
+            "$ref": "#/$defs/box"
+          }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "group",
+          "object",
+          "box"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/slug"
+          },
+          "object": {
+            "$ref": "#/$defs/object"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "group": {
+            "$ref": "#/$defs/slug"
+          },
+          "box": {
+            "$ref": "#/$defs/box"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node",
+          "label",
+          "box"
+        ],
+        "properties": {
+          "node": {
+            "$ref": "#/$defs/slug"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "box": {
+            "$ref": "#/$defs/box"
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/slug"
+          },
+          "from": {
+            "$ref": "#/$defs/slug"
+          },
+          "to": {
+            "$ref": "#/$defs/slug"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    "flows": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "n",
+          "edges"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "edges": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/slug"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "object": {
+      "$ref": "https://www.sidefx.io/contracts/generated/learning-object-types.json"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "box": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 4100
+        },
+        {
+          "type": "integer",
+          "minimum": -100,
+          "maximum": 4100
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4000
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4000
+        }
+      ],
+      "items": false
+    }
+  }
+}

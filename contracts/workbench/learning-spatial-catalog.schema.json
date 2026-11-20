@@ -1,0 +1,1000 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v1.json",
+  "title": "Learning Studio page spatial catalog",
+  "description": "The catalog a Learning Studio page with figures carries as JSON in its page's data-sp-catalog attribute (src/policy/learning-spatial.js pageCatalog), read by public/js/workbench-spatial.js: the scene's system from policy/learning-spatial with every color resolved to [r, g, b] in 0 to 1, and only the entity types the page's figures draw, each part packed as [mesh, at, size, color, options] with a mix as its [a, b, amount]. The learning crawl validates every page's catalog against this contract, and the load holds the heaviest page within policy/learning-spatial budgets.layer.",
+  "$comment": "v1 (designs/sidefx-learning-studio-spatial-v05, approved by the owner 2026-11-19, admitted): the design's per-page catalog, carried in an attribute rather than a generated script.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "palette",
+    "tints",
+    "world",
+    "base",
+    "selected",
+    "current",
+    "dim",
+    "lighting",
+    "plates",
+    "floor",
+    "edges",
+    "dot",
+    "camera",
+    "controls",
+    "types"
+  ],
+  "properties": {
+    "palette": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/colorName"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "$ref": "#/$defs/unit"
+        }
+      },
+      "description": "Every named color, resolved to [r, g, b] in 0 to 1."
+    },
+    "tints": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/colorName"
+      }
+    },
+    "world": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit"
+      ],
+      "properties": {
+        "unit": {
+          "type": "number",
+          "minimum": 50,
+          "maximum": 600
+        }
+      }
+    },
+    "base": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disc",
+        "pedestal"
+      ],
+      "properties": {
+        "disc": {
+          "$ref": "#/$defs/part"
+        },
+        "pedestal": {
+          "$ref": "#/$defs/part"
+        }
+      }
+    },
+    "selected": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/part"
+      }
+    },
+    "current": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/part"
+      }
+    },
+    "dim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "toward",
+        "amount"
+      ],
+      "properties": {
+        "toward": {
+          "$ref": "#/$defs/colorName"
+        },
+        "amount": {
+          "$ref": "#/$defs/unit"
+        }
+      }
+    },
+    "lighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "direction",
+        "ambient",
+        "diffuse",
+        "rim"
+      ],
+      "properties": {
+        "direction": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": -10,
+            "maximum": 10
+          }
+        },
+        "ambient": {
+          "$ref": "#/$defs/unit"
+        },
+        "diffuse": {
+          "$ref": "#/$defs/unit"
+        },
+        "rim": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "power"
+          ],
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/colorName"
+            },
+            "power": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 8
+            }
+          }
+        }
+      }
+    },
+    "plates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "thickness",
+        "sink",
+        "outlineLift",
+        "outlineOpacity",
+        "tintMix",
+        "base",
+        "terraceStep"
+      ],
+      "properties": {
+        "thickness": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 0.5
+        },
+        "sink": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2
+        },
+        "outlineLift": {
+          "type": "number",
+          "minimum": -0.2,
+          "maximum": 0.2
+        },
+        "outlineOpacity": {
+          "$ref": "#/$defs/unit"
+        },
+        "tintMix": {
+          "$ref": "#/$defs/unit"
+        },
+        "base": {
+          "$ref": "#/$defs/colorName"
+        },
+        "terraceStep": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        }
+      }
+    },
+    "floor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grid",
+        "pad",
+        "slab",
+        "lines"
+      ],
+      "properties": {
+        "grid": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 4
+        },
+        "pad": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "slab": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "thickness",
+            "y"
+          ],
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/colorName"
+            },
+            "thickness": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number",
+              "minimum": -2,
+              "maximum": 0
+            }
+          }
+        },
+        "lines": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "opacity",
+            "y"
+          ],
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/colorName"
+            },
+            "opacity": {
+              "$ref": "#/$defs/unit"
+            },
+            "y": {
+              "type": "number",
+              "minimum": -2,
+              "maximum": 0
+            }
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "color",
+        "anchor",
+        "lift",
+        "liftMax",
+        "segments",
+        "arrow",
+        "states"
+      ],
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/colorName"
+        },
+        "anchor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "lift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "liftMax": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "segments": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 64
+        },
+        "arrow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at",
+            "before",
+            "length",
+            "half"
+          ],
+          "properties": {
+            "at": {
+              "$ref": "#/$defs/unit"
+            },
+            "before": {
+              "$ref": "#/$defs/unit"
+            },
+            "length": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 2
+            },
+            "half": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "active",
+            "reached",
+            "dim"
+          ],
+          "properties": {
+            "active": {
+              "$ref": "#/$defs/edgeState"
+            },
+            "reached": {
+              "$ref": "#/$defs/edgeState"
+            },
+            "dim": {
+              "$ref": "#/$defs/edgeState"
+            }
+          }
+        }
+      }
+    },
+    "dot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "radius",
+        "color",
+        "core",
+        "coreScale"
+      ],
+      "properties": {
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "color": {
+          "$ref": "#/$defs/colorName"
+        },
+        "core": {
+          "$ref": "#/$defs/colorName"
+        },
+        "coreScale": {
+          "$ref": "#/$defs/unit"
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fov",
+        "presets",
+        "limits",
+        "fit",
+        "easeMs"
+      ],
+      "properties": {
+        "fov": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 1.4
+        },
+        "presets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tilted",
+            "top"
+          ],
+          "properties": {
+            "tilted": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tilt",
+                "azimuth"
+              ],
+              "properties": {
+                "tilt": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 85
+                },
+                "azimuth": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                }
+              }
+            },
+            "top": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tilt",
+                "azimuth"
+              ],
+              "properties": {
+                "tilt": {
+                  "const": 0
+                },
+                "azimuth": {
+                  "const": 0
+                }
+              }
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tiltMax",
+            "pitchMax",
+            "zoomMin",
+            "zoomMax"
+          ],
+          "properties": {
+            "tiltMax": {
+              "type": "number",
+              "minimum": 10,
+              "maximum": 85
+            },
+            "pitchMax": {
+              "type": "number",
+              "minimum": 60,
+              "maximum": 89.5
+            },
+            "zoomMin": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "zoomMax": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 8
+            }
+          }
+        },
+        "fit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height",
+            "headroom"
+          ],
+          "properties": {
+            "width": {
+              "$ref": "#/$defs/unit"
+            },
+            "height": {
+              "$ref": "#/$defs/unit"
+            },
+            "headroom": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            }
+          }
+        },
+        "easeMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3000
+        }
+      }
+    },
+    "controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "turn",
+        "tilt",
+        "keyTurn",
+        "keyTilt",
+        "zoomKey",
+        "zoomTool",
+        "wheel",
+        "wheelPinch",
+        "pixelRatio",
+        "wideAt",
+        "nearScreen"
+      ],
+      "properties": {
+        "turn": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 4
+        },
+        "tilt": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 4
+        },
+        "keyTurn": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 90
+        },
+        "keyTilt": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 45
+        },
+        "zoomKey": {
+          "type": "number",
+          "minimum": 1.01,
+          "maximum": 4
+        },
+        "zoomTool": {
+          "type": "number",
+          "minimum": 1.01,
+          "maximum": 4
+        },
+        "wheel": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.1
+        },
+        "wheelPinch": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.1
+        },
+        "pixelRatio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "webgl",
+            "software"
+          ],
+          "properties": {
+            "webgl": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "software": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 4
+            }
+          }
+        },
+        "wideAt": {
+          "type": "integer",
+          "minimum": 600,
+          "maximum": 3000
+        },
+        "nearScreen": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        }
+      }
+    },
+    "types": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "https://www.sidefx.io/contracts/generated/learning-object-types.json"
+      },
+      "description": "The entity types the page's figures draw, by id.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "meaning",
+          "labelHeight",
+          "parts"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 160
+          },
+          "labelHeight": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 4
+          },
+          "parts": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 24,
+            "items": {
+              "$ref": "#/$defs/packedPart"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 32
+    },
+    "unit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "minimum": -10,
+        "maximum": 10
+      }
+    },
+    "dim3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 10
+      }
+    },
+    "repeat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "step"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 16
+        },
+        "step": {
+          "$ref": "#/$defs/vec3"
+        }
+      }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mesh",
+        "at",
+        "size",
+        "color"
+      ],
+      "properties": {
+        "mesh": {
+          "enum": [
+            "box",
+            "cylinder",
+            "hex",
+            "ring",
+            "sphere",
+            "cone",
+            "wedge"
+          ]
+        },
+        "at": {
+          "$ref": "#/$defs/vec3"
+        },
+        "size": {
+          "$ref": "#/$defs/dim3"
+        },
+        "color": {
+          "$ref": "#/$defs/partColor"
+        },
+        "rotate": {
+          "$ref": "#/$defs/vec3"
+        },
+        "glow": {
+          "$ref": "#/$defs/unit"
+        },
+        "taper": {
+          "$ref": "#/$defs/unit"
+        },
+        "apex": {
+          "$ref": "#/$defs/unit"
+        },
+        "repeat": {
+          "$ref": "#/$defs/repeat"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "taper"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mesh": {
+                "const": "cone"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "apex"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mesh": {
+                "const": "wedge"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "edgeState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "opacity",
+        "arrow"
+      ],
+      "properties": {
+        "width": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 6
+        },
+        "opacity": {
+          "$ref": "#/$defs/unit"
+        },
+        "arrow": {
+          "$ref": "#/$defs/unit"
+        }
+      }
+    },
+    "packedPart": {
+      "description": "A part packed: its shape, where it stands, its size, its color (a name, or a mix as [a, b, amount]) and, when it has any, its turn, glow, taper, apex and repeat.",
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {
+              "enum": [
+                "box",
+                "cylinder",
+                "hex",
+                "ring",
+                "sphere",
+                "cone",
+                "wedge"
+              ]
+            },
+            {
+              "$ref": "#/$defs/vec3"
+            },
+            {
+              "$ref": "#/$defs/dim3"
+            },
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/colorName"
+                },
+                {
+                  "const": "tint"
+                },
+                {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "prefixItems": [
+                    {
+                      "oneOf": [
+                        {
+                          "$ref": "#/$defs/colorName"
+                        },
+                        {
+                          "const": "tint"
+                        }
+                      ]
+                    },
+                    {
+                      "oneOf": [
+                        {
+                          "$ref": "#/$defs/colorName"
+                        },
+                        {
+                          "const": "tint"
+                        }
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/unit"
+                    }
+                  ],
+                  "items": false
+                }
+              ]
+            }
+          ],
+          "items": false
+        },
+        {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "prefixItems": [
+            {
+              "enum": [
+                "box",
+                "cylinder",
+                "hex",
+                "ring",
+                "sphere",
+                "cone",
+                "wedge"
+              ]
+            },
+            {
+              "$ref": "#/$defs/vec3"
+            },
+            {
+              "$ref": "#/$defs/dim3"
+            },
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/colorName"
+                },
+                {
+                  "const": "tint"
+                },
+                {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "prefixItems": [
+                    {
+                      "oneOf": [
+                        {
+                          "$ref": "#/$defs/colorName"
+                        },
+                        {
+                          "const": "tint"
+                        }
+                      ]
+                    },
+                    {
+                      "oneOf": [
+                        {
+                          "$ref": "#/$defs/colorName"
+                        },
+                        {
+                          "const": "tint"
+                        }
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/unit"
+                    }
+                  ],
+                  "items": false
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "rotate": {
+                  "$ref": "#/$defs/vec3"
+                },
+                "glow": {
+                  "$ref": "#/$defs/unit"
+                },
+                "taper": {
+                  "$ref": "#/$defs/unit"
+                },
+                "apex": {
+                  "$ref": "#/$defs/unit"
+                },
+                "repeat": {
+                  "$ref": "#/$defs/repeat"
+                }
+              }
+            }
+          ],
+          "items": false
+        }
+      ]
+    },
+    "colorName": {
+      "$ref": "https://www.sidefx.io/contracts/generated/learning-spatial-colors.json"
+    },
+    "partColor": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/colorName"
+        },
+        {
+          "const": "tint"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mix"
+          ],
+          "properties": {
+            "mix": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "prefixItems": [
+                {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/colorName"
+                    },
+                    {
+                      "const": "tint"
+                    }
+                  ]
+                },
+                {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/colorName"
+                    },
+                    {
+                      "const": "tint"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/unit"
+                }
+              ],
+              "items": false
+            }
+          }
+        }
+      ]
+    }
+  }
+}

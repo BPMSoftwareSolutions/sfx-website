@@ -1,0 +1,10 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "module-g04",
+  "objects": {
+    "redis": "cache",
+    "store": "database",
+    "service": "service",
+    "valkey": "cache"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "spring-module-05",
+  "objects": {
+    "workbench": "service",
+    "gateway": "connector",
+    "restclient": "connector",
+    "host": "cloud",
+    "run": "job",
+    "sse": "stream",
+    "window": "dashboard",
+    "cancel": "signal"
+  }
+}

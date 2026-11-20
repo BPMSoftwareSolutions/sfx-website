@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sidefx:design-only:learning:course-outline.v0",
+  "title": "Learning Studio course outline — design draft, NOT production authority",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "designStatus", "source", "id", "title", "audience", "prerequisites", "courseOutcome", "modules", "masteryProfile"],
+  "properties": {
+    "$schema": {"const": "./contracts/course-outline.draft.schema.json"},
+    "designStatus": {"const": "DRAFT_NOT_ADMITTED"},
+    "source": {"type": "object", "additionalProperties": false, "required": ["repository", "revision"], "properties": {"repository": {"type": "string", "minLength": 1}, "revision": {"type": "string", "pattern": "^[a-f0-9]{40}$"}}},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]+$"},
+    "title": {"type": "string", "minLength": 1},
+    "audience": {"type": "string", "minLength": 1},
+    "prerequisites": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "courseOutcome": {"type": "string", "minLength": 1},
+    "modules": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/module"}},
+    "masteryProfile": {"type": "object", "additionalProperties": false, "required": ["competencies", "levelVocabulary", "assessmentRule"], "properties": {"competencies": {"type": "array", "items": {"type": "string", "minLength": 1}}, "levelVocabulary": {"type": "array", "items": {"type": "string", "minLength": 1}}, "assessmentRule": {"type": "string", "minLength": 1}}}
+  },
+  "$defs": {
+    "module": {"type": "object", "additionalProperties": false, "required": ["id", "title", "outcome", "lessons"], "properties": {"id": {"type": "string", "pattern": "^[0-9]{2}$"}, "title": {"type": "string", "minLength": 1}, "outcome": {"type": "string", "minLength": 1}, "lessons": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/lesson"}}}},
+    "lesson": {"type": "object", "additionalProperties": false, "required": ["id", "title", "scenario", "evidenceRequirement", "sourcePaths"], "properties": {"id": {"type": "string", "pattern": "^[0-9]{2}\\.[0-9]+$"}, "title": {"type": "string", "minLength": 1}, "scenario": {"type": "string", "minLength": 1}, "evidenceRequirement": {"type": "string", "minLength": 1}, "sourcePaths": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}}}
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "module-i02",
+  "objects": {
+    "domain": "service",
+    "database": "database",
+    "outbox": "queue",
+    "publisher": "worker",
+    "consumer": "worker",
+    "status": "dashboard",
+    "customer": "person"
+  }
+}

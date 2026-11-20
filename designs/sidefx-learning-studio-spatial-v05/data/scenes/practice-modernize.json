@@ -1,0 +1,10 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "practice-modernize",
+  "objects": {
+    "customer": "person",
+    "legacy": "legacy",
+    "contract": "contract",
+    "spring": "service"
+  }
+}

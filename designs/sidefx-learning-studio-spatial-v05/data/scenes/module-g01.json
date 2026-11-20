@@ -1,0 +1,15 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "module-g01",
+  "objects": {
+    "client": "client",
+    "ingress": "gateway",
+    "service": "balancer",
+    "network-policy": "firewall",
+    "pod": "pod",
+    "dependency": "service",
+    "gke": "cluster",
+    "contract": "contract",
+    "cloud-run": "cloud"
+  }
+}

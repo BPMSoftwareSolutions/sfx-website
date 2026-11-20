@@ -1,0 +1,61 @@
+{
+  "$schema": "../../sidefx-learning-studio-spatial-v05/contracts/spatial-view.draft.schema.json",
+  "v": 4,
+  "diagram": "governance-06-disposition",
+  "prefix": "governance-06",
+  "viewBox": [2120, 400],
+  "content": [60, 60, 2000, 280],
+  "scale": 1,
+  "groups": [
+    {
+      "id": "disposition",
+      "label": "Admission",
+      "box": [60, 60, 2000, 280]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "boundary",
+      "object": "gate",
+      "label": "Boundary",
+      "group": "disposition",
+      "box": [353, 165, 110, 70]
+    },
+    {
+      "id": "admitted",
+      "object": "outcome",
+      "label": "Admitted outcome",
+      "group": "disposition",
+      "box": [1658, 55, 110, 70]
+    },
+    {
+      "id": "disposition",
+      "object": "disposition",
+      "label": "Governed disposition",
+      "group": "disposition",
+      "box": [1295, 275, 110, 70]
+    }
+  ],
+  "notes": [],
+  "edges": [
+    {
+      "id": "boundary-admitted",
+      "from": "boundary",
+      "to": "admitted"
+    },
+    {
+      "id": "boundary-disposition",
+      "from": "boundary",
+      "to": "disposition"
+    }
+  ],
+  "flows": [
+    {
+      "n": 1,
+      "edges": [
+        "boundary-admitted",
+        "boundary-disposition"
+      ]
+    }
+  ]
+}

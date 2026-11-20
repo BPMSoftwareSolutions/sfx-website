@@ -1,0 +1,8 @@
+SideFX Learning Studio — Spatial Reveal
+
+1. Extract this ZIP fully.
+2. Open index.html in a modern browser.
+3. Choose 2D diagram or 3D models.
+
+The source code, curriculum, and SPATIAL-REVEAL-HANDOFF.md are included.
+The application runs locally; no package installation is required.

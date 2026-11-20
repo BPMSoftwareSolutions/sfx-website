@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "module-i04",
+  "objects": {
+    "user": "person",
+    "auth": "identity",
+    "client": "client",
+    "gateway": "gateway",
+    "resource": "service",
+    "batch": "database"
+  }
+}

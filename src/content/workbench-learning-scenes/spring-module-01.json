@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "spring-module-01",
+  "objects": {
+    "worker": "worker",
+    "gateway": "connector",
+    "host": "cloud",
+    "response": "value",
+    "service": "service",
+    "template": "transaction",
+    "manager": "transaction",
+    "jdbc": "connector",
+    "database": "database"
+  }
+}

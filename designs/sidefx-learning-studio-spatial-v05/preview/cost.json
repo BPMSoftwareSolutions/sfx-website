@@ -1,0 +1,113 @@
+{
+  "generated": "by scripts/verify.mjs",
+  "budgets": {
+    "viewDataBytes": 2560,
+    "layerBytes": 102400
+  },
+  "layer": {
+    "page": "course-gcp-platform-engineering.html",
+    "files": {
+      "scripts/spatial.js": {
+        "raw": 33726,
+        "gzip": 11330
+      },
+      "scripts/spatial-renderer.js": {
+        "raw": 38044,
+        "gzip": 12829
+      },
+      "scripts/spatial.css": {
+        "raw": 9234,
+        "gzip": 2633
+      },
+      "screens/spatial-theme.css": {
+        "raw": 1172,
+        "gzip": 480
+      },
+      "screens/spatial-objects-course-gcp-platform-engineering.js": {
+        "raw": 18074,
+        "gzip": 6792
+      }
+    },
+    "totalRaw": 100250,
+    "totalGzip": 34064
+  },
+  "figures": {
+    "count": 40,
+    "diagrams": 39,
+    "viewBytes": 67578,
+    "largestViewBytes": 2162,
+    "largestWrapperBytes": 506
+  },
+  "screens": [
+    {
+      "file": "course-spring-bootcamp.html",
+      "figures": 8,
+      "viewBytes": 15343
+    },
+    {
+      "file": "course-gcp-platform-engineering.html",
+      "figures": 8,
+      "viewBytes": 12631
+    },
+    {
+      "file": "course-enterprise-integration-security.html",
+      "figures": 5,
+      "viewBytes": 8294
+    },
+    {
+      "file": "course-reliability-performance.html",
+      "figures": 4,
+      "viewBytes": 6991
+    },
+    {
+      "file": "course-modernization-governance.html",
+      "figures": 3,
+      "viewBytes": 4443
+    },
+    {
+      "file": "course-cross-language-engineering.html",
+      "figures": 2,
+      "viewBytes": 2977
+    },
+    {
+      "file": "lesson-04-2.html",
+      "figures": 1,
+      "viewBytes": 1914
+    },
+    {
+      "file": "lab-apigee-oauth-trust-boundary.html",
+      "figures": 1,
+      "viewBytes": 1551
+    },
+    {
+      "file": "lab-spanner-memorystore-reconciliation.html",
+      "figures": 1,
+      "viewBytes": 1454
+    },
+    {
+      "file": "lab-gke-helm-release-recovery.html",
+      "figures": 1,
+      "viewBytes": 1544
+    },
+    {
+      "file": "lab-jvm-slo-incident-diagnosis.html",
+      "figures": 1,
+      "viewBytes": 1540
+    },
+    {
+      "file": "lab-terraform-helm-ci-governance.html",
+      "figures": 1,
+      "viewBytes": 1689
+    },
+    {
+      "file": "practice-bounded-read.html",
+      "figures": 1,
+      "viewBytes": 1211
+    },
+    {
+      "file": "case-study.html",
+      "figures": 3,
+      "viewBytes": 5994
+    }
+  ]
+}

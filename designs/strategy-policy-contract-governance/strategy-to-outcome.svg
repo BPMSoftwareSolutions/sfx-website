@@ -1,0 +1,307 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1140" viewBox="0 0 1440 1140" role="img" aria-labelledby="poster-title poster-description">
+  <title id="poster-title">From strategy to outcome</title>
+  <desc id="poster-description">A six-stage capability governance flow. Business strategy and policy governs what the organization requires. Declared capability contracts define obligations, outcomes, conditions, and admissible evidence. Scenario circuits connect input, event, and outcome, with fan-out and convergence. In governed execution, existing mechanics and bound providers perform the work. Evidence and provenance establish which outcome claims satisfy the contract. The result is an admitted outcome or governed disposition. The next boundary advances only when its conditions are satisfied.</desc>
+  <defs>
+    <linearGradient id="paper" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#152631"/>
+      <stop offset=".48" stop-color="#101c27"/>
+      <stop offset="1" stop-color="#0a131d"/>
+    </linearGradient>
+    <radialGradient id="wash" cx=".81" cy=".32" r=".66">
+      <stop stop-color="#2d6264" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#2d6264" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="outcome-wash">
+      <stop stop-color="#eace92" stop-opacity=".075"/>
+      <stop offset="1" stop-color="#eace92" stop-opacity=".018"/>
+    </linearGradient>
+    <linearGradient id="rule" x1="80" y1="172" x2="1360" y2="172" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#85ebdc" stop-opacity=".38"/>
+      <stop offset=".66" stop-color="#78b6bf" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#78b6bf" stop-opacity=".14"/>
+    </linearGradient>
+    <linearGradient id="grid-fade">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".25" stop-color="#fff"/>
+      <stop offset=".84" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".16"/>
+    </linearGradient>
+    <pattern id="grid" x="883" y="187" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#83b5c4" stroke-opacity=".10"/>
+    </pattern>
+    <mask id="grid-edge">
+      <rect x="860" y="174" width="500" height="733" fill="url(#grid-fade)"/>
+    </mask>
+    <marker id="slender-arrow" viewBox="0 0 10 12" markerWidth="8" markerHeight="8" refX="7" refY="6" orient="auto-start-reverse">
+      <path d="m2 2 4 4-4 4" fill="none" stroke="#73bcba" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <radialGradient id="flow-halo">
+      <stop stop-color="#9beee0" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#9beee0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="flow-halo-gold">
+      <stop stop-color="#f0d59c" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#f0d59c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="light-halo">
+      <stop offset=".6" stop-color="#9beee0" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#9beee0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="light-halo-gold">
+      <stop offset=".6" stop-color="#f0d59c" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#f0d59c" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="pulse" x="-100%" y="-100%" width="300%" height="300%">
+      <feMorphology operator="dilate" radius="1.2"/>
+      <feGaussianBlur stdDeviation="4" result="glow"/>
+      <feMerge><feMergeNode in="glow"/><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <g id="dot">
+      <circle r="9" fill="url(#flow-halo)"/>
+      <circle r="3.4" fill="#dcfff7"/>
+    </g>
+    <g id="dot-gold">
+      <circle r="9" fill="url(#flow-halo-gold)"/>
+      <circle r="3.4" fill="#fff2d2"/>
+    </g>
+    <style>
+      text { font-family: "Aptos", "Segoe UI", Arial, sans-serif; text-rendering: geometricPrecision; }
+      .heading { font-family: "Aptos Display", "Aptos", "Segoe UI", Arial, sans-serif; font-size: 76px; font-weight: 700; letter-spacing: -2.8px; fill: #f4f8fa; }
+      .stage-title { font-size: 35px; font-weight: 700; letter-spacing: -.55px; fill: #f0f6f8; }
+      .stage-description { font-size: 24px; fill: #c0d0d9; }
+      .number { font-family: "Consolas", monospace; font-size: 20px; font-weight: 700; text-anchor: middle; fill: #8de7db; }
+      .label { font-size: 19px; font-weight: 600; text-anchor: middle; fill: #cce3e8; }
+      .field { font-size: 18px; font-weight: 600; fill: #d1e8eb; }
+      .muted-line { fill: none; stroke: #4f808a; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .connector { fill: none; stroke: #73bcba; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .glyph { fill: none; stroke: #9beee0; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .terminal-line { fill: none; stroke: #e3c88e; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .pulse { fill: none; stroke: #aef4e7; stroke-width: 1.8; filter: url(#pulse); }
+      .pulse-gold { fill: none; stroke: #f6dca0; stroke-width: 1.8; filter: url(#pulse); }
+      @media (prefers-reduced-motion: reduce) { .flow-dot, .flow-light { display: none; } }
+    </style>
+  </defs>
+
+  <rect width="1440" height="1140" fill="url(#paper)"/>
+  <rect width="1440" height="1140" fill="url(#wash)"/>
+  <rect x="860" y="174" width="500" height="733" fill="url(#grid)" mask="url(#grid-edge)"/>
+
+  <text x="79" y="121" class="heading">From strategy to <tspan fill="#91ecdd">outcome</tspan></text>
+  <path d="M80 172H1360" stroke="url(#rule)" stroke-width="2"/>
+  <path d="M80 172H139" stroke="#91ecdd" stroke-width="3"/>
+
+  <path d="M152 327H1360M152 467H1360M152 623H1360M152 765H1360"
+        fill="none" stroke="#91b2bc" stroke-opacity=".20"/>
+  <rect x="145" y="907" width="1215" height="173" rx="14" fill="url(#outcome-wash)" stroke="#e3c88e" stroke-opacity=".24"/>
+
+  <g aria-hidden="true">
+    <path d="M105 252V990" stroke="#407079" stroke-width="1.5"/>
+    <path d="M100 320l5 5 5-5m-10 140 5 5 5-5m-10 156 5 5 5-5m-10 142 5 5 5-5m-10 140 5 5 5-5" class="connector"/>
+    <circle cx="105" cy="253" r="25" fill="#17303a" stroke="#6bc1ba" stroke-width="1.5"/>
+    <circle cx="105" cy="393" r="25" fill="#17303a" stroke="#6bc1ba" stroke-width="1.5"/>
+    <circle cx="105" cy="541" r="25" fill="#17303a" stroke="#6bc1ba" stroke-width="1.5"/>
+    <circle cx="105" cy="690" r="25" fill="#17303a" stroke="#6bc1ba" stroke-width="1.5"/>
+    <circle cx="105" cy="832" r="25" fill="#17303a" stroke="#6bc1ba" stroke-width="1.5"/>
+    <circle cx="105" cy="990" r="25" fill="#342e26" stroke="#e6cc91" stroke-width="1.5"/>
+    <text x="105" y="260" class="number">01</text>
+    <text x="105" y="400" class="number">02</text>
+    <text x="105" y="548" class="number">03</text>
+    <text x="105" y="697" class="number">04</text>
+    <text x="105" y="839" class="number">05</text>
+    <text x="105" y="997" class="number" style="fill:#f0d59c">06</text>
+    <g class="flow-light" opacity="0">
+      <circle cx="105" cy="253" r="40" fill="url(#light-halo)"/>
+      <circle cx="105" cy="253" r="25" fill="#8de7db" stroke="#d2fbf3" stroke-width="1.5"/>
+      <text x="105" y="260" class="number" style="fill:#0f2229">01</text>
+      <animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="1;1;0;0;1" keyTimes="0;.12;.14;.98;1"/>
+    </g>
+    <g class="flow-light" opacity="0">
+      <circle cx="105" cy="393" r="40" fill="url(#light-halo)"/>
+      <circle cx="105" cy="393" r="25" fill="#8de7db" stroke="#d2fbf3" stroke-width="1.5"/>
+      <text x="105" y="400" class="number" style="fill:#0f2229">02</text>
+      <animate attributeName="opacity" begin="1.5s" dur="12.5s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.22;.24;1"/>
+    </g>
+    <g class="flow-light" opacity="0">
+      <circle cx="105" cy="541" r="40" fill="url(#light-halo)"/>
+      <circle cx="105" cy="541" r="25" fill="#8de7db" stroke="#d2fbf3" stroke-width="1.5"/>
+      <text x="105" y="548" class="number" style="fill:#0f2229">03</text>
+      <animate attributeName="opacity" begin="4.25s" dur="12.5s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.196;.216;1"/>
+    </g>
+    <g class="flow-light" opacity="0">
+      <circle cx="105" cy="690" r="40" fill="url(#light-halo)"/>
+      <circle cx="105" cy="690" r="25" fill="#8de7db" stroke="#d2fbf3" stroke-width="1.5"/>
+      <text x="105" y="697" class="number" style="fill:#0f2229">04</text>
+      <animate attributeName="opacity" begin="6.7s" dur="12.5s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.14;.16;1"/>
+    </g>
+    <g class="flow-light" opacity="0">
+      <circle cx="105" cy="832" r="40" fill="url(#light-halo)"/>
+      <circle cx="105" cy="832" r="25" fill="#8de7db" stroke="#d2fbf3" stroke-width="1.5"/>
+      <text x="105" y="839" class="number" style="fill:#0f2229">05</text>
+      <animate attributeName="opacity" begin="8.45s" dur="12.5s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.164;.184;1"/>
+    </g>
+    <g class="flow-light" opacity="0">
+      <circle cx="105" cy="990" r="40" fill="url(#light-halo-gold)"/>
+      <circle cx="105" cy="990" r="25" fill="#e6cc91" stroke="#fbe7bb" stroke-width="1.5"/>
+      <text x="105" y="997" class="number" style="fill:#2b2316">06</text>
+      <animate attributeName="opacity" begin="10.5s" dur="12.5s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.14;.16;1"/>
+    </g>
+  </g>
+
+  <g>
+    <text x="162" y="247" class="stage-title">Business strategy and policy</text>
+    <text x="162" y="284" class="stage-description">Governs what the organization requires</text>
+    <g aria-hidden="true">
+      <path d="M1033 243h168" class="connector" marker-end="url(#slender-arrow)"/>
+      <use href="#dot" class="flow-dot" opacity="0">
+        <animateMotion dur="12.5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.12;1" path="M991 243H1247"/>
+        <animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.004;.116;.12;1"/>
+      </use>
+      <circle cx="991" cy="243" r="30" fill="#17343c" stroke="#6db5b3" stroke-width="1.6"/>
+      <path d="M991 216v6m0 42v6m-27-27h6m42 0h6" class="muted-line"/>
+      <path d="m1003 231-7 17-17 7 7-17z" class="glyph"/>
+      <path d="m1003 231-7 17-10-10z" fill="#9beee0"/>
+      <path d="M1221 212h38l14 14v41h-52z" fill="#17343c" stroke="#6db5b3" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M1259 212v14h14m-42 10h30m-30 9h30m-30 9h20" class="glyph"/>
+      <text x="991" y="302" class="label">Strategy</text>
+      <text x="1247" y="302" class="label">Policy</text>
+      <g class="flow-light pulse" opacity="0"><circle cx="991" cy="243" r="30"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;.95;0;0" keyTimes="0;.0096;.084;1"/></g>
+      <g class="flow-light pulse" opacity="0"><path d="M1221 212h38l14 14v41h-52z"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;0;.95;0;0" keyTimes="0;.1038;.1174;.1918;1"/></g>
+    </g>
+  </g>
+
+  <g>
+    <text x="162" y="387" class="stage-title">Declared capability contracts</text>
+    <text x="162" y="424" class="stage-description">Define obligations, outcomes, conditions, and admissible evidence</text>
+    <g aria-hidden="true">
+      <rect x="908" y="350" width="429" height="86" rx="10" fill="#18333c" stroke="#6db5b3" stroke-opacity=".68" stroke-width="1.5"/>
+      <path d="M1099 350v86m-191-43h429" class="muted-line"/>
+      <use href="#dot" class="flow-dot" opacity="0">
+        <animateMotion begin="1.75s" dur="12.5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.2;1" path="M908 393H1337"/>
+        <animate attributeName="opacity" begin="1.75s" dur="12.5s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.18;.2;1"/>
+      </use>
+      <path d="M927 371h9m-9 43h9m182-43h9m-9 43h9" class="glyph"/>
+      <text x="947" y="377" class="field">Obligations</text>
+      <text x="1138" y="377" class="field">Outcomes</text>
+      <text x="947" y="420" class="field">Conditions</text>
+      <text x="1138" y="420" class="field">Admissible evidence</text>
+      <g class="flow-light pulse" opacity="0"><path d="M918 350H1099V393H908V360A10 10 0 0 1 918 350ZM908 393H1099V436H918A10 10 0 0 1 908 426Z"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;0;.95;0;0" keyTimes="0;.136;.1496;.224;1"/></g>
+      <g class="flow-light pulse" opacity="0"><path d="M1099 350H1327A10 10 0 0 1 1337 360V393H1099ZM1099 393H1337V426A10 10 0 0 1 1327 436H1099Z"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;0;.95;0;0" keyTimes="0;.225;.2386;.313;1"/></g>
+    </g>
+  </g>
+
+  <g>
+    <text x="162" y="535" class="stage-title">Scenario circuits</text>
+    <text x="162" y="572" class="stage-description">Input → Event → Outcome, including fan-out and convergence</text>
+    <g aria-hidden="true">
+      <path d="M971 532h49c20 0 19-27 40-27h135c21 0 20 27 40 27h42
+               M1020 532c20 0 19 27 40 27h135c21 0 20-27 40-27"
+            class="connector"/>
+      <path d="M1074 505h27m-27 54h27m59-54h28m-28 54h28m63-27h23"
+            class="connector" marker-end="url(#slender-arrow)"/>
+      <use href="#dot" class="flow-dot" opacity="0">
+        <animateMotion begin="4.5s" dur="12.5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.176;1" path="M950 532H1020C1040 532 1039 505 1060 505H1195C1216 505 1215 532 1235 532H1298"/>
+        <animate attributeName="opacity" begin="4.5s" dur="12.5s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.004;.172;.176;1"/>
+      </use>
+      <use href="#dot" class="flow-dot" opacity="0">
+        <animateMotion begin="4.5s" dur="12.5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.176;1" path="M950 532H1020C1040 532 1039 559 1060 559H1195C1216 559 1215 532 1235 532H1298"/>
+        <animate attributeName="opacity" begin="4.5s" dur="12.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.0315;.0334;.146;.1479;1"/>
+      </use>
+      <circle cx="950" cy="532" r="17" fill="#18333c" stroke="#9beee0" stroke-width="2"/>
+      <circle cx="950" cy="532" r="4" fill="#9beee0"/>
+      <circle cx="1020" cy="532" r="3.5" fill="#9beee0"/>
+      <circle cx="1235" cy="532" r="3.5" fill="#9beee0"/>
+      <rect x="1116" y="495" width="20" height="20" rx="3" transform="rotate(45 1126 505)" fill="#20414a" stroke="#9beee0" stroke-width="1.8"/>
+      <rect x="1116" y="549" width="20" height="20" rx="3" transform="rotate(45 1126 559)" fill="#20414a" stroke="#9beee0" stroke-width="1.8"/>
+      <circle cx="1298" cy="532" r="17" fill="#18333c" stroke="#9beee0" stroke-width="2"/>
+      <circle cx="1298" cy="532" r="8" fill="none" stroke="#9beee0" stroke-width="1.6"/>
+      <text x="950" y="602" class="label">Input</text>
+      <text x="1126" y="602" class="label">Event</text>
+      <text x="1298" y="602" class="label">Outcome</text>
+      <g class="flow-light pulse" opacity="0"><circle cx="950" cy="532" r="17"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;0;.95;0;0" keyTimes="0;.356;.3696;.444;1"/></g>
+      <g class="flow-light pulse" opacity="0"><circle cx="1020" cy="532" r="6"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;0;.95;0;0" keyTimes="0;.3894;.403;.4774;1"/></g>
+      <g class="flow-light pulse" opacity="0"><rect x="1116" y="495" width="20" height="20" rx="3" transform="rotate(45 1126 505)"/><rect x="1116" y="549" width="20" height="20" rx="3" transform="rotate(45 1126 559)"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;0;.95;0;0" keyTimes="0;.4382;.4518;.5262;1"/></g>
+      <g class="flow-light pulse" opacity="0"><circle cx="1235" cy="532" r="6"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;0;.95;0;0" keyTimes="0;.5019;.5155;.5899;1"/></g>
+      <g class="flow-light pulse" opacity="0"><circle cx="1298" cy="532" r="17"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;0;.95;0;0" keyTimes="0;.5239;.5375;.6119;1"/></g>
+    </g>
+  </g>
+
+  <g>
+    <text x="162" y="684" class="stage-title">Governed execution</text>
+    <text x="162" y="721" class="stage-description">Existing mechanics and bound providers perform the work</text>
+    <g aria-hidden="true">
+      <path d="M1022 680h103c20 0 17-19 35-19h46m-81 19c20 0 17 19 35 19h46" class="connector"/>
+      <use href="#dot" class="flow-dot" opacity="0">
+        <animateMotion begin="6.95s" dur="12.5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.12;1" path="M988 680H1125C1145 680 1142 661 1160 661H1240"/>
+        <animate attributeName="opacity" begin="6.95s" dur="12.5s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.004;.116;.12;1"/>
+      </use>
+      <use href="#dot" class="flow-dot" opacity="0">
+        <animateMotion begin="6.95s" dur="12.5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.12;1" path="M988 680H1125C1145 680 1142 699 1160 699H1240"/>
+        <animate attributeName="opacity" begin="6.95s" dur="12.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.0617;.0636;.116;.12;1"/>
+      </use>
+      <circle cx="1125" cy="680" r="3.5" fill="#9beee0"/>
+      <rect x="964" y="656" width="48" height="48" rx="7" fill="#17343c" stroke="#6db5b3" stroke-width="1.6"/>
+      <path d="M976 649v7m12-7v7m12-7v7m-24 48v7m12-7v7m12-7v7m-43-43h7m-7 12h7m-7 12h7m48-24h7m-7 12h7m-7 12h7" class="muted-line"/>
+      <path d="m979 680 6 6 12-12" class="glyph"/>
+      <rect x="1211" y="647" width="58" height="28" rx="6" fill="#17343c" stroke="#6db5b3" stroke-width="1.6"/>
+      <rect x="1211" y="685" width="58" height="28" rx="6" fill="#17343c" stroke="#6db5b3" stroke-width="1.6"/>
+      <path d="M1221 661h4m9 0h24m-37 38h4m9 0h24" class="glyph"/>
+      <text x="988" y="745" class="label">Existing mechanics</text>
+      <text x="1240" y="745" class="label">Bound providers</text>
+      <g class="flow-light pulse" opacity="0"><rect x="964" y="656" width="48" height="48" rx="7"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;0;.95;0;0" keyTimes="0;.552;.5656;.64;1"/></g>
+      <g class="flow-light pulse" opacity="0"><circle cx="1125" cy="680" r="6"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;0;.95;0;0" keyTimes="0;.6156;.6292;.7036;1"/></g>
+      <g class="flow-light pulse" opacity="0"><rect x="1211" y="647" width="58" height="28" rx="6"/><rect x="1211" y="685" width="58" height="28" rx="6"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;0;.95;0;0" keyTimes="0;.6585;.6721;.7465;1"/></g>
+    </g>
+  </g>
+
+  <g>
+    <text x="162" y="826" class="stage-title">Evidence and provenance</text>
+    <text x="162" y="863" class="stage-description">Establish which outcome claims satisfy the contract</text>
+    <g aria-hidden="true">
+      <path d="M1005 825h87m64 0h84" class="connector" marker-end="url(#slender-arrow)"/>
+      <use href="#dot" class="flow-dot" opacity="0">
+        <animateMotion begin="8.7s" dur="12.5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.144;1" path="M975 825H1275"/>
+        <animate attributeName="opacity" begin="8.7s" dur="12.5s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.004;.14;.144;1"/>
+      </use>
+      <path d="M951 808h34v44h-34z" fill="#142c35" stroke="#4f808a" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M959 798h25l11 11v34h-36z" fill="#17343c" stroke="#6db5b3" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M984 798v11h11m-28 10h20m-20 9h16" class="glyph"/>
+      <rect x="1104" y="817" width="28" height="16" rx="8" transform="rotate(-36 1118 825)" fill="#17343c" stroke="#9beee0" stroke-width="2"/>
+      <rect x="1119" y="817" width="28" height="16" rx="8" transform="rotate(-36 1133 825)" fill="#17343c" stroke="#9beee0" stroke-width="2"/>
+      <path d="m1117 830 16-10" class="glyph"/>
+      <path d="m1275 799 23 13v25l-23 13-23-13v-25z" fill="#17343c" stroke="#6db5b3" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="m1265 825 7 7 13-14" class="glyph"/>
+      <text x="974" y="884" class="label">Evidence</text>
+      <text x="1126" y="884" class="label">Provenance</text>
+      <text x="1275" y="884" class="label">Outcome claim</text>
+      <g class="flow-light pulse" opacity="0"><path d="M959 808H951V852H985V843M959 798h25l11 11v34h-36z"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;0;.95;0;0" keyTimes="0;.692;.7056;.78;1"/></g>
+      <g class="flow-light pulse" opacity="0"><rect x="1104" y="817" width="28" height="16" rx="8" transform="rotate(-36 1118 825)"/><rect x="1119" y="817" width="28" height="16" rx="8" transform="rotate(-36 1133 825)"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;0;.95;0;0" keyTimes="0;.7544;.768;.8424;1"/></g>
+      <g class="flow-light pulse" opacity="0"><path d="m1275 799 23 13v25l-23 13-23-13v-25z"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;0;.95;0;0" keyTimes="0;.825;.8386;.913;1"/></g>
+    </g>
+  </g>
+
+  <g>
+    <text x="162" y="981" style="fill:#f4dda8" class="stage-title">Admitted outcome or governed disposition</text>
+    <text x="162" y="1018" class="stage-description">The next boundary advances only when its conditions are satisfied</text>
+    <g aria-hidden="true">
+      <path d="M932 993h40c20 0 18-29 38-29h32m-70 29c20 0 18 29 38 29h32" class="terminal-line"/>
+      <use href="#dot-gold" class="flow-dot" opacity="0">
+        <animateMotion begin="10.75s" dur="12.5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.084;1" path="M924 993H972C992 993 990 964 1010 964H1090"/>
+        <animate attributeName="opacity" begin="10.75s" dur="12.5s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.004;.08;.084;1"/>
+      </use>
+      <use href="#dot-gold" class="flow-dot" opacity="0">
+        <animateMotion begin="10.75s" dur="12.5s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.084;1" path="M924 993H972C992 993 990 1022 1010 1022H1090"/>
+        <animate attributeName="opacity" begin="10.75s" dur="12.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.0207;.0226;.08;.084;1"/>
+      </use>
+      <rect x="913" y="982" width="22" height="22" rx="5" fill="#3c3327" stroke="#e3c88e" stroke-width="1.8"/>
+      <circle cx="924" cy="993" r="3" fill="#e3c88e"/>
+      <rect x="1042" y="943" width="283" height="42" rx="6" fill="#302e29" stroke="#e3c88e" stroke-opacity=".68" stroke-width="1.4"/>
+      <rect x="1042" y="1001" width="283" height="42" rx="6" fill="#302e29" stroke="#e3c88e" stroke-opacity=".68" stroke-width="1.4"/>
+      <circle cx="1067" cy="964" r="8" class="terminal-line"/>
+      <path d="m1063 964 3 3 5-6M1067 1014l8 8-8 8-8-8z" class="terminal-line"/>
+      <text x="1086" y="971" class="field" style="fill:#f4dda8;font-size:20px">Admitted outcome</text>
+      <text x="1086" y="1029" class="field" style="fill:#f4dda8;font-size:20px">Governed disposition</text>
+      <g class="flow-light pulse-gold" opacity="0"><rect x="913" y="982" width="22" height="22" rx="5"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;0;.95;0;0" keyTimes="0;.856;.8696;.944;1"/></g>
+      <g class="flow-light pulse-gold" opacity="0"><rect x="1042" y="943" width="283" height="42" rx="6"/><rect x="1042" y="1001" width="283" height="42" rx="6"/><animate attributeName="opacity" dur="12.5s" repeatCount="indefinite" values="0;0;.95;0" keyTimes="0;.9174;.931;1"/></g>
+    </g>
+  </g>
+</svg>

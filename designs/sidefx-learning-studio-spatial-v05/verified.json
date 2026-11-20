@@ -1,0 +1,120 @@
+{
+  "$schema": "./contracts/verified.draft.schema.json",
+  "approvedBy": "owner",
+  "approvedOn": "2026-11-19",
+  "how": "The owner tried the pages in a browser and approved the visuals. Every other page is checked against this record by computation.",
+  "pages": [
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/screens/course-spring-bootcamp.html",
+      "sha256": "91dac2e5c21e89e72379ca4bd545611d993ef5fa24d8870a703445eee7a5d945"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/screens/lab-spanner-memorystore-reconciliation.html",
+      "sha256": "41c4c11cc34a9523c470082596d103458ad16dd503b771492dc0afe776fb0ad6"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/screens/objects.html",
+      "sha256": "718695fc4caf0d5d6a133a1e01e3eed3e8037adab19d562a8517c40965406495"
+    }
+  ],
+  "contracts": [
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/contracts/spatial-view.draft.schema.json",
+      "sha256": "5d9104fa32ce080e6cd75473c4aed6cfc73df875a35c90d800092f5c7ff8071f"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/contracts/spatial-objects.draft.schema.json",
+      "sha256": "3dab75d7a1c95285b0c16de2b8ee946546e8e96cb92aed487650ca0c71fa86d9"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/data/spatial-objects.json",
+      "sha256": "28d74e4425823683f66ee3e05af84f8036791a9c3a4929b96b3ec6ded3f8d9ab"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/contracts/spatial-object-types.draft.schema.json",
+      "sha256": "830c679b8ab82720e264e2fea58f819e073f9e96c46ed72d1c89a9a89c7882ad"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/contracts/spatial-scene.draft.schema.json",
+      "sha256": "85f09b51db669e1e382dcec1326f2d06af6d3d3a9606726c450482116541c094"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/data/objects/clients.json",
+      "sha256": "0739f132591f29223828d57efa00490c0eeb9d71b7e7d003a6f60bdafa9960a9"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/data/objects/compute.json",
+      "sha256": "e17c04e3b24a3c00fd45b11252b93057f0ca439c0bf4f4555e56029013613d8f"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/data/objects/data.json",
+      "sha256": "dfa205af1c04b03ba24006bf0d2fb1b5f671e6a91a396c4f2387ccf1fef000dc"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/data/objects/delivery.json",
+      "sha256": "93fe71316eb7b39dba365f940d18ddea3ab7795690f9c9cf6efe837bf783d9e3"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/data/objects/edge.json",
+      "sha256": "e8cb8307ad3e3d77532ba14a33c56316beea5d6034fb25eb5b0644234cff696c"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/data/objects/external.json",
+      "sha256": "fccce5cab44875f4a3d1065e3d738dfd9c7c50862b09c0dac80e2e3ad8c78358"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/data/objects/observability.json",
+      "sha256": "39439e1a147c62dc624d301037d18bbfd6ef7595fc6e2538161b375535f9282b"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/data/objects/people.json",
+      "sha256": "e7f1af55fa844f9aa1eb54dfef241708f9f9893cd014aabd2160a982912d1feb"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/data/objects/records.json",
+      "sha256": "f1563d1db97804c9bf877f3937aa2783f0685943a171390b7ab5e1a369eaa3fc"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/data/objects/security.json",
+      "sha256": "1b97f316fa9e896341c0f31e6640caa52e2566cfc8096e70f1a103494b105478"
+    }
+  ],
+  "renderer": [
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/scripts/spatial.js",
+      "sha256": "b9ee79e6b045921fe4797579f0cf67d73d3433b8ec6712e8b2825c146e2c2356"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/scripts/spatial-renderer.js",
+      "sha256": "50d5c60d3f5117570f5a0386d019e7e6c8e33334e49c5684f3226c66fab7c9ea"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/scripts/spatial.css",
+      "sha256": "245696cd4d08cebd80010d1e2c7d47161bfa4d053385310ae0a6cbb56ceda9a8"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/screens/spatial-theme.css",
+      "sha256": "e3429d80130bd4648587736cf501088a3c627bf41344df5a42c288753bf92ccc"
+    },
+    {
+      "path": "designs/sidefx-learning-studio-spatial-v05/screens/spatial-objects.js",
+      "sha256": "f387c26a28c8bfdb265a017d8f8b6522e5301a4041a4b104b10479aace3bc61e"
+    },
+    {
+      "path": "src/lib/learning-diagram.js",
+      "sha256": "9a395cdf65a3b0aca5575a4e7fe2796ce578148d38ed03690492065d4b1ca338"
+    },
+    {
+      "path": "src/views/workbench/learning.js",
+      "sha256": "7f546d8e6b4343ca9994be0f6df3f0cc880d11701cb14be2a41c40acdd49252c"
+    },
+    {
+      "path": "public/css/workbench-learning.css",
+      "sha256": "e07af280fd387937ad6e2f41ef5b00ae7a72b37ce97a53b3321823c9c6fdc37e"
+    },
+    {
+      "path": "public/js/workbench.js",
+      "sha256": "48c7c2cc90d628882465cb981f6702edc7ccffdbba95052239003f5ab4784206"
+    }
+  ]
+}

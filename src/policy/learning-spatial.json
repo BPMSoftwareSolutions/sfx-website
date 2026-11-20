@@ -1,0 +1,338 @@
+{
+  "$schema": "../../contracts/editor/policy/learning-spatial.schema.json",
+  "palette": {
+    "bg": {
+      "token": "bg"
+    },
+    "dark": {
+      "theme": "canvas.background.2"
+    },
+    "shadow": {
+      "theme": "node.shadow.color"
+    },
+    "slate": {
+      "theme": "caption.color"
+    },
+    "stroke": {
+      "theme": "group.stroke"
+    },
+    "ice": {
+      "theme": "edgeLabel.icon.0"
+    },
+    "core": {
+      "theme": "motion.dot.core"
+    },
+    "accent": {
+      "token": "accent-2"
+    },
+    "orchid": {
+      "token": "orchid"
+    },
+    "metal": {
+      "mix": [
+        "dark",
+        "slate",
+        0.25
+      ]
+    },
+    "white": {
+      "mix": [
+        "ice",
+        "core",
+        0.6
+      ]
+    },
+    "rim": {
+      "mix": [
+        "dark",
+        "stroke",
+        0.3
+      ]
+    },
+    "floor": {
+      "mix": [
+        "bg",
+        "dark",
+        0.6
+      ]
+    },
+    "grid": {
+      "mix": [
+        "dark",
+        "stroke",
+        0.35
+      ]
+    },
+    "selection": {
+      "mix": [
+        "accent",
+        "orchid",
+        0.35
+      ]
+    },
+    "violet": {
+      "mix": [
+        "accent",
+        "orchid",
+        0.3
+      ]
+    },
+    "blue": {
+      "theme": "node.tones.blue.icon"
+    },
+    "teal": {
+      "token": "green"
+    },
+    "gold": {
+      "token": "gold"
+    },
+    "ok": {
+      "token": "green"
+    },
+    "warn": {
+      "token": "gold"
+    },
+    "stop": {
+      "token": "danger"
+    },
+    "edge": {
+      "theme": "edge.color"
+    },
+    "dot": {
+      "theme": "motion.dot.color"
+    }
+  },
+  "tints": [
+    "violet",
+    "blue",
+    "teal",
+    "gold"
+  ],
+  "world": {
+    "unit": 115
+  },
+  "base": {
+    "disc": {
+      "mesh": "cylinder",
+      "at": [
+        0,
+        0.025,
+        0
+      ],
+      "size": [
+        0.94,
+        0.04,
+        0.94
+      ],
+      "color": {
+        "mix": [
+          "dark",
+          "shadow",
+          0.8
+        ]
+      }
+    },
+    "pedestal": {
+      "mesh": "hex",
+      "at": [
+        0,
+        0.07,
+        0
+      ],
+      "size": [
+        0.94,
+        0.09,
+        0.94
+      ],
+      "color": {
+        "mix": [
+          "dark",
+          "tint",
+          0.11
+        ]
+      }
+    }
+  },
+  "selected": [
+    {
+      "mesh": "ring",
+      "at": [
+        0,
+        0.13,
+        0
+      ],
+      "size": [
+        1.01,
+        0.4,
+        1.01
+      ],
+      "color": "selection",
+      "glow": 0.55
+    },
+    {
+      "mesh": "ring",
+      "at": [
+        0,
+        0.145,
+        0
+      ],
+      "size": [
+        1.08,
+        0.14,
+        1.08
+      ],
+      "color": {
+        "mix": [
+          "tint",
+          "white",
+          0.5
+        ]
+      },
+      "glow": 0.3
+    }
+  ],
+  "current": [
+    {
+      "mesh": "ring",
+      "at": [
+        0,
+        0.13,
+        0
+      ],
+      "size": [
+        1.01,
+        0.4,
+        1.01
+      ],
+      "color": {
+        "mix": [
+          "tint",
+          "white",
+          0.18
+        ]
+      },
+      "glow": 0.55
+    }
+  ],
+  "dim": {
+    "toward": "floor",
+    "amount": 0.6
+  },
+  "lighting": {
+    "direction": [
+      -0.5,
+      1.2,
+      0.7
+    ],
+    "ambient": 0.48,
+    "diffuse": 0.5,
+    "rim": {
+      "color": "rim",
+      "power": 2.8
+    }
+  },
+  "plates": {
+    "thickness": 0.06,
+    "sink": 0.027,
+    "outlineLift": -0.012,
+    "outlineOpacity": 0.45,
+    "tintMix": 0.07,
+    "base": "dark",
+    "terraceStep": 0.8
+  },
+  "floor": {
+    "grid": 1,
+    "pad": 3,
+    "slab": {
+      "color": "floor",
+      "thickness": 0.1,
+      "y": -0.1
+    },
+    "lines": {
+      "color": "grid",
+      "opacity": 0.36,
+      "y": -0.035
+    }
+  },
+  "edges": {
+    "color": "edge",
+    "anchor": 0.8,
+    "lift": 0.1,
+    "liftMax": 1.2,
+    "segments": 24,
+    "arrow": {
+      "at": 0.79,
+      "before": 0.77,
+      "length": 0.24,
+      "half": 0.11
+    },
+    "states": {
+      "active": {
+        "width": 2.4,
+        "opacity": 0.95,
+        "arrow": 0.95
+      },
+      "reached": {
+        "width": 1.6,
+        "opacity": 0.68,
+        "arrow": 0.9
+      },
+      "dim": {
+        "width": 1,
+        "opacity": 0.19,
+        "arrow": 0.3
+      }
+    }
+  },
+  "dot": {
+    "radius": 0.09,
+    "color": "dot",
+    "core": "core",
+    "coreScale": 0.55
+  },
+  "camera": {
+    "fov": 0.75,
+    "presets": {
+      "tilted": {
+        "tilt": 56,
+        "azimuth": 8
+      },
+      "top": {
+        "tilt": 0,
+        "azimuth": 0
+      }
+    },
+    "limits": {
+      "tiltMax": 70,
+      "pitchMax": 88,
+      "zoomMin": 0.35,
+      "zoomMax": 3
+    },
+    "fit": {
+      "width": 0.92,
+      "height": 0.8,
+      "headroom": 0.6
+    },
+    "easeMs": 900
+  },
+  "controls": {
+    "turn": 0.35,
+    "tilt": 0.25,
+    "keyTurn": 15,
+    "keyTilt": 5,
+    "zoomKey": 1.25,
+    "zoomTool": 1.3,
+    "wheel": 0.0016,
+    "wheelPinch": 0.006,
+    "pixelRatio": {
+      "webgl": 2,
+      "software": 1.5
+    },
+    "wideAt": 1100,
+    "nearScreen": 120
+  },
+  "budgets": {
+    "viewData": 2560,
+    "layer": 102400
+  }
+}

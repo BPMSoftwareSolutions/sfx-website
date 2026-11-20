@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "spring-module-04",
+  "objects": {
+    "approvers": "team",
+    "proxy": "interceptor",
+    "service": "service",
+    "template": "transaction",
+    "host": "cloud",
+    "gateway": "connector",
+    "drafts": "service",
+    "database": "database"
+  }
+}

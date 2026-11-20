@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "lab-terraform-helm-ci-governance",
+  "objects": {
+    "source": "source",
+    "build": "record",
+    "digest": "artifact",
+    "manifests": "config",
+    "promotion": "record",
+    "outcome": "pod"
+  }
+}

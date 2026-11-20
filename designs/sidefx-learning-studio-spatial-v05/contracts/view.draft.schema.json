@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "view.draft.schema.json",
+  "title": "Spatial preview screen index (draft 0.5)",
+  "description": "view.json: the screens scripts/render.mjs wrote, each with its route in the app and the figures it holds. The review, the verifier and the screenshots read it so that none of them types a route, a section or a diagram. Draft: not admitted. Only the pages data/trial.json names are rendered while the visuals are revised.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "generated",
+    "screens",
+    "support",
+    "totals",
+    "layer",
+    "objects"
+  ],
+  "properties": {
+    "generated": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Says the file is generated and by which script."
+    },
+    "screens": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "description": "One row for each screen.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "route",
+          "title",
+          "bytes",
+          "figures"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+\\.html$",
+            "description": "The screen's file in screens/."
+          },
+          "route": {
+            "type": "string",
+            "pattern": "^/",
+            "description": "The route in the app the screen is drawn from."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The page's title."
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The screen's size in bytes, raw."
+          },
+          "figures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "diagram",
+                "section",
+                "prefix",
+                "nodes",
+                "flows",
+                "viewBytes",
+                "wrapperBytes"
+              ],
+              "properties": {
+                "diagram": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "maxLength": 64,
+                  "description": "The diagram's id."
+                },
+                "section": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 96,
+                  "description": "The figure's data-section: where the catalog places it."
+                },
+                "prefix": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 96,
+                  "description": "The id prefix of the figure's SVG."
+                },
+                "nodes": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 16,
+                  "description": "How many nodes the figure draws."
+                },
+                "flows": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6,
+                  "description": "How many flows the figure offers."
+                },
+                "viewBytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Bytes of the figure's view data, raw."
+                },
+                "wrapperBytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1024,
+                  "description": "Bytes the piece wrappers add to the figure."
+                }
+              }
+            },
+            "description": "The screen's teaching figures, in page order."
+          }
+        }
+      }
+    },
+    "support": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "description": "The other files written to screens/."
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Totals over every screen.",
+      "required": [
+        "screens",
+        "figures",
+        "diagrams",
+        "nodes",
+        "viewBytes",
+        "largestViewBytes",
+        "largestWrapperBytes",
+        "overBudget"
+      ],
+      "properties": {
+        "screens": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many screens."
+        },
+        "figures": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many figures on them."
+        },
+        "diagrams": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many different diagrams they draw."
+        },
+        "nodes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The nodes of every figure, added."
+        },
+        "viewBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The view data of every figure, added, in bytes."
+        },
+        "largestViewBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The largest figure's view data, in bytes."
+        },
+        "largestWrapperBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1024,
+          "description": "The most wrapper bytes any figure adds."
+        },
+        "overBudget": {
+          "type": "array",
+          "description": "The figures whose view data passes the budget SPEC 16 gives it (2560 bytes). Listed, not hidden; empty when none does.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "file",
+              "section",
+              "viewBytes"
+            ],
+            "properties": {
+              "file": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+.html$",
+                "description": "The screen the figure is on."
+              },
+              "section": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 96,
+                "description": "The figure's data-section."
+              },
+              "viewBytes": {
+                "type": "integer",
+                "minimum": 2561,
+                "description": "Its view data's size in bytes."
+              }
+            }
+          }
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "files",
+        "bytes",
+        "budget"
+      ],
+      "description": "The spatial layer the screens link, cached once: each file's raw size in bytes, the total and the budget the total must stay within (100 KiB). The render holds the total to the budget.",
+      "properties": {
+        "files": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9./-]+$"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Raw bytes of each file of the layer, by path from the design folder."
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The files added."
+        },
+        "budget": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The most the files may add up to."
+        }
+      }
+    },
+    "objects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "families",
+        "types",
+        "parts",
+        "scenes",
+        "palette"
+      ],
+      "description": "What data/spatial-objects.json, data/objects/*.json and data/scenes/*.json declare, counted: the render stops unless every family file validates, every type has a family that exists, every rendered figure's diagram has a scene and every node in it is declared with a type that exists.",
+      "properties": {
+        "families": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many families of entity types."
+        },
+        "types": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many entity types, each with its own object."
+        },
+        "parts": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many parts the types are made of, added, repeats counted once."
+        },
+        "scenes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many diagrams have a scene file."
+        },
+        "palette": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many named colors."
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "generated": "generated by scripts/render.mjs; a design never ships",
+      "screens": [
+        {
+          "file": "catalog.html",
+          "route": "/admin/workbench/p/learning-studio/learning",
+          "title": "Learning catalog",
+          "bytes": 120000,
+          "figures": [
+            {
+              "diagram": "example-path",
+              "section": "example",
+              "prefix": "dg-example",
+              "nodes": 4,
+              "flows": 1,
+              "viewBytes": 900,
+              "wrapperBytes": 500
+            }
+          ]
+        }
+      ],
+      "support": [
+        "outside.html",
+        "objects.html",
+        "spatial-theme.css",
+        "spatial-objects.js"
+      ],
+      "totals": {
+        "screens": 1,
+        "figures": 1,
+        "diagrams": 1,
+        "nodes": 4,
+        "viewBytes": 900,
+        "largestViewBytes": 900,
+        "largestWrapperBytes": 500,
+        "overBudget": []
+      },
+      "layer": {
+        "files": {
+          "scripts/spatial.js": 30000,
+          "scripts/spatial-renderer.js": 20000
+        },
+        "bytes": 50000,
+        "budget": 102400
+      },
+      "objects": {
+        "families": 10,
+        "types": 60,
+        "parts": 520,
+        "scenes": 9,
+        "palette": 22
+      }
+    }
+  ]
+}

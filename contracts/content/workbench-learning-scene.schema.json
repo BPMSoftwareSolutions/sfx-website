@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+  "title": "Learning Studio diagram scene",
+  "description": "Which entity type each node of one Learning Studio diagram is (src/content/workbench-learning-scenes/<diagram>.json), by node id. The Spatial view draws a node as the object of its type (content/workbench-learning-objects); nothing infers a type from a node's icon or its words. The load (src/policy/learning-spatial.js) stops unless the file is named for a declared diagram, names every node of it and no other, and names types that exist; every diagram has one.",
+  "$comment": "v1 (designs/sidefx-learning-studio-spatial-v05, approved by the owner 2026-11-19, admitted).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "diagram",
+    "objects"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../../contracts/editor/content/workbench-learning-scene.schema.json"
+    },
+    "diagram": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 64,
+      "description": "The diagram's id, as the file's name without .json."
+    },
+    "objects": {
+      "type": "object",
+      "minProperties": 2,
+      "maxProperties": 16,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+        "maxLength": 64
+      },
+      "additionalProperties": {
+        "$ref": "https://www.sidefx.io/contracts/generated/learning-object-types.json",
+        "description": "The entity type of the node (contracts/generated/learning-object-types.json)."
+      },
+      "description": "Each node's id and the id of its entity type."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "module-i01",
+  "objects": {
+    "client": "client",
+    "contract": "contract",
+    "service": "service",
+    "status": "message",
+    "record": "database",
+    "reconcile": "job"
+  }
+}

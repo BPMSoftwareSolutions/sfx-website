@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "module-g03",
+  "objects": {
+    "report": "report",
+    "callers": "client",
+    "spanner": "database",
+    "provider": "partner",
+    "tests": "test",
+    "emulator": "emulator"
+  }
+}

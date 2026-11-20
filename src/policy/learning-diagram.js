@@ -29,7 +29,13 @@ const FOLDER = 'content/workbench-learning-diagrams';
 /** @param {any} data */
 const withoutSchema = (data) => (({ $schema, ...rest }) => rest)(data);
 
-/** The theme and the metrics every diagram draws with. @type {DiagramKit} */
+/**
+ * The theme and the metrics every diagram draws with. The theme declares every glyph a diagram may name (icons.glyphs, each its
+ * shapes and ink), so the renderer holds none and a new glyph is data: the glyph names are generated from them
+ * (contracts/generated/learning-diagram-glyphs.json), and both a diagram's icons and the theme's own edge label glyph are held to
+ * those names by their contracts.
+ * @type {DiagramKit}
+ */
 export const diagramKit = Object.freeze({
   theme: Object.freeze(withoutSchema(loadData('policy/learning-diagram-theme.json'))),
   metrics: Object.freeze(withoutSchema(loadData('policy/learning-diagram-metrics.json'))),

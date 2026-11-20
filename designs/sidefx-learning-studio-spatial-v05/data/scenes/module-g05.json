@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "module-g05",
+  "objects": {
+    "writer": "person",
+    "object": "bucket",
+    "reader": "person",
+    "reference": "record",
+    "noncurrent": "version",
+    "iam": "key",
+    "operator": "person"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "../../contracts/spatial-object-types.draft.schema.json",
+  "family": "security",
+  "types": {
+    "identity": {
+      "label": "Identity",
+      "meaning": "Says who a person or a workload is.",
+      "labelHeight": 1.55,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.15, 0], "size": [0.5, 0.06, 0.3], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.68, 0], "size": [0.72, 0.96, 0.04], "color": { "mix": ["metal", "white", 0.75] } },
+        { "mesh": "box", "at": [0, 1.06, 0.022], "size": [0.72, 0.14, 0.006], "color": "tint", "glow": 0.35 },
+        { "mesh": "box", "at": [0, 0.78, 0.024], "size": [0.32, 0.36, 0.006], "color": { "mix": ["metal", "tint", 0.4] } },
+        { "mesh": "sphere", "at": [0, 0.83, 0.03], "size": [0.07, 0.08, 0.02], "color": { "mix": ["metal", "white", 0.4] } },
+        { "mesh": "sphere", "at": [0, 0.65, 0.03], "size": [0.12, 0.06, 0.02], "color": { "mix": ["metal", "white", 0.4] } },
+        { "mesh": "box", "at": [0, 0.47, 0.024], "size": [0.46, 0.04, 0.006], "color": "dark" },
+        { "mesh": "box", "at": [0, 0.39, 0.024], "size": [0.32, 0.03, 0.006], "color": "metal" },
+        { "mesh": "box", "at": [-0.22, 0.28, 0.024], "size": [0.1, 0.08, 0.006], "color": "gold" },
+        { "mesh": "box", "at": [0, 1.2, 0], "size": [0.14, 0.06, 0.04], "color": "metal" },
+        { "mesh": "ring", "at": [0, 1.27, 0], "size": [0.07, 0.6, 0.07], "color": "metal", "rotate": [1.5708, 0, 0] }
+      ]
+    },
+    "key": {
+      "label": "Key",
+      "meaning": "Grants a specific permission or scope.",
+      "labelHeight": 1.55,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.14, 0], "size": [0.25, 0.05, 0.25], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.52, 0], "size": [0.08, 0.66, 0.06], "color": { "mix": ["metal", "white", 0.5] } },
+        { "mesh": "box", "at": [0.09, 0.28, 0], "size": [0.12, 0.06, 0.05], "color": { "mix": ["metal", "white", 0.5] } },
+        { "mesh": "box", "at": [0.07, 0.4, 0], "size": [0.08, 0.06, 0.05], "color": { "mix": ["metal", "white", 0.5] } },
+        { "mesh": "box", "at": [0.1, 0.52, 0], "size": [0.14, 0.06, 0.05], "color": { "mix": ["metal", "white", 0.5] } },
+        { "mesh": "box", "at": [0, 0.84, 0], "size": [0.14, 0.06, 0.07], "color": { "mix": ["metal", "white", 0.5] } },
+        { "mesh": "cylinder", "at": [0, 1.07, 0], "size": [0.24, 0.07, 0.24], "color": { "mix": ["metal", "white", 0.5] }, "rotate": [1.5708, 0, 0] },
+        { "mesh": "cylinder", "at": [0, 1.07, 0], "size": [0.1, 0.08, 0.1], "color": "dark", "rotate": [1.5708, 0, 0] },
+        { "mesh": "ring", "at": [0, 1.07, 0.04], "size": [0.17, 0.5, 0.17], "color": "tint", "rotate": [1.5708, 0, 0], "glow": 0.5 },
+        { "mesh": "box", "at": [0.2, 1.0, 0], "size": [0.12, 0.012, 0.012], "color": "metal", "rotate": [0, 0, -0.6] },
+        { "mesh": "box", "at": [0.3, 0.92, 0.02], "size": [0.22, 0.14, 0.02], "color": { "mix": ["tint", "white", 0.4] }, "rotate": [0, 0, -0.3], "glow": 0.3 }
+      ]
+    },
+    "check": {
+      "label": "Check",
+      "meaning": "Decides whether something may continue.",
+      "labelHeight": 1.9,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.19, 0], "size": [0.48, 0.2, 0.48], "color": "metal" },
+        { "mesh": "hex", "at": [0, 1.02, 0], "size": [0.68, 0.2, 0.78], "color": { "mix": ["metal", "tint", 0.5] }, "rotate": [1.5708, 0, 0] },
+        { "mesh": "hex", "at": [0, 1.02, 0.115], "size": [0.53, 0.04, 0.61], "color": { "mix": ["dark", "tint", 0.18] }, "rotate": [1.5708, 0, 0] },
+        { "mesh": "box", "at": [-0.17, 0.92, 0.18], "size": [0.13, 0.39, 0.06], "color": { "mix": ["tint", "white", 0.6] }, "rotate": [0, 0, 0.75], "glow": 0.5 },
+        { "mesh": "box", "at": [0.13, 1.04, 0.18], "size": [0.13, 0.64, 0.06], "color": { "mix": ["tint", "white", 0.6] }, "rotate": [0, 0, -0.65], "glow": 0.5 }
+      ]
+    },
+    "gate": {
+      "label": "Gate",
+      "meaning": "A point where work stops until it is admitted.",
+      "labelHeight": 1.2,
+      "parts": [
+        { "mesh": "box", "at": [-0.42, 0.45, 0], "size": [0.28, 0.66, 0.3], "color": { "mix": ["metal", "tint", 0.3] } },
+        { "mesh": "box", "at": [-0.42, 0.8, 0], "size": [0.32, 0.04, 0.34], "color": "metal" },
+        { "mesh": "box", "at": [-0.42, 0.4, 0.155], "size": [0.18, 0.3, 0.01], "color": "dark" },
+        { "mesh": "sphere", "at": [-0.42, 0.88, 0], "size": [0.06, 0.06, 0.06], "color": "warn", "glow": 0.65 },
+        { "mesh": "cylinder", "at": [-0.42, 0.66, 0.17], "size": [0.07, 0.06, 0.07], "color": "metal", "rotate": [1.5708, 0, 0] },
+        { "mesh": "box", "at": [0.18, 0.66, 0.2], "size": [1.1, 0.07, 0.04], "color": { "mix": ["metal", "white", 0.75] } },
+        { "mesh": "box", "at": [0, 0.66, 0.222], "size": [0.1, 0.072, 0.006], "color": "tint", "glow": 0.5, "repeat": { "count": 4, "step": [0.22, 0, 0] } },
+        { "mesh": "box", "at": [0.66, 0.38, 0.2], "size": [0.04, 0.5, 0.04], "color": "metal" }
+      ]
+    }
+  }
+}

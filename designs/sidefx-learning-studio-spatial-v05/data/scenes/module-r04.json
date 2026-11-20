@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "module-r04",
+  "objects": {
+    "client": "client",
+    "api": "service",
+    "database": "database",
+    "provider": "partner",
+    "analytics": "partner",
+    "bulkhead": "bulkhead",
+    "trace": "telemetry",
+    "receipt": "record"
+  }
+}

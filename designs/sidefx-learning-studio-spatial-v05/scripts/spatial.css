@@ -1,0 +1,120 @@
+/* Learning Studio spatial view (design draft 0.5, never ships): Workbench tokens and type scale only. The label sizes, weights and
+ * colors are custom properties (--sp-*) that screens/spatial-theme.css writes from data/spatial-objects.json; nothing is typed twice. */
+
+.sp-switch { display: inline-flex; gap: 2px; margin-left: auto; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.sp-opt { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 8px; font-size: 12.5px; font-weight: 500; color: var(--muted); cursor: pointer; }
+.sp-opt:hover { color: var(--text); }
+.sp-opt[aria-pressed="true"] { color: var(--text); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.dg-figure[data-section] { scroll-margin-top: 76px; }
+
+/* The viewport: the canvas, the labels over it, the camera's buttons. The figure's own drawing stays in the page, unseen, for its clock. */
+.dg-frame.sp-viewport { position: relative; overflow: hidden; background: var(--bg); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; height: min(520px, 70vh); padding: 0; }
+.dg-frame.sp-viewport.sp-grabbing { cursor: grabbing; }
+.dg-frame.sp-viewport:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.sp-viewport .sp-stage { position: absolute; inset: 0; visibility: hidden; pointer-events: none; overflow: hidden; }
+.sp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sp-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.sp-leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sp-leaders line { stroke-width: var(--sp-leader-width); opacity: .6; }
+.sp-leaders circle { r: var(--sp-leader-dot); opacity: .8; }
+
+/* An object's name above it; its kind word under the name when it is selected. */
+.sp-pill {
+  position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 176px; padding: 5px 10px;
+  border: 1px solid var(--sp-pill-border); border-radius: var(--sp-pill-radius); background: var(--sp-pill-background); color: var(--sp-pill-color);
+  font: var(--sp-pill-weight) var(--sp-pill-size)/1.25 var(--font); white-space: nowrap; pointer-events: auto; cursor: pointer; transition: border-color .15s var(--ease), opacity .15s var(--ease);
+}
+.sp-pill-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.sp-pill-kind { display: none; font: var(--sp-kind-weight) var(--sp-kind-size)/1.2 var(--font); color: var(--sp-kind-color); }
+.sp-pill.is-selected .sp-pill-kind { display: block; }
+.sp-pill.is-selected { border-color: var(--accent-light); background: var(--panel-2); }
+.sp-pill.is-current { border-color: var(--accent); }
+.sp-pill.is-dim { opacity: .6; }
+.sp-pill:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+/* A note under an object, and a labeled arc's words at its top. */
+.sp-tag {
+  position: absolute; max-width: 190px; padding: 3px 8px; border: 1px solid var(--sp-tag-border); border-radius: var(--sp-tag-radius); background: var(--sp-tag-background); color: var(--sp-tag-color);
+  font: var(--sp-tag-weight) var(--sp-tag-size)/1.3 var(--font); text-align: center; pointer-events: none;
+}
+.sp-note { transform: translate(-50%, 0); }
+.sp-edge-tag { transform: translate(-50%, -50%); white-space: nowrap; }
+/* A plate's name at its front-left corner, in its tint. */
+.sp-plate-label {
+  position: absolute; transform: translate(0, 6px); padding: 0 8px; border-left: var(--sp-plate-tick-width) solid var(--sp-tint); color: var(--sp-tint); background: color-mix(in srgb, var(--bg) 78%, transparent);
+  font: var(--sp-plate-weight) var(--sp-plate-size)/var(--sp-plate-tick-height) var(--font); white-space: nowrap; pointer-events: none;
+}
+
+.sp-tools, .sp-hint, .sp-stepbar, .sp-side, .sp-keys { display: none; }
+.sp-on .sp-tools, .sp-tools { display: flex; }
+.sp-on .sp-hint, .sp-on .sp-keys { display: block; }
+.sp-on .sp-stepbar { display: flex; }
+.sp-on .sp-side { display: grid; }
+.sp-tools { position: absolute; top: 8px; right: 8px; z-index: 3; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 16px); gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--raise); cursor: default; }
+.sp-tool[aria-pressed="true"] { background: rgba(var(--accent-rgb), .18); color: var(--text); box-shadow: inset 0 0 0 1px rgba(var(--accent-2-rgb), .3); }
+.sp-hint { position: absolute; left: 12px; bottom: 10px; z-index: 2; max-width: calc(100% - 24px); margin: 0; font-size: 12px; color: var(--muted); pointer-events: none; transition: opacity .3s var(--ease); }
+.sp-specimen .sp-hint { display: block; }
+.sp-seen .sp-hint { opacity: 0; }
+.sp-stepbar { flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.sp-step-btn:disabled { opacity: .5; cursor: default; }
+.sp-step-count { font-size: 13px; font-weight: 500; color: var(--muted); }
+.sp-step-text { flex: 1 1 100%; margin: 0; font-size: 13.5px; overflow-wrap: anywhere; }
+.sp-side { gap: 10px; min-width: 0; align-content: start; }
+.sp-inspector { min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); font-size: 13px; overflow-wrap: anywhere; }
+.sp-ins-h { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.sp-empty { margin: 0; font-size: 13.5px; color: var(--muted); }
+.sp-ins { display: grid; gap: 8px; margin: 10px 0 0; }
+.sp-ins dt, .sp-ins-label { font-size: 12.5px; color: var(--muted); }
+.sp-ins dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 2px 0 0; font-size: 13.5px; }
+.sp-ins-edge { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.sp-link { padding: 0; font-size: 13.5px; color: var(--accent-light); text-align: left; }
+.sp-link:hover { text-decoration: underline; }
+.sp-flow, .sp-chip { display: inline-flex; align-items: center; padding: 4px 11px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 12.5px; color: var(--text); text-align: left; max-width: 100%; }
+button.sp-flow, .sp-chip { cursor: pointer; }
+button.sp-flow:hover, .sp-chip:hover { border-color: var(--accent-light); }
+.sp-chip { min-height: 30px; }
+.sp-flow[aria-current="true"], .sp-chip[aria-pressed="true"] { border-color: var(--accent); background: rgba(var(--accent-rgb), .18); }
+.sp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sp-keys { font-size: 12.5px; color: var(--muted); }
+.sp-keys > summary { color: var(--accent-light); cursor: pointer; list-style: none; }
+.sp-keys > summary::-webkit-details-marker { display: none; }
+.sp-keys dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 6px 0 0; }
+.sp-keys dt { color: var(--text); }
+.sp-keys dd { margin: 0; }
+
+/* The object sheet. */
+.dg-frame.sp-specimen { height: min(760px, 84vh); }
+.sp-family { margin: 18px 0 0; }
+.sp-family-h { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.sp-specimen .sp-pill-kind, .sp-specimen .sp-pill.is-selected .sp-pill-kind { display: none; }
+.sp-family .sp-kinds { margin-top: 8px; }
+.sp-kinds { display: grid; gap: 0; margin: 14px 0 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.sp-kind-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; padding: 9px 14px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.sp-kind-row:first-child { border-top: 0; }
+.sp-kind-row b { font-weight: 600; }
+.sp-kind-row span { color: var(--muted); overflow-wrap: anywhere; }
+.sp-kind-parts { white-space: nowrap; }
+
+/* Expand: a fixed layer over #wb-view (the script sets its rectangle). */
+.wb-view.sp-locked { overflow: hidden; }
+.sp-expanded { position: fixed; z-index: 3; box-sizing: border-box; padding: 16px; overflow: auto; align-content: start; background: var(--bg); }
+.sp-expanded .dg-frame.sp-viewport { height: var(--sp-vh, 480px); }
+.sp-wide { grid-template-columns: minmax(0, 1fr) 240px; grid-auto-flow: row dense; }
+.sp-wide > * { grid-column: 1 / -1; }
+.sp-wide > .sp-viewport, .sp-wide > .sp-stepbar { grid-column: 1; }
+.sp-wide > .sp-side { grid-column: 2; grid-row: span 2; align-self: start; max-height: calc(var(--sp-vh, 480px) + 60px); overflow: auto; }
+
+@media (max-width: 767px) {
+  .dg-frame.sp-viewport { height: max(320px, 62vh); }
+  .dg-frame.sp-specimen { height: max(420px, 70vh); }
+  .sp-tool.wb-icon-btn { width: 44px; height: 44px; }
+  .sp-switch { margin-left: 0; }
+  .sp-opt { height: 36px; }
+  .sp-step-btn { height: 44px; }
+  .sp-chip { min-height: 44px; }
+  .sp-expanded { padding: 12px; }
+  .sp-kind-row { grid-template-columns: 110px minmax(0, 1fr); }
+  .sp-kind-parts { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-hint, .sp-pill { transition: none; }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "case-who-depends",
+  "objects": {
+    "operator": "person",
+    "contract": "contract",
+    "admission": "gate",
+    "claim": "database",
+    "partner": "partner",
+    "reconcile": "job",
+    "status": "dashboard",
+    "operations": "team",
+    "developer": "person"
+  }
+}

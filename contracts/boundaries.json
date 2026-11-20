@@ -52,7 +52,7 @@
       "carries": "The Learning Studio's pages under its project: declared content, a lesson's tabs, GET-form feedback, course source drawn only when its bytes match its digest, investigations, code tooltips and teaching diagrams. Nothing kept or graded.",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v7.json",
+          "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v8.json",
           "enforcedBy": [
             "observed"
           ]
@@ -66,7 +66,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/learning-diagram-theme/v1.json",
+          "schema": "https://www.sidefx.io/contracts/policy/learning-diagram-theme/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -79,6 +79,26 @@
             "runtime-data",
             "manifest-source",
             "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/learning-spatial/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v1.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v1.json",
+          "enforcedBy": [
+            "observed"
           ]
         }
       ]
@@ -1066,7 +1086,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-learning/v7.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning/v8.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
@@ -1094,7 +1114,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v3.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
@@ -1116,6 +1136,20 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
@@ -1189,7 +1223,7 @@
       "carries": "The classes and DOM hooks rendered markup, the stylesheets and public/js/site.js share",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/ui/hooks/v5.json",
+          "schema": "https://www.sidefx.io/contracts/ui/hooks/v6.json",
           "enforcedBy": [
             "manifest-source",
             "editor-bundle"

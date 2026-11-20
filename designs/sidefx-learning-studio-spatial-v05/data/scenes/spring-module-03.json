@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "spring-module-03",
+  "objects": {
+    "browser": "browser",
+    "inprocess": "component",
+    "host": "cloud",
+    "filters": "interceptor",
+    "proxy": "interceptor",
+    "service": "service",
+    "identity": "identity"
+  }
+}

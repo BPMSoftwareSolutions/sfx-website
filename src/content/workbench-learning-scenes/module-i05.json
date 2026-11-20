@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "module-i05",
+  "objects": {
+    "workload": "pod",
+    "identity": "identity",
+    "storage": "bucket",
+    "traces": "telemetry",
+    "service": "service",
+    "data": "database"
+  }
+}

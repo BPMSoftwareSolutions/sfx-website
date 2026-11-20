@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-spatial-v05/contracts/screen-facts.draft.schema.json",
+  "title": "What the spatial screens must show (draft design contract, not admitted)",
+  "description": "Each fact is something a person can check on the rendered pages, with a scope. An approved fact is what the owner saw and approved on the first two pages and the object sheet, in plain observable sentences that the app's crawl measures when the design is built. An every-render fact is computed on every figure on every run, and its check names the script that holds it: scripts/render.mjs stops the render when it fails, and scripts/verify.mjs prints it and exits 1. scripts/verify.mjs fails on an every-render fact it has no check for and on a check it has no fact for, so the list and the checks cannot drift (docs/testing.md rule 9). An implementation that draws otherwise is red (AGENTS.md rule 7; docs/testing.md rule 8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "designStatus", "facts"],
+  "properties": {
+    "$schema": { "const": "./contracts/screen-facts.draft.schema.json", "description": "This contract, as a path from the design's folder." },
+    "designStatus": { "const": "DRAFT_NOT_ADMITTED", "description": "A draft design contract is not admitted." },
+    "facts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "description": "The facts: one for each behavior.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "scope", "screens", "observable", "check"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 48, "description": "The fact's name." },
+          "scope": { "enum": ["approved", "every-render"], "description": "approved: what the owner saw and approved. every-render: computed on every figure on every run." },
+          "screens": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "enum": ["all", "course-spring-bootcamp", "lab-spanner-memorystore-reconciliation", "objects"] },
+            "description": "The screens the fact is about: the approved pages and the sheet for an approved fact, all for an every-render fact."
+          },
+          "observable": { "type": "string", "minLength": 20, "description": "What a person can see, or what is computed, in plain full sentences." },
+          "check": { "enum": ["owner", "render.mjs", "verify.mjs"], "description": "Who holds the fact: owner (the owner's look, recorded in verified.json), or the script that checks it." }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "scope": { "const": "approved" } }, "required": ["scope"] },
+            "then": { "properties": { "check": { "const": "owner" }, "screens": { "items": { "enum": ["course-spring-bootcamp", "lab-spanner-memorystore-reconciliation", "objects"] } } } },
+            "else": { "properties": { "check": { "enum": ["render.mjs", "verify.mjs"] }, "screens": { "const": ["all"] } } }
+          }
+        ]
+      }
+    }
+  },
+  "examples": [
+    {
+      "$schema": "./contracts/screen-facts.draft.schema.json",
+      "designStatus": "DRAFT_NOT_ADMITTED",
+      "facts": [
+        { "id": "example-approved", "scope": "approved", "screens": ["objects"], "observable": "The sheet shows every kind of object once, named.", "check": "owner" },
+        { "id": "example-computed", "scope": "every-render", "screens": ["all"], "observable": "Every figure's data validates against its contract.", "check": "render.mjs" }
+      ]
+    }
+  ]
+}

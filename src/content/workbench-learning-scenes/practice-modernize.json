@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "practice-modernize",
+  "objects": {
+    "customer": "person",
+    "legacy": "legacy",
+    "contract": "contract",
+    "spring": "service"
+  }
+}

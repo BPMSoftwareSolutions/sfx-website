@@ -112,7 +112,7 @@ function anchor(b, toward) {
 function labelWidth(T, M, g) {
   const L = T.groupLabel;
   const textW = textWidth(M, g.label, L.size, L.weight) + (g.detail ? textWidth(M, ` ${g.detail}`, L.detailSize, L.detailWeight) : 0);
-  return L.padLeft + inkOf(g.icon, L.iconSize).width + L.gap + textW + L.padRight;
+  return L.padLeft + inkOf(T, g.icon, L.iconSize).width + L.gap + textW + L.padRight;
 }
 
 /** Each node's lines, text width and content width (icon, gap, text) at its size. */
@@ -121,7 +121,7 @@ function measure(nodes, T, M) {
     const S = T.node.sizes[n.size];
     n.lines = linesOf(M, n, S.text, T.node.weight);
     n.textWidth = Math.max(...n.lines.map((l) => textWidth(M, l, S.text, T.node.weight)));
-    n.contentWidth = inkOf(n.icon, S.iconSize).width + S.iconGap + n.textWidth;
+    n.contentWidth = inkOf(T, n.icon, S.iconSize).width + S.iconGap + n.textWidth;
   }
 }
 
@@ -130,7 +130,7 @@ function placeNotes(spec, nodes, T, M) {
   return (spec.notes ?? []).map((note) => {
     const n = nodes.get(note.node);
     const N = T.note;
-    const w = N.padLeft + inkOf(note.icon, N.iconSize).width + N.gap + textWidth(M, note.label, N.size, N.weight) + N.padRight;
+    const w = N.padLeft + inkOf(T, note.icon, N.iconSize).width + N.gap + textWidth(M, note.label, N.size, N.weight) + N.padRight;
     const b = note.box ? box(note.box) : { x: cx(n.box) - w / 2, y: n.box.y + n.box.h + N.offset, w, h: N.height };
     const lx = note.leaderX ?? cx(n.box);
     return { ...note, box: b, leader: { x: lx, y1: n.box.y + n.box.h + N.leader.gapTop, y2: b.y - N.leader.gapBottom } };
@@ -156,7 +156,7 @@ function finishEdge(points, T) {
 /** An edge label's pill width. */
 function edgeLabelWidth(T, M, label) {
   const LB = T.edgeLabel;
-  return LB.padLeft + inkOf(label.icon ?? 'bolt', LB.iconSize).width + LB.gap + textWidth(M, label.text, LB.size, LB.weight) + LB.padRight;
+  return LB.padLeft + inkOf(T, label.icon ?? T.edgeLabel.glyph, LB.iconSize).width + LB.gap + textWidth(M, label.text, LB.size, LB.weight) + LB.padRight;
 }
 
 /** A label beside an edge's first long vertical run, its leader meeting the run a little below the label's middle (the reference's placement). */
@@ -285,7 +285,7 @@ function layoutGrid(spec, kit) {
     const note = noteOf.get(n.id);
     if (!note) return 0;
     const N = T.note;
-    return N.padLeft + inkOf(note.icon, N.iconSize).width + N.gap + textWidth(M, note.label, N.size, N.weight) + N.padRight;
+    return N.padLeft + inkOf(T, note.icon, N.iconSize).width + N.gap + textWidth(M, note.label, N.size, N.weight) + N.padRight;
   };
   const reach = (n) => Math.max(T.group.padSide[n.group.size], noteWidth(n) / 2 - colW[n.col] / 2 + A.noteInset);
   const gapAfter = (c) => {
@@ -524,7 +524,7 @@ export function lintDiagram(spec, kit) {
   // Text fits its card.
   for (const n of list) {
     const S = T.node.sizes[n.size];
-    const room = n.box.w - 2 * A_PAD - inkOf(n.icon, S.iconSize).width - S.iconGap;
+    const room = n.box.w - 2 * A_PAD - inkOf(T, n.icon, S.iconSize).width - S.iconGap;
     if (n.textWidth > room + 0.5) say(`label of ${n.id} ("${n.lines.join(' / ')}") is ${Math.round(n.textWidth)} px for ${Math.round(room)} px of card: shorten it or split it over two lines`);
     if (n.lines.length > 2) say(`label of ${n.id} runs to ${n.lines.length} lines`);
   }
@@ -589,56 +589,15 @@ const A_PAD = 22;
 
 /* ------------------------------------------------------------------ icons (24-unit line glyphs, the reference's style) */
 
-const ICONS = {
-  user: '<circle cx="12" cy="6.9" r="4.9"/><path d="M2.6 21.3c0-4.7 4.2-7.5 9.4-7.5s9.4 2.8 9.4 7.5c0 .6-.4 1-1 1H3.6c-.6 0-1-.4-1-1z"/>',
-  'shield-lock': '<path d="M12 1.4c2.6 1.6 5.6 2.5 8.6 2.8v7.1c0 5.5-3.6 9.9-8.6 11.5-5-1.6-8.6-6-8.6-11.5V4.2C6.4 3.9 9.4 3 12 1.4z"/><path d="M9.6 11.9v-1.6a2.4 2.4 0 0 1 4.8 0v1.6"/><rect x="8.1" y="11.9" width="7.8" height="6.2" rx="1.2" class="dg-fill"/><path d="M12 14.2v1.6" class="dg-cut"/>',
-  browser: '<rect x="-0.6" y="1.5" width="25.2" height="21" rx="3.1"/><path d="M-0.6 7.1h25.2"/><circle cx="3.3" cy="4.3" r="1.05" class="dg-dot"/><circle cx="6.3" cy="4.3" r="1.05" class="dg-dot"/><circle cx="9.3" cy="4.3" r="1.05" class="dg-dot"/>',
-  nodes: '<circle cx="12" cy="4.6" r="3.4"/><circle cx="3.9" cy="19.2" r="3.4"/><circle cx="20.1" cy="19.2" r="3.4"/><path d="M10.4 7.6L5.6 16.2M13.6 7.6l4.8 8.6"/>',
-  cube: '<path d="M12 1.2l9.9 5.6v10.4L12 22.8l-9.9-5.6V6.8z"/><path d="M2.1 6.8L12 12.3l9.9-5.5M12 12.3v10.5"/>',
-  database: '<ellipse cx="12" cy="4.6" rx="10.2" ry="3.4"/><path d="M1.8 4.6v14.6c0 1.9 4.6 3.4 10.2 3.4s10.2-1.5 10.2-3.4V4.6"/><path d="M1.8 10.1c0 1.9 4.6 3.4 10.2 3.4s10.2-1.5 10.2-3.4M1.8 14.8c0 1.9 4.6 3.4 10.2 3.4s10.2-1.5 10.2-3.4"/>',
-  lock: '<path d="M6.7 10.2V7a5.3 5.3 0 0 1 10.6 0v3.2"/><rect x="3.4" y="10.2" width="17.2" height="12.2" rx="2.5"/><circle cx="12" cy="16.3" r="1.3" class="dg-dot"/>',
-  layers: '<path d="M12 2.2l9.8 5.1L12 12.4 2.2 7.3z"/><path d="M2.2 12l9.8 5.1 9.8-5.1M2.2 16.6l9.8 5.1 9.8-5.1"/>',
-  'shield-check': '<path d="M12 1.4c2.6 1.6 5.6 2.5 8.6 2.8v7.1c0 5.5-3.6 9.9-8.6 11.5-5-1.6-8.6-6-8.6-11.5V4.2C6.4 3.9 9.4 3 12 1.4z"/><path d="M8.1 12.3l2.8 2.8 5.1-5.3"/>',
-  key: '<path d="M15.3 1.3a7.2 7.2 0 1 1-3.1 13.7l-1.8 1.8H8v2.6H5.4V22H2.8l-.9-.9v-3.2l8-8a7.2 7.2 0 0 1 5.4-8.6z"/><circle cx="17.1" cy="6.6" r="1.5" class="dg-dot"/>',
-  bolt: '<path d="M14.3 1.1L4.5 13.9h7l-1.9 9 9.9-13.4h-7.1z" class="dg-solid"/>',
-  cloud: '<path d="M7 19.6h10.6a4.6 4.6 0 0 0 .6-9.1 6.3 6.3 0 0 0-12.2 1.6A3.8 3.8 0 0 0 7 19.6z"/>',
-  server: '<rect x="2.5" y="2.8" width="19" height="8" rx="2"/><rect x="2.5" y="13.2" width="19" height="8" rx="2"/><path d="M6.5 6.8h.01M6.5 17.2h.01"/>',
-  file: '<path d="M14.2 1.8H6.4a2 2 0 0 0-2 2v16.4a2 2 0 0 0 2 2h11.2a2 2 0 0 0 2-2V7.2z"/><path d="M14.2 1.8v5.4h5.4"/>',
-  gear: '<circle cx="12" cy="12" r="3.4"/><path d="M12 1.8v3M12 19.2v3M22.2 12h-3M4.8 12h-3M19.2 4.8l-2.1 2.1M6.9 17.1l-2.1 2.1M19.2 19.2l-2.1-2.1M6.9 6.9L4.8 4.8"/>',
-  clock: '<circle cx="12" cy="12" r="9.6"/><path d="M12 6.6V12l3.6 2.2"/>',
-  "users": '<circle cx="9" cy="7.6" r="3.9"/><path d="M1.6 20.8c0-4 3.3-6.6 7.4-6.6s7.4 2.6 7.4 6.6c0 .5-.4.9-.9.9H2.5c-.5 0-.9-.4-.9-.9z"/><path d="M15.4 3.9a3.7 3.7 0 0 1 0 7.3M18.4 14.6c2.4.8 4 2.8 4 5.6"/>',
-  "envelope": '<rect x="1.8" y="4.4" width="20.4" height="15.2" rx="2.4"/><path d="M2.6 6l9.4 7.1L21.4 6"/>',
-  "refresh": '<path d="M20.4 11.2a8.4 8.4 0 0 0-15-4.6L3.4 9"/><path d="M3.4 3.6V9h5.4"/><path d="M3.6 12.8a8.4 8.4 0 0 0 15 4.6l2-2.4"/><path d="M20.6 20.4V15h-5.4"/>',
-  "alert": '<path d="M10.3 3.4L1.9 18.2a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.4a2 2 0 0 0-3.4 0z"/><path d="M12 9.2v4.6"/><circle cx="12" cy="17.2" r="1.1" class="dg-dot"/>',
-  "check-circle": '<circle cx="12" cy="12" r="10"/><path d="M7.4 12.3l3.1 3.1 6.1-6.4"/>',
-  "x-circle": '<circle cx="12" cy="12" r="10"/><path d="M8.4 8.4l7.2 7.2M15.6 8.4l-7.2 7.2"/>',
-  "gauge": '<path d="M3.2 17.6a9.6 9.6 0 1 1 17.6 0"/><path d="M12 15l4.6-5.6"/><circle cx="12" cy="15" r="1.6" class="dg-dot"/><path d="M5.6 20.6h12.8"/>',
-  "route": '<circle cx="5" cy="5" r="2.6"/><circle cx="19" cy="19.4" r="2.6"/><path d="M7.6 5h8.2a3.6 3.6 0 0 1 0 7.2H8.2a3.6 3.6 0 0 0 0 7.2h8.2"/>',
-  "terminal": '<rect x="1.8" y="3.4" width="20.4" height="17.2" rx="2.6"/><path d="M6.2 9.2l3.6 3-3.6 3M11.8 15.4h5.8"/>',
-  "package": '<path d="M12 1.6l9.4 5.2v10.4L12 22.4l-9.4-5.2V6.8z"/><path d="M2.6 6.8L12 12l9.4-5.2M12 12v10.4M7.3 4.2l9.4 5.2"/>',
-  "branch": '<circle cx="6" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="7.6" r="2.6"/><path d="M6 7.6v8.8M18 10.2c0 4.2-3.4 6.4-9.4 7.2"/>',
-  "bucket": '<ellipse cx="12" cy="5.4" rx="9.2" ry="3"/><path d="M2.8 5.4l2 13.4c.3 2 3.4 3.4 7.2 3.4s6.9-1.4 7.2-3.4l2-13.4"/>',
-  "chip": '<rect x="5" y="5" width="14" height="14" rx="2.2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 1.8V5M15 1.8V5M9 19v3.2M15 19v3.2M1.8 9H5M1.8 15H5M19 9h3.2M19 15h3.2"/>',
-  "document": '<path d="M14 1.8H6.4a2 2 0 0 0-2 2v16.4a2 2 0 0 0 2 2h11.2a2 2 0 0 0 2-2V7.4z"/><path d="M14 1.8v5.6h5.6M8.4 12.2h7.2M8.4 16.4h7.2"/>',
-  "funnel": '<path d="M2.6 3.6h18.8l-7.2 8.6v7.2l-4.4 2.2v-9.4z"/>',
-  "scale": '<path d="M12 3v18M7 21h10M4.4 6.6h15.2"/><path d="M4.4 6.6L1.8 13a3.2 3.2 0 0 0 5.2 0zM19.6 6.6L17 13a3.2 3.2 0 0 0 5.2 0z"/>',
-  "globe": '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c2.8 2.8 4.2 6.2 4.2 10s-1.4 7.2-4.2 10c-2.8-2.8-4.2-6.2-4.2-10S9.2 4.8 12 2z"/>',
-  "queue": '<rect x="2.4" y="3" width="19.2" height="4.6" rx="1.4"/><rect x="2.4" y="9.7" width="19.2" height="4.6" rx="1.4"/><rect x="2.4" y="16.4" width="19.2" height="4.6" rx="1.4"/>',
-  "eye": '<path d="M1.8 12s3.8-7 10.2-7 10.2 7 10.2 7-3.8 7-10.2 7S1.8 12 1.8 12z"/><circle cx="12" cy="12" r="3.2"/>',
-  "undo": '<path d="M8.6 4.4L3.6 9.4l5 5"/><path d="M3.6 9.4h10.8a6.4 6.4 0 0 1 0 12.8H9.4"/>',
-};
-
-const INK = {
-  user: [1.8, 22.2], 'shield-lock': [2.6, 21.4], browser: [-1.4, 25.4], nodes: [-0.3, 24.3], cube: [1.3, 22.7], database: [1, 23],
-  lock: [2.6, 21.4], layers: [1.4, 22.6], 'shield-check': [2.6, 21.4], key: [1.1, 23.2], bolt: [4.5, 19.3],
-  cloud: [1.5, 23.2], server: [1.7, 22.3], file: [3.6, 20.4], gear: [1, 23], clock: [1.6, 22.4],
-  "users": [1.1, 22.9], "envelope": [1, 23], "refresh": [2.6, 21.4], "alert": [1, 23], "check-circle": [1.2, 22.8], "x-circle": [1.2, 22.8], "gauge": [1.6, 22.4], "route": [1.6, 22.4], "terminal": [1, 23], "package": [1.8, 22.2], "branch": [2.6, 21.4], "bucket": [2, 22], "chip": [1, 23], "document": [3.6, 20.4], "funnel": [1.8, 22.2], "scale": [1, 23], "globe": [1.2, 22.8], "queue": [1.6, 22.4], "eye": [1, 23], "undo": [2.8, 21.6],
-};
-/** A glyph's ink at a size: where it starts in its box and how wide it is. */
-const inkOf = (name, size) => { const [l, r] = INK[name] ?? [0, 24]; return { left: (l * size) / 24, width: ((r - l) * size) / 24 }; };
+/**
+ * A glyph's ink at a size: where it starts in its 24-unit box and how wide it is. Every glyph is the theme's (icons.glyphs) and the
+ * content contract names only those, so nothing falls back to another.
+ * @param {any} T the theme @param {string} name @param {number} size
+ */
+const inkOf = (T, name, size) => { const [l, r] = T.icons.glyphs[name].ink; return { left: (l * size) / 24, width: ((r - l) * size) / 24 }; };
 
 /** The header's stacked plates (the reference's title glyph), lowest first, in a 60-unit box. */
-function plates(id) {
+function plates(id, plates) {
   const one = (cy, face, side, rim) => {
     const top = `M30 ${cy - 12.4}L56 ${cy}L30 ${cy + 12.4}L4 ${cy}Z`;
     const thick = `M4 ${cy}L30 ${cy + 12.4}L56 ${cy}L56 ${cy + 3.6}L30 ${cy + 16}L4 ${cy + 3.6}Z`;
@@ -646,18 +605,25 @@ function plates(id) {
       + `<path d="${top}" fill="url(#${face})" stroke="url(#${face})" stroke-width="2.6" stroke-linejoin="round"/>`
       + `<path d="M5.4 ${cy - 0.6}L29.3 ${cy - 12}" stroke="${rim}" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>`;
   };
-  return one(44.4, `${id}-plate3`, '#3b2ba3', '#9a8bff') + one(29.4, `${id}-plate2`, '#2b42bd', '#7d9dff') + one(14.4, `${id}-plate1`, '#2f5bd2', '#cfe6ff');
+  // Lowest first, so the top plate is drawn last; each plate's face, side and rim are the theme's (header.plates, top first).
+  return [2, 1, 0].map((i) => one(14.4 + 15 * i, `${id}-plate${i + 1}`, plates[i].side, plates[i].rim)).join('');
 }
 
+/** The SVG of one declared shape: a path, a circle [cx, cy, r], an ellipse [cx, cy, rx, ry] or a rect [x, y, width, height, rx]. @param {any} s */
+const shapeSvg = (s) => (s.path !== undefined ? `<path d="${s.path}"` : s.circle ? `<circle cx="${s.circle[0]}" cy="${s.circle[1]}" r="${s.circle[2]}"` : s.ellipse ? `<ellipse cx="${s.ellipse[0]}" cy="${s.ellipse[1]}" rx="${s.ellipse[2]}" ry="${s.ellipse[3]}"` : `<rect x="${s.rect[0]}" y="${s.rect[1]}" width="${s.rect[2]}" height="${s.rect[3]}" rx="${s.rect[4]}"`);
+
+/**
+ * One glyph of the theme (icons.glyphs), drawn at a size in its color: each shape stroked, unless its paint fills it in the color
+ * (fill, dot), in the extra color (solid) or cuts across a filled shape (cut, the theme's icons.cut).
+ * @param {string} name @param {number} x @param {number} y @param {number} size @param {string} color @param {any} theme @param {string} [extra] @param {number} [stroke]
+ */
 function icon(name, x, y, size, color, theme, extra = '', stroke = theme.icons.stroke) {
   const s = size / 24;
-  const width = stroke;
-  const body = (ICONS[name] ?? ICONS.file)
-    .replaceAll('class="dg-fill"', `fill="${color}" stroke="none"`)
-    .replaceAll('class="dg-cut"', `stroke="#0f1a2f" stroke-width="1.6"`)
-    .replaceAll('class="dg-dot"', `fill="${color}" stroke="none"`)
-    .replaceAll('class="dg-solid"', `fill="${extra || color}" stroke="none"`);
-  return `<g transform="translate(${num(x)} ${num(y)}) scale(${num(s)})" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round">${body}</g>`;
+  const I = theme.icons;
+  /** @type {Record<string, string>} */
+  const paint = { fill: `fill="${color}" stroke="none"`, cut: `stroke="${I.cut.color}" stroke-width="${I.cut.width}"`, dot: `fill="${color}" stroke="none"`, solid: `fill="${extra || color}" stroke="none"` };
+  const body = I.glyphs[name].shapes.map((/** @type {any} */ sh) => `${shapeSvg(sh)}${sh.paint ? ` ${paint[sh.paint]}` : ''}/>`).join('');
+  return `<g transform="translate(${num(x)} ${num(y)}) scale(${num(s)})" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${body}</g>`;
 }
 
 /* ------------------------------------------------------------------ drawing */
@@ -691,8 +657,8 @@ export function renderDiagram(spec, kit, options = {}) {
 
   // Header: the stacked plates, a divider, the title and the spaced subtitle.
   const Hd = T.header;
-  defs.push(grad(`${id}-plate1`, ['#78b0ff', '#4a86f7', '#3b6cf0'], 1, 1), grad(`${id}-plate2`, ['#5d84f6', '#4466e6', '#3653d6'], 1, 1), grad(`${id}-plate3`, ['#7466f0', '#5a4bdb', '#4a3cc6'], 1, 1));
-  parts.push(`<g transform="translate(${Hd.icon.x} ${Hd.icon.y}) scale(${num(Hd.icon.size / 60)})">${plates(id)}</g>`);
+  defs.push(...Hd.plates.map((/** @type {any} */ p, /** @type {number} */ i) => grad(`${id}-plate${i + 1}`, p.face, 1, 1)));
+  parts.push(`<g transform="translate(${Hd.icon.x} ${Hd.icon.y}) scale(${num(Hd.icon.size / 60)})">${plates(id, Hd.plates)}</g>`);
   parts.push(`<path d="M${Hd.divider.x} ${Hd.divider.y1}V${Hd.divider.y2}" stroke="${Hd.divider.color}" stroke-width="${Hd.divider.width}"/>`);
   parts.push(`<text x="${Hd.title.x}" y="${Hd.title.baseline}" font-size="${Hd.title.size}" font-weight="${Hd.title.weight}" fill="${Hd.title.color}">${esc(L.title)}</text>`);
   if (L.subtitle?.length) {
@@ -728,6 +694,8 @@ export function renderDiagram(spec, kit, options = {}) {
   const onEdge = (eid) => L.flows.map((f, i) => (f.edges.includes(eid) ? i + 1 : 0)).filter(Boolean);
   const onNode = (nid) => L.flows.map((f, i) => (f.edges.some((eid) => { const e = L.edges.find((x) => x.id === eid); return e && (e.from === nid || e.to === nid); }) ? i + 1 : 0)).filter(Boolean);
   const part = (on, body) => (multi ? `<g class="dg-part" data-on="${on.join(' ')}">${body}</g>` : body);
+  // Each node and note is one named part (data-sp, data-id) the Spatial view reads; with several flows it sits inside its dg-part.
+  const named = (kind, pid, body) => `<g data-sp="${kind}" data-id="${esc(pid)}">${body}</g>`;
 
   // Groups: a dashed outline, the label pill over its top edge, the caption.
   for (const g of L.groups) {
@@ -772,20 +740,20 @@ export function renderDiagram(spec, kit, options = {}) {
     const [ndx, ndy] = n.nudge ?? [0, 0];
     const left = cx(b) - n.contentWidth / 2 + ndx;
     const middle = cy(b) + ndy;
-    const ink = inkOf(n.icon, S.iconSize);
+    const ink = inkOf(T, n.icon, S.iconSize);
     parts.push(icon(n.icon, left - ink.left, middle - S.iconSize / 2, S.iconSize, t.icon, T, '', S.iconStroke ?? T.icons.stroke));
     const cap = capOf(M, S.text, T.node.weight);
     const first = middle - ((n.lines.length - 1) * S.lineHeight) / 2 + cap / 2 - (n.lines.length > 1 ? T.node.twoLineLift : 0);
     n.lines.forEach((line, i) => parts.push(`<text x="${num(left + ink.width + S.iconGap)}" y="${num(first + i * S.lineHeight)}" font-size="${S.text}" font-weight="${T.node.weight}" fill="${T.node.color}">${esc(line)}</text>`));
     n.tone = tone;
-    if (multi) parts.splice(start, parts.length - start, part(onNode(n.id), parts.slice(start).join('')));
+    parts.splice(start, parts.length - start, part(onNode(n.id), named('node', n.id, parts.slice(start).join(''))));
   }
 
   // Group labels over the dashed outline, and captions.
   for (const g of L.groups) {
     const b = g.labelBox;
     parts.push(`<rect x="${num(b.x)}" y="${num(b.y)}" width="${num(b.w)}" height="${num(b.h)}" rx="${GL.radius}" fill="url(#${id}-gl-fill)" stroke="url(#${id}-gl-stroke)" stroke-width="${GL.strokeWidth}"/>`);
-    const gInk = inkOf(g.icon, GL.iconSize);
+    const gInk = inkOf(T, g.icon, GL.iconSize);
     const ix = b.x + GL.padLeft + (g.labelNudge?.[0] ?? 0);
     parts.push(icon(g.icon, ix - gInk.left, cy(b) - GL.iconSize / 2, GL.iconSize, GL.icon, T));
     const tx = ix + gInk.width + GL.gap;
@@ -804,12 +772,12 @@ export function renderDiagram(spec, kit, options = {}) {
     const start = parts.length;
     parts.push(`<path d="M${num(note.leader.x)} ${num(note.leader.y1)}V${num(note.leader.y2)}" stroke="${Ld.color}" stroke-width="${Ld.width}" stroke-dasharray="${Ld.dash.join(' ')}"/>`);
     parts.push(`<rect x="${num(b.x)}" y="${num(b.y)}" width="${num(b.w)}" height="${num(b.h)}" rx="${N.radius}" fill="url(#${id}-note-fill)" stroke="url(#${id}-note-stroke)" stroke-width="${N.strokeWidth}"/>`);
-    const nInk = inkOf(note.icon, N.iconSize);
+    const nInk = inkOf(T, note.icon, N.iconSize);
     const content = nInk.width + N.gap + textWidth(M, note.label, N.size, N.weight);
     const ix = cx(b) - content / 2 + (note.nudge?.[0] ?? 0);
     parts.push(icon(note.icon, ix - nInk.left, cy(b) - N.iconSize / 2, N.iconSize, N.icon, T));
     parts.push(`<text x="${num(ix + nInk.width + N.gap)}" y="${num(cy(b) + capOf(M, N.size, N.weight) / 2)}" font-size="${N.size}" font-weight="${N.weight}" fill="${N.color}">${esc(note.label)}</text>`);
-    if (multi) parts.splice(start, parts.length - start, part(onNode(note.node), parts.slice(start).join('')));
+    parts.splice(start, parts.length - start, part(onNode(note.node), named('note', note.node, parts.slice(start).join(''))));
   }
 
   // Edge labels: a junction on the line, a dashed leader, a rounded pill.
@@ -821,10 +789,10 @@ export function renderDiagram(spec, kit, options = {}) {
     parts.push(`<circle cx="${num(jx)}" cy="${num(jy)}" r="${EL.junction.radius}" fill="${EL.junction.fill}"/>`);
     parts.push(`<rect x="${num(b.x)}" y="${num(b.y)}" width="${num(b.w)}" height="${num(b.h)}" rx="${num(b.h / 2)}" fill="url(#${id}-el-fill)" stroke="url(#${id}-el-stroke)" stroke-width="${EL.strokeWidth}"/>`);
     parts.push(`<circle cx="${num(kx)}" cy="${num(ky)}" r="${EL.cap.radius}" fill="${EL.leader.color}"/>`);
-    const lInk = inkOf(e.label.icon ?? 'bolt', EL.iconSize);
+    const lInk = inkOf(T, e.label.icon ?? T.edgeLabel.glyph, EL.iconSize);
     const content = lInk.width + EL.gap + textWidth(M, e.label.text, EL.size, EL.weight);
     const ix = cx(b) - content / 2;
-    parts.push(icon(e.label.icon ?? 'bolt', ix - lInk.left, cy(b) - EL.iconSize / 2, EL.iconSize, EL.icon[1], T, `url(#${id}-bolt)`));
+    parts.push(icon(e.label.icon ?? T.edgeLabel.glyph, ix - lInk.left, cy(b) - EL.iconSize / 2, EL.iconSize, EL.icon[1], T, `url(#${id}-bolt)`));
     parts.push(`<text x="${num(ix + lInk.width + EL.gap)}" y="${num(cy(b) + capOf(M, EL.size, EL.weight) / 2)}" font-size="${EL.size}" font-weight="${EL.weight}" fill="${EL.color}">${esc(e.label.text)}</text>`);
     if (multi) parts.splice(start, parts.length - start, part(onEdge(e.id), parts.slice(start).join('')));
   }

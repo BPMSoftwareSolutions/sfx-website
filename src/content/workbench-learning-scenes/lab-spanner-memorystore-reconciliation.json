@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "lab-spanner-memorystore-reconciliation",
+  "objects": {
+    "clients": "client",
+    "spanner": "database",
+    "application": "service",
+    "cache": "cache",
+    "partner": "partner"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "poster.schema.json",
+  "title": "From strategy to outcome, in space",
+  "description": "The six-stage capability governance flow, each stage's components standing as physical objects on a plate. Strategy sets policy. A declared capability contract defines obligations, outcomes, conditions and admissible evidence. A scenario circuit takes an input through two events to an outcome. Existing mechanics hand the work to two bound providers. Evidence passes through provenance to an outcome claim. At the boundary, an outcome is admitted or given a governed disposition. One dot moves through the stages in order and splits at every fork.",
+  "heading": { "text": "From strategy to ", "accent": "outcome" },
+  "arrangement": "stacked",
+  "frame": { "x": 160, "width": 1240, "height": 300, "above": 62, "below": 60 },
+  "text": { "titleSize": 40, "lineSize": 28 },
+  "badge": { "numberSize": 22 },
+  "labels": { "pill": 22, "plate": 18, "plateTick": 24 },
+  "flow": { "speed": 4.6, "dwell": 0.3, "handoff": 0.4, "rest": 1.2 },
+  "camera": { "preset": "tilted" },
+  "stages": [
+    { "view": "01.json", "title": "Business strategy and policy", "line": "Governs what the organization requires" },
+    { "view": "02.json", "title": "Declared capability contracts", "line": "Define obligations, outcomes, conditions, and admissible evidence" },
+    { "view": "03.json", "title": "Scenario circuits", "line": "Input → Event → Outcome, including fan-out and convergence" },
+    { "view": "04.json", "title": "Governed execution", "line": "Existing mechanics and bound providers perform the work" },
+    { "view": "05.json", "title": "Evidence and provenance", "line": "Establish which outcome claims satisfy the contract" },
+    { "view": "06.json", "title": "Admitted outcome or governed disposition", "line": "The next boundary advances only when its conditions are satisfied", "tone": "gold", "boxed": true }
+  ]
+}

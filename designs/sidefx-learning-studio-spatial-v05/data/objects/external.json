@@ -1,0 +1,22 @@
+{
+  "$schema": "../../contracts/spatial-object-types.draft.schema.json",
+  "family": "external",
+  "types": {
+    "partner": {
+      "label": "Partner",
+      "meaning": "Another organization's system you depend on.",
+      "labelHeight": 1.95,
+      "parts": [
+        { "mesh": "box", "at": [-0.45, 0.4, 0.05], "size": [0.32, 0.56, 0.46], "color": { "mix": ["metal", "tint", 0.12] } },
+        { "mesh": "box", "at": [-0.45, 0.48, 0.282], "size": [0.22, 0.05, 0.01], "color": { "mix": ["tint", "white", 0.35] }, "glow": 0.35, "repeat": { "count": 3, "step": [0, -0.1, 0] } },
+        { "mesh": "box", "at": [0.08, 0.78, 0], "size": [0.62, 1.32, 0.56], "color": { "mix": ["metal", "tint", 0.25] } },
+        { "mesh": "box", "at": [-0.1, 0.86, 0.285], "size": [0.1, 0.9, 0.01], "color": { "mix": ["tint", "white", 0.35] }, "glow": 0.4, "repeat": { "count": 3, "step": [0.18, 0, 0] } },
+        { "mesh": "box", "at": [0.08, 0.5, 0.29], "size": [0.6, 0.02, 0.01], "color": "metal", "repeat": { "count": 6, "step": [0, 0.15, 0] } },
+        { "mesh": "box", "at": [0.08, 0.24, 0.285], "size": [0.2, 0.22, 0.01], "color": "dark" },
+        { "mesh": "box", "at": [0.08, 1.46, 0], "size": [0.66, 0.04, 0.6], "color": "metal" },
+        { "mesh": "cylinder", "at": [0.23, 1.62, 0], "size": [0.015, 0.3, 0.015], "color": "metal" },
+        { "mesh": "sphere", "at": [0.23, 1.78, 0], "size": [0.03, 0.03, 0.03], "color": "warn", "glow": 0.7 }
+      ]
+    }
+  }
+}

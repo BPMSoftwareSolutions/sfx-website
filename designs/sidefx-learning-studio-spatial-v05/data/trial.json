@@ -1,0 +1,4 @@
+{
+  "$schema": "../contracts/spatial-trial.draft.schema.json",
+  "pages": ["course-spring-bootcamp.html", "lab-spanner-memorystore-reconciliation.html"]
+}

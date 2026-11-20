@@ -1,0 +1,379 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-spatial-v05/contracts/verified.draft.schema.json",
+  "title": "The owner's approval of the spatial view (draft design contract, not admitted)",
+  "description": "verified.json, written by scripts/approve.mjs after the owner has tried the first pages in a browser and approved the visuals (docs/testing.md rule 9; docs/sdlc.md, \"A heavy visual is tried on two pages first\"). The owner's look is the expensive verification, spent once. It is recorded by digest: the pages the owner approved, the contracts that drive the scene, and the renderer the browser runs. Every other page is then checked by computation (scripts/verify.mjs, fact approval-current): the record holds to this contract and every contract and renderer digest equals the file's current SHA-256. A changed contract or renderer file stops matching and the approval is due again. New or changed diagram data never does. Paths are repository-relative with forward slashes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "approvedBy",
+    "approvedOn",
+    "how",
+    "pages",
+    "contracts",
+    "renderer"
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "A SHA-256 digest of the file's bytes, in lowercase hexadecimal."
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._/-]+$",
+          "description": "The file's path from the repository root, with forward slashes."
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256",
+          "description": "The digest of the file when the owner approved."
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "./contracts/verified.draft.schema.json",
+      "description": "This contract, as a path from the design's folder."
+    },
+    "approvedBy": {
+      "const": "owner",
+      "description": "Who approved. Only the owner's look counts; no agent approves."
+    },
+    "approvedOn": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "The date of the approval, as YYYY-MM-DD."
+    },
+    "how": {
+      "type": "string",
+      "minLength": 20,
+      "description": "One sentence on how the approval was given: the owner tried the pages in a browser. Every other page is checked against this record by computation."
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "The pages the owner tried and approved, as rendered in screens/, each by digest. They are what the owner saw; they are not held to a digest afterwards, because rendering the other pages can change their links.",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/file"
+          }
+        ],
+        "properties": {
+          "path": {
+            "pattern": "^designs/sidefx-learning-studio-spatial-v05/screens/[a-z0-9-]+[.]html$"
+          }
+        }
+      }
+    },
+    "contracts": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 29,
+      "description": "The contracts that drive the scene, in this order: the view-data contract, the visual-representation contract and its data, the entity-type contract, the scene contract, then the vocabulary: every family file of data/objects, by name. A scene (data/scenes) is one visual's data and is never recorded here.",
+      "prefixItems": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/file"
+            }
+          ],
+          "properties": {
+            "path": {
+              "const": "designs/sidefx-learning-studio-spatial-v05/contracts/spatial-view.draft.schema.json"
+            }
+          },
+          "description": "The contract each figure's view data holds to."
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/file"
+            }
+          ],
+          "properties": {
+            "path": {
+              "const": "designs/sidefx-learning-studio-spatial-v05/contracts/spatial-objects.draft.schema.json"
+            }
+          },
+          "description": "The contract of the object catalog."
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/file"
+            }
+          ],
+          "properties": {
+            "path": {
+              "const": "designs/sidefx-learning-studio-spatial-v05/data/spatial-objects.json"
+            }
+          },
+          "description": "The object catalog: every object, plate, arc, color and label the renderer draws."
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/file"
+            }
+          ],
+          "properties": {
+            "path": {
+              "const": "designs/sidefx-learning-studio-spatial-v05/contracts/spatial-object-types.draft.schema.json"
+            }
+          },
+          "description": "The contract of a family of entity types, each with its own object."
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/file"
+            }
+          ],
+          "properties": {
+            "path": {
+              "const": "designs/sidefx-learning-studio-spatial-v05/contracts/spatial-scene.draft.schema.json"
+            }
+          },
+          "description": "The contract of one visual's scene: the type of each of its parts."
+        }
+      ],
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/file"
+          }
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^designs/sidefx-learning-studio-spatial-v05/data/objects/[a-z][a-z0-9-]*.json$"
+          }
+        },
+        "description": "One family's entity types and their objects (data/objects/<family>.json)."
+      }
+    },
+    "renderer": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "description": "The code and styles the browser runs, in this order: this design's scripts and generated styles, then the app's figure markup, learning view, learning styles and workbench script.",
+      "prefixItems": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/file"
+            }
+          ],
+          "properties": {
+            "path": {
+              "const": "designs/sidefx-learning-studio-spatial-v05/scripts/spatial.js"
+            }
+          },
+          "description": "The controller."
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/file"
+            }
+          ],
+          "properties": {
+            "path": {
+              "const": "designs/sidefx-learning-studio-spatial-v05/scripts/spatial-renderer.js"
+            }
+          },
+          "description": "The scene renderer."
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/file"
+            }
+          ],
+          "properties": {
+            "path": {
+              "const": "designs/sidefx-learning-studio-spatial-v05/scripts/spatial.css"
+            }
+          },
+          "description": "The layer's styles."
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/file"
+            }
+          ],
+          "properties": {
+            "path": {
+              "const": "designs/sidefx-learning-studio-spatial-v05/screens/spatial-theme.css"
+            }
+          },
+          "description": "The label styles and face, generated from the catalog."
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/file"
+            }
+          ],
+          "properties": {
+            "path": {
+              "const": "designs/sidefx-learning-studio-spatial-v05/screens/spatial-objects.js"
+            }
+          },
+          "description": "The catalog with its palette resolved, generated from the catalog."
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/file"
+            }
+          ],
+          "properties": {
+            "path": {
+              "const": "src/lib/learning-diagram.js"
+            }
+          },
+          "description": "The app's figure markup."
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/file"
+            }
+          ],
+          "properties": {
+            "path": {
+              "const": "src/views/workbench/learning.js"
+            }
+          },
+          "description": "The app's Learning Studio view."
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/file"
+            }
+          ],
+          "properties": {
+            "path": {
+              "const": "public/css/workbench-learning.css"
+            }
+          },
+          "description": "The app's Learning Studio styles."
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/file"
+            }
+          ],
+          "properties": {
+            "path": {
+              "const": "public/js/workbench.js"
+            }
+          },
+          "description": "The app's Workbench script."
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "$schema": "./contracts/verified.draft.schema.json",
+      "approvedBy": "owner",
+      "approvedOn": "2026-11-19",
+      "how": "The owner tried the pages in a browser and approved the visuals. Every other page is checked against this record by computation.",
+      "pages": [
+        {
+          "path": "designs/sidefx-learning-studio-spatial-v05/screens/course-spring-bootcamp.html",
+          "sha256": "2cc9efd7492f2d4fec48bc1f4f793eef4477ff4505eb2813f619bc76d8682ceb"
+        },
+        {
+          "path": "designs/sidefx-learning-studio-spatial-v05/screens/lab-spanner-memorystore-reconciliation.html",
+          "sha256": "d8a389b797ce45e66242f0d43e371d327deeb2656699dc1d6580fc602640c474"
+        },
+        {
+          "path": "designs/sidefx-learning-studio-spatial-v05/screens/objects.html",
+          "sha256": "0ca8d5ef0ef6044858d0f6d723b16c20c1b32692d60dea1d65712bd02a63e6e9"
+        }
+      ],
+      "contracts": [
+        {
+          "path": "designs/sidefx-learning-studio-spatial-v05/contracts/spatial-view.draft.schema.json",
+          "sha256": "87ae31559a1db63623cb4845753dbbd8a8a2bab56b1f95c39207dc7e4147a2b9"
+        },
+        {
+          "path": "designs/sidefx-learning-studio-spatial-v05/contracts/spatial-objects.draft.schema.json",
+          "sha256": "c0249428b8ae1b459d74e3be711dff63394ce19539f8bf65cc6c5ee61445581a"
+        },
+        {
+          "path": "designs/sidefx-learning-studio-spatial-v05/data/spatial-objects.json",
+          "sha256": "40e119c7e16d46df41af8301ee5ad9172adf18e26e60db35929e60cb3390a194"
+        },
+        {
+          "path": "designs/sidefx-learning-studio-spatial-v05/contracts/spatial-object-types.draft.schema.json",
+          "sha256": "87ae31559a1db63623cb4845753dbbd8a8a2bab56b1f95c39207dc7e4147a2b9"
+        },
+        {
+          "path": "designs/sidefx-learning-studio-spatial-v05/contracts/spatial-scene.draft.schema.json",
+          "sha256": "87ae31559a1db63623cb4845753dbbd8a8a2bab56b1f95c39207dc7e4147a2b9"
+        },
+        {
+          "path": "designs/sidefx-learning-studio-spatial-v05/data/objects/clients.json",
+          "sha256": "87ae31559a1db63623cb4845753dbbd8a8a2bab56b1f95c39207dc7e4147a2b9"
+        }
+      ],
+      "renderer": [
+        {
+          "path": "designs/sidefx-learning-studio-spatial-v05/scripts/spatial.js",
+          "sha256": "b4007942f45251fb5154d0731eaa820513d7164e6239823f9442629562f897a8"
+        },
+        {
+          "path": "designs/sidefx-learning-studio-spatial-v05/scripts/spatial-renderer.js",
+          "sha256": "aa8832ad2bb5cd3dd2b3e6ecf599d743dac071170ab7d108fbab55badb2b1d51"
+        },
+        {
+          "path": "designs/sidefx-learning-studio-spatial-v05/scripts/spatial.css",
+          "sha256": "60af3af314d8d2a8dd8a172ac2857c8fa287964356a5a86dda09bb874b7b5737"
+        },
+        {
+          "path": "designs/sidefx-learning-studio-spatial-v05/screens/spatial-theme.css",
+          "sha256": "e3429d80130bd4648587736cf501088a3c627bf41344df5a42c288753bf92ccc"
+        },
+        {
+          "path": "designs/sidefx-learning-studio-spatial-v05/screens/spatial-objects.js",
+          "sha256": "5566e0023d41c97adad7e2cdea30d9741fe86da4843a2a0f75b10b81b892e690"
+        },
+        {
+          "path": "src/lib/learning-diagram.js",
+          "sha256": "9a395cdf65a3b0aca5575a4e7fe2796ce578148d38ed03690492065d4b1ca338"
+        },
+        {
+          "path": "src/views/workbench/learning.js",
+          "sha256": "7f546d8e6b4343ca9994be0f6df3f0cc880d11701cb14be2a41c40acdd49252c"
+        },
+        {
+          "path": "public/css/workbench-learning.css",
+          "sha256": "e07af280fd387937ad6e2f41ef5b00ae7a72b37ce97a53b3321823c9c6fdc37e"
+        },
+        {
+          "path": "public/js/workbench.js",
+          "sha256": "48c7c2cc90d628882465cb981f6702edc7ccffdbba95052239003f5ab4784206"
+        }
+      ]
+    }
+  ]
+}

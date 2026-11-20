@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "spatial-view.draft.schema.json",
+  "title": "Spatial view data v4 (draft 0.5)",
+  "description": "What the spatial layer reads from one Learning Studio figure beyond what the page already shows: the content box the scene is centered on, the groups with their labels and outline boxes (each becomes a plate), the nodes with their entity type and card box (each becomes the object of its type, declared in data/objects/<family>.json, at its card's center), the notes (each hangs as a tag under its object), the edges (each becomes an arc between object tops) and the flows' edge order. Which flows a node lies on, a flow's name and the step lines come from the figure itself (the Trace picker and the text version). Every value comes from the app's layoutDiagram(spec, diagramKit); the layer decides nothing by what a part is, only by the type the diagram's scene file (data/scenes/<diagram>.json) declared for it. The node's icon is not part of the data: it does not choose an object. It sits in the figure as <script type=\"application/json\" class=\"sp-data\">, at most 2.5 KB. The scene is placed in world units by the one scale in data/spatial-objects.json. Bounds are the diagram standard's (contracts/editor/content/workbench-learning-diagram.schema.json; designs/sidefx-learning-studio-enterprise-v04/DIAGRAMS.md). Draft: not admitted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "diagram", "prefix", "viewBox", "content", "scale", "groups", "nodes", "notes", "edges", "flows"],
+  "$defs": {
+    "object": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 32 },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 64 },
+    "box": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "prefixItems": [
+        { "type": "integer", "minimum": -100, "maximum": 4100 },
+        { "type": "integer", "minimum": -100, "maximum": 4100 },
+        { "type": "integer", "minimum": 1, "maximum": 4000 },
+        { "type": "integer", "minimum": 1, "maximum": 4000 }
+      ],
+      "items": false,
+      "description": "x, y, width, height in whole viewBox units, rounded outward from the layout's box so the part is always inside it."
+    }
+  },
+  "properties": {
+    "v": { "const": 4, "description": "The version of this data." },
+    "diagram": { "$ref": "#/$defs/slug", "description": "The diagram's id: the figure's data-diagram." },
+    "prefix": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 96,
+      "description": "The id prefix of the figure's SVG (its <title id=\"PREFIX-title\">); the drawing's edges and routes are #PREFIX-edge-ID and #PREFIX-route-ID."
+    },
+    "viewBox": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        { "type": "number", "minimum": 320, "maximum": 4000 },
+        { "type": "number", "minimum": 320, "maximum": 4000 }
+      ],
+      "items": false,
+      "description": "The drawing's width and height in viewBox units."
+    },
+    "content": {
+      "$ref": "#/$defs/box",
+      "description": "The drawing's content box, x, y, width and height in whole viewBox units rounded outward: the union of every group's box and label box, every node, every note and every edge label box from the layout. The header and the canvas's empty margins are not content. Its center is the scene's center: an object stands at its card's center relative to it, divided by the world scale."
+    },
+    "scale": { "type": "number", "minimum": 0.2, "maximum": 2, "description": "The theme's page scale: drawn pixels per viewBox unit." },
+    "groups": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "description": "The diagram's groups, in drawing order.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "box"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug", "description": "The group's id." },
+          "label": { "type": "string", "minLength": 1, "maxLength": 65, "description": "The group's label with its detail, as the text version writes it." },
+          "box": { "$ref": "#/$defs/box", "description": "The group's outline box, from the layout: the plate the group's objects stand on." }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 16,
+      "description": "The diagram's nodes, in drawing order. Each stands as an object.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "group", "object", "box"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug", "description": "The node's id." },
+          "object": { "$ref": "#/$defs/object", "description": "The id of the node's entity type, from the diagram's scene file; the type declares the 3D object that stands for the node, its label and its meaning." },
+          "label": { "type": "string", "minLength": 1, "maxLength": 40, "description": "The node's label." },
+          "group": { "$ref": "#/$defs/slug", "description": "The id of the group the node is in." },
+          "box": { "$ref": "#/$defs/box", "description": "The node card's box." }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "maxItems": 8,
+      "description": "The notes under nodes, at most one for each. Each hangs as a tag under its node's object.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["node", "label", "box"],
+        "properties": {
+          "node": { "$ref": "#/$defs/slug", "description": "The id of the node the note hangs under." },
+          "label": { "type": "string", "minLength": 1, "maxLength": 40, "description": "The note's words." },
+          "box": { "$ref": "#/$defs/box", "description": "The note pill's box." }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "description": "The diagram's edges, in drawing order.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "from", "to"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug", "description": "The edge's id." },
+          "from": { "$ref": "#/$defs/slug", "description": "The id of the node the edge leaves." },
+          "to": { "$ref": "#/$defs/slug", "description": "The id of the node the edge enters." },
+          "label": { "type": "string", "minLength": 1, "maxLength": 40, "description": "The edge label's words; present only when the edge has one." }
+        }
+      }
+    },
+    "flows": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "description": "The diagram's own flows; a diagram with one path has one flow, n 1.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["n", "edges"],
+        "properties": {
+          "n": { "type": "integer", "minimum": 1, "maximum": 6, "description": "The flow's 1-based place among the diagram's own flows: the value of the Trace picker's radio and the drawing's data-flow and data-on." },
+          "edges": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/slug" },
+            "description": "The ids of the edges the dot travels, in order."
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "v": 4,
+      "diagram": "example-path",
+      "prefix": "dg-example-path",
+      "viewBox": [900, 420],
+      "content": [60, 100, 590, 212],
+      "scale": 0.6,
+      "groups": [{ "id": "app", "label": "Service one request", "box": [44, 100, 640, 212] }],
+      "nodes": [
+        { "id": "api", "label": "API", "group": "app", "object": "service", "box": [60, 120, 250, 97] },
+        { "id": "store", "label": "Store", "group": "app", "object": "database", "box": [400, 120, 250, 97] }
+      ],
+      "notes": [{ "node": "store", "label": "Saved first", "box": [400, 250, 250, 62] }],
+      "edges": [{ "id": "save", "from": "api", "to": "store", "label": "writes" }],
+      "flows": [{ "n": 1, "edges": ["save"] }]
+    },
+    {
+      "v": 4,
+      "diagram": "example-two-flows",
+      "prefix": "dg-example-two-flows",
+      "viewBox": [900, 420],
+      "content": [60, 100, 590, 212],
+      "scale": 0.6,
+      "groups": [{ "id": "app", "label": "Service", "box": [44, 100, 640, 212] }],
+      "nodes": [
+        { "id": "api", "label": "API", "group": "app", "object": "service", "box": [60, 120, 250, 97] },
+        { "id": "store", "label": "Store", "group": "app", "object": "database", "box": [400, 120, 250, 97] }
+      ],
+      "notes": [],
+      "edges": [{ "id": "save", "from": "api", "to": "store" }, { "id": "read", "from": "store", "to": "api" }],
+      "flows": [{ "n": 1, "edges": ["save"] }, { "n": 2, "edges": ["read"] }]
+    }
+  ]
+}

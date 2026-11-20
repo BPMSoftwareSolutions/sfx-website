@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "spring-module-06",
+  "objects": {
+    "mvc": "test",
+    "persistence": "test",
+    "wire": "test",
+    "web": "adapter",
+    "workbench": "service",
+    "gateway": "connector",
+    "database": "database",
+    "host": "cloud"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "module-m01",
+  "objects": {
+    "consumers": "client",
+    "seam": "router",
+    "erp": "legacy",
+    "new-read": "service",
+    "schema": "schema"
+  }
+}

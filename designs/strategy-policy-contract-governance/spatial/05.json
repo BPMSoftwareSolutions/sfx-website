@@ -1,0 +1,61 @@
+{
+  "$schema": "../../sidefx-learning-studio-spatial-v05/contracts/spatial-view.draft.schema.json",
+  "v": 4,
+  "diagram": "governance-05-evidence-provenance",
+  "prefix": "governance-05",
+  "viewBox": [2120, 400],
+  "content": [60, 60, 2000, 280],
+  "scale": 1,
+  "groups": [
+    {
+      "id": "evidence-provenance",
+      "label": "Evidence and provenance",
+      "box": [60, 60, 2000, 280]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "evidence",
+      "object": "record",
+      "label": "Evidence",
+      "group": "evidence-provenance",
+      "box": [280, 165, 110, 70]
+    },
+    {
+      "id": "provenance",
+      "object": "telemetry",
+      "label": "Provenance",
+      "group": "evidence-provenance",
+      "box": [1005, 165, 110, 70]
+    },
+    {
+      "id": "claim",
+      "object": "claim",
+      "label": "Outcome claim",
+      "group": "evidence-provenance",
+      "box": [1730, 165, 110, 70]
+    }
+  ],
+  "notes": [],
+  "edges": [
+    {
+      "id": "evidence-provenance",
+      "from": "evidence",
+      "to": "provenance"
+    },
+    {
+      "id": "provenance-claim",
+      "from": "provenance",
+      "to": "claim"
+    }
+  ],
+  "flows": [
+    {
+      "n": 1,
+      "edges": [
+        "evidence-provenance",
+        "provenance-claim"
+      ]
+    }
+  ]
+}

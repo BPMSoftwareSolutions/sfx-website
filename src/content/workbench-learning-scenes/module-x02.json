@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "module-x02",
+  "objects": {
+    "client": "client",
+    "provider": "service",
+    "remote": "job",
+    "python": "runtime",
+    "contract": "contract",
+    "typescript": "runtime"
+  }
+}

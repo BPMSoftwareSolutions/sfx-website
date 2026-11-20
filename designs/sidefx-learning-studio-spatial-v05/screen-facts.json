@@ -1,0 +1,139 @@
+{
+  "$schema": "./contracts/screen-facts.draft.schema.json",
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "facts": [
+    {
+      "id": "flat-spatial-switch",
+      "scope": "approved",
+      "screens": ["course-spring-bootcamp", "lab-spanner-memorystore-reconciliation"],
+      "observable": "Every teaching figure has a Flat and Spatial switch. Flat shows the diagram exactly as the app draws it today. Spatial shows the same diagram as a scene.",
+      "check": "owner"
+    },
+    {
+      "id": "objects-on-plates",
+      "scope": "approved",
+      "screens": ["course-spring-bootcamp", "lab-spanner-memorystore-reconciliation"],
+      "observable": "In Spatial, each node stands as the object its icon becomes: a laptop for a client, a shield for a check, a rack for a service, a gateway arch, stacked cylinders for a store, a cloud for a provider, a document for a record, a cache module or a queue. Each group of the diagram is a tinted plate, and the plates are terraced over a grid floor so a back row shows above the one in front.",
+      "check": "owner"
+    },
+    {
+      "id": "labels",
+      "scope": "approved",
+      "screens": ["course-spring-bootcamp", "lab-spanner-memorystore-reconciliation"],
+      "observable": "Each object has its name on a line above it, and a picked object also shows its kind word. A note sits under its object, a labeled arrow carries its words, and each plate's name stands at its front left, all in the Workbench's type.",
+      "check": "owner"
+    },
+    {
+      "id": "flow-dot",
+      "scope": "approved",
+      "screens": ["course-spring-bootcamp", "lab-spanner-memorystore-reconciliation"],
+      "observable": "Picking a flow in the Trace row runs a dot along its arcs, step by step. The object the dot reaches gets a ring, and objects off the flow fade. The stop control holds the dot, Previous and Next step it, and the step bar says which step it is.",
+      "check": "owner"
+    },
+    {
+      "id": "camera-and-expand",
+      "scope": "approved",
+      "screens": ["course-spring-bootcamp", "lab-spanner-memorystore-reconciliation"],
+      "observable": "Dragging turns and tilts the scene, and scroll or pinch zooms it. Top view and Tilted view are in the toolbar. Expand fills the main view with the inspector beside it, and the keyboard works the same in Flat and Spatial.",
+      "check": "owner"
+    },
+    {
+      "id": "module-04-reveal",
+      "scope": "approved",
+      "screens": ["course-spring-bootcamp"],
+      "observable": "Module 04's figure has several flows and stands inside a closed Reveal flow. The link with sp-figure=module:04 and sp-mode=spatial opens the Reveal flow in Spatial. The page's other module figures work the same way.",
+      "check": "owner"
+    },
+    {
+      "id": "lab-figure-open",
+      "scope": "approved",
+      "screens": ["lab-spanner-memorystore-reconciliation"],
+      "observable": "The lab's figure has one flow and stands open on the page. It draws five kinds of object: clients, a store, a service, a cache and a provider.",
+      "check": "owner"
+    },
+    {
+      "id": "object-sheet",
+      "scope": "approved",
+      "screens": ["objects"],
+      "observable": "The sheet shows every kind of object once on one plate, each named, with the diagram icons that become it. The same list is written under the scene, so the page reads without scripts.",
+      "check": "owner"
+    },
+    {
+      "id": "routes-answer",
+      "scope": "every-render",
+      "screens": ["all"],
+      "observable": "Every page is drawn from its own route in the app, named by the app's content, and the route answers 200.",
+      "check": "render.mjs"
+    },
+    {
+      "id": "figure-lossless",
+      "scope": "every-render",
+      "screens": ["all"],
+      "observable": "Taking the added wrappers out of a figure gives the app's drawing back exactly, and every node and note is wrapped as one named part, exactly once.",
+      "check": "render.mjs"
+    },
+    {
+      "id": "view-data-holds",
+      "scope": "every-render",
+      "screens": ["all"],
+      "observable": "Every figure's view data validates against the view-data contract, and every edge and flow route it names exists in the drawing.",
+      "check": "render.mjs"
+    },
+    {
+      "id": "catalog-holds",
+      "scope": "every-render",
+      "screens": ["all"],
+      "observable": "Every icon a figure uses maps to a kind the object catalog declares, and every palette reference in the catalog resolves.",
+      "check": "render.mjs"
+    },
+    {
+      "id": "approval-current",
+      "scope": "every-render",
+      "screens": ["all"],
+      "observable": "verified.json holds to its contract, and every contract and renderer file has the digest the owner approved. When one differs, the fact names the changed files and says the two pages are due for the owner again.",
+      "check": "verify.mjs"
+    },
+    {
+      "id": "groups-contain-nodes",
+      "scope": "every-render",
+      "screens": ["all"],
+      "observable": "In every figure, each group's box contains the boxes of its nodes.",
+      "check": "verify.mjs"
+    },
+    {
+      "id": "types-declared",
+      "scope": "every-render",
+      "screens": ["all"],
+      "observable": "Every node of every figure is the type its scene names, every type is declared in data/objects, and no two types draw the same object.",
+      "check": "verify.mjs"
+    },
+    {
+      "id": "styles-use-tokens",
+      "scope": "every-render",
+      "screens": ["all"],
+      "observable": "The layer's stylesheet uses the Workbench's tokens and type sizes, holds no color literal and no letter-spacing, and every transition eases with var(--ease).",
+      "check": "verify.mjs"
+    },
+    {
+      "id": "scripts-no-color",
+      "scope": "every-render",
+      "screens": ["all"],
+      "observable": "The layer's two scripts carry no color literal; every color comes from the object catalog.",
+      "check": "verify.mjs"
+    },
+    {
+      "id": "budgets",
+      "scope": "every-render",
+      "screens": ["all"],
+      "observable": "Each figure's view data is at most 2.5 KB. The layer a figure page loads (two scripts, two styles and the catalog of the types it draws) is at most 100 KiB raw on the heaviest page. The cost is written to preview/cost.json.",
+      "check": "verify.mjs"
+    },
+    {
+      "id": "shell-kept",
+      "scope": "every-render",
+      "screens": ["all"],
+      "observable": "Every screen keeps the Workbench shell and links the spatial styles, and every screen with a figure also links the three spatial scripts, its own object catalog among them, and gives each figure its stage and its view data.",
+      "check": "verify.mjs"
+    }
+  ]
+}

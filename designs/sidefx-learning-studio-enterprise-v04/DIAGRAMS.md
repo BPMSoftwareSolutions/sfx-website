@@ -65,10 +65,15 @@ Diagrams carry content and cells; only lab 01 pins geometry, to match its refere
 
 ## 7. Gates before it ships
 
-1. **Contract.** [contracts/diagram.draft.schema.json](contracts/diagram.draft.schema.json): label lengths, counts, known icons, cells, flows and a declared source. The placements have their own ([contracts/diagram-placements.draft.schema.json](contracts/diagram-placements.draft.schema.json)).
+1. **Contract.** [contracts/diagram.draft.schema.json](contracts/diagram.draft.schema.json): label lengths, counts, cells, flows and a declared source. Its icons are the glyphs the theme declares as data (policy/learning-diagram-theme icons.glyphs, each its shapes and ink; contracts/generated/learning-diagram-glyphs.json), so a new icon is a glyph in the theme, never a code change. The placements have their own ([contracts/diagram-placements.draft.schema.json](contracts/diagram-placements.draft.schema.json)).
 2. **Source.** Every node, edge, note and flow traces to its units. A reviewer reads the source and the diagram side by side.
 3. **Lint.** `node scripts/diagram.mjs --check` (all) or `--lint <spec...>`: the grid's rules above, no overlap, no label too long for its card, no piece outside the canvas, no edge crossing a card or pill, no two edges meeting at one point.
-4. **Look.** The diagram is rendered and inspected as an image before it ships: `node scripts/diagram.mjs --sheet <out.png> <spec...>` draws a contact sheet with each diagram's lint result. A pass that only reads JSON is not a review.
+4. **Look.** The renderer is looked at, not every diagram ([testing.md rule 9](../../docs/testing.md#2-rules-for-every-test)).
+   - It is rendered and inspected as an image on exemplars that, between them, use every part of the contract: groups, notes, edge labels, several flows, a pinned layout and a grid layout.
+   - The look is repeated only when the renderer, the theme or the contract changes.
+   - Every other diagram is verified by computation, with no look: the contract (gate 1), and the linter on its laid-out geometry (gate 3).
+   - `node scripts/diagram.mjs --sheet <out.png> <spec...>` draws the exemplars with their lint results.
+   - A pass that only reads the JSON, without laying it out, is not a review.
 5. **Page.** The screen facts hold: each diagram is an image with its own title and description, labeled a teaching example, with its flow picker, a stop control and a text version; no code excerpt carries one.
 
 ## 8. The tools

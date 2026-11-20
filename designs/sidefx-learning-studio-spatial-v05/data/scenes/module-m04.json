@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "module-m04",
+  "objects": {
+    "consumers": "client",
+    "contract": "contract",
+    "check": "check",
+    "truth": "database",
+    "adapter": "connector",
+    "provider": "partner"
+  }
+}

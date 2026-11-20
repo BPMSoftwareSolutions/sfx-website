@@ -1,0 +1,80 @@
+{
+  "$schema": "../../sidefx-learning-studio-spatial-v05/contracts/spatial-view.draft.schema.json",
+  "v": 4,
+  "diagram": "governance-03-scenario-circuit",
+  "prefix": "governance-03",
+  "viewBox": [2120, 400],
+  "content": [60, 60, 2000, 280],
+  "scale": 1,
+  "groups": [
+    {
+      "id": "scenario-circuit",
+      "label": "Scenario circuit",
+      "box": [60, 60, 2000, 280]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "input",
+      "object": "message",
+      "label": "Input",
+      "group": "scenario-circuit",
+      "box": [280, 165, 110, 70]
+    },
+    {
+      "id": "event-a",
+      "object": "event",
+      "label": "Event",
+      "group": "scenario-circuit",
+      "box": [1078, 60, 110, 70]
+    },
+    {
+      "id": "event-b",
+      "object": "event",
+      "label": "Event",
+      "group": "scenario-circuit",
+      "box": [933, 270, 110, 70]
+    },
+    {
+      "id": "outcome",
+      "object": "outcome",
+      "label": "Outcome",
+      "group": "scenario-circuit",
+      "box": [1730, 165, 110, 70]
+    }
+  ],
+  "notes": [],
+  "edges": [
+    {
+      "id": "input-event-a",
+      "from": "input",
+      "to": "event-a"
+    },
+    {
+      "id": "input-event-b",
+      "from": "input",
+      "to": "event-b"
+    },
+    {
+      "id": "event-a-outcome",
+      "from": "event-a",
+      "to": "outcome"
+    },
+    {
+      "id": "event-b-outcome",
+      "from": "event-b",
+      "to": "outcome"
+    }
+  ],
+  "flows": [
+    {
+      "n": 1,
+      "edges": [
+        "input-event-a",
+        "input-event-b",
+        "event-a-outcome",
+        "event-b-outcome"
+      ]
+    }
+  ]
+}

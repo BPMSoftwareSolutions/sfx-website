@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "module-g04",
+  "objects": {
+    "redis": "cache",
+    "store": "database",
+    "service": "service",
+    "valkey": "cache"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "package": "SideFX Learning Studio \u2014 Enterprise Curriculum v0.4",
+  "status": "DESIGN_NOT_ADMITTED",
+  "siteSourceRevision": "a748f55412cd9cf1cae825842f71029b27de1511",
+  "springSourceRevision": "607713693aaf1c1b07edf671294db7158c9dafbd",
+  "newPaths": 5,
+  "modules": 23,
+  "newLessonBriefs": 69,
+  "existingSpringBriefs": 36,
+  "authoredLabDesigns": 5,
+  "actualCloudExecutions": 0,
+  "files": {
+    "INTEGRATION-HANDOFF.md": {
+      "sha256": "92e403e9db577ebc61c69a7bb7978414b723cc8f3255b4a2ad19c3efebac7410",
+      "size": 8201
+    },
+    "LEARNING-ARCHITECTURE.md": {
+      "sha256": "a2704fb046738ae8f872e69cdfcc0f5added1d4af550f0d445c100ceaba446a3",
+      "size": 8834
+    },
+    "NATURAL-TECHNICAL-INSTRUCTION.md": {
+      "sha256": "3366920d0ace77122e464a166a1f89da2ad0f6f15f1adbbaaf6b7ea5d32afc43",
+      "size": 2393
+    },
+    "README.md": {
+      "sha256": "a660125462f1cc46f06130e3fd25fde1955a3d98614d4344ee94cfaa629efbf1",
+      "size": 5330
+    },
+    "acceptance/ACCEPTANCE.md": {
+      "sha256": "98734740c8a6a4fe9eb1acf7c41c789e9a190cb78741f4690494fe5c4a61745f",
+      "size": 7405
+    },
+    "labs/01-apigee-oauth-trust-boundary.md": {
+      "sha256": "1df3356bd366ff3f1629c9f08ee2e4d552c82e06d273eaf0253bf4cadbf768e3",
+      "size": 6185
+    },
+    "labs/02-spanner-memorystore-reconciliation.md": {
+      "sha256": "95b131cd335c4bec66a43e128956273f2b569c2c9abc1eb5fcfefb141933e5f2",
+      "size": 5785
+    },
+    "labs/03-gke-helm-release-recovery.md": {
+      "sha256": "8861aa48217d68856ccd93ccd9b8467cd17d431d33f902a23ee04e46df3342ec",
+      "size": 5019
+    },
+    "labs/04-jvm-slo-incident-diagnosis.md": {
+      "sha256": "79a81066d32e42217f0095043342f1e5148f3f54cf7c905bc67c966c1ba004af",
+      "size": 5832
+    },
+    "labs/05-terraform-helm-ci-governance.md": {
+      "sha256": "3b16dfd8268f4d2af5bb8ba493cdd7df5bf2a764149c3d658b65ef66dff2eae7",
+      "size": 6091
+    },
+    "paths/cross-language-engineering.md": {
+      "sha256": "45ae3c6905f42d9f47bba77a24b6648e041f2d9eb701342e0636eae5bf5d371e",
+      "size": 3579
+    },
+    "paths/enterprise-integration-security.md": {
+      "sha256": "4fc1b6e63ad61d7b6720b84af12a1a7bfc67ca84b8a10788bad481e36c67f8bc",
+      "size": 8472
+    },
+    "paths/gcp-platform-engineering.md": {
+      "sha256": "a1938562934d62711bca0e6a5a993494e49783407b977b1a2df474d846da5cd6",
+      "size": 14369
+    },
+    "paths/modernization-governance.md": {
+      "sha256": "2fde63055c99898b1cca4796032cc68b8f0af82c3f604ae4fa0ed56afe6a40d0",
+      "size": 6772
+    },
+    "paths/reliability-performance.md": {
+      "sha256": "65bb6d985ef9e400eec6747b70e5baa0928f89281a2b52b1ac2e33d9f88b05cb",
+      "size": 6744
+    },
+    "references/OFFICIAL-SOURCES.md": {
+      "sha256": "38c60a595630accbf5ca5896ad340c8bebe15dfb781d5c13cff2acd6794ce5e7",
+      "size": 5174
+    },
+    "specs/README.md": {
+      "sha256": "964aa68794be6e55ab00a9f1667dc746dc4c45d29bc66009e71b99ef0fb2ab02",
+      "size": 1191
+    },
+    "specs/curriculum.json": {
+      "sha256": "af1ab8a58705506c221721f7b9a897891f242e19a8a49e05bd3675a69e7848fe",
+      "size": 56175
+    },
+    "specs/reference-topology.mmd": {
+      "sha256": "1c5f4bfe3efa9a2d5a1c8e4765bda5b8b50a9f9bc83514c30bc9dae752634e92",
+      "size": 1019
+    },
+    "specs/retail-settlement.feature": {
+      "sha256": "1c286cb36223bfca548e1a0ad28cd422c9bbb687eb8535c72eec3bae8cadb809",
+      "size": 2514
+    }
+  }
+}

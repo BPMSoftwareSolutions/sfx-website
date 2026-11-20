@@ -1,0 +1,177 @@
+{
+  "package": "sidefx-learning-studio-code-revelation-v0.3",
+  "date": "2026-11-18",
+  "status": "DRAFT_NOT_ADMITTED_CODE_REVELATION_DESIGN_ONLY",
+  "sourceSnapshots": {
+    "sfx-website": "2f3fac0cbdddc9d8951db5dd47778e23d1cdcc05",
+    "sfx-springboot": "607713693aaf1c1b07edf671294db7158c9dafbd"
+  },
+  "files": [
+    {
+      "path": "designs/learning-studio/CODE-REVELATION-CONTRACT.md",
+      "bytes": 20516,
+      "sha256": "80c8e88f78ed7421edd3501cbaac382c0af11591048ba292a7dd9ecfb15a68da"
+    },
+    {
+      "path": "designs/learning-studio/COURSE.md",
+      "bytes": 32262,
+      "sha256": "81a35ca72f15352c236a4b2325eef65e52a806142e2c32cbfae0dc211b1149d3"
+    },
+    {
+      "path": "designs/learning-studio/DESIGN.md",
+      "bytes": 21587,
+      "sha256": "f2bb09e915c2580777a457995f10399c03fb81de708c2d015d29c81f2a308228"
+    },
+    {
+      "path": "designs/learning-studio/INTEGRATION.md",
+      "bytes": 11764,
+      "sha256": "d9e309a41123d69938e7d4912fe4d4eed8205095d1f304a947916dea2b05f39c"
+    },
+    {
+      "path": "designs/learning-studio/PRINCIPAL-CAPSTONE.md",
+      "bytes": 6357,
+      "sha256": "d70b80e8c74da6e818fad274c461b5727b51c38f418373882a5a26d0ee6c0260"
+    },
+    {
+      "path": "designs/learning-studio/PRINCIPAL-PATH.md",
+      "bytes": 14990,
+      "sha256": "adcd8f74a6f9147601e7763efb3b5fc8ebbf8fd911474529614335649ab06e45"
+    },
+    {
+      "path": "designs/learning-studio/README.md",
+      "bytes": 5080,
+      "sha256": "e82045f96743145e54263aa58f7d95327e667d4bbbc284563e7f635697a6869f"
+    },
+    {
+      "path": "designs/learning-studio/RELIABILITY-CASES.md",
+      "bytes": 11920,
+      "sha256": "604014052c35094170cb6bb21c3ba1e8bf3448489dd1e72a7c1db183ab456805"
+    },
+    {
+      "path": "designs/learning-studio/contracts/course-outline.draft.schema.json",
+      "bytes": 2395,
+      "sha256": "ab8ae18d9a3ee5bc908f99435555878fce173afafef320d776addcc81a5766ce"
+    },
+    {
+      "path": "designs/learning-studio/contracts/incident-cases.draft.schema.json",
+      "bytes": 2236,
+      "sha256": "d0b85e0c6aa47ceeb8b8d82650bab495a71ed3aafda5318896043b228dc49938"
+    },
+    {
+      "path": "designs/learning-studio/contracts/principal-path.draft.schema.json",
+      "bytes": 5845,
+      "sha256": "af9fe82c5d1b2b2ebec1fd1c25ffbd0cf80628d6140160b7f15915e30941dca4"
+    },
+    {
+      "path": "designs/learning-studio/contracts/review-artifact.draft.schema.json",
+      "bytes": 1715,
+      "sha256": "a8bc1135033c23ad642e75b3f772975c4a5b24a5c791d1725b89e0e1866b1e35"
+    },
+    {
+      "path": "designs/learning-studio/contracts/screen-facts.draft.schema.json",
+      "bytes": 905,
+      "sha256": "fcc8a21ea3f4a4c6d7f22f1abae9574d64e63805083c707761d2a409ac7524ce"
+    },
+    {
+      "path": "designs/learning-studio/course-outline.json",
+      "bytes": 20593,
+      "sha256": "6cdac08374d00843e8bd5db2b8fac16682c74a2ce20f39bdfa1a54ab58209324"
+    },
+    {
+      "path": "designs/learning-studio/design-data.js",
+      "bytes": 24329,
+      "sha256": "11016d6f95e4c50d3a0eb9616e5c5a98a7d644aacaf3298ef5321cd11c4e27a4"
+    },
+    {
+      "path": "designs/learning-studio/incident-cases.json",
+      "bytes": 4483,
+      "sha256": "f892ce46b5fea84ea56431d7c612da7a555c817cd993abab2c4a6177189d843f"
+    },
+    {
+      "path": "designs/learning-studio/index.html",
+      "bytes": 10287,
+      "sha256": "363143a99f8ccf45cbc21b40b74d32b53878ca490d56410796ac23c668f11aca"
+    },
+    {
+      "path": "designs/learning-studio/preview-compare.png",
+      "bytes": 139384,
+      "sha256": "de5b9f58b5bccf6de00d3a7e40ef4cc1f6bf787bd937e6c62965c7735f4d67b2"
+    },
+    {
+      "path": "designs/learning-studio/preview-incident.png",
+      "bytes": 156637,
+      "sha256": "86b633b564a893dea7716e4eeac3551886a6e5d8a037b0a8668c0c749f56ebfb"
+    },
+    {
+      "path": "designs/learning-studio/preview-lesson.png",
+      "bytes": 167287,
+      "sha256": "c04ac11bf9ce7d9df14903a47acedec42b499fa64ac7c8b94d082541a5093cd5"
+    },
+    {
+      "path": "designs/learning-studio/preview-mobile-v02.png",
+      "bytes": 68806,
+      "sha256": "d9ac79a70e33baf75be432f43a37eca1461f379cd37a580185e237f8abf4e432"
+    },
+    {
+      "path": "designs/learning-studio/preview-mobile.png",
+      "bytes": 54786,
+      "sha256": "55f13b6c0a18b2b761158b47ee51e969127c80debe25fa71fa0d8919afe27fd1"
+    },
+    {
+      "path": "designs/learning-studio/preview-modernization.png",
+      "bytes": 118082,
+      "sha256": "b27c50572daafed94f82640095d203519e587d05b88471a165e7b51d7ea4b8d5"
+    },
+    {
+      "path": "designs/learning-studio/preview-principal.png",
+      "bytes": 139955,
+      "sha256": "d63f8e6d865add80c624e08e7430b80f5df57650ce7361389064743fad3c98bd"
+    },
+    {
+      "path": "designs/learning-studio/preview-review.png",
+      "bytes": 134783,
+      "sha256": "92869cd56d325a512d78b3c44360fbd80e7e08a54db27b9396d3156494b76262"
+    },
+    {
+      "path": "designs/learning-studio/principal-path.json",
+      "bytes": 26362,
+      "sha256": "1f93974e7a84d4418688c7dde126377ee962a652db5f6819bf66e4fa4bbda29a"
+    },
+    {
+      "path": "designs/learning-studio/principal.css",
+      "bytes": 9358,
+      "sha256": "b77e6ede1770f00e2dde4824ef420612e3399c97bac140ac638b64123e5f74f7"
+    },
+    {
+      "path": "designs/learning-studio/principal.js",
+      "bytes": 10663,
+      "sha256": "fbca82174d6ae0e187b870f9b6e1d67fe2ee783cb478d91bb57e55b64d8a9274"
+    },
+    {
+      "path": "designs/learning-studio/screen-facts.json",
+      "bytes": 5429,
+      "sha256": "6b6643cba5c953a5247d77a1a4934a72f1c175a4d40e61933f772c14f14e935c"
+    },
+    {
+      "path": "designs/learning-studio/scripts/verify-design.mjs",
+      "bytes": 3655,
+      "sha256": "017b2e4b585941cbf26ada921e8c019fb5474669799c8384dd25eda998d30b53"
+    },
+    {
+      "path": "designs/learning-studio/studio.css",
+      "bytes": 17583,
+      "sha256": "ee7bff343caa18bd199646d31337c3afd758378b88ffb0faef2779c474df1f6a"
+    },
+    {
+      "path": "designs/learning-studio/studio.js",
+      "bytes": 15556,
+      "sha256": "a3e09208b88a4e99b6e397e82c00700f5a0c5a5739320eb4b1c6fa260a6581cb"
+    },
+    {
+      "path": "designs/learning-studio/workbench.html",
+      "bytes": 28819,
+      "sha256": "b631c0bad53af9dedb43c69ac59b193f309e2a72151eac980e75b4b9cfb7429c"
+    }
+  ],
+  "amendment": "CODE-REVELATION-CONTRACT.md adds across-screen bidirectional code/evidence reveal specification; existing v0.2 prototype behavior unchanged"
+}

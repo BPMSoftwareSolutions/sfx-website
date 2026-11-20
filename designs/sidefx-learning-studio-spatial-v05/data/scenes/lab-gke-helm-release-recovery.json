@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "lab-gke-helm-release-recovery",
+  "objects": {
+    "customer": "person",
+    "dns": "dns",
+    "gateway": "gateway",
+    "service": "balancer",
+    "probes": "probe",
+    "pod": "pod",
+    "store": "database"
+  }
+}

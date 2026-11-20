@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sidefx.io/design-proposals/learning-studio/review-artifact/v0.2",
+  "title": "Principal review artifact; proposed, not yet backed by learner records",
+  "type": "object",
+  "required": [
+    "designStatus",
+    "lessonRevision",
+    "subject",
+    "evidenceKind",
+    "observations",
+    "limitations",
+    "decision"
+  ],
+  "properties": {
+    "designStatus": {
+      "const": "DRAFT_NOT_ADMITTED"
+    },
+    "lessonRevision": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidenceKind": {
+      "enum": [
+        "source-inspection",
+        "fixture-simulation",
+        "test-output",
+        "runtime-observation",
+        "production-evidence",
+        "reasoned-hypothesis"
+      ]
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim",
+          "sourceRef"
+        ],
+        "properties": {
+          "claim": {
+            "type": "string"
+          },
+          "sourceRef": {
+            "type": "string"
+          },
+          "counterEvidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "decision": {
+      "enum": [
+        "HOLD",
+        "PROPOSE",
+        "REVISE",
+        "REVIEW_REQUIRED"
+      ]
+    },
+    "reviewerId": {
+      "type": "string"
+    },
+    "evaluatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false
+}

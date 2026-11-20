@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "module-g06",
+  "objects": {
+    "team": "team",
+    "module": "library",
+    "plan": "report",
+    "record": "record",
+    "test": "test",
+    "approval": "gate",
+    "resources": "cloud",
+    "console": "browser"
+  }
+}

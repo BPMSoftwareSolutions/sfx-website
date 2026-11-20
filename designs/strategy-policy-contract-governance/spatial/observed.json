@@ -1,0 +1,473 @@
+{
+  "$schema": "observed.schema.json",
+  "canvas": {
+    "width": 1440,
+    "height": 2918
+  },
+  "period": 18.39,
+  "onePeriod": true,
+  "texts": [
+    "From strategy to outcome, in space",
+    "The six-stage capability governance flow, each stage's components standing as physical objects on a plate. Strategy sets policy. A declared capability contract defines obligations, outcomes, conditions and admissible evidence. A scenario circuit takes an input through two events to an outcome. Existing mechanics hand the work to two bound providers. Evidence passes through provenance to an outcome claim. At the boundary, an outcome is admitted or given a governed disposition. One dot moves through the stages in order and splits at every fork.",
+    "From strategy to outcome",
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "Business strategy and policy",
+    "Governs what the organization requires",
+    "Declared capability contracts",
+    "Define obligations, outcomes, conditions, and admissible evidence",
+    "Scenario circuits",
+    "Input → Event → Outcome, including fan-out and convergence",
+    "Governed execution",
+    "Existing mechanics and bound providers perform the work",
+    "Evidence and provenance",
+    "Establish which outcome claims satisfy the contract",
+    "Admitted outcome or governed disposition",
+    "The next boundary advances only when its conditions are satisfied",
+    "Strategy and policy",
+    "Strategy",
+    "Policy",
+    "Capability contract",
+    "Obligations",
+    "Contract",
+    "Outcomes",
+    "Conditions",
+    "Admissible evidence",
+    "Scenario circuit",
+    "Input",
+    "Event",
+    "Outcome",
+    "Existing mechanics",
+    "Bound provider",
+    "Evidence",
+    "Provenance",
+    "Outcome claim",
+    "Admission",
+    "Boundary",
+    "Admitted outcome",
+    "Governed disposition"
+  ],
+  "stages": [
+    {
+      "n": 1,
+      "title": "Business strategy and policy",
+      "line": "Governs what the organization requires",
+      "frame": {
+        "x": 160,
+        "y": 258,
+        "width": 1240,
+        "height": 300
+      },
+      "badge": {
+        "fill": "#17303a",
+        "stroke": "#6bc1ba"
+      },
+      "lit": [
+        [
+          0,
+          2.4668346000000003
+        ],
+        [
+          18.39,
+          18.39
+        ]
+      ],
+      "moves": [
+        0.00036780000000000005,
+        2.4668346000000003
+      ],
+      "edges": {
+        "strategy-policy": {
+          "dots": 1,
+          "moves": [
+            0.00036780000000000005,
+            2.4668346000000003
+          ],
+          "shown": [
+            0.119535,
+            2.3472996
+          ]
+        }
+      },
+      "pulses": {
+        "strategy": 0.1200867,
+        "policy": 2.4673863000000003
+      },
+      "checks": {
+        "afterPrevious": true,
+        "framesInOrder": true,
+        "forksTogether": true,
+        "joinsTogether": true,
+        "stepsInOrder": true,
+        "litOnArrival": true,
+        "badgeLit": true
+      }
+    },
+    {
+      "n": 2,
+      "title": "Declared capability contracts",
+      "line": "Define obligations, outcomes, conditions, and admissible evidence",
+      "frame": {
+        "x": 160,
+        "y": 710,
+        "width": 1240,
+        "height": 300
+      },
+      "badge": {
+        "fill": "#17303a",
+        "stroke": "#6bc1ba"
+      },
+      "lit": [
+        [
+          2.867001,
+          4.2530553
+        ]
+      ],
+      "moves": [
+        2.867001,
+        4.2530553
+      ],
+      "edges": {
+        "contract-obligations": {
+          "dots": 1,
+          "moves": [
+            2.867001,
+            4.2530553
+          ],
+          "shown": [
+            3.0753597,
+            4.0446966
+          ]
+        },
+        "contract-outcomes": {
+          "dots": 1,
+          "moves": [
+            2.867001,
+            4.2530553
+          ],
+          "shown": [
+            3.0753597,
+            4.0446966
+          ]
+        },
+        "contract-conditions": {
+          "dots": 1,
+          "moves": [
+            2.867001,
+            4.2530553
+          ],
+          "shown": [
+            2.986536,
+            4.1335203
+          ]
+        },
+        "contract-evidence": {
+          "dots": 1,
+          "moves": [
+            2.867001,
+            4.2530553
+          ],
+          "shown": [
+            2.986536,
+            4.1335203
+          ]
+        }
+      },
+      "pulses": {
+        "obligations": 4.1645994,
+        "outcomes": 4.1645994,
+        "contract": 2.9869038000000003,
+        "conditions": 4.253607000000001,
+        "evidence": 4.253607000000001
+      },
+      "checks": {
+        "afterPrevious": true,
+        "framesInOrder": true,
+        "forksTogether": true,
+        "joinsTogether": true,
+        "stepsInOrder": true,
+        "litOnArrival": true,
+        "badgeLit": true
+      }
+    },
+    {
+      "n": 3,
+      "title": "Scenario circuits",
+      "line": "Input → Event → Outcome, including fan-out and convergence",
+      "frame": {
+        "x": 160,
+        "y": 1162,
+        "width": 1240,
+        "height": 300
+      },
+      "badge": {
+        "fill": "#17303a",
+        "stroke": "#6bc1ba"
+      },
+      "lit": [
+        [
+          4.653037800000001,
+          7.9943169
+        ]
+      ],
+      "moves": [
+        4.653037800000001,
+        7.9943169
+      ],
+      "edges": {
+        "input-event-a": {
+          "dots": 1,
+          "moves": [
+            4.653037800000001,
+            6.1746264
+          ],
+          "shown": [
+            4.7727566999999995,
+            6.0550914
+          ]
+        },
+        "input-event-b": {
+          "dots": 1,
+          "moves": [
+            4.653037800000001,
+            6.1746264
+          ],
+          "shown": [
+            4.7986866,
+            6.0291615
+          ]
+        },
+        "event-a-outcome": {
+          "dots": 1,
+          "moves": [
+            6.4745673,
+            7.9943169
+          ],
+          "shown": [
+            6.6202160999999995,
+            7.8486681
+          ]
+        },
+        "event-b-outcome": {
+          "dots": 1,
+          "moves": [
+            6.4745673,
+            7.9943169
+          ],
+          "shown": [
+            6.5941023,
+            7.8747818999999994
+          ]
+        }
+      },
+      "pulses": {
+        "input": 4.7731245,
+        "event-a": 6.1749942,
+        "event-b": 6.1490643,
+        "outcome": 7.9946847000000005
+      },
+      "checks": {
+        "afterPrevious": true,
+        "framesInOrder": true,
+        "forksTogether": true,
+        "joinsTogether": true,
+        "stepsInOrder": true,
+        "litOnArrival": true,
+        "badgeLit": true
+      }
+    },
+    {
+      "n": 4,
+      "title": "Governed execution",
+      "line": "Existing mechanics and bound providers perform the work",
+      "frame": {
+        "x": 160,
+        "y": 1614,
+        "width": 1240,
+        "height": 300
+      },
+      "badge": {
+        "fill": "#17303a",
+        "stroke": "#6bc1ba"
+      },
+      "lit": [
+        [
+          8.3942994,
+          10.8699612
+        ]
+      ],
+      "moves": [
+        8.3942994,
+        10.8699612
+      ],
+      "edges": {
+        "mechanics-provider-a": {
+          "dots": 1,
+          "moves": [
+            8.3942994,
+            10.8699612
+          ],
+          "shown": [
+            8.5138344,
+            10.7504262
+          ]
+        },
+        "mechanics-provider-b": {
+          "dots": 1,
+          "moves": [
+            8.3942994,
+            10.8699612
+          ],
+          "shown": [
+            8.559441600000001,
+            10.704818999999999
+          ]
+        }
+      },
+      "pulses": {
+        "mechanics": 8.5142022,
+        "provider-a": 10.870329,
+        "provider-b": 10.8249057
+      },
+      "checks": {
+        "afterPrevious": true,
+        "framesInOrder": true,
+        "forksTogether": true,
+        "joinsTogether": true,
+        "stepsInOrder": true,
+        "litOnArrival": true,
+        "badgeLit": true
+      }
+    },
+    {
+      "n": 5,
+      "title": "Evidence and provenance",
+      "line": "Establish which outcome claims satisfy the contract",
+      "frame": {
+        "x": 160,
+        "y": 2066,
+        "width": 1240,
+        "height": 300
+      },
+      "badge": {
+        "fill": "#17303a",
+        "stroke": "#6bc1ba"
+      },
+      "lit": [
+        [
+          11.2699437,
+          14.310914100000002
+        ]
+      ],
+      "moves": [
+        11.2699437,
+        14.310914100000002
+      ],
+      "edges": {
+        "evidence-provenance": {
+          "dots": 1,
+          "moves": [
+            11.2699437,
+            12.6403665
+          ],
+          "shown": [
+            11.389478700000002,
+            12.5208315
+          ]
+        },
+        "provenance-claim": {
+          "dots": 1,
+          "moves": [
+            12.940491300000001,
+            14.310914100000002
+          ],
+          "shown": [
+            13.0600263,
+            14.1913791
+          ]
+        }
+      },
+      "pulses": {
+        "evidence": 11.389846499999999,
+        "provenance": 12.6409182,
+        "claim": 14.3114658
+      },
+      "checks": {
+        "afterPrevious": true,
+        "framesInOrder": true,
+        "forksTogether": true,
+        "joinsTogether": true,
+        "stepsInOrder": true,
+        "litOnArrival": true,
+        "badgeLit": true
+      }
+    },
+    {
+      "n": 6,
+      "title": "Admitted outcome or governed disposition",
+      "line": "The next boundary advances only when its conditions are satisfied",
+      "frame": {
+        "x": 160,
+        "y": 2518,
+        "width": 1240,
+        "height": 300
+      },
+      "badge": {
+        "fill": "#342e26",
+        "stroke": "#e6cc91"
+      },
+      "lit": [
+        [
+          14.7108966,
+          17.9900175
+        ]
+      ],
+      "moves": [
+        14.7108966,
+        17.1865584
+      ],
+      "edges": {
+        "boundary-admitted": {
+          "dots": 1,
+          "moves": [
+            14.7108966,
+            17.1865584
+          ],
+          "shown": [
+            14.8304316,
+            17.0670234
+          ]
+        },
+        "boundary-disposition": {
+          "dots": 1,
+          "moves": [
+            14.7108966,
+            17.1865584
+          ],
+          "shown": [
+            14.8760388,
+            17.0214162
+          ]
+        }
+      },
+      "pulses": {
+        "boundary": 14.830983300000002,
+        "admitted": 17.1871101,
+        "disposition": 17.1415029
+      },
+      "checks": {
+        "afterPrevious": true,
+        "framesInOrder": true,
+        "forksTogether": true,
+        "joinsTogether": true,
+        "stepsInOrder": true,
+        "litOnArrival": true,
+        "badgeLit": true
+      }
+    }
+  ]
+}

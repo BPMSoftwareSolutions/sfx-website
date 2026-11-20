@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/spatial-scene.draft.schema.json",
+  "diagram": "module-m02",
+  "objects": {
+    "source": "source",
+    "workflow": "pipeline",
+    "dependencies": "library",
+    "artifact": "artifact",
+    "policy": "check",
+    "deployment": "release",
+    "record": "record",
+    "overdue": "check"
+  }
+}
