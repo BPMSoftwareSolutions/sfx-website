@@ -9,11 +9,12 @@
  *   mesh(kind, param)      the key of one of the seven unit shapes (box, cylinder, sphere, hex, ring, cone with its taper, wedge with its apex)
  *   draw(key, m, color, emission, alpha)  one shape with its matrix, color (r, g, b in 0..1), glow and opacity
  *   lines(points, color, alpha)           straight segments, two points each; tube(a, b, px, color, alpha) a line px pixels wide
- *   image(key, source, m, alpha)          an image (a canvas or an offscreen canvas) on the unit square facing +z, placed by m: a sticker; uploaded once a key
+ *   faces / back           the software painter's lists: a subclass may add { image, points, depth, alpha }, an image over three corners
  *   project(p)             a world point as { x, y, depth } in viewport pixels, or null behind the eye; size() is [width, height]
  *   pick(items, x, y)      the id of the item [{ id, at }] nearest a point in viewport pixels, or null
  *   frame(points, target)  the points a camera must show and the point it looks at; fit(tilt, az) is the camera that frames them
  *   preset(name)           the fitted camera of a declared view; setCamera(c), zoomAt(k, x, y) and animateTo(c, ms) move cam {tilt, az, dist, px, py}
+ *                          (and, given target, the point it looks at)
  *   zoom()                 how far in the camera is, 1 at the fit; stop() ends a camera move
  *   resize()               follows the host's size and devicePixelRatio; request() schedules one render while this.live
  *   soft                   true while the software fallback draws; lost is true after a WebGL context loss (onLost is told)
@@ -110,11 +111,6 @@ const acquire = (canvas) => {
 
 const VS = 'attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uMVP;uniform mat4 uModel;varying vec3 vNormal;varying vec3 vWorld;void main(){gl_Position=uMVP*vec4(aPosition,1.0);vWorld=(uModel*vec4(aPosition,1.0)).xyz;vNormal=mat3(uModel)*aNormal;}';
 const FS = 'precision mediump float;varying vec3 vNormal;varying vec3 vWorld;uniform vec3 uColor;uniform float uEmission;uniform float uAlpha;uniform vec3 uEye;uniform vec3 uLight;uniform vec3 uRim;uniform vec3 uShade;void main(){vec3 N=normalize(vNormal);float l=max(dot(N,uLight),0.0);float rim=pow(1.0-abs(dot(N,normalize(uEye-vWorld))),uShade.z);vec3 c=uColor*(uShade.x+uShade.y*l)+uColor*uEmission+uRim*rim;gl_FragColor=vec4(c,uAlpha);}';
-/* An image on a square: a sticker's words, drawn as they are (no light falls on a printed label), its empty pixels left out of the depth. */
-const VS_IMAGE = 'attribute vec3 aPosition;attribute vec2 aUV;uniform mat4 uMVP;varying vec2 vUV;void main(){gl_Position=uMVP*vec4(aPosition,1.0);vUV=aUV;}';
-const FS_IMAGE = 'precision mediump float;varying vec2 vUV;uniform sampler2D uImage;uniform float uAlpha;void main(){vec4 c=texture2D(uImage,vUV);if(c.a<0.01)discard;gl_FragColor=vec4(c.rgb,c.a*uAlpha);}';
-/* The unit square in x and y, facing +z, and where each corner reads the image: the image's top at the square's top. */
-const SQUARE = { positions: [-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, -.5, 0, .5, .5, 0, -.5, .5, 0], uv: [0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0] };
 
 class SFXSpatialEngine {
 	/* A canvas drawn over, a host element that sizes it, the settings and the callers' hooks. Throws when the canvas gives no context. */
@@ -199,51 +195,6 @@ class SFXSpatialEngine {
 		gl.bindBuffer(gl.ARRAY_BUFFER, b.normal); gl.vertexAttribPointer(loc.aNormal, 3, gl.FLOAT, false, 0, 0);
 		gl.drawArrays(gl.TRIANGLES, 0, b.count);
 	}
-	/* The image program, made when the first image is drawn (a scene that draws none never compiles it). */
-	imageProgram() {
-		const gl = this.gl;
-		const compile = (kind, source) => { const s = gl.createShader(kind); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-		const prog = gl.createProgram();
-		gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS_IMAGE)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS_IMAGE)); gl.linkProgram(prog);
-		if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-		const loc = { uMVP: gl.getUniformLocation(prog, 'uMVP'), uImage: gl.getUniformLocation(prog, 'uImage'), uAlpha: gl.getUniformLocation(prog, 'uAlpha'), aPosition: gl.getAttribLocation(prog, 'aPosition'), aUV: gl.getAttribLocation(prog, 'aUV') };
-		const position = gl.createBuffer(), uv = gl.createBuffer();
-		gl.bindBuffer(gl.ARRAY_BUFFER, position); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(SQUARE.positions), gl.STATIC_DRAW);
-		gl.bindBuffer(gl.ARRAY_BUFFER, uv); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(SQUARE.uv), gl.STATIC_DRAW);
-		this.images = { prog, loc, position, uv, textures: new Map() };
-		return this.images;
-	}
-	/* An image (a canvas, an offscreen canvas or a bitmap) on the unit square facing +z, placed by its matrix: a sticker on a part. Each image is
-	 * uploaded once, under its key. */
-	image(key, source, m, alpha) {
-		const al = alpha == null ? 1 : alpha;
-		if (this.soft) { this.softImage(source, m, al); return; }
-		const gl = this.gl, im = this.images || this.imageProgram();
-		let tex = im.textures.get(key);
-		gl.useProgram(im.prog);
-		gl.activeTexture(gl.TEXTURE0);
-		if (!tex) {
-			tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
-			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-			im.textures.set(key, tex);
-		} else gl.bindTexture(gl.TEXTURE_2D, tex);
-		gl.uniform1i(im.loc.uImage, 0); gl.uniformMatrix4fv(im.loc.uMVP, false, mul(this.vp, m)); gl.uniform1f(im.loc.uAlpha, al);
-		gl.enableVertexAttribArray(im.loc.aPosition); gl.enableVertexAttribArray(im.loc.aUV);
-		gl.bindBuffer(gl.ARRAY_BUFFER, im.position); gl.vertexAttribPointer(im.loc.aPosition, 3, gl.FLOAT, false, 0, 0);
-		gl.bindBuffer(gl.ARRAY_BUFFER, im.uv); gl.vertexAttribPointer(im.loc.aUV, 2, gl.FLOAT, false, 0, 0);
-		gl.drawArrays(gl.TRIANGLES, 0, 6);
-		gl.useProgram(this.prog);
-	}
-	/* The software painter's image: the square's corners on the screen, drawn as the image stretched over them, when it faces the eye. */
-	softImage(source, m, alpha) {
-		const corners = [[-.5, .5, 0], [.5, .5, 0], [-.5, -.5, 0]].map((c) => xform(m, c)), facing = cross(sub(corners[2], corners[0]), sub(corners[1], corners[0]));
-		if (dot(facing, sub(this.eye, corners[0])) <= 0) return;
-		const screen = corners.map((c) => this.project(c));
-		if (screen.some((v) => !v)) return;
-		(this.behind ? this.back : this.faces).push({ image: source, points: screen, depth: screen.reduce((v, s) => v + s.depth, 0) / 3, alpha });
-	}
 	/* Straight lines (the floor's grid, a plate's outline), two points a segment. */
 	lines(points, color, alpha) {
 		if (this.soft) {
@@ -311,9 +262,11 @@ class SFXSpatialEngine {
 		return { tilt, az, dist: hi, px: width / 2 - e.cx, py: height / 2 - e.cy };
 	}
 	preset(name) { const K = this.camera; return this.fit(K.presets[name].tilt, K.presets[name].azimuth); }
+	/* Moves the camera; a target moves the point it looks at too. */
 	setCamera(c) {
-		const K = this.camera, cam = this.cam;
-		Object.assign(cam, c);
+		const K = this.camera, cam = this.cam, { target, ...rest } = c;
+		if (target) this.target = target;
+		Object.assign(cam, rest);
 		cam.tilt = clamp(cam.tilt, 0, K.limits.tiltMax); cam.dist = clamp(cam.dist, this.fitDist / K.limits.zoomMax, this.fitDist / K.limits.zoomMin);
 		this.request();
 	}
@@ -329,12 +282,13 @@ class SFXSpatialEngine {
 	animateTo(to, time) {
 		this.stop();
 		if (!time) { this.setCamera(to); return Promise.resolve(); }
-		const from = { ...this.cam }, t0 = performance.now(), keys = ['tilt', 'az', 'dist', 'px', 'py'];
+		const from = { ...this.cam, target: this.target }, t0 = performance.now(), keys = ['tilt', 'az', 'dist', 'px', 'py'];
 		return new Promise((resolve) => {
 			const anim = this.anim = { resolve, raf: 0 };
 			const step = (now) => {
-				const k = clamp((now - t0) / time, 0, 1), e = this.ease(k);
-				this.setCamera(Object.fromEntries(keys.map((key) => [key, from[key] + (to[key] - from[key]) * e])));
+				const k = clamp((now - t0) / time, 0, 1), e = this.ease(k), c = Object.fromEntries(keys.map((key) => [key, from[key] + (to[key] - from[key]) * e]));
+				if (to.target) c.target = from.target.map((v, i) => v + (to.target[i] - v) * e);
+				this.setCamera(c);
 				if (k < 1 && this.anim) anim.raf = window.requestAnimationFrame(step); else { this.anim = null; resolve(); }
 			};
 			anim.raf = window.requestAnimationFrame(step);

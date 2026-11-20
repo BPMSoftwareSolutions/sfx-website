@@ -17,7 +17,12 @@ if (!root) return;
 const stage = root.querySelector('.ee-stage[data-ee-view]');
 const C = JSON.parse(root.dataset.eeCatalog), V = JSON.parse(stage.dataset.eeView);
 const RAD = Math.PI / 180;
-const GL = window.SFXSpatialEngine, { clamp, add, sub, scale, cross, norm, blend, rgb, mul, model } = GL.math;
+const GL = window.SFXSpatialEngine, { clamp, add, sub, scale, dot, cross, norm, blend, rgb, mul, xform, model } = GL.math;
+/* A sticker on a square: its words drawn as printed (no light falls on a label), its empty pixels left out of the depth; the square facing +z, its corners
+ * reading the image with the image's top at the square's top. */
+const VS_IMAGE = 'attribute vec3 aPosition;attribute vec2 aUV;uniform mat4 uMVP;varying vec2 vUV;void main(){gl_Position=uMVP*vec4(aPosition,1.0);vUV=aUV;}';
+const FS_IMAGE = 'precision mediump float;varying vec2 vUV;uniform sampler2D uImage;void main(){vec4 c=texture2D(uImage,vUV);if(c.a<0.01)discard;gl_FragColor=c;}';
+const SQUARE = { positions: [-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, -.5, 0, .5, .5, 0, -.5, .5, 0], uv: [0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0] };
 const P = C.palette, K = C.kinds, E = C.estate, CTL = C.controls, CAM = C.camera;
 const mq = (q) => (window.matchMedia ? window.matchMedia(q) : { matches: false });
 const reduced = mq('(prefers-reduced-motion: reduce)');
@@ -315,7 +320,56 @@ class EstateScene extends GL {
 		this.floor(); this.platesPaint(); this.behind = false;
 		this.linksPaint(); this.wiresPaint(); this.objectsPaint(); this.stickersPaint(); this.socketsPaint(); this.dotsPaint();
 	}
-	stickersPaint() { for (const s of this.stickers) this.image(s.key, s.image, s.m, 1); }
+	stickersPaint() { for (const s of this.stickers) this.image(s.key, s.image, s.m); }
+	/* The image program, compiled when the first sticker is drawn. */
+	imageProgram() {
+		const gl = this.gl, prog = gl.createProgram();
+		const compile = (kind, source) => { const s = gl.createShader(kind); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+		gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS_IMAGE)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS_IMAGE)); gl.linkProgram(prog);
+		if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+		const loc = { uMVP: gl.getUniformLocation(prog, 'uMVP'), uImage: gl.getUniformLocation(prog, 'uImage'), aPosition: gl.getAttribLocation(prog, 'aPosition'), aUV: gl.getAttribLocation(prog, 'aUV') };
+		const position = gl.createBuffer(), uv = gl.createBuffer();
+		gl.bindBuffer(gl.ARRAY_BUFFER, position); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(SQUARE.positions), gl.STATIC_DRAW);
+		gl.bindBuffer(gl.ARRAY_BUFFER, uv); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(SQUARE.uv), gl.STATIC_DRAW);
+		this.images = { prog, loc, position, uv, textures: new Map() };
+		return this.images;
+	}
+	/* A sticker's image on the unit square facing +z, placed by its matrix; each image is uploaded once, under its key. The software painter draws it
+	 * stretched over the square's corners when it faces the eye. */
+	image(key, source, m) {
+		if (this.soft) {
+			const corners = [[-.5, .5, 0], [.5, .5, 0], [-.5, -.5, 0]].map((c) => xform(m, c)), facing = cross(sub(corners[2], corners[0]), sub(corners[1], corners[0])), screen = corners.map((c) => this.project(c));
+			if (dot(facing, sub(this.eye, corners[0])) > 0 && screen.every(Boolean)) (this.behind ? this.back : this.faces).push({ image: source, points: screen, depth: screen.reduce((v, s) => v + s.depth, 0) / 3, alpha: 1 });
+			return;
+		}
+		const gl = this.gl, im = this.images || this.imageProgram();
+		let tex = im.textures.get(key);
+		gl.useProgram(im.prog);
+		gl.activeTexture(gl.TEXTURE0);
+		if (!tex) {
+			tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+			im.textures.set(key, tex);
+		} else gl.bindTexture(gl.TEXTURE_2D, tex);
+		gl.uniform1i(im.loc.uImage, 0); gl.uniformMatrix4fv(im.loc.uMVP, false, mul(this.vp, m));
+		gl.enableVertexAttribArray(im.loc.aPosition); gl.enableVertexAttribArray(im.loc.aUV);
+		gl.bindBuffer(gl.ARRAY_BUFFER, im.position); gl.vertexAttribPointer(im.loc.aPosition, 3, gl.FLOAT, false, 0, 0);
+		gl.bindBuffer(gl.ARRAY_BUFFER, im.uv); gl.vertexAttribPointer(im.loc.aUV, 2, gl.FLOAT, false, 0, 0);
+		gl.drawArrays(gl.TRIANGLES, 0, 6);
+		gl.useProgram(this.prog);
+	}
+	/* The camera that frames some points from this angle, looking at their middle (target), for following one circuit: the scene's own framing, the
+	 * point it looks at and its zoom stay as they were. */
+	fitOn(points, tilt, az) {
+		const kept = { framing: this.framing, fitDist: this.fitDist, target: this.target };
+		const lo = [0, 1, 2].map((i) => Math.min(...points.map((p) => p[i]))), hi = [0, 1, 2].map((i) => Math.max(...points.map((p) => p[i])));
+		this.frame(points, lo.map((v, i) => (v + hi[i]) / 2));
+		const c = this.fit(tilt, az), target = this.target;
+		Object.assign(this, kept);
+		return { ...c, target };
+	}
 	floor() {
 		const F = C.floor, b = this.bounds, step = F.grid;
 		const x1 = Math.floor((b.low[0] - F.pad) / step) * step, x2 = Math.ceil((b.high[0] + F.pad) / step) * step, z1 = Math.floor((b.low[2] - F.pad) / step) * step, z2 = Math.ceil((b.high[2] + F.pad) / step) * step;
@@ -379,6 +433,14 @@ class EstateScene extends GL {
 	}
 	/* The parts a payload is moving to or from now: the cards at both ends of a moving link, and the operation it leaves. */
 	exchange() { return new Set(this.dots.flatMap((x) => { if (x.parts) return x.parts; const e = this.ends.get(x.ref); return e.op ? [...e.cards, e.op] : e.cards; })); }
+	/* What frames a card's circuit: the corners of its board's reach where it stands, and the top of every machine on it. */
+	boardPoints(card) {
+		const o = this.objOf.get(card), parts = expand(o.kind.object.parts), pts = [];
+		const lo = [0, 1, 2].map((i) => Math.min(...parts.map((p) => p.at[i] - reachOf(p)[i]))), hi = [0, 1, 2].map((i) => Math.max(...parts.map((p) => p.at[i] + reachOf(p)[i])));
+		for (const x of [lo[0], hi[0]]) for (const y of [lo[1], hi[1]]) for (const z of [lo[2], hi[2]]) pts.push(add(o.pos, [x, y, z]));
+		for (const op of o.ops) if (op.kind) pts.push(add(add(o.pos, op.at), [0, op.kind.object.labelHeight * op.k, 0]));
+		return pts;
+	}
 
 	/* ---------------------------------------------------------------- labels over the scene: placed through custom properties the stylesheet reads */
 	/* Which parts stand out: the selected card and its operations, the parts a payload is moving to or from, and the rest standing back while a card is selected. */
@@ -462,15 +524,27 @@ const state = { labels: V.labels };
 let scene = null, auto = null, view = V.layout.camera, dragging = false;
 const lose = () => { root.classList.remove('ee-on'); root.classList.add('ee-failed'); };
 
-const pressViews = () => { for (const [id, b] of preset) pressed(b, auto !== null && id === view); };
-const manual = () => { auto = null; pressViews(); };
-const goView = (name, time) => { view = name; auto = () => scene.preset(name); pressViews(); return scene.animateTo(auto(), time); };
+/* Following the execution, live or replayed (AGENTS.md rule 6): while a flow plays, the camera frames the circuit the flow is in and glides
+ * to the next as the dot travels a call, so nobody has to zoom to follow it. Moving the camera or choosing a view stops it until Play is pressed again. */
+const tracking = { on: false, card: null };
+const pressViews = () => { for (const [id, b] of preset) pressed(b, auto !== null && !tracking.card && id === view); };
+const unfollow = () => { tracking.on = false; tracking.card = null; };
+const manual = () => { auto = null; unfollow(); pressViews(); };
+const goView = (name, time) => { unfollow(); view = name; auto = () => scene.preset(name); pressViews(); return scene.animateTo(auto(), time); };
+const followTo = (card, time) => {
+	if (!tracking.on || card === tracking.card) return;
+	tracking.card = card;
+	const pts = scene.boardPoints(card);
+	auto = () => scene.fitOn(pts, scene.cam.tilt, scene.cam.az);
+	pressViews();
+	scene.animateTo(auto(), ms(time));
+};
 const zoomBy = (k) => { manual(); scene.zoomAt(k, 0, 0); };
 /* Where the person left the camera, kept for this page in this tab only: a pick follows a link and the page is drawn again, and the view stays where they put it.
  * A view they chose is kept by name, a camera they moved as it stands. Storage a private window refuses keeps nothing, and the scene opens as declared. */
 const CAMERA_KEY = 'sfx.estate.camera:' + location.pathname;
 const recalled = () => { try { return JSON.parse(window.sessionStorage.getItem(CAMERA_KEY) || 'null'); } catch (err) { return null; } };
-const keepCamera = () => { try { window.sessionStorage.setItem(CAMERA_KEY, JSON.stringify(auto ? { view } : { cam: scene.cam })); } catch (err) { /* private window */ } };
+const keepCamera = () => { try { window.sessionStorage.setItem(CAMERA_KEY, JSON.stringify(auto && !tracking.card ? { view } : { cam: scene.cam, target: scene.target })); } catch (err) { /* private window */ } };
 
 /* The labels tool is a link: its address says what pressing it does, its other state waits in data-ee-alt, and the address keeps the choice. */
 const toggleLabels = () => {
@@ -486,7 +560,7 @@ const useTool = (id, key) => {
 	if (id === 'labels') toggleLabels();
 	else if (id === 'zoom-out') zoomBy(1 / (key ? CTL.zoomKey : CTL.zoomTool));
 	else if (id === 'zoom-in') zoomBy(key ? CTL.zoomKey : CTL.zoomTool);
-	else { auto = () => scene.preset(view); pressViews(); scene.animateTo(auto(), ms(CAM.moveMs)); }
+	else goView(view, ms(CAM.moveMs));
 };
 const keyOf = (e) => (e.key.length === 1 ? e.key.toUpperCase() : e.key);
 const toolFor = (e) => E.tools.find((t) => keyOf(e) === t.key || (t.key === '+' && e.key === '='));
@@ -538,7 +612,8 @@ const playEvent = (cards, event) => {
 /* ---------------------------------------------------------------- Play: the circuits' flow, a projection of what was read; nothing is admitted, nothing more is read */
 /* The legs the dot runs, in order: from the selected card (when its circuit was read), else from each card no other holds, every operation of its circuit in declared order,
  * across the board from machine to machine; where an operation called another card, along the call's link to that card, through its circuit, and
- * back to the operation. A card already on the way is not entered again. A leg that ends at an operation is a step, and that machine plays as the dot arrives. */
+ * back to the operation. A card already on the way is not entered again. A leg that ends at an operation is a step, and that machine plays as the dot arrives.
+ * Each leg names the circuit the camera frames while it runs (frame): its own board's, or on a call the board the dot is travelling to. */
 const legsOf = () => {
 	const legs = [], open = new Set(), callOf = new Map(scene.links.filter((l) => l.op).map((l) => [l.op + '>' + l.to.card, l]));
 	const visit = (cardId, from) => {
@@ -547,14 +622,14 @@ const legsOf = () => {
 		open.add(cardId);
 		for (const op of o.ops) {
 			const p = add(o.pos, op.at);
-			legs.push({ pts: [at || p, p], op: op.ref, parts: [cardId, op.ref] });
+			legs.push({ pts: [at || p, p], op: op.ref, parts: [cardId, op.ref], frame: cardId });
 			at = p;
 			for (const called of op.op.calls || []) {
 				const l = callOf.get(op.ref + '>' + called);
 				if (!l || open.has(called)) continue;
 				const there = scene.paths.get(l.id), end = there[there.length - 1];
-				legs.push({ pts: there, ref: l.id, parts: [cardId, op.ref, called] });
-				legs.push({ pts: [visit(called, end), end], parts: [called] }, { pts: there.slice().reverse(), ref: l.id, parts: [called, op.ref, cardId] });
+				legs.push({ pts: there, ref: l.id, parts: [cardId, op.ref, called], frame: called });
+				legs.push({ pts: [visit(called, end), end], parts: [called], frame: called }, { pts: there.slice().reverse(), ref: l.id, parts: [called, op.ref, cardId], frame: cardId });
 				at = there[0];
 			}
 		}
@@ -590,6 +665,8 @@ const player = () => {
 	const release = () => { scene.setJoints(nulls(run.held)); run.held.clear(); };
 	const frameAt = (t) => {
 		const i = stepOf(t), s = steps[i], f = clamp((t - s.start) / Math.max(1e-6, s.end - s.start), 0, 1);
+		// The camera goes to the circuit this leg runs in, arriving no sooner than the dot does.
+		followTo(s.frame, Math.max(CAM.moveMs, (s.end - s.start) * 1000));
 		scene.setDots(t >= total - 1e-6 ? [] : [{ ref: s.ref, pts: s.pts, t: f, parts: s.parts }]);
 		const pose = triggerPose(run.triggers, t);
 		for (const ref of Object.keys(pose)) run.held.add(ref);
@@ -607,10 +684,11 @@ const player = () => {
 	const play = () => {
 		endEvent(); release();
 		if (run.t >= total - 1e-6) run.t = 0;
+		tracking.on = true; tracking.card = null;
 		if (reduced.matches) { run.t = total; frameAt(run.t); sync(); return; }
 		run.playing = true; run.last = performance.now(); run.raf = window.requestAnimationFrame(tick); sync();
 	};
-	const restart = () => { pause(); release(); run.t = 0; shownStep = -1; frameAt(0); play(); };
+	const restart = () => { pause(); release(); run.t = 0; shownStep = -1; play(); };
 	say(0); sync();
 	return { play, pause, restart };
 };
@@ -691,7 +769,7 @@ const start = () => {
 	scene.live = true; scene.resize();
 	const kept = recalled();
 	view = kept && kept.view && CAM.presets[kept.view] ? kept.view : V.layout.camera;
-	if (kept && kept.cam) { auto = null; scene.setCamera(kept.cam); } else { auto = () => scene.preset(view); scene.setCamera(auto()); }
+	if (kept && kept.cam) { auto = null; scene.setCamera(kept.target ? { ...kept.cam, target: kept.target } : kept.cam); } else { auto = () => scene.preset(view); scene.setCamera(auto()); }
 	pressViews();
 	window.addEventListener('pagehide', keepCamera);
 	gestures();
