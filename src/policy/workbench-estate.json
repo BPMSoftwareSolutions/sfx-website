@@ -8,11 +8,9 @@
   },
   "camera": {
     "fov": 0.4,
-    "start": "bench",
+    "start": "tilted",
     "presets": {
-      "bench": { "tilt": 44, "azimuth": 14 },
-      "front": { "tilt": 80, "azimuth": 0 },
-      "side": { "tilt": 80, "azimuth": 90 }
+      "tilted": { "tilt": 44, "azimuth": 14 }
     },
     "limits": { "tiltMax": 86, "pitchMax": 88, "zoomMin": 0.3, "zoomMax": 8 },
     "moveMs": 700
@@ -85,10 +83,13 @@
     "weight": 600
   },
   "tools": [
-    { "id": "labels", "icon": "badge", "key": "L" },
+    { "id": "top", "icon": "viewpoint", "key": "T" },
+    { "id": "tilted", "icon": "cube", "key": "V" },
     { "id": "zoom-out", "icon": "zoom-out", "key": "-" },
     { "id": "zoom-in", "icon": "zoom-in", "key": "+" },
-    { "id": "fit", "icon": "fit", "key": "0" }
+    { "id": "fit", "icon": "fit", "key": "0" },
+    { "id": "expand", "icon": "expand", "pressedIcon": "collapse", "key": "E" },
+    { "id": "labels", "icon": "badge", "key": "L" }
   ],
   "triggers": {
     "arrive": "run",

@@ -76,23 +76,24 @@ function labels(d) {
 }
 
 /**
- * The tools over the scene (policy tools): the labels link (?labels, written only where it differs from the policy default; the
- * other state leads, this one in data-ee-alt, so the script can keep the choice without a reload), zoom and fit, and the camera's views.
- * @param {any} d ctx.data (spatial, selection, outline)
+ * The tools over the scene (policy tools): the controls every Spatial diagram carries, as the Learning Studio's figures have them (Top view,
+ * Tilted view, Zoom out, Zoom in, Fit, Expand), and Labels. A camera view's tool is pressed while the camera stands at it. Expand stays pressed
+ * while the scene is laid over the view, its label then data-ee-on's and its icon its pressedIcon. Labels is a link (?labels, written only where it
+ * differs from the policy default; the other state leads, this one in data-ee-alt, so the script can keep the choice without a reload).
+ * @param {any} d ctx.data (spatial, spatialCatalog, selection, outline)
  */
 function tools(d) {
-  const v = d.spatial;
+  const v = d.spatial, views = d.spatialCatalog.camera.presets;
   const kept = { card: d.selection.card, binding: d.selection.binding };
-  /** @param {{id: string, icon: string, key: string}} t */
+  /** @param {{id: string, icon: string, key: string, pressedIcon?: string}} t */
   const tool = (t) => {
     const label = W.tools[t.id];
     const title = fill(W.toolTitle, { label, key: t.key });
-    const body = icon(t.icon, 'wb-i-sm');
-    return t.id === 'labels'
-      ? html`<a class="wb-icon-btn ee-tool" data-ee-tool="${t.id}" href="${here(d, { ...kept, labels: undefined, ...labelsQuery(!v.labels) })}" data-ee-alt="${here(d, { ...kept, labels: undefined, ...labelsQuery(v.labels) })}" aria-pressed="${v.labels ? 'true' : 'false'}" aria-label="${label}" title="${title}">${body}</a>`
-      : html`<button type="button" class="wb-icon-btn ee-tool" data-ee-tool="${t.id}" aria-label="${label}" title="${title}">${body}</button>`;
+    if (t.id === 'labels') return html`<a class="wb-icon-btn ee-tool" data-ee-tool="${t.id}" href="${here(d, { ...kept, labels: undefined, ...labelsQuery(!v.labels) })}" data-ee-alt="${here(d, { ...kept, labels: undefined, ...labelsQuery(v.labels) })}" aria-pressed="${v.labels ? 'true' : 'false'}" aria-label="${label}" title="${title}">${icon(t.icon, 'wb-i-sm')}</a>`;
+    if (t.pressedIcon) return html`<button type="button" class="wb-icon-btn ee-tool" data-ee-tool="${t.id}" aria-pressed="false" aria-label="${label}" title="${title}" data-ee-off="${label}" data-ee-on="${W.collapse}">${icon(t.icon, 'wb-i-sm ee-tool-off')}${icon(t.pressedIcon, 'wb-i-sm ee-tool-on')}</button>`;
+    return html`<button type="button" class="wb-icon-btn ee-tool" data-ee-tool="${t.id}"${t.id in views ? raw(` aria-pressed="${t.id === v.layout.camera ? 'true' : 'false'}"`) : ''} aria-label="${label}" title="${title}">${icon(t.icon, 'wb-i-sm')}</button>`;
   };
-  return html`<div class="ee-tools" role="toolbar" aria-label="${W.toolbar}">${S.tools.map(tool)}<span class="ee-views" role="group" aria-label="${W.views}">${Object.keys(S.camera.presets).map((name) => html`<button type="button" class="wb-btn wb-btn-ghost wb-btn-sm ee-preset" data-ee-preset="${name}" aria-pressed="${name === v.layout.camera ? 'true' : 'false'}">${W.camera[name]}</button>`)}</span></div>`;
+  return html`<div class="ee-tools" role="toolbar" aria-label="${W.toolbar}">${S.tools.map(tool)}</div>`;
 }
 
 /** Whether there is a flow to play: a circuit read, its machines to move through (and the run's calls between the cards, when it made any). @param {any} v */

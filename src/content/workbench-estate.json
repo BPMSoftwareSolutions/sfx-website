@@ -9,7 +9,7 @@
   "viewSpatial": "Spatial",
   "toolbar": "Tools",
   "toolTitle": "{label} ({key})",
-  "views": "Camera views",
+  "collapse": "Collapse",
   "legend": "Legend",
   "legendWires": "Wires",
   "legendLinks": "Calls",
@@ -27,15 +27,13 @@
   "notRepresented": "A machine not yet represented. Its port: {port}.",
   "callsWord": "calls",
   "tools": {
-    "labels": "Labels",
+    "top": "Top view",
+    "tilted": "Tilted view",
     "zoom-out": "Zoom out",
     "zoom-in": "Zoom in",
-    "fit": "Fit"
-  },
-  "camera": {
-    "bench": "Bench",
-    "front": "Front",
-    "side": "Side"
+    "fit": "Fit",
+    "expand": "Expand",
+    "labels": "Labels"
   },
   "wires": {
     "unchecked": "Unchecked",

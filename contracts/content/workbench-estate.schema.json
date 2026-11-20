@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-estate/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-estate/v2.json",
   "title": "Capability Composer Spatial view copy",
   "description": "src/content/workbench-estate.json: the words the Composer's Spatial view of a composition draws (designs/3d-estate-engineering): the stage and its hint, the view switch, the tools and the camera's views, the legend, the replay, the circuit's states, and the label of every wire state, link kind and light state of src/policy/workbench-estate.json, each keyed by the same id. The server draws every word; the script is handed what it shows.",
   "$comment": "v1 (designs/3d-estate-engineering, approved by the owner 2026-11-20, admitted). CC14 (X1, V1), as content/workbench-compose: the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). The words of a kind (its name, its meaning, its ports' and joints' and actions' names) are the kind's own, in content/workbench-estate-kinds.",
@@ -17,7 +17,7 @@
     "viewSpatial",
     "toolbar",
     "toolTitle",
-    "views",
+    "collapse",
     "legend",
     "legendWires",
     "legendLinks",
@@ -35,7 +35,6 @@
     "notRepresented",
     "callsWord",
     "tools",
-    "camera",
     "wires",
     "links",
     "lights"
@@ -78,9 +77,9 @@
       "$ref": "#/$defs/text",
       "$comment": "A tool's tooltip: its label and its key ({label}, {key})."
     },
-    "views": {
+    "collapse": {
       "$ref": "#/$defs/text",
-      "$comment": "The name of the group of camera views."
+      "$comment": "The expand tool's label while the scene is expanded: what pressing it again does."
     },
     "legend": {
       "$ref": "#/$defs/text"
@@ -141,13 +140,19 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "labels",
+        "top",
+        "tilted",
         "zoom-out",
         "zoom-in",
-        "fit"
+        "fit",
+        "expand",
+        "labels"
       ],
       "properties": {
-        "labels": {
+        "top": {
+          "$ref": "#/$defs/text"
+        },
+        "tilted": {
           "$ref": "#/$defs/text"
         },
         "zoom-out": {
@@ -158,21 +163,15 @@
         },
         "fit": {
           "$ref": "#/$defs/text"
+        },
+        "expand": {
+          "$ref": "#/$defs/text"
+        },
+        "labels": {
+          "$ref": "#/$defs/text"
         }
       },
-      "$comment": "The label of each tool of policy/workbench-estate tools, by its id."
-    },
-    "camera": {
-      "type": "object",
-      "minProperties": 1,
-      "maxProperties": 8,
-      "propertyNames": {
-        "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/name"
-      },
-      "additionalProperties": {
-        "$ref": "#/$defs/label"
-      },
-      "$comment": "The label of each camera view of policy/workbench-estate camera.presets, by its name (the test proves each has one)."
+      "$comment": "The label of each tool of policy/workbench-estate tools, by its id: the standard controls every Spatial diagram carries (the Learning Studio's figures' own, in their words), and the labels the composer adds."
     },
     "wires": {
       "type": "object",
@@ -309,7 +308,7 @@
       "viewSpatial": "Spatial",
       "toolbar": "Tools",
       "toolTitle": "{label} ({key})",
-      "views": "Camera views",
+      "collapse": "Collapse",
       "legend": "Legend",
       "legendWires": "Wires",
       "legendLinks": "Calls",
@@ -327,13 +326,13 @@
       "notRepresented": "A machine not yet represented. Its port: {port}.",
       "callsWord": "calls",
       "tools": {
-        "labels": "Labels",
+        "top": "Top view",
+        "tilted": "Tilted view",
         "zoom-out": "Zoom out",
         "zoom-in": "Zoom in",
-        "fit": "Fit"
-      },
-      "camera": {
-        "bench": "Bench"
+        "fit": "Fit",
+        "expand": "Expand",
+        "labels": "Labels"
       },
       "wires": {
         "unchecked": "Unchecked",

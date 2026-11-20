@@ -1254,12 +1254,12 @@
       "description": "The Learning Studio's Spatial scene: the named colors (resolved to design tokens and the diagram theme), plate tints, world scale, base, rings, fading, light, plates, floor, arcs, dot, camera and byte budgets, held at load (src/policy/learning-spatial.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/workbench-estate/v1.json",
+      "schema": "https://www.sidefx.io/contracts/policy/workbench-estate/v2.json",
       "file": "src/policy/workbench-estate.json",
       "description": "The Capability Composer's Spatial view of a composition (designs/3d-estate-engineering): the families' order, where cards stand, the camera's views, containment, sockets, wires, links, lights, flow, picking, labels, tools, triggers, cascade and paths, on the Learning Studio's scene (policy/learning-spatial), held at load (src/policy/workbench-estate.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-estate/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-estate/v2.json",
       "file": "src/content/workbench-estate.json",
       "description": "The Capability Composer's Spatial view's own words: the stage, the view switch, the tools, the camera's views, the legend, the replay, the circuit's states, and the label of every wire state, link kind and light state (src/policy/workbench-estate.json), keyed by the same id. The frame's words only (CC14)."
     },
@@ -2253,7 +2253,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v39.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v40.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -2905,7 +2905,7 @@
       "description": "Each Spatial composer page's view data (data-ee-view): the cards with their circuits, the bindings, the run's calls as links and its flow, the layout and the selection; measured by the compose crawl (test/helpers/workbench-admin.js) on every composition page drawn with ?view=spatial"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/compose/spatial-catalog/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/compose/spatial-catalog/v2.json",
       "description": "Each Spatial composer page's catalog (data-ee-catalog): the scene's system, the estate's settings and only the kinds the page draws; measured by the compose crawl (test/helpers/workbench-admin.js) on every composition page drawn with ?view=spatial"
     }
   ],

@@ -104,10 +104,10 @@ test('every joint is attached where its parts meet, comes after its parent, keep
   }
 });
 
-test('the camera opens in a view it declares, every view, tool and state has its word, and a tool is on the bar once', () => {
-  assert.ok(estateSettings.camera.start in estateSettings.camera.presets, `the camera opens in ${estateSettings.camera.start}, which is no view of it`);
-  assert.deepEqual(Object.keys(estateCopy.camera).sort(), Object.keys(estateSettings.camera.presets).sort(), 'a word for each camera view and no other');
-  const ids = estateSettings.tools.map((/** @type {any} */ t) => t.id);
+test('the camera opens in a view it has, the bar offers every view, every tool has its word, and a tool is on the bar once', () => {
+  const views = pageCatalog([]).camera.presets, ids = estateSettings.tools.map((/** @type {any} */ t) => t.id);
+  assert.ok(estateSettings.camera.start in views, `the camera opens in ${estateSettings.camera.start}, which is no view of it`);
+  for (const view of Object.keys(views)) assert.ok(ids.includes(view), `the camera's view ${view} has no tool on the bar`);
   assert.equal(new Set(ids).size, ids.length, 'a tool is on the bar once');
   assert.equal(new Set(estateSettings.tools.map((/** @type {any} */ t) => t.key)).size, ids.length, 'a key takes one tool');
   assert.deepEqual([...ids].sort(), Object.keys(estateCopy.tools).sort(), 'a word for each tool and no other');

@@ -17,8 +17,8 @@
     { "selector": "span.ee-tag[data-ee-port]", "purpose": "A port's contract name over its socket: data-ee-port names the socket (c1.input); one for each port the server drew, shown for the selected card or all (labels.ports), placed" },
     { "selector": "span.ee-link-tag[data-ee-link]", "purpose": "A call link's word (the calling operation's name) over the link's middle: data-ee-link names the link (l1); shown while the link is selected or a payload moves on it, placed" },
     { "selector": ".ee-tools, .ee-pill, .ee-plate-label", "purpose": "What a pointer press on the viewport leaves alone: the tools and the labels" },
-    { "selector": ".ee-tool[data-ee-tool]", "purpose": "The toolbar's tools, named by policy tools (labels, zoom-out, zoom-in, fit): the labels tool is a link (?labels=off, with its other state in data-ee-alt) and the camera's are buttons" },
-    { "selector": "button.ee-preset[data-ee-preset]", "purpose": "The camera views (bench, front, side): the button of the view the camera is at is pressed; a press moves the camera there" },
+    { "selector": ".ee-tool[data-ee-tool]", "purpose": "The toolbar's tools, named by policy tools: the controls every Spatial diagram carries (top, tilted, zoom-out, zoom-in, fit, expand) and labels. A camera view's tool is pressed while the camera stands at it; expand stays pressed while the scene is laid over the view; labels is a link (?labels, with its other state in data-ee-alt)" },
+    { "selector": "#wb-view", "purpose": "The composer's view: Expand lays the scene over its rectangle and keeps it from scrolling under the layer" },
     { "selector": "button.ee-step-btn[data-ee-step]", "purpose": "The player's Play (which pauses) and Restart: Play moves the dot through the circuits, machine to machine in each one's declared order, and along each call to the circuit it reached and back" },
     { "selector": "span.ee-step-count[data-ee-count]", "purpose": "The step count: the server's template (data-ee-count) with the step and the number of steps filled in" },
     { "selector": "p.ee-status", "purpose": "The polite status line: the current step's sentence, copied from the text version of the run's calls" },
@@ -31,16 +31,23 @@
     { "class": "is-selected", "styledIn": "/css/workbench-estate.css", "purpose": "On the label of the selected card, and of each of its operations: its name and its port tags show" },
     { "class": "is-dim", "styledIn": "/css/workbench-estate.css", "purpose": "On the label of a part that is not the selected card or one it exchanges with, while a card is selected" },
     { "class": "is-lit", "styledIn": "/css/workbench-estate.css", "purpose": "On the label of a part whose ring is lit: a payload is moving to or from it (the run being played)" },
-    { "class": "is-running", "styledIn": "/css/workbench-estate.css", "purpose": "On the root while the run is being played: the player shows Pause for Play" }
+    { "class": "is-running", "styledIn": "/css/workbench-estate.css", "purpose": "On the root while the run is being played: the player shows Pause for Play" },
+    { "class": "ee-expanded", "styledIn": "/css/workbench-estate.css", "purpose": "On the root while Expand lays the scene over the composer's view: a fixed layer at --ee-left, --ee-top, --ee-width, --ee-height" },
+    { "class": "ee-holds", "styledIn": "/css/workbench-estate.css", "purpose": "On the root's parent while the scene is laid over the view: it keeps the page's height (--ee-hold), so nothing under it moves" },
+    { "class": "ee-locked", "styledIn": "/css/workbench-estate.css", "purpose": "On the composer's view while the scene is laid over it: the view does not scroll under the layer" }
   ],
   "checkedClasses": [],
   "readAttributes": [
     { "attribute": "data-ee-alt", "purpose": "The labels link's other state: the address it takes once pressed, so the page can keep the person's choice without a reload" },
+    { "attribute": "data-ee-on", "purpose": "Expand's label while pressed (Collapse), in the server's words" },
+    { "attribute": "data-ee-off", "purpose": "Expand's label while not pressed (Expand), in the server's words" },
     { "attribute": "hidden", "purpose": "Whether a label, leader, tag or layer is hidden, so only a change is written" },
     { "attribute": "href", "purpose": "The labels link's address, swapped with its other state" }
   ],
   "setAttributes": [
-    { "attribute": "aria-pressed", "purpose": "The pressed state of the labels tool, the camera views and Play" },
+    { "attribute": "aria-pressed", "purpose": "The pressed state of the labels tool, the camera views' tools, Expand and Play" },
+    { "attribute": "aria-label", "purpose": "Expand's label: Collapse while the scene is laid over the view, Expand otherwise" },
+    { "attribute": "title", "purpose": "Expand's tooltip, the same as its label" },
     { "attribute": "cx", "purpose": "A leader's dot, at a part's foot" },
     { "attribute": "cy", "purpose": "A leader's dot, at a part's foot" },
     { "attribute": "data-ee-alt", "purpose": "The labels link's other state, swapped with its address" },
@@ -57,6 +64,11 @@
     { "name": "--ee-y", "purpose": "A label's vertical place in the viewport, in pixels; the stylesheet reads it" },
     { "name": "--ee-z", "purpose": "A label's stacking order: nearer parts over farther ones, the selected one on top" },
     { "name": "--ee-tint", "purpose": "A label's, leader's or plate label's color: the part's tint, from the catalog's palette" },
-    { "name": "--ee-ink", "purpose": "A legend swatch's color: the color the policy names for a wire state, a link kind or a light state, from the catalog's palette" }
+    { "name": "--ee-ink", "purpose": "A legend swatch's color: the color the policy names for a wire state, a link kind or a light state, from the catalog's palette" },
+    { "name": "--ee-left", "purpose": "Expand's layer: its left edge, onto the composer's view" },
+    { "name": "--ee-top", "purpose": "Expand's layer: its top edge, onto the composer's view" },
+    { "name": "--ee-width", "purpose": "Expand's layer: the composer's view's width" },
+    { "name": "--ee-height", "purpose": "Expand's layer: the composer's view's height" },
+    { "name": "--ee-hold", "purpose": "The height the root's parent keeps while the scene is laid over the view" }
   ]
 }

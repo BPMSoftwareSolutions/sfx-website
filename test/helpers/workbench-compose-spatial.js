@@ -5,7 +5,7 @@
  * view data it names what the page must draw, one of each, and asserts the page draws exactly that: a pill for every card and every
  * operation of a read circuit, a leader and a tip for each of those parts, a plate label for each card that holds others, a tag for each
  * port, a tag for each link the run named, the player whenever a circuit is read (its text steps one to each of the run's flow steps), the
- * tools the policy names, and a camera view for each preset. Used by the compose crawl on every Spatial page it draws.
+ * tools the policy names (the camera's views among them). Used by the compose crawl on every Spatial page it draws.
  */
 import assert from 'node:assert/strict';
 import { estateSettings } from '../../src/policy/workbench-estate.js';
@@ -27,7 +27,6 @@ export function assertSceneMarkup(html, view, label) {
   same('port tags', valuesOf(html, 'port'), view.cards.flatMap((/** @type {any} */ c) => c.ports.map((/** @type {any} */ p) => `${c.id}.${p.id}`)));
   same('link tags', valuesOf(html, 'link'), view.links.filter((/** @type {any} */ l) => l.label).map((/** @type {any} */ l) => l.id));
   same('tools', valuesOf(html, 'tool'), estateSettings.tools.map((/** @type {any} */ t) => t.id));
-  same('camera views', valuesOf(html, 'preset'), Object.keys(estateSettings.camera.presets));
   const played = view.cards.some((/** @type {any} */ c) => c.circuit.state === 'read');
   same('player buttons', valuesOf(html, 'step'), played ? ['play', 'restart'] : []);
   assert.equal(valuesOf(html, 'count').length, played ? 1 : 0, `${label}: the step count is drawn with the player`);

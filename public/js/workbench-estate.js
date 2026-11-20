@@ -39,7 +39,7 @@ const frame = root.querySelector('.ee-frame'), canvas = root.querySelector('canv
 const pill = by(root.querySelectorAll('a.ee-pill[data-ee-part]'), 'eePart'), plateEl = by(root.querySelectorAll('a.ee-plate-label[data-ee-plate]'), 'eePlate');
 const line = by(root.querySelectorAll('line[data-ee-leader]'), 'eeLeader'), tip = by(root.querySelectorAll('circle[data-ee-tip]'), 'eeTip');
 const tagEl = by(root.querySelectorAll('span.ee-tag[data-ee-port]'), 'eePort'), linkTag = by(root.querySelectorAll('span.ee-link-tag[data-ee-link]'), 'eeLink');
-const tool = by(doc.querySelectorAll('.ee-tool[data-ee-tool]'), 'eeTool'), preset = by(doc.querySelectorAll('button.ee-preset[data-ee-preset]'), 'eePreset');
+const tool = by(doc.querySelectorAll('.ee-tool[data-ee-tool]'), 'eeTool'), wbView = doc.querySelector('#wb-view');
 
 /* ---------------------------------------------------------------- the catalog's colors and parts */
 const tintOf = (i) => P[C.tints[i % C.tints.length]];
@@ -520,7 +520,7 @@ const lose = () => { root.classList.remove('ee-on'); root.classList.add('ee-fail
 /* Following the execution, live or replayed (AGENTS.md rule 6): while a flow plays, the camera frames the circuit the flow is in and glides
  * to the next as the dot travels a call, so nobody has to zoom to follow it. Moving the camera or choosing a view stops it until Play is pressed again. */
 const tracking = { on: false, card: null };
-const pressViews = () => { for (const [id, b] of preset) pressed(b, auto !== null && !tracking.card && id === view); };
+const pressViews = () => { for (const id of Object.keys(CAM.presets)) if (tool.has(id)) pressed(tool.get(id), auto !== null && !tracking.card && id === view); };
 const unfollow = () => { tracking.on = false; tracking.card = null; };
 const manual = () => { auto = null; unfollow(); pressViews(); };
 const goView = (name, time) => { unfollow(); view = name; auto = () => scene.preset(name); pressViews(); return scene.animateTo(auto(), time); };
@@ -549,10 +549,42 @@ const toggleLabels = () => {
 	window.history.replaceState(null, '', here);
 	scene.request();
 };
+/* Expand: the scene becomes a layer over the composer's view (#wb-view's rectangle, through --ee-left, --ee-top, --ee-width and --ee-height), its
+ * parent keeping the page's height (--ee-hold) and the view not scrolling under it, as the Learning Studio's figures expand; Escape lays it back. */
+let expanded = false, watch = null;
+const place = () => {
+	const r = wbView.getBoundingClientRect(), st = root.style;
+	// A fixed layer is placed from its containing block's corner: measure where it lands at no offset, then move it onto the view.
+	st.setProperty('--ee-left', '0px'); st.setProperty('--ee-top', '0px');
+	const o = root.getBoundingClientRect();
+	st.setProperty('--ee-left', r.left - o.left + 'px'); st.setProperty('--ee-top', r.top - o.top + 'px'); st.setProperty('--ee-width', r.width + 'px'); st.setProperty('--ee-height', r.height + 'px');
+};
+const layOver = (on) => {
+	if (on === expanded) return;
+	expanded = on;
+	const host = root.parentElement, t = tool.get('expand');
+	if (on) {
+		host.style.setProperty('--ee-hold', root.getBoundingClientRect().height + 'px'); host.classList.add('ee-holds');
+		wbView.classList.add('ee-locked'); root.classList.add('ee-expanded'); place();
+		if (window.ResizeObserver) { watch = new window.ResizeObserver(place); watch.observe(wbView); }
+		frame.focus({ preventScroll: true });
+	} else {
+		if (watch) watch.disconnect();
+		watch = null;
+		for (const k of ['--ee-left', '--ee-top', '--ee-width', '--ee-height']) root.style.removeProperty(k);
+		root.classList.remove('ee-expanded'); host.classList.remove('ee-holds'); host.style.removeProperty('--ee-hold'); wbView.classList.remove('ee-locked');
+		t.focus({ preventScroll: true });
+	}
+	const label = on ? t.getAttribute('data-ee-on') : t.getAttribute('data-ee-off');
+	pressed(t, on); t.setAttribute('aria-label', label); t.setAttribute('title', label);
+	scene.resize(); if (auto) scene.setCamera(auto());
+};
 const useTool = (id, key) => {
 	if (id === 'labels') toggleLabels();
 	else if (id === 'zoom-out') zoomBy(1 / (key ? CTL.zoomKey : CTL.zoomTool));
 	else if (id === 'zoom-in') zoomBy(key ? CTL.zoomKey : CTL.zoomTool);
+	else if (id === 'expand') layOver(!expanded);
+	else if (id in CAM.presets) goView(id, ms(CAM.moveMs));
 	else goView(view, ms(CAM.moveMs));
 };
 const keyOf = (e) => (e.key.length === 1 ? e.key.toUpperCase() : e.key);
@@ -735,6 +767,7 @@ const gestures = () => {
 
 const keys = (e) => {
 	if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || !(e.target === doc.body || root.contains(e.target))) return;
+	if (e.key === 'Escape' && expanded) { e.preventDefault(); layOver(false); return; }
 	if (e.shiftKey && /^Arrow/.test(e.key) && e.target === frame) {
 		manual();
 		const c = scene.cam;
@@ -770,7 +803,6 @@ const start = () => {
 	doc.addEventListener('click', (e) => {
 		let x;
 		if ((x = e.target.closest('.ee-tool[data-ee-tool]'))) { e.preventDefault(); useTool(d(x, 'eeTool'), false); }
-		else if ((x = e.target.closest('button.ee-preset[data-ee-preset]'))) goView(d(x, 'eePreset'), ms(CAM.moveMs));
 		else if ((x = e.target.closest('button.ee-step-btn[data-ee-step]'))) { if (d(x, 'eeStep') === 'play') { if (run.playing) runner.pause(); else runner.play(); } else runner.restart(); }
 	});
 	if (doc.querySelector('button.ee-step-btn[data-ee-step]')) runner = player();
