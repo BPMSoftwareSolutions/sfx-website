@@ -523,7 +523,8 @@
         "color": "slate",
         "glow": 0.25
       }
-    }
+    },
+    "exchange": "running"
   },
   "volumes": {
     "outlineOpacity": 0.55,
@@ -763,5 +764,23 @@
   },
   "cascade": {
     "stagger": 0.12
+  },
+  "paths": {
+    "route": "base",
+    "offset": 0.03,
+    "idle": {
+      "opacity": 0.3,
+      "width": 0.85
+    },
+    "selected": {
+      "opacity": 0.85,
+      "width": 1.2
+    },
+    "active": {
+      "opacity": 1.4,
+      "width": 2,
+      "toward": "white",
+      "amount": 0.3
+    }
   }
 }

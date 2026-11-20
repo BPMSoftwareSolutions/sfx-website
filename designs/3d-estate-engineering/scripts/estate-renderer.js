@@ -25,6 +25,9 @@
  *   r.setCarried({ ref: { by, grip, release? } | null })   a part held by another's tool: it rides rigidly from the grip (the
  *       carrier's joint values when it gripped) and stays where the release left it; without release it follows the carrier now
  *   r.rigOf(ref) | r.pose(ref) -> { joint: value } | r.toolAt(ref) -> [x, y, z] | r.ease(u)
+ *   Paths (data/catalog paths): a link or a wire runs from the base of one part to the base of the next (route base) or over
+ *       them (route arc); it is lit only while a dot is on it (active), drawn as selected when it touches the chosen part, and
+ *       dim otherwise (idle).
  *   r.circuitRefs(ref) -> the refs of the operations a part's board carries, in their declared order (each moves by its own
  *       joints, keyed by its ref: a card's operation is <card>:<operation>, a sample on the sheet <ref>:s<i>o<j>)
  *   r.parts() -> what is drawn (for the outline and the read-back); r.measure(id) -> { value, unit }; r.screen(ref) -> { x, y }
@@ -260,7 +263,7 @@ class SFXEstateRenderer extends Base {
 			}
 			return P;
 		};
-		const portsOn = (c, pos) => { for (const q of c.ports) { const kp = this.C.kinds[c.kind].ports.find((x) => x.id === q.id); sockets.push({ ref: `${c.id}.${q.id}`, card: c.id, port: q.id, role: kp.role, contractId: q.contractId, at: add(pos, kp.at), dir: kp.role === 'input' ? -1 : 1, owner: c.id, kp }); } };
+		const portsOn = (c, pos) => { for (const q of c.ports) { const kp = this.C.kinds[c.kind].ports.find((x) => x.id === q.id); sockets.push({ ref: `${c.id}.${q.id}`, card: c.id, port: q.id, role: kp.role, contractId: q.contractId, at: add(pos, kp.at), dir: kp.role === 'input' ? -1 : 1, owner: c.id, kp, base: pos[1] }); } };
 		let tintNext = 0;
 		const placeCard = (c, floor, base, depth) => {
 			const kids = children(c.id), bays = baysOf(c, floor);
@@ -280,7 +283,7 @@ class SFXEstateRenderer extends Base {
 			plates.push({ ref: c.id, type: 'plate', label: c.capabilityId, value: true, card: c, ...r, bottom: base, top, tint, depth });
 			for (const q of c.ports) {
 				const kp = this.C.kinds[c.kind].ports.find((x) => x.id === q.id), x = kp.role === 'input' ? r.x1 - N.rim : r.x2 + N.rim;
-				sockets.push({ ref: `${c.id}.${q.id}`, card: c.id, port: q.id, role: kp.role, contractId: q.contractId, at: [x, top + 0.2, (r.z1 + r.z2) / 2], dir: kp.role === 'input' ? -1 : 1, plate: true });
+				sockets.push({ ref: `${c.id}.${q.id}`, card: c.id, port: q.id, role: kp.role, contractId: q.contractId, at: [x, top + 0.2, (r.z1 + r.z2) / 2], dir: kp.role === 'input' ? -1 : 1, plate: true, base: top });
 			}
 			if (kids.length && !bays.length) { const at = spread(floor, centre); objs.push({ ref: c.id, type: 'card', kind: c.kind, label: c.capabilityId, value: true, pos: [at[0], top + lift, at[1]], yaw: 0, depth: depth + 1, tint, card: c, self: true }); }
 			for (const kid of kids) placeCard(kid, spread(P.get(kid.id), centre), top + lift, depth + 1);
@@ -290,7 +293,7 @@ class SFXEstateRenderer extends Base {
 				for (const cl of b.cells) {
 					const pos = [cl.floor[0] + dx, bTop + lift, cl.floor[1] + dz], ref = `${c.id}:${cl.id}`;
 					objs.push({ ref, type: 'cell', kind: cl.kind, label: cl.label, value: false, pos, yaw: 0, depth: depth + 2, tint: this.C.kinds[cl.kind].tint, cell: cl, card: c, owned: b.owned });
-					for (const kp of this.C.kinds[cl.kind].ports) sockets.push({ ref: `${ref}.${kp.id}`, cell: ref, port: kp.id, role: kp.role, at: add(pos, kp.at), dir: kp.role === 'input' ? -1 : 1, owner: ref, kp });
+					for (const kp of this.C.kinds[cl.kind].ports) sockets.push({ ref: `${ref}.${kp.id}`, cell: ref, port: kp.id, role: kp.role, at: add(pos, kp.at), dir: kp.role === 'input' ? -1 : 1, owner: ref, kp, base: pos[1] });
 				}
 			}
 		};
@@ -315,7 +318,10 @@ class SFXEstateRenderer extends Base {
 			return p ? [(p.x1 + p.x2) / 2, p.top + 0.25, p.z2 - 0.2] : null;
 		};
 		const shown = (l) => (l.shown === 'run' ? V.run : l.shown === 'circuit' ? true : true);
-		const links = A.links.filter(shown).map((l) => ({ ...l, a: anchor(l.from), b: anchor(l.to) })).filter((l) => l.a && l.b);
+		// The base of an end: an object's foot, beyond its stand; a plate's top at its middle.
+		const stand = this.C.base.pedestal.size[0];
+		const foot = (ref) => { const o = objOf.get(ref); if (o) return { at: o.pos, clear: stand }; const p = plateOf.get(ref); return p ? { at: [(p.x1 + p.x2) / 2, p.top, (p.z1 + p.z2) / 2], clear: 0 } : null; };
+		const links = A.links.filter(shown).map((l) => ({ ...l, a: anchor(l.from), b: anchor(l.to), ea: foot(l.from), eb: foot(l.to) })).filter((l) => l.a && l.b);
 		const bindingList = V.bindings || A.bindings;
 		const wires = bindingList.map((b) => ({ ...b, a: socketOf.get(`${b.from.card}.${b.from.port}`), b: socketOf.get(`${b.to.card}.${b.to.port}`) })).filter((w) => w.a && w.b);
 		const ghosts = [], ghostWires = [];
@@ -333,6 +339,7 @@ class SFXEstateRenderer extends Base {
 		for (const o of objs) { xs.push(o.pos[0] - 1, o.pos[0] + 1); zs.push(o.pos[2] - 1, o.pos[2] + 1); ys.push(o.pos[1]); }
 		this.scene = { plates, objs, objOf, plateOf, sockets, socketOf, links, wires, ghosts, ghostWires, handles, dims, bounds: { low: [Math.min(...xs), 0, Math.min(...zs)], high: [Math.max(...xs), Math.max(...ys), Math.max(...zs)] } };
 		this.paths = new Map([...wires.map((w) => [w.id, this._wirePath(w)]), ...links.map((l) => [l.id, this._linkPath(l)])]);
+		this.ends = new Map([...wires.map((w) => [w.id, [w.from.card, w.to.card]]), ...links.map((l) => [l.id, [l.from, l.to]])]);
 	}
 	_paramType(p) { const owner = this.scene && this.scene.objOf ? null : null; const kindId = this._ownerKind(p.owner); const def = kindId && this.C.kinds[kindId].parameters.items.find((q) => q.id === p.parameter); return def ? def.type : null; }
 	_ownerKind(ref) {
@@ -358,25 +365,37 @@ class SFXEstateRenderer extends Base {
 			ids.forEach((id, j) => {
 				const pos = [x0 + Sp.margin + (j % cols + 0.5) * Sp.gap[0], this.E.nest.step, z + Sp.margin + (Math.floor(j / cols) + 0.5) * Sp.gap[1]];
 				objs.push({ ref: `kind:${id}`, type: 'kind', kind: id, label: C.kinds[id].label, value: false, pos, yaw: 0, depth: 1, tint: i % C.tints.length, standing: C.kinds[id].standing });
-				for (const kp of C.kinds[id].ports) sockets.push({ ref: `kind:${id}.${kp.id}`, port: kp.id, role: kp.role, at: add(pos, kp.at), dir: kp.role === 'input' ? -1 : 1, owner: `kind:${id}`, kp });
+				for (const kp of C.kinds[id].ports) sockets.push({ ref: `kind:${id}.${kp.id}`, port: kp.id, role: kp.role, at: add(pos, kp.at), dir: kp.role === 'input' ? -1 : 1, owner: `kind:${id}`, kp, base: pos[1] });
 			});
 			rowDepth = Math.max(rowDepth, d); col += 1; width = Math.max(width, x0 + w);
 		});
 		const xs = plates.flatMap((p) => [p.x1, p.x2]), zs = plates.flatMap((p) => [p.z1, p.z2]);
 		this.F = new Map(); this.params = new Map(); this.paramBy = new Map();
 		this.scene = { plates, objs, objOf: new Map(objs.map((o) => [o.ref, o])), plateOf: new Map(), sockets, socketOf: new Map(sockets.map((s) => [s.ref, s])), links: [], wires: [], ghosts: [], ghostWires: [], handles: [], dims: [], bounds: { low: [Math.min(...xs), 0, Math.min(...zs)], high: [Math.max(...xs), 2, Math.max(...zs)] } };
-		this.paths = new Map();
+		this.paths = new Map(); this.ends = new Map();
 	}
 
 	/* ---------------------------------------------------------------- paths: wires leave and reach a socket straight, links arc */
 	_wirePath(w) {
 		const W = this.E.wires, R = this.E.sockets.reach, p0 = w.a.at, q0 = w.b.at, p1 = add(p0, [R * w.a.dir, 0, 0]), q1 = add(q0, [R * w.b.dir, 0, 0]);
+		if (this.E.paths.route === 'base') {
+			// Down from the socket to its part's base, along to the next part's base, up into its socket.
+			const off = this.E.paths.offset, a = [p1[0], (w.a.base == null ? p1[1] : w.a.base) + off, p1[2]], b = [q1[0], (w.b.base == null ? (w.a.base == null ? q1[1] : w.a.base) : w.b.base) + off, q1[2]];
+			return [p0, p1, ...this._straight(a, b, W.segments), q1, q0];
+		}
 		const d = Math.hypot(q1[0] - p1[0], q1[2] - p1[2]), h = Math.min(W.liftMax, d * W.lift), pts = [p0];
 		for (let i = 0; i <= W.segments; i++) { const t = i / W.segments; pts.push([p1[0] + (q1[0] - p1[0]) * t, p1[1] + (q1[1] - p1[1]) * t + Math.sin(t * PI) * h, p1[2] + (q1[2] - p1[2]) * t]); }
 		pts.push(q0);
 		return pts;
 	}
+	_straight(a, b, n) { const pts = []; for (let i = 0; i <= n; i++) pts.push(add(a, scale(sub(b, a), i / n))); return pts; }
 	_linkPath(l) {
+		if (this.E.paths.route === 'base' && l.ea && l.eb) {
+			// From one part's base to the next: each end starts beyond its stand, just above the surface the part stands on.
+			const off = this.E.paths.offset, d = [l.eb.at[0] - l.ea.at[0], l.eb.at[2] - l.ea.at[2]], len = Math.hypot(d[0], d[1]) || 1, u = [d[0] / len, d[1] / len];
+			const ca = Math.min(l.ea.clear, len * 0.4), cb = Math.min(l.eb.clear, len * 0.4);
+			return this._straight([l.ea.at[0] + u[0] * ca, l.ea.at[1] + off, l.ea.at[2] + u[1] * ca], [l.eb.at[0] - u[0] * cb, l.eb.at[1] + off, l.eb.at[2] - u[1] * cb], this.E.wires.segments);
+		}
 		const L = this.E.links, n = this.E.wires.segments, d = Math.hypot(l.b[0] - l.a[0], l.b[2] - l.a[2]), h = Math.min(L.liftMax, d * L.lift), pts = [];
 		for (let i = 0; i <= n; i++) { const t = i / n; pts.push([l.a[0] + (l.b[0] - l.a[0]) * t, l.a[1] + (l.b[1] - l.a[1]) * t + Math.sin(t * PI) * h, l.a[2] + (l.b[2] - l.a[2]) * t]); }
 		return pts;
@@ -402,7 +421,7 @@ class SFXEstateRenderer extends Base {
 	}
 	_part(p, tint) { return { mesh: this._shape(p), m: mul(mul(T(p.at), Rxyz(p.rotate)), S(p.size)), color: this._color(p.color, tint), glow: p.glow || 0 }; }
 	_polyline(pts, st, o = {}) {
-		const color = this.C.palette[st.color], alpha = st.opacity * (o.alpha == null ? 1 : o.alpha), width = st.width * (o.wide || 1);
+		const color = o.rgb || this.C.palette[st.color], alpha = Math.min(1, st.opacity * (o.alpha == null ? 1 : o.alpha)), width = st.width * (o.wide || 1);
 		if (!st.dash) { for (let i = 1; i < pts.length; i++) this._tube(pts[i - 1], pts[i], width, color, alpha); return; }
 		const [on, off] = st.dash, period = on + off;
 		let s = 0;
@@ -440,14 +459,14 @@ class SFXEstateRenderer extends Base {
 		return false;
 	}
 	_objectsE() {
-		const C = this.C, L = this.E.lights, V = this.V;
+		const C = this.C, L = this.E.lights, V = this.V, exchange = new Set(this.dots.flatMap((d) => this.ends.get(d.ref) || []));
 		for (const o of this.scene.objs) {
 			// A carried part leaves its stand where it was declared; its rings stay at the stand too.
 			const dim = this._dimmed(o.ref), foot = o.home || o.pos;
 			if (o.type !== 'space') this._paint(this._parts('base', [C.base.disc, C.base.pedestal], o.tint), foot, 0, { dim });
-			const light = V.lights[o.ref];
+			const light = V.lights[o.ref], live = exchange.has(o.ref), shown = live ? (light && light !== 'idle' ? light : L.exchange) : null;
 			if (V.selected === o.ref) this._paint(this._parts('selected', C.selected, o.tint), foot, 0);
-			else if (light && light !== 'idle') { const st = L.states[light]; this._paint([this._part({ mesh: 'ring', at: L.ring.at, size: L.ring.size, color: st.color, glow: st.glow }, C.palette[C.tints[o.tint]])], foot, 0); }
+			else if (shown && shown !== 'idle') { const st = L.states[shown]; this._paint([this._part({ mesh: 'ring', at: L.ring.at, size: L.ring.size, color: st.color, glow: st.glow }, C.palette[C.tints[o.tint]])], foot, 0); }
 			this._paintLook(o, { dim, world: o.world || null });
 		}
 	}
@@ -466,9 +485,18 @@ class SFXEstateRenderer extends Base {
 			this._paint(parts, s.at, s.dir > 0 ? 0 : 180, { dim: dim && !lit, toward: lit ? this.C.palette.white : null, amount: 0.25 });
 		}
 	}
+	/* How a path is drawn now: its own kind or state, as lit, selected or idle as the traffic on it says. */
+	_traffic(st, id, touched) {
+		const P = this.E.paths, t = this.lit && this.lit.has(id) ? P.active : touched ? P.selected : P.idle;
+		return { st: { ...st, width: st.width * t.width, opacity: Math.min(1, st.opacity * t.opacity) }, rgb: t.toward ? blend(this.C.palette[st.color], this.C.palette[t.toward], t.amount) : null };
+	}
 	_wiresE() {
 		const W = this.E.wires.states, sel = this.V.selected;
-		for (const w of this.scene.wires) { const dim = this._dimmed(w.from.card) && this._dimmed(w.to.card); this._polyline(this.paths.get(w.id), W[w.state], { wide: sel === w.id ? 1.7 : 1, alpha: dim ? 0.35 : 1 }); }
+		this.lit = new Set(this.dots.map((d) => d.ref));
+		for (const w of this.scene.wires) {
+			const dim = this._dimmed(w.from.card) && this._dimmed(w.to.card), touched = sel === w.id || sel === w.from.card || sel === w.to.card, look = this._traffic(W[w.state], w.id, touched);
+			this._polyline(this.paths.get(w.id), look.st, { rgb: look.rgb, alpha: dim ? 0.35 : 1 });
+		}
 		for (const w of this.scene.ghostWires) this._polyline(this._wirePath(w), W.proposed);
 		const d = this.V.draft;
 		if (d && d.from && d.to) { const a = this.scene.socketOf.get(d.from); if (a) this._polyline(this._wirePath({ a, b: { at: d.to, dir: -a.dir } }), W.unchecked, { alpha: 0.8 }); }
@@ -476,10 +504,10 @@ class SFXEstateRenderer extends Base {
 	_linksE() {
 		const K = this.E.links.kinds, E = this.C.edges, sel = this.V.selected;
 		for (const l of this.scene.links) {
-			const st = K[l.kind], pts = this.paths.get(l.id), touched = sel && (l.from === sel || l.to === sel || l.id === sel), dim = this._dimmed(l.from) && this._dimmed(l.to);
-			this._polyline(pts, st, { wide: touched ? 1.5 : 1, alpha: dim ? 0.3 : touched ? 1.15 : 1 });
+			const pts = this.paths.get(l.id), touched = !!sel && (l.from === sel || l.to === sel || l.id === sel), dim = this._dimmed(l.from) && this._dimmed(l.to), look = this._traffic(K[l.kind], l.id, touched), st = look.st, alpha = dim ? 0.3 : 1;
+			this._polyline(pts, st, { rgb: look.rgb, alpha });
 			const tip = this._at(pts, E.arrow.at), back = this._at(pts, E.arrow.before), dir = norm(sub(tip, back)), side = norm(cross(dir, [0, 1, 0])), base = sub(tip, scale(dir, E.arrow.length));
-			for (const s of [1, -1]) this._tube(add(base, scale(side, E.arrow.half * s)), tip, st.width, this.C.palette[st.color], st.opacity);
+			for (const s of [1, -1]) this._tube(add(base, scale(side, E.arrow.half * s)), tip, st.width, look.rgb || this.C.palette[st.color], Math.min(1, st.opacity * alpha));
 		}
 	}
 	_framesE() {
@@ -521,7 +549,8 @@ class SFXEstateRenderer extends Base {
 	}
 	_dotsE() {
 		const D = this.C.dot;
-		for (const d of this.dots) { const pts = this.paths.get(d.ref); if (!pts) continue; const p = this._at(pts, d.t); this._draw('sphere', mul(T(p), S([D.radius, D.radius, D.radius])), this.C.palette[D.color], 0.7); this._draw('sphere', mul(T(p), S([D.radius * D.coreScale, D.radius * D.coreScale, D.radius * D.coreScale])), this.C.palette[D.core], 1); }
+		const ride = this.E.paths.route === 'base' ? D.radius : 0;
+		for (const d of this.dots) { const pts = this.paths.get(d.ref); if (!pts) continue; const p = add(this._at(pts, d.t), [0, ride, 0]); this._draw('sphere', mul(T(p), S([D.radius, D.radius, D.radius])), this.C.palette[D.color], 0.7); this._draw('sphere', mul(T(p), S([D.radius * D.coreScale, D.radius * D.coreScale, D.radius * D.coreScale])), this.C.palette[D.core], 1); }
 	}
 	render() {
 		if (this.disposed || this.lost || !this.scene.bounds || !this.host.isConnected || !this.host.offsetWidth || !this.host.offsetHeight) return;
@@ -533,6 +562,7 @@ class SFXEstateRenderer extends Base {
 		if (this.carried.size) this._carryAll();
 		if (this.joints.size || this._socketsMoved) this._rideSockets();
 		this._floor(); this._podiums(); this._back = false;
+		this.lit = new Set(this.dots.map((d) => d.ref));
 		this._linksE(); this._wiresE(); this._objectsE(); this._socketsE(); this._framesE(); this._dimsE(); this._handlesE(); this._dotsE(); this._glass();
 		if (this.software) this._paintSoftware();
 		this._place();
@@ -723,7 +753,7 @@ class SFXEstateRenderer extends Base {
 		const at = o ? add(o.pos, [0, this._kindHeight(o.kind) * 0.5, 0]) : p ? [(p.x1 + p.x2) / 2, p.top, (p.z1 + p.z2) / 2] : s ? s.at : null;
 		const q = at && this.vp && this._project(at); return q ? { x: q.x, y: q.y } : null;
 	}
-	snapshot() { const S0 = this.scene; return { renderer: this.renderer, plates: S0.plates.length, objects: S0.objs.length, sockets: S0.sockets.length, wires: S0.wires.length, links: S0.links.length, camera: { ...this.cam }, zoom: this.fitDist / this.cam.dist, selected: this.V.selected, entered: this.V.entered, explode: this.V.explode, joints: Object.fromEntries(this.joints), carried: [...this.carried.keys()] }; }
+	snapshot() { const S0 = this.scene; return { renderer: this.renderer, plates: S0.plates.length, objects: S0.objs.length, sockets: S0.sockets.length, wires: S0.wires.length, links: S0.links.length, camera: { ...this.cam }, zoom: this.fitDist / this.cam.dist, selected: this.V.selected, entered: this.V.entered, explode: this.V.explode, joints: Object.fromEntries(this.joints), carried: [...this.carried.keys()], lit: [...new Set(this.dots.map((d) => d.ref))] }; }
 }
 window.SFXEstateRenderer = SFXEstateRenderer;
 })();

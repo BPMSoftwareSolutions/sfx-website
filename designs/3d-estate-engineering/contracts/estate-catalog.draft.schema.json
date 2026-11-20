@@ -30,7 +30,8 @@
     "tools",
     "words",
     "triggers",
-    "cascade"
+    "cascade",
+    "paths"
   ],
   "properties": {
     "$schema": {
@@ -375,7 +376,8 @@
       "additionalProperties": false,
       "required": [
         "ring",
-        "states"
+        "states",
+        "exchange"
       ],
       "properties": {
         "ring": {
@@ -426,8 +428,20 @@
             }
           },
           "description": "What a part's ring says of its invocation in the run or exercise being shown. success and failure are the classification of the outcome variant it returned (workbench/authoring-defs variant classification); uncertain and refused are the run's own phases. The page takes each from the evidence and computes none."
+        },
+        "exchange": {
+          "enum": [
+            "idle",
+            "running",
+            "success",
+            "failure",
+            "uncertain",
+            "refused"
+          ],
+          "description": "The state a part's ring shows while a payload moves to it, before its own outcome is known."
         }
-      }
+      },
+      "description": "A part's ring is quiet, as the paths are: it lights only while a payload moves between that part and another, on the two ends of the path the dot is on. A part that sends shows its own outcome; a part that receives shows the exchange state until the payload reaches it, then its own outcome. Every other part shows no ring: what happened to it stays in the inspector, and a part that failed keeps the pose its fault left it in."
     },
     "volumes": {
       "type": "object",
@@ -854,6 +868,45 @@
         }
       },
       "description": "A part composed of a circuit passes its trigger on to its operations, one after another in their declared order: a capability's board comes alive as it runs."
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route",
+        "offset",
+        "idle",
+        "selected",
+        "active"
+      ],
+      "properties": {
+        "route": {
+          "enum": [
+            "base",
+            "arc"
+          ],
+          "description": "How a link or a wire runs between its ends. base: from the base of one part to the base of the next, just above the surface each part stands on, straight between them; a wire drops from its socket to its part's base and rises into the next socket. arc: over the parts (links.lift, wires.lift)."
+        },
+        "offset": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5,
+          "description": "How high above a part's foot a base path runs."
+        },
+        "idle": {
+          "$ref": "#/$defs/traffic",
+          "description": "A path no payload is on: before it is traversed and after."
+        },
+        "selected": {
+          "$ref": "#/$defs/traffic",
+          "description": "A path that touches the chosen part."
+        },
+        "active": {
+          "$ref": "#/$defs/traffic",
+          "description": "A path while a payload moves along it: the dot is on it."
+        }
+      },
+      "description": "Flow paths stay quiet until data moves. A path lights only while a payload moves along it, so the scene shows the integration that is live now and nothing else; every other path, waiting or done, stays dim. Its kind or state still shows in its color and its dash."
     }
   },
   "$defs": {
@@ -1004,6 +1057,35 @@
         "change": {
           "$ref": "spatial-objects.draft.schema.json#/$defs/name",
           "description": "The change the tool makes, an id of data/changes.json. Absent for a tool that changes nothing kept (the camera)."
+        }
+      }
+    },
+    "traffic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opacity",
+        "width"
+      ],
+      "properties": {
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "A multiple of the line's own opacity (data/catalog wires.states, links.kinds), at most fully solid in the end."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 4,
+          "description": "A multiple of the line's own width."
+        },
+        "toward": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "A palette color the line is lightened toward."
+        },
+        "amount": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/unit"
         }
       }
     }

@@ -70,6 +70,16 @@
       "check": "owner"
     },
     {
+      "id": "paths-quiet",
+      "scope": "approved",
+      "screens": [
+        "derived-assembly.html",
+        "workcell.html"
+      ],
+      "observable": "Flow paths run from the base of one part to the base of the next and stay dim, and parts show no ring: a path lights only while a payload moves along it, and only its two parts' rings light with it.",
+      "check": "owner"
+    },
+    {
       "id": "kinds-sheet",
       "scope": "approved",
       "screens": [

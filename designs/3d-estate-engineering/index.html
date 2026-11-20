@@ -141,6 +141,7 @@ footer { margin: 64px 0 40px; padding-top: 16px; border-top: 1px solid var(--lin
       <p style="margin-top:10px">It never runs the other way. Moving the drawing commands no equipment. Equipment moves only through a run a person approves, and the cell's own controller keeps the real-time loop.</p>
     </div>
   </div>
+  <p style="margin-top:14px">Flow paths run from the base of one part to the base of the next and stay dim. A path lights only while a payload moves along it, so what you see lit is the integration that is live now; a path waiting or done is quiet.</p>
   <p style="margin-top:14px">The arm's motion is solved from the cell's declared geometry by <code>scripts/arm-motion.mjs</code>. It takes the arm's rig, where the part stands and is held, and the fixture's seat parameter in its frame. Each target is checked by forward kinematics with the renderer's own conventions and hit to within a millionth of a unit, with the gripper upright and every joint inside its range. The cell was laid out so the part and the seat are inside the arm's reach and its envelope. The envelope, the inspection region and the keep-out zone are each drawn as large as their extent parameter says.</p>
 </section>
 

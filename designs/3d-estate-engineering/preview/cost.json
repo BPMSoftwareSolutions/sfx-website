@@ -7,8 +7,8 @@
         "gzip": 15294
       },
       "data": {
-        "raw": 158356,
-        "gzip": 28557
+        "raw": 158557,
+        "gzip": 28629
       },
       "loads": {
         "public/css/site.css": {
@@ -56,12 +56,12 @@
           "gzip": 12829
         },
         "designs/3d-estate-engineering/screens/estate-data-derived-assembly.js": {
-          "raw": 158356,
-          "gzip": 28557
+          "raw": 158557,
+          "gzip": 28629
         },
         "designs/3d-estate-engineering/scripts/estate-renderer.js": {
-          "raw": 56475,
-          "gzip": 18562
+          "raw": 59501,
+          "gzip": 19504
         },
         "designs/3d-estate-engineering/scripts/estate.js": {
           "raw": 66669,
@@ -69,8 +69,8 @@
         }
       },
       "total": {
-        "raw": 1015263,
-        "gzip": 219871
+        "raw": 1018490,
+        "gzip": 220885
       }
     },
     "workcell.html": {
@@ -79,8 +79,8 @@
         "gzip": 15267
       },
       "data": {
-        "raw": 135317,
-        "gzip": 25066
+        "raw": 135518,
+        "gzip": 25136
       },
       "loads": {
         "public/css/site.css": {
@@ -128,12 +128,12 @@
           "gzip": 12829
         },
         "designs/3d-estate-engineering/screens/estate-data-workcell.js": {
-          "raw": 135317,
-          "gzip": 25066
+          "raw": 135518,
+          "gzip": 25136
         },
         "designs/3d-estate-engineering/scripts/estate-renderer.js": {
-          "raw": 56475,
-          "gzip": 18562
+          "raw": 59501,
+          "gzip": 19504
         },
         "designs/3d-estate-engineering/scripts/estate.js": {
           "raw": 66669,
@@ -141,8 +141,8 @@
         }
       },
       "total": {
-        "raw": 992112,
-        "gzip": 216353
+        "raw": 995339,
+        "gzip": 217365
       }
     },
     "kinds.html": {
@@ -151,8 +151,8 @@
         "gzip": 15242
       },
       "data": {
-        "raw": 112966,
-        "gzip": 20881
+        "raw": 113167,
+        "gzip": 20951
       },
       "loads": {
         "public/css/site.css": {
@@ -200,12 +200,12 @@
           "gzip": 12829
         },
         "designs/3d-estate-engineering/screens/estate-data-kinds.js": {
-          "raw": 112966,
-          "gzip": 20881
+          "raw": 113167,
+          "gzip": 20951
         },
         "designs/3d-estate-engineering/scripts/estate-renderer.js": {
-          "raw": 56475,
-          "gzip": 18562
+          "raw": 59501,
+          "gzip": 19504
         },
         "designs/3d-estate-engineering/scripts/estate.js": {
           "raw": 66669,
@@ -213,8 +213,8 @@
         }
       },
       "total": {
-        "raw": 969677,
-        "gzip": 212143
+        "raw": 972904,
+        "gzip": 213155
       }
     }
   },
