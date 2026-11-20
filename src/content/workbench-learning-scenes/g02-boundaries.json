@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "g02-boundaries",
+  "objects": { "client": "client", "gateway-screening": "gateway", "provider-binding": "contract", "traffic-limits": "bulkhead", "backend": "service", "domain-permission": "check" }
+}

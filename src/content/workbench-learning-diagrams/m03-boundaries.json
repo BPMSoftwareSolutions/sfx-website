@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "m03-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["M03.1", "M03.2", "M03.3"]
+  },
+  "title": "A Platform Across Its Boundaries",
+  "subtitle": ["Own", "Offer", "Vary", "Evaluate"],
+  "groups": [
+    { "id": "own-offer", "label": "Own, offer and vary", "icon": "layers", "nodes": ["product-team", "platform-ownership", "golden-path", "change-classification"], "means": "category" },
+    { "id": "admit-evaluate", "label": "Admit and evaluate", "icon": "gauge", "nodes": ["evaluation", "primitive-admission"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "product-team", "label": "Product team", "icon": "users", "at": [0, 0] },
+    { "id": "platform-ownership", "label": "Platform ownership", "icon": "scale", "at": [0, 1] },
+    { "id": "golden-path", "label": "Supported path", "icon": "route", "at": [0, 2] },
+    { "id": "change-classification", "label": "Change classification", "icon": "branch", "at": [0, 3] },
+    { "id": "evaluation", "label": "Platform evaluation", "icon": "gauge", "at": [1, 1] },
+    { "id": "primitive-admission", "label": "New primitive", "icon": "package", "at": [1, 3] }
+  ],
+  "edges": [
+    { "id": "ask", "from": "product-team", "to": "platform-ownership", "means": "invocation" },
+    { "id": "offer", "from": "platform-ownership", "to": "golden-path", "means": "invocation" },
+    { "id": "fit", "from": "golden-path", "to": "change-classification", "means": "event" },
+    { "id": "escalate", "from": "change-classification", "to": "primitive-admission", "means": "invocation" },
+    { "id": "measure", "from": "evaluation", "to": "platform-ownership", "means": "evidence" }
+  ],
+  "notes": [
+    { "node": "golden-path", "label": "more steps than it saves?", "icon": "alert" },
+    { "node": "evaluation", "label": "baseline and sample?", "icon": "gauge" }
+  ],
+  "flows": [
+    { "id": "m03-1", "label": "M03.1 Make the next service cheaper", "unit": "M03.1", "edges": ["ask", "offer"] },
+    { "id": "m03-2", "label": "M03.2 Support variation instead of forcing sameness", "unit": "M03.2", "edges": ["fit", "escalate"] },
+    { "id": "m03-3", "label": "M03.3 Measure cognitive load and delivery outcomes", "unit": "M03.3", "edges": ["measure", "offer"] }
+  ]
+}

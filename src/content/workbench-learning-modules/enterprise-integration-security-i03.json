@@ -1,0 +1,723 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "enterprise-integration-security",
+  "module": "I03",
+  "slug": "i03-enterprise-erp-integration",
+  "title": "Enterprise and ERP integration",
+  "caseStudy": "Retail Settlement & Reconciliation",
+  "principle": "What varies between ERPs, stores and partners lives behind contracts that stay fixed.",
+  "gate": "Can you say what an integration is entitled to claim about a settlement batch (understood, sent, acknowledged or confirmed) before you know which mapping table, simulator or ledger carries the claim? Explain the contracts first. Then the mechanics show which obligation each one satisfies and what evidence shows it worked.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "How does a business integrate another vendor's system without rebuilding identity, transports and reconciliation every time?",
+      "paragraphs": [
+        "The answer begins with what each boundary owns, not with the vendor's interface.",
+        "An integration is a set of governed boundaries. One translates the identifiers a legacy system uses. One states what the partner accepts and confirms. One shows what a local stand-in has and has not proven. One compares what both companies recorded.",
+        "A boundary advances only when its contract is satisfied, and what changes from one vendor to the next is kept in data behind a contract that stays the same."
+      ],
+      "invariant": {
+        "title": "What stays fixed",
+        "terms": [
+          "Identity",
+          "Contract",
+          "Evidence"
+        ],
+        "paragraphs": [
+          "The case study states two rules that this module applies. The same logical submission has a stable business identity. A settled or reconciled status requires evidence from the governing source, not an inference in the UI or a cached value.",
+          "Whatever varies between one ERP, store or partner and the next is held in a mapping or a partner contract behind those rules, so supporting another vendor does not rewrite them."
+        ]
+      }
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "A regional retailer collects end-of-day settlement batches from its stores and passes them to a settlement partner. Each batch has to be identified, accepted or rejected, and later reconciled against the partner's confirmation.",
+        "The stores and ERP systems name things their own way. The partner may not be ready when the business wants to start building. When it is ready, it confirms a batch some time after it acknowledges it.",
+        "The integration has to say what it knows about each batch, and no more."
+      ],
+      "distinctions": [
+        {
+          "term": "Acknowledged",
+          "text": "does not mean confirmed. The case study is explicit that a partner's acknowledgment isn't its confirmation."
+        },
+        {
+          "term": "Simulated",
+          "text": "does not mean qualified against the live partner."
+        },
+        {
+          "term": "Mapped",
+          "text": "does not mean that no meaning was lost in the mapping."
+        },
+        {
+          "term": "A 200 response",
+          "text": "does not mean both companies agree on a settlement."
+        }
+      ],
+      "closing": "Those meanings come from the governing contracts and the policy behind them."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before designing behavior",
+      "items": [
+        {
+          "id": "mapping",
+          "name": "Identifier mapping",
+          "obligation": "Translate a legacy identifier into its canonical identifier, or refuse to",
+          "dispositions": [
+            "Mapped",
+            "ambiguous",
+            "lossy",
+            "unmappable"
+          ],
+          "owner": "The mapping kept for each store or ERP system, apart from the canonical contract.",
+          "input": "An identifier from a legacy store or ERP system.",
+          "evidence": "A reversible mapping table, and a test that an unmappable input is refused.",
+          "policy": "The mapping policy: one legacy identifier maps to one canonical identifier, and back."
+        },
+        {
+          "id": "canonical",
+          "name": "Canonical contract",
+          "obligation": "Admit only a submission in the one shape the business defines",
+          "dispositions": [
+            "Admitted",
+            "refused"
+          ],
+          "owner": "The business that defines the canonical contract.",
+          "input": "A submission whose identifiers the mapping has already translated.",
+          "evidence": "The submission's conformance to the canonical contract, and the stable identity it carries.",
+          "policy": "The canonical contract, including its rule that one logical submission has one business identity."
+        },
+        {
+          "id": "contract",
+          "name": "Partner contract",
+          "obligation": "State what the partner accepts and what it confirms, so a simulator and the live partner can both be held to it",
+          "dispositions": [
+            "Submitted",
+            "acknowledged",
+            "confirmed",
+            "rejected"
+          ],
+          "owner": "The business's definition of the partner's input and confirmed response.",
+          "input": "A canonical submission, sent to the partner or to its simulator.",
+          "evidence": "The partner's answer, matched against the input and the confirmed response the contract describes.",
+          "policy": "The partner contract: one exact description that the simulator and the live partner must each meet."
+        },
+        {
+          "id": "simulation",
+          "name": "Simulator qualification",
+          "obligation": "Say what the local simulator has shown about the live partner, and what it has not",
+          "dispositions": [
+            "Qualified",
+            "gaps listed",
+            "unqualified"
+          ],
+          "owner": "The team that builds the simulator and its error fixtures.",
+          "input": "The simulator's responses and error fixtures, with the partner contract they answer to.",
+          "evidence": "A simulation-to-live qualification gap list, and the exact contract both must meet.",
+          "policy": "The qualification policy for moving from the simulator to the live partner."
+        },
+        {
+          "id": "ledger",
+          "name": "Reconciliation ledger",
+          "obligation": "Compare the outbound submission, the partner's acknowledgment and its final confirmation",
+          "dispositions": [
+            "Agreed",
+            "awaiting confirmation",
+            "mismatch"
+          ],
+          "owner": "The business's reconciliation ledger.",
+          "input": "The outbound submission, the partner's acknowledgment and the partner's final confirmation.",
+          "evidence": "Each claim matched to its source, or a mismatch report naming the exact unsupported claim and its source.",
+          "policy": "The reconciliation policy: agreement needs the partner's confirmation, and a successful HTTP response is not that."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal state vocabulary. The business determines the actual vocabulary, obligations, applicability rules, and permitted transitions.",
+      "diagram": "i03-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "I03.1",
+          "unit": "I03.1",
+          "title": "Model a partner contract before connecting",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What can we implement while an external provider is not ready?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The business can build its own half now. The risk is that a local simulator answers instantly while the real provider requires eventual confirmation, so a simulated success gets read as a live one."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The partner contract boundary owns the description of the partner's input and its confirmed response. The local simulator and the live partner are both held to that one description."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The simulator qualification boundary owns what the simulator has not shown. Its evidence is a simulation-to-live gap list that names the exact contract both must meet."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Say exactly what the simulator has shown, and what only the live partner can show."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The partner contract's outcome supplies two next boundaries. The simulator answers deterministically, with error fixtures. The live partner confirms eventually."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "prompt": "Run the simulator on the partner input and on each error fixture, twice.",
+                  "expected": [
+                    "Each run returns the same answer as the one before, and each answer matches what the partner contract describes."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "prompt": "Compare the simulator's instant confirmation with a provider that confirms eventually.",
+                  "expected": [
+                    "The gap list records the timing difference, and the simulated result is not reported as live qualification."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "contract-fidelity",
+                    "qualification-gap"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "A deterministic simulator behind the same contract",
+                  "satisfies": [
+                    "contract-fidelity",
+                    "qualification-gap"
+                  ],
+                  "paragraphs": [
+                    "Start by describing the partner's input and its confirmed response. That description is the contract. You implement the simulator from it, with fixtures for its error cases.",
+                    "The simulator is deterministic: the same input gives the same answer, so a test of your half of the integration can be repeated exactly.",
+                    "What the simulator cannot do is behave like the provider's timing. One that answers instantly says nothing about a provider that requires eventual confirmation. The gap list names that difference, and the live partner is held to the same contract."
+                  ],
+                  "evidence": "The gap list names each behavior the simulator has not shown, and the contract it cites is the one the live partner must also meet.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "instant-simulator",
+                    "error-fixture"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say what a simulator has and has not shown, and which one contract holds both the simulator and the live partner."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "I03.2",
+          "unit": "I03.2",
+          "title": "Translate legacy identifiers without losing meaning",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Where should ERP and customer-specific variations live?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Two stores, or two ERP systems, name the same kind of thing in their own way. Whichever one a submission comes from, it must carry one stable business identity."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The identifier mapping boundary owns the translation from a legacy identifier to a canonical one. The canonical contract stays stable. What varies from one store or ERP lives in its mapping."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A mapping is admissible only if it can be reversed. If two old store identifiers normalize to one new identifier, nothing can tell them apart again, so the mapping is refused."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Admit a submission to the canonical contract only with an identifier that maps one to one."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The mapping's disposition is the canonical contract's input. A mapped identifier is admitted. An ambiguous, lossy or unmappable one never reaches the contract."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Two mappings",
+                  "prompt": "Put the mapping of one store or ERP beside the mapping of another, both behind the same canonical contract.",
+                  "expected": [
+                    "Both produce submissions the canonical contract admits, and nothing in the contract changes between them."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Unmappable input",
+                  "prompt": "Send an identifier the mapping table does not hold.",
+                  "expected": [
+                    "The input is refused as unmappable. It is not guessed and not passed through."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Two into one",
+                  "prompt": "Give two old store identifiers the same canonical identifier.",
+                  "expected": [
+                    "The mapping is refused as ambiguous, because the table cannot be reversed."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "identity-preservation",
+                    "stable-contract"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "A reversible mapping table behind the canonical contract",
+                  "satisfies": [
+                    "identity-preservation",
+                    "stable-contract"
+                  ],
+                  "paragraphs": [
+                    "Each store or ERP has its own mapping table from its legacy identifiers to the canonical ones. Supporting another system means adding a table. The canonical contract does not change.",
+                    "The table is reversible: from a canonical identifier you can recover the one legacy identifier it came from. That is how a mapping that sends two old identifiers to one new one is caught.",
+                    "An input the table does not hold is unmappable. Its test sends such an input and expects a refusal, not a guess."
+                  ],
+                  "evidence": "The mapping table gives every entry back as the legacy identifier it came from, and the unmappable-input test is refused with the identifier named.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "second-erp-mapping",
+                    "unmappable-input",
+                    "ambiguous-mapping"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to explain why a mapping that cannot be reversed is refused, and where a new store's or ERP's variation belongs."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "I03.3",
+          "unit": "I03.3",
+          "title": "Reconcile, don’t assume",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What proves both companies agree on a settlement?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The integration shows success because every HTTP request returned 200. That tells you each call was answered. It does not tell you the partner agrees about the settlement."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The reconciliation ledger boundary owns the comparison of three records: the outbound submission, the partner's acknowledgment and its final confirmation."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A settled or reconciled status needs evidence from the governing source, not an inference in the UI or a cached value."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Report an agreed settlement only when the submission, the acknowledgment and the final confirmation support it."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The partner contract's outcomes (submitted, acknowledged, confirmed) are the ledger's input. The ledger's disposition then supplies the status the business reports: agreed, awaiting confirmation or mismatch."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "No confirmation yet",
+                  "prompt": "Record an outbound submission and a partner acknowledgment, but no final confirmation.",
+                  "expected": [
+                    "The ledger holds the settlement as awaiting confirmation. It does not report it as agreed."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Only 200 responses",
+                  "prompt": "Return 200 for every request, then compare the success the integration reports with the ledger's records.",
+                  "expected": [
+                    "The mismatch report names the exact unsupported claim, success, and the source that does not support it."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "All three agree",
+                  "prompt": "Record the submission, the acknowledgment and the final confirmation, each agreeing with the others.",
+                  "expected": [
+                    "The ledger concludes agreed, and each of the three records is cited as its evidence."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "settlement-agreement"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "A ledger of what was sent, acknowledged and confirmed",
+                  "satisfies": [
+                    "settlement-agreement"
+                  ],
+                  "paragraphs": [
+                    "The ledger keeps one entry per claim, each from its own source: the submission the business sent, the acknowledgment the partner returned and the confirmation the partner finally gave.",
+                    "It compares those entries instead of trusting any one of them. A partner's acknowledgment is not its confirmation, and a successful HTTP response is neither.",
+                    "When the entries do not agree, the ledger produces a mismatch report. The report names the unsupported claim and the source it was claimed from, instead of showing success."
+                  ],
+                  "evidence": "The mismatch report for the run that only returned 200 names the success claim as unsupported and shows that no confirmation entry exists.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "acknowledged-only",
+                    "http-200-success",
+                    "all-three-agree"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to name the exact claim a ledger cannot support, and the source that would have to supply it."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-i03",
+        "realizes": {
+          "legacy": "legacy",
+          "mapping": "mapping",
+          "canonical": "canonical",
+          "ledger": "ledger",
+          "live": "partner",
+          "contract": "contract",
+          "simulator": "simulation"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Report the agreed state of a partner settlement",
+      "name": "Reconcile a batch from its submission, acknowledgment and confirmation",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a batch submitted under the canonical contract, with the partner's acknowledgment and final confirmation recorded"
+        },
+        {
+          "keyword": "When",
+          "text": "the settlement is reconciled"
+        },
+        {
+          "keyword": "Then",
+          "text": "the ledger reports it as agreed only when all three records support it"
+        },
+        {
+          "keyword": "And",
+          "text": "any unsupported claim appears in a mismatch report with its source"
+        }
+      ],
+      "paragraphs": [
+        "The scenario starts after identifier mapping and the partner contract have done their work. It keeps one bounded responsibility, the comparison, and produces either an agreement or an explicit non-agreement.",
+        "A successful HTTP response is not the evidence this scenario's `Then` needs. It is at most part of the outbound submission's record."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Interactive integration laboratory",
+      "slug": "i03-enterprise-erp-integration-laboratory",
+      "lede": "The learner runs the same integration under different conditions.",
+      "paragraphs": [
+        "Each exercise uses the same boundaries: identifier mapping, the canonical contract, the partner contract, the simulator and the ledger.",
+        "What varies is the input condition, the evidence each boundary receives and the disposition its contract requires."
+      ],
+      "fixture": "A store's end-of-day settlement batch is mapped, submitted to a settlement partner and reconciled against the partner's confirmation.",
+      "conditions": [
+        {
+          "id": "instant-simulator",
+          "condition": "The simulator confirms instantly; the provider confirms eventually",
+          "observable": "The gap list names the timing difference, and the simulated result is not reported as live",
+          "boundary": "simulation",
+          "disposition": "gaps listed",
+          "proof": [
+            "qualification-gap"
+          ],
+          "taught": "I03.1"
+        },
+        {
+          "id": "error-fixture",
+          "condition": "The partner input is one the contract rejects",
+          "observable": "The simulator returns the error fixture the contract describes, the same on every run",
+          "boundary": "contract",
+          "disposition": "rejected",
+          "proof": [
+            "contract-fidelity"
+          ],
+          "taught": "I03.1"
+        },
+        {
+          "id": "second-erp-mapping",
+          "condition": "A second store or ERP maps to the same canonical contract",
+          "observable": "Both mappings give submissions the canonical contract admits, with no change to the contract",
+          "boundary": "canonical",
+          "disposition": "Admitted",
+          "proof": [
+            "stable-contract",
+            "identity-preservation"
+          ],
+          "taught": "I03.2"
+        },
+        {
+          "id": "unmappable-input",
+          "condition": "An identifier has no entry in the mapping table",
+          "observable": "The input is refused with its identifier named, not guessed",
+          "boundary": "mapping",
+          "disposition": "unmappable",
+          "proof": [
+            "identity-preservation"
+          ],
+          "taught": "I03.2"
+        },
+        {
+          "id": "ambiguous-mapping",
+          "condition": "Two old store identifiers normalize to one canonical identifier",
+          "observable": "The mapping is refused and neither identifier reaches the canonical contract",
+          "boundary": "mapping",
+          "disposition": "ambiguous",
+          "proof": [
+            "identity-preservation"
+          ],
+          "taught": "I03.2"
+        },
+        {
+          "id": "acknowledged-only",
+          "condition": "The partner acknowledges the batch; its final confirmation has not arrived",
+          "observable": "The settlement is held as awaiting confirmation, not reported as agreed",
+          "boundary": "ledger",
+          "disposition": "awaiting confirmation",
+          "proof": [
+            "settlement-agreement"
+          ],
+          "taught": "I03.3"
+        },
+        {
+          "id": "http-200-success",
+          "condition": "Every HTTP request returned 200, and no confirmation exists",
+          "observable": "A mismatch report names the unsupported success claim and its source",
+          "boundary": "ledger",
+          "disposition": "mismatch",
+          "proof": [
+            "settlement-agreement"
+          ],
+          "taught": "I03.3"
+        },
+        {
+          "id": "all-three-agree",
+          "condition": "The submission, the acknowledgment and the confirmation agree",
+          "observable": "The settlement is reported as agreed, citing all three records",
+          "boundary": "ledger",
+          "disposition": "Agreed",
+          "proof": [
+            "settlement-agreement"
+          ],
+          "taught": "I03.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is something you cause on purpose: give the simulator an instant answer where the provider would confirm later, feed the mapping two old identifiers that normalize to one, send an identifier the table does not hold, or return 200 with no confirmation recorded.",
+          "Then you watch which boundary decides it and what the business is told. Chaos engineering describes the practice of deliberately injecting realistic failures to see how a system responds."
+        ],
+        "references": [
+          "principles-of-chaos-engineering"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "The learner should be able to inspect the declared contract and the evidence each boundary received.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "contract-fidelity",
+          "name": "Contract fidelity",
+          "text": "The simulator and the live partner are each held to the same stated partner contract."
+        },
+        {
+          "id": "qualification-gap",
+          "name": "Qualification gap",
+          "text": "What a simulator has not shown about the live partner is listed, never assumed."
+        },
+        {
+          "id": "stable-contract",
+          "name": "Stable contract",
+          "text": "A variation between ERPs, stores or partners changes its own mapping or partner contract, never the canonical contract the business relies on."
+        },
+        {
+          "id": "identity-preservation",
+          "name": "Identity preservation",
+          "text": "A mapping never merges two identifiers into one, and an input it cannot map is refused, not guessed."
+        },
+        {
+          "id": "settlement-agreement",
+          "name": "Settlement agreement",
+          "text": "A settlement is reported as agreed only when the submission, the acknowledgment and the confirmation support it, and an unsupported claim is named with its source."
+        }
+      ],
+      "paragraphs": [
+        "Each obligation is exercised by at least one laboratory condition, so it is shown on an input and not only declared.",
+        "A test of a simulator, a mapping table or a ledger shows what that test exercised. A claim about the live partner needs evidence from the live partner."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Another vendor, store or ERP system will arrive with its own identifiers and its own contract.",
+        "Each variation has a place. A new store's or ERP's identifiers go in its own mapping. A new partner's input and confirmed response go in its own partner contract. The canonical contract and the ledger's comparison stay as they are.",
+        "That is the benefit the module is for: business teams can integrate another vendor without rebuilding identity, transports and reconciliation every time.",
+        "When a condition appears that no declared disposition covers, the organization decides what it means for the business and revises the declaration that owns it, through the same governed lifecycle."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "The learner can integrate another vendor by writing its partner contract and a simulator, and by mapping its identifiers behind a stable canonical contract. The learner can then show from a reconciliation ledger what both companies agree on.",
+      "measure": "The measure of success is not that every request returned 200. It is whether the integration reports only the agreement its evidence supports, and names the claim it cannot support."
+    }
+  ]
+}

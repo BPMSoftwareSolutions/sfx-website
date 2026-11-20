@@ -1,11 +1,5 @@
 {
   "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
   "diagram": "module-m01",
-  "objects": {
-    "consumers": "client",
-    "seam": "router",
-    "erp": "legacy",
-    "new-read": "service",
-    "schema": "schema"
-  }
+  "objects": { "consumers": "client", "seam": "router", "erp": "legacy", "new-read": "service", "schema": "schema" }
 }

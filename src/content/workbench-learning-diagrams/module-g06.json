@@ -2,13 +2,15 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-g06",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["G06.1", "G06.2", "G06.3"] },
+  "derivedFrom": {
+    "units": ["G06.1", "G06.2", "G06.3"]
+  },
   "title": "Terraform Resource Governance",
   "subtitle": ["Drift", "Tests", "Modules"],
   "groups": [
-    { "id": "plan", "label": "Change and review", "icon": "document", "nodes": ["team", "module", "plan", "record"] },
-    { "id": "real", "label": "Real infrastructure", "icon": "cloud", "nodes": ["test", "approval", "resources"] },
-    { "id": "direct", "label": "Direct change", "icon": "browser", "nodes": ["console"] }
+    { "id": "plan", "label": "Change and review", "icon": "document", "nodes": ["team", "module", "plan", "record"], "means": "category" },
+    { "id": "real", "label": "Real infrastructure", "icon": "cloud", "nodes": ["test", "approval", "resources"], "means": "category" },
+    { "id": "direct", "label": "Direct change", "icon": "browser", "nodes": ["console"], "means": "category" }
   ],
   "nodes": [
     { "id": "team", "label": "Product team", "icon": "users", "at": [0, 0] },
@@ -21,13 +23,13 @@
     { "id": "console", "label": "Console edit", "icon": "browser", "at": [2, 3] }
   ],
   "edges": [
-    { "id": "request", "from": "team", "to": "module" },
-    { "id": "plan", "from": "module", "to": "plan" },
-    { "id": "reconcile", "from": "record", "to": "plan" },
-    { "id": "drift", "from": "resources", "to": "record", "label": { "text": "Observed drift", "icon": "eye" } },
-    { "id": "fix", "from": "console", "to": "resources" },
-    { "id": "test", "from": "test", "to": "approval" },
-    { "id": "apply", "from": "approval", "to": "resources" }
+    { "id": "request", "from": "team", "to": "module", "means": "invocation" },
+    { "id": "plan", "from": "module", "to": "plan", "means": "invocation" },
+    { "id": "reconcile", "from": "record", "to": "plan", "means": "evidence" },
+    { "id": "drift", "from": "resources", "to": "record", "label": { "text": "Observed drift", "icon": "eye" }, "means": "evidence" },
+    { "id": "fix", "from": "console", "to": "resources", "means": "invocation" },
+    { "id": "test", "from": "test", "to": "approval", "means": "dependency" },
+    { "id": "apply", "from": "approval", "to": "resources", "means": "invocation" }
   ],
   "notes": [
     { "node": "module", "label": "unsafe inputs rejected", "icon": "shield-check" },

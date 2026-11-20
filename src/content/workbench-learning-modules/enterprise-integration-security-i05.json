@@ -1,0 +1,758 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "enterprise-integration-security",
+  "module": "I05",
+  "slug": "i05-zero-trust-data-protection",
+  "title": "Zero trust and data protection",
+  "path": "Enterprise Integration & Reliability",
+  "principle": "Every credential, request and log line crosses a boundary that checks it for itself, and no boundary borrows another's check.",
+  "gate": "Can you explain why a compromised Pod, a service on the same network and a debug log cannot reach more than their contracts allow, before you know what Workload Identity Federation, mutual TLS or OpenTelemetry is? Explain the obligations first. Then the mechanics show which boundary each one serves and what evidence proves it worked.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "How does a settlement service protect its data when its credentials, its callers and its logs each cross a boundary of their own?",
+      "paragraphs": [
+        "The answer begins with what each boundary is obliged to refuse, not with the product that refuses it.",
+        "A workload that reaches Cloud Storage, a service that answers another service, and a trace that records the call are three different crossings. Each one has its own admitted input, its own evidence and its own governing policy.",
+        "A crossing advances only when its own evidence satisfies its own contract. Evidence from a neighbouring crossing does not count, however trustworthy that neighbour is."
+      ],
+      "invariant": {
+        "title": "The invariant",
+        "terms": [
+          "Identity",
+          "Permission",
+          "Telemetry"
+        ],
+        "paragraphs": [
+          "The retail settlement case states the rule this module serves: personal or financial information is not disclosed to unauthorized clients or emitted into general-purpose telemetry.",
+          "It states the rule beside it as well: only a valid, authorized submission is accepted, and accepting a request does not mean settling funds."
+        ]
+      }
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "Your settlement service runs as a workload on GKE. It stores and reads objects in Cloud Storage, it answers calls from other services inside the cluster, and it writes settlement data for each tenant.",
+        "Every one of those calls leaves traces and audit logs. Operators read them during an incident, so they have to say enough to investigate and nothing that would make the incident worse."
+      ],
+      "distinctions": [
+        {
+          "term": "Identified",
+          "text": "does not mean permitted. Google says that enabling Workload Identity Federation grants a workload no additional IAM permissions; you still write the allow policies."
+        },
+        {
+          "term": "Inside the cluster",
+          "text": "does not mean authorized to write another tenant's settlement."
+        },
+        {
+          "term": "Traced",
+          "text": "does not mean every field of the call may be captured."
+        }
+      ],
+      "closing": "Which claim each check may make comes from the module's policies. The briefs below name the evidence each one needs."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing the mechanisms",
+      "items": [
+        {
+          "id": "identity",
+          "name": "Workload identity",
+          "obligation": "Give each workload an identity of its own, with no key shipped inside its container",
+          "dispositions": [
+            "Identity issued",
+            "refused",
+            "unresolved"
+          ],
+          "owner": "The cluster's workload identity federation, so that teams do not manage long-lived keys.",
+          "input": "A credential request from a running workload.",
+          "evidence": "The short-lived credential flow that issues the workload's identity, and the absence of a service-account key in the container.",
+          "policy": "The workload identity policy: which workload may act as which identity."
+        },
+        {
+          "id": "storage",
+          "name": "Storage permission",
+          "obligation": "Allow the workload only the object operations it requires",
+          "dispositions": [
+            "Allowed",
+            "denied"
+          ],
+          "owner": "The IAM grants that Cloud Storage holds for the workload's identity.",
+          "input": "A storage request made with the workload's identity, naming one object operation.",
+          "evidence": "A grant matrix limited to the required object operations, and an authorization denial fixture for an operation outside it.",
+          "policy": "The least-privilege grant policy for the identity."
+        },
+        {
+          "id": "network",
+          "name": "Network path",
+          "obligation": "Decide whether a request may reach the service at all",
+          "dispositions": [
+            "Reachable",
+            "blocked"
+          ],
+          "owner": "The network controls around the cluster.",
+          "input": "A connection attempt from a caller, inside or outside the network.",
+          "evidence": "A negative request that is stopped before it reaches the service.",
+          "policy": "The network control policy."
+        },
+        {
+          "id": "service-identity",
+          "name": "Service identity",
+          "obligation": "Establish which service is calling",
+          "dispositions": [
+            "Identified",
+            "unidentified"
+          ],
+          "owner": "The receiving service, for the identity its callers present.",
+          "input": "A request that presents the calling service's identity.",
+          "evidence": "A negative request from a caller whose service identity is not admitted.",
+          "policy": "The service identity policy: which callers are known."
+        },
+        {
+          "id": "claims",
+          "name": "Token claims",
+          "obligation": "Establish what the presented token says about its caller",
+          "dispositions": [
+            "Valid",
+            "invalid"
+          ],
+          "owner": "The token verification step on the request path.",
+          "input": "A token that arrives with the request.",
+          "evidence": "A negative request whose token fails verification.",
+          "policy": "The token policy: which claims a request must carry."
+        },
+        {
+          "id": "authorization",
+          "name": "Domain authorization",
+          "obligation": "Decide whether this caller may do this to this tenant's settlement",
+          "dispositions": [
+            "Authorized",
+            "denied"
+          ],
+          "owner": "The settlement domain, which knows its tenants.",
+          "input": "A request with an established service identity and verified claims, naming a tenant's settlement and an operation.",
+          "evidence": "A negative request from a service that shares the VPC with the settlement service and holds no right to another tenant's data.",
+          "policy": "The settlement authorization policy."
+        },
+        {
+          "id": "telemetry",
+          "name": "Telemetry policy",
+          "obligation": "Keep the identifiers an investigation needs and leave forbidden sensitive fields out",
+          "dispositions": [
+            "Recorded",
+            "redacted",
+            "refused"
+          ],
+          "owner": "The service that emits the trace, audit log or incident capture.",
+          "input": "The attributes of a service call, its authentication details and its settlement data, before they are emitted.",
+          "evidence": "A redacted trace example, and tests that fail if a token or a sensitive payload is emitted.",
+          "policy": "The telemetry policy: the high-value identifiers to keep and the forbidden sensitive fields."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal vocabulary. The business and its security policy determine the actual obligations and the dispositions each boundary may conclude.",
+      "diagram": "i05-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "I05.1",
+          "unit": "I05.1",
+          "title": "Stop shipping credentials with containers",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "How does a GKE workload access Cloud Storage securely?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Your workload has to read and write objects in a bucket. The promise is that it does so with an identity of its own, and that a compromised Pod can do no more than that identity was granted."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Two boundaries own this step. The workload identity boundary decides which identity a workload runs as. Its admitted input is a credential request from the workload, never a key file that traveled in the container."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The storage permission boundary decides which object operations that identity may perform. An identity answers who is asking. Only the grants say what the caller may do."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Give the workload a short-lived identity, then allow it only the object operations it requires."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The identity boundary's outcome, an issued identity, is the input the storage permission boundary evaluates. If no identity is issued, there is nothing for storage to evaluate."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Operation outside the grant",
+                  "prompt": "Call Cloud Storage with the workload's identity for an object operation its grants do not include.",
+                  "expected": [
+                    "The storage permission boundary denies the operation, and the authorization denial fixture records the denial."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "The grant matrix",
+                  "prompt": "List the identity's IAM grants against the object operations the workload requires.",
+                  "expected": [
+                    "Every grant matches a required object operation, and none is broader."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "no-embedded-credential",
+                    "least-privilege"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Workload Identity Federation and least-privilege grants",
+                  "satisfies": [
+                    "no-embedded-credential",
+                    "least-privilege"
+                  ],
+                  "paragraphs": [
+                    "Workload Identity Federation for GKE gives each application in a cluster its own identity for calling Google Cloud APIs, without service account key files. The GKE metadata server intercepts a Pod's credential requests, which is the short-lived credential flow the investigation inspects.",
+                    "Compare that with an embedded service-account key. The key is a credential that ships with the container, so whoever can read the image or compromise the Pod holds it.",
+                    "Turning the feature on grants no IAM permission. The grants are the allow policies you write, and that is where least privilege lives: the grant matrix lists each grant beside the object operation the workload requires, and a grant with no operation beside it is a finding.",
+                    "A grant change is not instant. Google says granting or revoking access typically takes about a minute, and sometimes several minutes longer, so a denial fixture run right after a change can still see the old grants."
+                  ],
+                  "evidence": "The grant matrix shows only required object operations, and the denial fixture shows an operation outside them refused.",
+                  "references": [
+                    "gke-workload-identity",
+                    "storage-consistency"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "embedded-key",
+                    "out-of-grant"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to separate an identity from the permissions granted to it, and to show with a grant matrix and a denial fixture that a compromised Pod holds no more than its required object operations."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "I05.2",
+          "unit": "I05.2",
+          "title": "Private network is not permission",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Does being inside the cluster authorize a write?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Another service inside the cluster calls your settlement service. It is on the same private network. The promise to every tenant is that this alone gives it no right to read or change that tenant's settlement."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Four boundaries each own one question, and none answers another's. The network path decides whether the request can reach the service. The service identity boundary decides which service is calling. The token claims boundary decides what the presented token says."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The domain authorization boundary decides whether this caller may do this to this tenant's settlement. Passing an earlier check is not evidence for a later one, so each boundary needs its own admitted input and its own evidence."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Check the request at four separate boundaries, and let the write proceed only when each one has admitted it."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Each admitted request is the input to the next boundary. A refusal at any boundary is that boundary's disposition, and it is recorded there."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Build a defense-in-depth matrix with one negative request per boundary. Each request should be refused by the boundary it targets, not by one further along."
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Network path",
+                  "prompt": "Send a request from outside the allowed network path.",
+                  "expected": [
+                    "The network boundary blocks it before the service sees it."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Service identity",
+                  "prompt": "Send a request, over a path the network admits, from a caller whose service identity is not admitted.",
+                  "expected": [
+                    "The service identity boundary refuses it as unidentified."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Token claims",
+                  "prompt": "Send a request from a known service with a token that fails verification.",
+                  "expected": [
+                    "The token claims boundary refuses it as invalid, though the caller's service identity is known."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Domain authorization",
+                  "prompt": "Send a request from a known service, with a valid token, to read another tenant's settlement.",
+                  "expected": [
+                    "The domain authorization boundary denies it. Sharing the VPC gave the caller no right to that data."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "independent-checks",
+                    "tenant-isolation"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Network controls, service identity, OAuth claims and domain rules as four checks",
+                  "satisfies": [
+                    "independent-checks",
+                    "tenant-isolation"
+                  ],
+                  "paragraphs": [
+                    "The investigation compares network controls, service identity, OAuth claims and domain authorization as separate checks. The module lists mutual TLS among its mechanisms for the service identity check. The studio holds no published reference for it, so this lesson says nothing about how it behaves.",
+                    "A token check answers one question. Apigee's `OAuthV2` policy, for example, has a `VerifyAccessToken` operation that checks an access token before the request goes on. Apigee's reference does not tell you whether the caller may touch a given tenant's settlement, because that rule belongs to the settlement domain.",
+                    "That is why the domain authorization boundary stays its own check. A request that has passed the network, a known service identity and a valid token still has to be authorized for this tenant."
+                  ],
+                  "evidence": "The matrix holds one negative request per boundary, and each is refused by the boundary it targets.",
+                  "references": [
+                    "apigee-oauth"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "network-blocked",
+                    "unknown-caller",
+                    "bad-token",
+                    "other-tenant"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say which boundary refuses each negative request, and why passing an earlier check never stands in for a later one."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "I05.3",
+          "unit": "I05.3",
+          "title": "Observe without leaking secrets",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What should traces, audit logs and incident captures retain?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Operators need to see what a service call did. The promise is that they can, and that no bearer token or sensitive payload ends up in what they read."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The telemetry boundary admits the attributes of a service call, its authentication details and its settlement data, and decides which of them may be emitted."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Its policy names two lists. The high-value identifiers are kept. The forbidden sensitive fields are left out of every trace, audit log and incident capture."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Emit the identifiers an investigation needs, and none of the forbidden fields."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The telemetry boundary records what the boundaries before it decided. Its own disposition then decides what an operator can read afterward."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "A redacted trace",
+                  "prompt": "Make a service call that carries a bearer token and a settlement payload, then read its trace.",
+                  "expected": [
+                    "The trace keeps the high-value identifiers and carries neither the token nor the payload."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A token under debug logging",
+                  "prompt": "Turn on debug logging and emit a bearer token in a log line, then run the telemetry tests.",
+                  "expected": [
+                    "A test fails, so the token cannot ship in a log."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "telemetry-containment",
+                    "identifiers-retained"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Semantic conventions, high-value identifiers and redaction tests",
+                  "satisfies": [
+                    "telemetry-containment",
+                    "identifiers-retained"
+                  ],
+                  "paragraphs": [
+                    "OpenTelemetry's semantic conventions give common names to kinds of operations and data, so code, libraries and platforms describe their telemetry the same way. They name the attributes. Which of them this service may emit is a decision of the telemetry policy.",
+                    "The investigation has you define the high-value identifiers and the forbidden sensitive fields for service calls, authentication and settlement data. That definition is the policy. Incident captures are telemetry too, so it covers them as well.",
+                    "The redacted trace example and the tests that fail if a token or a sensitive payload is emitted are the policy's evidence. A trace that was merely recorded shows what was emitted, and it does not show that the policy held."
+                  ],
+                  "evidence": "The redacted trace example shows identifiers and no forbidden fields, and the redaction test fails when a token is emitted.",
+                  "references": [
+                    "otel-conventions"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "bearer-token-logged",
+                    "payload-in-trace"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to separate an identifier an investigation needs from a field the policy forbids, and to show with a test that the forbidden field is not emitted."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-i05",
+        "realizes": {
+          "workload": "workload",
+          "identity": "identity",
+          "storage": "storage",
+          "service": "authorization",
+          "data": "authorization",
+          "traces": "telemetry"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Protect a tenant's settlement data from a caller that only shares the network",
+      "name": "Refuse a write that rests on the network alone",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a service inside the cluster that shares the VPC with the settlement service"
+        },
+        {
+          "keyword": "When",
+          "text": "it requests a write to another tenant's settlement"
+        },
+        {
+          "keyword": "Then",
+          "text": "the request is refused by the boundary whose evidence is missing"
+        },
+        {
+          "keyword": "And",
+          "text": "the trace records the call's high-value identifiers and no token or sensitive payload"
+        }
+      ],
+      "paragraphs": [
+        "The request crosses four boundaries and then the telemetry boundary. Each retains one bounded responsibility and produces an admissible result or an explicit refusal.",
+        "A request that passes the network path is not thereby admitted by any later boundary. The network's answer is part of the input to the next check, and it never stands in for that check's own evidence."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Interactive zero-trust laboratory",
+      "slug": "i05-zero-trust-laboratory",
+      "lede": "You run the same circuit of boundaries under different negative cases.",
+      "paragraphs": [
+        "Each exercise uses the same boundaries. What varies is the credential, the caller, the token, the tenant and the field the telemetry carries.",
+        "A case passes when the boundary that owns it concludes the disposition its contract requires and the evidence supports that conclusion. A refusal is the correct result here."
+      ],
+      "fixture": "A settlement service on GKE reads objects in Cloud Storage, answers calls from other services inside the cluster and emits traces and audit logs.",
+      "conditions": [
+        {
+          "id": "embedded-key",
+          "condition": "A service-account key is shipped with the container",
+          "observable": "The key is refused as a credential, and the workload's access rests on its issued identity",
+          "boundary": "identity",
+          "disposition": "refused",
+          "proof": [
+            "no-embedded-credential"
+          ],
+          "taught": "I05.1"
+        },
+        {
+          "id": "out-of-grant",
+          "condition": "The workload asks for an object operation outside its grants",
+          "observable": "The operation is denied and the denial fixture records it",
+          "boundary": "storage",
+          "disposition": "denied",
+          "proof": [
+            "least-privilege"
+          ],
+          "taught": "I05.1"
+        },
+        {
+          "id": "network-blocked",
+          "condition": "A request arrives from outside the allowed network path",
+          "observable": "The request does not reach the service",
+          "boundary": "network",
+          "disposition": "blocked",
+          "proof": [
+            "independent-checks"
+          ],
+          "taught": "I05.2"
+        },
+        {
+          "id": "unknown-caller",
+          "condition": "A caller has no admitted service identity",
+          "observable": "The request is refused as unidentified although the network path admitted it",
+          "boundary": "service-identity",
+          "disposition": "unidentified",
+          "proof": [
+            "independent-checks"
+          ],
+          "taught": "I05.2"
+        },
+        {
+          "id": "bad-token",
+          "condition": "The request carries a token that fails verification",
+          "observable": "The request is refused as invalid although the caller's service identity is known",
+          "boundary": "claims",
+          "disposition": "invalid",
+          "proof": [
+            "independent-checks"
+          ],
+          "taught": "I05.2"
+        },
+        {
+          "id": "other-tenant",
+          "condition": "A service on the same VPC reads another tenant's settlement",
+          "observable": "The read is denied although the network, the service identity and the token were admitted",
+          "boundary": "authorization",
+          "disposition": "denied",
+          "proof": [
+            "tenant-isolation",
+            "independent-checks"
+          ],
+          "taught": "I05.2"
+        },
+        {
+          "id": "bearer-token-logged",
+          "condition": "Debug logging captures a bearer token",
+          "observable": "The token is not emitted, and the redaction test fails if it is",
+          "boundary": "telemetry",
+          "disposition": "refused",
+          "proof": [
+            "telemetry-containment"
+          ],
+          "taught": "I05.3"
+        },
+        {
+          "id": "payload-in-trace",
+          "condition": "A sensitive settlement payload reaches a trace",
+          "observable": "The trace keeps the high-value identifiers and drops the forbidden fields",
+          "boundary": "telemetry",
+          "disposition": "redacted",
+          "proof": [
+            "telemetry-containment",
+            "identifiers-retained"
+          ],
+          "taught": "I05.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is a negative case you cause on purpose: ship a key, ask for an operation outside the grant, send a request from outside the path, from an unknown caller, with a bad token or for another tenant's data, and emit a token or a payload into telemetry.",
+          "Then you watch which boundary decides the case and what the trace retains. The grant matrix, the denial fixture, the defense-in-depth matrix and the redacted trace example are the records you compare against."
+        ],
+        "references": []
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "The learner should be able to inspect the declared policy and the evidence each boundary produced.",
+        "The primary proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "no-embedded-credential",
+          "name": "No embedded credential",
+          "text": "A workload gets access through an identity issued to it, never through a key shipped with its container."
+        },
+        {
+          "id": "least-privilege",
+          "name": "Least privilege",
+          "text": "An identity holds only the grants its required operations need, and an operation outside them is denied."
+        },
+        {
+          "id": "independent-checks",
+          "name": "Independent checks",
+          "text": "Each boundary decides on its own evidence, and passing one check never stands in for another."
+        },
+        {
+          "id": "tenant-isolation",
+          "name": "Tenant isolation",
+          "text": "A caller that shares the network or the cluster still cannot read another tenant's settlement without domain authorization."
+        },
+        {
+          "id": "telemetry-containment",
+          "name": "Telemetry containment",
+          "text": "Traces, audit logs and incident captures carry no token and no forbidden sensitive field."
+        },
+        {
+          "id": "identifiers-retained",
+          "name": "Identifiers retained",
+          "text": "Telemetry keeps the high-value identifiers an investigation needs, so removing a secret does not remove the evidence."
+        }
+      ],
+      "paragraphs": [
+        "The briefs name the evidence: an authorization denial fixture, a grant matrix, a defense-in-depth matrix with one negative request per boundary, a redacted trace example and tests that fail if a token or sensitive payload is emitted.",
+        "Until they are run, each one is a declared requirement or a test definition. The receipt for a run names which, and a field nothing has established says it was not run."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every caller, credential or field will be anticipated in the first design. When a new one appears, the team asks which boundary owns it and what that boundary's contract should say.",
+        "A new workload gets an identity of its own and a grant limited to its required operations. A new caller is admitted at the service identity boundary and authorized by the domain. A new sensitive field joins the forbidden list, with a test that fails if it is emitted.",
+        "Each change follows the governed lifecycle: revise the policy, verify the change against the boundary's evidence and release it. The benefit for the teams that build on this is reusable trust and audit boundaries without every team managing long-lived keys."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can explain why a GKE workload reaches Cloud Storage with an identity of its own and no more than the grants it needs, why sharing a network authorizes nothing, and what traces and audit logs may keep. You can defend each answer with the evidence its boundary produces.",
+      "measure": "The measure of success is not whether a request succeeded. It is whether each boundary refused what its contract requires it to refuse, and whether the records say only what the policy allows."
+    }
+  ]
+}

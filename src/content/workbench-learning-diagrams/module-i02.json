@@ -2,12 +2,14 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-i02",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["I02.1", "I02.2", "I02.3"] },
+  "derivedFrom": {
+    "units": ["I02.1", "I02.2", "I02.3"]
+  },
   "title": "From Commit to Consumer",
   "subtitle": ["Commit", "Publish", "Consume"],
   "groups": [
-    { "id": "produce", "label": "Commit and publish", "icon": "database", "nodes": ["domain", "database", "outbox", "publisher"] },
-    { "id": "consume", "label": "Consume and read", "icon": "refresh", "nodes": ["consumer", "status", "customer"] }
+    { "id": "produce", "label": "Commit and publish", "icon": "database", "nodes": ["domain", "database", "outbox", "publisher"], "means": "category" },
+    { "id": "consume", "label": "Consume and read", "icon": "refresh", "nodes": ["consumer", "status", "customer"], "means": "category" }
   ],
   "nodes": [
     { "id": "domain", "label": "Domain service", "icon": "cube", "at": [0, 0] },
@@ -19,12 +21,12 @@
     { "id": "customer", "label": "Customer", "icon": "user", "at": [1, 1] }
   ],
   "edges": [
-    { "id": "commit", "from": "domain", "to": "database" },
-    { "id": "record", "from": "database", "to": "outbox" },
-    { "id": "relay", "from": "outbox", "to": "publisher" },
-    { "id": "deliver", "from": "publisher", "to": "consumer", "label": { "text": "At-least-once delivery", "icon": "bolt" } },
-    { "id": "apply", "from": "consumer", "to": "status" },
-    { "id": "read", "from": "status", "to": "customer" }
+    { "id": "commit", "from": "domain", "to": "database", "means": "invocation" },
+    { "id": "record", "from": "database", "to": "outbox", "means": "invocation" },
+    { "id": "relay", "from": "outbox", "to": "publisher", "means": "return" },
+    { "id": "deliver", "from": "publisher", "to": "consumer", "label": { "text": "At-least-once delivery", "icon": "bolt" }, "means": "event" },
+    { "id": "apply", "from": "consumer", "to": "status", "means": "invocation" },
+    { "id": "read", "from": "status", "to": "customer", "means": "return" }
   ],
   "notes": [
     { "node": "domain", "label": "state-transition events", "icon": "shield-check" },
@@ -32,7 +34,7 @@
     { "node": "status", "label": "stale transitions rejected", "icon": "x-circle" }
   ],
   "flows": [
-    { "id": "i02-1", "label": "I02.1 Which event does the customer actually care about?", "unit": "I02.1", "edges": ["commit", "record", "relay", "deliver", "apply", "read"] },
+    { "id": "i02-1", "label": "I02.1 Which event matters?", "unit": "I02.1", "edges": ["commit", "record", "relay", "deliver", "apply", "read"] },
     { "id": "i02-2", "label": "I02.2 Crash between commit and publish", "unit": "I02.2", "edges": ["commit", "record", "relay", "deliver"] },
     { "id": "i02-3", "label": "I02.3 Duplicate or reordered events", "unit": "I02.3", "edges": ["deliver", "apply"] }
   ]

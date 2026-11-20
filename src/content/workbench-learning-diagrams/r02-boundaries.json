@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "r02-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["R02.1", "R02.2", "R02.3"]
+  },
+  "title": "A JVM Diagnosis Across Its Boundaries",
+  "subtitle": ["Observe", "Explain", "Measure"],
+  "groups": [
+    { "id": "cpu", "label": "Profile the service", "icon": "gauge", "nodes": ["profile"], "means": "category" },
+    { "id": "diagnose", "label": "Explain and measure", "icon": "scale", "nodes": ["thread-state", "hypothesis", "change", "engineer"], "means": "category" },
+    { "id": "capture", "label": "Capture and protect", "icon": "shield-lock", "nodes": ["evidence-handling", "heap-evidence"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "profile", "label": "CPU evidence", "icon": "gauge", "at": [0, 1] },
+    { "id": "thread-state", "label": "Thread state", "icon": "branch", "at": [1, 0] },
+    { "id": "hypothesis", "label": "Cause hypothesis", "icon": "scale", "at": [1, 1] },
+    { "id": "change", "label": "Measured change", "icon": "gear", "at": [1, 2] },
+    { "id": "engineer", "label": "Engineer", "icon": "user", "at": [1, 3] },
+    { "id": "evidence-handling", "label": "Evidence handling", "icon": "shield-lock", "tone": "violet", "at": [2, 1] },
+    { "id": "heap-evidence", "label": "Heap evidence", "icon": "layers", "at": [2, 2] }
+  ],
+  "edges": [
+    { "id": "weigh", "from": "profile", "to": "hypothesis", "means": "evidence" },
+    { "id": "map", "from": "thread-state", "to": "hypothesis", "means": "evidence" },
+    { "id": "protect", "from": "heap-evidence", "to": "evidence-handling", "means": "invocation" },
+    { "id": "read", "from": "evidence-handling", "to": "hypothesis", "means": "evidence" },
+    { "id": "test", "from": "hypothesis", "to": "change", "means": "invocation" },
+    { "id": "report", "from": "change", "to": "engineer", "means": "return" }
+  ],
+  "notes": [
+    { "node": "thread-state", "label": "lock, I/O or executor?", "icon": "lock" },
+    { "node": "evidence-handling", "label": "who may read it?", "icon": "key" }
+  ],
+  "flows": [
+    { "id": "r02-1", "label": "R02.1 High CPU is not automatically a GC problem", "unit": "R02.1", "edges": ["weigh", "test", "report"] },
+    { "id": "r02-2", "label": "R02.2 Requests blocked without high CPU", "unit": "R02.2", "edges": ["map", "test", "report"] },
+    { "id": "r02-3", "label": "R02.3 Diagnose growth without leaking customer data", "unit": "R02.3", "edges": ["protect", "read", "test", "report"] }
+  ]
+}

@@ -1,0 +1,829 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "spring-bootcamp",
+  "module": "06",
+  "slug": "spring-06-conformance",
+  "title": "Modulith, tests and architecture conformance",
+  "principle": "A check supports only the claim it can see, so each declared boundary needs evidence that can see it.",
+  "gate": "Can you say which claim a green test supports before you name the framework that ran it? Work out the declared boundary and the evidence it requires first. Then the mechanics show which check supplies that evidence and which claims it leaves open.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "When the build is green, which claims about the code have actually been checked, and which have not?",
+      "paragraphs": [
+        "This module follows four changes to the consumer application. A module wants a neighbor's internal method. A regression could come from three places. A Host response is well formed but has an unverified balance. A rollout changes the environment the tests never used.",
+        "Start from the declared boundary, not from the tool. A boundary says what is supported, what input it admits and what evidence would show that it holds.",
+        "A test or a build counts only for the claim it can observe at that boundary. When a claim is out of its sight, the claim stays open and someone owes evidence for it."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The situation",
+      "paragraphs": [
+        "A teammate wants to reuse a method in a neighboring module. The method is public in Java, so the change compiles.",
+        "A regression could arise in request binding, transaction ordering or the gateway's response deadline. A Host response matches its published schema and the application keeps its original digest, yet the delivered business artifact has an unverified balance.",
+        "CI is green, and a rollout proposes a different datasource, runtime configuration and session authority."
+      ],
+      "distinctions": [
+        {
+          "term": "Public in Java",
+          "text": "does not mean part of another module's supported interface."
+        },
+        {
+          "term": "A passing test",
+          "text": "does not mean the test could see the claim."
+        },
+        {
+          "term": "A schema match",
+          "text": "does not mean the customer got the right answer."
+        },
+        {
+          "term": "A green build",
+          "text": "qualifies the code for review. It does not prove the resources and authority a deployment will use."
+        }
+      ],
+      "closing": "Each meaning comes from the boundary that owns the claim and the evidence its contract requires."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing a test",
+      "items": [
+        {
+          "id": "module-boundary",
+          "name": "Module boundary",
+          "obligation": "Admit only dependencies that go through a module's declared interface in the allowed direction",
+          "dispositions": [
+            "Allowed",
+            "rejected"
+          ],
+          "owner": "The module that owns the code, through the interface it declares.",
+          "input": "An import from one module into another, judged against the declared interface and dependency direction.",
+          "evidence": "The architecture test's result for those imports, in `ArchitectureTest.java`.",
+          "policy": "The declared module interface and the allowed dependency direction, as `docs/architecture.md` describes them."
+        },
+        {
+          "id": "test-boundary",
+          "name": "Test boundary",
+          "obligation": "Admit a test as evidence for a claim only when its fixture keeps real what the claim depends on",
+          "dispositions": [
+            "Admitted",
+            "refused",
+            "unresolved"
+          ],
+          "owner": "The engineer who chooses the test for each hypothesis.",
+          "input": "A hypothesis, such as request binding, transaction ordering or the gateway's response deadline, with the fixture offered for it.",
+          "evidence": "What the fixture keeps real, and the observation that would rule the hypothesis out.",
+          "policy": "The repository's fixtures: MVC, persistence and wire."
+        },
+        {
+          "id": "contract-check",
+          "name": "Contract check",
+          "obligation": "Establish that a Host answer has its published shape and that its stored bytes keep their original digest",
+          "dispositions": [
+            "Conforms",
+            "schema violation",
+            "digest mismatch"
+          ],
+          "owner": "The application, which checks the answer and keeps its digest.",
+          "input": "A Host response and the bytes the application stored from it.",
+          "evidence": "The comparison with the published schema, and the comparison of the stored bytes with the original digest.",
+          "policy": "The published schema and the digest the application kept."
+        },
+        {
+          "id": "execution-evidence",
+          "name": "Execution evidence",
+          "obligation": "Support a business claim, such as a balance, only with evidence from a party able to verify it",
+          "dispositions": [
+            "Verified",
+            "unverified"
+          ],
+          "owner": "The party able to verify the claim, which the schema check is not.",
+          "input": "The delivered business artifact and the claim made about it.",
+          "evidence": "A receipt that names the claim, the evidence behind it and who can verify it.",
+          "policy": "The business contract for the artifact's content."
+        },
+        {
+          "id": "deployment-readiness",
+          "name": "Deployment readiness",
+          "obligation": "Separate what a passing build qualifies from the evidence a rollout still owes",
+          "dispositions": [
+            "Qualified for review",
+            "needs rehearsal",
+            "needs provider or identity evidence"
+          ],
+          "owner": "The team proposing the rollout.",
+          "input": "A green build, and the rollout's datasource, runtime configuration and session authority.",
+          "evidence": "The fixtures behind the green tests, a rehearsal with the deployed configuration, and evidence from the provider or identity system.",
+          "policy": "What `docs/implementation-status.md` and `README.md` say about the repository's status and how it runs."
+        }
+      ],
+      "note": "These dispositions are illustrative, not a fixed vocabulary. The team sets the actual words and the evidence each boundary requires.",
+      "diagram": "spring-06-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "06.1",
+          "unit": "06.1",
+          "title": "Which dependencies do module boundaries allow?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which dependency is a module actually allowed to take on its neighbor?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A module wants to reuse a neighboring module's internal implementation because the method is already public in Java. The change compiles, so nothing in the editor tells you to stop."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The module boundary owns this decision. It judges an import against the declared interface and the allowed dependency direction. Java's `public` modifier is not part of that contract, because a module can own code that is public in Java and still keep it out of another module's supported interface."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Your first job is to find the declared interface and the allowed direction in the sources, `ArchitectureTest.java` and `docs/architecture.md`. Then say which import Spring Modulith sees as crossing the boundary."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Replace the rejected dependency with one the declared interface supports, and list the behavior that still needs a test."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "An allowed dependency does not end the work. The behavior behind it becomes the claim the test boundary decides about next, in 06.2."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Two dependencies",
+                  "prompt": "Draw the rejected dependency and the proposed one, each from the importing module to the code it reaches.",
+                  "expected": [
+                    "The rejected dependency reaches an implementation outside the neighbor's declared interface, and the dependency check reports it.",
+                    "The proposed dependency goes through the declared interface in the allowed direction."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "What the check leaves",
+                  "prompt": "List the behavior you still have to test after the dependency check passes.",
+                  "expected": [
+                    "The list names behavior the dependency check cannot observe, because that check judges which module depends on which and not what the code does."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "declared-interface"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "What Spring Modulith sees",
+                  "satisfies": [
+                    "declared-interface"
+                  ],
+                  "paragraphs": [
+                    "Java's `public` answers whether the compiler lets one class call another. Spring Modulith answers a different question: whether an import crosses into something the neighbor has not declared as its supported interface. The lesson turns on that difference.",
+                    "In `ArchitectureTest.java`, look for the check that runs over the modules. In `docs/architecture.md`, look for the direction the modules may depend on one another. The module diagram draws three of them: the web adapter, `WorkbenchService` and `HostGateway`."
+                  ],
+                  "evidence": "Your drawing names the rejected import as crossing a boundary and the proposed one as staying inside the declared interface, and your list of untested behavior is not empty.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "internal-import",
+                    "supported-dependency"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can name the declared interface and the allowed direction, and explain why an import that compiles can still be outside the supported interface."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "06.2",
+          "unit": "06.2",
+          "title": "Choose the right test boundary",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which test can actually see the claim you are making?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A regression could arise in request binding, transaction ordering or the gateway's response deadline. Each hypothesis points at a different place in the code."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The test boundary owns the choice of evidence. It admits a test for a claim only when the fixture keeps real what the claim depends on. A unit, load or live operations test answers a different question from a contract test, so the first thing to settle is the claim, not which test runs fastest."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Open `src/test/java/com/sidefx/consumer/web/WebJourneyTest.java` and read what that test keeps real and what it leaves out."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Choose one test for each hypothesis, and name what would rule it out and what must stay real in the fixture."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "An admitted claim supplies evidence about the code. A refused claim sends the question to a fixture that can see it. The wire fixture's observations are what the contract check in 06.3 reads."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "One row per fixture",
+                  "prompt": "Give one row for each fixture: MVC, persistence and wire. In each row, name the hypothesis it takes, the observation that would rule it out and what stays real.",
+                  "expected": [
+                    "Request binding sits in the MVC row, transaction ordering in the persistence row and the gateway's response deadline in the wire row.",
+                    "Each row explains why a simpler observation could not settle its question."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A simpler check",
+                  "prompt": "Someone offers a check that never touches the database as evidence for the transaction-ordering hypothesis.",
+                  "expected": [
+                    "The claim is refused for that check. It cannot see the order of the commit, so it cannot rule the hypothesis out."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "fixture-visibility"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Three fixtures, three questions",
+                  "satisfies": [
+                    "fixture-visibility"
+                  ],
+                  "paragraphs": [
+                    "The module diagram aims each fixture at one component. The MVC fixture drives the web adapter. The persistence fixture drives `WorkbenchService` and its commit to the consumer database. The wire fixture drives `HostGateway` toward the Host.",
+                    "In these tests the consumer database is H2 in memory and no live admission reaches the Host. A claim about either stays with the fixture that can see it, and none of these fixtures can see the live Host."
+                  ],
+                  "evidence": "Each row of your table names what its fixture keeps real, and its observation could actually fail if its hypothesis were true.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "binding-suspect",
+                    "unseen-ordering"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can match each claim to the test that can see it, and explain what a simpler test would leave unobserved."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "06.3",
+          "unit": "06.3",
+          "title": "Contract tests vs execution evidence",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which evidence supports each claim about a Host answer?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A Host response matches the published schema and the application keeps its original digest. The delivered business artifact still has an unverified balance."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Two boundaries answer here, and they claim different things. The contract check owns shape and integrity: the response matches the published schema, and the stored bytes match the digest the application kept."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The execution-evidence boundary owns the business claim. Someone able to verify the balance has to say it is right. A response body can match its schema and still give the customer the wrong answer."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Present the delivered artifact with the strength of evidence it has, not the strength of its schema match."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A conforming answer is the contract check's outcome, and it becomes the input to the execution-evidence boundary. That boundary then decides whether the balance is verified, and what the customer sees follows its disposition."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Changed bytes",
+                  "prompt": "Change one byte of a stored answer, then compare the stored bytes with the digest the application kept.",
+                  "expected": [
+                    "The comparison fails. The bytes are no longer the ones the application first kept."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Well formed, wrong balance",
+                  "prompt": "Take a response that matches the published schema but carries the wrong balance. Say which checks pass.",
+                  "expected": [
+                    "The schema check passes, and it claims only that the answer has the published shape.",
+                    "The balance stays unverified until a party able to verify it supplies evidence."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A sample receipt",
+                  "prompt": "Write a sample receipt for the delivered artifact and say what it proves.",
+                  "expected": [
+                    "The receipt names the claim, the evidence behind it and who can verify it. It proves no more than that evidence supports."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "contract-conformance",
+                    "claim-attribution"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Schema check, digest and receipt",
+                  "satisfies": [
+                    "contract-conformance",
+                    "claim-attribution"
+                  ],
+                  "paragraphs": [
+                    "A schema check compares a body with a published shape. A digest compares stored bytes with the bytes the application first kept. Neither looks at whether the balance is correct, because nothing in the shape or the bytes says so.",
+                    "`HostGatewayTest.java` is this lesson's source. Read it for what the gateway's tests compare. Mark which comparisons are about shape or integrity and which claims would need someone able to verify the balance."
+                  ],
+                  "evidence": "The sample receipt lists a schema match and an intact digest as evidence for shape and integrity, and lists the balance as unverified together with the party who could verify it.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "changed-bytes",
+                    "well-formed-answer",
+                    "unverified-balance"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can say what a schema match, an intact digest and a verified balance each establish, and you refuse to let one stand in for another."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "06.4",
+          "unit": "06.4",
+          "title": "When does a passing build prove too little?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What does a green build leave unproved about the place it ships to?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "CI is green. A rollout proposes a different datasource, runtime configuration and session authority."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The deployment-readiness boundary owns the step from a passing build to a rollout. A passing build can qualify the code for review. Deployment still needs evidence for the resources and authority it will actually use."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Start by reading the fixtures behind the green tests. Ask which combinations of datasource, configuration and session authority CI actually ran. The sources are `docs/implementation-status.md` and `README.md`."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Divide what the repository tests cover, what you would rehearse with the deployed configuration and what still needs evidence from the provider or the identity system."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "This is the last boundary in the circuit. It takes what the earlier boundaries established, a supported dependency, an admitted test and a verified or unverified artifact, as what the build can claim. It then names what the environment still has to supply."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Three lists",
+                  "prompt": "List what the repository tests cover, what you would rehearse with the deployed configuration and what still needs evidence from the provider or the identity system.",
+                  "expected": [
+                    "The first list holds only what the fixtures that CI actually ran can see.",
+                    "The second list holds the new datasource and runtime configuration, and the third holds the session authority and anything only the provider or identity system can confirm."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "The fixtures behind green",
+                  "prompt": "Read the fixtures behind the green tests and name the datasource and the Host access they used.",
+                  "expected": [
+                    "In these tests the consumer database is H2 in memory and no live admission reaches the Host, so a different datasource and the live Host stay unobserved."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "deployment-coverage"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Reading the fixtures behind a green build",
+                  "satisfies": [
+                    "deployment-coverage"
+                  ],
+                  "paragraphs": [
+                    "A green build reports that the tests passed against the fixtures they were given. Use `docs/implementation-status.md` and `README.md` to see what the repository says about its own status and how it runs, and set that beside the fixtures.",
+                    "For each change in the rollout, ask which fixture stood in for it in CI. A change with no stand-in is one the build did not observe, and rehearsing it with the deployed configuration is how you observe it."
+                  ],
+                  "evidence": "Your first list holds no changed resource or authority unless a fixture in CI actually used it.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "green-build",
+                    "new-resources",
+                    "new-authority"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can say what a green build qualifies, and name the evidence still owed for the datasource, the runtime configuration and the session authority."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "spring-module-06",
+        "realizes": {
+          "mvc": "test-boundary",
+          "persistence": "test-boundary",
+          "wire": "test-boundary",
+          "web": "module-boundary",
+          "workbench": "module-boundary",
+          "gateway": "module-boundary",
+          "database": "environment",
+          "host": "environment"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Say which claim a passing check supports",
+      "name": "Match each claim about a change to evidence that can see it",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a proposed change, a green build and the claims someone makes about the change"
+        },
+        {
+          "keyword": "When",
+          "text": "each claim is matched to the boundary that owns it"
+        },
+        {
+          "keyword": "Then",
+          "text": "every claim rests on evidence observed at its own boundary"
+        },
+        {
+          "keyword": "And",
+          "text": "any claim no repository test can see is named as needing evidence from the deployed environment, the provider or the identity system"
+        }
+      ],
+      "paragraphs": [
+        "The scenario stays the same when the claim changes. A dependency, a fixture, a response digest and a rollout are all claims, and each is matched to the boundary that can observe it."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Laboratory: what each check can see",
+      "slug": "spring-06-conformance-laboratory",
+      "lede": "You run the same circuit of boundaries under different conditions and read which boundary decides each one.",
+      "paragraphs": [
+        "Each condition uses the same circuit, from the module boundary to deployment readiness.",
+        "What varies is the claim, the fixture offered for it and the evidence at hand. A refusal, an unverified claim or a named gap can be the correct result."
+      ],
+      "fixture": "A proposed change to the consumer application, a green CI build, and a rollout to a different datasource, runtime configuration and session authority.",
+      "conditions": [
+        {
+          "id": "internal-import",
+          "condition": "A module imports a neighbor's internal class that is public in Java",
+          "observable": "The dependency check reports the import as outside the declared interface",
+          "boundary": "module-boundary",
+          "disposition": "rejected",
+          "proof": [
+            "declared-interface"
+          ],
+          "taught": "06.1"
+        },
+        {
+          "id": "supported-dependency",
+          "condition": "The proposed dependency goes through the declared interface",
+          "observable": "The direction is allowed, and the behavior behind it is listed as still to test",
+          "boundary": "module-boundary",
+          "disposition": "Allowed",
+          "proof": [
+            "declared-interface"
+          ],
+          "taught": "06.1"
+        },
+        {
+          "id": "binding-suspect",
+          "condition": "Request binding is the suspect",
+          "observable": "A fixture that keeps request handling real can rule the hypothesis out",
+          "boundary": "test-boundary",
+          "disposition": "Admitted",
+          "proof": [
+            "fixture-visibility"
+          ],
+          "taught": "06.2"
+        },
+        {
+          "id": "unseen-ordering",
+          "condition": "A check that never touches the database is offered for transaction ordering",
+          "observable": "The claim is refused for that check, because it cannot see the order of the commit",
+          "boundary": "test-boundary",
+          "disposition": "refused",
+          "proof": [
+            "fixture-visibility"
+          ],
+          "taught": "06.2"
+        },
+        {
+          "id": "changed-bytes",
+          "condition": "The stored bytes no longer match the digest the application kept",
+          "observable": "The comparison fails and the answer is not presented as the one first kept",
+          "boundary": "contract-check",
+          "disposition": "digest mismatch",
+          "proof": [
+            "contract-conformance"
+          ],
+          "taught": "06.3"
+        },
+        {
+          "id": "well-formed-answer",
+          "condition": "A response matches the published schema but carries the wrong balance",
+          "observable": "The schema check passes, and it claims only the published shape",
+          "boundary": "contract-check",
+          "disposition": "Conforms",
+          "proof": [
+            "contract-conformance",
+            "claim-attribution"
+          ],
+          "taught": "06.3"
+        },
+        {
+          "id": "unverified-balance",
+          "condition": "Nobody able to verify the balance has supplied evidence",
+          "observable": "The artifact is presented as unverified, with a receipt that names who could verify it",
+          "boundary": "execution-evidence",
+          "disposition": "unverified",
+          "proof": [
+            "claim-attribution"
+          ],
+          "taught": "06.3"
+        },
+        {
+          "id": "green-build",
+          "condition": "CI is green",
+          "observable": "The build is reported as qualifying the code for review, and nothing more",
+          "boundary": "deployment-readiness",
+          "disposition": "Qualified for review",
+          "proof": [
+            "deployment-coverage"
+          ],
+          "taught": "06.4"
+        },
+        {
+          "id": "new-resources",
+          "condition": "The rollout changes the datasource and runtime configuration",
+          "observable": "The change is listed for rehearsal with the deployed configuration, because no CI fixture stood in for it",
+          "boundary": "deployment-readiness",
+          "disposition": "needs rehearsal",
+          "proof": [
+            "deployment-coverage"
+          ],
+          "taught": "06.4"
+        },
+        {
+          "id": "new-authority",
+          "condition": "The rollout changes the session authority",
+          "observable": "The gap is named as needing evidence from the provider or identity system",
+          "boundary": "deployment-readiness",
+          "disposition": "needs provider or identity evidence",
+          "proof": [
+            "deployment-coverage"
+          ],
+          "taught": "06.4"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is a change you make on purpose to one claim, then check which boundary decides it. You import an internal class, offer a check that cannot see the claim, alter a stored byte, hand over a well-formed answer with an unverified balance, or name a rollout change that no fixture used.",
+          "Nothing here is run on this page. A receipt's observed disposition stays empty until someone runs the condition against the repository's tests and fills it in."
+        ],
+        "references": []
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to point at the declared boundary and at the evidence that observed it.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "declared-interface",
+          "name": "Declared interface",
+          "text": "A module depends on another only through its declared interface and in the allowed direction, whatever Java makes public."
+        },
+        {
+          "id": "fixture-visibility",
+          "name": "Fixture visibility",
+          "text": "A test counts as evidence for a claim only when its fixture keeps real what the claim depends on."
+        },
+        {
+          "id": "contract-conformance",
+          "name": "Contract conformance",
+          "text": "A response is shown to match its published schema and stored bytes to keep their original digest, and neither result is taken to support more than that."
+        },
+        {
+          "id": "claim-attribution",
+          "name": "Claim attribution",
+          "text": "Every claim presented to a user names the evidence behind it and who is able to verify it."
+        },
+        {
+          "id": "deployment-coverage",
+          "name": "Deployment coverage",
+          "text": "What the repository tests cover, what needs a rehearsal with the deployed configuration and what needs evidence from the provider or identity system stay separate."
+        }
+      ],
+      "paragraphs": [
+        "A dependency check and a test each record what their definition evaluates. An executed test shows what happened under its fixture's conditions, and nothing about conditions the fixture did not have.",
+        "Evidence that the deployed environment behaves as claimed has to come from that environment, the provider or the identity system."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "A new condition will turn up that this module did not anticipate: a different import pattern, a failure no fixture can see, or a rollout that changes something new.",
+        "Decide first which boundary owns the claim and what evidence its contract requires. The answer may be a new disposition, a new fixture, an added line in the declared interface or evidence from the environment.",
+        "Revise the declaration, verify the change with the checks it can affect, and admit the new version through the same lifecycle as any other change. A new tool is not needed to record that a claim was out of a test's sight."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can test whether the code, its service contracts and the evidence shown to users all respect the declared boundaries, and you can say which claim each check supports and which claim it leaves open.",
+      "measure": "The measure of success is not whether the build is green. It is whether every claim made about the change rests on evidence from a check that could see it."
+    }
+  ]
+}

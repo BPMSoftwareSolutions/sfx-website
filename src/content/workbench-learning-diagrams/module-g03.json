@@ -2,15 +2,17 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-g03",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["G03.1", "G03.2", "G03.3"] },
+  "derivedFrom": {
+    "units": ["G03.1", "G03.2", "G03.3"]
+  },
   "title": "Spanner as an Authoritative Store",
   "subtitle": ["Claim", "Isolation", "Emulator"],
   "description": "Two callers compete to move a claim from READY to SUBMITTING in Spanner; the remote provider is invoked outside that transaction. A report reads Spanner through a read-only snapshot or a stale read. Contract tests run against the Spanner emulator, which leaves IAM and production contention unproven.",
   "groups": [
-    { "id": "read-only", "label": "Read-only work", "icon": "eye", "nodes": ["report"], "detail": "(snapshot or stale read)" },
-    { "id": "read-write", "label": "Read-write work", "icon": "lock", "nodes": ["spanner", "callers"] },
-    { "id": "outside", "label": "Outside the transaction", "icon": "globe", "nodes": ["provider"] },
-    { "id": "local-testing", "label": "Local testing", "icon": "terminal", "nodes": ["tests", "emulator"] }
+    { "id": "read-only", "label": "Read-only work", "icon": "eye", "nodes": ["report"], "detail": "(snapshot or stale read)", "means": "category" },
+    { "id": "read-write", "label": "Read-write work", "icon": "lock", "nodes": ["spanner", "callers"], "means": "category" },
+    { "id": "outside", "label": "Outside the transaction", "icon": "globe", "nodes": ["provider"], "means": "category" },
+    { "id": "local-testing", "label": "Local testing", "icon": "terminal", "nodes": ["tests", "emulator"], "means": "category" }
   ],
   "nodes": [
     { "id": "report", "label": "Report", "icon": "document", "at": [0, 0] },
@@ -21,10 +23,10 @@
     { "id": "emulator", "label": "Spanner emulator", "icon": "chip", "at": [2, 1] }
   ],
   "edges": [
-    { "id": "compete", "from": "callers", "to": "spanner" },
-    { "id": "invoke", "from": "callers", "to": "provider" },
-    { "id": "read", "from": "spanner", "to": "report" },
-    { "id": "test", "from": "tests", "to": "emulator" }
+    { "id": "compete", "from": "callers", "to": "spanner", "means": "invocation" },
+    { "id": "invoke", "from": "callers", "to": "provider", "means": "invocation" },
+    { "id": "read", "from": "spanner", "to": "report", "means": "return" },
+    { "id": "test", "from": "tests", "to": "emulator", "means": "invocation" }
   ],
   "notes": [
     { "node": "spanner", "label": "READY to SUBMITTING", "icon": "lock" },

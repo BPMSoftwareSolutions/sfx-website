@@ -1,0 +1,752 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "gcp-platform-engineering",
+  "module": "G06",
+  "slug": "g06-terraform-resource-governance",
+  "title": "Terraform and resource governance",
+  "principle": "A change to cloud infrastructure is trusted only when its owner, its plan and its test evidence were on record before it took effect.",
+  "gate": "Can you say who owns a resource's state, and what a test did to the cloud, before you open any Terraform? State the obligation and the evidence first. Then the mechanics show which Terraform feature satisfies each obligation and what proves it worked.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "When a team changes cloud infrastructure, what is the platform entitled to say about that change: who owns the resource's state, whether a test touched real resources, and whether a requested environment is safe to create?",
+      "paragraphs": [
+        "The answer begins with the change's obligations, not with Terraform's commands.",
+        "Each kind of change crosses a governed boundary. Each boundary has an owner, the input it admits, the evidence it needs and the dispositions it may conclude.",
+        "A change advances only when its boundary's contract is satisfied. When it is not, the condition stays visible and the next scenario deals with it."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The platform situation",
+      "paragraphs": [
+        "A platform team offers environment creation as a product. Product teams ask for environments, the platform plans them with Terraform, and the team that owns a resource owns changes to it.",
+        "Then ordinary pressure arrives. Someone fixes an outage by editing a synthetic network rule directly in the console. Someone else runs a Terraform test in a production account, believing it only reads. A third team asks for an environment from a module that was written to be broadly reusable.",
+        "None of these people is careless. Each one needs to know what the platform can truthfully say about the change they are making."
+      ],
+      "distinctions": [
+        {
+          "term": "Desired",
+          "text": "is what the configuration says should exist. It is not what exists."
+        },
+        {
+          "term": "Observed",
+          "text": "is what the resource looks like now, including any console edit. It is not what anyone approved."
+        },
+        {
+          "term": "Approved",
+          "text": "is an exception someone with authority has recorded. An edit that stopped an outage is not an approval."
+        },
+        {
+          "term": "Tested",
+          "text": "means a test ran in a known mode. A passing test does not say whether it created real resources."
+        }
+      ],
+      "closing": "Which of these an organization treats as authoritative comes from its policy. Each boundary below asks for it by name."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before writing any Terraform",
+      "items": [
+        {
+          "id": "drift",
+          "name": "Drift decision",
+          "obligation": "Decide what a resource that differs from its configuration becomes",
+          "dispositions": [
+            "Matches configuration",
+            "Approved exception",
+            "To be reconciled",
+            "Unresolved"
+          ],
+          "owner": "The team that owns the resource's configuration.",
+          "input": "The desired configuration, the resource's observed state and any approved exceptions.",
+          "evidence": "A decision record for the resource, here a synthetic network rule.",
+          "policy": "The policy on exceptions to the declared configuration."
+        },
+        {
+          "id": "plan",
+          "name": "Reconciliation plan",
+          "obligation": "Explain every resource a change would alter before anything is applied",
+          "dispositions": [
+            "Explained",
+            "unexplained",
+            "blocked"
+          ],
+          "owner": "The team that proposes the change, with its reviewer.",
+          "input": "The configuration or module request being planned and, where one applies, the drift decision.",
+          "evidence": "A plan that accounts for each resource it would change.",
+          "policy": "The change review policy."
+        },
+        {
+          "id": "test",
+          "name": "Test classification",
+          "obligation": "State which mode a test ran in and whether it created any external resources",
+          "dispositions": [
+            "Plan only",
+            "mocked",
+            "real resources created",
+            "unclassified"
+          ],
+          "owner": "The team that runs the test.",
+          "input": "A test file and the mode each of its `run` blocks uses.",
+          "evidence": "A classification that states whether any external resources were created.",
+          "policy": "The test classification policy."
+        },
+        {
+          "id": "approval",
+          "name": "Real-resource approval",
+          "obligation": "Permit a test that creates short-lived real resources only with explicit approval",
+          "dispositions": [
+            "Approved",
+            "refused",
+            "pending"
+          ],
+          "owner": "The owner of the account the test would run in.",
+          "input": "A request to run a test that creates real resources, naming the account and how what it creates is cleaned up.",
+          "evidence": "A recorded approval for that test in that account.",
+          "policy": "The policy on tests that create real resources."
+        },
+        {
+          "id": "module",
+          "name": "Module contract",
+          "obligation": "Admit only the requests the module is designed to make safe",
+          "dispositions": [
+            "Accepted",
+            "unknown input rejected",
+            "unsafe combination rejected"
+          ],
+          "owner": "The platform team that publishes the module.",
+          "input": "A product team's request: region, workload class, network isolation, budget and ownership.",
+          "evidence": "The module contract, the negative inputs it rejects and the expected plan for an accepted request.",
+          "policy": "The platform's rules for which input combinations a module allows."
+        },
+        {
+          "id": "permissions",
+          "name": "Permission review",
+          "obligation": "Review every permission a module adds to a workload",
+          "dispositions": [
+            "No added permissions",
+            "approved",
+            "rejected"
+          ],
+          "owner": "The reviewer of the module's permissions.",
+          "input": "The expected plan, read for the permissions it would grant.",
+          "evidence": "A review of the additional permissions the plan adds.",
+          "policy": "The policy on the permissions a workload may hold."
+        }
+      ],
+      "note": "These dispositions are illustrative, not a Terraform vocabulary. The platform's policy sets the actual names, and which actor may approve what.",
+      "diagram": "g06-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "G06.1",
+          "unit": "G06.1",
+          "title": "Who owns the infrastructure state?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Should a console edit survive the next Terraform plan?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A direct console fix prevents an outage on a synthetic network rule. The rule now differs from its configuration, and the next apply will overwrite the fix without a word unless someone decides otherwise."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The drift decision boundary owns this. The team that owns the rule's configuration decides what the rule becomes, using the desired configuration, the observed state and any approved exceptions. The evidence is a decision record for the rule."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The contract does not say the console edit is wrong. The fix may be exactly what the rule should be. It requires that someone with authority says so, on the record, before the plan reconciles anything."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Settle what the rule is meant to be before planning reconciliation, so the plan can explain every resource it changes."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The drift decision's disposition supplies the reconciliation plan. An approved exception lets the plan explain the rule as intended. A rule that is to be reconciled appears in the plan as a change."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "A console edit with no decision",
+                  "prompt": "Compare the configuration, the rule as it is now and the approved exceptions. No exception covers the edit. Ask what the next plan does with the rule.",
+                  "expected": [
+                    "The difference is recorded, the rule is to be reconciled, and the plan lists it as a changed resource instead of overwriting it silently."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A plan with an unrecorded change",
+                  "prompt": "Produce a plan that changes a resource the decision record does not mention.",
+                  "expected": [
+                    "The plan is unexplained for that resource and is not offered for apply until the change is accounted for."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "state-ownership",
+                    "change-explained"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Where a console edit becomes visible",
+                  "satisfies": [
+                    "state-ownership",
+                    "change-explained"
+                  ],
+                  "paragraphs": [
+                    "In the Terraform realization, the plan is where the difference between the configuration and the resource shows up, one entry for each resource it would change. You read the plan for the synthetic network rule and match each entry to the configuration or to the decision record.",
+                    "The decision record sits beside the plan. It says whether the rule's current state is an approved exception or a difference to reconcile, and who decided.",
+                    "None of the published references this course declares covers Terraform state or drift, so this lesson does not cite one. What the plan shows is something you check in its output yourself."
+                  ],
+                  "evidence": "The decision record for the rule exists, and every resource in the plan's list of changes is accounted for by the configuration or by that record.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "console-edit",
+                    "approved-exception",
+                    "unexplained-change"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "Explain, for one console edit, whether it survives the next plan, who decided that, and where the decision is recorded."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "G06.2",
+          "unit": "G06.2",
+          "title": "Test without building the cloud",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What does `terraform test` do by default?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A team runs a default integration test in a production account, believing the test to be read-only."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The test classification boundary owns the claim that a test created nothing. It admits a test file together with the mode each `run` block uses, and its evidence is a classification that states whether any external resources were created. A test nobody has classified has not shown that it was read-only."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A test that does create real resources is a separate decision. The real-resource approval boundary admits it only with explicit approval for the account it would run in."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Classify every test by what it does to the cloud before anyone treats it as safe to run."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The classification supplies the approval boundary. Only a test classified as creating real resources needs approval, and without one it stays pending."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "A default test in a protected account",
+                  "prompt": "Take a test file whose `run` blocks set no `command`. Classify it, then request a run against the production account.",
+                  "expected": [
+                    "The classification says the test creates real infrastructure, and the run is pending until an explicit approval is recorded for that account."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Plan mode and mocks",
+                  "prompt": "Classify one `run` block that sets `command = plan` and one module test that uses mocked provider data.",
+                  "expected": [
+                    "Each classification states whether any external resource was created and, for the mocked test, names the mocked data. A reviewer still inspects provider behavior and data sources."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "test-classification",
+                    "approval-before-effect"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "What `terraform test` runs by default",
+                  "satisfies": [
+                    "test-classification",
+                    "approval-before-effect"
+                  ],
+                  "paragraphs": [
+                    "By default, each `run` block executes with `command = apply`, a complete apply against your configuration, so the test creates real infrastructure and runs its assertions against it. Terraform attempts to destroy that infrastructure when the test file finishes.",
+                    "Setting `command = plan` in a block tells Terraform not to create new infrastructure for it. From Terraform v1.7.0 a test can also use mocked provider data. The `terraform test` command itself is available from v1.6.0.",
+                    "The documentation describes how the tool behaves. It cannot tell you whether a particular test created anything unless you know the mode that test actually ran in. That is why the classification records the mode of every `run` block, and why a test that does create real resources needs its cleanup checked."
+                  ],
+                  "evidence": "Each test file has a classification that names the mode of every `run` block and says whether any external resources were created, and a real-resource test also has its recorded approval.",
+                  "references": [
+                    "terraform-tests"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "default-test",
+                    "plan-only-test",
+                    "mocked-test",
+                    "unapproved-real-test"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "Explain, for a given test file, whether it creates external resources, how you know, and who approved it if it does."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "G06.3",
+          "unit": "G06.3",
+          "title": "Create a safe reusable module",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "How can a product team request an environment without hand-authoring every resource?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A product team gives the platform a region, a workload class, a network isolation setting, a budget and an owner. Every valid request should become an environment. A broadly reusable module that grants administrator privileges to all workloads would turn every request into a risk."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The module contract boundary owns which requests the module accepts. It admits a request only when every input is one the module declares and the combination of inputs is one it considers safe."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Reuse widens the damage of a mistake: a module that grants too much does so for every workload that uses it. So the permission review boundary owns what the module adds to a workload's access, and its evidence is a review of those additional permissions."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Turn a product team's request into an expected plan whose added permissions have been reviewed."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "An accepted request supplies the reconciliation plan, and the explained plan supplies the permission review. A rejected request produces no plan to review."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Negative inputs",
+                  "prompt": "Request an environment with an input the module does not declare, then one with an unsafe combination of the inputs it does declare.",
+                  "expected": [
+                    "Both requests are rejected, each with its reason, and neither produces a plan."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Permission review",
+                  "prompt": "Plan an accepted request and read the permissions it adds to the workload.",
+                  "expected": [
+                    "Every added permission is accounted for in the review, and a grant of administrator privileges to all workloads is rejected."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "input-rejection",
+                    "permission-review"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Input variables, negative tests and reviewed permissions",
+                  "satisfies": [
+                    "input-rejection",
+                    "permission-review"
+                  ],
+                  "paragraphs": [
+                    "In the Terraform realization, the module's input variables carry the contract: region, workload class, network isolation, budget and ownership. The contract is complete only when it also lists the negative inputs the module must reject and the expected plan for an accepted request.",
+                    "Terraform's testing framework offers assertions and expected failures, which fit negative inputs, and `command = plan` or mocked provider data lets a module test run without creating real infrastructure. You classify each such test as in the previous lesson.",
+                    "The expected plan is also what the permission review reads. A reviewer checks every permission it adds against the policy on what a workload may hold."
+                  ],
+                  "evidence": "The module contract lists negative inputs that are each rejected, and the expected plan for an accepted request lists every permission it adds, each reviewed.",
+                  "references": [
+                    "terraform-tests"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "unknown-input",
+                    "unsafe-combination",
+                    "admin-grant"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "Explain which requests the module rejects and why, and what the reviewer checks before an accepted request's plan is applied."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-g06",
+        "realizes": {
+          "team": "team",
+          "module": "module",
+          "plan": "plan",
+          "record": "drift",
+          "resources": "drift",
+          "console": "console",
+          "test": "test",
+          "approval": "approval"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Reconcile a console edit with its configuration",
+      "name": "Decide a console edit before the plan reconciles it",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a synthetic network rule whose observed state differs from its configuration"
+        },
+        {
+          "keyword": "And",
+          "text": "no approved exception covers the difference"
+        },
+        {
+          "keyword": "When",
+          "text": "a reconciliation plan is produced"
+        },
+        {
+          "keyword": "Then",
+          "text": "the rule is listed as a changed resource, and a decision record says whether the edit is kept"
+        },
+        {
+          "keyword": "And",
+          "text": "nothing is applied until the plan explains every changed resource"
+        }
+      ],
+      "paragraphs": [
+        "A test run and a module request follow the same shape. Each is admitted by its own boundary, each produces an explicit disposition, and each leaves evidence a reviewer can read before anything takes effect.",
+        "The scenario says nothing about how the platform detects the difference. It only requires that the difference is decided and recorded before it is overwritten."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Interactive governance laboratory",
+      "slug": "g06-terraform-resource-governance-laboratory",
+      "lede": "You take one change through the same circuit under different conditions.",
+      "paragraphs": [
+        "Each exercise uses the same boundaries.",
+        "What varies is the injected condition, the boundary that decides it, the disposition its contract requires and the evidence that supports it. A refusal, a pending approval or an unexplained change can be the correct result."
+      ],
+      "fixture": "A synthetic network rule whose configuration, observed state and decision record you compare, with a Terraform test file and a module request to classify and review. Nothing is run against real resources.",
+      "conditions": [
+        {
+          "id": "console-edit",
+          "condition": "A console edit is not in the configuration",
+          "observable": "The difference is recorded and the plan lists the rule as a changed resource instead of overwriting it silently",
+          "boundary": "drift",
+          "disposition": "To be reconciled",
+          "proof": [
+            "state-ownership",
+            "change-explained"
+          ],
+          "taught": "G06.1"
+        },
+        {
+          "id": "approved-exception",
+          "condition": "The console edit has an approved exception",
+          "observable": "A decision record names the exception, and the plan explains the rule as the approved exception",
+          "boundary": "drift",
+          "disposition": "Approved exception",
+          "proof": [
+            "state-ownership"
+          ],
+          "taught": "G06.1"
+        },
+        {
+          "id": "unexplained-change",
+          "condition": "The plan changes a resource the decision record does not mention",
+          "observable": "The unexplained resource is listed and the plan is not offered for apply",
+          "boundary": "plan",
+          "disposition": "unexplained",
+          "proof": [
+            "change-explained"
+          ],
+          "taught": "G06.1"
+        },
+        {
+          "id": "default-test",
+          "condition": "A test file runs with the default command",
+          "observable": "The classification says real infrastructure is created, and the run waits for approval",
+          "boundary": "test",
+          "disposition": "real resources created",
+          "proof": [
+            "test-classification",
+            "approval-before-effect"
+          ],
+          "taught": "G06.2"
+        },
+        {
+          "id": "plan-only-test",
+          "condition": "A `run` block sets `command = plan`",
+          "observable": "The classification says that block creates no new infrastructure, and a reviewer still inspects provider behavior and data sources",
+          "boundary": "test",
+          "disposition": "Plan only",
+          "proof": [
+            "test-classification"
+          ],
+          "taught": "G06.2"
+        },
+        {
+          "id": "mocked-test",
+          "condition": "A module test uses mocked provider data",
+          "observable": "The classification names the mocked data and states whether any external resource was created",
+          "boundary": "test",
+          "disposition": "mocked",
+          "proof": [
+            "test-classification"
+          ],
+          "taught": "G06.2"
+        },
+        {
+          "id": "unapproved-real-test",
+          "condition": "A test that creates real resources has no approval",
+          "observable": "The test does not run, and the request stays pending",
+          "boundary": "approval",
+          "disposition": "pending",
+          "proof": [
+            "approval-before-effect"
+          ],
+          "taught": "G06.2"
+        },
+        {
+          "id": "unknown-input",
+          "condition": "A request carries an input the module does not declare",
+          "observable": "The request is rejected with its reason and produces no plan",
+          "boundary": "module",
+          "disposition": "unknown input rejected",
+          "proof": [
+            "input-rejection"
+          ],
+          "taught": "G06.3"
+        },
+        {
+          "id": "unsafe-combination",
+          "condition": "A request combines declared inputs unsafely",
+          "observable": "The request is rejected with its reason and produces no plan",
+          "boundary": "module",
+          "disposition": "unsafe combination rejected",
+          "proof": [
+            "input-rejection"
+          ],
+          "taught": "G06.3"
+        },
+        {
+          "id": "admin-grant",
+          "condition": "The expected plan grants administrator privileges to all workloads",
+          "observable": "The review rejects the added permission, and the plan is not applied",
+          "boundary": "permissions",
+          "disposition": "rejected",
+          "proof": [
+            "permission-review"
+          ],
+          "taught": "G06.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "In a Terraform realization, each condition is something you set up on purpose: edit the synthetic rule outside Terraform, leave a `run` block at its default command, or send a module an input it does not declare. Then you watch which boundary decides it and what evidence it records.",
+          "This course's Terraform examples are design and teaching examples, and none of them has been run. A receipt for any condition stays empty until a run fills it."
+        ],
+        "references": [
+          "terraform-tests"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect the declared requirement and, when a run exists, what it recorded.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "state-ownership",
+          "name": "State ownership",
+          "text": "A resource's difference from its configuration is decided by its owner and recorded, not settled by whichever apply runs next."
+        },
+        {
+          "id": "change-explained",
+          "name": "Change explained",
+          "text": "Every resource a plan would change is accounted for before anything is applied."
+        },
+        {
+          "id": "test-classification",
+          "name": "Test classification",
+          "text": "A test is never described as having created nothing unless the mode it ran in is known."
+        },
+        {
+          "id": "approval-before-effect",
+          "name": "Approval before effect",
+          "text": "A test that creates real resources runs only with explicit approval."
+        },
+        {
+          "id": "input-rejection",
+          "name": "Input rejection",
+          "text": "A request with unknown or unsafe inputs does not produce a plan."
+        },
+        {
+          "id": "permission-review",
+          "name": "Permission review",
+          "text": "A module adds no permission that has not been reviewed."
+        }
+      ],
+      "paragraphs": [
+        "A published reference supports a claim about Terraform's behavior, never about this platform. The Terraform documentation says what `terraform test` does by default. It does not say what any particular test did.",
+        "Every example in this module is a design or teaching example and none has run, so a receipt's observed disposition stays empty. A test definition shows what a test is designed to evaluate, and only an executed test shows what occurred."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every condition will be anticipated when a module is first designed. A team may need an input the module does not declare, or a test mode nobody has classified.",
+        "When one appears, the platform decides what it means for the contract. The answer may be an approved exception, a new input, a new negative test or a changed policy on permissions.",
+        "The change follows the same path as any other: revise the module contract, add its negative inputs and expected plan, classify the tests that cover it, have the added permissions reviewed, and publish the new version.",
+        "That path is what keeps environment creation a repeatable platform product with clear change ownership and review."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can decide who owns a resource's state, classify a test by what it does to the cloud, and design a module contract whose negative inputs and permission review keep environment creation repeatable, with clear change ownership and review.",
+      "measure": "The measure of success is not whether an apply succeeded. It is whether each change, test and request had an owner, a classification and a reviewed plan before it took effect."
+    }
+  ]
+}

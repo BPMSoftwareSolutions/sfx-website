@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "x01-boundaries",
+  "objects": { "user": "person", "claim": "transaction", "send": "connector", "task": "scheduler", "authority": "key", "parity": "test", "performance": "gauge" }
+}

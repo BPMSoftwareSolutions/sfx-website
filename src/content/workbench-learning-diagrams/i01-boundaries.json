@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "i01-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["I01.1", "I01.2", "I01.3"]
+  },
+  "title": "A Request Across Its Boundaries",
+  "subtitle": ["Admit", "Record", "Reconcile", "Recover"],
+  "groups": [
+    { "id": "call", "label": "Call and admit", "icon": "terminal", "nodes": ["client", "contract", "admission"], "means": "category" },
+    { "id": "ask", "label": "Ask and decide", "icon": "eye", "nodes": ["retry", "inquiry"], "means": "category" },
+    { "id": "fulfil", "label": "Record and reconcile", "icon": "database", "nodes": ["record", "reconciliation"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "client", "label": "Client", "icon": "terminal", "at": [0, 0] },
+    { "id": "contract", "label": "API contract", "icon": "document", "at": [0, 1] },
+    { "id": "admission", "label": "Request admission", "icon": "shield-check", "at": [0, 2] },
+    { "id": "retry", "label": "Retry decision", "icon": "refresh", "at": [1, 0] },
+    { "id": "inquiry", "label": "Status inquiry", "icon": "eye", "at": [1, 1] },
+    { "id": "record", "label": "Request record", "icon": "database", "tone": "violet", "at": [1, 2] },
+    { "id": "reconciliation", "label": "Reconciliation", "icon": "scale", "at": [1, 3] }
+  ],
+  "edges": [
+    { "id": "request", "from": "client", "to": "contract", "means": "invocation" },
+    { "id": "admit", "from": "contract", "to": "admission", "means": "invocation" },
+    { "id": "accept", "from": "admission", "to": "record", "label": { "text": "202 Accepted", "icon": "bolt" }, "means": "invocation" },
+    { "id": "account", "from": "record", "to": "reconciliation", "means": "evidence" },
+    { "id": "inquire", "from": "record", "to": "inquiry", "means": "evidence" },
+    { "id": "answer", "from": "inquiry", "to": "retry", "means": "return" },
+    { "id": "decide", "from": "retry", "to": "client", "means": "return" }
+  ],
+  "notes": [
+    { "node": "contract", "label": "breaking changes refused", "icon": "shield-check" },
+    { "node": "inquiry", "label": "can be uncertain", "icon": "alert" },
+    { "node": "record", "label": "request recorded", "icon": "database" },
+    { "node": "reconciliation", "label": "fulfillment evidence", "icon": "check-circle" }
+  ],
+  "flows": [
+    { "id": "i01-1", "label": "I01.1 What does 202 Accepted mean?", "unit": "I01.1", "edges": ["request", "admit", "accept", "account"] },
+    { "id": "i01-2", "label": "I01.2 Change a schema without breaking a caller", "unit": "I01.2", "edges": ["request", "admit"] },
+    { "id": "i01-3", "label": "I01.3 Can a client infer failure from a timeout?", "unit": "I01.3", "edges": ["request", "admit", "accept", "inquire", "answer", "decide"] }
+  ]
+}

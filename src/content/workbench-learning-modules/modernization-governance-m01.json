@@ -1,0 +1,623 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "modernization-governance",
+  "module": "M01",
+  "slug": "m01-incremental-modernization",
+  "title": "Incremental modernization",
+  "path": "Modernization & Architecture Governance",
+  "caseStudy": "Retail Settlement & Reconciliation",
+  "principle": "Change the smallest boundary the contracts justify, and keep the way back until a named step closes it.",
+  "gate": "Can you explain why the settlement read can move to a new service without stranding its consumers, before you know what a strangler seam or an expand/contract migration is? State what must stay true first. Then the mechanics show which obligation each one satisfies and what evidence proves it worked.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "A working system still does a useful job and a team wants to replace part of it. How do you modernize it without a large, irreversible rewrite?",
+      "paragraphs": [
+        "The answer starts with what the old system promises to the people and programs that depend on it, not with the new technology.",
+        "Each decision on the way is a governed boundary: which part is worth changing, whether the new version behaves like the old one, and whether the team can still go back after it switches. A boundary moves only when its evidence says it may.",
+        "When the evidence is missing, the right result is often to hold, and that is a decision the team can see and defend."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "A retailer's old ERP still answers settlement lookups. A team wants to replace that lookup with a new service.",
+        "Other systems already depend on the ERP's answers, and those dependencies carry contractual obligations. Before anyone rewrites the read, the team has to find the smallest change worth making, show that the new read agrees with the old one, and know when a schema change stops them from rolling back.",
+        "The decision touches the shared Retail Settlement & Reconciliation case, where a new release has to be inspected, verified, stopped or rolled back without pretending that external side effects can be reversed."
+      ],
+      "distinctions": [
+        {
+          "term": "Matching on average",
+          "text": "does not mean compatible. A rare end-of-month case can still diverge."
+        },
+        {
+          "term": "Switched",
+          "text": "does not mean the way back is open. A one-way schema change can close it."
+        },
+        {
+          "term": "Rolled back",
+          "text": "does not mean the old read works. Old binaries may no longer read the schema."
+        }
+      ],
+      "closing": "Which differences the business accepts, and which steps it treats as final, come from its contracts and approvals, not from the code."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing a mechanism",
+      "items": [
+        {
+          "id": "scope",
+          "name": "Scope decision",
+          "obligation": "Name the smallest change worth making to the ERP settlement read, and what stays intact.",
+          "dispositions": ["Preserve", "Wrap", "Replace", "Retire"],
+          "owner": "The team accountable for the settlement read and its consumers.",
+          "input": "An inventory of the ERP settlement read, its consumers and its contractual obligations.",
+          "evidence": "An ADR naming the smallest justified change and the functionality that stays intact.",
+          "policy": "A change is justified by the obligations the read's consumers depend on, not by the age of the system."
+        },
+        {
+          "id": "comparison",
+          "name": "Compatibility comparison",
+          "obligation": "Show whether the new read answers as the old one does on the records the business really has.",
+          "dispositions": ["Matches", "Approved variance", "Defect", "Unknown"],
+          "owner": "The team that builds and owns the new read.",
+          "input": "A representative corpus, including bad and incomplete records, run through both implementations.",
+          "evidence": "A diff report that separates approved variance, defects and unknowns.",
+          "policy": "Only a difference the business has approved may be called approved variance."
+        },
+        {
+          "id": "traffic",
+          "name": "Traffic switch",
+          "obligation": "Move consumers from the old read to the new read only when compatibility is shown and the way back is tested.",
+          "dispositions": ["Shadowing", "Switched", "Held", "Rolled back"],
+          "owner": "The team that operates the strangler seam in front of both reads.",
+          "input": "The comparison result for the new read and the state of the schema.",
+          "evidence": "A tested cutover and rollback decision.",
+          "policy": "A switch needs a tested rollback, and a rollback that cannot work is a reason to hold."
+        },
+        {
+          "id": "schema-change",
+          "name": "Schema change",
+          "obligation": "Change the schema in steps that keep the old read working until the way back is closed on purpose.",
+          "dispositions": ["Expanded", "Contracted", "Held"],
+          "owner": "The owners of the schema that both reads use.",
+          "input": "A planned expand/contract migration for that schema.",
+          "evidence": "The migration plan with its irreversible step called out.",
+          "policy": "An old binary must still read the schema until the plan says the step that closes the way back has run."
+        },
+        {
+          "id": "ownership",
+          "name": "Ownership transfer",
+          "obligation": "Hand the settlement read to its new owner as a decision of its own, apart from the switch and the schema.",
+          "dispositions": ["Transferred", "Retained", "Deferred"],
+          "owner": "The teams that own the read today and the team that would take it over.",
+          "input": "A completed traffic switch and the cutover decision that justified it.",
+          "evidence": "The recorded decision that responsibility has moved.",
+          "policy": "Ownership moves only when the transfer gate admits it, whatever the traffic is doing."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal vocabulary. The business sets the actual vocabulary, obligations and permitted transitions.",
+      "diagram": "m01-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "M01.1",
+          "unit": "M01.1",
+          "title": "Keep the useful legacy system",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What is the smallest boundary worth changing?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A modernization program starts by listing every service it could replace. You are looking at one working responsibility instead: the ERP's settlement read, which other systems still call."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The scope decision belongs to the team accountable for the settlement read and its consumers. It admits an inventory of the read, its consumers and their contractual obligations."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The decision concludes one of four things: preserve the read, wrap it, replace it or retire it. The ADR is the evidence that permits the conclusion, and it has to say which functionality stays intact."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Name the smallest justified change to the settlement read, and the functionality that stays intact."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The ADR's chosen scope becomes the input to the comparison. The new read is compared only for the responsibility the ADR says is worth changing."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Inventory, then compare",
+                  "prompt": "Inventory the ERP settlement read, its consumers and its contractual obligations. Compare preserve, wrap, replace and retire for it.",
+                  "expected": [
+                    "An ADR names the smallest justified change.",
+                    "The ADR lists the functionality that stays intact."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Replace everything first",
+                  "prompt": "Propose replacing every service before the consumers' contracts have been inventoried.",
+                  "expected": [
+                    "The decision is not admitted, because no consumer obligation backs it."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": ["smallest-change"]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Where the seam goes",
+                  "satisfies": ["smallest-change"],
+                  "paragraphs": [
+                    "A strangler seam is a point in front of the old read where calls can be sent to either the old implementation or a new one. In this module's diagram, the consumers call the seam, and the seam calls the ERP settlement read.",
+                    "The seam is what lets the team change one responsibility and leave the rest alone. Consumers keep calling the same place while the decision about what answers behind it is still open."
+                  ],
+                  "evidence": "The ADR names which responsibility sits behind the seam, which consumers call it, and which functionality the change does not touch.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": ["replace-before-inventory", "only-access-changes"]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "That you can justify the smallest change from consumers' obligations, and say what stays intact."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M01.2",
+          "unit": "M01.2",
+          "title": "Compare before switching",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "How can the new read prove compatibility with the old?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The new read gives the right answer on the cases you thought of. You need to know what it does on the records you did not think of, including the bad and incomplete ones."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The comparison belongs to the team that owns the new read. It admits a representative corpus that has been run through both implementations."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Every difference ends in one of three dispositions: approved variance, defect or unknown. The diff report is the evidence, and only a difference the business has approved may be called approved variance."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Show where the new read differs from the old one, and classify every difference."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The diff report supplies the traffic switch with its input. An unclassified difference is a reason to hold the switch."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Run the corpus through both reads",
+                  "prompt": "Run a representative corpus through both implementations, including bad and incomplete records.",
+                  "expected": [
+                    "The diff report separates approved variance, defects and unknowns."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Compare only the average",
+                  "prompt": "Offer only the average output of the two reads as the evidence of compatibility.",
+                  "expected": [
+                    "The comparison is not admitted as compatibility evidence, because a rare end-of-month case could still diverge."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": ["compatibility-evidence"]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Shadow reads and the diff report",
+                  "satisfies": ["compatibility-evidence"],
+                  "paragraphs": [
+                    "In a shadow read, the same request goes to the new read as well as the old one, and the old read's answer is the one the consumer receives. The new read's answer is kept for comparison, so it cannot change what a consumer sees.",
+                    "A dual read of a stored corpus does the same comparison offline. In both, the product is a diff of the two answers per record. The report then classifies each difference, because a count of differences is not evidence of compatibility."
+                  ],
+                  "evidence": "The report lists the rare, bad and incomplete records as entries of their own, each classified as approved variance, defect or unknown.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": ["month-end-divergence", "incomplete-record", "agreed-difference"]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "That you can separate approved variance, defects and unknowns in a diff report, and say which of them blocks a switch."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M01.3",
+          "unit": "M01.3",
+          "title": "Cut over without losing rollback",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "When does a one-way schema change close the escape route?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A deployment goes wrong after the new read has taken traffic. You roll the release back, and the old binaries can no longer read the schema. The team needs to know before the cutover which step made that true."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Three decisions have three owners and are admitted separately: the schema change by the owners of the schema, the traffic switch by the team that operates the seam, and the ownership transfer by the teams that hand over and take over the read."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The migration plan is the evidence for the schema gate, and it has to name the irreversible step. A tested cutover and rollback decision is the evidence for the switch."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Plan expand/contract migrations, traffic switches and ownership transfer as separate gates, and call out the step that cannot be undone."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The comparison result admits the switch. The state of the schema decides whether a rollback can work, and a completed switch is the input to the ownership transfer."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Plan three gates",
+                  "prompt": "Plan the schema migration, the traffic switch and the ownership transfer as separate gates.",
+                  "expected": [
+                    "Each gate has its own decision and its own evidence.",
+                    "The plan calls out the irreversible step."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Roll back after the schema changed",
+                  "prompt": "Roll the deployment back after the schema change has run.",
+                  "expected": [
+                    "The old binaries still read the schema, or the plan already names the step that closed the way back and the decision to take it."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": ["rollback-preserved", "separate-gates"]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Expand, switch, contract",
+                  "satisfies": ["rollback-preserved", "separate-gates"],
+                  "paragraphs": [
+                    "An expand/contract migration splits a schema change in two. The expand step adds what the new read needs while the old read keeps working against the same schema. The contract step removes what only the old read used.",
+                    "The expand step can be undone and the contract step cannot, so the contract step is the one the plan has to call out. Until it has run, both reads work against the schema and the seam can send traffic back.",
+                    "The seam carries the traffic switch. Moving traffic is a decision separate from the schema and from who owns the read, and each has its own evidence."
+                  ],
+                  "evidence": "The cutover plan lists the three gates, the evidence each needs, the rollback that was tested and the step that closes it.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": ["contract-before-rollback-window", "switch-without-rollback", "transfer-with-switch"]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "That you can separate the schema, the traffic and the ownership into gates, and name the one step that closes the way back."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at two depths. Each scenario's flow keeps its name in both views.",
+      "realization": {
+        "diagram": "module-m01",
+        "realizes": {
+          "consumers": "consumers",
+          "erp": "legacy",
+          "seam": "traffic",
+          "new-read": "comparison",
+          "schema": "schema-change"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the module",
+      "feature": "Move the settlement read to a new service without losing the way back",
+      "name": "Switch traffic only with a tested rollback",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "the ERP settlement read, its consumers and their contractual obligations have been inventoried"
+        },
+        {
+          "keyword": "And",
+          "text": "a representative corpus has been run through both reads, and every difference is classified"
+        },
+        {
+          "keyword": "When",
+          "text": "the traffic switch to the new read is requested"
+        },
+        {
+          "keyword": "Then",
+          "text": "the switch is admitted only with a tested cutover and rollback decision"
+        },
+        {
+          "keyword": "And",
+          "text": "the plan calls out the step that cannot be undone"
+        }
+      ],
+      "paragraphs": [
+        "The schema change and the ownership transfer are separate scenarios with their own evidence. Each keeps one responsibility and ends in an admitted result or a visible hold."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Modernization laboratory",
+      "slug": "m01-incremental-modernization-laboratory",
+      "lede": "You run the same modernization circuit under different conditions.",
+      "paragraphs": [
+        "Each exercise uses the same five gates.",
+        "What varies is the condition injected, the boundary that decides it and the evidence that boundary needs. A hold or an unknown can be the correct result."
+      ],
+      "fixture": "The ERP settlement read, its consumers and a corpus of settlement records that includes bad and incomplete ones, in the Retail Settlement & Reconciliation case.",
+      "conditions": [
+        {
+          "id": "replace-before-inventory",
+          "condition": "Every service is proposed for replacement before its contracts are inventoried",
+          "observable": "No replacement is justified, and the settlement read stays as it is until the inventory exists",
+          "boundary": "scope",
+          "disposition": "Preserve",
+          "proof": ["smallest-change"],
+          "taught": "M01.1"
+        },
+        {
+          "id": "only-access-changes",
+          "condition": "The inventory shows only the way consumers reach the read needs to change",
+          "observable": "The ADR names a wrapper as the smallest change and lists what stays intact",
+          "boundary": "scope",
+          "disposition": "Wrap",
+          "proof": ["smallest-change"],
+          "taught": "M01.1"
+        },
+        {
+          "id": "month-end-divergence",
+          "condition": "Average output matches but rare end-of-month records diverge",
+          "observable": "The diff report lists each divergent record as a defect and does not average it away",
+          "boundary": "comparison",
+          "disposition": "Defect",
+          "proof": ["compatibility-evidence"],
+          "taught": "M01.2"
+        },
+        {
+          "id": "incomplete-record",
+          "condition": "A bad or incomplete record gets different answers from the two reads",
+          "observable": "The difference is reported as unknown until someone decides what it means",
+          "boundary": "comparison",
+          "disposition": "Unknown",
+          "proof": ["compatibility-evidence"],
+          "taught": "M01.2"
+        },
+        {
+          "id": "agreed-difference",
+          "condition": "The new read differs in a way the business has approved",
+          "observable": "The difference is recorded as approved variance and points to the approval",
+          "boundary": "comparison",
+          "disposition": "Approved variance",
+          "proof": ["compatibility-evidence"],
+          "taught": "M01.2"
+        },
+        {
+          "id": "contract-before-rollback-window",
+          "condition": "The deployment rolls back after the schema change that closes the way back",
+          "observable": "The plan holds that step, or names it as the irreversible one with a decision to take it",
+          "boundary": "schema-change",
+          "disposition": "Held",
+          "proof": ["rollback-preserved"],
+          "taught": "M01.3"
+        },
+        {
+          "id": "switch-without-rollback",
+          "condition": "A traffic switch is requested with no tested rollback",
+          "observable": "Traffic stays on the old read and the missing rollback test is named",
+          "boundary": "traffic",
+          "disposition": "Held",
+          "proof": ["rollback-preserved", "separate-gates"],
+          "taught": "M01.3"
+        },
+        {
+          "id": "transfer-with-switch",
+          "condition": "Ownership transfer is requested in the same step as the traffic switch",
+          "observable": "The switch is judged on its own evidence and the transfer waits for its own gate",
+          "boundary": "ownership",
+          "disposition": "Deferred",
+          "proof": ["separate-gates"],
+          "taught": "M01.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "In a seam-and-shadow realization, each condition is an input you place on purpose. Put a divergent end-of-month record and an incomplete one in the corpus. Request a switch with no rollback test. Ask for the ownership transfer in the same step as the switch.",
+          "Then you watch which boundary decides each one and what the plan or the report says. The check is that each condition ends in the disposition its boundary requires, with evidence that supports it."
+        ],
+        "references": []
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect the ADR, the diff report and the cutover plan, and see what each one establishes.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "smallest-change",
+          "name": "Smallest justified change",
+          "text": "A change to the settlement read is justified by its consumers' obligations, and the functionality that stays intact is named."
+        },
+        {
+          "id": "compatibility-evidence",
+          "name": "Compatibility evidence",
+          "text": "The new read is called compatible only on a representative corpus that includes bad and incomplete records, with every difference classified."
+        },
+        {
+          "id": "rollback-preserved",
+          "name": "Rollback preserved",
+          "text": "A cutover keeps a tested way back until a named irreversible step closes it."
+        },
+        {
+          "id": "separate-gates",
+          "name": "Separate gates",
+          "text": "The schema change, the traffic switch and the ownership transfer are each admitted by their own decision and evidence."
+        }
+      ],
+      "paragraphs": [
+        "The ADR and the migration plan are declared requirements: they say what must hold. The diff report records what a comparison found on the corpus it ran.",
+        "A tested rollback is an executed test, and it supports a claim only about the conditions it ran under. A field nothing has established stays marked as not run."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "A comparison will turn up cases nobody anticipated. The diff report holds them as unknown until someone decides what they mean.",
+        "That decision may be a defect to fix, a difference the business approves, or a change to what the scope decision says should stay intact.",
+        "Each outcome follows the same path: revise the decision or the plan that governs it, verify the change against the corpus, admit it, then release it under the cutover policy.",
+        "A new schema step that cannot be undone is added to the plan as a named step, not discovered after a rollback."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can recommend the smallest reversible change to a working system and name any step that cannot be undone. You can back each recommendation with evidence another engineer can inspect and challenge.",
+      "measure": "The measure of success is not that the new read replaced the old one. It is that every switch, schema step and transfer was admitted by evidence its contract requires, and the way back stayed open until a named step closed it."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "g03-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["G03.1", "G03.2", "G03.3"]
+  },
+  "title": "A Settlement Claim Across Its Boundaries",
+  "subtitle": ["Claim", "Read", "Test"],
+  "groups": [
+    { "id": "write", "label": "Read-write work", "icon": "lock", "nodes": ["callers", "claim"], "means": "category" },
+    { "id": "outside", "label": "Outside the transaction", "icon": "globe", "nodes": ["effect", "provider"], "means": "category" },
+    { "id": "read-only", "label": "Reading the claim", "icon": "eye", "nodes": ["report", "read"], "means": "category" },
+    { "id": "local", "label": "Local testing", "icon": "terminal", "nodes": ["conformance", "emulator"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "callers", "label": "Two callers", "icon": "users", "at": [0, 0] },
+    { "id": "claim", "label": "Claim", "icon": "lock", "tone": "violet", "at": [0, 1] },
+    { "id": "effect", "label": "Provider invocation", "icon": "envelope", "at": [0, 2] },
+    { "id": "provider", "label": "Remote provider", "icon": "globe", "at": [0, 3] },
+    { "id": "report", "label": "Report", "icon": "document", "at": [1, 0] },
+    { "id": "read", "label": "Read profile", "icon": "eye", "at": [1, 1] },
+    { "id": "conformance", "label": "Conformance", "icon": "check-circle", "at": [2, 0] },
+    { "id": "emulator", "label": "Spanner emulator", "icon": "chip", "at": [2, 1] }
+  ],
+  "edges": [
+    { "id": "compete", "from": "callers", "to": "claim", "means": "invocation" },
+    { "id": "commit", "from": "claim", "to": "effect", "means": "evidence" },
+    { "id": "invoke", "from": "effect", "to": "provider", "means": "invocation" },
+    { "id": "snapshot", "from": "claim", "to": "read", "means": "evidence" },
+    { "id": "serve", "from": "read", "to": "report", "means": "return" },
+    { "id": "test", "from": "conformance", "to": "emulator", "means": "invocation" }
+  ],
+  "notes": [
+    { "node": "effect", "label": "reply lost?", "icon": "alert" },
+    { "node": "read", "label": "how fresh?", "icon": "eye" },
+    { "node": "emulator", "label": "what stays unproven?", "icon": "alert" }
+  ],
+  "flows": [
+    { "id": "g03-1", "label": "G03.1 The claim must commit first", "unit": "G03.1", "edges": ["compete", "commit", "invoke"] },
+    { "id": "g03-2", "label": "G03.2 Read-only work versus read-write work", "unit": "G03.2", "edges": ["compete", "snapshot", "serve"] },
+    { "id": "g03-3", "label": "G03.3 Test the emulator honestly", "unit": "G03.3", "edges": ["test"] }
+  ]
+}

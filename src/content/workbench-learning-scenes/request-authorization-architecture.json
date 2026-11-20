@@ -1,12 +1,5 @@
 {
   "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
   "diagram": "request-authorization-architecture",
-  "objects": {
-    "user": "person",
-    "idp": "identity",
-    "client": "browser",
-    "apigee": "gateway",
-    "spring": "service",
-    "batch": "database"
-  }
+  "objects": { "user": "person", "idp": "identity", "client": "browser", "apigee": "gateway", "spring": "service", "batch": "database" }
 }

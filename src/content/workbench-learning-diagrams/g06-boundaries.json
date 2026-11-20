@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "g06-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["G06.1", "G06.2", "G06.3"]
+  },
+  "title": "Terraform Changes Across Their Boundaries",
+  "subtitle": ["Decide", "Test", "Request"],
+  "groups": [
+    { "id": "reconcile", "label": "Reconcile and review", "icon": "document", "nodes": ["console", "drift", "plan", "permissions"], "means": "category" },
+    { "id": "request", "label": "Request", "icon": "package", "nodes": ["team", "module"], "means": "category" },
+    { "id": "prove", "label": "Test", "icon": "terminal", "nodes": ["test", "approval"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "console", "label": "Console edit", "icon": "browser", "at": [0, 0] },
+    { "id": "drift", "label": "Drift decision", "icon": "eye", "at": [0, 1] },
+    { "id": "plan", "label": "Reconciliation plan", "icon": "document", "at": [0, 2] },
+    { "id": "permissions", "label": "Permission review", "icon": "lock", "at": [0, 3] },
+    { "id": "team", "label": "Product team", "icon": "users", "at": [1, 0] },
+    { "id": "module", "label": "Module contract", "icon": "package", "at": [1, 1] },
+    { "id": "test", "label": "Test classification", "icon": "terminal", "at": [2, 0] },
+    { "id": "approval", "label": "Real-resource approval", "icon": "check-circle", "at": [2, 1] }
+  ],
+  "edges": [
+    { "id": "observe", "from": "console", "to": "drift", "means": "evidence" },
+    { "id": "reconcile", "from": "drift", "to": "plan", "means": "evidence" },
+    { "id": "run", "from": "team", "to": "test", "means": "invocation" },
+    { "id": "approve", "from": "test", "to": "approval", "means": "dependency" },
+    { "id": "request", "from": "team", "to": "module", "means": "invocation" },
+    { "id": "propose", "from": "module", "to": "plan", "means": "invocation" },
+    { "id": "review", "from": "plan", "to": "permissions", "means": "evidence" }
+  ],
+  "notes": [
+    { "node": "module", "label": "unsafe inputs rejected", "icon": "shield-check" },
+    { "node": "test", "label": "real resources created?", "icon": "alert" },
+    { "node": "drift", "label": "decision record", "icon": "document" }
+  ],
+  "flows": [
+    { "id": "g06-1", "label": "G06.1 Who owns the infrastructure state?", "unit": "G06.1", "edges": ["observe", "reconcile"] },
+    { "id": "g06-2", "label": "G06.2 Test without building the cloud", "unit": "G06.2", "edges": ["run", "approve"] },
+    { "id": "g06-3", "label": "G06.3 Create a safe reusable module", "unit": "G06.3", "edges": ["request", "propose", "review"] }
+  ]
+}

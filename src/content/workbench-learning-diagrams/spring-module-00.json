@@ -2,14 +2,16 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "spring-module-00",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["00.1", "00.2", "00.3"] },
+  "derivedFrom": {
+    "units": ["00.1", "00.2", "00.3"]
+  },
   "title": "Follow a Real Enterprise Request",
   "subtitle": ["Callers", "Consumer", "Execution", "Records"],
   "groups": [
-    { "id": "callers", "label": "Callers", "icon": "users", "nodes": ["browser", "desktop", "test"] },
-    { "id": "consumer", "label": "Consumer", "icon": "cube", "nodes": ["web", "proxy", "service"] },
-    { "id": "execution", "label": "Execution", "icon": "cloud", "nodes": ["host"] },
-    { "id": "records", "label": "Records", "icon": "database", "nodes": ["database", "evidence"] }
+    { "id": "callers", "label": "Callers", "icon": "users", "nodes": ["browser", "desktop", "test"], "means": "category" },
+    { "id": "consumer", "label": "Consumer", "icon": "cube", "nodes": ["web", "proxy", "service"], "means": "category" },
+    { "id": "execution", "label": "Execution", "icon": "cloud", "nodes": ["host"], "means": "category" },
+    { "id": "records", "label": "Records", "icon": "database", "nodes": ["database", "evidence"], "means": "category" }
   ],
   "nodes": [
     { "id": "browser", "label": "Browser", "icon": "browser", "at": [0, 0] },
@@ -23,14 +25,14 @@
     { "id": "evidence", "label": "Evidence", "icon": "document", "tone": "violet", "at": [2, 3] }
   ],
   "edges": [
-    { "id": "browse", "from": "browser", "to": "web" },
-    { "id": "dispatch", "from": "web", "to": "proxy" },
-    { "id": "open", "from": "desktop", "to": "proxy" },
-    { "id": "enter", "from": "proxy", "to": "service" },
-    { "id": "construct", "from": "test", "to": "service", "label": { "text": "Built with new", "icon": "alert" } },
-    { "id": "lookup", "from": "service", "to": "database" },
-    { "id": "run-read", "from": "service", "to": "host" },
-    { "id": "retain", "from": "host", "to": "evidence" }
+    { "id": "browse", "from": "browser", "to": "web", "means": "invocation" },
+    { "id": "dispatch", "from": "web", "to": "proxy", "means": "invocation" },
+    { "id": "open", "from": "desktop", "to": "proxy", "means": "invocation" },
+    { "id": "enter", "from": "proxy", "to": "service", "means": "invocation" },
+    { "id": "construct", "from": "test", "to": "service", "label": { "text": "Built with new", "icon": "alert" }, "means": "dependency" },
+    { "id": "lookup", "from": "service", "to": "database", "means": "invocation" },
+    { "id": "run-read", "from": "service", "to": "host", "means": "invocation" },
+    { "id": "retain", "from": "host", "to": "evidence", "means": "evidence" }
   ],
   "notes": [
     { "node": "web", "label": "delivery only", "icon": "route" },

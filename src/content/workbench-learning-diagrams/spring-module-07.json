@@ -2,14 +2,16 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "spring-module-07",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["07.1", "07.2", "07.3", "07.4"] },
+  "derivedFrom": {
+    "units": ["07.1", "07.2", "07.3", "07.4"]
+  },
   "title": "The Shared Service at Runtime",
   "subtitle": ["Profiles", "Readiness", "Executor", "Presentation"],
   "groups": [
-    { "id": "presentation", "label": "Presentation", "icon": "eye", "nodes": ["desktop", "browser"] },
-    { "id": "service", "label": "Shared service", "icon": "cube", "nodes": ["executor", "workbench", "gateway"] },
-    { "id": "operations", "label": "Operations", "icon": "gauge", "nodes": ["readiness"] },
-    { "id": "resources", "label": "Resources", "icon": "database", "nodes": ["database", "host"], "caption": "Use profiles to vary resources across environments while keeping one implementation." }
+    { "id": "presentation", "label": "Presentation", "icon": "eye", "nodes": ["desktop", "browser"], "means": "category" },
+    { "id": "service", "label": "Shared service", "icon": "cube", "nodes": ["executor", "workbench", "gateway"], "means": "category" },
+    { "id": "operations", "label": "Operations", "icon": "gauge", "nodes": ["readiness"], "means": "category" },
+    { "id": "resources", "label": "Resources", "icon": "database", "nodes": ["database", "host"], "caption": "Use profiles to vary resources across environments while keeping one implementation.", "means": "category" }
   ],
   "nodes": [
     { "id": "desktop", "label": "JavaFX desktop", "icon": "layers", "at": [0, 0] },
@@ -22,13 +24,13 @@
     { "id": "host", "label": "Host", "icon": "server", "at": [2, 2] }
   ],
   "edges": [
-    { "id": "dispatch", "from": "desktop", "to": "executor" },
-    { "id": "run", "from": "executor", "to": "workbench" },
-    { "id": "request", "from": "browser", "to": "workbench" },
-    { "id": "send", "from": "workbench", "to": "gateway" },
-    { "id": "body", "from": "gateway", "to": "host", "label": { "text": "Open response bodies", "icon": "clock" } },
-    { "id": "query", "from": "workbench", "to": "database" },
-    { "id": "check", "from": "readiness", "to": "database" }
+    { "id": "dispatch", "from": "desktop", "to": "executor", "means": "invocation" },
+    { "id": "run", "from": "executor", "to": "workbench", "means": "invocation" },
+    { "id": "request", "from": "browser", "to": "workbench", "means": "invocation" },
+    { "id": "send", "from": "workbench", "to": "gateway", "means": "invocation" },
+    { "id": "body", "from": "gateway", "to": "host", "label": { "text": "Open response bodies", "icon": "clock" }, "means": "invocation" },
+    { "id": "query", "from": "workbench", "to": "database", "means": "invocation" },
+    { "id": "check", "from": "readiness", "to": "database", "means": "invocation" }
   ],
   "notes": [
     { "node": "executor", "label": "bounded pool and queue", "icon": "gauge" },

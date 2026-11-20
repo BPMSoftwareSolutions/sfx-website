@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "m02-boundaries",
+  "objects": { "decision": "record", "contract": "contract", "evidence": "check", "build": "pipeline", "artifact": "artifact", "release": "gate", "exception": "record", "overdue": "test" }
+}

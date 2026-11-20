@@ -161,6 +161,12 @@
         "code": [
           "design-a-handler"
         ],
+        "flow": {
+          "flow": "design-a-read",
+          "focus": [
+            "service-state"
+          ]
+        },
         "references": [
           "apigee-oauth"
         ]
@@ -172,6 +178,12 @@
           "design-b-store-check",
           "owner-load"
         ],
+        "flow": {
+          "flow": "design-b-refused",
+          "focus": [
+            "gateway-service"
+          ]
+        },
         "references": [
           "apigee-oauth"
         ]
@@ -214,6 +226,10 @@
           [
             "apigee-verify-policy"
           ]
+        ],
+        "flows": [
+          { "flow": "design-a-read", "focus": ["client-gateway"] },
+          { "flow": "design-b-refused", "focus": ["client-gateway"] }
         ]
       },
       {
@@ -229,6 +245,10 @@
           [
             "design-b-store-check"
           ]
+        ],
+        "flows": [
+          { "flow": "design-a-read", "focus": ["gateway-service"] },
+          { "flow": "scoped-read", "focus": ["gateway-service", "service-state"] }
         ],
         "key": true,
         "why": "Both designs accept the same token at the gateway. Only Design B asks whether this caller may act for this store, so only Design B can refuse a request for another store’s batch when its token is valid."
@@ -246,6 +266,10 @@
           [
             "design-b-store-check"
           ]
+        ],
+        "flows": [
+          { "flow": "design-a-read", "focus": ["service-state"] },
+          { "flow": "design-b-refused", "focus": ["gateway-service"] }
         ]
       },
       {
@@ -274,6 +298,14 @@
       "owner-load",
       "design-b-store-check"
     ],
+    "flow": {
+      "flow": "request-path",
+      "focus": [
+        "client-gateway",
+        "gateway-service",
+        "service-state"
+      ]
+    },
     "references": [
       "oauth-bcp",
       "oidc-core",

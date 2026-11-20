@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "g07-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["G07.1", "G07.2", "G07.3"]
+  },
+  "title": "A Release Across Its Boundaries",
+  "subtitle": ["Package", "Release", "Roll back"],
+  "groups": [
+    { "id": "package", "label": "Package and release", "icon": "package", "nodes": ["environment-profile", "workload-contract", "release"], "means": "category" },
+    { "id": "strategy", "label": "Shift traffic", "icon": "route", "nodes": ["rollout"], "means": "category" },
+    { "id": "running", "label": "Outside the manifests", "icon": "database", "nodes": ["data-schema", "external-effect", "tenants"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "environment-profile", "label": "Environment profile", "icon": "document", "at": [0, 0] },
+    { "id": "workload-contract", "label": "Workload contract", "icon": "package", "at": [0, 1] },
+    { "id": "release", "label": "Helm release", "icon": "layers", "at": [0, 2] },
+    { "id": "rollout", "label": "Release strategy", "icon": "route", "at": [0, 3] },
+    { "id": "data-schema", "label": "Database schema", "icon": "database", "tone": "violet", "at": [1, 1] },
+    { "id": "external-effect", "label": "External effect", "icon": "globe", "at": [1, 2] },
+    { "id": "tenants", "label": "Tenants", "icon": "users", "at": [1, 3] }
+  ],
+  "edges": [
+    { "id": "supply", "from": "environment-profile", "to": "workload-contract", "means": "dependency" },
+    { "id": "render", "from": "workload-contract", "to": "release", "means": "evidence" },
+    { "id": "restore", "from": "release", "to": "data-schema", "means": "dependency", "via": [[787, 560.5], [562.5, 560.5]] },
+    { "id": "effect", "from": "release", "to": "external-effect", "means": "invocation", "via": [[886, 560.5]] },
+    { "id": "shift", "from": "release", "to": "rollout", "means": "invocation" },
+    { "id": "serve", "from": "rollout", "to": "tenants", "means": "invocation" }
+  ],
+  "notes": [
+    { "node": "workload-contract", "label": "schema checks values", "icon": "shield-check" },
+    { "node": "data-schema", "label": "old code reads it?", "icon": "alert" },
+    { "node": "external-effect", "label": "effect reversed?", "icon": "alert" }
+  ],
+  "flows": [
+    { "id": "g07-1", "label": "G07.1 Package one workload contract", "unit": "G07.1", "edges": ["supply", "render"] },
+    { "id": "g07-2", "label": "G07.2 Roll back what can actually roll back", "unit": "G07.2", "edges": ["restore", "effect"], "steps": [["restore", "effect"]] },
+    { "id": "g07-3", "label": "G07.3 Compare release strategies", "unit": "G07.3", "edges": ["shift", "serve"] }
+  ]
+}

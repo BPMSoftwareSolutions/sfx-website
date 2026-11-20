@@ -136,7 +136,7 @@ for (const section of placements.values()) {
 if (!registered.has('src/content/workbench-learning-references.json')) {
   const at = manifest.sources.findIndex((/** @type {any} */ f) => f.file === 'src/content/workbench-learning-hints.json');
   manifest.sources.splice(at + 1, 0, {
-    schema: 'https://www.sidefx.io/contracts/content/workbench-learning-references/v1.json',
+    schema: 'https://www.sidefx.io/contracts/content/workbench-learning-references/v2.json',
     file: 'src/content/workbench-learning-references.json',
     description: 'The published references the Learning Studio opens in its own reader (src/content/workbench.js learningReferences; designs/sidefx-learning-studio-enterprise-v04, references/OFFICIAL-SOURCES.md): each reference’s title, publisher, kind, address, what it can and cannot support and, where one was read, its exact excerpt with its section and date. A course module names the ones it uses by id; the loader checks each exists.',
   });

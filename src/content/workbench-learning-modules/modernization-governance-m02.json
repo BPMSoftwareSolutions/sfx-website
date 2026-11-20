@@ -1,0 +1,730 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "modernization-governance",
+  "module": "M02",
+  "slug": "m02-contract-supply-chain-governance",
+  "title": "Contract and supply-chain governance",
+  "principle": "A standard is governable when every claim names the contract it rests on and the evidence that supports it.",
+  "gate": "Can you say what a schema, a test, a signature or an exception record establishes before you name the tool that produced it? State the contract first. The mechanics then show which obligation each artifact serves and what it leaves unsupported.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "What can a team show another engineer about a contract, a build and an exception, and where does that evidence stop?",
+      "paragraphs": [
+        "Start from what must be true, not from the tooling. A schema, a test, a software bill of materials (SBOM), a signature, a provenance record and an exception decision each answer a different question, and none of them answers every question.",
+        "Each of them sits at a governed boundary. A boundary has an owner, an input it admits, the evidence that lets it conclude and a policy that governs it. When the evidence is missing, the boundary reports a disposition that says so. It does not guess.",
+        "That is what makes a standard measurable and reviewable without a queue for every product change: a reviewer can read the boundary's contract and its evidence instead of reading every change."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "A product team changes a contract, builds a release and asks for an urgent security exception. Each request arrives with something that looks like proof.",
+        "A green happy-path test is offered as the reason an undocumented contract change is safe. A signed artifact is assumed to be free of vulnerabilities. Temporary broad network access is granted, and nobody owns removing it.",
+        "In each case the team needs to say what it is entitled to claim, and the standard needs a way to check that claim without a queue for every change."
+      ],
+      "distinctions": [
+        {
+          "term": "Passing",
+          "text": "does not mean required. A green test says what happened under the conditions it ran, not what the contract demands."
+        },
+        {
+          "term": "Signed",
+          "text": "does not mean free of vulnerabilities. A signature establishes something specific about the artifact, and the policy says what."
+        },
+        {
+          "term": "Temporary",
+          "text": "does not mean it ends. An exception ends only when someone owns its removal and a test notices when it is overdue."
+        }
+      ],
+      "closing": "What each claim may rest on comes from the standard the team adopts and is expressed through the contracts below."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before designing behavior",
+      "items": [
+        {
+          "id": "decision",
+          "name": "Decision record",
+          "obligation": "Record who accepted a change to the contract, and why",
+          "dispositions": [
+            "Recorded",
+            "superseded",
+            "missing"
+          ],
+          "owner": "The owner the contract's change protocol names.",
+          "input": "A proposed change to the contract, with its reason and the evidence offered for it.",
+          "evidence": "A recorded decision, such as an ADR, that names the change and who accepted it.",
+          "policy": "The change protocol."
+        },
+        {
+          "id": "contract",
+          "name": "Contract",
+          "obligation": "State what must be true, in a form that can be checked",
+          "dispositions": [
+            "Declared",
+            "revision admitted",
+            "revision refused"
+          ],
+          "owner": "The owner the contract names.",
+          "input": "A declared requirement such as a schema at an identified version, or a proposed revision of it.",
+          "evidence": "The declared requirement at its identified revision, and the decision that admitted any change to it.",
+          "policy": "The contract's own versioning and change rules."
+        },
+        {
+          "id": "evidence",
+          "name": "Evidence",
+          "obligation": "Say what a test or an observation shows, and what it leaves unsupported",
+          "dispositions": [
+            "Supported",
+            "unsupported",
+            "contradicted"
+          ],
+          "owner": "Whoever runs the test or keeps the observation.",
+          "input": "A test result or a runtime observation, with the contract revision and the conditions it was taken under.",
+          "evidence": "The test's definition and result, or the observation's record at its instrumented boundary.",
+          "policy": "The evidence policy: what each kind of evidence may be used to claim."
+        },
+        {
+          "id": "build",
+          "name": "Build",
+          "obligation": "Produce one artifact from a named source revision and its dependencies",
+          "dispositions": [
+            "Built",
+            "inputs missing",
+            "failed"
+          ],
+          "owner": "The team that owns the build workflow.",
+          "input": "A source revision, and the dependencies the build workflow pulls in.",
+          "evidence": "A release receipt that names the source revision, the dependencies and the workflow that produced the artifact.",
+          "policy": "The build policy."
+        },
+        {
+          "id": "artifact",
+          "name": "Artifact",
+          "obligation": "Name what was built and say what is attested about where it came from",
+          "dispositions": [
+            "Signed",
+            "unsigned",
+            "identity mismatch"
+          ],
+          "owner": "The team that publishes the artifact.",
+          "input": "A built artifact with its identity, its signature and its SBOM.",
+          "evidence": "The artifact's identity, signature and SBOM, matched to the release receipt.",
+          "policy": "The artifact policy: what a signature and an SBOM must show."
+        },
+        {
+          "id": "release",
+          "name": "Release policy",
+          "obligation": "Admit an artifact to deployment only when the policy checks pass, and name the gaps they leave",
+          "dispositions": [
+            "Admitted",
+            "admitted with named gaps",
+            "refused"
+          ],
+          "owner": "The team that owns the release policy.",
+          "input": "A signed artifact, its release receipt and the results of the policy checks.",
+          "evidence": "The policy check results, and the list of security gaps that no check covers.",
+          "policy": "The release policy."
+        },
+        {
+          "id": "exception",
+          "name": "Exception record",
+          "obligation": "Grant a time-bound exception with an owner and compensating controls",
+          "dispositions": [
+            "Granted",
+            "refused",
+            "reassessed"
+          ],
+          "owner": "The person named on the record, who also owns its removal.",
+          "input": "An urgent request to depart from a standard, with its reason and the compensating controls offered.",
+          "evidence": "A record with an owner, a reason, compensating controls and a reassessment trigger.",
+          "policy": "The exception policy."
+        },
+        {
+          "id": "overdue",
+          "name": "Overdue test",
+          "obligation": "Notice an exception that has passed its reassessment trigger without a decision",
+          "dispositions": [
+            "Current",
+            "overdue"
+          ],
+          "owner": "The exception's owner answers for it, and the automated test reports it.",
+          "input": "An exception record and its reassessment trigger.",
+          "evidence": "The test's result for each exception record, with the trigger it compared against.",
+          "policy": "The exception policy's reassessment rule."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal vocabulary. The team's standard determines the actual vocabulary, obligations and permitted transitions.",
+      "diagram": "m02-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "M02.1",
+          "unit": "M02.1",
+          "title": "Do tests define the contract?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What is the difference between a requirement and evidence that it holds?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A team justifies an undocumented contract change by pointing at a green happy-path test. You have to decide what that test entitles the team to say."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Compare four things the team holds: a schema, tests, runtime observations and an ADR. For each one, name its owner and the protocol that changes it."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The schema states a requirement. The ADR records why a change to it was accepted. The tests and the runtime observations are evidence about whether the requirement holds. A passing test does not change the requirement. Only the contract's change protocol does."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Separate what the contract requires from the evidence that it holds, and name every claim the evidence leaves unsupported."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The decision record supplies the authority to revise the contract. The revised contract then supplies the requirement that the evidence is read against."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "A green test",
+                  "prompt": "A green happy-path test is offered as the only reason for a change the contract's change protocol never recorded. Ask the evidence boundary what the test supports, and ask the contract boundary whether it admits the change.",
+                  "expected": [
+                    "The test supports only the conditions it ran under. The change has no recorded decision, so the contract boundary refuses the revision."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "The separation report",
+                  "prompt": "Write a contract and evidence separation report that lists the schema, the tests, the runtime observations and the ADR, each with its owner and its change protocol.",
+                  "expected": [
+                    "Every item is classified as a requirement, a decision or evidence, and the report states at least one claim the evidence does not support."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "contract-admission",
+                    "evidence-sufficiency"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "What a schema, a test, an observation and an ADR each carry",
+                  "satisfies": [
+                    "contract-admission",
+                    "evidence-sufficiency"
+                  ],
+                  "paragraphs": [
+                    "A schema at an identified version is a declared requirement: it states what must be true. A test definition states what a test is designed to evaluate, and an executed test states what occurred under the conditions it ran. A runtime observation records what an identified run showed at the places it was instrumented. An ADR records a decision and who made it.",
+                    "The studio keeps these categories apart so that a claim can name the kind of evidence that supports it. A passing executed test supports a claim about those conditions. It cannot stand in for the declared requirement or for the decision that revised it."
+                  ],
+                  "evidence": "The report names the owner and the change protocol of each item, and every claim in it names the kind of evidence behind it.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "undocumented-change",
+                    "recorded-change"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to tell a requirement, a decision and a piece of evidence apart, and to name the claim a green test cannot support."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M02.2",
+          "unit": "M02.2",
+          "title": "Can the team trust a build?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What does an SBOM or artifact signature establish, and what does it not?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "You hold a synthetic release receipt for a build that is ready to deploy. The team wants to say it can trust the build, and you have to decide how far the evidence goes."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Three boundaries share the receipt. The build owns producing one artifact from a named source revision and its dependencies. The artifact boundary owns the artifact's identity, its signature and its SBOM. The release policy owns whether the artifact may deploy, and it names the gaps its checks leave open."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The artifact policy says what a signature and an SBOM must show. Treating a signed artifact as a vulnerability-free artifact is the failure this scenario tests."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Trace one artifact from its source revision, dependencies and build workflow to its deployment, and name the security gaps the policy checks leave open."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The build's receipt supplies the artifact boundary. The signed artifact and its receipt supply the release policy. The release policy's disposition supplies the deployment."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Trace the receipt",
+                  "prompt": "Start from the synthetic release receipt. Trace the source revision, the dependencies, the build workflow, the artifact identity and the deployment, and draw the supply-chain graph with its policy checks.",
+                  "expected": [
+                    "Every link in the graph is read from the receipt. A link the receipt does not name is drawn as missing instead of filled in."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A signed artifact",
+                  "prompt": "Argue that the artifact's signature shows it is free of vulnerabilities.",
+                  "expected": [
+                    "The release policy does not accept the claim. Vulnerability exposure stays in the report as a remaining security gap, and the signature is read only as far as the artifact policy says."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "supply-chain-trace",
+                    "gaps-named",
+                    "evidence-sufficiency"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Source, dependencies, build workflow, artifact and release",
+                  "satisfies": [
+                    "supply-chain-trace",
+                    "gaps-named"
+                  ],
+                  "paragraphs": [
+                    "A build workflow turns a source revision and its dependencies into one artifact. Cloud Build describes such a workflow as steps in a build configuration file, and it documents options for provenance. Cloud Deploy describes a release that is promoted and rolled out under approval, with rollback.",
+                    "The synthetic release receipt joins the links. It names the source revision, the dependencies, the workflow and the artifact's identity, so each link can be checked against the next. What the receipt contains is this module's own declaration. The published references describe those products' models and say nothing about it.",
+                    "The policy checks decide what they cover. The report lists the security gaps they do not cover, so the team can see what remains open after the signature, the SBOM and the checks have all passed."
+                  ],
+                  "evidence": "Every link in the graph points to a line of the receipt, and the report ends with the gaps that no policy check covers.",
+                  "references": [
+                    "cloud-build",
+                    "cloud-deploy"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "receipt-gap",
+                    "signed-not-clean",
+                    "policy-check-fails"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say what a signature, an SBOM and a policy check each establish about a build, and which security gaps remain after all of them."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M02.3",
+          "unit": "M02.3",
+          "title": "Handle exceptions without hidden drift",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "How should an urgent security exception expire?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A team needs an urgent exception now. Someone has to say who owns it, why it exists and when it ends, or temporary broad network access can survive for years because nobody owns removal."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The exception record owns the decision to depart from a standard for a limited time. It holds an owner, a reason, compensating controls and a reassessment trigger."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The overdue test owns noticing when the trigger has passed with no decision. Without the owner there is nobody to remove the exception, and without the test there is nothing that notices it was never removed."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Grant a time-bound exception with an owner and compensating controls, and detect automatically when it outlives its reassessment trigger."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A granted record supplies the overdue test. The test reads each record's trigger and reports the exception as overdue when the trigger has passed without a decision."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Create the exception",
+                  "prompt": "Create a time-bound exception for temporary broad network access. Give it an owner, a reason, compensating controls and a reassessment trigger.",
+                  "expected": [
+                    "The record is granted only when it carries all four, and the owner who answers for its removal is named on it."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Let it lapse",
+                  "prompt": "Let the reassessment trigger pass without a decision, then run the automated overdue test.",
+                  "expected": [
+                    "The test reports the exception as overdue and names its owner. The exception is not quietly kept."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "exception-ownership",
+                    "exception-expiry"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "The exception record and the overdue test",
+                  "satisfies": [
+                    "exception-ownership",
+                    "exception-expiry"
+                  ],
+                  "paragraphs": [
+                    "The exception record is data with four fields: an owner, a reason, compensating controls and a reassessment trigger. A record missing one of them is not granted.",
+                    "The overdue test is an automated test. It reads each record and compares its reassessment trigger with the present, so an exception cannot outlive its trigger unnoticed. The brief's evidence obligation asks for exactly this pair: the record and the automated test."
+                  ],
+                  "evidence": "The overdue test's result names each exception past its trigger, with its owner, and a record without all four fields is refused.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "temporary-broad-access",
+                    "exception-without-owner"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to write an exception that cannot outlive its reason unnoticed: an owner, compensating controls, a reassessment trigger and a test that reports it when the trigger passes."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries and flows, seen at a second depth. The release supply chain and the exception decision keep the names they have in the contract view.",
+      "realization": {
+        "diagram": "module-m02",
+        "realizes": {
+          "source": "build",
+          "workflow": "build",
+          "dependencies": "build",
+          "artifact": "artifact",
+          "policy": "release",
+          "deployment": "release",
+          "record": "exception",
+          "overdue": "overdue"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Report what the evidence supports about a release",
+      "name": "Resolve an evidence-justified release report",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a synthetic release receipt, the contract the build was made against and any open exceptions"
+        },
+        {
+          "keyword": "When",
+          "text": "the release's trust is assessed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the report states what each piece of evidence establishes under the governing contract"
+        },
+        {
+          "keyword": "And",
+          "text": "it lists the unsupported claims, the remaining security gaps and any exception past its reassessment trigger"
+        }
+      ],
+      "paragraphs": [
+        "Each boundary keeps one bounded responsibility and produces an admissible result or an explicit non-success disposition. A report that lists its gaps is a correct result."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Interactive governance laboratory",
+      "slug": "m02-governance-laboratory",
+      "lede": "You apply one set of boundaries to different conditions and read which boundary decides each one.",
+      "paragraphs": [
+        "Each condition uses the same boundaries. What varies is the input, the evidence and the disposition the contract requires.",
+        "A condition passes when the boundary produces the disposition its contract requires and the evidence supports that conclusion. A refusal or a named gap can be the correct result."
+      ],
+      "fixture": "A synthetic release receipt for one build, the contract that build was made against, and one urgent exception request.",
+      "conditions": [
+        {
+          "id": "undocumented-change",
+          "condition": "A green happy-path test is the only reason given for a contract change",
+          "observable": "The revision is refused and the claim the test cannot support is named as unsupported",
+          "boundary": "contract",
+          "disposition": "revision refused",
+          "proof": [
+            "contract-admission",
+            "evidence-sufficiency"
+          ],
+          "taught": "M02.1"
+        },
+        {
+          "id": "recorded-change",
+          "condition": "The change has a recorded decision from the contract's owner",
+          "observable": "The revision is admitted and points to the decision that justifies it",
+          "boundary": "decision",
+          "disposition": "Recorded",
+          "proof": [
+            "contract-admission"
+          ],
+          "taught": "M02.1"
+        },
+        {
+          "id": "receipt-gap",
+          "condition": "The release receipt does not name one of the dependencies",
+          "observable": "The supply-chain graph shows the missing link and the report names the gap instead of filling it in",
+          "boundary": "build",
+          "disposition": "inputs missing",
+          "proof": [
+            "supply-chain-trace",
+            "gaps-named"
+          ],
+          "taught": "M02.2"
+        },
+        {
+          "id": "signed-not-clean",
+          "condition": "A signed artifact is assumed to be free of vulnerabilities",
+          "observable": "The report lists vulnerability exposure as a remaining security gap, and the signature is not read as a clean result",
+          "boundary": "release",
+          "disposition": "admitted with named gaps",
+          "proof": [
+            "gaps-named",
+            "evidence-sufficiency"
+          ],
+          "taught": "M02.2"
+        },
+        {
+          "id": "policy-check-fails",
+          "condition": "A policy check fails on a signed artifact",
+          "observable": "Deployment is not admitted, even though the artifact is signed",
+          "boundary": "release",
+          "disposition": "refused",
+          "proof": [
+            "contract-admission"
+          ],
+          "taught": "M02.2"
+        },
+        {
+          "id": "temporary-broad-access",
+          "condition": "A temporary exception for broad network access passes its reassessment trigger with no decision",
+          "observable": "The overdue test reports the exception and names its owner, so it does not last unnoticed",
+          "boundary": "overdue",
+          "disposition": "overdue",
+          "proof": [
+            "exception-expiry"
+          ],
+          "taught": "M02.3"
+        },
+        {
+          "id": "exception-without-owner",
+          "condition": "An exception request arrives with no owner",
+          "observable": "The record is not granted, so every granted exception has someone who owns its removal",
+          "boundary": "exception",
+          "disposition": "refused",
+          "proof": [
+            "exception-ownership"
+          ],
+          "taught": "M02.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is a change you make to the synthetic inputs on purpose: offer a green test as the only reason for a contract change, remove a dependency from the release receipt, read a signature as a clean result, or let an exception's trigger pass. Then you read which boundary decides it and what the report says.",
+          "Chaos engineering names the same habit for running systems: deliberately introducing realistic failures to see how the system responds."
+        ],
+        "references": [
+          "principles-of-chaos-engineering"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect the declared contract, the evidence read against it and the release receipt that ties a build together.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "contract-admission",
+          "name": "Contract admission",
+          "text": "No boundary advances without satisfying its governing contract, and a contract changes only through its change protocol."
+        },
+        {
+          "id": "evidence-sufficiency",
+          "name": "Evidence sufficiency",
+          "text": "A claim cannot be established using evidence that supports only a weaker claim."
+        },
+        {
+          "id": "supply-chain-trace",
+          "name": "Supply-chain trace",
+          "text": "A release can be traced from its source revision, dependencies and build workflow to its artifact identity and deployment, and a link the receipt does not name is shown as missing."
+        },
+        {
+          "id": "gaps-named",
+          "name": "Gaps named",
+          "text": "A release report names the security gaps its policy checks leave open."
+        },
+        {
+          "id": "exception-ownership",
+          "name": "Exception ownership",
+          "text": "Every granted exception has an owner, a reason, compensating controls and a reassessment trigger."
+        },
+        {
+          "id": "exception-expiry",
+          "name": "Exception expiry",
+          "text": "An exception that passes its reassessment trigger without a decision is detected automatically."
+        }
+      ],
+      "paragraphs": [
+        "Every claim in your report names its evidence category: declared requirement, inspected source, test definition, executed test, formal result or observed execution. A published reference supports a claim about a technology, never about this system.",
+        "Nothing in this module is a run. A laboratory receipt that no run has filled says it was not run."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Teams will meet conditions this module did not list. When a new one appears, the organization decides what it means for the standard and how the governed boundaries should respond.",
+        "A new policy check is a change to the release policy. A new kind of exception is a change to the exception policy. A new way to attest an artifact is a change to the artifact policy. None of them is a change to the product teams' work.",
+        "Each change follows the governed lifecycle: revise the applicable declaration, verify the change, admit the new version, and release it under the approved applicability policy."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can separate a contract from the evidence that it holds, read a release receipt to say what a signature and an SBOM establish and what remains open, and write an exception that is detected when it expires. Teams can then make a standard measurable and reviewable without a queue for every product change.",
+      "measure": "The measure of success is not that every check is green. It is that each claim about a contract, a build or an exception goes no further than the evidence justifies."
+    }
+  ]
+}

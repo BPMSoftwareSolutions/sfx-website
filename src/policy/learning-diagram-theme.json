@@ -232,6 +232,11 @@
       "length": 17,
       "width": 21,
       "notch": 3.5
+    },
+    "focus": {
+      "color": "#ffc861",
+      "width": 4.4,
+      "opacity": 0.95
     }
   },
   "edgeLabel": {
@@ -1077,6 +1082,31 @@
       "color": "#9fdcff",
       "width": 3.5,
       "blur": 7
+    },
+    "timing": {
+      "lead": 0.3,
+      "minStep": 0.55,
+      "pulse": {
+        "lead": 0.15,
+        "rise": 0.05,
+        "peak": 0.12,
+        "hold": 0.55,
+        "noteDelay": 0.15,
+        "noteHold": 0.2,
+        "labelBefore": 0.2,
+        "labelHold": 0.3
+      },
+      "trail": {
+        "lag": 0.055,
+        "shrink": 0.28,
+        "opacity": 0.55,
+        "fade": 0.18
+      },
+      "show": {
+        "fadeIn": 0.06,
+        "fadeOut": 0.04,
+        "after": 0.02
+      }
     }
   },
   "auto": {
@@ -1112,5 +1142,75 @@
   },
   "page": {
     "scale": 0.6
+  },
+  "meanings": {
+    "edges": {
+      "invocation": {
+        "dash": []
+      },
+      "event": {
+        "dash": [
+          22,
+          8
+        ]
+      },
+      "return": {
+        "dash": [
+          12,
+          7
+        ]
+      },
+      "evidence": {
+        "dash": [
+          1,
+          6
+        ]
+      },
+      "dependency": {
+        "dash": [
+          2,
+          7
+        ]
+      },
+      "cancellation": {
+        "dash": [
+          3,
+          6,
+          12,
+          6
+        ]
+      }
+    },
+    "groups": {
+      "category": {
+        "dash": [
+          7,
+          6
+        ]
+      },
+      "process": {
+        "dash": []
+      },
+      "transaction": {
+        "dash": [
+          14,
+          5,
+          3,
+          5
+        ]
+      },
+      "owner": {
+        "dash": [
+          2,
+          5
+        ]
+      }
+    }
+  },
+  "routes": {
+    "margin": 26,
+    "gap": 34,
+    "minGap": 12,
+    "snap": 0.5
   }
 }

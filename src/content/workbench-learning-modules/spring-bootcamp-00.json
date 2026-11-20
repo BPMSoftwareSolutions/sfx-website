@@ -1,0 +1,690 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "spring-bootcamp",
+  "module": "00",
+  "slug": "spring-00-enterprise-request",
+  "title": "Follow a real enterprise request",
+  "principle": "Each system proves only what it observed, so a request is followed boundary by boundary and every claim rests on its own evidence.",
+  "gate": "Can you say, for a browser read and a desktop read of the same record, which step the app can prove and which the Host can prove, before you open the Spring mechanics? State who owns each step and what evidence would show it happened. Then the mechanics show which Spring feature carries each obligation.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "How do you follow a request from the screen to the service that owns it, and know what each system can prove about the result?",
+      "paragraphs": [
+        "Start with who owns each step, not with the annotations. A request crosses a delivery adapter, Spring's entry to the service, the service itself, a ledger that holds the record, and the Host that runs work. Each of them can speak to a different part of the result.",
+        "The app can show what it knows. The Host reports what ran. When you keep those two apart, the web and desktop teams can show the same result, and you can say what that result does and does not establish."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The situation in front of you",
+      "paragraphs": [
+        "A support engineer opens an already approved request in the browser while a desktop operator opens the same record. Both reads should end at the ledger that looks the record up by owner.",
+        "Elsewhere on the team, a unit test creates `WorkbenchService` with `new` and passes, yet the same call behaves differently when Spring supplies the service. And a run read says `completed`, the output says `NOT_FULFILLED`, and the workbench holds a validated transport receipt.",
+        "You need to say what is established about each of these, and by whom."
+      ],
+      "distinctions": [
+        {
+          "term": "A read",
+          "text": "does not admit a run."
+        },
+        {
+          "term": "A wired service",
+          "text": "is not a service that Spring has advised."
+        },
+        {
+          "term": "Completed",
+          "text": "does not mean the business objective was fulfilled."
+        },
+        {
+          "term": "A validated receipt",
+          "text": "establishes transport validity and retention integrity, not fulfillment."
+        }
+      ],
+      "closing": "Each meaning is owned by the boundary that produces it, and each is claimed only with the evidence that boundary requires."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before reading the code",
+      "items": [
+        {
+          "id": "delivery",
+          "name": "Delivery adapter",
+          "obligation": "Carry the caller's request to the service's public API and decide nothing",
+          "dispositions": [
+            "Delivered",
+            "refused"
+          ],
+          "owner": "The web adapter for browser requests, and the desktop panels for JavaFX requests.",
+          "input": "An HTTP request bound to its input, or an action in a desktop panel.",
+          "evidence": "The call the adapter makes on the service's public API.",
+          "policy": "The module dependency rule: adapters depend on public service APIs, and services never import an adapter."
+        },
+        {
+          "id": "entry",
+          "name": "Spring entry",
+          "obligation": "Apply authorization and transaction advice to a call before the service runs",
+          "dispositions": [
+            "Admitted",
+            "denied",
+            "bypassed"
+          ],
+          "owner": "Spring, through the proxy around the managed service.",
+          "input": "A call made on the Spring-managed service reference.",
+          "evidence": "A call that went through the managed reference, where the advice runs.",
+          "policy": "Method security on the service entry points, and the transaction boundaries of the service."
+        },
+        {
+          "id": "service",
+          "name": "Workbench service",
+          "obligation": "Take the workflow step and ask for records only on behalf of the authenticated owner",
+          "dispositions": [
+            "Answered",
+            "refused"
+          ],
+          "owner": "`WorkbenchService`, the workbench module's public service.",
+          "input": "A call that crossed the Spring entry, carrying the authenticated principal.",
+          "evidence": "The service's query for the owner's record, and its answer.",
+          "policy": "Service queries bind data ownership to the authenticated principal."
+        },
+        {
+          "id": "ledger",
+          "name": "Owner ledger",
+          "obligation": "Keep the record and return it by its owner",
+          "dispositions": [
+            "Found for owner",
+            "not found for owner"
+          ],
+          "owner": "The consumer's database.",
+          "input": "A lookup that names the record and its owner.",
+          "evidence": "The stored record, looked up by owner.",
+          "policy": "The consumer's storage contracts and the owner-scoped lookup."
+        },
+        {
+          "id": "host",
+          "name": "Host",
+          "obligation": "Report what ran, and admit work only when an approval asks for it",
+          "dispositions": [
+            "Run reported",
+            "no run admitted",
+            "unavailable"
+          ],
+          "owner": "The existing Host, which owns execution.",
+          "input": "A run read for a run identifier, or an approved submission.",
+          "evidence": "The Host's own run status and output.",
+          "policy": "Reads and view rendering never submit new work."
+        },
+        {
+          "id": "evidence",
+          "name": "Evidence",
+          "obligation": "Keep the Host's exact output with its digest and say what its verification establishes",
+          "dispositions": [
+            "Retained and verified",
+            "digest mismatch",
+            "unavailable"
+          ],
+          "owner": "The evidence module of the consumer.",
+          "input": "The Host's complete output, received as JSON.",
+          "evidence": "The retained output, its digest, and the verification statement.",
+          "policy": "The verification statement establishes transport-contract validity and retention integrity only."
+        },
+        {
+          "id": "claim",
+          "name": "Status claim",
+          "obligation": "Tell the customer only the claim the evidence supports",
+          "dispositions": [
+            "Completed",
+            "Fulfilled",
+            "Not fulfilled",
+            "unresolved"
+          ],
+          "owner": "Whoever reports the status: the page, the panel, or you in a review.",
+          "input": "The run read, the output and the retained evidence for one run.",
+          "evidence": "For each claim, the evidence that establishes it and what that evidence leaves unresolved.",
+          "policy": "Completion, integrity and fulfillment are three separate claims."
+        }
+      ],
+      "note": "These dispositions are illustrative, not a state vocabulary the application declares. The owning contracts set the actual vocabulary, and the application's own words win where they differ.",
+      "diagram": "spring-00-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "00.1",
+          "unit": "00.1",
+          "title": "Map the source and ownership",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Who owns each step between the screen and the record, and which of those steps can the app prove?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A support engineer opens an already approved request in the browser while a desktop operator opens the same record. Both reads must end at the ledger that looks the record up by owner."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Name the boundary that owns each step. The delivery adapter hands the call to the service. The Spring entry applies authorization and transactions. The service asks for the record on behalf of the authenticated owner, and the ledger returns it by owner."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Then decide who can prove each step. The app can show what it knows about its own calls. The Host can report what ran. A read admits no run, so neither read should leave anything for the Host to report."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Trace both reads to the owner-scoped lookup and say, at each step, whether the app or the Host can prove what happened."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Each boundary's outcome supplies the next. A delivered call supplies the Spring entry, an admitted call supplies the service, and the service's owner-scoped query supplies the ledger."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Trace both reads",
+                  "prompt": "Draw the call path for the browser read and the desktop read, and mark four boundaries on it. Attach a call log for each read.",
+                  "expected": [
+                    "Each path runs from its caller through the delivery adapter and the Spring entry to the service and the ledger, and every marked boundary says whether the app or the Host can prove its step.",
+                    "The call log shows that neither read admits a run."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "ownership-traced",
+                    "read-admits-nothing"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Where the source places each owner",
+                  "satisfies": [
+                    "ownership-traced"
+                  ],
+                  "paragraphs": [
+                    "The application is a modular monolith. `docs/architecture.md` says the web and desktop adapters depend on public service APIs, and that services never import either adapter. The web adapter renders MVC pages and binds HTTP input. The desktop adapter draws JavaFX panels.",
+                    "`ConsumerApplication` starts the application with `SpringApplication.run` and enables method security with `@EnableMethodSecurity`. The architecture document says method security protects service entry points, while service queries bind data ownership to the authenticated principal.",
+                    "The Host owns execution. The architecture document also says that reads and view rendering never submit new work, which is what your call log has to show."
+                  ],
+                  "evidence": "Your path matches `docs/architecture.md` and `ConsumerApplication.java`, and the call log for each read shows no run admitted.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "two-callers-one-record",
+                    "read-admits-no-run"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can trace one request from the screen to the owner-scoped lookup and say, for each step, whether the app or the Host can prove it."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "00.2",
+          "unit": "00.2",
+          "title": "Where does Spring enter the call?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which parts of the service work because the constructor received its dependencies, and which need Spring to advise the call?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A unit test creates `WorkbenchService` with `new` and passes. The same call behaves differently when Spring supplies the service."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Two different things own two different guarantees. The constructor owns the wiring: the dependencies the service needs arrive as arguments. Spring's advice owns authorization and transactions."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Follow the service reference the web adapter actually receives. In the diagram, the web adapter's call lands on the Spring proxy before it reaches `WorkbenchService`."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Separate what the constructor wired from what Spring's advice enforced, so that a claim about security or transactions rests on a call through the managed service."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The entry's disposition supplies the service. An admitted call reaches `WorkbenchService` with the advice behind it. A call made on an object built with `new` skips the entry, so the entry decided nothing."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Compare the two calls",
+                  "prompt": "Draw the managed call and the directly constructed call side by side. Show separately where authorization advice runs and where transaction advice runs.",
+                  "expected": [
+                    "The managed call passes through the Spring proxy before it reaches `WorkbenchService`, and the proxy is where authorization and transaction advice run.",
+                    "The call built with `new` reaches the service without that advice, so its passing test shows the wiring and says nothing about security or transactions."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "advice-through-bean"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Bean discovery and the call through the real bean",
+                  "satisfies": [
+                    "advice-through-bean"
+                  ],
+                  "paragraphs": [
+                    "`@SpringBootApplication` on `ConsumerApplication` is how Spring discovers the application's beans. That discovery tells you how an object is wired.",
+                    "`@EnableMethodSecurity` switches on method security, which the architecture document says protects the service entry points. Wiring alone does not tell you the security or transaction advice ran. A call through the real bean is where you test security and transactions."
+                  ],
+                  "evidence": "A test that claims security or transactions calls the service through the Spring-managed reference. The test built with `new` is recorded as a wiring test.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "built-with-new",
+                    "through-managed-bean"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can say which behavior comes from the constructor and which from Spring's advice, and which kind of call each claim needs."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "00.3",
+          "unit": "00.3",
+          "title": "Classify claims and evidence",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What does each status let you tell the customer, and what would you verify before saying the business objective was met?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A run read says `completed`, the output says `NOT_FULFILLED`, and the workbench has a validated transport receipt."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Completion, integrity and fulfillment are three separate claims. Completion says the run finished. Integrity says the retained output is intact and valid for the transport contract. Fulfillment says the business objective was met."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The workbench's current verification statement establishes transport-contract validity and retention integrity only. It cannot prove domain fulfillment, so a validated receipt supports the second claim and not the third."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Make one row each for completion, integrity and fulfillment, so the customer hears only the claim the evidence supports."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The evidence boundary's disposition supplies the status claim. A retained and verified receipt supplies the integrity claim and nothing beyond it."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Classify the three statuses",
+                  "prompt": "For the run read, the output and the validated receipt, name the claim each one supports and what it leaves unresolved. Say what you would tell the customer.",
+                  "expected": [
+                    "The run read supports completion and the validated receipt supports integrity. The output says `NOT_FULFILLED`, so fulfillment is not established.",
+                    "You tell the customer the run completed and its output is intact, and you do not say the objective was met. You name the evidence that would establish fulfillment, because the receipt cannot."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Compare a test and a receipt",
+                  "prompt": "A repository test passes and a live receipt exists. What did each one actually observe before you say the system is ready?",
+                  "expected": [
+                    "The repository test shows what it exercised under its test conditions. The live receipt shows what the Host returned for one run. They answer different questions, and neither alone says the system is ready."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "claim-supported",
+                    "evidence-scope"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "What the workbench keeps and what its verification says",
+                  "satisfies": [
+                    "claim-supported",
+                    "evidence-scope"
+                  ],
+                  "paragraphs": [
+                    "The evidence module preserves the complete JSON the Host returned and its digest. Its current verification statement establishes transport-contract validity and retention integrity only. `docs/architecture.md` lists what it cannot prove: domain fulfillment, producer-schema validity, signed provenance and flight acceptance.",
+                    "`docs/implementation-status.md` applies the same discipline to the whole application. Its tests use fakes, and the build and tests perform no live admission. So a repository test is an executed test under test conditions, and only a live receipt is an observed execution of a run."
+                  ],
+                  "evidence": "Each row of your table names its evidence and its category, and the integrity row says that the receipt establishes retention and transport validity only.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "completed-not-fulfilled",
+                    "receipt-only",
+                    "fulfillment-unverified"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can name the evidence behind each claim and say what that evidence leaves unresolved."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view, and each component here names the boundary it realizes.",
+      "realization": {
+        "diagram": "spring-module-00",
+        "realizes": {
+          "browser": "caller",
+          "desktop": "caller",
+          "test": "caller",
+          "web": "delivery",
+          "proxy": "entry",
+          "service": "service",
+          "database": "ledger",
+          "host": "host",
+          "evidence": "evidence"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the module",
+      "feature": "Read an approved request through the managed service",
+      "name": "Open a record without admitting a run",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "an already approved request and an authenticated caller"
+        },
+        {
+          "keyword": "When",
+          "text": "the caller opens the record from the browser or the desktop"
+        },
+        {
+          "keyword": "Then",
+          "text": "the read goes through the Spring-managed service and returns the record owned by that caller"
+        },
+        {
+          "keyword": "And",
+          "text": "the call log shows that no run was admitted"
+        }
+      ],
+      "paragraphs": [
+        "The scenario keeps one responsibility: read a record by its owner. Whether a run completed, and whether its objective was fulfilled, are separate scenarios with their own evidence."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Request-path laboratory",
+      "slug": "spring-00-enterprise-request-laboratory",
+      "lede": "You follow the same request path under different conditions.",
+      "paragraphs": [
+        "Each exercise uses the same path from the caller to the record and the Host.",
+        "What varies is the call, the boundary that decides it, and the evidence you can show for the claim."
+      ],
+      "fixture": "A support engineer and a desktop operator open the same already approved request.",
+      "conditions": [
+        {
+          "id": "two-callers-one-record",
+          "condition": "Browser and desktop open the same record",
+          "observable": "Both reads reach the owner-scoped lookup through the service's public API",
+          "boundary": "ledger",
+          "disposition": "Found for owner",
+          "proof": [
+            "ownership-traced"
+          ],
+          "taught": "00.1"
+        },
+        {
+          "id": "read-admits-no-run",
+          "condition": "Either read is made",
+          "observable": "The call log shows no run admitted by either read",
+          "boundary": "host",
+          "disposition": "no run admitted",
+          "proof": [
+            "read-admits-nothing"
+          ],
+          "taught": "00.1"
+        },
+        {
+          "id": "built-with-new",
+          "condition": "The service is built with `new` in a test",
+          "observable": "The call returns without authorization or transaction advice, so the test shows wiring only",
+          "boundary": "entry",
+          "disposition": "bypassed",
+          "proof": [
+            "advice-through-bean"
+          ],
+          "taught": "00.2"
+        },
+        {
+          "id": "through-managed-bean",
+          "condition": "The same call goes through the Spring-managed service",
+          "observable": "Authorization and transaction advice run before `WorkbenchService`",
+          "boundary": "entry",
+          "disposition": "Admitted",
+          "proof": [
+            "advice-through-bean"
+          ],
+          "taught": "00.2"
+        },
+        {
+          "id": "completed-not-fulfilled",
+          "condition": "The run read says completed and the output says `NOT_FULFILLED`",
+          "observable": "The customer hears that the run completed, and is not told the objective was met",
+          "boundary": "claim",
+          "disposition": "Not fulfilled",
+          "proof": [
+            "claim-supported"
+          ],
+          "taught": "00.3"
+        },
+        {
+          "id": "receipt-only",
+          "condition": "A validated transport receipt is the only evidence in hand",
+          "observable": "The receipt is reported as establishing transport validity and retention integrity, never fulfillment",
+          "boundary": "evidence",
+          "disposition": "Retained and verified",
+          "proof": [
+            "evidence-scope",
+            "claim-supported"
+          ],
+          "taught": "00.3"
+        },
+        {
+          "id": "fulfillment-unverified",
+          "condition": "No evidence establishes that the business objective was met",
+          "observable": "The fulfillment claim stays unresolved, and the evidence still needed is named",
+          "boundary": "claim",
+          "disposition": "unresolved",
+          "proof": [
+            "claim-supported",
+            "evidence-scope"
+          ],
+          "taught": "00.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition changes the call or the evidence you hold, and you then read which boundary decides it. Open the record from the browser and from the desktop, build the service with `new` and then take it from Spring, and compare the run read, the output and the receipt for one run.",
+          "Nothing here is run for you. A receipt's observed disposition stays empty until you fill it from a real call log or a real run."
+        ],
+        "references": []
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect the declared ownership and the observed call.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "ownership-traced",
+          "name": "Ownership traced",
+          "text": "Every step from the caller to the owner-scoped lookup names its owner and says whether the app or the Host can prove it."
+        },
+        {
+          "id": "read-admits-nothing",
+          "name": "Reads admit nothing",
+          "text": "Opening or viewing a record never admits a run."
+        },
+        {
+          "id": "advice-through-bean",
+          "name": "Advice through the bean",
+          "text": "A claim about authorization or transactions rests on a call through the Spring-managed service, never on an object built with `new`."
+        },
+        {
+          "id": "claim-supported",
+          "name": "Claim supported",
+          "text": "A claim about a result rests on evidence that establishes that claim and not a weaker one."
+        },
+        {
+          "id": "evidence-scope",
+          "name": "Evidence scope",
+          "text": "Each piece of evidence is described by what it observed: a test, a run read or a validated receipt."
+        }
+      ],
+      "paragraphs": [
+        "A call log shows what the app and the Host were asked to do. A test shows what it exercised under its conditions, and a live receipt shows what the Host returned for one run. Keep those categories apart when you report a result."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "A new surface, such as another delivery adapter, joins the same path. It depends on the service's public API and gets no special route around the Spring entry.",
+        "A new kind of claim gets its own row, its own evidence and its own statement of what that evidence leaves unresolved. It does not borrow a stronger claim's evidence.",
+        "When you find a step that no boundary owns, name an owner and the evidence that step needs, then add it to the path."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can follow a request from the screen to the service that owns it, and you can show what each system can prove about the result.",
+      "measure": "The measure of success is not that you can name every annotation on the path. It is that you claim only what your evidence supports, and say what it leaves unresolved."
+    }
+  ]
+}

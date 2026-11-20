@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "g03-boundaries",
+  "objects": { "callers": "client", "claim": "gate", "effect": "connector", "provider": "partner", "report": "report", "read": "check", "conformance": "test", "emulator": "emulator" }
+}

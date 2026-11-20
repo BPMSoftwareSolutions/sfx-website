@@ -2,13 +2,15 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-g04",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["G04.1", "G04.2", "G04.3"] },
+  "derivedFrom": {
+    "units": ["G04.1", "G04.2", "G04.3"]
+  },
   "title": "Memorystore and Derived State",
   "subtitle": ["Authority", "Outage", "Provider"],
   "description": "A service reads a Valkey cache aside the authoritative transaction store. A cached status can be outdated; the store stays the source of truth. When the cache is lost, the service reads the store instead, and the database load that adds has to be bounded. A Redis profile is compared with the Valkey profile before a swap.",
   "groups": [
-    { "id": "provider-swap", "label": "Provider swap", "icon": "refresh", "nodes": ["redis"] },
-    { "id": "cache-aside", "label": "Cache-aside", "icon": "layers", "nodes": ["store", "service", "valkey"] }
+    { "id": "provider-swap", "label": "Provider swap", "icon": "refresh", "nodes": ["redis"], "means": "category" },
+    { "id": "cache-aside", "label": "Cache-aside", "icon": "layers", "nodes": ["store", "service", "valkey"], "means": "category" }
   ],
   "nodes": [
     { "id": "redis", "label": "Redis", "icon": "bolt", "at": [0, 1] },
@@ -17,9 +19,9 @@
     { "id": "valkey", "label": "Valkey", "icon": "bolt", "at": [1, 2] }
   ],
   "edges": [
-    { "id": "lookup", "from": "service", "to": "valkey" },
-    { "id": "read", "from": "service", "to": "store" },
-    { "id": "swap", "from": "service", "to": "redis" }
+    { "id": "lookup", "from": "service", "to": "valkey", "means": "invocation" },
+    { "id": "read", "from": "service", "to": "store", "means": "invocation" },
+    { "id": "swap", "from": "service", "to": "redis", "means": "invocation" }
   ],
   "notes": [
     { "node": "valkey", "label": "can be outdated", "icon": "alert" }

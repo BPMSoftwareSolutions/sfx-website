@@ -38,11 +38,12 @@ import { defaultViewLoader } from '../../src/app.js';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { learningSourcePolicy } from '../../src/policy/learning-source.js';
 import { diagramKit, learningDiagrams } from '../../src/policy/learning-diagram.js';
-import { sceneOf, spatialObjects } from '../../src/policy/learning-spatial.js';
+import { sceneOf, spatialObjects, unpackView } from '../../src/policy/learning-spatial.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { readQueryValues } from '../../src/lib/validate.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
-import { learningCopy, learningCatalog, learningSources, learningHints, learningReferences, learningCaseStudy, learningLabs, workbenchProjects } from '../../src/content/workbench.js';
+import { learningCopy, learningCatalog, learningSources, learningHints, learningReferences, learningCaseStudy, learningLabs, learningModules, workbenchProjects } from '../../src/content/workbench.js';
+import { sectionOf, moduleReferences } from '../../src/lib/learning-modules.js';
 import { bootIdentity, signIn } from './identity.js';
 import { startApp } from './server-harness.js';
 import { workbenchBrowser } from './workbench-admin.js';
@@ -80,7 +81,7 @@ const courseOfBrief = (id) => BRIEFS.find((/** @type {any} */ c) => briefsOf(c).
 /** @param {string} id */
 const courseOfModule = (id) => BRIEFS.find((/** @type {any} */ c) => c.modules.some((/** @type {any} */ m) => m.id === id));
 const TABS = ['explore', 'predict', 'compare', 'explain', 'check'];
-const STUDIO_KEYS = ['workbench-learning', 'workbench-learning-path', 'workbench-learning-course', 'workbench-learning-lesson', 'workbench-learning-cases', 'workbench-learning-lab', 'workbench-learning-review', 'workbench-learning-source', 'workbench-learning-analysis', 'workbench-learning-reference', 'workbench-learning-case-study', 'workbench-learning-worked-lab'];
+const STUDIO_KEYS = ['workbench-learning', 'workbench-learning-path', 'workbench-learning-course', 'workbench-learning-lesson', 'workbench-learning-cases', 'workbench-learning-lab', 'workbench-learning-review', 'workbench-learning-source', 'workbench-learning-analysis', 'workbench-learning-reference', 'workbench-learning-case-study', 'workbench-learning-worked-lab', 'workbench-learning-module', 'workbench-learning-laboratory'];
 const ROLES = ['keyword', 'branch', 'type', 'function', 'annotation', 'string', 'comment'];
 /** Analyze code's views, in the order its words name them (content/workbench-learning analysis.lens). */
 const LENSES = Object.keys(C.analysis.lens);
@@ -373,6 +374,14 @@ const css = fs.readFileSync(path.join(PUBLIC_DIR, STYLESHEET), 'utf8');
  * @type {{section: string, diagram: string, flows: string[] | undefined, context: string, page: string, open?: boolean}[]}
  */
 const placements = [
+  // A module's lesson places its contract view and its responsibility view standing open, its convergence in a closed Reveal flow.
+  ...learningModules.flatMap((/** @type {any} */ m) => m.sections.flatMap((/** @type {any} */ s) => {
+    const at = { section: `module:${m.module}:${s.id}`, flows: undefined, context: s.title, page: `module:${m.course}:${m.module}` };
+    if (s.kind === 'boundaries') return [{ ...at, diagram: s.diagram, open: true }];
+    if (s.kind === 'convergence') return [{ ...at, diagram: s.diagram }];
+    if (s.kind === 'views') return [{ ...at, diagram: s.realization.diagram, open: true }];
+    return [];
+  })),
   ...K.courses.flatMap((/** @type {any} */ c) => c.modules.filter((/** @type {any} */ m) => m.diagram).map((/** @type {any} */ m) => ({ section: `module:${m.id}`, diagram: m.diagram, flows: undefined, context: m.title, page: c === R ? 'course' : `course:${c.id}` }))),
   ...(L.diagram ? [{ section: `lesson:${L.id}`, diagram: L.diagram.id, flows: L.diagram.flows, context: L.title, page: 'explore' }] : []),
   ...(K.lab.diagram ? [{ section: `lab:${K.lab.id}`, diagram: K.lab.diagram, flows: undefined, context: K.lab.title, page: 'lab' }] : []),
@@ -392,6 +401,8 @@ function pageOf(at) {
   const worked = LABS.find((l) => u.pathname === paths.learningLesson(P, l.course, l.id));
   if (worked) { const tab = u.searchParams.get('tab') ?? ''; return TABS.includes(tab) && tab !== 'explore' ? `worked:${worked.id}:${tab}` : `worked:${worked.id}`; }
   if (u.pathname === CASE) return 'case';
+  const taught = learningModules.find((/** @type {any} */ m) => u.pathname === paths.learningLesson(P, m.course, m.slug));
+  if (taught) return `module:${taught.course}:${taught.module}`;
   if (u.pathname.endsWith('/analysis') && u.pathname.startsWith(paths.learningCourse(P, R.id))) return 'analysis';
   return '';
 }
@@ -407,52 +418,62 @@ function codeRevealsOf(html) {
     .map((m) => ({ end: /** @type {number} */ (m.index) + m[0].length, context: m[3].slice(REVEAL_FOR_BEFORE.length, m[3].length - REVEAL_FOR_AFTER.length) }));
 }
 /**
- * The placement a page's Reveal code adds (DIAGRAMS.md §6; the owner, 2026-11-20: no Reveal code without a Reveal flow): the
- * section's one diagram in the Reveal flow beside the first Reveal code, named for what that code is for; none on a page without one,
- * and none on the case study, whose Reveal code stands beside the Scenarios diagram it already places.
+ * The placement a page's Reveal code adds (DIAGRAMS.md §6; src/lib/learning-reveals.js): the page's diagram drawn once, as the template
+ * every Reveal flow beside a Reveal code draws its own figure from (the lesson's and its investigations' reveals diagram, a worked lab's
+ * own); none on a page without Reveal code, and none on the case study, whose Reveal code stands beside the Scenarios diagram it places.
  * @param {string} at @param {string} html
  */
 function pairedOn(at, html) {
-  const first = codeRevealsOf(html)[0];
+  if (!codeRevealsOf(html).length) return null;
   const page = pageOf(at);
-  if (!first || page === 'case') return null;
-  if (page === 'analysis') return { section: 'reveal:analysis', diagram: L.diagram.id, flows: L.diagram.flows, context: first.context, page };
-  if (TABS.includes(page)) return { section: `reveal:lesson:${L.id}`, diagram: L.diagram.id, flows: L.diagram.flows, context: first.context, page };
+  if (page === 'case') return null;
+  /** @param {string} scope @param {string} diagram */
+  const template = (scope, diagram) => ({ section: `tpl:${scope}`, diagram, flows: undefined, context: '', page, template: true });
+  if (page === 'analysis') return template('reveal:analysis', L.reveals);
+  if (TABS.includes(page)) return template(`reveal:lesson:${L.id}:${page}`, L.reveals);
   const lab = LABS.find((l) => page.startsWith(`worked:${l.id}:`));
-  return lab ? { section: `reveal:lab:${lab.id}`, diagram: lab.diagram, flows: undefined, context: first.context, page } : null;
+  return lab ? template(`reveal:lab:${lab.id}:${page.slice(`worked:${lab.id}:`.length)}`, lab.diagram) : null;
 }
 /**
- * Whether every Reveal code of a page is followed directly by a Reveal flow; the Reveal flows that share a figure all name one section,
- * the first holds the figure and every later one reads the section's path as text.
+ * A page's Reveal flows as data, for contracts/observed/learning-reveal-flows (the owner, 2026-11-20: tests driven by the contract):
+ * what stands directly after each Reveal code, and each Reveal flow that draws its own figure: whether the page holds the template it
+ * draws from, the flow it shows and the edges it marks (sorted, so two that mark the same edges read the same).
  * @param {string} html
  */
-function revealFlowsBesideCode(html) {
-  const beside = codeRevealsOf(html).every((r) => /^\s*<details class="dg-reveal[" ]/.test(html.slice(r.end)));
-  const shares = [...html.matchAll(/<details class="dg-reveal( dg-reveal-shared)?" data-flow-reveal( open)? data-section="([^"]*)" data-dg-share="([^"]*)">/g)];
-  const holders = shares.filter((m) => !m[1]);
-  const once = shares.length === 0 || (holders.length === 1 && shares[0] === holders[0] && shares.every((m) => m[3] === holders[0][3] && m[4] === holders[0][3]));
-  const read = shares.filter((m) => m[1]).every((m) => /^<summary>[\s\S]*?<\/summary><div class="dg-reveal-body"><div class="dg-flow-text">(?:<p class="dg-flow-name"><b>[^<]+<\/b><\/p>)?<ol class="dg-flow-steps"><li>/.test(html.slice(/** @type {number} */ (m.index) + m[0].length)));
-  return beside && once && read;
+function revealFlowsObserved(html) {
+  const templates = new Set([...html.matchAll(/<template id="([^"]+)" data-dg-prefix="\1">/g)].map((m) => m[1]));
+  return {
+    afterCode: codeRevealsOf(html).map((r) => (/^\s*<details class="dg-reveal" data-flow-reveal[ >]/.test(html.slice(r.end)) ? 'reveal-flow' : 'other')),
+    flows: [...html.matchAll(/<details class="dg-reveal" data-flow-reveal data-section="[^"]*" data-dg-template="([^"]+)" data-dg-prefix="[^"]+" data-dg-flow="(\d+)" data-dg-focus="([^"]*)">/g)]
+      .map((m) => ({ template: templates.has(m[1]) ? 'on-page' : 'missing', flow: Number(m[2]), focus: m[3].split(' ').sort() })),
+  };
 }
 const REVEAL_END = '</figure></div></details>';
-/** Every Reveal flow a page draws: its section, whether it is open, and its html to the end of its figure. @param {string} html */
+/**
+ * Every Reveal flow a page draws holding its figure: its section, whether it is open, and its html to the end of its figure. A Reveal
+ * flow beside a Reveal code holds none (its script copies one from the page's template), so it is not one of these.
+ * @param {string} html
+ */
 function revealFlows(html) {
-  return [...html.matchAll(/<details class="dg-reveal" data-flow-reveal( open)? data-section="([^"]*)"[^>]*>/g)].map((m) => {
+  return [...html.matchAll(/<details class="dg-reveal" data-flow-reveal( open)? data-section="([^"]*)"([^>]*)>/g)].filter((m) => !m[3].includes('data-dg-template=')).map((m) => {
     const end = html.indexOf(REVEAL_END, m.index);
-    return { section: decode(m[2]), open: Boolean(m[1]), html: end < 0 ? '' : html.slice(m.index, end + REVEAL_END.length) };
+    return { section: decode(m[2]), open: Boolean(m[1]), template: false, html: end < 0 ? '' : html.slice(m.index, end + REVEAL_END.length) };
   });
 }
 /**
- * Every figure a page draws, in a Reveal flow (open: false) or standing in its section (open: true): its section and its
- * html, from the figure to its end (a figure holds no other figure).
+ * Every figure a page draws: in a Reveal flow (open: false), standing in its section (open: true) or in the template its Reveal flows
+ * copy (template: true, section tpl:...): its section and its html, from the figure to its end (a figure holds no other figure).
  * @param {string} html
  */
 function figuresOf(html) {
   const revealed = revealFlows(html);
-  const standing = [...html.matchAll(/<figure class="dg-figure" data-evidence="teaching-example" data-diagram="[^"]*" data-section="([^"]*)">/g)]
+  const others = [...html.matchAll(/<figure class="dg-figure" data-evidence="teaching-example" data-diagram="[^"]*" data-section="([^"]*)">/g)]
     .filter((m) => !revealed.some((r) => r.section === decode(m[1])))
-    .map((m) => ({ section: decode(m[1]), open: true, html: html.slice(m.index, html.indexOf('</figure>', m.index) + '</figure>'.length) }));
-  return [...revealed, ...standing];
+    .map((m) => {
+      const template = decode(m[1]).startsWith('tpl:') && html.lastIndexOf('<template id="', m.index) > html.lastIndexOf('</template>', m.index);
+      return { section: decode(m[1]), open: !template, template, html: html.slice(m.index, html.indexOf('</figure>', m.index) + '</figure>'.length) };
+    });
+  return [...revealed, ...others];
 }
 
 /**
@@ -461,7 +482,7 @@ function figuresOf(html) {
  * animated, with no style of its own (described: its description is the diagram's own when it declares one, else the engine's, which names every node); one Trace radio per offered flow in order, the first checked, when it
  * has several (flows); a dot for every edge of every flow and a stop control (motion); and a text version of every group,
  * every offered flow's steps and every note (text).
- * @param {{section: string, diagram: string, flows: string[] | undefined, context: string, open?: boolean}} p @param {{open: boolean, html: string}} drawn
+ * @param {{section: string, diagram: string, flows: string[] | undefined, context: string, open?: boolean, template?: boolean}} p @param {{open: boolean, template?: boolean, html: string}} drawn
  */
 function figureFacts(p, drawn) {
   const spec = /** @type {any} */ (learningDiagrams.get(p.diagram)).spec;
@@ -480,8 +501,10 @@ function figureFacts(p, drawn) {
   const radios = [...h.matchAll(/<input type="radio" class="dg-pick-input" name="[^"]+" value="(\d+)"( checked)?>/g)];
   const dots = flows.reduce((/** @type {number} */ n, /** @type {any} */ x) => n + x.edges.length, 0) * (diagramKit.theme.motion.dot.trail + 1);
   return {
-    placed: drawn.open === Boolean(p.open)
-      && (p.open || (h.includes(`<span class="visually-hidden"> ${G.revealFor.replace('{context}', p.context)}</span>`) && textOf(h.slice(0, h.indexOf('</summary>'))).includes(G.reveal)))
+    placed: (p.template
+      ? Boolean(drawn.template)
+      : drawn.open === Boolean(p.open) && !drawn.template
+        && (p.open || (h.includes(`<span class="visually-hidden"> ${G.revealFor.replace('{context}', p.context)}</span>`) && textOf(h.slice(0, h.indexOf('</summary>'))).includes(G.reveal))))
       && h.includes(`data-evidence="teaching-example" data-diagram="${p.diagram}" data-section="${p.section}"`),
     described: Boolean(ids) && /role="img"/.test(svg) && svg.includes(`<title id="${ids?.[1]}">${escaped(spec.title)}</title>`)
       && desc.length > 0 && (spec.description === undefined ? spec.nodes.every((/** @type {any} */ n) => desc.includes(n.label)) : desc === spec.description) && !/<style[\s>]|\sstyle=/.test(svg)
@@ -573,7 +596,8 @@ function spatialFacts(p, drawn) {
 
   // The view data: the diagram's own groups, nodes with their scene's types, notes, edges and flows, each edge and route in the drawing.
   const data = jsonAttributes(f, 'data-sp-view');
-  const v = data.length === 1 && typeof data[0] === 'object' ? data[0] : undefined;
+  // The page carries it packed (every reference a place in the view's own lists); read by id, as the Spatial script reads it.
+  const v = data.length === 1 && typeof data[0] === 'object' ? unpackView(data[0]) : undefined;
   const drawn_ = (/** @type {string} */ id) => svg.includes(` id="${prefix}-edge-${id}"`) && svg.includes(` id="${prefix}-route-${id}"`);
   const viewHolds = Boolean(v) && v.diagram === p.diagram && prefix !== '' && v.prefix === prefix
     && same(v.groups.map((/** @type {any} */ g) => [g.id, g.label]), spec.groups.map((/** @type {any} */ g) => [g.id, groupLabel(g)]))
@@ -877,6 +901,21 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
     }
   }
 
+  // The modules taught to the authoring standard (content/workbench-learning-module): each course page links each one's lesson and
+  // its laboratory, and both draw; the diagram facts below measure the figures a module's lesson places.
+  for (const c of K.courses) {
+    const taught = learningModules.filter((/** @type {any} */ m) => m.course === c.id);
+    if (!taught.length) continue;
+    const links = hrefs((await get(`the course that teaches its modules: ${c.title}`, paths.learningCourse(P, c.id))).text);
+    for (const m of taught) {
+      const lesson = paths.learningLesson(P, m.course, m.slug);
+      const laboratory = paths.learningLesson(P, m.course, sectionOf(m, 'laboratory').slug);
+      fact('modulesReached', links.includes(lesson) && links.includes(laboratory));
+      await get(`module ${m.module}'s lesson`, lesson);
+      await get(`module ${m.module}'s laboratory`, laboratory);
+    }
+  }
+
   // The reference reader: every declared reference, opened as a course does, with its provenance, its limits and its excerpt
   // or the statement that none is kept, every module that uses it and the way back it was opened with.
   const REFS = learningReferences;
@@ -886,8 +925,12 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
     return m ? [decode(m[1]), decode(m[2])] : ['', ''];
   };
   for (const r of REFS.references.values()) {
-    const users = BRIEFS.flatMap((/** @type {any} */ c) => c.modules.filter((/** @type {any} */ m) => m.references.includes(r.id)).map((/** @type {any} */ m) => ({ c, m })));
-    const page = await get(`the reference ${r.id}`, paths.withQuery(paths.learningReference(P, r.id), { from: `course:${users[0].c.id}` }));
+    // Whoever cites it: a module of a course of lesson briefs (its block on the course page), or a module lesson (its page).
+    const users = [
+      ...BRIEFS.flatMap((/** @type {any} */ c) => c.modules.filter((/** @type {any} */ m) => m.references.includes(r.id)).map((/** @type {any} */ m) => ({ course: c.id, href: `${paths.learningCourse(P, c.id)}#module-${m.id}` }))),
+      ...learningModules.filter((/** @type {any} */ m) => moduleReferences(m).includes(r.id)).map((/** @type {any} */ m) => ({ course: m.course, href: paths.learningLesson(P, m.course, m.slug) })),
+    ];
+    const page = await get(`the reference ${r.id}`, paths.withQuery(paths.learningReference(P, r.id), { from: `course:${users[0].course}` }));
     frame(page.text, 'catalog', true);
     const said = textOf(page.text);
     const outbound = [...page.text.matchAll(/<a [^>]*href="(https:[^"]*)"[^>]*>/g)];
@@ -897,8 +940,8 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
       && (r.excerpt
         ? page.text.includes('<blockquote class="wb-ls-quote"') && r.excerpt.quote.every((/** @type {string} */ q) => said.includes(q)) && said.includes(r.excerpt.heading) && said.includes(r.excerpt.retrieved) && hrefs(page.text).includes(r.excerpt.url) && !page.text.includes('data-empty="excerpt"')
         : page.text.includes('data-empty="excerpt"') && said.includes(C.reference.noExcerpt) && !page.text.includes('<blockquote'))
-      && users.every(({ c, m }) => hrefs(page.text).includes(`${paths.learningCourse(P, c.id)}#module-${m.id}`)));
-    fact('referenceBack', JSON.stringify(backOfReference(page.text)) === JSON.stringify([paths.learningCourse(P, users[0].c.id), C.reference.backCourse]));
+      && users.every((u) => hrefs(page.text).includes(u.href)));
+    fact('referenceBack', JSON.stringify(backOfReference(page.text)) === JSON.stringify([paths.learningCourse(P, users[0].course), C.reference.backCourse]));
   }
   const first = [...REFS.references.values()][0];
   for (const at of [paths.learningReference(P, first.id), paths.withQuery(paths.learningReference(P, first.id), { from: 'course:not-declared' }), `${paths.learningReference(P, first.id)}?from=course%3A%3Cscript%3E`]) {
@@ -1423,11 +1466,12 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
             && textOf(text.slice(text.lastIndexOf('</pre>'))).trim() === '' && JSON.stringify(drawn.map((l) => [l?.n, l?.text])) === JSON.stringify(sketch.lines.map((/** @type {string} */ t, /** @type {number} */ k) => [k + 1, t]))
           : !text.includes('<pre ')));
     } else fact('labDiagram', figuresOf(tabPage.explore).length === 0 && (!lab.explore.path || tabPage.explore.includes(`data-code="${lab.explore.path}"`)));
-    // Every other activity draws the lab's diagram once, beside its first Reveal code, and none when it has no Reveal code.
+    // Every other activity draws the lab's diagram once, as the template its Reveal flows copy, and none when it has no Reveal code.
     for (const t of TABS.filter((x) => x !== 'explore')) {
       const page = tabPage[t] ?? '';
       const drawn = figuresOf(page);
-      fact('labDiagram', drawn.length === (codeRevealsOf(page).length ? 1 : 0) && drawn.every((x) => x.section === `reveal:lab:${lab.id}` && x.html.includes(`data-diagram="${lab.diagram}" data-section="reveal:lab:${lab.id}"`)));
+      const section = `tpl:reveal:lab:${lab.id}:${t}`;
+      fact('labDiagram', drawn.length === (codeRevealsOf(page).length ? 1 : 0) && drawn.every((x) => x.template && x.section === section && x.html.includes(`data-diagram="${lab.diagram}" data-section="${section}"`)));
     }
 
     // Compare: both lanes on every row, each lane with its own code where it has any; a row's number selects the row; at most one row is
@@ -1571,15 +1615,15 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   // code; lesson notes and terms that span tokens were drawn.
   fact('tooltipSurfaces', Object.values(surfaces).every((n) => n > 0));
 
-  // Teaching diagrams: every page walked draws exactly the diagrams the catalog places on it, and the one its Reveal code opens
-  // beside it, each as the standard asks, and no Reveal code holds one; every declared diagram is drawn as often as it is placed.
-  /** The sections where Reveal code opened each diagram, by diagram. @type {Map<string, Set<string>>} */
+  // Teaching diagrams: every page walked draws exactly the diagrams the catalog places on it, and the template its Reveal flows copy
+  // when it has Reveal code, each as the standard asks, and no Reveal code holds one; every declared diagram is drawn as often as it
+  // is placed. The Reveal flows themselves are data the crawl records (contracts/observed/learning-reveal-flows), below.
+  /** The template sections of each diagram that a page's Reveal flows copy, by diagram. @type {Map<string, Set<string>>} */
   const paired = new Map();
   for (const [at, markup] of pages) {
     const drawn = figuresOf(markup);
     const besideCode = pairedOn(at, markup);
     if (besideCode) paired.set(besideCode.diagram, new Set([...(paired.get(besideCode.diagram) ?? []), besideCode.section]));
-    fact('revealFlowBesideCode', revealFlowsBesideCode(markup));
     const here = [...placements.filter((p) => p.page === pageOf(at)), ...(besideCode ? [besideCode] : [])];
     fact('diagramsPlaced', drawn.length === here.length && (markup.match(/class="dg-figure"/g) ?? []).length === drawn.length && revealsOf(markup).every((r) => r.figures.every((x) => !x.includes('dg-figure'))));
     for (const p of here) {
@@ -1599,7 +1643,7 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
     const sections = new Set([...pages].flatMap(([, markup]) => figuresOf(markup)).filter((x) => x.html.includes(`data-diagram="${id}"`)).map((x) => x.section));
     fact('diagramsPlaced', sections.size === placements.filter((p) => p.diagram === id).length + (paired.get(id)?.size ?? 0));
   }
-  for (const k of ['diagramsPlaced', 'diagramsDescribed', 'diagramsFlows', 'diagramsMotion', 'diagramsText', 'diagramsFont', 'spatialSwitch', 'spatialParts', 'spatialView', 'spatialCatalog', 'spatialScene', 'revealFlowBesideCode']) assert.ok(k in facts, `the walk measured ${k}`);
+  for (const k of ['diagramsPlaced', 'diagramsDescribed', 'diagramsFlows', 'diagramsMotion', 'diagramsText', 'diagramsFont', 'spatialSwitch', 'spatialParts', 'spatialView', 'spatialCatalog', 'spatialScene']) assert.ok(k in facts, `the walk measured ${k}`);
 
   // Nothing the studio does admits a run or stores a conversation.
   fact('nothingKept', fake.admissions.length === admissionsBefore && (await app.content.list('workbench')).length === 0);
@@ -1711,6 +1755,8 @@ export async function observeWorkbenchLearning({ t, add }) {
   for (const [at, markup] of pages) {
     const figures = viewsOf(markup);
     for (const v of figures) for (const data of v.data) add('workbench/learning-spatial-view.schema.json', `workbench learning: ${at}: the view data of the figure ${v.section}`, data);
+    // Its Reveal flows, as data: the contract says a Reveal flow stands after every Reveal code and no two are the same.
+    add('observed/learning-reveal-flows.schema.json', `workbench learning: ${at}: its Reveal flows`, revealFlowsObserved(markup));
     for (const catalog of jsonAttributes(markup, 'data-sp-catalog')) add('workbench/learning-spatial-catalog.schema.json', `workbench learning: ${at}: the catalog of a page with ${figures.length} figure${figures.length === 1 ? '' : 's'}`, catalog);
   }
   // A hostile query: every parameter the contract names, with a value it refuses.

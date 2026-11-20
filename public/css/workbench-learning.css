@@ -260,12 +260,24 @@
 .dg-reveal > summary .wb-i{transition:transform .15s}
 .dg-reveal[open] > summary .wb-i{transform:rotate(90deg)}
 .dg-reveal > summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
-.dg-reveal-body{margin-top:8px}
-/* A Reveal flow that shares its page's figure reads its path as text until the figure moves into it (public/js/workbench.js). */
-.dg-reveal-body:has(> .dg-figure) > .dg-flow-text{display:none}
-.dg-reveal-shared .dg-flow-text{display:grid;gap:6px;font-size:13.5px}
-.dg-reveal-shared .dg-flow-text p{margin:0}
-.dg-reveal-shared .dg-flow-steps{margin:0;padding-left:22px;display:grid;gap:3px}
+.dg-reveal-body{display:grid;gap:8px;margin-top:8px;min-width:0}
+.dg-reveal-body > p{margin:0}
+/* A Reveal flow beside a Reveal code (DIAGRAMS.md §6): its path's name, the path in words with the steps its code carries out marked,
+ * and, once it opens with a script, its own figure of the page's diagram after the name (public/js/workbench.js), showing that path
+ * alone: its picker and the inspector's other flows are not this code's. */
+.dg-reveal-path{font-size:13.5px}
+.dg-flow-steps{margin:0;padding-left:22px;display:grid;gap:3px;font-size:13.5px}
+.dg-flow-steps li.dg-focus::marker{color:var(--accent-light);font-weight:600}
+.dg-mark{background:none;color:var(--text);font-weight:600;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
+.dg-reveal[data-dg-template] .dg-picks,.dg-reveal[data-dg-template] [data-sp-row="flows"]{display:none}
+/* A marked edge (data-dg-marked) shows its mark, the theme's focus line over it (src/lib/learning-diagram.js draws it hidden). */
+.dg [data-dg-marked] > .dg-focus-line{visibility:visible}
+/* What a figure's lines and outlines mean: a sample of each in the theme's own stroke and dash, and its word. */
+.dg-legend{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
+.dg-legend-h{margin:0;font-weight:600;color:var(--text)}
+.dg-legend ul{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none}
+.dg-legend li{display:inline-flex;align-items:center;gap:6px}
+.dg-legend-line{flex:none;width:36px;height:8px}
 
 /* The figure: what it is, the flow picker, the drawing, the stop control and the text version. */
 .dg-figure{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;margin:0}
@@ -417,3 +429,66 @@ a.wb-ls-step-link:hover{color:var(--text)}
 .wb-ls-ladder-here{border-color:rgba(var(--accent-2-rgb),.45)}
 .wb-ls-ladder-here .wb-ls-ladder-mark{color:var(--accent-light);border-color:rgba(var(--accent-2-rgb),.45)}
 .wb-ls-ladder-here small{color:var(--accent-light)}
+
+/* A module taught to the authoring standard (designs/sidefx-learning-studio-event-reliability-v06): its lesson and its laboratory.
+ * The governing rule first, the six stages, the scenarios stage by stage, the views; the laboratory's circuit, its conditions as links
+ * and the one the address names open with its receipt, by :target alone. */
+.wb-ls-taught{align-items:center;gap:8px}
+.wb-ls-badge{display:inline-grid;place-items:center;width:20px;height:20px;flex:none;margin-right:6px;border-radius:50%;border:1px solid rgba(var(--accent-2-rgb),.6);font:600 11px/1 var(--mono);color:var(--accent-light)}
+.wb-ls-rule{border-left:3px solid var(--accent-2)}
+.wb-ls-rule-text{font-size:16px;line-height:1.55;font-weight:600;color:var(--text)}
+.wb-ls-sequence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.wb-ls-sequence li{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.wb-ls-sequence b{font-size:13.5px}
+.wb-ls-sequence small{color:var(--muted);font-size:12.5px}
+.wb-ls-toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.wb-ls-toc a{color:var(--muted)}
+.wb-ls-toc a:hover{color:var(--text)}
+.wb-ls-formula{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 10px;padding:0;list-style:none}
+.wb-ls-formula li{padding:6px 12px;border:1px solid var(--line-2);border-radius:999px;font-weight:600;font-size:13.5px}
+.wb-ls-formula li + li::before{content:"\2192";margin:0 10px 0 -2px;color:var(--muted);font-weight:400}
+.wb-ls-distinctions{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.wb-ls-distinctions b{color:var(--text)}
+.wb-ls-stage{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.wb-ls-stage:first-child{border-top:0;padding-top:0}
+.wb-ls-stage-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0;font-size:14px}
+.wb-ls-stage-h small{color:var(--muted);font-weight:400;font-size:12.5px}
+.wb-ls-stage-body{display:grid;gap:8px;padding-left:28px;min-width:0}
+.wb-ls-stage-body p{margin:0}
+.wb-ls-part-label{display:block;font-size:12.5px;font-weight:600;color:var(--muted)}
+.wb-ls-exercise-part,.wb-ls-gate{display:grid;gap:8px;padding:12px;border-radius:10px}
+.wb-ls-exercise-part{border:1px solid var(--line);background:var(--panel)}
+.wb-ls-gate{border:1px dashed var(--line-2)}
+.wb-ls-exercise-part textarea,.wb-ls-gate textarea,.wb-ls-condition textarea{width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--bg-2);color:var(--text);font:inherit;font-size:13.5px;resize:vertical}
+.wb-ls-proof{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:13.5px}
+.wb-ls-proof b{color:var(--text)}
+.wb-ls-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.wb-ls-views li{display:grid;gap:4px;align-content:start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.wb-ls-realizes{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none;font-size:12.5px;color:var(--muted)}
+.wb-ls-measure{font-weight:600;color:var(--text)}
+.wb-ls-circuit{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.wb-ls-circuit li{display:grid;gap:3px;align-content:start;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:12.5px;color:var(--muted)}
+.wb-ls-circuit b{font-size:13px;color:var(--text)}
+.wb-ls-circuit-line li{padding:6px 10px}
+.wb-ls-circuit li[aria-current="step"]{border-color:var(--accent-2);background:var(--panel-2);color:var(--text)}
+.wb-ls-picks{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.wb-ls-picks a{display:inline-flex;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted)}
+.wb-ls-picks a:hover{color:var(--text);border-color:var(--line-2)}
+.wb-ls-condition{display:none;gap:10px;padding:14px;border:1px solid var(--line-2);border-radius:12px;scroll-margin-top:72px}
+.wb-ls-condition h3{display:flex;align-items:center;margin:0}
+.wb-ls-condition:target,.wb-ls-lab:not(:has(.wb-ls-condition:target)) .wb-ls-condition:first-of-type{display:grid}
+@supports not selector(:has(*)){.wb-ls-condition{display:grid}}
+.wb-ls-receipt{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;margin:0}
+.wb-ls-receipt > div{display:contents}
+.wb-ls-receipt dt,.wb-ls-receipt dd{margin:0;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.wb-ls-receipt dt{color:var(--muted);font-weight:600}
+.wb-ls-receipt dd{padding-left:10px}
+.wb-ls-unrun{color:var(--muted);font-style:italic}
+.wb-ls-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px;margin:0;padding:0;list-style:none;font-size:12.5px;color:var(--muted)}
+.wb-ls-categories b{display:block;color:var(--text);font-size:13px}
+@media (max-width:900px){
+  .wb-ls-sequence,.wb-ls-views,.wb-ls-categories{grid-template-columns:minmax(0,1fr)}
+  .wb-ls-stage-body{padding-left:0}
+  .wb-ls-receipt{grid-template-columns:minmax(0,1fr)}
+  .wb-ls-receipt dd{padding-left:0;border-top:0;padding-top:0}
+}

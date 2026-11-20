@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "m02-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["M02.1", "M02.2", "M02.3"]
+  },
+  "title": "Contract, Build and Exception Boundaries",
+  "subtitle": ["Contract", "Supply chain", "Exception"],
+  "groups": [
+    { "id": "contract-evidence", "label": "Contract and evidence", "icon": "shield-check", "nodes": ["decision", "contract", "evidence"], "means": "category" },
+    { "id": "build-release", "label": "Build and release", "icon": "package", "nodes": ["build", "artifact", "release"], "means": "category" },
+    { "id": "exception-decision", "label": "Exception decision", "icon": "clock", "nodes": ["exception", "overdue"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "decision", "label": "Decision record", "icon": "document", "at": [0, 0] },
+    { "id": "contract", "label": "Contract", "icon": "file", "at": [0, 1] },
+    { "id": "evidence", "label": "Evidence", "icon": "eye", "at": [0, 2] },
+    { "id": "build", "label": "Build", "icon": "gear", "at": [1, 0] },
+    { "id": "artifact", "label": "Artifact", "icon": "package", "at": [1, 1] },
+    { "id": "release", "label": "Release policy", "icon": "shield-check", "at": [1, 2] },
+    { "id": "exception", "label": "Exception record", "icon": "alert", "at": [2, 0] },
+    { "id": "overdue", "label": "Overdue test", "icon": "clock", "at": [2, 1] }
+  ],
+  "edges": [
+    { "id": "decide", "from": "decision", "to": "contract", "means": "evidence" },
+    { "id": "verify", "from": "contract", "to": "evidence", "means": "dependency" },
+    { "id": "seal", "from": "build", "to": "artifact", "means": "return" },
+    { "id": "present", "from": "artifact", "to": "release", "means": "evidence" },
+    { "id": "expire", "from": "exception", "to": "overdue", "means": "event" }
+  ],
+  "notes": [
+    { "node": "evidence", "label": "what is unsupported?", "icon": "eye" },
+    { "node": "artifact", "label": "what does a signature show?", "icon": "package" },
+    { "node": "release", "label": "which gaps remain?", "icon": "alert" }
+  ],
+  "flows": [
+    { "id": "m02-1", "label": "M02.1 Do tests define the contract?", "unit": "M02.1", "edges": ["decide", "verify"] },
+    { "id": "m02-2", "label": "M02.2 Can the team trust a build?", "unit": "M02.2", "edges": ["seal", "present"] },
+    { "id": "m02-3", "label": "M02.3 Handle exceptions without hidden drift", "unit": "M02.3", "edges": ["expire"] }
+  ]
+}

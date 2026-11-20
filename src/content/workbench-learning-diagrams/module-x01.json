@@ -2,12 +2,14 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-x01",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["X01.1", "X01.2", "X01.3"] },
+  "derivedFrom": {
+    "units": ["X01.1", "X01.2", "X01.3"]
+  },
   "title": "One Obligation, Two Languages",
   "subtitle": ["Java", "C#", "Same obligation"],
   "groups": [
-    { "id": "request", "label": "Request work", "icon": "cube", "nodes": ["user", "service", "claim", "effect"] },
-    { "id": "background", "label": "Background work", "icon": "clock", "nodes": ["task", "scopes"] }
+    { "id": "request", "label": "Request work", "icon": "cube", "nodes": ["user", "service", "claim", "effect"], "means": "category" },
+    { "id": "background", "label": "Background work", "icon": "clock", "nodes": ["task", "scopes"], "means": "category" }
   ],
   "nodes": [
     { "id": "user", "label": "User request", "icon": "user", "at": [0, 0] },
@@ -18,11 +20,11 @@
     { "id": "scopes", "label": "Permitted scopes", "icon": "key", "at": [1, 2] }
   ],
   "edges": [
-    { "id": "request", "from": "user", "to": "service" },
-    { "id": "claim", "from": "service", "to": "claim" },
-    { "id": "send", "from": "claim", "to": "effect" },
-    { "id": "background", "from": "service", "to": "task", "label": { "text": "Context propagation", "icon": "key" } },
-    { "id": "authorize", "from": "task", "to": "scopes" }
+    { "id": "request", "from": "user", "to": "service", "means": "invocation" },
+    { "id": "claim", "from": "service", "to": "claim", "means": "invocation" },
+    { "id": "send", "from": "claim", "to": "effect", "means": "invocation" },
+    { "id": "background", "from": "service", "to": "task", "label": { "text": "Context propagation", "icon": "key" }, "means": "event" },
+    { "id": "authorize", "from": "task", "to": "scopes", "means": "dependency" }
   ],
   "notes": [
     { "node": "claim", "label": "commit before send", "icon": "lock" },

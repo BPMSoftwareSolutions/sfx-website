@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "m04-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["M04.1", "M04.2", "M04.3"]
+  },
+  "title": "A Capability Across Its Boundaries",
+  "subtitle": ["Meaning", "Provider", "Parity"],
+  "groups": [
+    { "id": "meaning-side", "label": "Meaning and change", "icon": "document", "nodes": ["consumers", "meaning", "review"], "means": "category" },
+    { "id": "provider-side", "label": "Provider and result", "icon": "route", "nodes": ["binding", "provider", "acceptance"], "means": "category" },
+    { "id": "parity-side", "label": "Another runtime", "icon": "branch", "nodes": ["parity"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "consumers", "label": "Consumers", "icon": "users", "at": [0, 0] },
+    { "id": "meaning", "label": "Capability meaning", "icon": "document", "at": [0, 1] },
+    { "id": "review", "label": "Semantic change review", "icon": "scale", "at": [0, 2] },
+    { "id": "binding", "label": "Provider binding", "icon": "route", "at": [1, 1] },
+    { "id": "provider", "label": "Provider", "icon": "globe", "at": [1, 2] },
+    { "id": "acceptance", "label": "Result acceptance", "icon": "shield-check", "at": [1, 3] },
+    { "id": "parity", "label": "Cross-runtime parity", "icon": "branch", "at": [2, 3] }
+  ],
+  "edges": [
+    { "id": "use", "from": "consumers", "to": "meaning", "means": "invocation" },
+    { "id": "assess", "from": "meaning", "to": "review", "means": "evidence" },
+    { "id": "bind", "from": "meaning", "to": "binding", "means": "dependency" },
+    { "id": "call", "from": "binding", "to": "provider", "means": "invocation" },
+    { "id": "inspect", "from": "review", "to": "provider", "means": "evidence" },
+    { "id": "respond", "from": "provider", "to": "acceptance", "means": "return" },
+    { "id": "compare", "from": "acceptance", "to": "parity", "means": "evidence" }
+  ],
+  "notes": [
+    { "node": "binding", "label": "no authorization here", "icon": "lock" },
+    { "node": "consumers", "label": "who is affected?", "icon": "eye" },
+    { "node": "parity", "label": "same output?", "icon": "check-circle" }
+  ],
+  "flows": [
+    { "id": "m04-1", "label": "M04.1 Who owns the meaning of the capability?", "unit": "M04.1", "edges": ["use", "bind", "call", "respond"] },
+    { "id": "m04-2", "label": "M04.2 Review a semantic change instead of chasing a diff", "unit": "M04.2", "edges": ["assess", "inspect"] },
+    { "id": "m04-3", "label": "M04.3 Cross-apply to discover hidden assumptions", "unit": "M04.3", "edges": ["bind", "call", "respond", "compare"] }
+  ]
+}

@@ -1,0 +1,840 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "spring-bootcamp",
+  "module": "07",
+  "slug": "spring-07-operations-runtime-profiles",
+  "title": "Operations, runtime profiles and JavaFX",
+  "principle": "Each operational signal supports only the claim its own contract makes.",
+  "gate": "Can you say what a health answer, a readiness answer and a customer's own journey each establish before you read the actuator configuration, the executor or the launcher? Name the claim and the evidence first. The mechanics then show which setting or limit satisfies each obligation.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "What do process health, dependency readiness and a customer's own workflow each tell you about the running service?",
+      "paragraphs": [
+        "A health route that answers, a database that is reachable and a customer who can view their interactions are three different claims. Each one needs its own evidence.",
+        "The same service runs under different profiles, behind a bounded executor, and behind both a browser and a JavaFX desktop. Each of those choices changes what you are entitled to claim, so decide which claim you are making before you read any configuration.",
+        "Each boundary below owns one claim. It advances only when its contract is satisfied. Otherwise it concludes a disposition that you can observe."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The operating situation",
+      "paragraphs": [
+        "Two developers run the same service. One uses the default file-backed database. The other runs with a different database URL and a local profile. Each of them needs a trace they can share without leaking a credential.",
+        "The health route answers while the configured dependencies come and go. Workers wait on open response bodies until the bounded pool has no free slot, and new client threads are still cheap to create. The browser and the desktop call the same service, but they expose different navigation and session surfaces.",
+        "In each case someone has to say what is actually true: which resources the run used, which part of the service is working, how much work it can hold, and whether a request is admitted."
+      ],
+      "distinctions": [
+        {
+          "term": "Process health",
+          "text": "does not mean the database is available."
+        },
+        {
+          "term": "Readiness",
+          "text": "does not mean a customer can view their interactions."
+        },
+        {
+          "term": "A cheap client thread",
+          "text": "does not mean the service has a slot to run its work."
+        },
+        {
+          "term": "A different presentation",
+          "text": "does not mean a different admission rule."
+        }
+      ],
+      "closing": "The service's configuration and contracts give each of those words its meaning. A screen or a status route only presents it."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before reading the configuration",
+      "items": [
+        {
+          "id": "configuration",
+          "name": "Configuration",
+          "obligation": "Select the resources a run uses, and say which values may appear in a trace",
+          "dispositions": [
+            "Environment value used",
+            "Default used",
+            "Profile override applied",
+            "Withheld from trace"
+          ],
+          "owner": "The service's configuration: `application.yml` and the active profile's file.",
+          "input": "The environment, such as the database URL, and the active profile.",
+          "evidence": "The datasource kind, pool settings, timeout and test scope the run actually used, with placeholders for credentials.",
+          "policy": "The configuration files, and the rule that a trace uses a placeholder wherever a credential would appear."
+        },
+        {
+          "id": "readiness",
+          "name": "Readiness",
+          "obligation": "Report separately whether the process is alive and whether its configured dependencies are ready",
+          "dispositions": [
+            "Alive",
+            "Ready",
+            "Not ready"
+          ],
+          "owner": "The health route in `HealthController` and the Actuator probe groups.",
+          "input": "A probe request, and the state of the dependencies the readiness group includes.",
+          "evidence": "The answer each probe actually gave for process health, readiness and the viewing journey.",
+          "policy": "The `health` contract and the probe groups declared under `management` in `application.yml`."
+        },
+        {
+          "id": "executor",
+          "name": "Task executor",
+          "obligation": "Bound the concurrent work the service takes on, and give shutdown an owner",
+          "dispositions": [
+            "Running",
+            "Queued",
+            "Rejected",
+            "Closed at shutdown"
+          ],
+          "owner": "`ExecutionConfiguration`, which builds `applicationTaskExecutor`.",
+          "input": "Work dispatched to the executor, such as an action from the desktop.",
+          "evidence": "A count of active work, and which requests were rejected or closed, recorded with the configuration and deadline used.",
+          "policy": "The executor's thread, queue and shutdown values, read from `ConsumerPolicy`."
+        },
+        {
+          "id": "gateway",
+          "name": "Host gateway",
+          "obligation": "Bound the open response bodies the service holds while it talks to the Host",
+          "dispositions": [
+            "Held open",
+            "Rejected",
+            "Closed"
+          ],
+          "owner": "`HostGateway`, which sends the service's calls to the Host.",
+          "input": "A call to the Host and the response body it opens.",
+          "evidence": "A count of open bodies while a peer is held open, and which requests were rejected or closed.",
+          "policy": "The gateway's declared limits and deadline."
+        },
+        {
+          "id": "service",
+          "name": "Shared service",
+          "obligation": "Admit or refuse a request by one rule, whichever presentation sent it",
+          "dispositions": [
+            "Admitted",
+            "Refused"
+          ],
+          "owner": "The shared service, not the browser or the desktop.",
+          "input": "An approved request with its proxy entry, its ownership and its authorization.",
+          "evidence": "The same admission decision recorded for a browser journey and a desktop journey of the same approved request.",
+          "policy": "The shared service contract that `docs/architecture.md` describes."
+        }
+      ],
+      "note": "These dispositions are illustrative, not a universal vocabulary. The service's own contracts and configuration decide the real ones, and the limits are the values its configuration declares.",
+      "diagram": "spring-07-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "07.1",
+          "unit": "07.1",
+          "title": "Which settings choose the resources?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which settings choose the database and its limits, and which values are safe to include in a trace?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "One developer uses the default file-backed database. Another runs with a different database URL and a local profile. You need to know which settings could change the race the two of them are comparing."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The configuration boundary owns this. Its admitted input is the environment and the active profile. Its evidence is the datasource kind, pool settings, timeout and test scope the run actually used."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "One implementation serves every environment. The profile and the environment vary the resources, and they do not vary the code. A trace uses a placeholder wherever a credential would appear."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Establish which resources a run used, from the profile and environment that selected them."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The configuration's disposition supplies the next boundary. The shared service runs against the resources it names, so a result from one run can only be compared with a result from a run that used the same ones."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "A different database URL",
+                  "prompt": "Run once with the default settings and once with `SFX_DATABASE_URL` pointing at a different database. Compare the datasource kind, pool settings, timeout and test scope.",
+                  "expected": [
+                    "Each run's record names the datasource it used, and the two records differ where the URL differs."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "The local profile",
+                  "prompt": "Activate the `local` profile and read what it changes.",
+                  "expected": [
+                    "The profile file changes only the loopback address and the session cookie's `secure` flag. Every other setting still comes from `application.yml`."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A shareable trace",
+                  "prompt": "Write the trace of a run that includes its datasource settings.",
+                  "expected": [
+                    "The trace holds the datasource's kind and limits, with placeholders in place of the username and password."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "resource-selection",
+                    "trace-safety"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Where the profile and the environment choose the resources",
+                  "satisfies": [
+                    "resource-selection",
+                    "trace-safety"
+                  ],
+                  "paragraphs": [
+                    "In `application.yml`, `spring.datasource.url` reads `${SFX_DATABASE_URL:...}`, and its default is the file-backed H2 database `jdbc:h2:file:./data/consumer`. The username and password read their own environment variables the same way. A different environment therefore selects a different database without a change to the code.",
+                    "`spring.datasource.hikari.maximum-pool-size` sets the size of the connection pool. `application-local.yml` is a deliberate loopback HTTP development profile: it overrides only `server.address` and the session cookie's `secure` flag, and production keeps Secure cookies."
+                  ],
+                  "evidence": "The record of each run states the datasource, pool size, timeout and test scope it used, and its trace shows placeholders where the username and password were.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "database-url-override",
+                    "local-profile",
+                    "credential-in-trace"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say which resources a run used and why, and to share a trace of it without a credential."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "07.2",
+          "unit": "07.2",
+          "title": "What does each health answer check?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What does each health answer actually check, and what does it leave unchecked?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The health route answers while the configured dependencies vary in availability. You are asked to design a probe for whether customers can view their interactions."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Three claims are in play, and each has its own owner and evidence. `HealthController` answers `/healthz`. The Actuator's readiness group is declared in `application.yml`. A customer's viewing journey is a request through the service."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Read what `/healthz` builds its answer from: the build identity, the version and the uptime, checked against the `health` contract. It does not call the database or the Host. The readiness group includes `readinessState` and `db`, and the liveness group includes `livenessState`."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Report process health, dependency readiness and the viewing journey separately."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Each answer is its own disposition, and none of them supplies the next boundary alone. The process, the database, the Host and the customer journey can each fail while another still works, so each needs its own evidence."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "The database is unavailable",
+                  "prompt": "Make the database unavailable. Ask the health route, the readiness probe and a customer's viewing journey.",
+                  "expected": [
+                    "`/healthz` still answers, because its answer is built from the build identity, version and uptime.",
+                    "Readiness reports not ready, because its group includes `db`.",
+                    "The viewing journey is requested directly, and its result is recorded on its own rather than inferred from the other two."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Design the viewing probe",
+                  "prompt": "Design a probe for whether customers can view their interactions, and list what it still leaves untested before the service accepts new approvals.",
+                  "expected": [
+                    "The probe requests the viewing journey itself, as a customer would, and its result is separate from the health route's and the readiness group's.",
+                    "Your list names what remains untested, so the probe is not read as proof of more than it checked."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "probe-separation"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "The health route and the Actuator groups",
+                  "satisfies": [
+                    "probe-separation"
+                  ],
+                  "paragraphs": [
+                    "`HealthController` serves `/healthz`. Its constructor calls `health()` once, so an invalid build identity is rejected at startup, and every response is checked against the `health` contract before it returns.",
+                    "`application.yml` exposes only `health` and `info`, sets `show-details: never` and enables probes. The `readiness` group lists `readinessState` and `db`. The `liveness` group lists `livenessState`."
+                  ],
+                  "evidence": "Three recorded answers for the same stopped database: the health route's, the readiness group's and the viewing journey's, each with the request that produced it.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "database-unavailable",
+                    "health-route-only"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say what process health, readiness and the viewing journey each establish, and which of them a given failure leaves untouched."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "07.3",
+          "unit": "07.3",
+          "title": "What happens at the executor's limit?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "How many workers and open bodies can the service hold, and what happens at the limit?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Workers are waiting on open response bodies, and the bounded pool has run out of slots. New client threads are still cheap to create, so the limit is the service's, not the clients'."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Two boundaries bound the work. `ExecutionConfiguration` builds the executor with a core and a maximum pool size of `executorThreads`, a queue of `executorQueueCapacity` and the thread name prefix `consumer-`. The gateway limits the open response bodies."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Shutdown has a named owner as well: the executor's `shutdownSeconds` deadline. The values come from `ConsumerPolicy`, not from literals in the executor."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Bound concurrent work, and give shutdown a clear owner, so that one busy peer cannot consume all remaining capacity."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The executor's disposition for a request, whether running, queued, rejected or closed at shutdown, is the outcome the shared service then reports. An open body that the gateway holds keeps a worker busy, so the gateway's disposition feeds the executor's."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Predict the limit",
+                  "prompt": "Read the limits on the executor and gateway. State how many workers and open bodies the service can hold, then predict what happens at the limit, on the next request and during shutdown.",
+                  "expected": [
+                    "Your prediction names the worker count, the queue capacity and the open-body limit from the configuration, and the disposition of the next request."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Hold a peer open",
+                  "prompt": "Hold a peer open. Count the active work and record which requests are rejected or closed, with the configuration and deadline you used.",
+                  "expected": [
+                    "The record shows the active work at the limit and each request's disposition, rejected or closed.",
+                    "The configuration and the deadline are written in the record, so another reader can repeat the test."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "capacity-bound",
+                    "shutdown-ownership"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "The bounded executor and its shutdown",
+                  "satisfies": [
+                    "capacity-bound",
+                    "shutdown-ownership"
+                  ],
+                  "paragraphs": [
+                    "`applicationTaskExecutor` is a `ThreadPoolTaskExecutor` whose core and maximum sizes are both `executorThreads`, so the pool never grows past that count. Its queue holds at most `executorQueueCapacity` waiting tasks.",
+                    "`setWaitForTasksToCompleteOnShutdown(false)` means shutdown does not wait for running tasks to finish, and `setAwaitTerminationSeconds` gives it the `shutdownSeconds` deadline. For the web server, `application.yml` adds `server.shutdown: graceful` with `timeout-per-shutdown-phase: 15s`."
+                  ],
+                  "evidence": "A held-open peer fills the pool, and the record lists each request as running, queued, rejected or closed at shutdown, with the deadline in effect.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "executor-full",
+                    "peer-held-open",
+                    "shutdown-in-flight"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to predict what the service does at its limit and during shutdown, and to show it with a recorded test."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "07.4",
+          "unit": "07.4",
+          "title": "What must both presentations share?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which behavior may the browser and the desktop change, and which rule must the shared service enforce for both?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The browser and the desktop call the same service, but they expose different navigation and session surfaces. Choose something they can present differently, and one rule the service must enforce."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The shared service owns the admission rule. It checks proxy entry, ownership and authorization for a request from either presentation."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The browser and the JavaFX desktop can change their UX independently because neither owns the decision. Both use the same service contract to approve a request."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Give the same approved request the same admission decision from either presentation."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Each presentation's journey ends at the shared service. Its disposition, admitted or refused, is the outcome both presentations show to their user."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "One request, two journeys",
+                  "prompt": "Show one browser journey and one desktop journey for the same approved request.",
+                  "expected": [
+                    "Both journeys reach the same admission decision, and the record shows the proxy-entry, ownership and authorization checks the service made in each."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A request that fails a check",
+                  "prompt": "Send a request that fails the ownership or authorization check from each presentation.",
+                  "expected": [
+                    "Each presentation is refused by the same rule. Only the way the refusal is presented can differ."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "shared-admission"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Two entry points to one service contract",
+                  "satisfies": [
+                    "shared-admission"
+                  ],
+                  "paragraphs": [
+                    "`DesktopLauncher.main` starts the JavaFX `DesktopWorkbench`. The launcher is a separate class so that the JavaFX `Application` class stays off the executable entry-point check.",
+                    "The browser reaches the service over HTTP, and the desktop reaches it through the same service. `docs/architecture.md` is where you read the contract that both use to approve a request."
+                  ],
+                  "evidence": "The browser journey and the desktop journey record the same admission decision for the same approved request.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "same-request-both",
+                    "unauthorized-request"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to separate what a presentation may change from the rule the shared service enforces, and to prove it with two journeys."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The contract view above shows the boundaries and each scenario's path through them. The responsibility view below shows which components own the work, and each of its nodes names the boundary it realizes. The mechanics inside each scenario are the execution detail.",
+      "realization": {
+        "diagram": "spring-module-07",
+        "realizes": {
+          "desktop": "desktop",
+          "browser": "browser",
+          "executor": "executor",
+          "workbench": "service",
+          "gateway": "gateway",
+          "readiness": "readiness",
+          "database": "configuration",
+          "host": "gateway"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the module",
+      "feature": "Report what is true of the running service",
+      "name": "Report each operational claim from its own evidence",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "the service runs under a profile, its executor holds work and its database is unavailable"
+        },
+        {
+          "keyword": "When",
+          "text": "process health, readiness and a customer's viewing journey are each checked"
+        },
+        {
+          "keyword": "Then",
+          "text": "each answer is reported from its own evidence"
+        },
+        {
+          "keyword": "And",
+          "text": "no answer is used as evidence for another claim"
+        }
+      ],
+      "paragraphs": [
+        "Each step belongs to one of the boundaries above. The scenario names no mechanism. The lessons show which setting, probe or limit performs each step."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Operations laboratory",
+      "slug": "spring-07-operations-laboratory",
+      "lede": "You run one service under injected conditions and read which boundary decides each.",
+      "paragraphs": [
+        "Every condition starts from the same fixture and the same service. What varies is the configuration, the availability of a dependency, the load on the executor and the presentation that sends the request.",
+        "A condition passes when its boundary produced the disposition its contract requires and the evidence supports that conclusion. A refusal or a rejection can be the correct result."
+      ],
+      "fixture": "One shared service, started with its default file-backed database, and one approved request that a customer can send from the browser or the desktop.",
+      "conditions": [
+        {
+          "id": "database-url-override",
+          "condition": "A different database URL is set",
+          "observable": "The run's record names the datasource it used, and it differs from the default's",
+          "boundary": "configuration",
+          "disposition": "Environment value used",
+          "proof": [
+            "resource-selection"
+          ],
+          "taught": "07.1"
+        },
+        {
+          "id": "local-profile",
+          "condition": "The local profile is active",
+          "observable": "The loopback address and the non-Secure session cookie are in effect, and no other setting changes",
+          "boundary": "configuration",
+          "disposition": "Profile override applied",
+          "proof": [
+            "resource-selection"
+          ],
+          "taught": "07.1"
+        },
+        {
+          "id": "credential-in-trace",
+          "condition": "A trace includes the datasource settings",
+          "observable": "The trace shows the datasource's kind and limits, with placeholders for the username and password",
+          "boundary": "configuration",
+          "disposition": "Withheld from trace",
+          "proof": [
+            "trace-safety"
+          ],
+          "taught": "07.1"
+        },
+        {
+          "id": "database-unavailable",
+          "condition": "The database is unavailable",
+          "observable": "Readiness reports not ready, and the viewing journey is checked on its own",
+          "boundary": "readiness",
+          "disposition": "Not ready",
+          "proof": [
+            "probe-separation"
+          ],
+          "taught": "07.2"
+        },
+        {
+          "id": "health-route-only",
+          "condition": "Only the health route is asked",
+          "observable": "The answer reports the process alive and says nothing about the database, the Host or the customer journey",
+          "boundary": "readiness",
+          "disposition": "Alive",
+          "proof": [
+            "probe-separation"
+          ],
+          "taught": "07.2"
+        },
+        {
+          "id": "executor-full",
+          "condition": "The pool and its queue are full",
+          "observable": "The next request is rejected, and the record counts the work that was active",
+          "boundary": "executor",
+          "disposition": "Rejected",
+          "proof": [
+            "capacity-bound"
+          ],
+          "taught": "07.3"
+        },
+        {
+          "id": "peer-held-open",
+          "condition": "A peer holds a response body open",
+          "observable": "The open body is counted as active work for as long as it is held",
+          "boundary": "gateway",
+          "disposition": "Held open",
+          "proof": [
+            "capacity-bound"
+          ],
+          "taught": "07.3"
+        },
+        {
+          "id": "shutdown-in-flight",
+          "condition": "Shutdown begins while work is in flight",
+          "observable": "In-flight work is finished or closed within the deadline recorded with the test",
+          "boundary": "executor",
+          "disposition": "Closed at shutdown",
+          "proof": [
+            "shutdown-ownership"
+          ],
+          "taught": "07.3"
+        },
+        {
+          "id": "same-request-both",
+          "condition": "One approved request is sent from the browser and from the desktop",
+          "observable": "Both presentations receive the same admission decision",
+          "boundary": "service",
+          "disposition": "Admitted",
+          "proof": [
+            "shared-admission"
+          ],
+          "taught": "07.4"
+        },
+        {
+          "id": "unauthorized-request",
+          "condition": "A request fails the ownership or authorization check",
+          "observable": "Both presentations are refused by the same rule",
+          "boundary": "service",
+          "disposition": "Refused",
+          "proof": [
+            "shared-admission"
+          ],
+          "taught": "07.4"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "In a realization of this circuit, you cause each condition on purpose: set a different `SFX_DATABASE_URL`, activate the `local` profile, stop the database, fill the executor by holding a peer open, begin shutdown while work is running, and send one approved request from each presentation.",
+          "Then you read which boundary decided and what evidence it produced. Principles of Chaos Engineering describes this as deliberately injecting realistic failures to see how a system responds. Here the record names the condition you injected and the disposition you expected before you observe the result."
+        ],
+        "references": [
+          "principles-of-chaos-engineering"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect what each boundary declared and what the run recorded.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "resource-selection",
+          "name": "Resource selection",
+          "text": "The datasource kind, pool settings, timeout and test scope a run used are the ones its profile and environment selected."
+        },
+        {
+          "id": "trace-safety",
+          "name": "Trace safety",
+          "text": "A trace uses a placeholder wherever a credential would appear."
+        },
+        {
+          "id": "probe-separation",
+          "name": "Probe separation",
+          "text": "Process health, dependency readiness and the customer journey are each answered by their own evidence, and one answer is never taken as another's."
+        },
+        {
+          "id": "capacity-bound",
+          "name": "Capacity bound",
+          "text": "Concurrent work and open response bodies stay within the declared limits, and work past a limit is rejected or closed."
+        },
+        {
+          "id": "shutdown-ownership",
+          "name": "Shutdown ownership",
+          "text": "Shutdown has a named owner and a deadline, and in-flight work is finished or closed within it."
+        },
+        {
+          "id": "shared-admission",
+          "name": "Shared admission",
+          "text": "The same approved request gets the same admission decision from the browser and from the desktop."
+        }
+      ],
+      "paragraphs": [
+        "Inspected source shows which settings, probes and limits exist. An executed test shows what happened under a named configuration and deadline. Neither shows what a different configuration would do, so a claim names which of them supports it.",
+        "A laboratory receipt names the obligation, the contract or policy revision, the implementation revision, the fixture, the injected condition, the observation point, the expected disposition and the observed disposition. A field that nothing has established reads \"not run\"."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "This module will not name every condition the service meets. A new profile, another dependency in the readiness group, a different executor limit or a third presentation will turn up.",
+        "When one does, decide which boundary decides it and which disposition it should conclude. Then change the declaration, not the lesson's conclusion: a configuration value, a probe group or a policy value.",
+        "The limits and the probes are declared in `application.yml` and in `ConsumerPolicy`, so an ordinary change to a value does not need a change to the executor or the controller. A genuinely new kind of limit or probe is a change to the mechanism, and the scenario that teaches it changes with it."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can say what process health, dependency readiness and a customer's own workflow each tell you, name the configuration and limits that shaped a run, and show that the browser and the desktop receive the same decision from the shared service.",
+      "measure": "The measure of success is not whether the health route answers. It is whether each claim about the running service rests on the evidence that supports it."
+    }
+  ]
+}

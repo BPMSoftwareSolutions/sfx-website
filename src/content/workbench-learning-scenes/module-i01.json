@@ -1,12 +1,5 @@
 {
   "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
   "diagram": "module-i01",
-  "objects": {
-    "client": "client",
-    "contract": "contract",
-    "service": "service",
-    "status": "message",
-    "record": "database",
-    "reconcile": "job"
-  }
+  "objects": { "client": "client", "contract": "contract", "service": "service", "status": "message", "record": "database", "reconcile": "job" }
 }

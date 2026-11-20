@@ -2,12 +2,14 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-g07",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["G07.1", "G07.2"] },
+  "derivedFrom": {
+    "units": ["G07.1", "G07.2"]
+  },
   "title": "Helm Rollout Boundaries",
   "subtitle": ["Chart", "Release", "Rollback"],
   "groups": [
-    { "id": "release", "label": "Package and release", "icon": "package", "nodes": ["values", "chart", "release", "profile"] },
-    { "id": "running", "label": "Business system", "icon": "cube", "nodes": ["schema", "pods", "partner"] }
+    { "id": "release", "label": "Package and release", "icon": "package", "nodes": ["values", "chart", "release", "profile"], "means": "category" },
+    { "id": "running", "label": "Business system", "icon": "cube", "nodes": ["schema", "pods", "partner"], "means": "category" }
   ],
   "nodes": [
     { "id": "values", "label": "Helm values", "icon": "file", "at": [0, 0] },
@@ -19,12 +21,12 @@
     { "id": "partner", "label": "Settlement partner", "icon": "globe", "at": [1, 3] }
   ],
   "edges": [
-    { "id": "supply", "from": "values", "to": "chart" },
-    { "id": "render", "from": "chart", "to": "release" },
-    { "id": "admit", "from": "profile", "to": "release" },
-    { "id": "roll", "from": "release", "to": "pods", "label": { "text": "Upgrade or rollback", "icon": "undo" } },
-    { "id": "read", "from": "pods", "to": "schema" },
-    { "id": "effect", "from": "pods", "to": "partner" }
+    { "id": "supply", "from": "values", "to": "chart", "means": "dependency" },
+    { "id": "render", "from": "chart", "to": "release", "means": "invocation" },
+    { "id": "admit", "from": "profile", "to": "release", "means": "dependency" },
+    { "id": "roll", "from": "release", "to": "pods", "label": { "text": "Upgrade or rollback", "icon": "undo" }, "means": "invocation" },
+    { "id": "read", "from": "pods", "to": "schema", "means": "invocation" },
+    { "id": "effect", "from": "pods", "to": "partner", "means": "invocation" }
   ],
   "notes": [
     { "node": "chart", "label": "schema checks values", "icon": "shield-check" },

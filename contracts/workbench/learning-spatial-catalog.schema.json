@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json",
   "title": "Learning Studio page spatial catalog",
   "description": "The catalog a Learning Studio page with figures carries as JSON in its page's data-sp-catalog attribute (src/policy/learning-spatial.js pageCatalog), read by public/js/workbench-spatial.js: the scene's system from policy/learning-spatial with every color resolved to [r, g, b] in 0 to 1, and only the entity types the page's figures draw, each part packed as [mesh, at, size, color, options] with a mix as its [a, b, amount]. The learning crawl validates every page's catalog against this contract, and the load holds the heaviest page within policy/learning-spatial budgets.layer.",
   "$comment": "v1 (designs/sidefx-learning-studio-spatial-v05, approved by the owner 2026-11-19, admitted): the design's per-page catalog, carried in an attribute rather than a generated script.",
@@ -278,7 +278,8 @@
         "liftMax",
         "segments",
         "arrow",
-        "states"
+        "states",
+        "focus"
       ],
       "properties": {
         "color": {
@@ -349,6 +350,33 @@
             },
             "dim": {
               "$ref": "#/$defs/edgeState"
+            }
+          }
+        },
+        "focus": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "width",
+            "opacity",
+            "arrow"
+          ],
+          "description": "The policy's edges.focus (policy/learning-spatial): how an arc the Reveal flow's code carries is drawn.",
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/colorName"
+            },
+            "width": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 6
+            },
+            "opacity": {
+              "$ref": "#/$defs/unit"
+            },
+            "arrow": {
+              "$ref": "#/$defs/unit"
             }
           }
         }

@@ -1,0 +1,726 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "gcp-platform-engineering",
+  "module": "G08",
+  "slug": "g08-ci-cd-and-delivery-governance",
+  "title": "CI/CD and delivery governance",
+  "principle": "A release's identity, its permission to reach production and its recovery are three separate claims, and each is made only on the evidence its own boundary requires.",
+  "gate": "Can you explain why a release is safe to promote, and what a rollback leaves in place, before you know what a digest, a canary or a Cloud Deploy rollout is? Explain what each claim needs as evidence first. Then the mechanics show which Cloud Build or Cloud Deploy feature supplies that evidence and where its guarantee stops.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "How do you know a release is the one you verified, when should it stop before customers are harmed, and what has a rollback actually undone?",
+      "paragraphs": [
+        "In the Retail Settlement and Reconciliation case, a new release can reach production, and production sends batches to the settlement partner. The question is what each delivery step can honestly claim, and what it leaves to your team.",
+        "Each claim has a boundary with its own obligation and evidence. Matching digests show the same artifact, not the same behavior. A 200 response shows the release answered, not that it can fulfill a complete user request. A rollback reverts a release, not the data it changed or the work a partner has accepted.",
+        "Writing those rules down once reduces manual release coordination, and it keeps verification and production change authority from being left implicit."
+      ],
+      "invariant": {
+        "title": "The invariant",
+        "terms": [
+          "Inspect",
+          "Verify",
+          "Stop",
+          "Roll back"
+        ],
+        "paragraphs": [
+          "The case study states the rule this module teaches: a new release can be inspected, verified, stopped or rolled back without pretending external side effects are reversible.",
+          "Each of those four is its own claim with its own evidence, and none of them stands in for another."
+        ]
+      }
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "Your team ships a new release of a service that sends batches to the settlement partner. Cloud Build builds the artifact, and Cloud Deploy delivers the release through staging to production.",
+        "Three questions come up along the way, and each one asks for different evidence. Are staging and production using the same artifact? Should this rollout halt before customers are harmed? And once it is reverted, what is still true?"
+      ],
+      "distinctions": [
+        {
+          "term": "The same digest",
+          "text": "does not mean the same behavior. A different secret or network policy makes identical binaries behave differently."
+        },
+        {
+          "term": "A 200 response",
+          "text": "does not mean the release can fulfill a complete user request."
+        },
+        {
+          "term": "A reverted rollout",
+          "text": "does not mean the data state is recovered."
+        },
+        {
+          "term": "A reverted rollout",
+          "text": "does not mean the partner has let go of a request it accepted."
+        }
+      ],
+      "closing": "Those meanings come from each boundary's contract and the evidence it requires, not from the name of a deployment feature."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing a gate",
+      "items": [
+        {
+          "id": "identity",
+          "name": "Release identity",
+          "obligation": "Tie one artifact digest through build, staging, verification and promotion",
+          "dispositions": [
+            "Pinned",
+            "diverged",
+            "unrecorded"
+          ],
+          "owner": "The team that owns the build and the release.",
+          "input": "The artifact each stage names, identified by its image digest or a signed identity.",
+          "evidence": "A release identity graph that records the same digest at build, staging, verification and promotion.",
+          "policy": "The release identity policy: what an identity must hold and which stages must name it."
+        },
+        {
+          "id": "config",
+          "name": "Environment configuration",
+          "obligation": "Inspect each environment's own configuration separately from the artifact",
+          "dispositions": [
+            "Matched",
+            "differs",
+            "uninspected"
+          ],
+          "owner": "The team that owns each environment's configuration.",
+          "input": "The configuration that varies by environment, such as secrets and network policy.",
+          "evidence": "An inspection of staging's and production's configuration, recorded apart from the artifact comparison.",
+          "policy": "The configuration parity policy: which settings must match and which may differ."
+        },
+        {
+          "id": "canary",
+          "name": "Release checks",
+          "obligation": "Show that the release fulfills a whole user request, not only that it answers",
+          "dispositions": [
+            "Complete",
+            "incomplete",
+            "inconclusive"
+          ],
+          "owner": "The team that owns the release's verification.",
+          "input": "Contract test results, the migration compatibility result and SLO signals for the release, and a negative canary fixture.",
+          "evidence": "Each check's recorded result, including the result for the negative canary fixture.",
+          "policy": "The release check policy: which checks are required and what each must show."
+        },
+        {
+          "id": "gate",
+          "name": "Promotion gate",
+          "obligation": "Admit a promotion only when the declared deterministic checks and a recorded approval hold",
+          "dispositions": [
+            "Promoted",
+            "halted",
+            "awaiting approval"
+          ],
+          "owner": "The team that holds production change authority.",
+          "input": "A release verified in staging, the disposition of its release checks and the approval record.",
+          "evidence": "The result of each declared check, the recorded approval and, for a halt, the instructions that say how to stop and recover.",
+          "policy": "The promotion policy: the deterministic gates, the approval it requires and the halt it orders."
+        },
+        {
+          "id": "rollback",
+          "name": "Release rollback",
+          "obligation": "Say what a rollback restored: the release that was deployed",
+          "dispositions": [
+            "Reverted",
+            "failed",
+            "unconfirmed"
+          ],
+          "owner": "The team that operates the release.",
+          "input": "A halted or failed rollout, and the last release that deployed successfully.",
+          "evidence": "The release and rollout receipt for the rollback.",
+          "policy": "The rollback policy: when a revert is ordered and which claim its receipt supports."
+        },
+        {
+          "id": "state",
+          "name": "Data state",
+          "obligation": "Say whether the data a release changed is recovered, separately from the release",
+          "dispositions": [
+            "Recovered",
+            "not recovered",
+            "undecided"
+          ],
+          "owner": "The team that owns the data.",
+          "input": "The data changes the release made, and the recovery steps for them if there are any.",
+          "evidence": "Evidence about the data itself, collected apart from the rollout receipt.",
+          "policy": "The data recovery policy."
+        },
+        {
+          "id": "effects",
+          "name": "Remote effects",
+          "obligation": "List the effects a rollback did not undo",
+          "dispositions": [
+            "Reversed",
+            "unreversed",
+            "unknown"
+          ],
+          "owner": "The settlement partner, for what it holds; the team that ships the release, for listing it.",
+          "input": "The requests the release sent to the partner, and what the partner reports it still holds.",
+          "evidence": "An explicit list of unreversed effects.",
+          "policy": "The remote effect policy."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal state vocabulary. Each team sets its own checks, approval rules and the words it uses for their outcomes.",
+      "diagram": "g08-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "G08.1",
+          "unit": "G08.1",
+          "title": "Build once, promote deliberately",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "How do we prove staging and production are using the same artifact?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "You promote a release from staging to production, and someone asks whether production runs what staging verified. Two different claims hide in that question: the artifact is the same, and the environment around it is the same."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The release identity boundary belongs to the team that owns the build and the release. It concludes Pinned only when the same image digest is recorded at build, staging, verification and promotion."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The environment configuration boundary belongs to the team that owns each environment's configuration. It concludes Matched only when staging's and production's configuration have been inspected on their own, apart from the artifact."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Establish that the artifact staging verified is the artifact promoted, and say separately whether its configuration matches. The Pinned disposition of release identity supplies the artifact that configuration is inspected against, and both outcomes supply the release checks."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Same digest through every stage",
+                  "prompt": "Follow one release's image digest from the build through staging, verification and promotion, and record it at each stage as a release identity graph.",
+                  "expected": [
+                    "The digest is the same at every stage, so release identity is admitted as Pinned."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Same digest, different configuration",
+                  "prompt": "Promote the identical artifact to an environment whose secret or network policy differs, then inspect each environment's configuration on its own.",
+                  "expected": [
+                    "Release identity is still Pinned, but environment configuration is recorded as differs. Artifact parity is not accepted as configuration parity."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "release-identity",
+                    "config-separation"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Digests, build provenance and configuration",
+                  "satisfies": [
+                    "release-identity",
+                    "config-separation"
+                  ],
+                  "paragraphs": [
+                    "A build's artifact is named by its digest, so the identity you record at each stage is the artifact's content, not a label that could be pointed somewhere else.",
+                    "Cloud Build's configuration can ask for provenance. With `requestedVerifyOption` set to `VERIFIED`, a build is marked `SUCCESS` only if attestations and provenance are generated. That gives the identity graph a build record to start from.",
+                    "Cloud Deploy delivers a release through a defined sequence of target environments. Its documentation describes how releases, promotion and rollouts fit together. It does not say whether two environments' secrets or network policies match, so the configuration inspection is evidence you collect yourself."
+                  ],
+                  "evidence": "The release identity graph shows the same digest at build, staging, verification and promotion, and each environment's configuration inspection is recorded apart from it.",
+                  "references": [
+                    "cloud-build",
+                    "cloud-deploy"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "digest-through-stages",
+                    "config-differs"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say what an identical digest proves, and to show a case where it does not prove that the release will behave the same."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "G08.2",
+          "unit": "G08.2",
+          "title": "Stop a bad rollout",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "When should a deployment halt before customers are harmed?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A new release is running in staging and returns 200 to every request. You have to decide whether it may continue to production. A 200 response says the release answered. It does not say the release can fulfill a complete user request."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The release checks boundary belongs to the team that owns the release's verification. It concludes Complete only when every declared check has a recorded passing result: the contract tests, the migration compatibility result and the SLO signals."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The promotion gate belongs to the team that holds production change authority. It concludes Promoted only when the checks are Complete and an approval is recorded. Otherwise it concludes halted or awaiting approval, and a halt comes with the instructions that say how to stop and recover."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Halt a rollout whose checks are not Complete, with precise stop and recovery instructions. The Complete or incomplete disposition of the release checks supplies the gate, and a halt supplies release rollback with the release to recover."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Negative canary",
+                  "prompt": "Run the release checks against a negative canary fixture: a release that returns 200 but cannot fulfill a complete user request.",
+                  "expected": [
+                    "The release checks conclude incomplete, because the whole-request check fails even though the status code is 200.",
+                    "The promotion gate concludes halted and names the stop and recovery instructions."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Approval without passing checks",
+                  "prompt": "Record an approval for a release whose checks are incomplete, then ask the gate to promote it.",
+                  "expected": [
+                    "The gate does not promote. The approval is one input to the gate, and it does not replace a check's result."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "whole-request-check",
+                    "deterministic-gate"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Deterministic gates and approvals",
+                  "satisfies": [
+                    "whole-request-check",
+                    "deterministic-gate"
+                  ],
+                  "paragraphs": [
+                    "A deterministic gate gives the same answer for the same recorded inputs. Yours reads contract test results, a migration compatibility result, SLO signals and a recorded approval, so a halt can be explained by naming the input that failed.",
+                    "Cloud Deploy describes promotion and approvals between the target environments of a delivery pipeline. That is where a promotion step and its approval are recorded. The documentation does not say which checks your gate should require, so the checks and their thresholds are your declared policy.",
+                    "A status code reports only that the release answered. A check that completes a whole user request can fail where the status code does not, so the negative canary fixture is built to return 200 and fail that check."
+                  ],
+                  "evidence": "The gate's record names each check and its result, the approval, and the stop and recovery instructions it issued, and the negative canary fixture produces a halt.",
+                  "references": [
+                    "cloud-deploy"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "status-only-pass",
+                    "approval-without-checks"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say why a 200 response is not enough to promote, and which recorded input stopped a rollout."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "G08.3",
+          "unit": "G08.3",
+          "title": "What can a rollback prove?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What can deployment rollback prove?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A release succeeded in production and sent a request that the settlement partner accepted. Later the release failed, and you reverted the rollout. The revert is real, and the partner still holds the request it accepted. The question is what else the revert proves."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The release rollback boundary belongs to the team that operates the release. It concludes Reverted only when the release and rollout receipt shows the revert. In Cloud Deploy a rollback is a new rollout of the last release that deployed successfully, so the receipt is evidence about the release and nothing more."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The data state boundary belongs to the team that owns the data. The remote effects boundary belongs to the partner for what it holds, and to your team for listing it. Each concludes only on evidence about its own subject: data state on evidence about the data, and remote effects on an explicit list of unreversed effects."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Make three independent claims after a revert: the release is reverted, the data state is recovered or not, and the remote effects are reversed or listed as unreversed. The Reverted disposition of release rollback supplies the receipt, and data state and remote effects each ask for their own evidence."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Rollback receipt only",
+                  "prompt": "Roll the release back and keep only the release and rollout receipt, then try to claim that the incident is recovered.",
+                  "expected": [
+                    "The receipt supports one claim: the release is reverted. Data state stays undecided, because the receipt is not evidence about the data."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A partner still holds the request",
+                  "prompt": "Revert the rollout, then compare the requests the release sent with what the settlement partner says it still holds.",
+                  "expected": [
+                    "Remote effects concludes unreversed, and the explicit list names the request the partner accepted, so the incident is not recorded as recovered."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "rollback-scope",
+                    "unreversed-effects"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "What a Cloud Deploy rollback covers",
+                  "satisfies": [
+                    "rollback-scope",
+                    "unreversed-effects"
+                  ],
+                  "paragraphs": [
+                    "Cloud Deploy describes a rollback as a new rollout of the last release that deployed successfully. It moves the release back, and the rollout it creates is the receipt you keep.",
+                    "A published overview of a delivery service supports claims about the service: releases, promotion, rollouts and rollback. It does not support a claim that recovers committed external work, so the data state and the partner's records need their own evidence.",
+                    "That is why the receipt travels with an explicit list of unreversed effects. The list is how an honest incident record says what the rollback left in place."
+                  ],
+                  "evidence": "The record holds the release and rollout receipt for the revert and, beside it, an explicit list of unreversed effects that names the partner's accepted request.",
+                  "references": [
+                    "cloud-deploy"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "rollback-reverts-release",
+                    "data-changed-before-rollback",
+                    "partner-holds-request"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say which of three claims a rollback receipt supports, and to list what it leaves unreversed."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-g08",
+        "realizes": {
+          "build": "identity",
+          "digest": "identity",
+          "release": "rollback",
+          "staging": "canary",
+          "partner": "partner",
+          "production": "effects",
+          "gate": "gate"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Decide whether a verified release may reach production",
+      "name": "Halt a release that answers but cannot complete a request",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a release whose image digest is recorded at each stage, and whose checks include a negative canary fixture"
+        },
+        {
+          "keyword": "When",
+          "text": "the promotion gate evaluates the release against its declared checks and its recorded approval"
+        },
+        {
+          "keyword": "Then",
+          "text": "the gate halts the promotion because a check is incomplete, even though the release returns 200"
+        },
+        {
+          "keyword": "And",
+          "text": "the halt names the stop and recovery instructions as its evidence"
+        }
+      ],
+      "paragraphs": [
+        "This scenario owns the promotion gate and nothing else. Reverting the release, and accounting for its data and remote effects, are separate scenarios, each with its own contract and its own evidence."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Delivery governance laboratory",
+      "slug": "g08-delivery-governance-laboratory",
+      "lede": "You take one release through the same boundaries under different conditions.",
+      "paragraphs": [
+        "Each exercise uses the same boundaries. What varies is the injected condition, the boundary that decides it, and the evidence that supports its disposition."
+      ],
+      "fixture": "A synthetic release of a service that sends batches to the settlement partner is built once, verified in staging and considered for promotion to production.",
+      "conditions": [
+        {
+          "id": "digest-through-stages",
+          "condition": "One digest is carried through every stage",
+          "observable": "The release identity graph shows the same digest at build, staging, verification and promotion",
+          "boundary": "identity",
+          "disposition": "Pinned",
+          "proof": [
+            "release-identity"
+          ],
+          "taught": "G08.1"
+        },
+        {
+          "id": "config-differs",
+          "condition": "Production has a different secret or network policy",
+          "observable": "Artifact parity is recorded without claiming configuration parity",
+          "boundary": "config",
+          "disposition": "differs",
+          "proof": [
+            "release-identity",
+            "config-separation"
+          ],
+          "taught": "G08.1"
+        },
+        {
+          "id": "status-only-pass",
+          "condition": "A release returns 200 but cannot complete a user request",
+          "observable": "The negative canary fixture is recorded as incomplete",
+          "boundary": "canary",
+          "disposition": "incomplete",
+          "proof": [
+            "whole-request-check"
+          ],
+          "taught": "G08.2"
+        },
+        {
+          "id": "approval-without-checks",
+          "condition": "An approval is recorded for a release whose checks are incomplete",
+          "observable": "The promotion is halted and the instructions to stop and recover are named",
+          "boundary": "gate",
+          "disposition": "halted",
+          "proof": [
+            "deterministic-gate",
+            "whole-request-check"
+          ],
+          "taught": "G08.2"
+        },
+        {
+          "id": "rollback-reverts-release",
+          "condition": "A rollout is rolled back",
+          "observable": "The release and rollout receipt supports only the claim that the release is reverted",
+          "boundary": "rollback",
+          "disposition": "Reverted",
+          "proof": [
+            "rollback-scope"
+          ],
+          "taught": "G08.3"
+        },
+        {
+          "id": "data-changed-before-rollback",
+          "condition": "The release changed data before it was rolled back",
+          "observable": "Data state stays undecided until evidence about the data itself exists",
+          "boundary": "state",
+          "disposition": "undecided",
+          "proof": [
+            "rollback-scope"
+          ],
+          "taught": "G08.3"
+        },
+        {
+          "id": "partner-holds-request",
+          "condition": "The partner still holds a request it accepted",
+          "observable": "An explicit list of unreversed effects names the request",
+          "boundary": "effects",
+          "disposition": "unreversed",
+          "proof": [
+            "rollback-scope",
+            "unreversed-effects"
+          ],
+          "taught": "G08.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is a change you make on purpose to a synthetic release. Record the same digest at every stage, give production a different secret or network policy, make a release return 200 while it fails a whole-request check, record an approval for a release whose checks are incomplete, roll the rollout back, change data before the rollback, or leave an accepted request with the partner.",
+          "After each change you record which boundary decides, which disposition its contract requires and what evidence supports it. Cloud Build's and Cloud Deploy's published documentation describes the services, not what your run observed, so a receipt reads \"not run\" until a run fills it."
+        ],
+        "references": [
+          "cloud-build",
+          "cloud-deploy"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect what each boundary declared and what the evidence shows.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "release-identity",
+          "name": "Release identity",
+          "text": "A release is admitted as the same artifact at every stage only when the same digest is recorded at build, staging, verification and promotion."
+        },
+        {
+          "id": "config-separation",
+          "name": "Configuration separation",
+          "text": "Artifact parity is never reported as configuration parity: each environment's configuration is inspected and recorded on its own."
+        },
+        {
+          "id": "whole-request-check",
+          "name": "Whole-request check",
+          "text": "A release is not shown fit to promote by a response code alone: a check that completes a whole user request has a recorded result."
+        },
+        {
+          "id": "deterministic-gate",
+          "name": "Deterministic gate",
+          "text": "A promotion is admitted or halted from the recorded results of the declared checks and the recorded approval, and no approval stands in for a check."
+        },
+        {
+          "id": "rollback-scope",
+          "name": "Rollback scope",
+          "text": "A rollback receipt supports only the claim that the release is reverted; data state and remote effects are claimed on their own evidence."
+        },
+        {
+          "id": "unreversed-effects",
+          "name": "Unreversed effects",
+          "text": "Every effect a rollback left in place is named on an explicit list, so a revert is never reported as a full recovery."
+        }
+      ],
+      "paragraphs": [
+        "The exercises and the laboratory conditions exercise these obligations. A published reference supports a claim about Cloud Build or Cloud Deploy, never about your pipeline, so a claim about a run needs a receipt from that run."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every delivery condition will be anticipated during initial design.",
+        "When a team meets one, such as a check that returned 200 and still missed a failure, it asks which boundary decides it and what evidence that boundary requires. The answer might change a check, an approval rule or a policy value before it adds anything new.",
+        "The boundaries, their dispositions and their evidence are declared data, so a change to them is a revision to that data. It is verified and released like any other change, and no team has to write its own release rules to make it.",
+        "The aim is less manual release coordination. The gate's checks and the approval it requires are declared, so nobody's authority to change production is left implicit."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can say what each step of delivery proves: that an identical digest shows the same artifact and not the same behavior, when a rollout must halt before customers are harmed, and what a rollback leaves in place.",
+      "measure": "The measure of success is not whether every release reached production. It is whether each claim about a release's identity, its promotion and its recovery is backed by the evidence its own boundary requires, with the unreversed effects listed."
+    }
+  ]
+}

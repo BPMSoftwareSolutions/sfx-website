@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "r01-boundaries",
+  "objects": { "customer": "person", "liveness": "probe", "readiness": "probe", "acceptance": "gate", "reconciliation": "job", "objective": "gauge", "budget": "gauge", "release": "release" }
+}

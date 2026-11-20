@@ -6,13 +6,20 @@
  * signs in, and screenshots one studio route in headless Chrome at each width asked for, printing each file and whether
  * the page scrolls sideways at that width.
  *
- *   node scripts/learning/screenshot.mjs <path> [--out <dir>] [--width 1440,390] [--height 1600]
+ *   node scripts/learning/screenshot.mjs <path> [--out <dir>] [--width 1440,390] [--height 1600] [--open <selector>] [--eval <expression>]
  *
  *   <path>    a route of the app, e.g. /admin/workbench/p/learning-studio/learning/courses/spring-bootcamp/source/architecture.md
  *             (a #fragment scrolls the page to it)
  *   --out     where the PNGs go, one per width (<route's last segment>-<width>.png); default: the system's temporary folder
  *   --width   comma-separated viewport widths; default 1440,390 (under 600 is drawn as a phone: touch, its viewport meta)
  *   --height  the viewport height; default 1600
+ *   --open    open every <details> the CSS selector matches, in page order, before the shot, the first scrolled into view (a
+ *             disclosure's script runs as when a person opens it, e.g. a Reveal flow drawing its figure)
+ *   --eval    a JavaScript expression evaluated in the page after it settles; its value is printed as JSON
+ *
+ * Every script error the page raises is printed, and makes the command exit 1. It talks to Chrome over Node's WebSocket, built in
+ * from Node 22; on Node 20 run it as node --experimental-websocket scripts/learning/screenshot.mjs ... In Git Bash, set
+ * MSYS_NO_PATHCONV=1 first, or the shell rewrites a path that starts with / into a Windows path.
  *
  * The browser is the installed Chrome; CHROME names another executable. Widths are set through the DevTools protocol,
  * because headless Chrome lays a window narrower than 500px out at 500px. The app, a relay that adds the session cookie to
@@ -76,8 +83,11 @@ function devtools(address) {
   const pending = new Map();
   /** @type {{method: string, sessionId: string, resolve: (v: any) => void}[]} */
   const waiting = [];
+  /** @type {string[]} */
+  const errors = [];
   socket.addEventListener('message', (event) => {
     const m = JSON.parse(String(event.data));
+    if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails?.exception?.description ?? m.params.exceptionDetails?.text ?? 'a script error');
     const call = m.id ? pending.get(m.id) : undefined;
     if (call) {
       pending.delete(m.id);
@@ -89,6 +99,7 @@ function devtools(address) {
     if (at >= 0) waiting.splice(at, 1)[0].resolve(m.params);
   });
   const api = {
+    errors,
     /** @param {string} method @param {Record<string, unknown>} [params] @param {string} [sessionId] @returns {Promise<any>} */
     send: (method, params = {}, sessionId) => new Promise((resolve, reject) => {
       last += 1;
@@ -112,6 +123,8 @@ async function main() {
   const out = path.resolve(option(args, '--out', os.tmpdir()));
   const widths = option(args, '--width', '1440,390').split(',').map(Number);
   const height = Number(option(args, '--height', '1600'));
+  const opens = option(args, '--open', '');
+  const expression = option(args, '--eval', '');
 
   const { app } = await bootIdentity(/** @type {any} */ (context), startApp, { roles: ['workbench'], boot: { loadView: defaultViewLoader(), publicDir: PUBLIC_DIR } });
   const { cookie } = await signIn(app);
@@ -136,6 +149,7 @@ async function main() {
     const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank' });
     const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
     await browser.send('Page.enable', {}, sessionId);
+    await browser.send('Runtime.enable', {}, sessionId);
     await browser.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 }, sessionId);
     const loaded = browser.next('Page.loadEventFired', sessionId);
     await browser.send('Page.navigate', { url }, sessionId);
@@ -152,17 +166,28 @@ async function main() {
       awaitPromise: true, returnByValue: true,
     }, sessionId);
     const [viewport, page] = result.value;
+    if (opens) {
+      await browser.send('Runtime.evaluate', { expression: `(() => { const all = [...document.querySelectorAll(${JSON.stringify(opens)})]; all.forEach((d) => { d.open = true; }); if (all[0]) all[0].scrollIntoView({ block: 'start' }); })()`, returnByValue: true }, sessionId);
+      await browser.send('Runtime.evaluate', { expression: 'new Promise((done) => setTimeout(done, 1500))', awaitPromise: true }, sessionId);
+    }
+    if (expression) {
+      const answer = await browser.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, sessionId);
+      console.log(JSON.stringify(answer.exceptionDetails ? { error: answer.exceptionDetails.exception?.description ?? answer.exceptionDetails.text } : answer.result.value));
+    }
     const { data } = await browser.send('Page.captureScreenshot', { format: 'png' }, sessionId);
     const file = path.join(out, `${name}-${width}.png`);
     fs.writeFileSync(file, Buffer.from(data, 'base64'));
     await browser.send('Target.closeTarget', { targetId });
     console.log(`${file}  viewport ${viewport}px, page ${page}px wide${page > viewport ? ': scrolls sideways' : ''}`);
   }
+  for (const e of browser.errors) console.log(`script error: ${e}`);
+  return browser.errors.length;
 }
 
+let failed = 0;
 try {
-  await main();
+  failed = await main();
 } finally {
   for (const fn of cleanups.reverse()) await fn();
 }
-process.exit(0);
+process.exit(failed ? 1 : 0);

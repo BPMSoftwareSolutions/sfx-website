@@ -1,0 +1,772 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "gcp-platform-engineering",
+  "module": "G04",
+  "slug": "g04-memorystore-and-derived-state",
+  "title": "Memorystore and derived state",
+  "path": "Google Cloud Platform Engineering",
+  "caseStudy": "Retail Settlement & Reconciliation",
+  "principle": "A cache holds derived state; the authoritative store decides what is true.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "Which system decides what is true about a batch when a fast copy of its status sits beside the authoritative record?",
+      "paragraphs": [
+        "Memorystore gives a service a managed cache, Valkey or Redis, where it can keep copies of data it reads often. The case study treats it as a candidate derived cache, never the reconciliation authority.",
+        "A cache earns its place by answering quickly. That speed is worth having only while every answer it gives can still be traced to the system that owns the truth.",
+        "So the module starts from the contract, not the cache: what a copy may be used for, who decides when it cannot be trusted, and what happens to the operation when the copy is gone."
+      ],
+      "invariant": {
+        "title": "The invariant",
+        "terms": [
+          "Authority",
+          "Derived copy",
+          "Evidence"
+        ],
+        "paragraphs": [
+          "A settled or reconciled status requires evidence from the governing source, not an inference in the UI or a cached value.",
+          "A change in database, gateway, cache, deployment platform or language does not silently change the meaning of admission or reconciliation."
+        ]
+      }
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "A regional retailer collects end-of-day settlement batches from its stores and passes them to a settlement partner. A store operator needs to know whether a batch was received, accepted, reconciled or rejected, or whether its outcome is still uncertain.",
+        "The service answers faster when it keeps a copy of a batch's status in a Valkey cache. The authoritative transaction store still holds the record that every answer has to agree with. The case is synthetic: no money moves."
+      ],
+      "distinctions": [
+        {
+          "term": "Cached",
+          "text": "does not mean current."
+        },
+        {
+          "term": "A cache hit",
+          "text": "does not mean settled."
+        },
+        {
+          "term": "An unavailable cache",
+          "text": "does not by itself decide whether the operation continues. The contract does."
+        }
+      ],
+      "closing": "Those meanings come from the consistency contract and the policies that govern each boundary, not from the cache."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing a cache",
+      "items": [
+        {
+          "id": "claim",
+          "name": "Settlement claim",
+          "obligation": "Admit a settled claim only on evidence from the authoritative store",
+          "dispositions": [
+            "Settled",
+            "pending",
+            "uncertain",
+            "refused"
+          ],
+          "owner": "The service's status answer for the store operator.",
+          "input": "A request for a batch's status, with whatever the cache lookup and the authoritative read supplied.",
+          "evidence": "The authoritative read that supports the status, and the label on any derived value shown beside it.",
+          "policy": "The consistency contract: which source may establish each status."
+        },
+        {
+          "id": "cache",
+          "name": "Cache lookup",
+          "obligation": "Serve a derived copy, and say that it is a copy",
+          "dispositions": [
+            "Hit",
+            "miss",
+            "expired",
+            "refreshed",
+            "unavailable"
+          ],
+          "owner": "The service that reads and fills the Memorystore cache.",
+          "input": "A batch key and the cache's state: its entry, the entry's expiry, or the cache's availability.",
+          "evidence": "The lookup's recorded outcome: hit, miss, expiry, refresh or unavailable.",
+          "policy": "The consistency contract's rules on what may be served outdated, and the expiry the team sets for each value."
+        },
+        {
+          "id": "authority",
+          "name": "Authoritative read",
+          "obligation": "Answer from the source of truth",
+          "dispositions": [
+            "Current",
+            "unavailable"
+          ],
+          "owner": "The authoritative transaction store.",
+          "input": "A read of one batch's record, from the claim or admitted by the fallback.",
+          "evidence": "The record the store returned for the batch.",
+          "policy": "The declared reads of the store, and the limit the bounded fallback sets on them."
+        },
+        {
+          "id": "fallback",
+          "name": "Bounded fallback",
+          "obligation": "Keep the operation answerable when the cache is lost, within a declared limit on database load",
+          "dispositions": [
+            "Coalesced",
+            "limited",
+            "omitted",
+            "refused"
+          ],
+          "owner": "The service's fallback path.",
+          "input": "The lookups the cache could not serve, and the declared limit on reads at the store.",
+          "evidence": "A recorded fixture run: the injected cache loss and the concurrency observed at the store.",
+          "policy": "The fallback policy: the limit, the data that may be omitted and the data required for safety."
+        },
+        {
+          "id": "profile",
+          "name": "Provider profile",
+          "obligation": "Admit a cache provider only for the mechanic the service requires",
+          "dispositions": [
+            "Equivalent",
+            "different",
+            "unresolved"
+          ],
+          "owner": "The team that selects the managed cache.",
+          "input": "The service's required mechanics, and each provider's documented commands, availability, network controls, persistence assumptions and service classes.",
+          "evidence": "A provider equivalence profile with every unresolved difference highlighted.",
+          "policy": "The provider admission policy: only the required mechanic is admitted."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal state vocabulary. The team determines the actual vocabulary, limits and permitted transitions.",
+      "diagram": "g04-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "G04.1",
+          "unit": "G04.1",
+          "title": "The cache disagrees with the database",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which system decides whether a batch is settled?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The cache holds an entry for a batch, and the authoritative transaction store has changed since the entry was written. Investigate what the service may tell the store operator, and write down what it is acceptable to serve outdated."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The settlement claim boundary owns the answer. It admits a settled claim only on evidence from the authoritative store."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The cache lookup boundary may serve a derived copy, and it says that the value is a copy. The consistency contract states which values may be served outdated and which may not."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A hit tells you an entry exists. It does not tell you whether the store has changed since the entry was written."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Establish a batch's status from the authoritative store, and show any cached value only as a derived copy."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The cache lookup's disposition, whether hit, miss, expired or refreshed, supplies the claim boundary with a derived value, never with its evidence. The authoritative read's answer supplies the evidence."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "An outdated hit",
+                  "prompt": "Cache an entry that says SETTLED while the transaction store still says PENDING. Ask for the batch's status.",
+                  "expected": [
+                    "The claim is pending, justified by the authoritative read. The cached SETTLED is recorded as a derived value and does not establish settlement."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A hit with no other evidence",
+                  "prompt": "Leave the cache hit as the only evidence and attempt to report the batch as settled.",
+                  "expected": [
+                    "The settled claim is refused because the required settlement evidence is absent."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "An entry that expires",
+                  "prompt": "Let the entry's expiry pass, then ask for the status again.",
+                  "expected": [
+                    "The lookup does not serve the expired entry as current. The status is read from the authoritative store, and a refresh may then replace the copy."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "settlement-authority",
+                    "stale-tolerance"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Cache-aside, expiry and what a hit carries",
+                  "satisfies": [
+                    "settlement-authority",
+                    "stale-tolerance"
+                  ],
+                  "paragraphs": [
+                    "In cache-aside the service asks the cache first. On a miss it reads the transaction store and may put the result in the cache for the next request. The cache therefore holds a copy the service wrote earlier, and the lookup does not tell the service whether the store has changed since.",
+                    "An expiry limits how long a copy is served. It narrows how outdated a hit can be, but a hit inside that time can still disagree with the store. Which values can tolerate that is a contract decision, not a cache setting.",
+                    "Google's Memorystore documentation lists the managed cache products, Valkey and Redis among them. It cannot tell you that a cached value may stand for authoritative financial state, so that decision stays with your contract."
+                  ],
+                  "evidence": "For one batch, the recorded lookup, the store read and the claim's disposition agree: the status reported matches the store's, and the cached value is labeled as derived.",
+                  "references": [
+                    "memorystore"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "outdated-hit",
+                    "hit-only",
+                    "entry-expired"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to give a counterexample showing that a cache hit cannot establish settlement, and to name what your service may serve outdated."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "G04.2",
+          "unit": "G04.2",
+          "title": "Cache outage under load",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Should a cache failure stop the business operation?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The cache becomes unavailable while requests keep arriving. Every request the cache would have answered now needs another answer."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The cache lookup boundary reports that it is unavailable. The bounded fallback boundary owns what happens next: how those lookups reach the authoritative store, within a declared limit on database load."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Its contract also separates data that can be omitted from data required for safety. The failure to prevent is cache loss that generates enough fallback requests to exhaust the database's connections."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Keep the operation answerable from the authoritative store while holding its load within the declared limit."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The lookup's unavailable disposition supplies the fallback boundary. The fallback's disposition, whether coalesced, limited, omitted or refused, decides what reaches the authoritative read. That read's answer remains the only evidence for the claim."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Cache loss under load",
+                  "prompt": "Make the cache unreachable while a fixture sends requests, and record the concurrency at the transaction store.",
+                  "expected": [
+                    "The recorded downstream concurrency stays within the declared limit. The fixture's record is the evidence, not an assumed figure."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Many requests, one batch",
+                  "prompt": "Send concurrent requests for the same batch while the cache is unavailable.",
+                  "expected": [
+                    "The concurrent requests share one authoritative read, and the record shows how many requests that read answered."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Omittable and required data",
+                  "prompt": "Lose the cache while a request asks for one value that can be omitted and one that is required for safety.",
+                  "expected": [
+                    "The omittable value is left out, and the response says so.",
+                    "The required value is read from the store within the limit. If it cannot be, the request is refused and no value is guessed in its place."
+                  ]
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Until a fixture has run, its receipt says not run. No service-level result is claimed from a design that has never been exercised."
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "bounded-fallback",
+                    "safety-data",
+                    "recorded-load"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Fallback reads, request coalescing and a load limit",
+                  "satisfies": [
+                    "bounded-fallback",
+                    "safety-data"
+                  ],
+                  "paragraphs": [
+                    "Request coalescing lets concurrent callers that need the same key wait on one store read instead of each issuing their own.",
+                    "A limit on database load can be a cap on concurrent fallback reads, set against the store's connection capacity. The number is a policy value your team chooses and records. This lesson does not supply one.",
+                    "The fixture is the evidence. It injects the cache loss, drives the requests and records the concurrency at the transaction store."
+                  ],
+                  "evidence": "The fixture's record shows concurrent reads at the store never above the declared limit while the cache was unavailable.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "cache-lost",
+                    "fallback-surge",
+                    "same-batch-burst",
+                    "optional-data-lost",
+                    "required-data-over-limit"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to show recorded downstream concurrency for a cache outage, and to say which data your service may omit and which it must read."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "G04.3",
+          "unit": "G04.3",
+          "title": "Choosing a managed cache",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Can Valkey and Redis profiles be swapped blindly?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A teammate proposes replacing the Valkey cache with Redis, or the reverse, because Memorystore offers both. The service already relies on particular commands and on assumptions about how entries behave."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The provider profile boundary owns the comparison. It compares supported commands, availability, network controls, persistence assumptions and service classes, and it admits only the mechanic the service requires."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A difference it cannot settle stays unresolved and visible in the profile."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Admit a cache provider only for the mechanic the service requires, with every unresolved difference highlighted."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The profile's disposition, whether equivalent, different or unresolved, supplies the cache lookup boundary. Whichever provider is admitted, the claim boundary's rule does not change."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "A command differs",
+                  "prompt": "Compare the commands your service uses against the Valkey profile and the Redis profile.",
+                  "expected": [
+                    "Each difference is named in the profile, and the swap is not treated as equivalent for that mechanic."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "An assumption is not established",
+                  "prompt": "Leave one profile field, such as an eviction or persistence assumption, without evidence.",
+                  "expected": [
+                    "The profile marks the field unresolved instead of filling it in, and the swap is not admitted on it."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Stored-session assumptions",
+                  "prompt": "Check each assumption your stored sessions rest on against the target provider's eviction and command behavior.",
+                  "expected": [
+                    "Each assumption is shown to hold or is listed as an unresolved difference."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "provider-equivalence"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "What the Memorystore documentation can and cannot settle",
+                  "satisfies": [
+                    "provider-equivalence"
+                  ],
+                  "paragraphs": [
+                    "The Memorystore landing page lists Memorystore for Valkey, Redis Cluster, Redis and the deprecated Memcached offering. It helps you find each product's documentation, but it does not compare them.",
+                    "The comparison is yours to build. For each area, record what the service requires, what each provider documents and which difference remains.",
+                    "The reference supports choosing among managed-cache products. It cannot establish full compatibility between them, so compatibility is a claim you have to evidence."
+                  ],
+                  "evidence": "A provider equivalence profile in which every compared area names its source and every unresolved difference is highlighted.",
+                  "references": [
+                    "memorystore"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "command-differs",
+                    "profile-unresolved"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to produce a provider equivalence profile that admits only the required mechanic and highlights every unresolved difference."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-g04",
+        "realizes": {
+          "store": "authority",
+          "service": "claim",
+          "valkey": "cache",
+          "redis": "profile"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the module",
+      "feature": "Report a batch's status without letting the cache decide it",
+      "name": "Resolve a status when the cached copy is outdated",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a batch whose cache entry says SETTLED while the authoritative store says PENDING"
+        },
+        {
+          "keyword": "When",
+          "text": "the store operator asks for the batch's status"
+        },
+        {
+          "keyword": "Then",
+          "text": "the claim is pending, justified by the authoritative read"
+        },
+        {
+          "keyword": "And",
+          "text": "the cached value is recorded as derived and does not establish settlement"
+        }
+      ],
+      "paragraphs": [
+        "The same scenario becomes an outage scenario when the cache is unavailable. The lookup reports it, the read goes through the bounded fallback, and the claim still rests on the authoritative read.",
+        "Each boundary keeps one bounded responsibility and produces an admissible result or an explicit non-success disposition."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Cache and derived-state laboratory",
+      "slug": "g04-memorystore-and-derived-state-laboratory",
+      "lede": "You run one circuit, a status request through the claim, the cache and the store, under different injected conditions.",
+      "paragraphs": [
+        "Each condition uses the same boundaries.",
+        "What varies is the state of the cache, the load on the store, the fallback policy and the provider profile."
+      ],
+      "fixture": "A store operator asks for the status of one settlement batch. The service holds a cached copy of that status, and the authoritative transaction store holds the batch's record.",
+      "conditions": [
+        {
+          "id": "outdated-hit",
+          "condition": "The cache says SETTLED; the store says PENDING",
+          "observable": "The claim is pending, and the cached value is recorded as derived",
+          "boundary": "claim",
+          "disposition": "pending",
+          "proof": [
+            "settlement-authority",
+            "stale-tolerance"
+          ],
+          "taught": "G04.1"
+        },
+        {
+          "id": "hit-only",
+          "condition": "A cache hit is the only evidence",
+          "observable": "The settled claim is not admitted because settlement evidence is absent",
+          "boundary": "claim",
+          "disposition": "refused",
+          "proof": [
+            "settlement-authority"
+          ],
+          "taught": "G04.1"
+        },
+        {
+          "id": "entry-expired",
+          "condition": "The entry's expiry passes",
+          "observable": "The expired entry is not served as current, and the read goes to the store",
+          "boundary": "cache",
+          "disposition": "expired",
+          "proof": [
+            "stale-tolerance"
+          ],
+          "taught": "G04.1"
+        },
+        {
+          "id": "cache-lost",
+          "condition": "The cache becomes unavailable",
+          "observable": "The lookup reports that it is unavailable and the read is handed to the fallback",
+          "boundary": "cache",
+          "disposition": "unavailable",
+          "proof": [
+            "bounded-fallback"
+          ],
+          "taught": "G04.2"
+        },
+        {
+          "id": "fallback-surge",
+          "condition": "Every request falls back at once",
+          "observable": "Recorded concurrency at the store stays within the declared limit",
+          "boundary": "fallback",
+          "disposition": "limited",
+          "proof": [
+            "bounded-fallback",
+            "recorded-load"
+          ],
+          "taught": "G04.2"
+        },
+        {
+          "id": "same-batch-burst",
+          "condition": "Many requests need the same batch",
+          "observable": "One authoritative read answers them, and the record shows how many it answered",
+          "boundary": "fallback",
+          "disposition": "Coalesced",
+          "proof": [
+            "bounded-fallback",
+            "recorded-load"
+          ],
+          "taught": "G04.2"
+        },
+        {
+          "id": "optional-data-lost",
+          "condition": "Data that can be omitted has no cached copy",
+          "observable": "The value is left out, and the response says it is missing",
+          "boundary": "fallback",
+          "disposition": "omitted",
+          "proof": [
+            "safety-data"
+          ],
+          "taught": "G04.2"
+        },
+        {
+          "id": "required-data-over-limit",
+          "condition": "Required data cannot be read within the limit",
+          "observable": "The request is refused and no value is guessed in its place",
+          "boundary": "fallback",
+          "disposition": "refused",
+          "proof": [
+            "safety-data",
+            "bounded-fallback"
+          ],
+          "taught": "G04.2"
+        },
+        {
+          "id": "command-differs",
+          "condition": "The profiles differ on a command the service uses",
+          "observable": "The difference is named in the profile and the swap is not treated as equivalent",
+          "boundary": "profile",
+          "disposition": "different",
+          "proof": [
+            "provider-equivalence"
+          ],
+          "taught": "G04.3"
+        },
+        {
+          "id": "profile-unresolved",
+          "condition": "A profile field has no evidence",
+          "observable": "The field is marked unresolved and highlighted, not filled in",
+          "boundary": "profile",
+          "disposition": "unresolved",
+          "proof": [
+            "provider-equivalence"
+          ],
+          "taught": "G04.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is a fault or a change you cause on purpose: write an outdated entry, let one expire, make the cache unreachable, drive concurrent requests, or compare two provider profiles. Then you watch which boundary decides it and what the claim says.",
+          "Chaos engineering calls introducing real-world failures an experiment. Record what the experiment observed, and keep a condition marked not run until it has been run."
+        ],
+        "references": [
+          "principles-of-chaos-engineering"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to point at the declared contract and at what a run recorded.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "settlement-authority",
+          "name": "Settlement authority",
+          "text": "A settled status is established only by evidence from the authoritative store. A cached value never establishes it."
+        },
+        {
+          "id": "stale-tolerance",
+          "name": "Stale tolerance declared",
+          "text": "For each value a cache may serve, the contract states whether serving it outdated is acceptable, and a served copy is labeled as derived."
+        },
+        {
+          "id": "bounded-fallback",
+          "name": "Bounded fallback",
+          "text": "Losing the cache adds only a bounded amount of load to the authoritative store."
+        },
+        {
+          "id": "safety-data",
+          "name": "Safety data is never omitted",
+          "text": "Data that can be omitted may be left out. Data required for safety is read from the store or the request is refused."
+        },
+        {
+          "id": "provider-equivalence",
+          "name": "Provider equivalence",
+          "text": "A provider is admitted only for the mechanic the service requires, and every unresolved difference stays visible."
+        },
+        {
+          "id": "recorded-load",
+          "name": "Recorded load",
+          "text": "A claim about load or availability cites a recorded fixture run. With no run, it says not run."
+        }
+      ],
+      "paragraphs": [
+        "Contract tests evaluate examples and rejected conditions. A load and fault fixture exercises the outage, and its record is the evidence. A published reference supports a claim about a technology, never about this system."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every condition will be anticipated. A value may turn up in the cache that nobody classified, or a provider may change what it documents.",
+        "When a new condition is observed, the team evaluates its meaning and decides how the capability responds: a changed rule about what may be served outdated, a different fallback limit, a revised provider profile, or an additional scenario.",
+        "The change follows the governed lifecycle: revise the declaration, verify the change, admit the new version and release it under the approved policy.",
+        "Expiry, limits and provider choice are declared data. Ordinary variation in them should not require a new mechanism, and it should never turn the cache into a hidden business authority."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can design, run and defend a cache-backed read path in which the authoritative store decides settlement, a cache outage leaves the operation answerable within a bounded load, and a provider is swapped only for the mechanic the service requires.",
+      "measure": "The measure of success is not how often the cache answers. It is whether every status the service presents is justified by the authoritative store, and every claim about load or provider equivalence rests on evidence you can point to."
+    }
+  ]
+}

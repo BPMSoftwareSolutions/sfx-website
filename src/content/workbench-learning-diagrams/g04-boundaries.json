@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "g04-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["G04.1", "G04.2", "G04.3"]
+  },
+  "title": "A Batch Status Across Its Boundaries",
+  "subtitle": ["Claim", "Cache", "Fallback"],
+  "groups": [
+    { "id": "truth", "label": "Truth and claim", "icon": "shield-check", "nodes": ["operator", "claim", "authority"], "means": "category" },
+    { "id": "derived", "label": "Derived state", "icon": "layers", "nodes": ["profile", "cache", "fallback"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "operator", "label": "Store operator", "icon": "user", "at": [0, 0] },
+    { "id": "claim", "label": "Settlement claim", "icon": "shield-check", "at": [0, 1] },
+    { "id": "authority", "label": "Authoritative read", "icon": "database", "tone": "violet", "at": [0, 2] },
+    { "id": "profile", "label": "Provider profile", "icon": "scale", "at": [1, 0] },
+    { "id": "cache", "label": "Cache lookup", "icon": "bolt", "at": [1, 1] },
+    { "id": "fallback", "label": "Bounded fallback", "icon": "gauge", "at": [1, 2] }
+  ],
+  "edges": [
+    { "id": "ask", "from": "operator", "to": "claim", "means": "invocation" },
+    { "id": "lookup", "from": "claim", "to": "cache", "means": "invocation" },
+    { "id": "read-authority", "from": "claim", "to": "authority", "means": "invocation" },
+    { "id": "miss", "from": "cache", "to": "fallback", "means": "event" },
+    { "id": "bounded-read", "from": "fallback", "to": "authority", "means": "invocation" },
+    { "id": "admit", "from": "profile", "to": "cache", "means": "evidence" }
+  ],
+  "notes": [
+    { "node": "cache", "label": "how outdated?", "icon": "clock" },
+    { "node": "fallback", "label": "how many reads?", "icon": "gauge" },
+    { "node": "profile", "label": "differences left?", "icon": "alert" }
+  ],
+  "flows": [
+    { "id": "g04-1", "label": "G04.1 The cache disagrees with the database", "unit": "G04.1", "edges": ["ask", "lookup", "read-authority"] },
+    { "id": "g04-2", "label": "G04.2 Cache outage under load", "unit": "G04.2", "edges": ["ask", "lookup", "miss", "bounded-read"] },
+    { "id": "g04-3", "label": "G04.3 Choosing a managed cache", "unit": "G04.3", "edges": ["admit"] }
+  ]
+}

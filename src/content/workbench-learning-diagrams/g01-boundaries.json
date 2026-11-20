@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "g01-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["G01.1", "G01.2", "G01.3"]
+  },
+  "title": "A Workload Across Its Boundaries",
+  "subtitle": ["Choose", "Know", "Reach"],
+  "groups": [
+    { "id": "choose", "label": "Choose the runtime", "icon": "scale", "nodes": ["workload-contract", "runtime-selection"], "means": "category" },
+    { "id": "know", "label": "Know the Pod", "icon": "cube", "nodes": ["dependency", "readiness", "status"], "means": "category" },
+    { "id": "reach", "label": "Reach the Pod", "icon": "route", "nodes": ["client", "routing", "isolation"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "workload-contract", "label": "Workload contract", "icon": "document", "at": [0, 0] },
+    { "id": "runtime-selection", "label": "Runtime selection", "icon": "scale", "at": [0, 1] },
+    { "id": "dependency", "label": "Dependency", "icon": "server", "at": [1, 0] },
+    { "id": "readiness", "label": "Pod readiness", "icon": "check-circle", "at": [1, 1] },
+    { "id": "status", "label": "User status", "icon": "eye", "at": [1, 2] },
+    { "id": "client", "label": "Client", "icon": "browser", "at": [2, 0] },
+    { "id": "routing", "label": "Service routing", "icon": "route", "at": [2, 1] },
+    { "id": "isolation", "label": "Network isolation", "icon": "shield-lock", "at": [2, 2] }
+  ],
+  "edges": [
+    { "id": "evaluate", "from": "workload-contract", "to": "runtime-selection", "means": "invocation" },
+    { "id": "need", "from": "readiness", "to": "dependency", "means": "dependency" },
+    { "id": "observe", "from": "readiness", "to": "status", "means": "evidence" },
+    { "id": "connect", "from": "client", "to": "routing", "means": "invocation" },
+    { "id": "admit", "from": "routing", "to": "isolation", "means": "invocation" }
+  ],
+  "notes": [
+    { "node": "runtime-selection", "label": "measured?", "icon": "gauge" },
+    { "node": "readiness", "label": "what does it ask?", "icon": "check-circle" },
+    { "node": "routing", "label": "selector matches?", "icon": "funnel" },
+    { "node": "isolation", "label": "policy allows?", "icon": "lock" }
+  ],
+  "flows": [
+    { "id": "g01-1", "label": "G01.1 Choose the runtime for a stateless API", "unit": "G01.1", "edges": ["evaluate"] },
+    { "id": "g01-2", "label": "G01.2 A Pod that never becomes Ready", "unit": "G01.2", "edges": ["need", "observe"] },
+    { "id": "g01-3", "label": "G01.3 Service routing and isolation", "unit": "G01.3", "edges": ["connect", "admit"] }
+  ]
+}

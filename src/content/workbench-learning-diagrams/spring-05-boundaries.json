@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "spring-05-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["05.1", "05.2", "05.3", "05.4"]
+  },
+  "title": "A Host Run Across Its Boundaries",
+  "subtitle": ["Call", "Admit", "Observe", "Release"],
+  "groups": [
+    { "id": "call", "label": "Call the Host", "icon": "route", "nodes": ["workbench", "retry", "transport", "admission"], "means": "category" },
+    { "id": "observe", "label": "Observe the run", "icon": "eye", "nodes": ["observation", "cancellation", "status"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "workbench", "label": "WorkbenchService", "lines": ["Workbench", "Service"], "icon": "cube", "at": [0, 0] },
+    { "id": "retry", "label": "Retry decision", "icon": "refresh", "at": [0, 1] },
+    { "id": "transport", "label": "Host transport", "icon": "globe", "at": [0, 2] },
+    { "id": "admission", "label": "Run admission", "icon": "check-circle", "at": [0, 3] },
+    { "id": "observation", "label": "Bounded observation", "lines": ["Bounded", "observation"], "icon": "eye", "at": [1, 0] },
+    { "id": "cancellation", "label": "Local release", "icon": "x-circle", "at": [1, 1] },
+    { "id": "status", "label": "Run status", "icon": "document", "at": [1, 2] }
+  ],
+  "edges": [
+    { "id": "call", "from": "workbench", "to": "retry", "means": "invocation" },
+    { "id": "attempt", "from": "retry", "to": "transport", "means": "invocation" },
+    { "id": "request", "from": "transport", "to": "admission", "means": "invocation" },
+    { "id": "events", "from": "admission", "to": "observation", "means": "event" },
+    { "id": "close", "from": "observation", "to": "cancellation", "means": "cancellation" },
+    { "id": "release", "from": "cancellation", "to": "status", "means": "evidence" }
+  ],
+  "notes": [
+    { "node": "retry", "label": "retry per operation", "icon": "refresh" },
+    { "node": "transport", "label": "redirects refused", "icon": "lock" },
+    { "node": "observation", "label": "event, time, idle limits", "icon": "gauge" },
+    { "node": "cancellation", "label": "stops the local read", "icon": "eye" }
+  ],
+  "flows": [
+    { "id": "05-1", "label": "05.1 What does a parsed Host answer prove?", "unit": "05.1", "edges": ["attempt", "request"] },
+    { "id": "05-2", "label": "05.2 Which Host calls may be retried?", "unit": "05.2", "edges": ["call", "attempt", "request"] },
+    { "id": "05-3", "label": "05.3 What bounds a Host event stream?", "unit": "05.3", "edges": ["events"] },
+    { "id": "05-4", "label": "05.4 What does closing the window stop?", "unit": "05.4", "edges": ["events", "close", "release"] }
+  ]
+}

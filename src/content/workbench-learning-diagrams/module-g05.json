@@ -2,13 +2,15 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-g05",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["G05.1", "G05.2", "G05.3"] },
+  "derivedFrom": {
+    "units": ["G05.1", "G05.2", "G05.3"]
+  },
   "title": "Report Evidence in Cloud Storage",
   "subtitle": ["Identity", "Recovery", "Access"],
   "groups": [
-    { "id": "verify", "label": "Write and verify", "icon": "check-circle", "nodes": ["writer", "object", "reader", "reference"] },
-    { "id": "versioning", "label": "Object Versioning", "icon": "layers", "nodes": ["noncurrent"] },
-    { "id": "access", "label": "Access", "icon": "shield-lock", "nodes": ["iam", "operator"] }
+    { "id": "verify", "label": "Write and verify", "icon": "check-circle", "nodes": ["writer", "object", "reader", "reference"], "means": "category" },
+    { "id": "versioning", "label": "Object Versioning", "icon": "layers", "nodes": ["noncurrent"], "means": "category" },
+    { "id": "access", "label": "Access", "icon": "shield-lock", "nodes": ["iam", "operator"], "means": "category" }
   ],
   "nodes": [
     { "id": "writer", "label": "Report writer", "icon": "user", "at": [0, 0] },
@@ -20,12 +22,12 @@
     { "id": "operator", "label": "Operator", "icon": "user", "at": [1, 3] }
   ],
   "edges": [
-    { "id": "write", "from": "writer", "to": "object" },
-    { "id": "read", "from": "object", "to": "reader" },
-    { "id": "compare", "from": "reader", "to": "reference" },
-    { "id": "keep", "from": "object", "to": "noncurrent", "label": { "text": "Replace or delete", "icon": "undo" } },
-    { "id": "revoke", "from": "operator", "to": "iam" },
-    { "id": "access", "from": "iam", "to": "reader" }
+    { "id": "write", "from": "writer", "to": "object", "means": "invocation" },
+    { "id": "read", "from": "object", "to": "reader", "means": "return" },
+    { "id": "compare", "from": "reader", "to": "reference", "means": "evidence" },
+    { "id": "keep", "from": "object", "to": "noncurrent", "label": { "text": "Replace or delete", "icon": "undo" }, "means": "event" },
+    { "id": "revoke", "from": "operator", "to": "iam", "means": "invocation" },
+    { "id": "access", "from": "iam", "to": "reader", "means": "return" }
   ],
   "notes": [
     { "node": "reference", "label": "exact-byte identity", "icon": "check-circle" },

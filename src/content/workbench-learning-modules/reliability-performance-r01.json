@@ -1,0 +1,763 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "reliability-performance",
+  "module": "R01",
+  "slug": "r01-reliability-objectives",
+  "title": "Reliability objectives",
+  "principle": "A reliability objective measures what the customer receives, and its error budget decides how much change the service can afford.",
+  "gate": "Can you say whether a customer's request is finished before you know what an SLI, an SLO or an error budget is? Settle what each signal is entitled to claim first. Then the mechanics show which objective measures the customer's result and how the budget decides a release.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "How do we know what a customer actually experiences when a service is only partly working, and how should that decide whether we change the service again?",
+      "paragraphs": [
+        "The answer begins with what each signal is allowed to claim, not with the dashboard that draws it.",
+        "Between a customer's request and a finished result there are several boundaries. Each owns one signal, and each signal supports one claim.",
+        "An objective built on those signals is only as honest as the weakest claim it rests on."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The service situation",
+      "paragraphs": [
+        "A customer sends a request to a settlement service. The service accepts it at once, and the result is established later, when reconciliation confirms it.",
+        "Today every Pod in the service is Ready, yet no settlement status can be retrieved. The infrastructure counters are green and the customer is still waiting.",
+        "The team needs to say what is true about the customer's experience, and to decide whether it is safe to ship another feature."
+      ],
+      "distinctions": [
+        {
+          "term": "Alive",
+          "text": "means the process is running. It does not mean the process can serve a customer."
+        },
+        {
+          "term": "Ready",
+          "text": "means the dependencies the service needs are available. It does not mean any request has finished."
+        },
+        {
+          "term": "Accepted",
+          "text": "means the service admitted the request. It does not mean the request is fulfilled."
+        },
+        {
+          "term": "Fulfilled",
+          "text": "means reconciliation established the result the customer is waiting for."
+        }
+      ],
+      "closing": "What each of those means comes from the service's declared contracts, not from the name of the signal."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing an objective",
+      "items": [
+        {
+          "id": "liveness",
+          "name": "Process liveness",
+          "obligation": "Establish that the process is running",
+          "dispositions": [
+            "Alive",
+            "not alive"
+          ],
+          "owner": "The team that runs the service.",
+          "input": "The running process and the check that asks whether it is alive.",
+          "evidence": "The result of the liveness check, counted against the processes that should be running.",
+          "policy": "The service's liveness policy."
+        },
+        {
+          "id": "readiness",
+          "name": "Dependency readiness",
+          "obligation": "Establish that the service can reach what it needs to serve",
+          "dispositions": [
+            "Ready",
+            "not ready"
+          ],
+          "owner": "The team that runs the service.",
+          "input": "A live process and the state of the dependencies it needs.",
+          "evidence": "The result of the readiness check, counted against the Pods that should be able to serve.",
+          "policy": "The service's readiness policy."
+        },
+        {
+          "id": "acceptance",
+          "name": "Request acceptance",
+          "obligation": "Admit or refuse the customer's request",
+          "dispositions": [
+            "Accepted",
+            "refused"
+          ],
+          "owner": "The service's intake of customer requests.",
+          "input": "A customer's request, reaching a service that is ready to take it.",
+          "evidence": "The service's record that the request was accepted or refused, counted against the requests received.",
+          "policy": "The request admission policy."
+        },
+        {
+          "id": "reconciliation",
+          "name": "Fulfilled reconciliation",
+          "obligation": "Establish the authoritative result of an accepted request",
+          "dispositions": [
+            "Fulfilled",
+            "pending",
+            "unfulfilled"
+          ],
+          "owner": "The service's reconciliation.",
+          "input": "An accepted request, and the confirmation that settles it.",
+          "evidence": "A reconciliation record that gives each accepted request its authoritative result, counted against the accepted requests.",
+          "policy": "The reconciliation policy."
+        },
+        {
+          "id": "objective",
+          "name": "Service objective",
+          "obligation": "Judge fulfilment against an SLI and its SLO",
+          "dispositions": [
+            "Met",
+            "missed",
+            "not yet decided"
+          ],
+          "owner": "The team that owns the service objective.",
+          "input": "The eligible requests, their authoritative results and the deadline each is judged against.",
+          "evidence": "The SLI formula and the reconciliation records it is computed from.",
+          "policy": "The SLI and SLO definition."
+        },
+        {
+          "id": "budget",
+          "name": "Error budget",
+          "obligation": "Say how much of the objective's allowance has been spent, and how fast",
+          "dispositions": [
+            "Within budget",
+            "burning fast",
+            "spent"
+          ],
+          "owner": "The team that owns the service objective.",
+          "input": "The objective's disposition over the period it is judged.",
+          "evidence": "The budget spent and the burn rate, read from the service's own data.",
+          "policy": "The error-budget policy."
+        },
+        {
+          "id": "release",
+          "name": "Release decision",
+          "obligation": "Decide whether a change ships, pauses or waits for a repair",
+          "dispositions": [
+            "Released",
+            "change paused",
+            "repair first"
+          ],
+          "owner": "The team that decides what ships.",
+          "input": "The budget's disposition, any known defect and the customer impact.",
+          "evidence": "A decision record with the service data and customer impact it rests on, and the criteria for revisiting it.",
+          "policy": "The error-budget policy's release rules."
+        }
+      ],
+      "note": "These dispositions are illustrative, not a universal vocabulary. The service's own contracts set the actual signals, targets and rules.",
+      "diagram": "r01-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "R01.1",
+          "unit": "R01.1",
+          "title": "Ready is not finished",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What does a customer actually experience during a partially working service?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Every Pod is Ready, but no settlement status can be retrieved. Before you reach for any tool, decide what each of the four signals is entitled to tell you."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Four boundaries sit between the customer's request and a finished result, and each owns one signal. Process liveness says the process is running. Dependency readiness says the service can reach what it needs. Request acceptance says the request was admitted. Fulfilled reconciliation says the result the customer is waiting for was established."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Each signal has its own denominator: the processes that should be running, the Pods that should be able to serve, the requests received and the accepted requests. A signal counted against the wrong denominator supports a claim nobody made."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "No signal stands in for the next one. The boundary after it needs its own evidence."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Keep liveness, readiness, acceptance and fulfilment as four separate signals, so that the outcome of one never stands in for the next."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Each outcome supplies the next boundary's input. A live process is the input to readiness, a ready service is the input to acceptance, and an accepted request is the input to reconciliation. The reconciled result becomes the input to the objective in the next scenario."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Every Pod Ready",
+                  "prompt": "Every Pod is Ready, but no settlement status can be retrieved. Which claims can you make, and which can you not?",
+                  "expected": [
+                    "Liveness and readiness are met. Fulfilment is not established, so the result for the customer is unfulfilled and the service is not reported as working for them."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Accepted, not fulfilled",
+                  "prompt": "A request was accepted, but its reconciliation has not finished.",
+                  "expected": [
+                    "The request counts as accepted and not as fulfilled. It stays in the fulfilment signal's denominator until reconciliation gives it a result."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Alive, dependency down",
+                  "prompt": "The process is running, but a dependency it needs is unavailable.",
+                  "expected": [
+                    "Liveness is met and readiness is not. The two signals disagree, which is why each is reported on its own."
+                  ]
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "For each of the four signals, write its denominator and a counterexample in which that signal is healthy while another is not."
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "signal-independence",
+                    "evidence-sufficiency"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Four signals, four denominators",
+                  "satisfies": [
+                    "signal-independence"
+                  ],
+                  "paragraphs": [
+                    "A Pod's Ready condition describes the Pod. Acceptance and fulfilment describe requests, so they have to be counted from the service's own record of each request, where every request is either in a signal's denominator or it is not.",
+                    "Two signals about the same service can then disagree without either being wrong. Each one answers its own question about its own denominator."
+                  ],
+                  "evidence": "A table of the four signals, each with its denominator and a counterexample in which that signal is healthy while another is not.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "alive-dependency-down",
+                    "accepted-not-fulfilled",
+                    "ready-no-status"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say which claim each of the four signals supports, and to name its denominator and a counterexample."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R01.2",
+          "unit": "R01.2",
+          "title": "Choose an SLO customers care about",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Should we track request latency or time to an authoritative result?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A customer gets a fast acknowledgment. What they care about is when the result is established, and the objective should measure that."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "An SLI is a formula, so its contract has to name the parts. The eligible requests are the denominator: which requests count and which are excluded. A successful outcome is the numerator: an authoritative result established by reconciliation. The deadline is the time by which that outcome has to arrive."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The SLO is the target set on that SLI, and the objective boundary decides whether it is met. A target means nothing until the SLI beneath it does. An SLA, where one exists, is the agreement made with the customer. The SLO is the target the team holds itself to."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A latency measured at acceptance is a fact about acceptance. It cannot support a claim about fulfilment."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Define an SLI over eligible requests, successful outcomes and a deadline, and propose an error-budget policy that the release decision can use."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The reconciliation outcome supplies the objective's input. The objective's disposition then supplies the error budget, which the next scenario reads."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Fast acknowledgments, late results",
+                  "prompt": "Acknowledgments return quickly, but accepted requests stay unreconciled for days. Evaluate the service under a request-latency SLI and under a time-to-authoritative-result SLI.",
+                  "expected": [
+                    "The request-latency SLI looks healthy because it measures only acceptance. The time-to-result SLI reports the objective missed, because accepted requests have no authoritative result by their deadline."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Delayed confirmation",
+                  "prompt": "A request was accepted and its confirmation has not arrived, but its deadline has not passed.",
+                  "expected": [
+                    "The request is eligible and is neither a success nor a miss yet. The objective decides it when the confirmation arrives or the deadline passes."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Write the SLI",
+                  "prompt": "Write the SLI as a formula and propose an error-budget policy, without inventing any performance numbers.",
+                  "expected": [
+                    "The formula names the eligible requests, the successful outcomes and the deadline. The policy states what spending the budget triggers and leaves its thresholds to be set from service data."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "customer-grounded-sli",
+                    "evidence-sufficiency"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "From acceptance to an authoritative result",
+                  "satisfies": [
+                    "customer-grounded-sli"
+                  ],
+                  "paragraphs": [
+                    "Measuring time to an authoritative result needs two records for each request: when it was accepted, and when reconciliation established its result. The second record has to come from reconciliation, not from the acknowledgment.",
+                    "A request with no second record yet is not an error. It is an open request, and it becomes a miss when its deadline passes."
+                  ],
+                  "evidence": "Each request's SLI record shows its accepted time, its reconciled time or the absence of one, and the deadline it was judged against.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "fast-ack-slow-result",
+                    "inside-deadline"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to choose an SLI that measures the customer's authoritative result, and to defend its eligible requests, its successful outcome and its deadline."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R01.3",
+          "unit": "R01.3",
+          "title": "A release against the error budget",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "When is another feature deployment too risky?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A team has a release ready. Whether it ships should depend on how much of the error budget the service has already spent, and on what that spending cost customers."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The error budget is the room the SLO leaves for failure. The budget boundary reads the objective's result and says how fast that room is being used, which is the burn rate. The release boundary then decides, under the error-budget policy, whether to ship, pause change or repair a known defect first."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Faster requests do not pay back budget spent on failed outcomes. The budget is spent by what customers receive, so the review reads outcomes."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Reach a release decision from a burn-rate review, and record the criteria for revisiting it."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The budget's disposition supplies the release boundary's input. A decision to pause change or repair first becomes the next work the team takes on."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Faster requests, more errors",
+                  "prompt": "A team shortens request latency while the error rate worsens. Review the burn.",
+                  "expected": [
+                    "The review reads the burn from failed outcomes, not from request speed, so it reports the budget burning faster even as latency improves."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A known defect",
+                  "prompt": "The budget is burning fast and a known defect explains the burn.",
+                  "expected": [
+                    "The decision is to repair the defect first, and it records the criteria for revisiting the release."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Spent, no known cause",
+                  "prompt": "The budget is spent and no known defect explains it.",
+                  "expected": [
+                    "Change is paused, and the decision records which service data and customer impact would reopen it."
+                  ]
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Write each decision with its revisit criteria in terms of service data and customer impact."
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "budget-policy",
+                    "decision-revisit"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "A burn-rate review",
+                  "satisfies": [
+                    "budget-policy",
+                    "decision-revisit"
+                  ],
+                  "paragraphs": [
+                    "A burn-rate review compares how fast the budget is being spent with the pace the objective allows. The sample review you build lists the SLI result over its window, the budget that remains, the burn, the customer impact and the decision.",
+                    "The decision is a record, not a conversation. It names the criteria that would change it, so the next review can check them."
+                  ],
+                  "evidence": "The review shows the SLI result, the budget remaining, the customer impact and the decision with its revisit criteria, and every figure in it comes from service data.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "speed-up-error-up",
+                    "known-defect",
+                    "budget-spent-no-cause"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to build a burn-rate review, and to decide between pausing change and repairing a known defect with criteria tied to service data and customer impact."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-r01",
+        "realizes": {
+          "customer": "customer",
+          "pod": "readiness",
+          "acceptance": "acceptance",
+          "reconciliation": "reconciliation",
+          "sli": "objective",
+          "slo": "objective",
+          "budget": "budget",
+          "release": "release"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Decide whether a release is affordable against a customer-grounded objective",
+      "name": "Review the error budget before a release",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a service whose requests are accepted at once and reconciled later, and an SLO defined over eligible requests"
+        },
+        {
+          "keyword": "When",
+          "text": "the burn of the error budget is reviewed before a release"
+        },
+        {
+          "keyword": "Then",
+          "text": "the release decision is justified by the objective, the burn and the customer impact"
+        },
+        {
+          "keyword": "And",
+          "text": "the decision records the criteria for revisiting it"
+        }
+      ],
+      "paragraphs": [
+        "The review does not start from the Pods. It starts from the SLI, which counts the outcomes customers received.",
+        "Each boundary keeps one bounded responsibility and produces an admissible result or an explicit non-success disposition."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Interactive reliability laboratory",
+      "slug": "r01-reliability-objectives-laboratory",
+      "lede": "You run the same circuit of boundaries under different conditions and read which disposition the contract requires.",
+      "paragraphs": [
+        "Each exercise uses the same circuit, from process liveness to the release decision.",
+        "What varies is the condition you inject, the signal that is healthy or not, and the evidence that supports the conclusion."
+      ],
+      "fixture": "A settlement service whose customers submit requests that are accepted at once and reconciled later, and whose Pods all report Ready.",
+      "conditions": [
+        {
+          "id": "alive-dependency-down",
+          "condition": "The process runs but a dependency is unavailable",
+          "observable": "Liveness is met while readiness is not, and the two are reported separately",
+          "boundary": "readiness",
+          "disposition": "not ready",
+          "proof": [
+            "signal-independence"
+          ],
+          "taught": "R01.1"
+        },
+        {
+          "id": "accepted-not-fulfilled",
+          "condition": "A request is accepted but not yet reconciled",
+          "observable": "The request counts as accepted and not as fulfilled",
+          "boundary": "acceptance",
+          "disposition": "Accepted",
+          "proof": [
+            "signal-independence",
+            "evidence-sufficiency"
+          ],
+          "taught": "R01.1"
+        },
+        {
+          "id": "ready-no-status",
+          "condition": "Every Pod is Ready but no settlement status can be retrieved",
+          "observable": "Readiness is reported beside an unfulfilled result, never as a working service",
+          "boundary": "reconciliation",
+          "disposition": "unfulfilled",
+          "proof": [
+            "signal-independence",
+            "evidence-sufficiency"
+          ],
+          "taught": "R01.1"
+        },
+        {
+          "id": "fast-ack-slow-result",
+          "condition": "Acknowledgments are fast but results arrive days late",
+          "observable": "The time-to-result SLI is missed while acknowledgment latency looks healthy",
+          "boundary": "objective",
+          "disposition": "missed",
+          "proof": [
+            "customer-grounded-sli",
+            "evidence-sufficiency"
+          ],
+          "taught": "R01.2"
+        },
+        {
+          "id": "inside-deadline",
+          "condition": "An accepted request is still inside its deadline",
+          "observable": "The request is eligible and is neither a success nor a miss until its result arrives or its deadline passes",
+          "boundary": "objective",
+          "disposition": "not yet decided",
+          "proof": [
+            "customer-grounded-sli"
+          ],
+          "taught": "R01.2"
+        },
+        {
+          "id": "speed-up-error-up",
+          "condition": "Request latency improves while the error rate worsens",
+          "observable": "The budget burn follows failed outcomes, not request speed",
+          "boundary": "budget",
+          "disposition": "burning fast",
+          "proof": [
+            "budget-policy",
+            "customer-grounded-sli"
+          ],
+          "taught": "R01.3"
+        },
+        {
+          "id": "known-defect",
+          "condition": "A known defect explains the burn",
+          "observable": "The release is held while the defect is repaired, and the decision records its revisit criteria",
+          "boundary": "release",
+          "disposition": "repair first",
+          "proof": [
+            "budget-policy",
+            "decision-revisit"
+          ],
+          "taught": "R01.3"
+        },
+        {
+          "id": "budget-spent-no-cause",
+          "condition": "The budget is spent and no known defect explains it",
+          "observable": "Change is paused, and the criteria for reopening it are recorded",
+          "boundary": "release",
+          "disposition": "change paused",
+          "proof": [
+            "budget-policy",
+            "decision-revisit"
+          ],
+          "taught": "R01.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is something you arrange in the fixture and then observe: a dependency made unavailable, a reconciliation held back, a request kept inside its deadline, or a burn set against the objective.",
+          "Then you read which boundary decides it and what the review reports. Chaos engineering describes the first kind as deliberately injecting realistic failures to see how a system responds."
+        ],
+        "references": [
+          "principles-of-chaos-engineering"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "The learner should be able to inspect the declared contract and the observation that supports each claim.",
+        "The primary proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "signal-independence",
+          "name": "Independent signals",
+          "text": "Liveness, readiness, acceptance and fulfilment are separate signals, each with its own denominator, and none stands in for another."
+        },
+        {
+          "id": "evidence-sufficiency",
+          "name": "Evidence sufficiency",
+          "text": "A claim about the service cannot be established using a signal that supports only a weaker claim."
+        },
+        {
+          "id": "customer-grounded-sli",
+          "name": "Customer-grounded SLI",
+          "text": "An SLI is an explicit formula over eligible requests, successful outcomes and a deadline, and it measures what the customer receives."
+        },
+        {
+          "id": "budget-policy",
+          "name": "Budget policy",
+          "text": "Error-budget spend and the decision it triggers follow a declared policy, and that policy introduces no invented performance numbers."
+        },
+        {
+          "id": "decision-revisit",
+          "name": "Decision and revisit",
+          "text": "Every release decision names the service data and customer impact it rests on, and the criteria for revisiting it."
+        }
+      ],
+      "paragraphs": [
+        "A declared requirement says what a signal or an objective must be. A test or an observed run shows what occurred. The two stay distinguishable in everything you write.",
+        "Nothing in this module is a run. A laboratory receipt's observed disposition stays empty until a run fills it."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every reliability condition will be anticipated when the objective is first written.",
+        "When service data shows a customer impact the SLI does not see, the team decides what it means for the objective. The answer might be a different set of eligible requests, a different deadline, a revised error-budget policy or an added signal.",
+        "The change follows the governed lifecycle: revise the declaration, verify the change, admit the new version, and release it under the approved policy.",
+        "Ordinary variation in what a team measures should not require a new mechanism. The mechanism stays the same, and the declared objective changes."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "The learner can separate liveness, readiness, acceptance and fulfilment, choose an SLI that measures the customer's authoritative result, and defend a release decision from a burn-rate review with criteria for revisiting it.",
+      "measure": "The measure of success is not a dashboard of green Pods. It is whether every claim about the service rests on a signal that can support it."
+    }
+  ]
+}

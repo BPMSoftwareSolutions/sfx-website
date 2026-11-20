@@ -10,9 +10,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { tokens } from '../../src/generated/tokens.js';
-import { learningCatalog, learningCaseStudy, learningLabs } from '../../src/content/workbench.js';
+import { learningCatalog, learningCaseStudy, learningLabs, learningModules } from '../../src/content/workbench.js';
+import { sectionOf } from '../../src/lib/learning-modules.js';
+import { LESSON_TABS } from '../../src/lib/workbench-paths.js';
 import { diagramKit, learningDiagrams } from '../../src/policy/learning-diagram.js';
-import { spatialPolicy, spatialObjects, sceneOf, spatialView, pageCatalog, jsonAttribute, figurePrefix, SPATIAL_SCRIPT, SPATIAL_STYLES } from '../../src/policy/learning-spatial.js';
+import { spatialPolicy, spatialObjects, sceneOf, spatialView, packView, pageCatalog, jsonAttribute, figurePrefix, SPATIAL_SCRIPT, SPATIAL_STYLES } from '../../src/policy/learning-spatial.js';
 
 const SCENES = new URL('../../src/content/workbench-learning-scenes/', import.meta.url);
 
@@ -61,10 +63,24 @@ test('every placed figure\'s view data and the heaviest page\'s spatial layer st
   if (K.lab.diagram) pages.push({ page: `lab ${K.lab.id}`, placed: [{ diagram: K.lab.diagram, section: `lab:${K.lab.id}` }] });
   pages.push({ page: 'case study', placed: Object.entries(Q.diagrams).map(([section, id]) => ({ diagram: /** @type {string} */ (id), section: `case:${section}` })) });
   for (const lab of learningLabs) if (/** @type {any} */ (lab).diagram) pages.push({ page: `worked lab ${lab.id}`, placed: [{ diagram: /** @type {any} */ (lab).diagram, section: `lab:${lab.id}` }] });
+  // A module's lesson: its contract view, its convergence and its responsibility view.
+  for (const m of learningModules) {
+    pages.push({ page: `module ${m.course} ${m.module}`, placed: ['boundaries', 'convergence', 'views'].flatMap((kind) => {
+      const s = sectionOf(m, kind);
+      return s ? [{ diagram: kind === 'views' ? s.realization.diagram : s.diagram, section: `module:${m.module}:${s.id}` }] : [];
+    }) });
+  }
+  // The diagram a page's Reveal flows copy, drawn once on each tab and on the investigation of the lesson's file.
+  if (lesson?.reveals) {
+    for (const tab of LESSON_TABS) pages.push({ page: `lesson ${lesson.id} ${tab}`, placed: [{ diagram: lesson.reveals, section: `tpl:reveal:lesson:${lesson.id}:${tab}` }] });
+    pages.push({ page: "the investigation of the lesson's file", placed: [{ diagram: lesson.reveals, section: 'tpl:reveal:analysis' }] });
+  }
+  for (const lab of learningLabs) for (const tab of LESSON_TABS) pages.push({ page: `worked lab ${lab.id} ${tab}`, placed: [{ diagram: /** @type {any} */ (lab).diagram, section: `tpl:reveal:lab:${lab.id}:${tab}` }] });
   const layer = fs.statSync(new URL(`../../public${SPATIAL_SCRIPT}`, import.meta.url)).size + fs.statSync(new URL(`../../public${SPATIAL_STYLES}`, import.meta.url)).size;
   for (const { page, placed } of pages.filter((p) => p.placed.length)) {
     for (const { diagram, section } of placed) {
-      const bytes = Buffer.byteLength(jsonAttribute(spatialView(diagram, figurePrefix(section))));
+      // What the figure's stage carries: the view packed (src/policy/learning-spatial.js packView).
+      const bytes = Buffer.byteLength(jsonAttribute(packView(spatialView(diagram, figurePrefix(section)))));
       assert.ok(bytes <= B.viewData, `${page}: the figure ${section} (${diagram}) carries ${bytes} bytes of view data; the budget is ${B.viewData}`);
     }
     const bytes = layer + Buffer.byteLength(jsonAttribute(pageCatalog(placed.map((p) => p.diagram))));

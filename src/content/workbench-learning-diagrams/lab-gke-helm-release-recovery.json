@@ -2,35 +2,51 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "lab-gke-helm-release-recovery",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["deployment", "service"] },
+  "derivedFrom": {
+    "units": ["deployment", "service", "helm-commands", "migration"]
+  },
   "title": "Settlement Lookup & Readiness",
   "subtitle": ["DNS", "Gateway", "Service", "Pod", "Store"],
-  "description": "One settlement lookup, followed inward from the API hostname: DNS, the API gateway, the Kubernetes Service and its EndpointSlice, the Pod, and the settlement store the application depends on, which sits outside the Pod. The Service selects its Pods by the app: settlement-reader label the Deployment’s Pod template carries. Separately, the kubelet on the Pod’s node runs the Deployment’s two probes against the Pod’s own address: readiness calls /ready and liveness calls /healthz.",
+  "description": "One settlement lookup, followed inward from the API hostname: DNS, the API gateway, the Kubernetes Service and its EndpointSlice, the Pod, and the settlement store the application depends on, which sits outside the Pod. The Service selects its Pods by the app: settlement-reader label the Deployment’s Pod template carries. Separately, the kubelet on the Pod’s node runs the Deployment’s two probes against the Pod’s own address: readiness calls /ready and liveness calls /healthz. Both of its Pods call the same store, and a Helm release applies the Deployment and ships the migration.",
   "groups": [
-    { "id": "lookup", "label": "Settlement lookup", "icon": "route", "nodes": ["customer", "dns", "gateway", "service"], "caption": "Follow one settlement lookup inward, from the API hostname to the store it depends on." },
-    { "id": "node", "label": "Pod’s node", "icon": "server", "nodes": ["probes", "pod"] },
-    { "id": "outside", "label": "Outside the Pod", "icon": "layers", "nodes": ["store"] }
+    { "id": "lookup", "label": "Settlement lookup", "icon": "route", "means": "category", "nodes": ["customer", "dns", "gateway", "service"], "caption": "Follow one settlement lookup inward, from the API hostname to the store it depends on." },
+    { "id": "node", "label": "The Pods and their node", "icon": "server", "means": "category", "nodes": ["pod2", "probes", "pod"] },
+    { "id": "outside", "label": "Outside the Pod", "icon": "layers", "means": "category", "nodes": ["store"] },
+    { "id": "release", "label": "Helm release", "icon": "package", "means": "process", "nodes": ["release"] }
   ],
   "nodes": [
     { "id": "customer", "label": "Customer", "icon": "user", "at": [0, 0] },
     { "id": "dns", "label": "DNS", "icon": "globe", "at": [0, 1] },
     { "id": "gateway", "label": "API gateway", "lines": ["API gateway"], "icon": "route", "at": [0, 2] },
     { "id": "service", "label": "Service and EndpointSlice", "icon": "funnel", "at": [0, 3] },
-    { "id": "probes", "label": "Kubelet probes", "icon": "gauge", "at": [1, 1] },
-    { "id": "pod", "label": "Pod", "icon": "cube", "at": [1, 2] },
-    { "id": "store", "label": "Settlement store", "icon": "database", "tone": "violet", "at": [1, 3] }
+    { "id": "probes", "label": "Kubelet probes", "icon": "gauge", "at": [1, 2] },
+    { "id": "pod", "label": "Pod", "icon": "cube", "at": [1, 1] },
+    { "id": "pod2", "label": "Second Pod", "icon": "cube", "at": [1, 0] },
+    { "id": "store", "label": "Settlement store", "icon": "database", "tone": "violet", "at": [2, 3] },
+    { "id": "release", "label": "Helm release", "icon": "package", "at": [2, 1] }
   ],
   "edges": [
-    { "id": "resolve", "from": "customer", "to": "dns" },
-    { "id": "enter", "from": "dns", "to": "gateway" },
-    { "id": "forward", "from": "gateway", "to": "service" },
-    { "id": "select", "from": "service", "to": "pod" },
-    { "id": "depend", "from": "pod", "to": "store" },
-    { "id": "probe", "from": "probes", "to": "pod" }
+    { "id": "resolve", "from": "customer", "to": "dns", "means": "invocation" },
+    { "id": "enter", "from": "dns", "to": "gateway", "means": "invocation" },
+    { "id": "forward", "from": "gateway", "to": "service", "means": "invocation" },
+    { "id": "select", "from": "service", "to": "pod", "means": "invocation", "via": [[1175, 473], [559.5, 473]] },
+    { "id": "depend", "from": "pod", "to": "store", "means": "dependency", "via": [[559.5, 840.5], [1175, 840.5]] },
+    { "id": "probe", "from": "probes", "to": "pod", "means": "invocation", "via": [[812.5, 599.5], [559.5, 599.5]] },
+    { "id": "select-b", "from": "service", "to": "pod2", "means": "invocation", "via": [[1141, 460.5], [222, 460.5]] },
+    { "id": "depend-b", "from": "pod2", "to": "store", "means": "dependency", "via": [[222, 853], [1141, 853]] },
+    { "id": "probe-b", "from": "probes", "to": "pod2", "means": "invocation", "via": [[778.5, 714], [222, 714]] },
+    { "id": "roll", "from": "release", "to": "pod", "means": "invocation" },
+    { "id": "migrate", "from": "release", "to": "store", "means": "invocation", "via": [[900, 993]] }
   ],
   "notes": [
     { "node": "probes", "label": "calls /ready and /healthz", "icon": "gauge" },
     { "node": "store", "label": "both Pods call it", "icon": "users" }
   ],
-  "flow": ["resolve", "enter", "forward", "select", "depend"]
+  "flows": [
+    { "id": "lookup", "label": "One lookup, through both Pods", "unit": "service", "edges": ["resolve", "enter", "forward", "select", "select-b", "depend", "depend-b"], "steps": [["resolve"], ["enter"], ["forward"], ["select", "select-b"], ["depend", "depend-b"]] },
+    { "id": "ready-store", "label": "What Ready would have to reach", "unit": "deployment", "edges": ["probe", "probe-b", "depend", "depend-b"], "steps": [["probe", "probe-b"], ["depend", "depend-b"]] },
+    { "id": "upgrade", "label": "Helm upgrade --wait", "unit": "helm-commands", "edges": ["roll", "probe", "probe-b"], "steps": [["roll"], ["probe", "probe-b"]] },
+    { "id": "rollback", "label": "Helm rollback, then lookups", "unit": "helm-commands", "edges": ["roll", "probe", "probe-b", "depend", "depend-b"], "steps": [["roll"], ["probe", "probe-b"], ["depend", "depend-b"]] },
+    { "id": "migration", "label": "The migration, then lookups", "unit": "migration", "edges": ["migrate", "depend", "depend-b"], "steps": [["migrate"], ["depend", "depend-b"]] }
+  ]
 }

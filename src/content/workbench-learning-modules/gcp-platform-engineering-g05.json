@@ -1,0 +1,691 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "gcp-platform-engineering",
+  "module": "G05",
+  "slug": "g05-cloud-storage-and-evidence",
+  "title": "Cloud Storage and evidence",
+  "principle": "A stored report's identity, its recovery and its access are three separate claims, and each is made only on the evidence its own boundary requires.",
+  "gate": "Can you explain why a downloaded report is the one that was produced, and why a removed role may still allow a read, before you know what a generation, a digest or a propagation delay is? Explain what each claim needs as evidence first. Then the mechanics show which Cloud Storage feature supplies that evidence and where its guarantee stops.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "How do you know a stored report is the one you produced, what protects it when something is deleted, and who can still read it after you change a permission?",
+      "paragraphs": [
+        "In the Retail Settlement and Reconciliation case, Cloud Storage holds immutable or versioned artifact references. The question is what a reference can honestly claim, and what it leaves to your team.",
+        "Each claim has a boundary with its own obligation and evidence. A downloaded file is not the produced report until its bytes match the recorded reference. An object is not recoverable until a protection is shown to cover that action. Access is not revoked until a test shows the change took effect.",
+        "Writing those rules down once keeps every feature team from inventing its own storage rules."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "A team writes a synthetic report to a Cloud Storage bucket. Later a reader downloads it, someone deletes an object or the bucket, and an operator removes a role.",
+        "Each of those events asks something different of Cloud Storage, and the product has a feature that sounds like an answer to each one. The feature's name does not say which claim it supports."
+      ],
+      "distinctions": [
+        {
+          "term": "The same name",
+          "text": "does not mean the same contents."
+        },
+        {
+          "term": "Versioned",
+          "text": "does not mean the bucket can be restored."
+        },
+        {
+          "term": "A strongly consistent read",
+          "text": "does not mean access has been revoked."
+        },
+        {
+          "term": "A role removed",
+          "text": "does not mean every access has ended yet."
+        }
+      ],
+      "closing": "Those meanings come from each boundary's contract and the evidence it requires, not from the name of a storage feature."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing a feature",
+      "items": [
+        {
+          "id": "identity",
+          "name": "Artifact identity",
+          "obligation": "Record exactly which object was produced",
+          "dispositions": [
+            "Pinned",
+            "unrecorded"
+          ],
+          "owner": "The team that writes the report.",
+          "input": "The bytes of the written report and the generation of the object that holds them.",
+          "evidence": "A recorded reference holding the object's name, its generation and its digest.",
+          "policy": "The artifact identity policy: what a reference must hold."
+        },
+        {
+          "id": "read",
+          "name": "Verified read",
+          "obligation": "Admit a read as the produced report only when it matches the recorded reference",
+          "dispositions": [
+            "Verified",
+            "mismatched",
+            "unverifiable"
+          ],
+          "owner": "Whoever relies on the downloaded report.",
+          "input": "The bytes and generation a read returns, and the recorded reference they are compared with.",
+          "evidence": "A byte-for-byte comparison of the read against the reference, including a read whose generation does not match.",
+          "policy": "The read verification policy."
+        },
+        {
+          "id": "recovery",
+          "name": "Object recovery",
+          "obligation": "Say which replacements and deletions of an object can be undone",
+          "dispositions": [
+            "Recoverable",
+            "not recoverable",
+            "undecided"
+          ],
+          "owner": "The team that owns the recovery objective.",
+          "input": "The recovery objective and the protections configured for the bucket: Object Versioning, soft delete and retention rules.",
+          "evidence": "A recovery plan that names which object actions each protection covers.",
+          "policy": "The recovery policy."
+        },
+        {
+          "id": "bucket",
+          "name": "Bucket protection",
+          "obligation": "State whether deleting the bucket itself is covered",
+          "dispositions": [
+            "Covered",
+            "not covered",
+            "unplanned"
+          ],
+          "owner": "The team that owns the bucket.",
+          "input": "A deleted bucket, or a proposal to delete one, and the recovery plan.",
+          "evidence": "The recovery plan's statement of what survives the loss of the bucket and what protection says so.",
+          "policy": "The bucket protection policy."
+        },
+        {
+          "id": "access",
+          "name": "Effective access",
+          "obligation": "Decide who may read the report, separately from whether a read is consistent",
+          "dispositions": [
+            "Revoked",
+            "propagating",
+            "unconfirmed"
+          ],
+          "owner": "The operators who manage access to the bucket.",
+          "input": "A role change, and an access attempt made after it.",
+          "evidence": "A test of the access itself, run independently of any read-after-write check.",
+          "policy": "The access change policy, which states the revocation limitation."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal state vocabulary. Each team sets its own recovery objective, access policy and the words it uses for their outcomes.",
+      "diagram": "g05-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "G05.1",
+          "unit": "G05.1",
+          "title": "Preserve the exact report",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "How do we know the downloaded artifact is the one that was produced?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "You write a synthetic report to Cloud Storage, and later someone downloads a file with the same name. A filename can stay the same while the contents behind it change, so the name alone cannot support the claim that this is the produced report."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The artifact identity boundary belongs to the team that writes the report. It concludes Pinned only when the recorded reference holds the object's generation and its digest, not just its name."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The verified read boundary belongs to whoever relies on the download. It concludes Verified only when a read matches that reference exactly."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Admit a downloaded report as the produced one only when a read of it matches the recorded reference. The Pinned disposition of artifact identity supplies the reference, and the verified read compares against it."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Matching read",
+                  "prompt": "Write a synthetic report, record its generation and digest, then read it back and compare the response with the recorded reference.",
+                  "expected": [
+                    "The bytes and the generation match the reference exactly, and the read is admitted as Verified."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Same name, different contents",
+                  "prompt": "Change the object's contents while its filename stays the same, then read it and compare it with the original reference.",
+                  "expected": [
+                    "The read does not match the reference, so it is not admitted. Its disposition is mismatched, even though the name is unchanged."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Mismatched generation",
+                  "prompt": "Present a read whose generation differs from the recorded generation.",
+                  "expected": [
+                    "The comparison refuses it as mismatched. A negative read like this is part of the evidence, not an error to hide."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "exact-identity",
+                    "mismatch-refusal"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Generations and digests",
+                  "satisfies": [
+                    "exact-identity",
+                    "mismatch-refusal"
+                  ],
+                  "paragraphs": [
+                    "Cloud Storage documents object reads after a write as strongly consistent, so a read taken after the write returns the object that write produced. A comparison made at that point is made against the current contents.",
+                    "A generation number identifies one version of an object. A digest identifies its bytes. The recorded reference holds both, and the comparison checks both, so a read that differs in either is a mismatch.",
+                    "The published documentation describes what the service promises. Whether this report's comparison ran, and what it returned, is a matter for the evidence below."
+                  ],
+                  "evidence": "The recorded reference holds a generation and a digest, and there is a comparison result for the matching read and one for each mismatched read.",
+                  "references": [
+                    "storage-consistency",
+                    "storage-versioning"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "same-name-changed",
+                    "wrong-generation"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to tell a filename, a generation and a digest apart, and to say which of them a downloaded report's identity rests on."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "G05.2",
+          "unit": "G05.2",
+          "title": "Does versioning protect every kind of deletion?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Does versioning protect every kind of deletion?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A team turns on Object Versioning and believes deletions are covered. Then a bucket is deleted, and the team assumes object versioning alone can restore it."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Before anyone relies on a protection, you compare Object Versioning, soft delete, retention rules and bucket deletion against the specific recovery objective."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The object recovery boundary belongs to the team that owns the recovery objective. It concludes Recoverable only for an action that a configured protection is shown to cover."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The bucket protection boundary asks a separate question, whether deleting the bucket itself is covered. Google's Object Versioning page says versioning does not protect against deleting the bucket, so a bucket is never counted as covered because its objects are."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Produce a recovery plan that identifies which object and bucket actions are protected. Object recovery supplies the disposition for a replaced or deleted object, and bucket protection supplies it for a deleted bucket."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Replace or delete an object",
+                  "prompt": "With Object Versioning on, replace the live version of an object, then delete it. Write down what the plan says about each action.",
+                  "expected": [
+                    "Cloud Storage keeps the replaced or deleted live version as a noncurrent version identified by its generation number, so the plan can mark these actions as recoverable.",
+                    "A request that names a generation number is the exception the documentation describes, so the plan states it separately."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Delete the bucket",
+                  "prompt": "Delete the bucket, then ask the recovery plan what can be restored.",
+                  "expected": [
+                    "The plan says Object Versioning does not cover bucket deletion and names the protection that does. Where it names none, the disposition is not covered, never assumed."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "recovery-scope",
+                    "bucket-gap"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Noncurrent versions and the bucket",
+                  "satisfies": [
+                    "recovery-scope",
+                    "bucket-gap"
+                  ],
+                  "paragraphs": [
+                    "With Object Versioning on, replacing or deleting an object's live version leaves it as a noncurrent version, identified by its generation number. That is what makes the object actions recoverable.",
+                    "The same page recommends soft delete instead of versioning to protect against permanent data loss, and it says versioning does not protect against deleting the bucket. A plan cannot treat noncurrent versions as a backup of the bucket.",
+                    "The references for this module do not describe how retention rules or soft delete behave, so the plan records their coverage as something to establish from Google's documentation for your objective, not as assumed."
+                  ],
+                  "evidence": "The recovery plan lists each object action and the bucket deletion against the protection that covers it, and marks every action no protection covers.",
+                  "references": [
+                    "storage-versioning"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "object-replaced-or-deleted",
+                    "bucket-deleted"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say which object and bucket actions a recovery objective needs, which protection covers each one, and which actions it leaves open."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "G05.3",
+          "unit": "G05.3",
+          "title": "When does a read guarantee differ from revoked access?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "When is a read-after-write guarantee different from access revocation?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The studio's data-protection rule says personal or financial information is not disclosed to unauthorized clients. An operator removes a role and assumes that all access ended at that moment."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Two boundaries answer two different questions. The verified read boundary answers whether a read returns the object that was written. The effective access boundary, owned by the operators who manage the bucket, answers who may read it."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Neither answer stands in for the other. A strongly consistent read says nothing about who is allowed to read, and removing a role says nothing about which bytes come back."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Report read consistency and effective access as two separate axes, with the revocation limitation stated. The read disposition supplies the consistency axis, and the access disposition for a role change supplies the other."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Read right after a write",
+                  "prompt": "Write an object and read it straight back.",
+                  "expected": [
+                    "The read returns the object just written. Cloud Storage documents strongly consistent reads after a write."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Revoke a role",
+                  "prompt": "Remove a role from a reader, then test that reader's access independently of the read-after-write check, recording the result at each attempt.",
+                  "expected": [
+                    "Google documents that granting or revoking access typically takes about a minute and sometimes several minutes longer. A read that still succeeds soon after the removal is that delay, and the disposition stays propagating until an attempt is denied."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Complete the matrix",
+                  "prompt": "Fill in a matrix with read consistency on one axis and effective access on the other, and write the revocation limitation beside it.",
+                  "expected": [
+                    "Each cell rests on its own test, and the limitation says that removing a role does not revoke all access instantly."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "two-axes",
+                    "revocation-limit"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Strong object reads and IAM propagation",
+                  "satisfies": [
+                    "two-axes",
+                    "revocation-limit"
+                  ],
+                  "paragraphs": [
+                    "Google documents object reads after a write or delete, and bucket and object listings, as strongly consistent. Granting or revoking access follows a different rule: it typically takes about a minute and sometimes several minutes longer.",
+                    "A publicly cached object can also stay stale until its cache lifetime expires. That is a third delay to account for when an object is publicly readable.",
+                    "So a test of access has to be its own test, and it has to allow for the delay before it calls a revocation effective or ineffective."
+                  ],
+                  "evidence": "The matrix shows the consistent read result and, separately, each access attempt after the role change with the time it was made.",
+                  "references": [
+                    "storage-consistency"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "strong-read",
+                    "role-removed"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to explain why a strongly consistent read and an effective revocation are different claims, and to name a test for each."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-g05",
+        "realizes": {
+          "writer": "writer",
+          "object": "identity",
+          "reference": "identity",
+          "reader": "read",
+          "noncurrent": "recovery",
+          "iam": "access",
+          "operator": "operator"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Verify a downloaded report against its recorded reference",
+      "name": "Refuse a report whose identity does not match",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a synthetic report written to Cloud Storage and a recorded reference holding its generation and digest"
+        },
+        {
+          "keyword": "When",
+          "text": "a downloaded copy is read and compared with the recorded reference"
+        },
+        {
+          "keyword": "Then",
+          "text": "the copy is admitted as the produced report only if its bytes and generation match"
+        },
+        {
+          "keyword": "And",
+          "text": "a copy that does not match is recorded as mismatched, with the comparison as its evidence"
+        }
+      ],
+      "paragraphs": [
+        "This scenario owns the verified read and nothing else. Recovery and access are separate scenarios, each with its own contract and its own evidence."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Cloud Storage evidence laboratory",
+      "slug": "g05-cloud-storage-and-evidence-laboratory",
+      "lede": "You run one report through the same boundaries under different conditions.",
+      "paragraphs": [
+        "Each exercise uses the same boundaries. What varies is the injected condition, the boundary that decides it, and the evidence that supports its disposition."
+      ],
+      "fixture": "A synthetic report is written to a Cloud Storage object, and its generation and digest are recorded as the reference.",
+      "conditions": [
+        {
+          "id": "same-name-changed",
+          "condition": "Contents change under the same name",
+          "observable": "The read is refused as a mismatch even though the filename is unchanged",
+          "boundary": "read",
+          "disposition": "mismatched",
+          "proof": [
+            "exact-identity",
+            "mismatch-refusal"
+          ],
+          "taught": "G05.1"
+        },
+        {
+          "id": "wrong-generation",
+          "condition": "A read presents a different generation",
+          "observable": "The negative read is recorded and the copy is not admitted",
+          "boundary": "read",
+          "disposition": "mismatched",
+          "proof": [
+            "mismatch-refusal"
+          ],
+          "taught": "G05.1"
+        },
+        {
+          "id": "object-replaced-or-deleted",
+          "condition": "An object is replaced or deleted",
+          "observable": "The plan identifies the noncurrent version that makes the action recoverable",
+          "boundary": "recovery",
+          "disposition": "Recoverable",
+          "proof": [
+            "recovery-scope"
+          ],
+          "taught": "G05.2"
+        },
+        {
+          "id": "bucket-deleted",
+          "condition": "The bucket is deleted",
+          "observable": "The plan says object versioning alone does not cover the bucket",
+          "boundary": "bucket",
+          "disposition": "not covered",
+          "proof": [
+            "bucket-gap",
+            "recovery-scope"
+          ],
+          "taught": "G05.2"
+        },
+        {
+          "id": "strong-read",
+          "condition": "An object is read right after it is written",
+          "observable": "The read returns the written object, reported on the consistency axis alone",
+          "boundary": "read",
+          "disposition": "Verified",
+          "proof": [
+            "two-axes"
+          ],
+          "taught": "G05.3"
+        },
+        {
+          "id": "role-removed",
+          "condition": "A role is removed from a reader",
+          "observable": "Access attempts are tested independently, and the revocation limitation is stated",
+          "boundary": "access",
+          "disposition": "propagating",
+          "proof": [
+            "two-axes",
+            "revocation-limit"
+          ],
+          "taught": "G05.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is a change you make on purpose to the object, the bucket or its access: change the contents under the same name, present another generation, replace or delete the object, delete the bucket, or remove a role.",
+          "After each change you record which boundary decides, which disposition its contract requires and what evidence supports it. Cloud Storage's published guarantees describe the service. They do not say what your run observed, so a receipt reads \"not run\" until a run fills it."
+        ],
+        "references": [
+          "storage-consistency",
+          "storage-versioning"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect what each boundary declared and what the evidence shows.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "exact-identity",
+          "name": "Exact identity",
+          "text": "A downloaded report is admitted as the produced one only when its bytes and generation match the recorded reference."
+        },
+        {
+          "id": "mismatch-refusal",
+          "name": "Mismatch refusal",
+          "text": "A read whose generation or bytes differ from the recorded reference is refused, even when its name matches."
+        },
+        {
+          "id": "recovery-scope",
+          "name": "Recovery scope",
+          "text": "A recovery plan names, for each replacement or deletion, the protection that covers it and the actions that no protection covers."
+        },
+        {
+          "id": "bucket-gap",
+          "name": "Bucket gap",
+          "text": "Object Versioning is never counted as protection against deleting the bucket."
+        },
+        {
+          "id": "two-axes",
+          "name": "Two axes",
+          "text": "Read consistency and effective access are assessed separately, each with its own evidence."
+        },
+        {
+          "id": "revocation-limit",
+          "name": "Revocation limit",
+          "text": "A revocation is not claimed effective before it is observed to be, and the propagation limitation is stated."
+        }
+      ],
+      "paragraphs": [
+        "The exercises and the laboratory conditions exercise these obligations. A published reference supports a claim about Cloud Storage, never about your system, so a claim about a run needs a receipt from that run."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every storage condition will be anticipated during initial design.",
+        "When a team meets one, such as a protection nobody compared, it asks which boundary decides it and what evidence that boundary requires. The answer might change a recovery objective, a policy value or a recovery plan before it adds anything new.",
+        "The boundaries, their dispositions and their evidence are declared data, so a change to them is a revision to that data. It is verified and released like any other change, and no feature team has to write its own storage rules to make it."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can say where Cloud Storage's guarantee stops for a report: what proves a downloaded artifact is the one produced, which deletions a recovery plan covers, and why a strongly consistent read says nothing about whether access was revoked.",
+      "measure": "The measure of success is not whether every read succeeded. It is whether each claim about a report's identity, recovery and access is backed by the evidence its own boundary requires, with its limits stated."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v37.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v38.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -1445,6 +1445,8 @@
                         "workbench-learning-course",
                         "workbench-learning-lesson",
                         "workbench-learning-worked-lab",
+                        "workbench-learning-module",
+                        "workbench-learning-laboratory",
                         "workbench-learning-cases",
                         "workbench-learning-lab",
                         "workbench-learning-review",
@@ -1734,7 +1736,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v8.json#/$defs/catalog"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v9.json#/$defs/catalog"
           }
         }
       }
@@ -1766,7 +1768,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v8.json#/$defs/path"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v9.json#/$defs/path"
           }
         }
       }
@@ -1798,7 +1800,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v8.json#/$defs/course"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v9.json#/$defs/course"
           }
         }
       }
@@ -1830,7 +1832,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v8.json#/$defs/lesson"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v9.json#/$defs/lesson"
           }
         }
       }
@@ -1862,7 +1864,71 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v8.json#/$defs/workedLab"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v9.json#/$defs/workedLab"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v38 (designs/sidefx-learning-studio-event-reliability-v06, the authoring standard across the studio): a module's lesson, workbench-learning-module, receives data in its own shape (workbench/learning-view module).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-learning-module"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v9.json#/$defs/module"
+          }
+        }
+      }
+    },
+    {
+      "$comment": "v38: a module's laboratory, workbench-learning-laboratory, receives data in its own shape (workbench/learning-view laboratory).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-learning-laboratory"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v9.json#/$defs/laboratory"
           }
         }
       }
@@ -1894,7 +1960,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v8.json#/$defs/cases"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v9.json#/$defs/cases"
           }
         }
       }
@@ -1926,7 +1992,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v8.json#/$defs/lab"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v9.json#/$defs/lab"
           }
         }
       }
@@ -1958,7 +2024,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v8.json#/$defs/review"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v9.json#/$defs/review"
           }
         }
       }
@@ -1990,7 +2056,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v8.json#/$defs/source"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v9.json#/$defs/source"
           }
         }
       }
@@ -2022,7 +2088,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v8.json#/$defs/analysis"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v9.json#/$defs/analysis"
           }
         }
       }
@@ -2054,7 +2120,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v8.json#/$defs/reference"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v9.json#/$defs/reference"
           }
         }
       }
@@ -2086,7 +2152,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v8.json#/$defs/caseStudy"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v9.json#/$defs/caseStudy"
           }
         }
       }
@@ -2677,6 +2743,8 @@
             "workbench-learning-course",
             "workbench-learning-lesson",
             "workbench-learning-worked-lab",
+            "workbench-learning-module",
+            "workbench-learning-laboratory",
             "workbench-learning-cases",
             "workbench-learning-lab",
             "workbench-learning-review",

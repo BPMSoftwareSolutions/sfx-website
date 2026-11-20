@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "g08-boundaries",
+  "objects": { "identity": "artifact", "config": "config", "canary": "test", "gate": "gate", "rollback": "release", "state": "database", "effects": "message", "partner": "partner" }
+}

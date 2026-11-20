@@ -1,15 +1,5 @@
 {
   "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
   "diagram": "module-g01",
-  "objects": {
-    "client": "client",
-    "ingress": "gateway",
-    "service": "balancer",
-    "network-policy": "firewall",
-    "pod": "pod",
-    "dependency": "service",
-    "gke": "cluster",
-    "contract": "contract",
-    "cloud-run": "cloud"
-  }
+  "objects": { "client": "client", "ingress": "gateway", "service": "balancer", "network-policy": "firewall", "pod": "pod", "dependency": "service", "gke": "cluster", "contract": "contract", "cloud-run": "cloud" }
 }

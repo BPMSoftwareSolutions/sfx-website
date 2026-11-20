@@ -2,12 +2,14 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-g08",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["G08.1", "G08.2", "G08.3"] },
+  "derivedFrom": {
+    "units": ["G08.1", "G08.2", "G08.3"]
+  },
   "title": "Build and Promotion Path",
   "subtitle": ["Identity", "Gates", "Rollback"],
   "groups": [
-    { "id": "build", "label": "Build and stage", "icon": "package", "nodes": ["build", "digest", "release", "staging"] },
-    { "id": "production", "label": "Production and partner", "icon": "server", "nodes": ["partner", "production", "gate"] }
+    { "id": "build", "label": "Build and stage", "icon": "package", "nodes": ["build", "digest", "release", "staging"], "means": "category" },
+    { "id": "production", "label": "Production and partner", "icon": "server", "nodes": ["partner", "production", "gate"], "means": "category" }
   ],
   "nodes": [
     { "id": "build", "label": "Cloud Build", "icon": "gear", "at": [0, 0] },
@@ -19,13 +21,13 @@
     { "id": "gate", "label": "Promotion gate", "lines": ["Promotion gate"], "icon": "shield-check", "at": [1, 3] }
   ],
   "edges": [
-    { "id": "build", "from": "build", "to": "digest" },
-    { "id": "release", "from": "digest", "to": "release" },
-    { "id": "deploy", "from": "release", "to": "staging" },
-    { "id": "verify", "from": "staging", "to": "gate" },
-    { "id": "promote", "from": "gate", "to": "production" },
-    { "id": "rollback", "from": "release", "to": "production", "label": { "text": "Rollback", "icon": "undo" } },
-    { "id": "accepted", "from": "production", "to": "partner" }
+    { "id": "build", "from": "build", "to": "digest", "means": "return" },
+    { "id": "release", "from": "digest", "to": "release", "means": "dependency" },
+    { "id": "deploy", "from": "release", "to": "staging", "means": "invocation" },
+    { "id": "verify", "from": "staging", "to": "gate", "means": "evidence" },
+    { "id": "promote", "from": "gate", "to": "production", "means": "invocation" },
+    { "id": "rollback", "from": "release", "to": "production", "label": { "text": "Rollback", "icon": "undo" }, "means": "invocation" },
+    { "id": "accepted", "from": "production", "to": "partner", "means": "invocation" }
   ],
   "notes": [
     { "node": "digest", "label": "config inspected separately", "icon": "alert" },

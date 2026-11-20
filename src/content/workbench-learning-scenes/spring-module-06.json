@@ -1,14 +1,5 @@
 {
   "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
   "diagram": "spring-module-06",
-  "objects": {
-    "mvc": "test",
-    "persistence": "test",
-    "wire": "test",
-    "web": "adapter",
-    "workbench": "service",
-    "gateway": "connector",
-    "database": "database",
-    "host": "cloud"
-  }
+  "objects": { "mvc": "test", "persistence": "test", "wire": "test", "web": "adapter", "workbench": "service", "gateway": "connector", "database": "database", "host": "cloud" }
 }

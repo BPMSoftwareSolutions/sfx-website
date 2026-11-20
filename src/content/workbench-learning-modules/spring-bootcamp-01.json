@@ -1,0 +1,995 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "spring-bootcamp",
+  "module": "01",
+  "slug": "spring-01-dependency-injection",
+  "title": "Java 21 and Spring dependency injection",
+  "principle": "A Java or Spring mechanism earns its place only as the answer to an obligation that a boundary has declared.",
+  "gate": "Can you say what must be true about an approved request, and what would prove it, before you know what `final`, a bean, a record or a virtual thread does? State the obligation and its evidence first. Then the mechanics show which obligation each language feature supports, and which it does not.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "How does the workbench preserve an approved request’s meaning while crossing local persistence and remote Host boundaries, and establish what it is entitled to tell the user afterward?",
+      "paragraphs": [
+        "That question gives you a reason to look at transaction policy, dependency selection, cancellation, response identity and capacity. Each one is a place where the request’s meaning could be lost, or where the workbench could claim more than it knows.",
+        "So you start from the obligation, not the feature. For each lesson you first say what must be true, who owns it and what evidence would show it. Only then do you open the Java or Spring code and ask whether it supports that obligation.",
+        "For example, you first establish that this operation’s transaction policy must stay stable while concurrent requests execute. Only then do you ask whether a `private final TransactionTemplate` establishes that condition. The language feature becomes accountable to a requirement you declared before you looked at it."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "A person reviews a staged request, including its version and digest, and approves it. The consumer records that submission is underway, contacts the Host, and retains the supported admission disposition. Later, the person can inspect the existing run or observe its progress.",
+        "This situation comes from the implementation. `WorkbenchService.approve(...)` checks the reviewed request, commits `SUBMITTING`, calls the Host, and then records `ADMITTED`, `REFUSED` or `UNCERTAIN`. A retained `SUBMITTING` value is exposed as `UNCERTAIN`. Source: WorkbenchService approval and state projection, https://github.com/BPMSoftwareSolutions/sfx-springboot/blob/8f0f34002969afee7c1cfd919ccc7bdbb0950dc0/src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java#L80-L171"
+      ],
+      "distinctions": [
+        {
+          "term": "Staged",
+          "text": "means the request exists and can be reviewed. It does not mean anyone has approved it."
+        },
+        {
+          "term": "Approved",
+          "text": "means a person approved a particular request, with its version and digest. It does not mean anything was sent."
+        },
+        {
+          "term": "Submitted",
+          "text": "means submission was attempted: `SUBMITTING` is committed and the Host is contacted. It does not mean the Host admitted the request."
+        },
+        {
+          "term": "Admitted",
+          "text": "means the Host admitted the request. It does not mean a run has produced a result."
+        },
+        {
+          "term": "Run result",
+          "text": "means a run produced an observable result. It does not mean the business obligation was fulfilled."
+        },
+        {
+          "term": "Fulfilled",
+          "text": "means the business obligation was met, and it needs evidence of its own."
+        }
+      ],
+      "closing": "Each statement requires evidence appropriate to its meaning. The lessons keep those six claims apart as they move into the code."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before reading the code",
+      "items": [
+        {
+          "id": "policy",
+          "name": "Transaction policy",
+          "obligation": "Execute the local transition under its admitted transaction policy",
+          "dispositions": [
+            "Applied as admitted",
+            "Diverged",
+            "Not established"
+          ],
+          "owner": "`WorkbenchService`, which constructs its `TransactionTemplate` and configures `REQUIRES_NEW` in the constructor.",
+          "input": "A request the person approved, together with the transaction policy intended for it.",
+          "evidence": "The policy intended for the request, the policy the transaction manager actually received, the resulting transaction behavior, and the committed state read independently.",
+          "policy": "The transaction policy admitted for the operation."
+        },
+        {
+          "id": "binding",
+          "name": "Datasource binding",
+          "obligation": "Make the SQL change take part in the intended transaction on the intended datasource",
+          "dispositions": [
+            "Rolled back",
+            "Committed",
+            "Binding mismatch"
+          ],
+          "owner": "The service that receives `JdbcClient` and `PlatformTransactionManager` through its constructor.",
+          "input": "A local change to one fixture row of the consumer database, made through the client the constructor received.",
+          "evidence": "The actual client, manager and datasource bindings, exactly one updated fixture row, and the committed value read through an independent connection once the transaction has finished, with a successful commit as the control.",
+          "policy": "The datasource and transaction manager the operation is intended to use."
+        },
+        {
+          "id": "admission",
+          "name": "Host admission",
+          "obligation": "Retain the admission disposition that the evidence supports for a submitted request",
+          "dispositions": [
+            "Admitted",
+            "Refused",
+            "Uncertain"
+          ],
+          "owner": "The Host for its answer; the workbench for retaining the disposition.",
+          "input": "The approved request, with its reviewed version and digest, once its submission is committed as `SUBMITTING`.",
+          "evidence": "The Host’s answer, or its absence, together with the retained submission state.",
+          "policy": "The supported admission dispositions, under which a retained `SUBMITTING` is exposed as `UNCERTAIN`."
+        },
+        {
+          "id": "evidence",
+          "name": "Response evidence",
+          "obligation": "Keep a presented representation attributable to the evidence that was captured",
+          "dispositions": [
+            "Matches captured",
+            "Mismatch identified",
+            "Not attributable"
+          ],
+          "owner": "The gateway that builds the `HostResponse`, and whoever presents it as original evidence.",
+          "input": "The captured bytes, the text and parsed tree derived from them, and the representation being presented.",
+          "evidence": "The digest of the received bytes, with its input and convention, compared with the representation presented.",
+          "policy": "The digest convention that states which representation the digest covers."
+        },
+        {
+          "id": "cleanup",
+          "name": "Observation cleanup",
+          "obligation": "Discharge a local observation’s resource obligations when the observation ends",
+          "dispositions": [
+            "Released",
+            "Still held",
+            "Not established"
+          ],
+          "owner": "`RunObserver`, for the follower cancellation handles it closes when it stops followers and when it is destroyed.",
+          "input": "An observation that has ended while a read may still be blocked.",
+          "evidence": "Body closure and worker exit, observed within a declared deadline after the actual cancellation entry point was invoked.",
+          "policy": "The declared cleanup deadline."
+        },
+        {
+          "id": "capacity",
+          "name": "Observation capacity",
+          "obligation": "Resolve an observation request against the available capacity",
+          "dispositions": [
+            "Admitted",
+            "Skipped",
+            "Refused"
+          ],
+          "owner": "`RunObserver`, which checks `maxFollowers` before it registers another follower.",
+          "input": "An observation request, with the number of followers already registered.",
+          "evidence": "Observations taken where the claimed quantity is bounded: the count of registered followers supports a claim about registration only, and a claim about live downstream work needs observations of that work.",
+          "policy": "The declared observation capacity."
+        }
+      ],
+      "note": "These dispositions are illustrative, not a universal state vocabulary. The business sets the actual vocabulary, the obligations and the permitted transitions.",
+      "diagram": "spring-01-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Lesson 01.4 is two scenarios, 01.4A and 01.4B, because it holds two obligations. Open one at a time.",
+      "lessons": [
+        {
+          "id": "01.1",
+          "unit": "01.1",
+          "title": "Can another request change this operation’s transaction policy?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Can another request change the transaction policy that governs this operation?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A teammate wants each request to set transaction propagation on the shared `TransactionTemplate`. They point out that the field is still `final`."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Set the field aside for now and start with the promise. Concurrent work must not silently change the persistence policy that governs this operation."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The Transaction policy boundary owns this step. Its invariant is that the local transition executes under its admitted transaction policy."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Before you read any code, list the evidence the contract needs. You need the policy intended for request A, the policy the transaction manager actually received, the transaction behavior that resulted, and the committed state, read independently."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Establish the submission claim under that policy."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The committed `SUBMITTING` state is the outcome that supplies the next boundary, Host admission. It is also what the workbench can still say when the Host’s answer never arrives."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Interference between requests",
+                  "prompt": "Use the faulty laboratory realization. A changes the shared template’s setting, B replaces it, and then A executes. Compare the policy intended for A with the policy the transaction manager received.",
+                  "expected": [
+                    "The result is the comparison between intended policy and applied policy, and A’s applied policy is the one B set.",
+                    "The independent read of the committed state shows which behavior actually occurred, so the disposition is `Diverged`."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "What the current source supports",
+                  "prompt": "Read how `WorkbenchService` constructs and configures its template. Which of your claims does the source support?",
+                  "expected": [
+                    "The source constructs the template and configures `REQUIRES_NEW` in the constructor. The per-request mutation is a proposed fault injection, not an established defect in that implementation."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Joining an outer transaction",
+                  "prompt": "To show `REQUIRED` joining an outer transaction, change the template’s setting and call `approve()`.",
+                  "expected": [
+                    "Changing the setting alone does not show it. `stage()` and `approve()` are annotated `NOT_SUPPORTED`, so the exercise must deliberately establish an outer transaction."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "The Host’s response is lost",
+                  "prompt": "Submit the approved request and lose the Host’s response. Which admission disposition does the remaining evidence justify?",
+                  "expected": [
+                    "`Uncertain`. The committed `SUBMITTING` shows that submission was attempted, and nothing that remains shows the Host admitted or refused the request. The source exposes a retained `SUBMITTING` as `UNCERTAIN`."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "policy-fidelity",
+                    "admission-truth"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "private, final and object identity",
+                  "satisfies": [
+                    "policy-fidelity"
+                  ],
+                  "paragraphs": [
+                    "`private` limits who can name the field. `final` fixes which object the field refers to once the constructor has finished. Neither makes the `TransactionTemplate` itself immutable, because a final field can still point to a mutable object.",
+                    "That is how the interference becomes possible. A and B hold the same template, so a setting changed inside one request is the setting the next caller finds. Use the Java Memory Model to explain what a final field guarantees after construction, and then show a schedule where both requests use the same template but one gets the other’s setting.",
+                    "The current source constructs the template and configures `REQUIRES_NEW` in the constructor. Source: template construction and configuration, https://github.com/BPMSoftwareSolutions/sfx-springboot/blob/8f0f34002969afee7c1cfd919ccc7bdbb0950dc0/src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java#L36-L55",
+                    "`stage()` and `approve()` are annotated `NOT_SUPPORTED`. Source: transactional entry points, https://github.com/BPMSoftwareSolutions/sfx-springboot/blob/8f0f34002969afee7c1cfd919ccc7bdbb0950dc0/src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java#L57-L81"
+                  ],
+                  "evidence": "The comparison names the policy intended for A, the policy the transaction manager received and the committed state, and shows where intended and applied policy differ.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "host-response-lost",
+                    "shared-setting-changed"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to compare the policy intended for a request with the policy applied to it, and to say why a lost Host response leaves the admission claim uncertain."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "01.2",
+          "unit": "01.2",
+          "title": "Does rollback govern the row this operation changes?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Does rollback govern the row this operation changes?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "You add a reporting datasource and its transaction manager alongside the consumer database."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A failed local change must not stay committed because the transaction manager governed a different resource."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The Datasource binding boundary owns this step. Its invariant is that the SQL change participates in the intended transaction for the intended datasource resource."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The constructor matters here because it receives `JdbcClient` and `PlatformTransactionManager` independently. The obligation is whether those two dependencies govern the same intended resource. Source: current constructor, https://github.com/BPMSoftwareSolutions/sfx-springboot/blob/8f0f34002969afee7c1cfd919ccc7bdbb0950dc0/src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java#L48-L54"
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Roll back the local consumer change."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The disposition tells you what the workbench may say about the row afterward: it kept its committed value, or the change committed on a resource the manager did not govern. Transaction policy reaches the database through the manager this boundary checks."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Identify the bindings",
+                  "prompt": "Identify the actual client, manager and datasource bindings, and draw the beans and the datasource each uses. Confirm that the operation updated exactly one fixture row.",
+                  "expected": [
+                    "Each dependency is tied to one datasource, and the single updated row is the isolated fixture row."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Force a rollback",
+                  "prompt": "Force a rollback after the update and wait for the transaction to finish. Then read the row through an independent connection.",
+                  "expected": [
+                    "The row retains its established committed value, and the independent read records the rollback result."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Run the commit control",
+                  "prompt": "Repeat the operation without the rollback and read the row the same way.",
+                  "expected": [
+                    "The independent read shows the new value, so the unchanged row in the rollback run came from the rollback and not from a read that cannot see commits."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "rollback-governance"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Constructor injection and bean selection",
+                  "satisfies": [
+                    "rollback-governance"
+                  ],
+                  "paragraphs": [
+                    "Constructor injection makes the dependencies visible: you can read which beans the service asks for. With a second datasource the container has more than one candidate for each parameter, so bean selection and qualifiers decide which client and which manager the service receives.",
+                    "A transaction manager governs one datasource. A SQL change takes part in its transaction only when the statement goes through that same datasource’s connection, which is why the lesson also covers transaction-aware connection lookup.",
+                    "Test a replacement against the same contract before you switch beans."
+                  ],
+                  "evidence": "The bindings drawn from the source show one datasource for each client and manager, and the independent read shows the committed value after the forced rollback.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "wrong-manager"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to show, with an independent read, whether a rollback governed the row that actually changed."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "01.3",
+          "unit": "01.3",
+          "title": "What responsibility remains when local observation ends?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What responsibility remains when local observation ends?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Someone closes the desktop window while the worker is waiting for a server-sent event (SSE)."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Ending an observation must discharge its local resource obligations."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The Observation cleanup boundary owns this step. Its invariant is that resources remain owned until the relevant cleanup obligation has been fulfilled."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "This subject holds more than one responsibility, and each is its own scenario with a single result. Releasing an ended local observation releases its owned resources. Receiving a result after its desktop interaction was superseded discards the stale presentation update. Reporting run status after local waiting stops justifies the status with authoritative run evidence. This lesson teaches the first."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Body closure and worker exit are two measurements that support the resource-release obligation. Do not combine them with remote cancellation or presentation behavior in one overloaded scenario."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Release an ended local observation’s owned resources."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Release is the outcome here. What the run itself is doing is a different claim, and the status scenario answers it from authoritative run evidence."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Hold a read open",
+                  "prompt": "Use a latch to hold the read open. Count workers and open response bodies before you end the observation.",
+                  "expected": [
+                    "The counts record the worker and the open body that belong to the observation."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "End the observation",
+                  "prompt": "Invoke the actual cancellation entry point while the read is blocked. Observe body closure and worker exit within a declared deadline, and count again.",
+                  "expected": [
+                    "Both the body and the worker are gone inside the deadline, and the disposition is `Released`.",
+                    "If either is still present at the deadline, the disposition is `Still held`, and that is a correct result for the evidence."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Name the remote work",
+                  "prompt": "Say which work may still be running remotely after the local observation has been released.",
+                  "expected": [
+                    "The release claim covers local resources only. The foreground Stop waiting action tells the user that it does not cancel an estate run, so the run is a separate claim that needs its own evidence."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "resource-release",
+                    "evidence-sufficiency"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Cancellation handle, `finally` cleanup and bean destruction",
+                  "satisfies": [
+                    "resource-release"
+                  ],
+                  "paragraphs": [
+                    "`RunObserver` closes follower cancellation handles when it stops followers and again when it is destroyed. Source: observer cleanup, https://github.com/BPMSoftwareSolutions/sfx-springboot/blob/8f0f34002969afee7c1cfd919ccc7bdbb0950dc0/src/main/java/com/sidefx/consumer/workbench/RunObserver.java#L79-L85",
+                    "Follow the stream, the response body and the cancel signal through the gateway. The cancellation handle, `finally` cleanup, the session lifecycle and bean destruction are where this obligation is either met or missed.",
+                    "Put cleanup where every caller gets it. A closed window should not leave a worker or a response body consuming capacity.",
+                    "The foreground desktop Stop waiting action has a different scope. It tells the user that it does not cancel an estate run. Source: foreground cancellation, https://github.com/BPMSoftwareSolutions/sfx-springboot/blob/8f0f34002969afee7c1cfd919ccc7bdbb0950dc0/src/desktop/java/com/sidefx/consumer/desktop/DesktopWorkbench.java#L539-L547"
+                  ],
+                  "evidence": "After the cancellation entry point is invoked, the counts show the body closed and the worker exited within the declared deadline.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "observation-ends-blocked"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to show that a local observation’s resources were released within the deadline, and to say which work may still be running remotely."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "01.4A",
+          "unit": "01.4",
+          "title": "Is this still the evidence that was captured?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Is this still the evidence that was captured?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "One caller hashes the original JSON bytes and then edits the parsed tree."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A representation presented as original evidence must remain attributable to the representation its digest covers."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The Response evidence boundary owns this step. Before you read the record, identify what the contract has to compare: the captured bytes, the digest input and convention, the preserved text, the parsed tree, and the representation being presented after a controlled mutation."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Determine whether the presented representation matches the captured evidence."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The disposition is what the next consumer may rely on. A representation may be treated as original evidence only when it matches what was captured."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Mutate the tree after hashing",
+                  "prompt": "Hash the original bytes, then edit the parsed tree. Compare the original bytes, the preserved text and the mutated tree with the digest.",
+                  "expected": [
+                    "The digest supports the received bytes it was computed from. The mutated tree is a different representation, so the digest does not support it, and the disposition is `Mismatch identified`."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Ask the record to refuse",
+                  "prompt": "Present the mutated tree through a `HostResponse` as if it were original evidence.",
+                  "expected": [
+                    "The record does not refuse it. It exposes a `JsonNode` component without defensive copying, so rejecting an unsupported evidence claim is the boundary’s job, done by comparing the representation with the digest."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "evidence-attribution",
+                    "evidence-sufficiency"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "What a Java record carries",
+                  "satisfies": [
+                    "evidence-attribution"
+                  ],
+                  "paragraphs": [
+                    "The current gateway creates `HostResponse` from the parsed body, the decoded text and the hash of the received bytes. Sources: response construction, https://github.com/BPMSoftwareSolutions/sfx-springboot/blob/8f0f34002969afee7c1cfd919ccc7bdbb0950dc0/src/main/java/com/sidefx/consumer/host/HostGateway.java#L235-L256 and the HostResponse declaration, https://github.com/BPMSoftwareSolutions/sfx-springboot/blob/8f0f34002969afee7c1cfd919ccc7bdbb0950dc0/src/main/java/com/sidefx/consumer/host/HostResponse.java",
+                    "A record clarifies which values an object carries. Here one of those values is a `JsonNode` that the caller can still edit, so the type does not by itself keep the tree consistent with the digest.",
+                    "Follow each guarantee to the code that enforces it. The catalog also names `HostGatewayTest` as a source for this lesson. Read what that test is designed to evaluate before you claim what it showed."
+                  ],
+                  "evidence": "The comparison of the original bytes with the mutated tree shows which representation the digest supports after the tree changes.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "tree-changed-after-hash"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say which representation a digest supports after a controlled mutation, without implying that the record rejects an unsupported claim."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "01.4B",
+          "unit": "01.4",
+          "title": "How much observation work may be admitted?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "How much observation work may be admitted?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Elsewhere the executor switches to virtual threads while the downstream capacity limit stays the same."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Increased offered concurrency must respect the declared observation capacity."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The Observation capacity boundary owns this step. First establish what is bounded. It could be tracked followers, open response bodies, live HTTP exchanges, database connections or remote operations."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Those quantities need different observation points, so the evidence has to be taken where the claimed quantity is bounded."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Resolve an observation request against available capacity."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Admitted work goes on to follow the run through the Host. The rest carries whatever disposition the contract declares."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Name what is bounded",
+                  "prompt": "For each quantity (tracked followers, open response bodies, live HTTP exchanges, database connections and remote operations), say where you would observe it.",
+                  "expected": [
+                    "Each quantity has its own observation point. A count of registered followers supports a claim about registration only."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Raise the concurrency",
+                  "prompt": "Run a load test that counts how much downstream work is in flight as concurrency rises.",
+                  "expected": [
+                    "The in-flight count is observed where that work runs, and it stays within the declared capacity. It is not inferred from the follower count."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Offer more work than capacity",
+                  "prompt": "Offer more observation requests than `maxFollowers` allows and look for the disposition of the rest.",
+                  "expected": [
+                    "The current `watch()` method skips the additional followers. It does not return a newly defined capacity-refusal receipt.",
+                    "If the teaching contract requires an externally inspectable capacity disposition, that is a requirement to instrument or implement, not behavior the source already provides."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "capacity-admission",
+                    "evidence-sufficiency"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Virtual threads and the follower limit",
+                  "satisfies": [
+                    "capacity-admission"
+                  ],
+                  "paragraphs": [
+                    "The existing `RunObserver` already uses virtual threads, and it separately checks `maxFollowers` before it registers another follower. Source: observer admission and executor, https://github.com/BPMSoftwareSolutions/sfx-springboot/blob/8f0f34002969afee7c1cfd919ccc7bdbb0950dc0/src/main/java/com/sidefx/consumer/workbench/RunObserver.java#L31-L63",
+                    "Virtual threads make waiting cheaper. The follower limit and the downstream limit are separate mechanisms, so choosing the executor does not change either one. Follow each guarantee to the code that actually enforces it.",
+                    "A count of registered followers supports a claim about registration. A claim about live downstream work requires observations of that downstream work."
+                  ],
+                  "evidence": "The load test shows the downstream work in flight at each concurrency level, and the follower count is read only as a statement about registration.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "capacity-exceeded"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say what work was admitted, what disposition applies to the rest, and which observation supports each claim."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries and identities, seen at three depths. The contract view above shows why the work exists. This responsibility view shows which components own it, and the scenarios’ mechanics show the execution detail.",
+      "realization": {
+        "diagram": "spring-module-01",
+        "realizes": {
+          "worker": "cleanup",
+          "gateway": "admission",
+          "host": "host",
+          "response": "evidence",
+          "service": "policy",
+          "template": "policy",
+          "manager": "binding",
+          "jdbc": "binding",
+          "database": "binding"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Roll back a local consumer change",
+      "name": "Rollback governs the row the operation changed",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "an isolated consumer row with an established committed value"
+        },
+        {
+          "keyword": "When",
+          "text": "its local change is rolled back"
+        },
+        {
+          "keyword": "Then",
+          "text": "the consumer row retains that committed value"
+        },
+        {
+          "keyword": "And",
+          "text": "an independent read records the rollback result"
+        }
+      ],
+      "paragraphs": [
+        "This is the canonical scenario of lesson 01.2, and it stays narrow on purpose. It owns one obligation, produces one result and has one attributable signal: the independent read.",
+        "Run the commit control beside it. Without the control, an unchanged row could mean the rollback worked, or it could mean the read cannot see commits."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Interactive laboratory: the approved request under adverse conditions",
+      "slug": "spring-01-dependency-injection-laboratory",
+      "lede": "You run the same approval-and-observation circuit under six injected conditions and read which disposition each boundary concludes.",
+      "paragraphs": [
+        "The boundary is understood before the adverse condition is introduced. The condition then tests whether the declared obligation holds.",
+        "The correct result might be uncertainty, refusal, an unchanged row, a stopped local observation or an identified mismatch. A condition passes when the scenario produced the disposition its contract requires and the evidence supports that conclusion, not when every operation ended in success."
+      ],
+      "fixture": "A person reviews a staged request, including its version and digest, and approves it, and the consumer records `SUBMITTING` and contacts the Host.",
+      "conditions": [
+        {
+          "id": "host-response-lost",
+          "condition": "The Host response is lost",
+          "question": "What admission disposition is justified by the remaining evidence?",
+          "observable": "The committed `SUBMITTING` is visible and the Host’s answer is absent, so the request is reported as uncertain and neither as admitted nor as refused.",
+          "boundary": "admission",
+          "disposition": "Uncertain",
+          "proof": [
+            "admission-truth",
+            "evidence-sufficiency"
+          ],
+          "taught": "01.1"
+        },
+        {
+          "id": "shared-setting-changed",
+          "condition": "A competing request changes a shared setting",
+          "question": "Did this operation execute under its admitted policy?",
+          "observable": "The policy intended for the request and the policy the transaction manager received are compared, with the committed state read independently.",
+          "boundary": "policy",
+          "disposition": "Diverged",
+          "proof": [
+            "policy-fidelity"
+          ],
+          "taught": "01.1"
+        },
+        {
+          "id": "wrong-manager",
+          "condition": "The wrong transaction manager is selected",
+          "question": "Did rollback govern the resource actually changed?",
+          "observable": "The bindings show which datasource each dependency uses, and an independent read after the forced rollback shows whether the changed row kept its committed value.",
+          "boundary": "binding",
+          "disposition": "Binding mismatch",
+          "proof": [
+            "rollback-governance"
+          ],
+          "taught": "01.2"
+        },
+        {
+          "id": "observation-ends-blocked",
+          "condition": "Observation ends during a blocked read",
+          "question": "Has the local resource obligation been discharged?",
+          "observable": "Body closure and worker exit are observed within the declared deadline after the actual cancellation entry point is invoked.",
+          "boundary": "cleanup",
+          "disposition": "Released",
+          "proof": [
+            "resource-release"
+          ],
+          "taught": "01.3"
+        },
+        {
+          "id": "tree-changed-after-hash",
+          "condition": "A parsed tree changes after hashing",
+          "question": "Which representation remains attributable to the captured evidence?",
+          "observable": "The original bytes, the preserved text and the mutated tree are compared with the digest, and the mutation is identified.",
+          "boundary": "evidence",
+          "disposition": "Mismatch identified",
+          "proof": [
+            "evidence-attribution"
+          ],
+          "taught": "01.4A"
+        },
+        {
+          "id": "capacity-exceeded",
+          "condition": "More observation work arrives than capacity permits",
+          "question": "What work was admitted, and what disposition applies to the rest?",
+          "observable": "The admitted work is counted where it runs, and the rest carries an inspectable disposition. The current `watch()` skips additional followers without a refusal receipt, so that receipt is work to instrument.",
+          "boundary": "capacity",
+          "disposition": "Refused",
+          "proof": [
+            "capacity-admission",
+            "evidence-sufficiency"
+          ],
+          "taught": "01.4B"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is a fault you cause on purpose: lose the Host’s response, change a shared template’s setting between A’s change and A’s execution, select the wrong transaction manager, hold a read open with a latch and then cancel it, mutate the parsed tree after hashing, or offer more observation work than the capacity allows.",
+          "Then you watch which boundary decides the result and what the workbench is entitled to tell the person. Chaos engineering calls this an experiment: a disruptive event you introduce to see how the system responds.",
+          "A laboratory receipt names the obligation, the contract or policy revision, the implementation revision, the input or fixture, the injected condition, the observation point, the expected disposition, the observed disposition and the scope of the conclusion. No condition here has been run, so every observed disposition is `not run`."
+        ],
+        "references": [
+          "principles-of-chaos-engineering"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect both what the contract declares and what an execution observed, and to keep the two apart.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "policy-fidelity",
+          "name": "Policy fidelity",
+          "text": "A local transition executes under the transaction policy admitted for it, and the intended and applied policy can be compared."
+        },
+        {
+          "id": "rollback-governance",
+          "name": "Rollback governance",
+          "text": "A rolled-back local change leaves the committed value unchanged on the datasource the operation intends to use, and a successful commit serves as the control."
+        },
+        {
+          "id": "admission-truth",
+          "name": "Admission truth",
+          "text": "A submitted request is reported as admitted, refused or uncertain only as far as the remaining evidence supports."
+        },
+        {
+          "id": "resource-release",
+          "name": "Resource release",
+          "text": "Ending an observation releases its local resources within the declared deadline, and the claim covers only those resources."
+        },
+        {
+          "id": "evidence-attribution",
+          "name": "Evidence attribution",
+          "text": "A presented representation is attributed to the representation its digest covers, or identified as a mismatch."
+        },
+        {
+          "id": "capacity-admission",
+          "name": "Capacity admission",
+          "text": "Observation work beyond the declared capacity is not admitted, and the work that was admitted is observed where it runs."
+        },
+        {
+          "id": "evidence-sufficiency",
+          "name": "Evidence sufficiency",
+          "text": "A claim cannot be established with evidence that supports only a weaker claim, such as a follower count standing in for live downstream work."
+        }
+      ],
+      "paragraphs": [
+        "A claim about the system names its evidence category. A declared requirement says what the contract requires. Inspected source says what the code and configuration contain at the identified revision, here `8f0f340` of the sfx-springboot repository. A test definition says what a test is designed to evaluate, and an executed test says what occurred under its conditions. A formal result holds under its stated assumptions, and observed execution is what an identified run recorded at its instrumented boundaries.",
+        "Nothing in this module has been executed. A receipt field that nothing has established says `not run`, and it is never filled in."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every condition will be anticipated. When you discover a new one, ask which boundary owns it and which disposition its contract would conclude.",
+        "Some findings change the evidence a lesson claims rather than the system. The per-request change to a shared template is a proposed fault injection, and the source does not establish it as a defect. If the teaching contract requires an externally inspectable capacity disposition, that disposition is a requirement to instrument or implement.",
+        "A change follows an explicit qualification and release path. Revise the applicable declaration, verify the change against the contract, admit the new version and release it under the approved policy.",
+        "Treat a changed Java or Spring mechanism the same way. Replace a bean, an executor or a record only after the replacement passes the same contract, and keep the evidence for each claim at the strength it actually has."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can state what must be true about an approved request, identify what would prove it, locate the realization responsible for it, and explain how it can change without losing its governing meaning.",
+      "measure": "The measure of success is not whether every operation ended in success. It is whether each scenario produced the disposition its contract requires under the injected condition, and whether the evidence supports that conclusion."
+    }
+  ]
+}

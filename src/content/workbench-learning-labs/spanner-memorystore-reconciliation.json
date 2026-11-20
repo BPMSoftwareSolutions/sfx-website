@@ -165,6 +165,12 @@
         "code": [
           "spanner-claim"
         ],
+        "flow": {
+          "flow": "claim-then-call",
+          "focus": [
+            "claim"
+          ]
+        },
         "references": [
           "spanner-transactions"
         ]
@@ -175,7 +181,13 @@
         "code": [
           "approve-admission",
           "gateway-admission-failures"
-        ]
+        ],
+        "flow": {
+          "flow": "lost-reply",
+          "focus": [
+            "call"
+          ]
+        }
       },
       {
         "text": "“Submission outcome uncertain.” Don’t send the same approved effect again; inquire or reconcile through a separately authorized read.",
@@ -184,7 +196,15 @@
           "spanner-claim",
           "visible-status",
           "cache-entry"
-        ]
+        ],
+        "flow": {
+          "flow": "lost-reply",
+          "focus": [
+            "claim",
+            "read-row",
+            "serve"
+          ]
+        }
       }
     ],
     "correct": 2,
@@ -193,6 +213,13 @@
       "spanner-claim",
       "approve-admission"
     ],
+    "flow": {
+      "flow": "lost-reply",
+      "focus": [
+        "claim",
+        "call"
+      ]
+    },
     "references": [
       "spanner-transactions"
     ]
@@ -226,6 +253,21 @@
             "approve-admission"
           ]
         ],
+        "flows": [
+          {
+            "flow": "claim-race",
+            "focus": [
+              "read-row",
+              "claim"
+            ]
+          },
+          {
+            "flow": "lost-reply",
+            "focus": [
+              "call"
+            ]
+          }
+        ],
         "key": true,
         "why": "This is where the tempting answer goes wrong. The commit is real and durable, but it records only what this application did. Whether the partner accepted or settled the batch is a separate fact, and only the partner’s own evidence can show it."
       },
@@ -242,6 +284,20 @@
           [
             "spanner-claim"
           ]
+        ],
+        "flows": [
+          {
+            "flow": "status-read",
+            "focus": [
+              "serve"
+            ]
+          },
+          {
+            "flow": "write-and-read",
+            "focus": [
+              "claim"
+            ]
+          }
         ]
       },
       {
@@ -255,6 +311,16 @@
             "approve-admission"
           ],
           []
+        ],
+        "flows": [
+          {
+            "flow": "claim-then-call",
+            "focus": [
+              "call",
+              "reply"
+            ]
+          },
+          null
         ]
       },
       {
@@ -282,7 +348,14 @@
           "text": "Take the cache down, then restart it with outdated data. A customer now asks for the batch’s status while the cache is serving that old entry.",
           "code": [
             "cache-entry"
-          ]
+          ],
+          "flow": {
+            "flow": "status-read",
+            "focus": [
+              "serve",
+              "show"
+            ]
+          }
         },
         {
           "title": "The process dies after the commit",
@@ -290,7 +363,14 @@
           "code": [
             "spanner-claim",
             "visible-status"
-          ]
+          ],
+          "flow": {
+            "flow": "crash-after-commit",
+            "focus": [
+              "claim",
+              "read-row"
+            ]
+          }
         }
       ]
     }
@@ -310,6 +390,13 @@
       "spanner-claim",
       "cache-entry"
     ],
+    "flow": {
+      "flow": "write-and-read",
+      "focus": [
+        "claim",
+        "serve"
+      ]
+    },
     "references": [
       "spanner-transactions",
       "spanner-emulator",

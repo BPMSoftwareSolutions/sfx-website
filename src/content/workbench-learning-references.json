@@ -233,6 +233,192 @@
       "address": "https://opentelemetry.io/docs/concepts/semantic-conventions/",
       "supports": "Common telemetry naming conventions",
       "cannot": "That a trace was recorded or a customer's transaction fulfilled"
+    },
+    {
+      "id": "richardson-transactional-outbox",
+      "title": "Pattern: Transactional outbox",
+      "product": "Transactional outbox",
+      "publisher": "microservices.io (Chris Richardson)",
+      "form": "practitioner",
+      "summary": "This is the pattern as its cataloguer states it. A service writes the outgoing message into its own database in the same transaction that changes the business data, and a separate process later sends it to the broker.",
+      "address": "https://microservices.io/patterns/data/transactional-outbox.html",
+      "supports": "The outbox write sharing the business transaction, and a separate relay that publishes afterward",
+      "cannot": "Exactly-once delivery to consumers, or any particular relay's behavior",
+      "excerpt": {
+        "section": "",
+        "heading": "Solution",
+        "quote": [
+          "The solution is for the service that sends the message to first store the message in the database as part of the transaction that updates the business entities.",
+          "A separate process then sends the messages to the message broker."
+        ],
+        "retrieved": "2026-11-19",
+        "url": "https://microservices.io/patterns/data/transactional-outbox.html"
+      }
+    },
+    {
+      "id": "richardson-idempotent-consumer",
+      "title": "Pattern: Idempotent Consumer",
+      "product": "Idempotent consumer",
+      "publisher": "microservices.io (Chris Richardson)",
+      "form": "practitioner",
+      "summary": "This page says a consumer can be invoked more than once for the same message and shows how to make that safe: record the message's ID in the same transaction as the effect, so a redelivered message does not repeat it.",
+      "address": "https://microservices.io/patterns/communication-style/idempotent-consumer.html",
+      "supports": "Recording processed message identities in the same database transaction as the consumer's effect",
+      "cannot": "Idempotence for effects outside the consumer's own database, or how a broker redelivers",
+      "excerpt": {
+        "section": "",
+        "heading": "Solution",
+        "quote": [
+          "After starting the database transaction, the message handler inserts the message’s ID into the PROCESSED_MESSAGE table."
+        ],
+        "retrieved": "2026-11-19",
+        "url": "https://microservices.io/patterns/communication-style/idempotent-consumer.html"
+      }
+    },
+    {
+      "id": "kafka-message-delivery-semantics",
+      "title": "Design: Message Delivery Semantics",
+      "product": "Apache Kafka",
+      "publisher": "Apache Software Foundation",
+      "form": "provider-documentation",
+      "summary": "Kafka's design page explains what a producer can and cannot know after a network error, why the default is at-least-once delivery, and how the idempotent producer lets the broker drop duplicates.",
+      "address": "https://kafka.apache.org/42/design/design/",
+      "supports": "At-least-once delivery by default, the producer's uncertainty after a network error, and broker-side duplicate suppression by producer ID and sequence number",
+      "cannot": "Delivery guarantees of other brokers, or what a consumer does with a duplicate",
+      "excerpt": {
+        "section": "",
+        "heading": "Message Delivery Semantics",
+        "quote": [
+          "If a producer attempts to publish a message and experiences a network error, it cannot be sure if this error happened before or after the message was committed.",
+          "This provides at-least-once delivery semantics since the message may be written to the log again during resending if the original request had in fact succeeded.",
+          "the broker assigns each producer an ID and deduplicates messages using a sequence number that is sent by the producer along with every message."
+        ],
+        "retrieved": "2026-11-19",
+        "url": "https://kafka.apache.org/42/design/design/"
+      }
+    },
+    {
+      "id": "kafka-partition-ordering",
+      "title": "Introduction: Main Concepts and Terminology",
+      "product": "Apache Kafka",
+      "publisher": "Apache Software Foundation",
+      "form": "provider-documentation",
+      "summary": "Kafka orders events per partition, not per topic. Events with the same key go to the same partition, and a consumer reads that partition in the order the events were written.",
+      "address": "https://kafka.apache.org/42/getting-started/introduction/",
+      "supports": "Order within a partition, and keyed events landing in one partition",
+      "cannot": "Order across partitions or topics, or ordering on another broker",
+      "excerpt": {
+        "section": "",
+        "heading": "Main Concepts and Terminology",
+        "quote": [
+          "Kafka guarantees that any consumer of a given topic-partition will always read that partition’s events in exactly the same order as they were written."
+        ],
+        "retrieved": "2026-11-19",
+        "url": "https://kafka.apache.org/42/getting-started/introduction/"
+      }
+    },
+    {
+      "id": "pubsub-subscription-overview",
+      "title": "Subscription overview",
+      "product": "Pub/Sub",
+      "publisher": "Google Cloud",
+      "form": "provider-documentation",
+      "summary": "This page states Pub/Sub's default delivery: at least once, with no ordering guarantee on any subscription type, so messages can arrive out of order or more than once.",
+      "address": "https://docs.cloud.google.com/pubsub/docs/subscription-overview",
+      "supports": "Pub/Sub's default at-least-once delivery, possible duplicates, and no default ordering",
+      "cannot": "The behavior of other brokers, or what an application does with a duplicate",
+      "excerpt": {
+        "section": "",
+        "heading": "Default subscription properties",
+        "quote": [
+          "By default, Pub/Sub offers at-least-once delivery with no ordering guarantees on all subscription types.",
+          "However, messages may sometimes be delivered out of order or more than once."
+        ],
+        "retrieved": "2026-11-19",
+        "url": "https://docs.cloud.google.com/pubsub/docs/subscription-overview"
+      }
+    },
+    {
+      "id": "pubsub-message-ordering",
+      "title": "Order messages",
+      "product": "Pub/Sub",
+      "publisher": "Google Cloud",
+      "form": "provider-documentation",
+      "summary": "Pub/Sub orders messages only within an ordering key. Messages with different keys, or with an empty key, are not ordered relative to each other.",
+      "address": "https://docs.cloud.google.com/pubsub/docs/ordering",
+      "supports": "Within-key ordering, no ordering across keys or with an empty key, and the choice of ordering key",
+      "cannot": "Exactly-once processing, or ordering without the key being set",
+      "excerpt": {
+        "section": "",
+        "heading": "Overview of message ordering",
+        "quote": [
+          "Within-key ordering : Messages published with the same ordering key are expected to be received in order.",
+          "Across-key ordering : Messages published with different ordering keys are not expected to be received in order.",
+          "Messages with an empty ordering key are not ordered."
+        ],
+        "retrieved": "2026-11-19",
+        "url": "https://docs.cloud.google.com/pubsub/docs/ordering"
+      }
+    },
+    {
+      "id": "fowler-what-do-you-mean-by-event-driven",
+      "title": "What do you mean by “Event-Driven”?",
+      "product": "Event-driven architecture",
+      "publisher": "martinfowler.com (Martin Fowler, 7 February 2017)",
+      "form": "practitioner",
+      "summary": "Fowler separates event notification, where the event only signals a change and the receiver calls back for details, from event-carried state transfer, where the event carries the data so the receiver keeps its own copy.",
+      "address": "https://martinfowler.com/articles/201701-event-driven.html",
+      "supports": "The contrast between a thin notification and an event that carries state",
+      "cannot": "The words snapshot or delta, ordering or duplicates",
+      "excerpt": {
+        "section": "",
+        "heading": "Event Notification",
+        "quote": [
+          "The receiver knows something has changed, may get some minimal information on the nature of the change, but then issues a request back to the sender to decide what to do next."
+        ],
+        "retrieved": "2026-11-19",
+        "url": "https://martinfowler.com/articles/201701-event-driven.html"
+      }
+    },
+    {
+      "id": "principles-of-chaos-engineering",
+      "title": "Principles of Chaos Engineering",
+      "product": "Chaos engineering",
+      "publisher": "principlesofchaos.org",
+      "form": "practitioner",
+      "summary": "The practitioners' statement of chaos engineering: experiment on a system to build confidence that it withstands turbulent conditions, introducing real-world failures such as crashed servers and severed connections.",
+      "address": "https://principlesofchaos.org/",
+      "supports": "Deliberately injecting realistic failures to see how a system responds",
+      "cannot": "Any specific tool or failure mode, or that a given recovery path is correct",
+      "excerpt": {
+        "section": "",
+        "heading": "Chaos in Practice",
+        "quote": [
+          "Introduce variables that reflect real world events like servers that crash, hard drives that malfunction, network connections that are severed, etc."
+        ],
+        "retrieved": "2026-11-19",
+        "url": "https://principlesofchaos.org/"
+      }
+    },
+    {
+      "id": "aws-fis-what-is",
+      "title": "What is AWS Fault Injection Service?",
+      "product": "AWS Fault Injection Service",
+      "publisher": "Amazon Web Services",
+      "form": "provider-documentation",
+      "summary": "AWS describes its managed fault injection service as running experiments that create disruptive events, so you can see how an application responds and improve its resilience.",
+      "address": "https://docs.aws.amazon.com/fis/latest/userguide/what-is.html",
+      "supports": "Fault injection as controlled experiments that disrupt a workload to observe its response",
+      "cannot": "The behavior of any broker, or how to inject message-delivery faults in a specific system",
+      "excerpt": {
+        "section": "",
+        "heading": "What is AWS Fault Injection Service?",
+        "quote": [
+          "These experiments stress an application by creating disruptive events so that you can observe how your application responds."
+        ],
+        "retrieved": "2026-11-19",
+        "url": "https://docs.aws.amazon.com/fis/latest/userguide/what-is.html"
+      }
     }
   ]
 }

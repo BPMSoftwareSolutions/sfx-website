@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "i02-convergence",
+  "objects": { "accepted": "record", "records": "record", "identities": "key", "policy": "check", "exceptions": "record", "reconciliation": "job", "status": "dashboard" }
+}

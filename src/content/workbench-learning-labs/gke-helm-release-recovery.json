@@ -166,28 +166,58 @@
         "feedback": "Ready means each Pod’s readiness check passed, and here that check is whatever `/ready` tests. The story already rules this answer out: lookups are failing while every Pod is Ready. Readiness has to be designed and interpreted. It isn’t a promise that a customer’s lookup works.",
         "code": [
           "deployment"
-        ]
+        ],
+        "flow": {
+          "flow": "lookup",
+          "focus": [
+            "select",
+            "select-b"
+          ]
+        }
       },
       {
         "text": "The readiness check passes by its own test, whatever `/ready` implements. We still need to find out whether that test covers the store that settlement lookups depend on.",
         "feedback": "Kubernetes proved only that each Pod’s readiness probe got a successful answer from `/ready`. This answer doesn’t treat Ready as a promise about lookups, and it doesn’t act before anyone understands the failure. Those are the mistakes the other two answers make. Next, find out what `/ready` actually checks, and whether that includes the store the lookups depend on.",
         "code": [
           "deployment"
-        ]
+        ],
+        "flow": {
+          "flow": "upgrade",
+          "focus": [
+            "probe",
+            "probe-b"
+          ]
+        }
       },
       {
         "text": "Restarting all Pods is the safe first action.",
         "feedback": "If the store is down, a restart can’t repair it, because the store sits outside the Pods. If the cause is inside the Pods, a restart might clear it and take the evidence with it. Restarting before you’ve identified the failure can also make the outage worse. Read what each probe in the Deployment calls, and trace one failing lookup hop by hop, before you change anything.",
         "code": [
           "deployment"
-        ]
+        ],
+        "flow": {
+          "flow": "ready-store",
+          "focus": [
+            "probe",
+            "probe-b",
+            "depend",
+            "depend-b"
+          ]
+        }
       }
     ],
     "correct": 1,
     "rationale": "Ready says only that each Pod’s readiness check passed, so the defensible answer is the one that asks what that check covers. Readiness has to be designed and interpreted, not treated as a magic guarantee. Restarting before you’ve identified the failure can hide useful evidence or make the outage worse. You should also be able to say what `/ready` would have to check before Ready meant anything about settlement lookups, and which hop you’d inspect first.",
     "code": [
       "deployment"
-    ]
+    ],
+    "flow": {
+      "flow": "ready-store",
+      "focus": [
+        "probe",
+        "probe-b"
+      ]
+    }
   },
   "compare": {
     "heading": "Runtimes and rollbacks: what success establishes",
@@ -221,6 +251,16 @@
             "deployment"
           ],
           []
+        ],
+        "flows": [
+          {
+            "flow": "ready-store",
+            "focus": [
+              "probe",
+              "probe-b"
+            ]
+          },
+          null
         ]
       },
       {
@@ -236,6 +276,23 @@
           [
             "deployment"
           ]
+        ],
+        "flows": [
+          {
+            "flow": "upgrade",
+            "focus": [
+              "roll",
+              "probe",
+              "probe-b"
+            ]
+          },
+          {
+            "flow": "upgrade",
+            "focus": [
+              "probe",
+              "probe-b"
+            ]
+          }
         ]
       },
       {
@@ -251,6 +308,20 @@
           [
             "migration"
           ]
+        ],
+        "flows": [
+          {
+            "flow": "rollback",
+            "focus": [
+              "roll"
+            ]
+          },
+          {
+            "flow": "migration",
+            "focus": [
+              "migrate"
+            ]
+          }
         ],
         "key": true,
         "why": "This is where the release and the business system part ways. Helm puts back the Kubernetes configuration from an earlier revision. The database schema, the partner’s settlement and whether customers can finish a lookup all sit outside the release, so each needs its own recovery plan and its own evidence."
@@ -268,6 +339,23 @@
           [
             "migration"
           ]
+        ],
+        "flows": [
+          {
+            "flow": "rollback",
+            "focus": [
+              "probe",
+              "probe-b"
+            ]
+          },
+          {
+            "flow": "migration",
+            "focus": [
+              "migrate",
+              "depend",
+              "depend-b"
+            ]
+          }
         ]
       }
     ],
@@ -286,7 +374,14 @@
           "text": "The Service selector no longer matches the Pods. Every Pod still reports Ready.",
           "code": [
             "service"
-          ]
+          ],
+          "flow": {
+            "flow": "lookup",
+            "focus": [
+              "select",
+              "select-b"
+            ]
+          }
         },
         {
           "title": "A required egress path is denied",
@@ -297,7 +392,13 @@
           "text": "A new deployment sets memory too low, and the container is `OOMKilled` again and again.",
           "code": [
             "deployment"
-          ]
+          ],
+          "flow": {
+            "flow": "upgrade",
+            "focus": [
+              "roll"
+            ]
+          }
         },
         {
           "title": "The old binary can’t read the migrated schema",
@@ -305,7 +406,15 @@
           "code": [
             "migration",
             "helm-commands"
-          ]
+          ],
+          "flow": {
+            "flow": "rollback",
+            "focus": [
+              "roll",
+              "depend",
+              "depend-b"
+            ]
+          }
         },
         {
           "title": "A retry storm",
@@ -328,6 +437,13 @@
       "deployment",
       "service"
     ],
+    "flow": {
+      "flow": "lookup",
+      "focus": [
+        "select",
+        "select-b"
+      ]
+    },
     "references": [
       "helm-upgrade"
     ]

@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "spring-06-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["06.1", "06.2", "06.3", "06.4"]
+  },
+  "title": "A Change Across Its Boundaries",
+  "subtitle": ["Modules", "Tests", "Contracts", "Deployment"],
+  "groups": [
+    { "id": "review", "label": "Before review", "icon": "check-circle", "nodes": ["change", "module-boundary", "test-boundary", "contract-check"], "means": "category" },
+    { "id": "rollout", "label": "Toward deployment", "icon": "server", "nodes": ["environment", "deployment-readiness", "execution-evidence"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "change", "label": "Proposed change", "icon": "branch", "at": [0, 0] },
+    { "id": "module-boundary", "label": "Module boundary", "icon": "layers", "at": [0, 1] },
+    { "id": "test-boundary", "label": "Test boundary", "icon": "check-circle", "at": [0, 2] },
+    { "id": "contract-check", "label": "Contract check", "icon": "shield-check", "at": [0, 3] },
+    { "id": "execution-evidence", "label": "Execution evidence", "icon": "document", "at": [1, 3] },
+    { "id": "deployment-readiness", "label": "Deployment readiness", "icon": "gauge", "at": [1, 2] },
+    { "id": "environment", "label": "Deployed environment", "icon": "server", "at": [1, 1] }
+  ],
+  "edges": [
+    { "id": "propose", "from": "change", "to": "module-boundary", "means": "invocation" },
+    { "id": "select", "from": "module-boundary", "to": "test-boundary", "means": "evidence" },
+    { "id": "observe", "from": "test-boundary", "to": "contract-check", "means": "invocation" },
+    { "id": "verify", "from": "contract-check", "to": "execution-evidence", "means": "evidence" },
+    { "id": "qualify", "from": "execution-evidence", "to": "deployment-readiness", "means": "evidence" },
+    { "id": "roll-out", "from": "deployment-readiness", "to": "environment", "means": "dependency" }
+  ],
+  "notes": [
+    { "node": "module-boundary", "label": "which import is seen?", "icon": "alert" },
+    { "node": "test-boundary", "label": "what stays real?", "icon": "alert" },
+    { "node": "execution-evidence", "label": "who verifies the balance?", "icon": "alert" },
+    { "node": "environment", "label": "which resources and authority?", "icon": "alert" }
+  ],
+  "flows": [
+    { "id": "06-1", "label": "06.1 Which dependencies do module boundaries allow?", "unit": "06.1", "edges": ["propose", "select"] },
+    { "id": "06-2", "label": "06.2 Choose the right test boundary", "unit": "06.2", "edges": ["select", "observe"] },
+    { "id": "06-3", "label": "06.3 Contract tests vs execution evidence", "unit": "06.3", "edges": ["observe", "verify"] },
+    { "id": "06-4", "label": "06.4 When does a passing build prove too little?", "unit": "06.4", "edges": ["verify", "qualify", "roll-out"] }
+  ]
+}

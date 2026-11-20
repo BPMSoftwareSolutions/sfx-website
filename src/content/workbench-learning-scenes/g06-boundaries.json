@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "g06-boundaries",
+  "objects": { "console": "browser", "drift": "check", "plan": "report", "permissions": "check", "team": "team", "module": "gate", "test": "test", "approval": "gate" }
+}

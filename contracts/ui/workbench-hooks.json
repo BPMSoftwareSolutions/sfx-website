@@ -80,8 +80,11 @@
     { "selector": "svg.dg", "purpose": "The Learning Studio: the animated drawing whose clock the stop control, its closed Reveal flow and its flow picker drive" },
     { "selector": "[data-flow-reveal]", "purpose": "The Learning Studio: the Reveal flow around a diagram, whose animation pauses while it is closed" },
     { "selector": ".dg-pick-input", "purpose": "The Learning Studio: the flow picker's radios, each restarting the animation from its path's beginning" },
-    { "selector": "[data-dg-share]", "purpose": "The Learning Studio: a Reveal flow beside a Reveal code, naming the section whose one figure it shares; opening it moves that figure into it" },
-    { "selector": ".dg-reveal-body", "purpose": "The Learning Studio: the inside of a Reveal flow, where a shared figure is placed when it opens" },
+    { "selector": "[data-dg-template]", "purpose": "The Learning Studio: a Reveal flow beside a Reveal code, naming the page's template of its diagram; the first time it opens it draws its own figure from it" },
+    { "selector": ".dg-reveal-path", "purpose": "The Learning Studio: a Reveal flow's path name, after which its figure is placed" },
+    { "selector": "ol.dg-steps", "purpose": "The Learning Studio: a figure's text version of each flow; a Reveal flow's figure keeps only its own path's" },
+    { "selector": ".dg-flow-name", "purpose": "The Learning Studio: a flow's name before its steps in a figure's text version, removed with them" },
+    { "selector": "[data-edge]", "purpose": "The Learning Studio: an edge of a drawing, which a Reveal flow's figure marks when its code carries it out" },
     { "selector": "details.wb-ls-details", "purpose": "The Learning Studio: a module, a brief or a competency disclosure that a link to inside it opens, so the target is visible" },
     { "selector": ".wb-ls-page", "purpose": "The Learning Studio: a studio page, where a link into a disclosure opens the disclosure it lands in" }
   ],
@@ -130,8 +133,13 @@
     { "attribute": "data-wb-ls-term", "purpose": "The Learning Studio: which term a link opens (its card is wb-ls-term-<id>)" },
     { "attribute": "data-wb-ls-hint", "purpose": "The Learning Studio: the entry a code term references" },
     { "attribute": "data-wb-ls-hint-entry", "purpose": "The Learning Studio: the reference an entry answers to" },
-    { "attribute": "data-dg-share", "purpose": "The Learning Studio: the section whose one figure a Reveal flow beside a Reveal code shares" },
-    { "attribute": "data-section", "purpose": "The Learning Studio: the section a figure is placed for, matched to a Reveal flow's share" },
+    { "attribute": "data-dg-template", "purpose": "The Learning Studio: the id of the template a Reveal flow draws its figure from" },
+    { "attribute": "data-dg-prefix", "purpose": "The Learning Studio: the id prefix of a template's drawing, and the one a Reveal flow's copy takes in its place" },
+    { "attribute": "data-dg-flow", "purpose": "The Learning Studio: which flow of its diagram a Reveal flow draws" },
+    { "attribute": "data-dg-focus", "purpose": "The Learning Studio: the edges a Reveal flow's code carries out, which its figure marks" },
+    { "attribute": "data-edge", "purpose": "The Learning Studio: which edge of the drawing a part is" },
+    { "attribute": "data-flow", "purpose": "The Learning Studio: which flow a figure's text version lists" },
+    { "attribute": "data-section", "purpose": "The Learning Studio: the section a Reveal flow is placed for, which its figure takes" },
     { "attribute": "data-wb-ls-hint-open", "purpose": "The Learning Studio: whether the code tooltip is open" }
   ],
   "setAttributes": [
@@ -147,7 +155,9 @@
     { "attribute": "data-wb-ls-hint-open", "purpose": "The Learning Studio: the code tooltip is open (shown without the popover API too)" },
     { "attribute": "data-wb-ls-hint-top", "purpose": "The Learning Studio: on a phone the tooltip sits above a term low in the view" },
     { "attribute": "data-wb-ls-hint-current", "purpose": "The Learning Studio: the term the tooltip explains, marked and its anchor" },
-    { "attribute": "aria-describedby", "purpose": "The Learning Studio: the term the tooltip explains is described by it" }
+    { "attribute": "aria-describedby", "purpose": "The Learning Studio: the term the tooltip explains is described by it" },
+    { "attribute": "data-section", "purpose": "The Learning Studio: a Reveal flow's figure takes the Reveal flow's section (the Spatial view's deep link names it)" },
+    { "attribute": "data-dg-marked", "purpose": "The Learning Studio: an edge of a Reveal flow's figure that the code beside it carries out; workbench-learning.css shows its mark in the theme's focus color" }
   ],
   "customProperties": [
     { "name": "--wb-x", "purpose": "A floating popover's left edge" },

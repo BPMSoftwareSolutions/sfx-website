@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "m03-boundaries",
+  "objects": { "product-team": "team", "platform-ownership": "check", "golden-path": "pipeline", "change-classification": "router", "evaluation": "dashboard", "primitive-admission": "gate" }
+}

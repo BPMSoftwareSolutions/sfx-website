@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "r03-boundaries",
+  "objects": { "investigator": "person", "entry": "gateway", "selection": "router", "pod": "pod", "placement": "scheduler", "capacity": "bulkhead", "findings": "record" }
+}

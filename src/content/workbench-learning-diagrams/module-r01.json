@@ -2,12 +2,14 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-r01",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["R01.1", "R01.2", "R01.3"] },
+  "derivedFrom": {
+    "units": ["R01.1", "R01.2", "R01.3"]
+  },
   "title": "Reliability Objectives",
   "subtitle": ["SLI", "SLO", "Error budget"],
   "groups": [
-    { "id": "request", "label": "Customer request", "icon": "user", "nodes": ["customer", "pod", "acceptance", "reconciliation"] },
-    { "id": "objective", "label": "Reliability objective", "icon": "gauge", "nodes": ["sli", "slo", "budget", "release"], "caption": "Teams share service objectives grounded in customer experience rather than a dashboard of infrastructure counters." }
+    { "id": "request", "label": "Customer request", "icon": "user", "nodes": ["customer", "pod", "acceptance", "reconciliation"], "means": "category" },
+    { "id": "objective", "label": "Reliability objective", "icon": "gauge", "nodes": ["sli", "slo", "budget", "release"], "means": "category", "caption": "Teams share service objectives grounded in customer experience rather than a dashboard of infrastructure counters." }
   ],
   "nodes": [
     { "id": "customer", "label": "Customer", "icon": "user", "at": [0, 0] },
@@ -20,13 +22,13 @@
     { "id": "release", "label": "Feature release", "icon": "package", "at": [1, 0] }
   ],
   "edges": [
-    { "id": "request", "from": "customer", "to": "pod" },
-    { "id": "accept", "from": "pod", "to": "acceptance" },
-    { "id": "confirm", "from": "acceptance", "to": "reconciliation" },
-    { "id": "measure", "from": "reconciliation", "to": "sli", "label": { "text": "Authoritative result", "icon": "bolt" } },
-    { "id": "target", "from": "sli", "to": "slo" },
-    { "id": "spend", "from": "slo", "to": "budget" },
-    { "id": "gate", "from": "budget", "to": "release" }
+    { "id": "request", "from": "customer", "to": "pod", "means": "invocation" },
+    { "id": "accept", "from": "pod", "to": "acceptance", "means": "invocation" },
+    { "id": "confirm", "from": "acceptance", "to": "reconciliation", "means": "evidence" },
+    { "id": "measure", "from": "reconciliation", "to": "sli", "label": { "text": "Authoritative result", "icon": "bolt" }, "means": "evidence" },
+    { "id": "target", "from": "sli", "to": "slo", "means": "dependency" },
+    { "id": "spend", "from": "slo", "to": "budget", "means": "dependency" },
+    { "id": "gate", "from": "budget", "to": "release", "means": "dependency" }
   ],
   "notes": [
     { "node": "pod", "label": "ready is not finished", "icon": "alert" },

@@ -1,0 +1,838 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "spring-bootcamp",
+  "module": "03",
+  "slug": "spring-security-and-identity",
+  "title": "Spring Security and identity",
+  "principle": "Who the caller is and what the caller may do are separate decisions, and every caller reaches the same one.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "How does the app work out who is calling, what that caller may do, whether their session is still current and what shows that the action happened?",
+      "paragraphs": [
+        "The answer starts with the checks, not with Spring. Each check owns one question, admits one kind of input and leaves evidence you can look at.",
+        "A request moves forward only when the check in front of it is satisfied. When a check is not satisfied, the request stops there, and the stop is something you can observe and count."
+      ],
+      "invariant": {
+        "title": "The invariant",
+        "terms": [
+          "Identity",
+          "Authority"
+        ],
+        "paragraphs": [
+          "Proving who someone is and deciding what they can do are separate checks. Each consumer should inherit the same decision.",
+          "A rule that must hold for every caller therefore lives where every caller passes. A shared HTTP check can live in the filter chain. A rule that desktop and in-process callers must also meet lives in the service."
+        ]
+      }
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The situation",
+      "paragraphs": [
+        "A legitimate user has two browser tabs open. One tab signs out just after the other submits an approved request. In another case, a customer keeps a browser session after the upstream identity changes or can no longer be verified.",
+        "In both cases the app must decide what it may still show, what it must stop and what it has to be able to prove afterwards."
+      ],
+      "distinctions": [
+        {
+          "term": "A session",
+          "text": "does not prove the upstream identity is still current. The live recheck does."
+        },
+        {
+          "term": "Identity",
+          "text": "does not decide what the caller may do. The consumer's authority does."
+        },
+        {
+          "term": "An annotation",
+          "text": "does not run just because it is written. The call has to cross the Spring proxy."
+        },
+        {
+          "term": "What the browser shows",
+          "text": "does not establish what reached the Host. Some observations need evidence from outside the browser."
+        }
+      ],
+      "closing": "Each meaning belongs to the contract of the check that decides it, not to the name of the check."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing a check",
+      "items": [
+        {
+          "id": "http-edge",
+          "name": "HTTP boundary",
+          "obligation": "Apply the shared HTTP checks to every browser request before it reaches the application.",
+          "dispositions": [
+            "Admitted",
+            "refused"
+          ],
+          "owner": "The servlet filter chain that `WebSecurityConfiguration` sets up.",
+          "input": "A browser's HTTP request, with the session and the CSRF material it carries.",
+          "evidence": "The decision the filter chain made for the request, and the absence of any later effect when it refused.",
+          "policy": "The HTTP security configuration, including its CSRF rule."
+        },
+        {
+          "id": "method-security",
+          "name": "Method security",
+          "obligation": "Apply the method check to every call that crosses the Spring proxy, with or without an HTTP request.",
+          "dispositions": [
+            "Authorized",
+            "denied",
+            "not applied"
+          ],
+          "owner": "The Spring proxy around the managed `WorkbenchService`.",
+          "input": "A call on the injected service from a controller, a desktop client or a test.",
+          "evidence": "The same call made with and without authentication: whether the row is written and whether the Host is called.",
+          "policy": "The method security rule declared on the service."
+        },
+        {
+          "id": "ownership",
+          "name": "Session and ownership",
+          "obligation": "Check in the shared service that the session is current and that the caller owns what they ask to change.",
+          "dispositions": [
+            "Permitted",
+            "refused",
+            "session ended"
+          ],
+          "owner": "`WorkbenchService`, which every caller shares.",
+          "input": "An operation request with the caller's session and the identity of what it targets.",
+          "evidence": "The stored status after the call, what the browser can see and how many calls reached the Host.",
+          "policy": "The session and ownership rule held in the service, so JavaFX callers get the same protection as browser callers."
+        },
+        {
+          "id": "identity",
+          "name": "Caller identity",
+          "obligation": "Establish who the caller is, and whether the upstream still vouches for them, before the operation goes on.",
+          "dispositions": [
+            "Verified",
+            "changed",
+            "unverifiable"
+          ],
+          "owner": "The Host, for who the caller is; `IdentityService`, for rechecking it live.",
+          "input": "The session identity, the consumer role and the live recheck against the Host.",
+          "evidence": "The recheck's result for this request, and the safe status the app records for it.",
+          "policy": "The identity rule: the Host proves identity, and the consumer decides authority."
+        },
+        {
+          "id": "host-call",
+          "name": "Host call",
+          "obligation": "Send an approved request to the Host with a per-call bearer, and only after the final identity check.",
+          "dispositions": [
+            "Accepted",
+            "refused",
+            "not called"
+          ],
+          "owner": "The Host, for its answer; the consumer, for deciding to call it.",
+          "input": "An approved operation with a bearer for this one call.",
+          "evidence": "The number of calls that reached the Host and the Host's own answer, which the browser cannot show.",
+          "policy": "The consumer's Host call rule: each call carries its own bearer."
+        }
+      ],
+      "note": "These dispositions are illustrative, not a universal state vocabulary. What each check may conclude is set by its own contract.",
+      "diagram": "spring-03-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "03.1",
+          "unit": "03.1",
+          "title": "What belongs in the filter chain?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which checks belong in the HTTP filter chain, and which must stay in the service so that every caller meets them?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "An engineer moves an access rule from a shared service to a servlet route. Start with what the browser sees, then ask who else calls the service."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The filter chain owns the checks that every HTTP request needs. `WebSecurityConfiguration` is where it is configured."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The service owns the rules that desktop and in-process callers must meet too, and it is where ownership is checked. Those callers never make an HTTP request, so no servlet filter runs for them."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Either claim is justified by what you can observe at the service: whether a denied call writes a row or calls the Host."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Keep each rule at the boundary that every caller who needs it must pass."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The filter chain's disposition, admitted or refused, supplies the next boundary only for browser requests. The service boundary decides for every caller, so its disposition is the one that supplies the Host call."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Browser and in-process",
+                  "prompt": "Try the action from the browser and from an in-process caller. For each, mark where the servlet filter runs, where Spring applies method advice and where the service checks ownership.",
+                  "expected": [
+                    "The browser's request meets all three checks. The in-process call meets the method advice and the service's ownership check, because it makes no HTTP request."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Denied direct call",
+                  "prompt": "Call the managed service directly as a denied user.",
+                  "expected": [
+                    "The row is not written and the Host is not called."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "check-placement",
+                    "no-effect-on-denial"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Where the filter chain ends and the service begins",
+                  "satisfies": [
+                    "check-placement"
+                  ],
+                  "paragraphs": [
+                    "Open `WebSecurityConfiguration` and list what the filter chain checks. A servlet filter runs on an HTTP request, so everything on that list protects browser traffic only.",
+                    "Then find where the managed service applies method advice and checks ownership. Anything you moved out of the service and into the list above is no longer enforced for an in-process caller.",
+                    "Use the filter chain for shared HTTP checks. Keep the rules that also apply to desktop and in-process calls in the service."
+                  ],
+                  "evidence": "A denied user's direct call to the managed service leaves the row unwritten and makes no call to the Host.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "rule-moved-to-filter",
+                    "denied-direct-call"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can map the three checks for a browser caller and an in-process caller, and say which rules must stay in the service."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "03.2",
+          "unit": "03.2",
+          "title": "Host identity or consumer authority?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "When a browser session outlives the upstream identity, what may the app still show, and when must it stop the operation?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A customer keeps a browser session after the upstream identity changes or can no longer be verified."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Two checks answer two questions. The Host proves who someone is. The consumer decides what that person may do."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The consumer rechecks the identity live through `IdentityService` instead of trusting only what the session remembers. Each consumer should inherit the same decision."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Stop the operation when the authority is invalid, and show only a safe status."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The identity boundary's disposition, verified, changed or unverifiable, decides whether the service may go on to the Host call."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "A valid request",
+                  "prompt": "Trace a valid request through the session identity, the consumer role and the live recheck. Record the safe status it ends with, and count its effects independently.",
+                  "expected": [
+                    "A safe status is recorded, and the effect count comes from the stored row and the Host, not from the response the app sent."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Invalid authority",
+                  "prompt": "Trace a request whose identity has changed or cannot be verified. Record the safe status, and count its effects independently.",
+                  "expected": [
+                    "The operation stops with a safe status, and the independent count shows no effect from it."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "identity-authority",
+                    "no-effect-on-denial"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "The live recheck in IdentityService",
+                  "satisfies": [
+                    "identity-authority"
+                  ],
+                  "paragraphs": [
+                    "Open `IdentityService` and find where the consumer asks the Host about the caller again, instead of reading the session. That recheck is what lets the consumer notice an identity that has changed or can no longer be verified.",
+                    "`SignInJourneyTest` is the test this lesson names for the sign-in path. Read what it sets up and what it asserts before you treat it as evidence for a condition. A test definition tells you what the test is designed to check, not what happened."
+                  ],
+                  "evidence": "For a request with invalid authority, the stored rows and the Host call count are unchanged.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "identity-changed",
+                    "identity-unverifiable"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can separate what the session remembers, what the Host says now and what the consumer allows, and name which of them stopped each operation."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "03.3",
+          "unit": "03.3",
+          "title": "Does the call cross the Spring proxy?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which method check still runs after a refactor moves an authorized operation behind a helper on the same object?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A refactor moves an authorized operation behind a same-object helper and leaves the helper annotated."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Spring applies method security through a proxy around the managed service. The check belongs to calls that arrive through that proxy, whether the caller is a controller, a desktop client or a test with no HTTP request."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Draw the proxy around the service. The external call passes through it. The Java call from one method to a helper on the same object does not leave the object."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Keep the check on the call that crosses the proxy, so a caller with no HTTP request still meets it."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The method security disposition, authorized or denied, supplies the service boundary. A call that never crosses the proxy gets no such disposition, so the check on the outer call is the one that still has to hold."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "The injected bean",
+                  "prompt": "Call the injected service with authentication and then without it.",
+                  "expected": [
+                    "The call without authentication is denied and writes nothing. The call with authentication goes on to the service."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A test that uses new",
+                  "prompt": "A test builds the service with `new` instead of taking the injected bean. Explain which advice it skips, and what you would test through the injected bean instead.",
+                  "expected": [
+                    "A service built with `new` has no proxy around it, so the method advice is skipped and the test cannot show the check runs. The check is tested through the injected bean."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "proxy-coverage"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "The proxy around WorkbenchService",
+                  "satisfies": [
+                    "proxy-coverage"
+                  ],
+                  "paragraphs": [
+                    "Open `ConsumerApplication` and `WorkbenchService`. Find where method security is switched on and which methods carry the annotation.",
+                    "In the refactor, the helper keeps its annotation, but the outer method calls it on the same object. Trace that call. It never crosses the proxy, so only the check on the outer call still runs.",
+                    "Show where the proxy applies method security, including when a caller reaches the service without an HTTP request."
+                  ],
+                  "evidence": "The injected service denies an unauthenticated call, while a test that builds the service with `new` shows no denial because the advice never ran.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "same-object-helper",
+                    "service-built-with-new"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can draw the external call and the same-object call, and say which check runs on each."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "03.4",
+          "unit": "03.4",
+          "title": "When does a sign-out stop the request?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "When a sign-out lands around an approved request, what is the stored status, what can the browser see and what reached the Host?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A legitimate user has two tabs open. One signs out just after the second submits an approved request."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Four checks apply, and each has its own owner. The filter chain owns CSRF. The service owns the local session and ownership. The Host call is a request to an upstream that answers for itself."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Following them separately is what lets you say which one stopped the request, or let it through. The service holds the session and ownership checks so JavaFX callers get the same protection as browser callers."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Account for a sign-out before the final identity check and a sign-out after the Host accepts as two different timings."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The identity boundary's disposition supplies the Host call. Each timing leaves a different set of outcomes to account for, so you record each one separately."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "A request that fails CSRF",
+                  "prompt": "Submit the state-changing request without a valid CSRF token. Record the stored status and how many calls reached the Host.",
+                  "expected": [
+                    "The filter chain refuses it. The service is not reached, no row is written and the Host call count is zero."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Sign-out before the final identity check",
+                  "prompt": "Sign out in one tab before the final identity check of the request in the other. Record the stored status, what the browser can see and how many calls reached the Host.",
+                  "expected": [
+                    "The request stops before the Host call, so the Host call count is zero."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Sign-out after the Host accepts",
+                  "prompt": "Sign out after the Host has accepted the request. Record the same three observations. Which of them needs evidence from outside the browser?",
+                  "expected": [
+                    "One call reached the Host and it accepted. What the browser can show does not establish that, so the Host's side needs evidence from outside the browser."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "timing-evidence",
+                    "no-effect-on-denial"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Four checks, read separately",
+                  "satisfies": [
+                    "timing-evidence"
+                  ],
+                  "paragraphs": [
+                    "Open `WebSecurityConfiguration` and find the CSRF rule. Then find where the service checks the local session and ownership, and where the consumer sends the Host its per-call bearer.",
+                    "`WebJourneyTest` is the test this lesson names for the web journey. Read which timings it sets up and which observations it records. A test definition shows what a test is designed to evaluate, and only an executed test shows what occurred."
+                  ],
+                  "evidence": "For each timing, the stored status, the browser's view and the Host call count are recorded, and the Host's side comes from outside the browser.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "csrf-failed",
+                    "sign-out-before-check",
+                    "sign-out-after-accept"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can follow CSRF, the local session, ownership and the Host call separately, and say which observation needs evidence from outside the browser."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. The contract view shows why each check exists. The responsibility view shows the Spring components that own it. The execution detail is in each scenario's mechanics. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "spring-module-03",
+        "realizes": {
+          "browser": "browser",
+          "inprocess": "inprocess",
+          "filters": "http-edge",
+          "proxy": "method-security",
+          "service": "ownership",
+          "identity": "identity",
+          "host": "host-call"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the module",
+      "feature": "Decide whether a caller's operation may take effect",
+      "name": "Stop a denied operation before it writes or calls the Host",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a caller whose session or authority is not valid"
+        },
+        {
+          "keyword": "When",
+          "text": "the caller attempts an operation through the managed service"
+        },
+        {
+          "keyword": "Then",
+          "text": "the operation is refused with a safe status"
+        },
+        {
+          "keyword": "And",
+          "text": "no row is written and no call reaches the Host"
+        },
+        {
+          "keyword": "And",
+          "text": "an independent count of the effects agrees"
+        }
+      ],
+      "paragraphs": [
+        "The same scenario runs for a browser caller and for an in-process caller. Which check refuses it can differ. The result must not.",
+        "The last step does not rely on the app's own answer. The count of rows and Host calls comes from a place the refusal did not write."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Interactive security laboratory",
+      "slug": "spring-security-and-identity-laboratory",
+      "lede": "You run the same request path under different injected conditions.",
+      "paragraphs": [
+        "Each condition uses the same boundaries. What varies is the caller, the identity, the session and where the call enters.",
+        "A condition passes when the boundary that decides it produces the disposition its contract requires, and the evidence supports that conclusion. A refusal is a correct result when the contract calls for one."
+      ],
+      "fixture": "A legitimate user has two browser tabs open, and one tab submits an approved request that the consumer sends to the Host.",
+      "conditions": [
+        {
+          "id": "rule-moved-to-filter",
+          "condition": "An access rule is moved from the service to a servlet route",
+          "observable": "A denied in-process call is still refused by the service, with no row written and no Host call",
+          "boundary": "ownership",
+          "disposition": "refused",
+          "proof": [
+            "check-placement",
+            "no-effect-on-denial"
+          ],
+          "taught": "03.1"
+        },
+        {
+          "id": "denied-direct-call",
+          "condition": "A denied user calls the managed service directly",
+          "observable": "The row is not written and the Host is not called",
+          "boundary": "method-security",
+          "disposition": "denied",
+          "proof": [
+            "no-effect-on-denial",
+            "check-placement"
+          ],
+          "taught": "03.1"
+        },
+        {
+          "id": "identity-changed",
+          "condition": "The upstream identity changes while the browser session is retained",
+          "observable": "The live recheck disagrees with the session, a safe status is recorded and the operation has no effect",
+          "boundary": "identity",
+          "disposition": "changed",
+          "proof": [
+            "identity-authority",
+            "no-effect-on-denial"
+          ],
+          "taught": "03.2"
+        },
+        {
+          "id": "identity-unverifiable",
+          "condition": "The upstream identity cannot be verified",
+          "observable": "A safe status is recorded, and no effect is counted for the operation",
+          "boundary": "identity",
+          "disposition": "unverifiable",
+          "proof": [
+            "identity-authority",
+            "no-effect-on-denial"
+          ],
+          "taught": "03.2"
+        },
+        {
+          "id": "same-object-helper",
+          "condition": "An annotated helper is called on the same object",
+          "observable": "The helper's method advice is not applied, and the check on the outer call is the one that runs",
+          "boundary": "method-security",
+          "disposition": "not applied",
+          "proof": [
+            "proxy-coverage"
+          ],
+          "taught": "03.3"
+        },
+        {
+          "id": "service-built-with-new",
+          "condition": "A test builds the service with `new`",
+          "observable": "The test runs without the proxy's advice, so it cannot show that the check runs",
+          "boundary": "method-security",
+          "disposition": "not applied",
+          "proof": [
+            "proxy-coverage"
+          ],
+          "taught": "03.3"
+        },
+        {
+          "id": "csrf-failed",
+          "condition": "A state-changing request fails the CSRF check",
+          "observable": "The request stops at the filter chain: no row is written and no call reaches the Host",
+          "boundary": "http-edge",
+          "disposition": "refused",
+          "proof": [
+            "no-effect-on-denial",
+            "timing-evidence"
+          ],
+          "taught": "03.4"
+        },
+        {
+          "id": "sign-out-before-check",
+          "condition": "One tab signs out before the final identity check of the other tab's request",
+          "observable": "The stored status, the browser's view and a Host call count of zero are recorded",
+          "boundary": "ownership",
+          "disposition": "session ended",
+          "proof": [
+            "timing-evidence",
+            "no-effect-on-denial"
+          ],
+          "taught": "03.4"
+        },
+        {
+          "id": "sign-out-after-accept",
+          "condition": "One tab signs out after the Host has accepted the other tab's request",
+          "observable": "One Host call is counted, and the Host's side is shown by evidence from outside the browser",
+          "boundary": "host-call",
+          "disposition": "Accepted",
+          "proof": [
+            "timing-evidence"
+          ],
+          "taught": "03.4"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is something you do on purpose: call the managed service directly as a denied user, build it with `new`, move a rule into a servlet route, or sign out in one tab while the other tab's request is under way.",
+          "Then you read three things for each condition: the stored status, what the browser can see and how many calls reached the Host. `SignInJourneyTest` and `WebJourneyTest` are the tests the lessons name for the sign-in and web journeys. Whether either one injects a given condition is something you establish by reading it. Nothing here records a run."
+        ],
+        "references": []
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to point at the declared rule and at what was observed.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "check-placement",
+          "name": "Check placement",
+          "text": "A rule that applies to every caller is held in the service, and the filter chain holds only the checks shared by HTTP requests."
+        },
+        {
+          "id": "identity-authority",
+          "name": "Identity and authority",
+          "text": "Who the caller is and what the caller may do are decided by separate checks, and an identity that has changed or cannot be verified stops the operation."
+        },
+        {
+          "id": "proxy-coverage",
+          "name": "Proxy coverage",
+          "text": "A call that crosses the Spring proxy meets the method check, and a call that does not cross it is not protected by that check."
+        },
+        {
+          "id": "no-effect-on-denial",
+          "name": "No effect on denial",
+          "text": "A denied or unverifiable call neither writes the row nor calls the Host, as an independent count shows."
+        },
+        {
+          "id": "timing-evidence",
+          "name": "Timing evidence",
+          "text": "For each sign-out timing, the stored status, the browser's view and the Host call count are recorded, and the Host's side is shown by evidence from outside the browser."
+        }
+      ],
+      "paragraphs": [
+        "Inspected source shows where a check is configured. A test definition shows what a test is designed to evaluate. Only an executed test shows what occurred under its conditions, and no run is recorded in this module.",
+        "A field nothing has established stays empty. It is never filled in."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "You will meet conditions this module does not name, such as a new kind of caller or a changed identity rule.",
+        "When that happens, ask which boundary decides the new condition and which disposition its contract requires. Then decide whether an existing check covers it or a rule has to change.",
+        "A change to a check follows the same path as any other change: revise the rule, check it against the evidence, then release it. A rule that must hold for every caller stays where every caller passes."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can work out who the caller is, what they may do, whether their session is current and what evidence shows the action happened, and you can name the boundary that decided each one.",
+      "measure": "The measure is not whether the call succeeded. It is whether each refusal, each stop and each Host call can be attributed to a boundary whose evidence you can point to."
+    }
+  ]
+}

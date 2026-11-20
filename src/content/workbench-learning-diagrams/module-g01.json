@@ -2,15 +2,17 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-g01",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["G01.1", "G01.2", "G01.3"] },
+  "derivedFrom": {
+    "units": ["G01.1", "G01.2", "G01.3"]
+  },
   "title": "Workload Selection and GKE",
   "subtitle": ["Runtime", "Readiness", "Routing"],
   "description": "A client reaches a Pod through the ingress or gateway, a Service's selectors and endpoints, and NetworkPolicy. GKE checks the Pod with readiness and startup probes, and the Pod depends on a dependency that can be delayed. The same workload contract runs through a candidate GKE and Cloud Run profile.",
   "groups": [
-    { "id": "request-path", "label": "Request path", "icon": "route", "nodes": ["client", "ingress", "service"] },
-    { "id": "isolation", "label": "Isolation", "icon": "shield-lock", "nodes": ["network-policy"] },
-    { "id": "pod-lifecycle", "label": "Pod lifecycle", "icon": "cube", "nodes": ["dependency", "pod"] },
-    { "id": "workload-selection", "label": "Workload selection", "icon": "scale", "nodes": ["cloud-run", "contract", "gke"] }
+    { "id": "request-path", "label": "Request path", "icon": "route", "nodes": ["client", "ingress", "service"], "means": "category" },
+    { "id": "isolation", "label": "Isolation", "icon": "shield-lock", "nodes": ["network-policy"], "means": "category" },
+    { "id": "pod-lifecycle", "label": "Pod lifecycle", "icon": "cube", "nodes": ["dependency", "pod"], "means": "category" },
+    { "id": "workload-selection", "label": "Workload selection", "icon": "scale", "nodes": ["cloud-run", "contract", "gke"], "means": "category" }
   ],
   "nodes": [
     { "id": "client", "label": "Client", "icon": "browser", "at": [0, 0] },
@@ -24,14 +26,14 @@
     { "id": "cloud-run", "label": "Cloud Run", "icon": "cloud", "at": [2, 1] }
   ],
   "edges": [
-    { "id": "connect", "from": "client", "to": "ingress" },
-    { "id": "route", "from": "ingress", "to": "service" },
-    { "id": "select", "from": "service", "to": "network-policy" },
-    { "id": "admit", "from": "network-policy", "to": "pod" },
-    { "id": "probe", "from": "gke", "to": "pod", "label": { "text": "Readiness, startup probes", "icon": "check-circle" } },
-    { "id": "depend", "from": "pod", "to": "dependency" },
-    { "id": "run-gke", "from": "contract", "to": "gke" },
-    { "id": "run-cloud-run", "from": "contract", "to": "cloud-run" }
+    { "id": "connect", "from": "client", "to": "ingress", "means": "invocation" },
+    { "id": "route", "from": "ingress", "to": "service", "means": "invocation" },
+    { "id": "select", "from": "service", "to": "network-policy", "means": "invocation" },
+    { "id": "admit", "from": "network-policy", "to": "pod", "means": "invocation" },
+    { "id": "probe", "from": "gke", "to": "pod", "label": { "text": "Readiness, startup probes", "icon": "check-circle" }, "means": "invocation" },
+    { "id": "depend", "from": "pod", "to": "dependency", "means": "dependency" },
+    { "id": "run-gke", "from": "contract", "to": "gke", "means": "invocation" },
+    { "id": "run-cloud-run", "from": "contract", "to": "cloud-run", "means": "invocation" }
   ],
   "notes": [
     { "node": "service", "label": "selectors, endpoints", "icon": "funnel" },

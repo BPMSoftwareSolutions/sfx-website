@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "spring-03-boundaries",
+  "objects": { "browser": "browser", "inprocess": "client", "http-edge": "gateway", "method-security": "interceptor", "ownership": "check", "identity": "identity", "host-call": "connector" }
+}

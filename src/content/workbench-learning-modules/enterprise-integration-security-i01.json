@@ -1,0 +1,745 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "enterprise-integration-security",
+  "module": "I01",
+  "slug": "i01-api-domain-contracts",
+  "title": "API and domain contracts",
+  "caseStudy": "Retail Settlement & Reconciliation",
+  "principle": "A published API contract is a stable promise: callers can rely on what it says, and the implementation behind it can change.",
+  "gate": "Can you say what a `202 Accepted` response entitles a caller to believe, and what it does not, before you open an OpenAPI description or a schema? Settle the promise first. Then the mechanics show which part of the contract carries it and what evidence shows it held.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "What is a caller entitled to believe about a request when it crosses an API boundary, and what must the contract say so that the caller never believes more?",
+      "paragraphs": [
+        "The answer starts with the contract, not with HTTP. A status code reports what happened to an exchange. The contract says what that exchange promises about the work.",
+        "Three situations test that answer. A caller sees `202 Accepted` and has to decide whether work has finished. A producer wants to change a schema while callers are still using the old one. A client sends a request and the response never arrives.",
+        "In each one the caller can only act safely on what the contract and its evidence support."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "A store operator submits a settlement batch through the retailer's API. The service answers, and later the operator needs to know whether the batch was received, accepted for processing, reconciled or rejected, or whether its outcome is still uncertain.",
+        "The case study's admission rule applies here: accepting a request does not mean settling funds. The service can honestly promise that it took responsibility for the request. It cannot promise that the money has moved."
+      ],
+      "distinctions": [
+        {
+          "term": "Accepted",
+          "text": "means the service took responsibility for the request. It does not mean the work has finished."
+        },
+        {
+          "term": "Refused",
+          "text": "means the contract did not admit the request, so no work was accepted."
+        },
+        {
+          "term": "Completed",
+          "text": "needs fulfillment evidence from the governing source. A status code is not that evidence."
+        },
+        {
+          "term": "Uncertain",
+          "text": "is an honest outcome when a response is lost. It does not mean the request failed."
+        }
+      ],
+      "closing": "The contract, not the status code, decides which of these a response means."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before designing the API",
+      "items": [
+        {
+          "id": "contract",
+          "name": "API contract",
+          "obligation": "Decide whether a request shape or a schema change is compatible with what callers have already been promised.",
+          "dispositions": [
+            "Compatible",
+            "refused",
+            "needs a new version"
+          ],
+          "owner": "The team that publishes the API.",
+          "input": "The published contract, a proposed change, and the fixtures of existing clients.",
+          "evidence": "A compatibility matrix that runs each change against old and new client fixtures and names every refused change.",
+          "policy": "The compatibility policy: which variations an existing consumer must keep tolerating."
+        },
+        {
+          "id": "admission",
+          "name": "Request admission",
+          "obligation": "Accept responsibility for a valid request, or refuse it, and say which in the response.",
+          "dispositions": [
+            "Accepted",
+            "refused"
+          ],
+          "owner": "The service that takes the request.",
+          "input": "A request from a caller, expressed in the published contract.",
+          "evidence": "A response that names the outcome the contract defines for it.",
+          "policy": "The response semantics the contract declares for accepted, refused, completed and uncertain processing."
+        },
+        {
+          "id": "record",
+          "name": "Request record",
+          "obligation": "Preserve that the service accepted responsibility for a request.",
+          "dispositions": [
+            "Recorded",
+            "not recorded"
+          ],
+          "owner": "The service that accepted the request.",
+          "input": "An accepted request with its identity.",
+          "evidence": "A durable record of the acceptance that can be found again by the request's identity.",
+          "policy": "The request identity policy."
+        },
+        {
+          "id": "reconciliation",
+          "name": "Reconciliation",
+          "obligation": "Account for whether accepted work was actually fulfilled.",
+          "dispositions": [
+            "Reconciled",
+            "unresolved"
+          ],
+          "owner": "The business's reconciliation of its records against the governing source.",
+          "input": "Recorded requests and the fulfillment evidence from the source that governs them.",
+          "evidence": "Each recorded request matched to its fulfillment evidence, or left unresolved.",
+          "policy": "The reconciliation policy."
+        },
+        {
+          "id": "inquiry",
+          "name": "Status inquiry",
+          "obligation": "Answer what is known about a request without claiming more than the record and reconciliation support.",
+          "dispositions": [
+            "Pending",
+            "completed",
+            "refused",
+            "uncertain"
+          ],
+          "owner": "The service's status view.",
+          "input": "A request identity from a caller.",
+          "evidence": "The record and the reconciliation conclusion that the answer rests on.",
+          "policy": "The status policy: which outcomes the contract lets the service report, uncertain among them."
+        },
+        {
+          "id": "retry",
+          "name": "Retry decision",
+          "obligation": "Decide how a client recovers when no response arrived, without repeating a consequential effect.",
+          "dispositions": [
+            "Inquire first",
+            "Resubmit with the same key",
+            "Do not repeat"
+          ],
+          "owner": "The client that made the call, following the recovery guidance in the contract.",
+          "input": "The request it sent, the missing response, and the answer to an inquiry.",
+          "evidence": "An execution log that shows the decision taken and that no second effect followed.",
+          "policy": "The retry policy the contract declares, including its idempotency rule."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal status vocabulary. The API's owners declare the outcomes their contract actually uses.",
+      "diagram": "i01-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "I01.1",
+          "unit": "I01.1",
+          "title": "What does 202 Accepted mean?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Has work finished, or has the service merely accepted responsibility?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A store operator submits a settlement batch and the service answers `202 Accepted`. Ask what the operator is now entitled to believe."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Request admission owns this answer. It admits or refuses the request and tells the caller which. The API contract governs what that answer means, so the contract has to state the meaning. A status code alone does not say whether any work has finished."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Design the response semantics for four outcomes: accepted, refused, completed and uncertain. Do not use HTTP status as business fulfillment evidence. Fulfillment is a different claim from receipt, and only reconciliation against evidence from the governing source can establish it."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Distinguish receipt from reconciliation in the contract's responses and examples."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The accepted outcome of request admission supplies the request record, which preserves that the service took responsibility. Reconciliation then reads that record and decides whether the work was fulfilled."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Write the four responses",
+                  "prompt": "Write a request and a response example for accepted, refused, completed and uncertain processing.",
+                  "expected": [
+                    "Each example names its outcome, and only the completed example claims that the work finished."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Trust the 202",
+                  "prompt": "A caller treats a `202 Accepted` response as proof that funds are settled. Ask the contract and its evidence to support that claim.",
+                  "expected": [
+                    "The claim is not admitted: the request record shows only that the request was accepted, and no reconciliation evidence says the funds settled."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "outcome-vocabulary",
+                    "receipt-not-fulfillment"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Responses in the contract, and the record behind them",
+                  "satisfies": [
+                    "outcome-vocabulary",
+                    "receipt-not-fulfillment"
+                  ],
+                  "paragraphs": [
+                    "Write the response semantics where callers can read them, such as an OpenAPI description that gives each outcome its own response and example. In your design, let the `202` response carry the request's identity, so the caller has something to ask about later.",
+                    "Behind the response, the service writes a request record when it accepts, and a reconciliation pass later matches that record to fulfillment evidence. HTTP status describes the exchange. The record and the reconciliation describe the work."
+                  ],
+                  "evidence": "The contract's examples show the four outcomes apart, and no example presents a status code as fulfillment evidence.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "refused-request",
+                    "accepted-not-fulfilled",
+                    "fulfillment-reconciled"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to explain, from a response and the record behind it, which of accepted, refused, completed or uncertain the service has established, and what it has not."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "I01.2",
+          "unit": "I01.2",
+          "title": "Change a schema without breaking a caller",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which variations are compatible with an existing consumer?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A producer team wants to add a new optional field and to remove another field. Existing clients are already calling the API."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The API contract owns this decision. A caller written against the published schema must keep working unless the contract refuses the change, so compatibility is judged against what callers already rely on, not against what the producer would like to ship."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The evidence the contract needs is a compatibility matrix: each proposed change run against old and new client fixtures, with the changes it refuses named explicitly."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Produce a compatibility matrix that admits compatible changes and names the refused ones."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A compatible outcome supplies the contract that request admission applies to every incoming request. A refused change never reaches request admission, and it returns to the producer as a disposition instead of reaching callers as a failure."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Add an optional field",
+                  "prompt": "Add a new optional field to the request schema and run it against the old and the new client fixtures.",
+                  "expected": [
+                    "Both sets of fixtures pass, and the matrix records the change as compatible."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Remove a field",
+                  "prompt": "Remove a field from the schema and run the change against the same fixtures.",
+                  "expected": [
+                    "An old client fixture that still uses the field fails, and the matrix records the removal as refused."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Change a required field's type",
+                  "prompt": "A producer changes the type of a required field and runs the old client fixtures against it.",
+                  "expected": [
+                    "The old client fixtures fail, so the matrix refuses the change before any caller crashes on it."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "compatibility-matrix"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "A schema, two sets of fixtures and a matrix",
+                  "satisfies": [
+                    "compatibility-matrix"
+                  ],
+                  "paragraphs": [
+                    "JSON Schema describes the shape of a request or response body, so a proposed change is a change to a schema you can run, not only a sentence in a pull request.",
+                    "Keep one set of fixtures for old clients and one for new clients, and check each set against the old schema and the new one. Each pairing is a cell of the matrix, and a cell that fails names the change it refuses."
+                  ],
+                  "evidence": "The matrix has a cell for every change and every fixture set, and each refused change names the fixture that failed.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "optional-field-added",
+                    "field-removed",
+                    "required-type-changed"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to explain, for each proposed change, why an existing caller keeps working or why the contract refuses it."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "I01.3",
+          "unit": "I01.3",
+          "title": "Can a client infer failure from a timeout?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Can a client infer failure when the response disappears?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The provider records a request, and then the client's call times out before any response arrives. The client knows only that it sent a request and heard nothing back."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The client owns the recovery decision, under the retry policy the API contract declares. A lost response may legitimately leave the outcome uncertain, so the contract has to let the status be uncertain."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The contract also has to give the client a way to find out: an inquiry about the request, or a resubmission that the service recognizes as the same request. Without either, the client has only a guess."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Decide recovery from a lost response without repeating a consequential effect."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The request record supplies the status inquiry: what was recorded decides what the inquiry can answer. The inquiry's answer supplies the retry decision, which returns to the client as inquire first, resubmit with the same key, or do not repeat."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Timeout after the record",
+                  "prompt": "Introduce a timeout after the provider records the request, and have the client inquire before it does anything else.",
+                  "expected": [
+                    "The inquiry reports what the record supports, and the client does not conclude that the request failed."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Compare the recovery paths",
+                  "prompt": "After the same timeout, compare three recoveries: inquire, resubmit with the same idempotency key, and submit again as a new request.",
+                  "expected": [
+                    "Inquiry and the same-key resubmission leave one effect for the request, and the log shows why.",
+                    "Submitting again as a new request is the path that can repeat the effect, so the retry decision does not choose it."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Blind repeat",
+                  "prompt": "The client blindly repeats a consequential `POST` because the first response timed out.",
+                  "expected": [
+                    "The retry policy does not permit the repeat without an inquiry or the same key, and the execution log shows no second effect."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "uncertain-outcome",
+                    "nonduplicating-recovery"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Inquiry, idempotency and a log of the decision",
+                  "satisfies": [
+                    "uncertain-outcome",
+                    "nonduplicating-recovery"
+                  ],
+                  "paragraphs": [
+                    "An inquiry is a read. The client asks the status view about the request's identity and gets back what the record supports. An idempotency key is the other path: the client resubmits with the key of the first attempt, and the service treats the second request as the first one again.",
+                    "The same uncertainty appears in messaging. Kafka's design notes that a producer that sees a network error cannot be sure whether its message was committed, which is the position of a client whose `POST` timed out."
+                  ],
+                  "evidence": "The execution log shows the timeout, the inquiry or same-key resubmission that followed it, and one effect for the request.",
+                  "references": [
+                    "kafka-message-delivery-semantics"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "response-lost",
+                    "inquire-first",
+                    "same-key-resubmission",
+                    "blind-repeat"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to explain why a timeout is not evidence of failure, and to choose the recovery that cannot repeat the effect."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-i01",
+        "realizes": {
+          "client": "client",
+          "contract": "contract",
+          "service": "admission",
+          "status": "inquiry",
+          "record": "record",
+          "reconcile": "reconciliation"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Recover from a request whose response was lost",
+      "name": "Learn the outcome before repeating a consequential request",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a request the service has accepted and recorded"
+        },
+        {
+          "keyword": "When",
+          "text": "the client's call times out before any response arrives"
+        },
+        {
+          "keyword": "Then",
+          "text": "the client learns what the record supports before it submits anything again"
+        },
+        {
+          "keyword": "And",
+          "text": "the execution log shows that no second effect followed"
+        }
+      ],
+      "paragraphs": [
+        "The scenario owns one obligation, recovering without repeating an effect, and it produces one result: a retry decision with an attributable log.",
+        "The contract and its examples, from the other two scenarios, are what make this one possible. The client can inquire only because the contract defines an inquiry and an uncertain outcome."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Interactive contract laboratory",
+      "slug": "i01-api-domain-contracts-laboratory",
+      "lede": "You run the same API boundaries under different conditions.",
+      "paragraphs": [
+        "Each exercise uses the same circuit: a caller, the contract, request admission, the request record, reconciliation, a status inquiry and the retry decision.",
+        "What varies is the injected condition and the disposition the contract requires. A refusal, an unresolved request or a decision not to repeat can be the correct result."
+      ],
+      "fixture": "A store operator's client submits a settlement batch to an API that has a published contract and client fixtures for its existing callers.",
+      "conditions": [
+        {
+          "id": "refused-request",
+          "condition": "The contract does not admit the request",
+          "observable": "A refusal that names the contract, and no record of accepted work",
+          "boundary": "admission",
+          "disposition": "refused",
+          "proof": [
+            "outcome-vocabulary"
+          ],
+          "taught": "I01.1"
+        },
+        {
+          "id": "accepted-not-fulfilled",
+          "condition": "202 Accepted, and no fulfillment evidence yet",
+          "observable": "The request is recorded as accepted and left unresolved; funds are not reported as settled",
+          "boundary": "reconciliation",
+          "disposition": "unresolved",
+          "proof": [
+            "receipt-not-fulfillment"
+          ],
+          "taught": "I01.1"
+        },
+        {
+          "id": "fulfillment-reconciled",
+          "condition": "Fulfillment evidence is reconciled",
+          "observable": "The recorded request is matched to evidence from the governing source before it is reported as completed",
+          "boundary": "reconciliation",
+          "disposition": "Reconciled",
+          "proof": [
+            "receipt-not-fulfillment",
+            "outcome-vocabulary"
+          ],
+          "taught": "I01.1"
+        },
+        {
+          "id": "optional-field-added",
+          "condition": "A new optional field is added",
+          "observable": "Old and new client fixtures both pass, and the matrix records the change as compatible",
+          "boundary": "contract",
+          "disposition": "Compatible",
+          "proof": [
+            "compatibility-matrix"
+          ],
+          "taught": "I01.2"
+        },
+        {
+          "id": "field-removed",
+          "condition": "A field is removed",
+          "observable": "An old client fixture fails, and the matrix names the removal as refused",
+          "boundary": "contract",
+          "disposition": "refused",
+          "proof": [
+            "compatibility-matrix"
+          ],
+          "taught": "I01.2"
+        },
+        {
+          "id": "required-type-changed",
+          "condition": "A required field changes type",
+          "observable": "The old client fixtures fail, and the matrix refuses the change before any caller crashes",
+          "boundary": "contract",
+          "disposition": "refused",
+          "proof": [
+            "compatibility-matrix"
+          ],
+          "taught": "I01.2"
+        },
+        {
+          "id": "response-lost",
+          "condition": "The response is lost after the provider records the request",
+          "observable": "The outcome is reported as uncertain, with no unsupported claim of failure or success",
+          "boundary": "inquiry",
+          "disposition": "uncertain",
+          "proof": [
+            "uncertain-outcome"
+          ],
+          "taught": "I01.3"
+        },
+        {
+          "id": "inquire-first",
+          "condition": "The client inquires before it recovers",
+          "observable": "The inquiry's answer decides whether any resubmission is needed",
+          "boundary": "retry",
+          "disposition": "Inquire first",
+          "proof": [
+            "uncertain-outcome",
+            "nonduplicating-recovery"
+          ],
+          "taught": "I01.3"
+        },
+        {
+          "id": "same-key-resubmission",
+          "condition": "The client resubmits with the same idempotency key",
+          "observable": "The second request is recognized as the first, and the request has one effect",
+          "boundary": "retry",
+          "disposition": "Resubmit with the same key",
+          "proof": [
+            "nonduplicating-recovery"
+          ],
+          "taught": "I01.3"
+        },
+        {
+          "id": "blind-repeat",
+          "condition": "The client repeats a consequential POST with no inquiry and no key",
+          "observable": "No second effect occurs, and the log shows the decision not to repeat",
+          "boundary": "retry",
+          "disposition": "Do not repeat",
+          "proof": [
+            "nonduplicating-recovery"
+          ],
+          "taught": "I01.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is a change or a fault you introduce on purpose: a schema change run against client fixtures, a request the contract does not admit, and a timeout introduced after the provider records a request.",
+          "Then you watch which boundary decides the condition, what the client is told, and what the log records."
+        ],
+        "references": [
+          "principles-of-chaos-engineering"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect the contract's declared promises and what the exercises observed.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "outcome-vocabulary",
+          "name": "Outcome vocabulary",
+          "text": "The contract names accepted, refused, completed and uncertain processing as different outcomes, each with its own response and example."
+        },
+        {
+          "id": "receipt-not-fulfillment",
+          "name": "Receipt is not fulfillment",
+          "text": "A response that shows the service accepted a request is never used as evidence that the work was fulfilled."
+        },
+        {
+          "id": "compatibility-matrix",
+          "name": "Compatibility matrix",
+          "text": "Every proposed schema change is run against old and new client fixtures, and each refused change is named."
+        },
+        {
+          "id": "uncertain-outcome",
+          "name": "Uncertain outcome",
+          "text": "A missing response is recorded as uncertain and is never inferred to be a failure or a success."
+        },
+        {
+          "id": "nonduplicating-recovery",
+          "name": "Nonduplicating recovery",
+          "text": "A retry or recovery decision cannot create a second consequential effect, and an execution log shows the decision taken."
+        }
+      ],
+      "paragraphs": [
+        "Contract examples and fixtures are test definitions: they say what the contract is meant to guarantee. Running them produces executed tests. An execution log is observed execution, and it shows only what that run recorded."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every change to an API will be anticipated in its first contract. When a new condition appears, the owners decide what it means for callers before they decide how the service should respond.",
+        "The response might be a new optional field, a new outcome in the contract's vocabulary, a changed retry policy, or a new version of the contract.",
+        "The change follows the same path each time: revise the contract, run the compatibility matrix against old and new client fixtures, admit the new version, and release it under the compatibility policy the API already declares."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can state what each response in an API contract entitles a caller to believe, change a schema without breaking an existing caller, and recover from a lost response without repeating a consequential effect.",
+      "measure": "A published API contract becomes a stable way to change implementations without breaking consumers."
+    }
+  ]
+}

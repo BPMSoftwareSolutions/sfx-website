@@ -2,12 +2,14 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-r03",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["R03.1", "R03.2", "R03.3"] },
+  "derivedFrom": {
+    "units": ["R03.1", "R03.2", "R03.3"]
+  },
   "title": "Kubernetes Operations and Network Diagnosis",
   "subtitle": ["Hops", "Resources", "Restarts"],
   "groups": [
-    { "id": "path", "label": "Request path", "icon": "route", "nodes": ["dns", "gateway", "service", "endpoints"] },
-    { "id": "runtime", "label": "Resources and restarts", "icon": "server", "nodes": ["scheduler", "node", "pod"] }
+    { "id": "path", "label": "Request path", "icon": "route", "nodes": ["dns", "gateway", "service", "endpoints"], "means": "category" },
+    { "id": "runtime", "label": "Resources and restarts", "icon": "server", "nodes": ["scheduler", "node", "pod"], "means": "category" }
   ],
   "nodes": [
     { "id": "dns", "label": "DNS", "icon": "globe", "at": [0, 0] },
@@ -19,12 +21,12 @@
     { "id": "pod", "label": "Pod", "icon": "cube", "at": [1, 3] }
   ],
   "edges": [
-    { "id": "resolve", "from": "dns", "to": "gateway" },
-    { "id": "forward", "from": "gateway", "to": "service" },
-    { "id": "select", "from": "service", "to": "endpoints" },
-    { "id": "reach", "from": "endpoints", "to": "pod" },
-    { "id": "place", "from": "scheduler", "to": "node" },
-    { "id": "run", "from": "node", "to": "pod" }
+    { "id": "resolve", "from": "dns", "to": "gateway", "means": "invocation" },
+    { "id": "forward", "from": "gateway", "to": "service", "means": "invocation" },
+    { "id": "select", "from": "service", "to": "endpoints", "means": "invocation" },
+    { "id": "reach", "from": "endpoints", "to": "pod", "means": "invocation" },
+    { "id": "place", "from": "scheduler", "to": "node", "means": "invocation" },
+    { "id": "run", "from": "node", "to": "pod", "means": "invocation" }
   ],
   "notes": [
     { "node": "service", "label": "selector must match", "icon": "funnel" },

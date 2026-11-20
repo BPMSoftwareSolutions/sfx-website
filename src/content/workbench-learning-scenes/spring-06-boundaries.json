@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "spring-06-boundaries",
+  "objects": { "change": "source", "module-boundary": "gate", "test-boundary": "check", "contract-check": "check", "execution-evidence": "record", "deployment-readiness": "gate", "environment": "environment" }
+}

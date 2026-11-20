@@ -604,12 +604,12 @@
       "description": "The declare page's own words (src/content/workbench.js declareCopy; docs/authoring-flight-foundation.md): navigation, labels, the estate database target, one message per disposition and its labelled fields. The chrome's words only."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning/v8.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning/v9.json",
       "file": "src/content/workbench-learning.json",
       "description": "The Learning Studio's own words (src/content/workbench.js learningCopy; designs/learning-studio): the project that hosts it, each page's title and description, the sidebar's and the palette's words, and each page's headings, labels, notes and buttons. The chrome's words only."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v7.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v8.json",
       "file": "src/content/workbench-learning-catalog.json",
       "description": "What the Learning Studio teaches (src/content/workbench.js learningCatalog; designs/learning-studio): the principal engineering path, the Spring Bootcamp course with every lesson's investigation and the files it reads (each bound to the pinned revision and its digest), its interactive lesson as a code review with the code behind its explanations, the incident clinic's cases with their sources and inputs, the modernization lab, the capstone review and the planned paths."
     },
@@ -624,7 +624,7 @@
       "description": "The glossary the Learning Studio's code tooltips read (src/content/workbench.js learningHints; designs/learning-studio v0.9): a term's meaning in its language and in every language, and each token role's syntax guide; compiled once (src/lib/code-hints.js) and checked against the reader's languages at startup."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-references/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-references/v2.json",
       "file": "src/content/workbench-learning-references.json",
       "description": "The published references the Learning Studio opens in its own reader (src/content/workbench.js learningReferences; designs/sidefx-learning-studio-enterprise-v04, references/OFFICIAL-SOURCES.md): each reference’s title, publisher, kind, address, what it can and cannot support and, where one was read, its exact excerpt with its section and date. A course module names the ones it uses by id; the loader checks each exists."
     },
@@ -634,224 +634,554 @@
       "description": "The shared retail settlement case study of the Learning Studio (src/content/workbench.js learningCaseStudy; designs/sidefx-learning-studio-enterprise-v04, data/case-study.json, specs/retail-settlement.feature): who depends on it, the eight invariants with the briefs that investigate each, the target-neutral topology, the candidate providers with their modules, six scenarios and the feature file’s text, declared once. The page draws it as declared; the loader checks every brief, module, lab and diagram it names exists."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v3.json",
       "file": "src/content/workbench-learning-labs/apigee-oauth-trust-boundary.json",
       "description": "A worked lab of the Learning Studio's enterprise courses (src/content/workbench.js learningLabs; designs/sidefx-learning-studio-enterprise-v04, data/labs): apigee-oauth-trust-boundary, a lesson of its owning course in the five activities. Repository excerpts name their lines and are read where the Spring course retains them; the loader checks the course, briefs, references, code, excerpts and diagram it names."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v3.json",
       "file": "src/content/workbench-learning-labs/spanner-memorystore-reconciliation.json",
       "description": "A worked lab of the Learning Studio's enterprise courses (src/content/workbench.js learningLabs; designs/sidefx-learning-studio-enterprise-v04, data/labs): spanner-memorystore-reconciliation, a lesson of its owning course in the five activities. Repository excerpts name their lines and are read where the Spring course retains them; the loader checks the course, briefs, references, code, excerpts and diagram it names."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v3.json",
       "file": "src/content/workbench-learning-labs/gke-helm-release-recovery.json",
       "description": "A worked lab of the Learning Studio's enterprise courses (src/content/workbench.js learningLabs; designs/sidefx-learning-studio-enterprise-v04, data/labs): gke-helm-release-recovery, a lesson of its owning course in the five activities. Repository excerpts name their lines and are read where the Spring course retains them; the loader checks the course, briefs, references, code, excerpts and diagram it names."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v3.json",
       "file": "src/content/workbench-learning-labs/jvm-slo-incident-diagnosis.json",
       "description": "A worked lab of the Learning Studio's enterprise courses (src/content/workbench.js learningLabs; designs/sidefx-learning-studio-enterprise-v04, data/labs): jvm-slo-incident-diagnosis, a lesson of its owning course in the five activities. Repository excerpts name their lines and are read where the Spring course retains them; the loader checks the course, briefs, references, code, excerpts and diagram it names."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v3.json",
       "file": "src/content/workbench-learning-labs/terraform-helm-ci-governance.json",
       "description": "A worked lab of the Learning Studio's enterprise courses (src/content/workbench.js learningLabs; designs/sidefx-learning-studio-enterprise-v04, data/labs): terraform-helm-ci-governance, a lesson of its owning course in the five activities. Repository excerpts name their lines and are read where the Spring course retains them; the loader checks the course, briefs, references, code, excerpts and diagram it names."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/enterprise-integration-security-i02.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): enterprise-integration-security-i02, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/cross-language-engineering-x01.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): cross-language-engineering-x01, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/cross-language-engineering-x02.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): cross-language-engineering-x02, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/enterprise-integration-security-i01.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): enterprise-integration-security-i01, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/enterprise-integration-security-i03.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): enterprise-integration-security-i03, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/enterprise-integration-security-i04.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): enterprise-integration-security-i04, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/enterprise-integration-security-i05.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): enterprise-integration-security-i05, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/gcp-platform-engineering-g01.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): gcp-platform-engineering-g01, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/gcp-platform-engineering-g02.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): gcp-platform-engineering-g02, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/gcp-platform-engineering-g03.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): gcp-platform-engineering-g03, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/gcp-platform-engineering-g04.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): gcp-platform-engineering-g04, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/gcp-platform-engineering-g05.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): gcp-platform-engineering-g05, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/gcp-platform-engineering-g06.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): gcp-platform-engineering-g06, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/gcp-platform-engineering-g07.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): gcp-platform-engineering-g07, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/gcp-platform-engineering-g08.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): gcp-platform-engineering-g08, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/modernization-governance-m01.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): modernization-governance-m01, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/modernization-governance-m02.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): modernization-governance-m02, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/modernization-governance-m03.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): modernization-governance-m03, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/modernization-governance-m04.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): modernization-governance-m04, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): reliability-performance-r01, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/reliability-performance-r02.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): reliability-performance-r02, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/reliability-performance-r03.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): reliability-performance-r03, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/reliability-performance-r04.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): reliability-performance-r04, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/spring-bootcamp-00.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): spring-bootcamp-00, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/spring-bootcamp-01.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): spring-bootcamp-01, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/spring-bootcamp-02.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): spring-bootcamp-02, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/spring-bootcamp-03.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): spring-bootcamp-03, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/spring-bootcamp-04.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): spring-bootcamp-04, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/spring-bootcamp-05.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): spring-bootcamp-05, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/spring-bootcamp-06.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): spring-bootcamp-06, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/spring-bootcamp-07.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): spring-bootcamp-07, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
+      "file": "src/content/workbench-learning-modules/spring-bootcamp-08.json",
+      "description": "A module of the Learning Studio taught to the authoring standard (src/content/workbench.js learningModules; designs/learning-studio/AUTHORING.md): spring-bootcamp-08, its sections drawn by kind on the module page and its laboratory. The loader checks the course, module, units, diagrams, references, boundaries, proof obligations, conditions and stage order it names."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/spring-module-00.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-module-00, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/spring-module-01.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-module-01, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/spring-module-02.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-module-02, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/spring-module-03.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-module-03, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/spring-module-04.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-module-04, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/spring-module-05.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-module-05, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/spring-module-06.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-module-06, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/spring-module-07.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-module-07, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/practice-modernize.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): practice-modernize, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-g01.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-g01, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-g02.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-g02, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-g03.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-g03, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-g04.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-g04, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-g05.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-g05, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-g06.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-g06, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-g07.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-g07, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-g08.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-g08, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-i01.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-i01, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-i02.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-i02, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-i03.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-i03, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-i04.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-i04, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-i05.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-i05, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-r01.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-r01, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-r02.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-r02, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-r03.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-r03, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-r04.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-r04, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-m01.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-m01, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-m02.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-m02, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-m04.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-m04, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-x01.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-x01, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/module-x02.json",
       "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): module-x02, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/case-who-depends.json",
       "description": "A teaching diagram of the Learning Studio's case study (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): case-who-depends, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/case-follow-one-batch.json",
       "description": "A teaching diagram of the Learning Studio's case study (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): case-follow-one-batch, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/case-scenarios.json",
       "description": "A teaching diagram of the Learning Studio's case study (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): case-scenarios, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/request-authorization-architecture.json",
       "description": "A teaching diagram of the Learning Studio's worked labs (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): request-authorization-architecture, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/lab-spanner-memorystore-reconciliation.json",
       "description": "A teaching diagram of the Learning Studio's worked labs (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): lab-spanner-memorystore-reconciliation, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/lab-gke-helm-release-recovery.json",
       "description": "A teaching diagram of the Learning Studio's worked labs (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): lab-gke-helm-release-recovery, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/lab-jvm-slo-incident-diagnosis.json",
       "description": "A teaching diagram of the Learning Studio's worked labs (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): lab-jvm-slo-incident-diagnosis, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
       "file": "src/content/workbench-learning-diagrams/lab-terraform-helm-ci-governance.json",
       "description": "A teaching diagram of the Learning Studio's worked labs (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): lab-terraform-helm-ci-governance, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/g01-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): g01-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/g02-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): g02-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/g03-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): g03-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/g04-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): g04-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/g05-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): g05-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/g06-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): g06-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/g07-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): g07-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/g08-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): g08-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/i01-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): i01-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/i02-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): i02-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/i02-convergence.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): i02-convergence, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/i03-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): i03-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/i04-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): i04-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/i05-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): i05-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/m01-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): m01-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/m02-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): m02-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/m03-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): m03-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/m04-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): m04-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/r01-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): r01-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/r02-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): r02-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/r03-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): r03-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/r04-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): r04-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/spring-00-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-00-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/spring-01-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-01-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/spring-02-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-02-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/spring-03-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-03-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/spring-04-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-04-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/spring-05-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-05-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/spring-06-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-06-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/spring-07-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-07-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/spring-08-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): spring-08-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/x01-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): x01-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/x02-boundaries.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): x02-boundaries, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+      "file": "src/content/workbench-learning-diagrams/lesson-04-2-reveals.json",
+      "description": "A teaching diagram of the Learning Studio (src/policy/learning-diagram.js loads every file of src/content/workbench-learning-diagrams; designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): lesson-04-2-reveals, laid out and linted at startup and drawn by src/lib/learning-diagram.js."
     },
     {
       "schema": "https://www.sidefx.io/contracts/policy/learning-source/v2.json",
@@ -859,7 +1189,7 @@
       "description": "The Learning Studio's source reader: the bound on one retained file and the declared language profiles of its one editor renderer, each grammar's rules and word roles (src/lib/source-syntax.js); validated and compiled at load (src/policy/learning-source.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/learning-diagram-theme/v2.json",
+      "schema": "https://www.sidefx.io/contracts/policy/learning-diagram-theme/v3.json",
       "file": "src/policy/learning-diagram-theme.json",
       "description": "The Learning Studio's diagram theme: every color, size, radius, dash, effect and motion setting its teaching diagrams draw with, measured from the design's reference image (src/lib/learning-diagram.js); validated at load (src/policy/learning-diagram.js)."
     },
@@ -909,7 +1239,7 @@
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/learning-spatial/v1.json",
+      "schema": "https://www.sidefx.io/contracts/policy/learning-spatial/v2.json",
       "file": "src/policy/learning-spatial.json",
       "description": "The Learning Studio's Spatial scene: the named colors (resolved to design tokens and the diagram theme), plate tints, world scale, base, rings, fading, light, plates, floor, arcs, dot, camera and byte budgets, held at load (src/policy/learning-spatial.js)."
     },
@@ -1112,6 +1442,176 @@
       "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
       "file": "src/content/workbench-learning-scenes/spring-module-07.json",
       "description": "The scene of the teaching diagram spring-module-07: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/g01-boundaries.json",
+      "description": "The scene of the teaching diagram g01-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/g02-boundaries.json",
+      "description": "The scene of the teaching diagram g02-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/g03-boundaries.json",
+      "description": "The scene of the teaching diagram g03-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/g04-boundaries.json",
+      "description": "The scene of the teaching diagram g04-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/g05-boundaries.json",
+      "description": "The scene of the teaching diagram g05-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/g06-boundaries.json",
+      "description": "The scene of the teaching diagram g06-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/g07-boundaries.json",
+      "description": "The scene of the teaching diagram g07-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/g08-boundaries.json",
+      "description": "The scene of the teaching diagram g08-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/i01-boundaries.json",
+      "description": "The scene of the teaching diagram i01-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/i02-boundaries.json",
+      "description": "The scene of the teaching diagram i02-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/i02-convergence.json",
+      "description": "The scene of the teaching diagram i02-convergence: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/i03-boundaries.json",
+      "description": "The scene of the teaching diagram i03-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/i04-boundaries.json",
+      "description": "The scene of the teaching diagram i04-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/i05-boundaries.json",
+      "description": "The scene of the teaching diagram i05-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/m01-boundaries.json",
+      "description": "The scene of the teaching diagram m01-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/m02-boundaries.json",
+      "description": "The scene of the teaching diagram m02-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/m03-boundaries.json",
+      "description": "The scene of the teaching diagram m03-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/m04-boundaries.json",
+      "description": "The scene of the teaching diagram m04-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/r01-boundaries.json",
+      "description": "The scene of the teaching diagram r01-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/r02-boundaries.json",
+      "description": "The scene of the teaching diagram r02-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/r03-boundaries.json",
+      "description": "The scene of the teaching diagram r03-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/r04-boundaries.json",
+      "description": "The scene of the teaching diagram r04-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/spring-00-boundaries.json",
+      "description": "The scene of the teaching diagram spring-00-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/spring-01-boundaries.json",
+      "description": "The scene of the teaching diagram spring-01-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/spring-02-boundaries.json",
+      "description": "The scene of the teaching diagram spring-02-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/spring-03-boundaries.json",
+      "description": "The scene of the teaching diagram spring-03-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/spring-04-boundaries.json",
+      "description": "The scene of the teaching diagram spring-04-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/spring-05-boundaries.json",
+      "description": "The scene of the teaching diagram spring-05-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/spring-06-boundaries.json",
+      "description": "The scene of the teaching diagram spring-06-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/spring-07-boundaries.json",
+      "description": "The scene of the teaching diagram spring-07-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/spring-08-boundaries.json",
+      "description": "The scene of the teaching diagram spring-08-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/x01-boundaries.json",
+      "description": "The scene of the teaching diagram x01-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/x02-boundaries.json",
+      "description": "The scene of the teaching diagram x02-boundaries: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
+      "file": "src/content/workbench-learning-scenes/lesson-04-2-reveals.json",
+      "description": "The scene of the teaching diagram lesson-04-2-reveals: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
     }
   ],
   "enums": [
@@ -1312,6 +1812,42 @@
       },
       "pick": "self",
       "description": "The declared actions the workbench policy's contract permits (contracts/policy/workbench.schema.json actions, docs/gcp-integration-plan.md 6.8; the shipped src/policy/workbench.json offers a subset, none yet); an action turn may only name these"
+    },
+    {
+      "name": "learning-stages",
+      "from": {
+        "module": "scripts/contracts/sources/learning-standard.mjs",
+        "export": "stageIds"
+      },
+      "pick": "self",
+      "description": "The stages a scenario lesson is taught in, as the studio declares them (src/content/workbench-learning.json standard.sequence); every stage a module names is one of these"
+    },
+    {
+      "name": "learning-part-labels",
+      "from": {
+        "module": "scripts/contracts/sources/learning-standard.mjs",
+        "export": "partLabels"
+      },
+      "pick": "self",
+      "description": "The labels a scenario lesson's labeled part may carry, as the studio declares them (src/content/workbench-learning.json standard.labels)"
+    },
+    {
+      "name": "learning-diagram-edge-meanings",
+      "from": {
+        "module": "scripts/contracts/sources/learning-diagram-meanings.mjs",
+        "export": "edgeMeanings"
+      },
+      "pick": "self",
+      "description": "What a teaching diagram's edge can mean, as the theme declares it (src/policy/learning-diagram-theme.json meanings.edges); every edge a diagram draws names one of these"
+    },
+    {
+      "name": "learning-diagram-group-meanings",
+      "from": {
+        "module": "scripts/contracts/sources/learning-diagram-meanings.mjs",
+        "export": "groupMeanings"
+      },
+      "pick": "self",
+      "description": "What a teaching diagram's group can be, as the theme declares it (src/policy/learning-diagram-theme.json meanings.groups); every group a diagram draws names one of these"
     },
     {
       "name": "learning-diagram-glyphs",
@@ -1605,8 +2141,12 @@
       "description": "Consumer Stability C05/C09 target: actual program progression and assessment claims carry estate decision receipts; initially red. Structural provenance is necessary but does not itself prove estate origin."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v9.json",
+      "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v10.json",
       "description": "The Learning Studio's screen facts (designs/learning-studio): measured by the learning crawl (test/helpers/workbench-learning.js) through the rendered pages, links and GET forms only"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/learning-reveal-flows/v1.json",
+      "description": "The Reveal flows of every Learning Studio page, recorded by the learning crawl (test/helpers/workbench-learning.js) from the markup: a Reveal flow after every Reveal code, none the same as another on its page"
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/response-headers/v4.json",
@@ -1625,7 +2165,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v37.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v38.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -2265,11 +2805,11 @@
       "description": "The shared crawl composes every flight foundation case with the pure composer and measures it independently (test/helpers/flight-foundation.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v2.json",
       "description": "Each teaching figure's spatial view data (data-sp-view): measured by the learning crawl (test/helpers/workbench-learning.js) on every page that draws a figure"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json",
       "description": "Each Learning Studio page's spatial catalog (data-sp-catalog): measured by the learning crawl (test/helpers/workbench-learning.js) on every page that draws a figure"
     }
   ],

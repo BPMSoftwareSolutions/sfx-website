@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "g05-boundaries",
+  "objects": { "writer": "person", "identity": "record", "read": "check", "bucket": "bucket", "recovery": "version", "access": "key", "operator": "person" }
+}

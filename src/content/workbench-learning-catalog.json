@@ -934,6 +934,7 @@
             "04-5"
           ]
         },
+        "reveals": "lesson-04-2-reveals",
         "sections": [
           {
             "title": "How the call gets into the service",
@@ -1084,7 +1085,14 @@
               "code": [
                 "claim",
                 "helper"
-              ]
+              ],
+              "flow": {
+                "flow": "as-written",
+                "focus": [
+                  "claim-result",
+                  "send"
+                ]
+              }
             },
             {
               "text": "Turn auto-commit off for the writer. While the fake Host is paused, check whether a fresh connection can see the committed claim.",
@@ -1092,7 +1100,14 @@
               "code": [
                 "claim",
                 "commit-fixture"
-              ]
+              ],
+              "flow": {
+                "flow": "private-helper",
+                "focus": [
+                  "helper-update",
+                  "send"
+                ]
+              }
             },
             {
               "text": "Check that no Spring transaction is active when the service calls the Host.",
@@ -1100,7 +1115,15 @@
               "code": [
                 "outer-transaction",
                 "send-after-helper"
-              ]
+              ],
+              "flow": {
+                "flow": "as-written",
+                "focus": [
+                  "enter",
+                  "claimed",
+                  "send"
+                ]
+              }
             }
           ],
           "correct": 1,
@@ -1110,7 +1133,15 @@
             "claim",
             "helper",
             "commit-fixture"
-          ]
+          ],
+          "flow": {
+            "flow": "private-helper",
+            "focus": [
+              "helper-update",
+              "send",
+              "admit"
+            ]
+          }
         },
         "compare": {
           "invariant": "The service can call the Host only after the database commits the change from READY to SUBMITTING for the exact request the user reviewed. A second caller for that row must never send another request. The committed row tells you what was approved. To find out what the Host did, you need separate evidence.",
@@ -1129,6 +1160,20 @@
                 "hypothetical": [
                   "adapter"
                 ]
+              },
+              "flows": {
+                "written": {
+                  "flow": "as-written",
+                  "focus": [
+                    "call"
+                  ]
+                },
+                "hypothetical": {
+                  "flow": "private-helper",
+                  "focus": [
+                    "call"
+                  ]
+                }
               }
             },
             {
@@ -1143,6 +1188,22 @@
                 "hypothetical": [
                   "authority"
                 ]
+              },
+              "flows": {
+                "written": {
+                  "flow": "as-written",
+                  "focus": [
+                    "call",
+                    "enter"
+                  ]
+                },
+                "hypothetical": {
+                  "flow": "private-helper",
+                  "focus": [
+                    "call",
+                    "enter"
+                  ]
+                }
               }
             },
             {
@@ -1158,6 +1219,21 @@
                 "hypothetical": [
                   "outer-transaction"
                 ]
+              },
+              "flows": {
+                "written": {
+                  "flow": "as-written",
+                  "focus": [
+                    "enter",
+                    "open-claim"
+                  ]
+                },
+                "hypothetical": {
+                  "flow": "private-helper",
+                  "focus": [
+                    "enter"
+                  ]
+                }
               }
             },
             {
@@ -1172,6 +1248,21 @@
                 "hypothetical": [
                   "helper"
                 ]
+              },
+              "flows": {
+                "written": {
+                  "flow": "as-written",
+                  "focus": [
+                    "open-claim",
+                    "claim-update"
+                  ]
+                },
+                "hypothetical": {
+                  "flow": "private-helper",
+                  "focus": [
+                    "helper-update"
+                  ]
+                }
               }
             },
             {
@@ -1187,6 +1278,25 @@
                 "hypothetical": [
                   "send-after-helper"
                 ]
+              },
+              "flows": {
+                "written": {
+                  "flow": "as-written",
+                  "focus": [
+                    "claim-result",
+                    "claimed",
+                    "send",
+                    "admit"
+                  ]
+                },
+                "hypothetical": {
+                  "flow": "private-helper",
+                  "focus": [
+                    "helper-update",
+                    "send",
+                    "admit"
+                  ]
+                }
               }
             },
             {
@@ -1202,6 +1312,22 @@
                 "hypothetical": [
                   "retention"
                 ]
+              },
+              "flows": {
+                "written": {
+                  "flow": "as-written",
+                  "focus": [
+                    "save-result",
+                    "store-result"
+                  ]
+                },
+                "hypothetical": {
+                  "flow": "private-helper",
+                  "focus": [
+                    "save-result",
+                    "store-result"
+                  ]
+                }
               }
             }
           ],
@@ -1229,7 +1355,14 @@
               "claim",
               "helper",
               "commit-fixture"
-            ]
+            ],
+            "flow": {
+              "flow": "private-helper",
+              "focus": [
+                "helper-update",
+                "send"
+              ]
+            }
           },
           "schedules": [
             {
@@ -1239,7 +1372,16 @@
               "code": [
                 "claim",
                 "concurrent-test"
-              ]
+              ],
+              "flow": {
+                "flow": "two-callers",
+                "focus": [
+                  "open-claim",
+                  "open-rival",
+                  "claim-update",
+                  "rival-update"
+                ]
+              }
             },
             {
               "title": "The claim fails or commit throws",
@@ -1248,7 +1390,14 @@
               "code": [
                 "claim",
                 "commit-fixture"
-              ]
+              ],
+              "flow": {
+                "flow": "interrupted",
+                "focus": [
+                  "claim-update",
+                  "claim-result"
+                ]
+              }
             },
             {
               "title": "The process stops after commit and before the Host call",
@@ -1258,7 +1407,14 @@
                 "claim",
                 "send",
                 "read-projection"
-              ]
+              ],
+              "flow": {
+                "flow": "interrupted",
+                "focus": [
+                  "claimed",
+                  "load"
+                ]
+              }
             },
             {
               "title": "The Host accepts the request and the reply gets lost",
@@ -1268,7 +1424,15 @@
                 "send",
                 "outcome",
                 "gateway-test"
-              ]
+              ],
+              "flow": {
+                "flow": "unconfirmed",
+                "focus": [
+                  "admit",
+                  "reply",
+                  "answer"
+                ]
+              }
             },
             {
               "title": "The reply is valid, but saving it fails",
@@ -1277,7 +1441,14 @@
               "code": [
                 "retention",
                 "read-projection"
-              ]
+              ],
+              "flow": {
+                "flow": "unconfirmed",
+                "focus": [
+                  "save-result",
+                  "load"
+                ]
+              }
             }
           ]
         },
@@ -1289,7 +1460,16 @@
             "claim",
             "read-projection",
             "concurrent-test"
-          ]
+          ],
+          "flow": {
+            "flow": "two-callers",
+            "focus": [
+              "open-claim",
+              "open-rival",
+              "claim-update",
+              "rival-update"
+            ]
+          }
         },
         "check": {
           "prompt": "The fake Host accepts the request, but a fault rolls back the write that saves the answer. The row still says SUBMITTING at version 8. What should the app show, and what can it safely do next?",
@@ -1300,7 +1480,14 @@
               "code": [
                 "outcome",
                 "read-projection"
-              ]
+              ],
+              "flow": {
+                "flow": "as-written",
+                "focus": [
+                  "answer",
+                  "store-result"
+                ]
+              }
             },
             {
               "text": "Show UNCERTAIN, prevent another send for this approval, and check what happened using evidence the caller is authorized to read.",
@@ -1308,7 +1495,14 @@
               "code": [
                 "outer-transaction",
                 "read-projection"
-              ]
+              ],
+              "flow": {
+                "flow": "unconfirmed",
+                "focus": [
+                  "claimed",
+                  "load"
+                ]
+              }
             },
             {
               "text": "Send the request again with the same interaction key and rely on the Host to recognize the duplicate.",
@@ -1316,7 +1510,14 @@
               "code": [
                 "send",
                 "gateway-test"
-              ]
+              ],
+              "flow": {
+                "flow": "send-again",
+                "focus": [
+                  "send",
+                  "admit"
+                ]
+              }
             }
           ],
           "correct": 1,
@@ -1327,6 +1528,14 @@
             "read-projection",
             "gateway-test"
           ],
+          "flow": {
+            "flow": "unconfirmed",
+            "focus": [
+              "admit",
+              "save-result",
+              "load"
+            ]
+          },
           "limits": {
             "items": [
               "In the concurrent approval test, caller B starts after A reaches the fake Host. The test checks that B can’t submit the row again once the claim is visible. The two callers never both read READY first, and the test doesn’t switch pool settings or run the private helper.",
@@ -1348,7 +1557,14 @@
             "code": [
               "concurrent-test",
               "gateway-test"
-            ]
+            ],
+            "flow": {
+              "flow": "two-callers",
+              "focus": [
+                "open-rival",
+                "rival-update"
+              ]
+            }
           },
           "choices": [
             {
@@ -1368,7 +1584,14 @@
             "text": "Would you merge the change? Say what would change your mind. Pause both callers where you need to control the order. Record the writer connection, row version and update count, then when commit returns, when transport starts, how many calls arrive and what the database keeps. A fresh read while the fake Host waits shows the claim is visible then. The commit and transport timestamps show which came first. Force one rollback before sending and one after the Host accepts.",
             "code": [
               "commit-fixture"
-            ]
+            ],
+            "flow": {
+              "flow": "private-helper",
+              "focus": [
+                "helper-update",
+                "send"
+              ]
+            }
           }
         },
         "code": {
@@ -1512,7 +1735,14 @@
               "code": [
                 "authority",
                 "outer-transaction"
-              ]
+              ],
+              "reveal": {
+                "flow": "as-written",
+                "focus": [
+                  "call",
+                  "enter"
+                ]
+              }
             },
             {
               "title": "Commit the claim before calling the Host",
@@ -1520,7 +1750,16 @@
               "code": [
                 "claim",
                 "send"
-              ]
+              ],
+              "reveal": {
+                "flow": "as-written",
+                "focus": [
+                  "claim-update",
+                  "claim-result",
+                  "claimed",
+                  "send"
+                ]
+              }
             },
             {
               "title": "Save the result in a second transaction",
@@ -1528,7 +1767,14 @@
               "code": [
                 "retention",
                 "read-projection"
-              ]
+              ],
+              "reveal": {
+                "flow": "unconfirmed",
+                "focus": [
+                  "save-result",
+                  "load"
+                ]
+              }
             }
           ],
           "findings": [
@@ -1541,7 +1787,16 @@
                 "claim",
                 "send",
                 "retention"
-              ]
+              ],
+              "reveal": {
+                "flow": "as-written",
+                "focus": [
+                  "enter",
+                  "claim-update",
+                  "send",
+                  "store-result"
+                ]
+              }
             },
             {
               "kind": "concern",
@@ -1550,7 +1805,13 @@
               "code": [
                 "claim",
                 "helper"
-              ]
+              ],
+              "reveal": {
+                "flow": "private-helper",
+                "focus": [
+                  "helper-update"
+                ]
+              }
             },
             {
               "kind": "tradeoff",
@@ -1559,7 +1820,15 @@
               "code": [
                 "claim",
                 "send"
-              ]
+              ],
+              "reveal": {
+                "flow": "as-written",
+                "focus": [
+                  "claim-update",
+                  "claimed",
+                  "send"
+                ]
+              }
             },
             {
               "kind": "unproven",
@@ -1568,7 +1837,15 @@
               "code": [
                 "concurrent-test",
                 "commit-fixture"
-              ]
+              ],
+              "reveal": {
+                "flow": "private-helper",
+                "focus": [
+                  "helper-update",
+                  "send",
+                  "admit"
+                ]
+              }
             }
           ],
           "unverified": "We haven’t run the proposed test here. To call this a verified defect, reproduce a case where the Host gets the request before the claim commits.",
@@ -1583,7 +1860,15 @@
                 "outer-transaction",
                 "claim",
                 "send"
-              ]
+              ],
+              "reveal": {
+                "flow": "as-written",
+                "focus": [
+                  "enter",
+                  "claim-update",
+                  "send"
+                ]
+              }
             },
             {
               "letter": "O",
@@ -1594,7 +1879,14 @@
               "code": [
                 "manager",
                 "send"
-              ]
+              ],
+              "reveal": {
+                "flow": "as-written",
+                "focus": [
+                  "open-claim",
+                  "send"
+                ]
+              }
             },
             {
               "letter": "L",
@@ -1604,7 +1896,14 @@
               "judgment": "This change moves code into a private method on the same class. There’s no subtype to substitute here. Compare the actual behavior of both call paths in the refactor review.",
               "code": [
                 "helper"
-              ]
+              ],
+              "reveal": {
+                "flow": "private-helper",
+                "focus": [
+                  "enter",
+                  "helper-update"
+                ]
+              }
             },
             {
               "letter": "I",
@@ -1614,7 +1913,13 @@
               "judgment": "A look at approve() alone won’t tell you. Pick a client and the interface it uses. See which methods the client really needs before suggesting a narrower interface.",
               "code": [
                 "adapter"
-              ]
+              ],
+              "reveal": {
+                "flow": "as-written",
+                "focus": [
+                  "call"
+                ]
+              }
             },
             {
               "letter": "D",
@@ -1625,7 +1930,14 @@
               "code": [
                 "manager",
                 "claim"
-              ]
+              ],
+              "reveal": {
+                "flow": "as-written",
+                "focus": [
+                  "open-claim",
+                  "claim-update"
+                ]
+              }
             }
           ],
           "proof": [
@@ -1635,7 +1947,14 @@
               "text": "The test holds caller A at the fake Host, then starts caller B. By then A has already committed the claim. To see what happens when both callers read READY, you’ll need a test that pauses them before either update.",
               "code": [
                 "concurrent-test"
-              ]
+              ],
+              "reveal": {
+                "flow": "two-callers",
+                "focus": [
+                  "open-rival",
+                  "rival-update"
+                ]
+              }
             },
             {
               "kind": "test-source",
@@ -1643,7 +1962,15 @@
               "text": "The gateway test counts one HTTP attempt when the response is ambiguous. That tells you what the gateway sent in this fixture. Whether the real Host accepted or deduplicated anything needs separate evidence.",
               "code": [
                 "gateway-test"
-              ]
+              ],
+              "reveal": {
+                "flow": "unconfirmed",
+                "focus": [
+                  "send",
+                  "admit",
+                  "answer"
+                ]
+              }
             },
             {
               "kind": "proposed-test",
@@ -1651,7 +1978,16 @@
               "text": "In an isolated test, turn off auto-commit for the writer. Pause both callers after they read READY. Let them try the update, hold the sender at the fake Host and read the row from another connection. Record when commit returns, what happens to the losing caller and how many requests reach the Host.",
               "code": [
                 "commit-fixture"
-              ]
+              ],
+              "reveal": {
+                "flow": "two-callers",
+                "focus": [
+                  "open-claim",
+                  "open-rival",
+                  "claim-update",
+                  "rival-update"
+                ]
+              }
             }
           ],
           "alternatives": [
@@ -1664,6 +2000,16 @@
                 "claim",
                 "send"
               ],
+              "reveal": {
+                "flow": "as-written",
+                "focus": [
+                  "open-claim",
+                  "claim-update",
+                  "claim-result",
+                  "claimed",
+                  "send"
+                ]
+              },
               "decision": "Why is the longer method worth keeping? What evidence would make you move the update later?"
             },
             {
@@ -1675,6 +2021,13 @@
                 "helper",
                 "send-after-helper"
               ],
+              "reveal": {
+                "flow": "private-helper",
+                "focus": [
+                  "helper-update",
+                  "send"
+                ]
+              },
               "decision": "Why could the current tests pass? What would you need to see to reject the change?"
             },
             {
@@ -1685,6 +2038,15 @@
               "code": [
                 "managed-claim"
               ],
+              "reveal": {
+                "flow": "as-written",
+                "focus": [
+                  "open-claim",
+                  "claim-update",
+                  "claim-result",
+                  "claimed"
+                ]
+              },
               "decision": "Who owns the commit in this version? How would you check the wiring and what happens on failure before merging?"
             }
           ],

@@ -1,0 +1,720 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "gcp-platform-engineering",
+  "module": "G01",
+  "slug": "g01-workload-selection",
+  "title": "Workload selection and GKE",
+  "principle": "A runtime, a Pod status and a network path each earn a claim from the evidence behind it, never from a demo that returned 200.",
+  "gate": "Can you say why a 200 in a demo does not qualify a runtime, why a Ready Pod does not prove its dependency is up, and why a healthy Pod can still be unreachable, before you open any GKE or Kubernetes mechanics? State what each claim needs first. The mechanics then show which obligation each object satisfies and what proves it worked.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "How does a platform team give product teams a supported workload contract, and know what each runtime, Pod and network path is actually entitled to claim?",
+      "paragraphs": [
+        "The answer starts with what the workload needs, not with a product. A stateless API has a contract, and a runtime is a candidate that has to qualify against it.",
+        "Once the workload runs, the same discipline applies to what the platform reports about it. A status is a claim, and it is only as strong as the observation behind it.",
+        "That is how a team can offer a supported workload contract instead of leaving every product team to operate a bespoke cluster."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "A teammate proposes running the settlement service on GKE. Before anyone builds that, you are asked a plain question: does this stateless API truly need Kubernetes?",
+        "If the answer is yes, the workload then has to run, report its own state honestly, and be reachable by its clients. Each of those is a separate claim, and each has its own way of looking right while being wrong."
+      ],
+      "distinctions": [
+        {
+          "term": "Returns 200",
+          "text": "does not mean the runtime fits. Both runtimes can answer in a demo with very different operations and scaling burdens."
+        },
+        {
+          "term": "Answers /healthz",
+          "text": "does not mean the required dependency is available."
+        },
+        {
+          "term": "Pod is Ready",
+          "text": "does not mean clients can reach it. Every Pod can be Ready while client connections time out."
+        }
+      ],
+      "closing": "What each of those words means comes from the contract that governs its boundary, and the evidence that contract requires."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing the mechanism",
+      "items": [
+        {
+          "id": "workload-contract",
+          "name": "Workload contract",
+          "obligation": "Give every candidate runtime the same description of the workload",
+          "dispositions": [
+            "Shared by both profiles",
+            "Differs between profiles",
+            "Incomplete"
+          ],
+          "owner": "The platform team that offers the supported workload contract.",
+          "input": "The stateless API's requirements, as the product team declares them.",
+          "evidence": "The one contract, run through a candidate GKE profile and a candidate Cloud Run profile.",
+          "policy": "The supported workload contract."
+        },
+        {
+          "id": "runtime-selection",
+          "name": "Runtime selection",
+          "obligation": "Decide whether each candidate runtime qualifies for the workload",
+          "dispositions": [
+            "Qualifies",
+            "fails",
+            "undecided"
+          ],
+          "owner": "The author of the decision record, answerable to the platform team.",
+          "input": "The comparison of operational controls, startup, request patterns and expected cost for each profile.",
+          "evidence": "An ADR stating why each runtime qualifies or fails, with missing measurements called out.",
+          "policy": "The selection criteria the decision record states for each comparison."
+        },
+        {
+          "id": "readiness",
+          "name": "Pod readiness",
+          "obligation": "Report a Pod's readiness no further than its observations reach",
+          "dispositions": [
+            "Ready",
+            "not ready",
+            "starting"
+          ],
+          "owner": "The platform that runs the Pod, for what it observes, and the service team, for what its probes ask.",
+          "input": "The Pod's resource requests, its image pull, its scheduling outcome, and its readiness and startup probe observations.",
+          "evidence": "A time-ordered event sequence and the probe observations.",
+          "policy": "The readiness and startup probes the workload declares."
+        },
+        {
+          "id": "status",
+          "name": "User-facing status",
+          "obligation": "Tell the user only what the observations support",
+          "dispositions": [
+            "Available",
+            "starting",
+            "dependency unavailable"
+          ],
+          "owner": "The service team, which words the status the user sees.",
+          "input": "The Pod's readiness disposition and the state of its required dependency.",
+          "evidence": "The event sequence and probe observations the status rests on.",
+          "policy": "The status wording the service declares for each observation."
+        },
+        {
+          "id": "routing",
+          "name": "Service routing",
+          "obligation": "Show how a client's request reaches a Pod",
+          "dispositions": [
+            "Routed",
+            "unrouted",
+            "unresolved"
+          ],
+          "owner": "The team that owns the Service and the ingress or gateway in front of it.",
+          "input": "A client request, and the DNS name, ingress or gateway, Service selectors and endpoints that carry it.",
+          "evidence": "A request path diagram that names each hop from the client to the Pod.",
+          "policy": "The Service, DNS and ingress or gateway configuration."
+        },
+        {
+          "id": "isolation",
+          "name": "Network isolation",
+          "obligation": "Allow only the connections the NetworkPolicy declares",
+          "dispositions": [
+            "Allowed",
+            "denied"
+          ],
+          "owner": "The team that owns the NetworkPolicy.",
+          "input": "A connection attempt toward the Pod.",
+          "evidence": "A negative fixture that isolates the failing boundary.",
+          "policy": "The NetworkPolicy."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal state vocabulary. The platform team and the service team determine the actual vocabulary, the obligations and the evidence each requires.",
+      "diagram": "g01-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "G01.1",
+          "unit": "G01.1",
+          "title": "Choose the runtime for a stateless API",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Does this service truly need Kubernetes?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A teammate proposes GKE for a stateless API. You have to say whether GKE qualifies, and whether Cloud Run does, without choosing by fashion."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The workload contract owns the description of the workload, and it gives both candidate runtimes that same description. Runtime selection owns the decision, and it decides from four comparisons: operational controls, startup, request patterns and expected cost."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Both runtimes can return 200 during a demo. The demo says the API answers. It says nothing about the operations and scaling burden each runtime puts on your team."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Compare both runtimes against one workload contract, and record why each qualifies or fails."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The workload contract's disposition supplies runtime selection with its one input. Selection's disposition for each runtime then supplies the decision record, and a comparison with no measurement leaves that runtime undecided on it."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Same contract, two profiles",
+                  "prompt": "Run the same workload contract through a candidate GKE profile and a candidate Cloud Run profile. Compare operational controls, startup, request patterns and expected cost.",
+                  "expected": [
+                    "Each runtime has a recorded reason that it qualifies or fails, taken from those four comparisons and not from the 200.",
+                    "Every comparison without a measurement is named as missing."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A comparison with no measurement",
+                  "prompt": "Ask the decision record to qualify a runtime on a comparison nobody has measured.",
+                  "expected": [
+                    "The record does not qualify the runtime on that comparison. It calls the measurement out as missing, and the runtime stays undecided on it."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "shared-contract",
+                    "selection-evidence"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "GKE Autopilot, GKE Standard and Cloud Run as profiles of one contract",
+                  "satisfies": [
+                    "shared-contract",
+                    "selection-evidence"
+                  ],
+                  "paragraphs": [
+                    "The mechanisms this lesson compares are GKE Autopilot, GKE Standard and Cloud Run. Each one is a profile: a way of running the one workload contract that you can then compare with the others.",
+                    "Google's overview describes Autopilot as the mode in which Google manages your nodes, scaling and security settings, and provisions compute from your Kubernetes manifests. Its resource and workload constraints belong in the GKE profile you run the contract through.",
+                    "The overview cannot tell you your workload's SLO, its cost, or whether it needs Kubernetes. Those come from your measurements and from the decision record. No published reference is attached to this lesson for Cloud Run, so its profile rests on what you measure."
+                  ],
+                  "evidence": "The ADR names, for each runtime, the comparison that qualified or failed it, and lists every measurement that was not taken.",
+                  "references": [
+                    "gke-autopilot"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "demo-200-only",
+                    "runtime-fails-comparison"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say why a runtime qualifies or fails from stated comparisons, and which measurements are still missing."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "G01.2",
+          "unit": "G01.2",
+          "title": "A Pod that never becomes Ready",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What does Kubernetes know, and what does it not know?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A Pod never becomes Ready, or its process answers `/healthz` while a dependency it requires is unavailable. Either way, the user should be told the truth."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Pod readiness owns the claim that the Pod is Ready. It may admit the Pod's resource requests, its image pull, its scheduling outcome, and its readiness and startup probe observations, and it may claim no more than those show."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A probe answers the question it is asked. If the question is only whether the process responds, a passing probe says that and nothing about the dependency behind it."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Produce a user-facing status that matches the time-ordered observations."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Pod readiness supplies its disposition to the user-facing status, and the state of the required dependency supplies the rest. The status boundary words what the user sees from those two, and it does not report the service as available when the dependency is not."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Read the Pod in time order",
+                  "prompt": "Inspect the Pod's resource requests, its image pull, its scheduling, and its readiness and startup probes. Put what you find in time order.",
+                  "expected": [
+                    "A time-ordered event sequence shows the step the Pod stopped at, and the probe observations show what each probe saw."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A delayed dependency",
+                  "prompt": "Introduce a delayed dependency without changing the API contract, while the process still answers `/healthz`.",
+                  "expected": [
+                    "The probe observations and the dependency's state appear as separate observations, and the event sequence shows when each occurred.",
+                    "The user-facing status reports the dependency as unavailable. It does not report the service as available because `/healthz` answered."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "probe-truth",
+                    "status-truth"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Reading the Pod's lifecycle in order",
+                  "satisfies": [
+                    "probe-truth",
+                    "status-truth"
+                  ],
+                  "paragraphs": [
+                    "You inspect the Pod in the order the brief lists: its resource requests, its image pull, its scheduling, and then its readiness and startup probes. Each step leaves an event or an observation with a time, so the sequence shows where the Pod is waiting.",
+                    "`/healthz` is an endpoint the service chooses to answer, and what it checks is the service's decision. That is why the dependency delay is injected without touching the API contract: the only change is what the dependency does, so any difference you see comes from it.",
+                    "Google's best-practices page groups published GKE guidance, including operations and reliability. It supports design considerations. It does not show that your Pod or your cluster is resilient."
+                  ],
+                  "evidence": "The event sequence is ordered by time, the probe observations are recorded beside it, and the status text names the observation it rests on.",
+                  "references": [
+                    "gke-best-practices"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "pod-never-ready",
+                    "dependency-delayed",
+                    "healthz-answers-dependency-down"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say what a Pod's observations establish, what they do not, and which status the evidence lets you give the user."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "G01.3",
+          "unit": "G01.3",
+          "title": "Service routing and isolation",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Why can a healthy Pod still be unreachable?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Every Pod is Ready, and client connections still time out."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Two boundaries sit between the client and the Pod. Service routing owns whether the DNS name, the ingress or gateway, and the Service's selectors and endpoints lead the request to a Pod. Network isolation owns whether the NetworkPolicy lets the connection through."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A Ready Pod is evidence about the Pod. It is not evidence about either of those boundaries."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Locate the one boundary that stops the request, by changing one selector or one policy at a time."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The request crosses service routing first, then network isolation. Each boundary's disposition says whether the next one is worth examining, so the request path is the order in which you ask them."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Trace the path",
+                  "prompt": "Trace the request from the client through DNS, the ingress or gateway, the Service's selectors and endpoints, and the NetworkPolicy. Draw each hop.",
+                  "expected": [
+                    "A request path diagram names each hop and the object that decides it."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "One change at a time",
+                  "prompt": "Change one Service selector, then restore it and change one NetworkPolicy. Never change both together.",
+                  "expected": [
+                    "Each change moves the failure to one named boundary while the Pods stay Ready.",
+                    "A negative fixture for each isolates its boundary on its own."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "path-trace",
+                    "one-change-fixture"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Selectors, endpoints, DNS and NetworkPolicy, one change at a time",
+                  "satisfies": [
+                    "path-trace",
+                    "one-change-fixture"
+                  ],
+                  "paragraphs": [
+                    "You trace these objects: the Service's selectors and endpoints, DNS, the ingress or gateway, and the NetworkPolicy. Each is a place where the request can stop while the Pod itself stays healthy.",
+                    "Changing one selector or one policy at a time keeps the experiment readable. If the request fails after exactly one change, the boundary that change belongs to is where it failed."
+                  ],
+                  "evidence": "The request path diagram marks the hop where the request stopped, and the negative fixture for that hop fails on its own.",
+                  "references": [
+                    "gke-best-practices"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "ready-but-timeout",
+                    "selector-changed",
+                    "policy-changed"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to name the boundary that stops a request and to show it with a negative fixture that changes one thing."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-g01",
+        "realizes": {
+          "client": "client",
+          "ingress": "routing",
+          "service": "routing",
+          "network-policy": "isolation",
+          "pod": "readiness",
+          "dependency": "dependency",
+          "gke": "runtime-selection",
+          "contract": "workload-contract",
+          "cloud-run": "runtime-selection"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Decide a workload's runtime from evidence",
+      "name": "Qualify a runtime on stated comparisons",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a stateless API's workload contract, a candidate GKE profile and a candidate Cloud Run profile"
+        },
+        {
+          "keyword": "When",
+          "text": "the same workload contract is run through both profiles"
+        },
+        {
+          "keyword": "Then",
+          "text": "the decision record states why each runtime qualifies or fails"
+        },
+        {
+          "keyword": "And",
+          "text": "every comparison without a measurement is called out as missing"
+        }
+      ],
+      "paragraphs": [
+        "The scenario ends at the decision record. The next two scenarios ask the same kind of question about a workload that runs on GKE: what its status may claim, and which boundary stops a request."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Workload selection and GKE laboratory",
+      "slug": "g01-workload-selection-laboratory",
+      "lede": "You run the same circuit under different conditions and read which boundary decides each one.",
+      "paragraphs": [
+        "Each exercise uses the same boundaries. What varies is the condition you inject, the boundary that decides it, and the evidence that boundary requires.",
+        "A condition passes when the boundary produced the disposition its contract requires and the evidence supports it. Uncertainty and refusal can be the correct result."
+      ],
+      "fixture": "A stateless API for the Retail Settlement & Reconciliation case, described by one workload contract and run through a candidate GKE profile and a candidate Cloud Run profile. On GKE it runs as a Pod behind an ingress or gateway and a Service, with one required dependency.",
+      "conditions": [
+        {
+          "id": "demo-200-only",
+          "condition": "Both runtimes return 200 in a demo, and nothing else is measured",
+          "observable": "Neither runtime qualifies on the 200, and each missing measurement is called out",
+          "boundary": "runtime-selection",
+          "disposition": "undecided",
+          "proof": [
+            "selection-evidence"
+          ],
+          "taught": "G01.1"
+        },
+        {
+          "id": "runtime-fails-comparison",
+          "condition": "One runtime fails one of the four comparisons",
+          "observable": "The decision record states which comparison failed it and the measurement behind it",
+          "boundary": "runtime-selection",
+          "disposition": "fails",
+          "proof": [
+            "selection-evidence",
+            "shared-contract"
+          ],
+          "taught": "G01.1"
+        },
+        {
+          "id": "pod-never-ready",
+          "condition": "The Pod never becomes Ready",
+          "observable": "The event sequence names the step the Pod stopped at: its resource requests, its image pull, its scheduling or a probe",
+          "boundary": "readiness",
+          "disposition": "not ready",
+          "proof": [
+            "probe-truth"
+          ],
+          "taught": "G01.2"
+        },
+        {
+          "id": "dependency-delayed",
+          "condition": "The required dependency is delayed and the API contract is unchanged",
+          "observable": "The event sequence and the probe observations show when the Pod was waiting",
+          "boundary": "readiness",
+          "disposition": "starting",
+          "proof": [
+            "probe-truth",
+            "status-truth"
+          ],
+          "taught": "G01.2"
+        },
+        {
+          "id": "healthz-answers-dependency-down",
+          "condition": "The process answers /healthz while its required dependency is unavailable",
+          "observable": "The status reports the dependency as unavailable, and the answer from /healthz is not taken as proof that it is up",
+          "boundary": "status",
+          "disposition": "dependency unavailable",
+          "proof": [
+            "status-truth"
+          ],
+          "taught": "G01.2"
+        },
+        {
+          "id": "ready-but-timeout",
+          "condition": "All Pods are Ready but client connections time out",
+          "observable": "The request path locates the boundary that stops the request, and the Pods' readiness is not offered as the answer",
+          "boundary": "routing",
+          "disposition": "unresolved",
+          "proof": [
+            "path-trace"
+          ],
+          "taught": "G01.3"
+        },
+        {
+          "id": "selector-changed",
+          "condition": "One Service selector is changed",
+          "observable": "The request path marks the Service hop where the client no longer reaches a Pod, and the Pods stay Ready",
+          "boundary": "routing",
+          "disposition": "unrouted",
+          "proof": [
+            "path-trace",
+            "one-change-fixture"
+          ],
+          "taught": "G01.3"
+        },
+        {
+          "id": "policy-changed",
+          "condition": "One NetworkPolicy is changed",
+          "observable": "A negative fixture isolates the NetworkPolicy as the failing boundary, and the Pods stay Ready",
+          "boundary": "isolation",
+          "disposition": "denied",
+          "proof": [
+            "one-change-fixture"
+          ],
+          "taught": "G01.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is a change you make on purpose, one at a time: leave a measurement out of the comparison, delay the dependency, change one selector, or change one NetworkPolicy. Then you watch which boundary decides it and what the decision record or the status says.",
+          "Chaos engineering describes this as introducing variables that reflect real-world events and observing how the system responds."
+        ],
+        "references": [
+          "principles-of-chaos-engineering"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect the declared requirement and the observation that satisfies it.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "shared-contract",
+          "name": "Shared contract",
+          "text": "Every candidate runtime is evaluated against the same workload contract."
+        },
+        {
+          "id": "selection-evidence",
+          "name": "Selection evidence",
+          "text": "A runtime qualifies or fails on stated comparisons, and a missing measurement is called out rather than assumed."
+        },
+        {
+          "id": "probe-truth",
+          "name": "Probe truth",
+          "text": "A Pod's reported readiness claims no more than its probes and events observed."
+        },
+        {
+          "id": "status-truth",
+          "name": "Status truth",
+          "text": "The user-facing status is supported by the observations beside it, including the state of a required dependency."
+        },
+        {
+          "id": "path-trace",
+          "name": "Path trace",
+          "text": "A request path names every hop from the client to the Pod, and a failure is located at one boundary."
+        },
+        {
+          "id": "one-change-fixture",
+          "name": "One-change fixture",
+          "text": "Changing one selector or one policy at a time isolates the failing boundary, shown by a negative fixture."
+        }
+      ],
+      "paragraphs": [
+        "Nothing here has been run. The laboratory's receipts name the obligation, the fixture and the injected condition, and the observed disposition stays \"not run\" until a run fills it.",
+        "A published reference supports a claim about a technology. It cannot establish your workload's SLO, its cost, its need for Kubernetes, or that your cluster is secure or resilient. Those claims need your own measurements."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every condition will be anticipated when the contract is first written.",
+        "When you meet a new one, such as a runtime that fails a comparison the record did not list, a probe observation that no status wording covers, or a hop on the request path that no one owns, the team decides what it means for the supported workload contract.",
+        "The change goes through the same steps as any other: revise the contract, check the revision against the same proof obligations, then release it. A new condition should change the workload contract before it changes the way every product team runs its own cluster."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can choose a runtime from stated comparisons, say what a Pod's status does and does not establish, and locate the boundary that stops a request, with evidence for each claim.",
+      "measure": "The measure of success is not whether a demo returned 200. It is whether every claim about a runtime, a Pod and a network path is one its evidence supports."
+    }
+  ]
+}

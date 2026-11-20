@@ -14,6 +14,7 @@
  * workbench-service-inputs (each declared service's input rule as schema constraints, GD11).
  */
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { loadContent } from './load.js';
 
 /**
@@ -148,6 +149,20 @@ export const learningLabs = Object.freeze(fs.readdirSync(new URL('./workbench-le
   .filter((name) => name.endsWith('.json')).sort()
   .map((name) => Object.freeze((({ $schema, ...lab }) => lab)(loadContent(`workbench-learning-labs/${name}`))))
   .sort((a, b) => a.number.localeCompare(b.number)));
+
+/**
+ * The modules taught to the authoring standard (content/workbench-learning-module; designs/learning-studio/AUTHORING.md), one file a
+ * module, <course>-<module>.json: data the module page and its laboratory draw by kind, so a module changes, or a new one is added,
+ * without a code change. The loader (src/server/workbench/learning-admin.js) checks what each names.
+ * @type {readonly any[]}
+ */
+export const learningModules = Object.freeze(fs.readdirSync(new URL('./workbench-learning-modules/', import.meta.url))
+  .filter((name) => name.endsWith('.json')).sort()
+  .map((name) => Object.freeze({
+    ...(({ $schema, ...module }) => module)(loadContent(`workbench-learning-modules/${name}`)),
+    // The revision of the contract its laboratory's receipts cite: the file it is declared in, and the SHA-256 of that file's bytes.
+    source: Object.freeze({ file: `src/content/workbench-learning-modules/${name}`, digest: createHash('sha256').update(fs.readFileSync(new URL(`./workbench-learning-modules/${name}`, import.meta.url))).digest('hex') }),
+  })));
 
 /**
  * The course source the image retains for the Learning Studio's reader (content/workbench-learning-sources): each file's

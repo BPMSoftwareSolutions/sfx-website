@@ -1,0 +1,713 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "cross-language-engineering",
+  "module": "X01",
+  "slug": "x01-java-csharp-cross-apply",
+  "title": "Java and C# cross-apply",
+  "principle": "Two implementations keep the same rule when their observable outcomes match, even though their internals differ.",
+  "gate": "Can you explain why a C# service keeps commit-before-send before you know how its transaction is written? Say what must be true and what evidence would show it. Then the mechanics show how each language meets the obligation.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "How do you know a Java service and a C# service keep the same settlement promise, when their transaction syntax, proxies and context handling are different?",
+      "paragraphs": [
+        "A Java service commits each batch submission to its database before it calls the partner. A team wants a C# version that keeps the same promise.",
+        "The code will look different, and that is fine. What matters is that both versions commit before they send and reject the same bad input, and that you can show it by running both against the same inputs.",
+        "So the answer starts with the rule, not with either language. Each boundary owns an obligation, admits a defined input and needs evidence before it concludes. Each language then realizes the same boundary in its own way."
+      ],
+      "invariant": {
+        "title": "The portability invariant",
+        "terms": [
+          "Rule",
+          "Implementation",
+          "Evidence"
+        ],
+        "paragraphs": [
+          "A change in language does not silently change the meaning of admission or reconciliation. The rule stays fixed, and the implementation is free to vary.",
+          "What you compare across languages is the outcome each one produces for the same input, together with the evidence of the order in which it got there."
+        ]
+      }
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "In the shared Retail Settlement & Reconciliation case, a store submits a settlement batch. The service commits a local claim for the submission, and only then calls the partner.",
+        "Now the same service exists in Java and in C#. Some work also runs later, as a scheduled task, after the request that queued it has ended. Someone proposes keeping whichever implementation is faster."
+      ],
+      "distinctions": [
+        {
+          "term": "Same rule",
+          "text": "does not mean the same internals."
+        },
+        {
+          "term": "A valid session",
+          "text": "when work is queued does not mean the task is authorized when it runs."
+        },
+        {
+          "term": "Faster",
+          "text": "does not mean it has the same observable effect."
+        }
+      ],
+      "closing": "Each of those claims needs its own evidence, and each belongs to its own boundary."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before comparing the code",
+      "items": [
+        {
+          "id": "claim",
+          "name": "Local claim",
+          "obligation": "Commit the submission's claim before anything external happens",
+          "dispositions": [
+            "Committed",
+            "refused",
+            "unresolved"
+          ],
+          "owner": "The service that takes the submission, in whichever language it is written.",
+          "input": "A submission from an authorized caller that is valid under the batch contract.",
+          "evidence": "The committed claim, recorded before the partner call in the execution timeline.",
+          "policy": "The admission rule: only a valid, authorized submission is accepted."
+        },
+        {
+          "id": "send",
+          "name": "Partner send",
+          "obligation": "Call the partner only for a claim that has committed",
+          "dispositions": [
+            "Sent",
+            "withheld"
+          ],
+          "owner": "The service's integration with the partner.",
+          "input": "A committed claim for the submission.",
+          "evidence": "The commit that precedes the partner call, in each implementation's timeline.",
+          "policy": "The commit-before-send rule, which is the same in both languages."
+        },
+        {
+          "id": "authority",
+          "name": "Task authority",
+          "obligation": "Decide what authority a queued task still has when it runs",
+          "dispositions": [
+            "Admitted within scopes",
+            "refused",
+            "unresolved"
+          ],
+          "owner": "Each implementation's identity layer: the Spring Security context in Java, the ASP.NET Core principal in C#.",
+          "input": "A queued task, with whatever identity context was propagated to it and the scopes it asks for.",
+          "evidence": "A matrix of permitted scopes, and a negative test after sign-out.",
+          "policy": "The scope policy the matrix is written against."
+        },
+        {
+          "id": "parity",
+          "name": "Outcome parity",
+          "obligation": "Show that two implementations have the same observable effect",
+          "dispositions": [
+            "Same outcome",
+            "different outcome",
+            "unresolved"
+          ],
+          "owner": "The team that runs the shared fixtures against both implementations.",
+          "input": "The same contract fixtures, run in the Java embodiment and the C# embodiment.",
+          "evidence": "A canonical result for each fixture from each implementation.",
+          "policy": "The contract the fixtures come from, including what counts as the observable effect and the precision of its numbers."
+        },
+        {
+          "id": "performance",
+          "name": "Performance testimony",
+          "obligation": "Record how each implementation performs, separately, and only after parity holds",
+          "dispositions": [
+            "Recorded per target",
+            "withheld",
+            "unresolved"
+          ],
+          "owner": "The team that owns each implementation, for its own target.",
+          "input": "An implementation whose results already match the other's on the shared fixtures.",
+          "evidence": "Performance testimony for that target alone, never a claim about the other's internals.",
+          "policy": "The rule that performance is profiled separately and compared only after canonical parity."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a fixed vocabulary. The same boundaries apply in Java and in C#, and the business sets the real obligations and words.",
+      "diagram": "x01-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "X01.1",
+          "unit": "X01.1",
+          "title": "Same obligation, different transaction syntax",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Can Java and C# both protect commit-before-send?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A Java service commits each batch submission to its database before it calls the partner. You are asked to show that a C# service makes the same promise, using an explicit local-claim transaction in each language."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The local claim boundary owns this step, and the commit-before-send rule governs it: the partner call may follow only a committed claim."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The rule names an order, not a syntax. It promises nothing about identical internals, so each language may reach the commit in its own way as long as the partner call comes after it."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Call the partner only for a claim that has committed, in both implementations."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The committed claim is the outcome that supplies the send boundary. When the claim is refused or unresolved, the send is withheld."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Paired timeline",
+                  "prompt": "Run one valid submission through the Java implementation and the C# implementation, and record each one's execution timeline.",
+                  "expected": [
+                    "In both timelines the claim commits before the partner call.",
+                    "The outcomes are identical, although the internals are not."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Same bad input",
+                  "prompt": "Submit the same invalid batch to both implementations.",
+                  "expected": [
+                    "Both reject it, commit no claim and make no partner call."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Extraction",
+                  "prompt": "In one implementation, move the claim's work into a method that the advised method calls directly, then record the timeline again.",
+                  "expected": [
+                    "The timeline shows the partner call with no commit before it, so that implementation does not keep the rule. The contract requires the send to be withheld."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "commit-before-send",
+                    "advice-reached"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Interceptor and proxy behavior, and ambient context",
+                  "satisfies": [
+                    "commit-before-send",
+                    "advice-reached"
+                  ],
+                  "paragraphs": [
+                    "In each language you model the local claim as an explicit transaction. Then you account for what the runtime adds around it: interceptor and proxy behavior in the Java service, and ambient context in the C# service.",
+                    "In the Java service the transaction is advice applied around a call, so the work is inside the transaction only when the call passes through that advice. An extraction that stops the call from passing through it leaves the work outside the transaction, and the source can still look right.",
+                    "Because the rule names an order and not a syntax, you check the order. A paired execution timeline puts the two implementations' steps side by side, and an identical outcome corpus compares what each one produced."
+                  ],
+                  "evidence": "Each timeline shows the commit before the partner call, and both implementations produce the same outcomes on the corpus.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "same-bad-input",
+                    "extraction-bypass"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "That the same commit-before-send rule holds in both languages, shown by a paired timeline and a shared outcome corpus rather than by code that looks alike."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "X01.2",
+          "unit": "X01.2",
+          "title": "Identity across request and background work",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What authority survives a scheduled task?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A user submits a request, and part of the work is queued to run later as a scheduled task. By the time it runs, the user may have signed out."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The task authority boundary owns this step. It admits a task only for the scopes the policy permits at the moment the task runs."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A session that was valid when the work was queued is not the evidence. The Spring Security context and the ASP.NET Core principal each carry identity differently, so you compare how each one reaches background work."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Let a queued task use only the scopes it is still permitted to use when it runs."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "An admitted task supplies the claim boundary, which it may take within those scopes. A refused task supplies nothing."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Permitted scopes",
+                  "prompt": "In representative fixtures for both implementations, run a queued task while the user is still signed in, and record the scopes it can use.",
+                  "expected": [
+                    "A matrix lists the permitted scopes for each implementation."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "After sign-out",
+                  "prompt": "Sign the user out, then let the queued task run in both fixtures.",
+                  "expected": [
+                    "Each implementation refuses the task as no longer authorized, and the negative test records it."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "authority-at-run"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Security context and principal across a task boundary",
+                  "satisfies": [
+                    "authority-at-run"
+                  ],
+                  "paragraphs": [
+                    "The Java fixture reads authority from the Spring Security context, and the C# fixture reads it from the ASP.NET Core principal. Run both in representative fixtures instead of assuming that a request's identity follows the work.",
+                    "The matrix of permitted scopes shows what each implementation lets the task do. The negative test after sign-out shows whether the task still runs. A matrix without that test does not show that authority ends."
+                  ],
+                  "evidence": "The matrix lists the permitted scopes for each implementation, and the sign-out test shows the task refused in both.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "task-in-session",
+                    "task-after-sign-out"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "That authority is decided again when the task runs, and which scopes survive in each language."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "X01.3",
+          "unit": "X01.3",
+          "title": "Compare first, then optimize",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Do two services have the same observable effect?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "One of the two services is faster, and a teammate wants to adopt it. Before speed matters, you need to know whether both services do the same thing."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The outcome parity boundary owns the comparison. It concludes that two implementations have the same outcome only when their canonical results match, including the precision of any number the contract defines."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The performance testimony boundary comes second. It records each target's measurements separately."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Establish canonical result parity before recording any performance testimony."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A same-outcome result supplies the performance boundary. A different outcome supplies nothing to it, because an implementation that differs has no testimony worth comparing."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Shared fixtures",
+                  "prompt": "Run the same contract fixtures in the Java embodiment and the C# embodiment, and compare the canonical results.",
+                  "expected": [
+                    "Every fixture produces the same canonical result in both."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Numeric precision",
+                  "prompt": "Add a fixture whose number the contract defines to a stated precision, and run it against both implementations.",
+                  "expected": [
+                    "A result that loses precision is reported as a different outcome, however quickly the service answered."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Performance first",
+                  "prompt": "Offer a performance measurement for one implementation before parity has been shown.",
+                  "expected": [
+                    "The measurement is withheld until parity holds. Once recorded, it is testimony for that target only."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "outcome-parity",
+                    "exact-values",
+                    "target-testimony"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Contract fixtures in, canonical results out",
+                  "satisfies": [
+                    "outcome-parity",
+                    "exact-values",
+                    "target-testimony"
+                  ],
+                  "paragraphs": [
+                    "Each language embodiment runs the same contract fixtures, and each answer becomes a canonical result before anyone compares it. Comparing canonical results rather than objects or log lines is what lets the internals differ.",
+                    "A number that loses precision still produces an answer, so only a fixture that carries such a number can show the loss.",
+                    "Profiling is a separate step. Each implementation is profiled on its own, and its figures are testimony about that target, not evidence that the two behave the same."
+                  ],
+                  "evidence": "The canonical results match fixture by fixture, and each performance figure names the one target it was measured on.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "same-corpus",
+                    "precision-loss",
+                    "faster-first"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "That you compared results before you compared speed, and that every performance figure names the target it describes."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-x01",
+        "realizes": {
+          "user": "user",
+          "service": "claim",
+          "claim": "claim",
+          "effect": "send",
+          "task": "task",
+          "scopes": "authority"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Keep one settlement rule across a Java service and a C# service",
+      "name": "Show that both implementations commit before they send",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a Java implementation and a C# implementation of the batch submission, and one set of contract fixtures"
+        },
+        {
+          "keyword": "When",
+          "text": "both run every fixture and each records its execution timeline"
+        },
+        {
+          "keyword": "Then",
+          "text": "each timeline shows the claim committed before the partner call"
+        },
+        {
+          "keyword": "And",
+          "text": "the canonical result for every fixture is the same in both implementations"
+        },
+        {
+          "keyword": "And",
+          "text": "every difference that remains has a recorded reason for accepting it"
+        }
+      ],
+      "paragraphs": [
+        "The scenario asks for evidence of the rule, not for similar code. Each implementation keeps its own transaction syntax, context handling and performance profile."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Cross-language laboratory",
+      "slug": "x01-java-csharp-cross-apply-laboratory",
+      "lede": "You run the same circuit through a Java and a C# implementation under different conditions.",
+      "paragraphs": [
+        "Each condition uses the same boundaries. What varies is the input, the context the work runs in and the evidence you collect.",
+        "A condition passes when the boundary that owns it produces the disposition its contract requires and the evidence supports that conclusion. Refusing, withholding and reporting a difference can be the correct result."
+      ],
+      "fixture": "A settlement batch submission for the Retail Settlement & Reconciliation case, run through the Java service and the C# service with the same contract fixtures.",
+      "conditions": [
+        {
+          "id": "same-bad-input",
+          "condition": "The same invalid batch goes to both implementations",
+          "observable": "Both reject it, with no claim committed and no partner call",
+          "boundary": "claim",
+          "disposition": "refused",
+          "proof": [
+            "commit-before-send",
+            "outcome-parity"
+          ],
+          "taught": "X01.1"
+        },
+        {
+          "id": "extraction-bypass",
+          "condition": "An extraction bypasses the advised transaction in one implementation",
+          "observable": "The paired timeline shows the partner call with no commit before it",
+          "boundary": "send",
+          "disposition": "withheld",
+          "proof": [
+            "commit-before-send",
+            "advice-reached"
+          ],
+          "taught": "X01.1"
+        },
+        {
+          "id": "task-in-session",
+          "condition": "A queued task runs while the user is still signed in",
+          "observable": "The matrix shows the scopes the task may use in each implementation",
+          "boundary": "authority",
+          "disposition": "Admitted within scopes",
+          "proof": [
+            "authority-at-run"
+          ],
+          "taught": "X01.2"
+        },
+        {
+          "id": "task-after-sign-out",
+          "condition": "A queued task runs after the user has signed out",
+          "observable": "The task is refused in both implementations, and the negative test records it",
+          "boundary": "authority",
+          "disposition": "refused",
+          "proof": [
+            "authority-at-run"
+          ],
+          "taught": "X01.2"
+        },
+        {
+          "id": "same-corpus",
+          "condition": "Both implementations run the same contract fixtures",
+          "observable": "Every fixture has the same canonical result in both",
+          "boundary": "parity",
+          "disposition": "Same outcome",
+          "proof": [
+            "outcome-parity"
+          ],
+          "taught": "X01.3"
+        },
+        {
+          "id": "precision-loss",
+          "condition": "The faster implementation loses numeric precision",
+          "observable": "The canonical result differs on the fixture that carries the number",
+          "boundary": "parity",
+          "disposition": "different outcome",
+          "proof": [
+            "outcome-parity",
+            "exact-values"
+          ],
+          "taught": "X01.3"
+        },
+        {
+          "id": "faster-first",
+          "condition": "A performance figure arrives before parity has been shown",
+          "observable": "No figure is recorded as testimony until parity holds",
+          "boundary": "performance",
+          "disposition": "withheld",
+          "proof": [
+            "target-testimony"
+          ],
+          "taught": "X01.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is something you cause on purpose in both implementations: submit the same invalid batch, move the claim's work behind a direct call, run the queued task after a sign-out, add a fixture whose number needs its precision, or offer a measurement before the results agree.",
+          "Then you read which boundary decided it. The timeline answers the order of commit and send, the matrix answers the scopes, and the canonical results answer whether the two services have the same observable effect."
+        ],
+        "references": []
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect what each implementation is required to do and what each one did.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "commit-before-send",
+          "name": "Commit before send",
+          "text": "The partner call follows a committed claim in both implementations, and a claim that does not commit produces no call."
+        },
+        {
+          "id": "advice-reached",
+          "name": "Advice reached",
+          "text": "Every path to the claim passes through the transaction the implementation declares, so no extraction leaves the work outside it."
+        },
+        {
+          "id": "authority-at-run",
+          "name": "Authority at run time",
+          "text": "A queued task acts only on authority that is still valid when it runs, and it is refused after sign-out."
+        },
+        {
+          "id": "outcome-parity",
+          "name": "Outcome parity",
+          "text": "Both implementations produce the same canonical result for every shared fixture."
+        },
+        {
+          "id": "exact-values",
+          "name": "Exact values",
+          "text": "A number the contract defines keeps its defined precision in every implementation."
+        },
+        {
+          "id": "target-testimony",
+          "name": "Target testimony",
+          "text": "A performance figure names the one target it describes, and it is recorded only after parity holds."
+        }
+      ],
+      "paragraphs": [
+        "Reading the source shows what each implementation says. Only an executed timeline shows the order in which it acted, and only the shared fixtures show that the outcomes match.",
+        "Nothing in this module is a run. A receipt for any condition names the contract revision, the implementation revision, the fixture and the observation point, and a field nothing has established says so."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every difference between the two services will be anticipated. When you find a new one, such as another place where a runtime wraps, moves or defers a call, the team decides what it means for the rule.",
+        "The response might be a new fixture in the shared corpus, a changed rule, or a recorded decision to accept the difference with its reason.",
+        "The change follows the same lifecycle: revise the declaration, verify both implementations against it, and release it. The rule does not bend to suit one language."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can show whether two implementations keep the same rule by running both against the same inputs, and you can justify each difference you accept.",
+      "measure": "The measure of success is not that the two codebases look alike. It is that both commit before they send, reject the same bad input and produce the same results, and that every difference you accept has a reason."
+    }
+  ]
+}

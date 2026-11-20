@@ -1,0 +1,751 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "gcp-platform-engineering",
+  "module": "G03",
+  "slug": "g03-spanner-authoritative-store",
+  "title": "Spanner as an authoritative store",
+  "caseStudy": "Retail Settlement & Reconciliation",
+  "principle": "A Spanner transaction decides who holds the claim; everything outside that transaction needs its own evidence.",
+  "gate": "Can you explain why only one caller holds a batch's claim, and why the provider's answer cannot undo it, before you know what a Spanner read-write transaction is? State the contract first. The mechanics then show which obligation each transaction type and each emulator limit serves.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "What can a Spanner transaction promise the business, and what must the team prove another way?",
+      "paragraphs": [
+        "Start from the business contract, not from the database feature. Spanner is a candidate authoritative transaction store for the retail settlement case, so the first job is to say what it is authoritative for.",
+        "Three boundaries sit around it. One decides who holds a batch's claim. One calls the remote provider after that claim commits. One decides which read may serve which reader. A fourth decides what the local tests are allowed to say.",
+        "Each boundary has an owner, an admitted input and the evidence that lets it conclude. When the evidence is missing, the boundary reports a disposition that says so, and it does not guess."
+      ],
+      "invariant": {
+        "title": "The invariant",
+        "terms": [
+          "Claim",
+          "Effect",
+          "Read"
+        ],
+        "paragraphs": [
+          "The retail settlement case states three rules that this module serves. Under the specified policy, competing callers cannot create two submissions with external consequences for the same admitted key.",
+          "A local database commit cannot undo a remote effect, and a lost response may legitimately leave the outcome `UNCERTAIN`.",
+          "A settled or reconciled status requires evidence from the governing source, not an inference in the UI or a cached value."
+        ]
+      }
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "A store submits an end-of-day settlement batch. Two callers refer to the same eligible batch and version, and each has read it as READY.",
+        "The business needs at most one of them to hold the submission claim, and it needs the claim result to record the competing state. Only the caller that holds the claim may call the settlement partner.",
+        "A report then lists batches while claims are being committed, and the team runs its Spanner tests locally on the emulator. Each of those has to say only what it can support."
+      ],
+      "distinctions": [
+        {
+          "term": "Claimed",
+          "text": "means one caller holds the committed READY-to-SUBMITTING transition. It does not mean the partner received anything."
+        },
+        {
+          "term": "Acknowledged",
+          "text": "means the partner answered. A partner's acknowledgment is not its confirmation, so it never makes a batch settled."
+        },
+        {
+          "term": "Stale read",
+          "text": "is a deliberate choice with a stated freshness budget. It is not a current settlement decision."
+        },
+        {
+          "term": "Emulator-proven",
+          "text": "means the emulator can exhibit the behavior. It says nothing about IAM, latency or production contention."
+        }
+      ],
+      "closing": "Which of these a given status may claim is the business policy's decision, and the boundaries below express it."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before designing behavior",
+      "items": [
+        {
+          "id": "claim",
+          "name": "Claim",
+          "obligation": "Admit at most one caller's claim by committing READY to SUBMITTING in a short Spanner read-write transaction",
+          "dispositions": [
+            "Claimed",
+            "Not claimed",
+            "Aborted for retry"
+          ],
+          "owner": "The service that owns the batch's claim, with Spanner as its authoritative store.",
+          "input": "A caller's request to claim a batch identity that it read as READY.",
+          "evidence": "The committed row, observed from a new read, that shows which caller holds the claim and the competing state.",
+          "policy": "The claim rule: only READY moves to SUBMITTING, in a short transaction that makes no provider call."
+        },
+        {
+          "id": "effect",
+          "name": "Provider invocation",
+          "obligation": "Call the remote provider only for a committed claim, outside the Spanner transaction",
+          "dispositions": [
+            "Invoked",
+            "Not invoked",
+            "UNCERTAIN"
+          ],
+          "owner": "The caller that holds the committed claim.",
+          "input": "A committed claim in SUBMITTING.",
+          "evidence": "The committed claim, and the provider's response where one arrives. A lost response is not evidence of failure.",
+          "policy": "The invocation rule: no remote call inside the transaction, and no call without a committed claim."
+        },
+        {
+          "id": "read",
+          "name": "Read profile",
+          "obligation": "Serve each reader the read its decision needs, and say how fresh it is",
+          "dispositions": [
+            "Current",
+            "Stale within budget",
+            "Too stale for the decision"
+          ],
+          "owner": "The service that answers the read, for the report that asks.",
+          "input": "A read request and the freshness that the decision behind it needs.",
+          "evidence": "The kind of read and the freshness budget it declared, recorded beside what it returned.",
+          "policy": "The read-profile rule: which decisions need a current read, and which may accept a stale one within a stated budget."
+        },
+        {
+          "id": "conformance",
+          "name": "Conformance",
+          "obligation": "Divide every tested assertion into emulator-proven, cloud-required or unknown",
+          "dispositions": [
+            "Emulator-proven",
+            "Cloud-required",
+            "Unknown"
+          ],
+          "owner": "The team that runs the Spanner tests.",
+          "input": "Contract and transaction-shape tests, run against the Spanner emulator.",
+          "evidence": "A conformance report that divides its assertions into emulator-proven, cloud-required and unknown.",
+          "policy": "The conformance rule: what the emulator may prove, and what must be proven in the cloud."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal state vocabulary. The business and the platform team set the actual vocabulary, the obligations and the permitted transitions.",
+      "diagram": "g03-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "G03.1",
+          "unit": "G03.1",
+          "title": "The claim must commit first",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Can two callers both authorize the same effect?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Two callers refer to the same eligible batch. Both read it as READY, and both are about to write. Only one of them may ever cause the provider call."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The claim boundary owns the READY-to-SUBMITTING transition, and its contract admits one claim per batch. A caller's earlier read of READY is only an input to that transition. Only the committed transition is the claim."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The provider invocation boundary admits only a committed claim, and it keeps the remote call outside the transaction. The contract also has to say what an aborted attempt means, because a Spanner read-write transaction can abort and need a retry."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Let at most one caller's committed claim supply the provider invocation, and record the competing state."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The claim's disposition is the outcome that supplies the next boundary. Claimed lets the invocation proceed. Not claimed and Aborted for retry send nothing to the provider."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Competing callers",
+                  "prompt": "Run both callers at once against the same READY batch, then read the batch with a new read.",
+                  "expected": [
+                    "One caller's committed claim appears, and the new read shows the batch in SUBMITTING.",
+                    "The other caller's result records that it did not claim the batch."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Aborted claim",
+                  "prompt": "Abort the claim transaction before it commits.",
+                  "expected": [
+                    "Nothing is sent to the provider for that attempt, and a retry reads the batch again before it writes."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Lost response",
+                  "prompt": "Commit the claim, call the provider, and lose the provider's response.",
+                  "expected": [
+                    "The batch stays claimed and its outcome is `UNCERTAIN`. The lost response is not read as a failure.",
+                    "A later reconciliation, with evidence from the governing source, settles what is known."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "claim-exclusivity",
+                    "effect-after-commit"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "A short read-write transaction around the claim",
+                  "satisfies": [
+                    "claim-exclusivity",
+                    "effect-after-commit"
+                  ],
+                  "paragraphs": [
+                    "Google's overview of Spanner transactions describes read-write transactions, and how isolation and locking work when two writers can change the same data at once. Write the claim as one short read-write transaction: read the batch's state, check that it is READY, set it to SUBMITTING and commit.",
+                    "The overview explains that a read-write transaction can abort and need a retry. Retry the whole transaction, so the second attempt reads the batch again. If the other caller has committed, the second attempt finds SUBMITTING and does not claim.",
+                    "A read-write transaction is confined to a single database, and the overview gives no atomicity with an external HTTP API. So the provider call comes after the commit, from the caller that holds the claim. A rollback in Spanner cannot withdraw a request the provider has already received."
+                  ],
+                  "evidence": "After both callers finish, a new read of the batch shows SUBMITTING and a single claim holder, and the provider's invocation records show one invocation for the batch.",
+                  "references": [
+                    "spanner-transactions"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "both-saw-ready",
+                    "claim-aborted",
+                    "response-lost"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to show, from a new read, which caller holds the claim, and to say why a committed claim and a provider's answer are two separate facts."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "G03.2",
+          "unit": "G03.2",
+          "title": "Read-only work versus read-write work",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What does the chosen isolation level guarantee?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A report lists batches while claims are being committed. It can use a consistent read-only snapshot, a short read-write transaction or a stale read with a freshness budget. Each promises something different, and the report must not borrow the promise of another."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The read profile boundary owns which read serves which reader. A decision that needs the current state of a claim must use a read that guarantees it. A reader that accepts a stale read declares a freshness budget, and the result carries that budget."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The case study's reconciliation rule applies too: a settled or reconciled status requires evidence from the governing source, not an inference in the UI or a cached value. An intentionally stale read cannot stand as that evidence for a current settlement decision."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Serve each reader a read whose kind and freshness are stated with the result, and let only a current read support a current settlement decision."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The read profile's disposition is the outcome that supplies the report. Current, Stale within budget and Too stale for the decision each tell the report what it may say."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Write the schedule",
+                  "prompt": "Write a schedule in which a read-only snapshot, a short read-write transaction and a stale read run beside a claim being committed.",
+                  "expected": [
+                    "For each step, the schedule lists the observations each read may make and the outcomes each transaction may have."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Stale read as a current decision",
+                  "prompt": "Present the result of an intentionally stale read in a report that supports a current settlement decision.",
+                  "expected": [
+                    "The result is refused for that decision as Too stale for the decision. The report shows the kind of read and its freshness budget."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Stale read within budget",
+                  "prompt": "Present the same result in a report that declares it accepts the freshness budget.",
+                  "expected": [
+                    "The report shows the result as Stale within budget, with the budget beside it."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "schedule-outcomes",
+                    "read-fit"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Three ways to read, and what each promises",
+                  "satisfies": [
+                    "schedule-outcomes",
+                    "read-fit"
+                  ],
+                  "paragraphs": [
+                    "Google's overview of Spanner transactions describes the transaction types and the isolation guarantee of each. Use it to write the schedule. For a read-only snapshot and a short read-write transaction, state what each can observe while a claim commits, and what each transaction's outcome may be, including an abort.",
+                    "The brief adds a third profile, a stale read with an explicit freshness budget that the team chooses. A read-write transaction takes locks and can abort, so keep it for work that must write. A report that only reads takes a read-only profile and says which one it used.",
+                    "A freshness budget is a number the team chooses and the report prints beside its result. Nothing about the read makes it current. The budget only says how old the answer is allowed to be."
+                  ],
+                  "evidence": "The schedule lists the permitted observations and outcomes for each profile, and the report's output names its profile and freshness budget beside every result.",
+                  "references": [
+                    "spanner-transactions"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "snapshot-beside-claim",
+                    "stale-as-current",
+                    "stale-in-budget"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say, for each read profile, what it guarantees and which decision it may support."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "G03.3",
+          "unit": "G03.3",
+          "title": "Test the emulator honestly",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What can local Spanner testing actually prove?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Contract and transaction-shape tests pass against the Spanner emulator. The team now has to say what that pass means. A pass that hides an authorization failure the emulator cannot simulate sends false confidence to production."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The conformance boundary owns the statement of what the tests establish. Its contract divides every assertion into emulator-proven, cloud-required or unknown. An assertion is emulator-proven only when the emulator can exhibit the behavior the assertion states."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Google's documentation says the emulator doesn't support TLS/HTTPS, authentication, Identity and Access Management (IAM), permissions or roles, and that its performance and scalability don't compare to the production service."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Report every assertion as emulator-proven, cloud-required or unknown, so that what the emulator cannot show stays owed."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The conformance disposition is the outcome that supplies the team's next work. An assertion that is cloud-required or unknown is a proof still owed, not a passed test."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "List the assertions",
+                  "prompt": "Run the contract and transaction-shape tests against the emulator, then list every assertion the suite makes.",
+                  "expected": [
+                    "Each assertion carries a disposition: emulator-proven, cloud-required or unknown."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "An authorization assertion",
+                  "prompt": "Run a test whose assertion depends on a caller being authorized, against the emulator.",
+                  "expected": [
+                    "The emulator has no IAM, so the test cannot fail for lack of permission. Its pass is reported as cloud-required, not emulator-proven."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "What the emulator cannot exercise",
+                  "prompt": "List the production behavior the emulator cannot exercise: latency, performance and contention between concurrent callers.",
+                  "expected": [
+                    "Each is listed as cloud-required or unknown, and none is listed as passed."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "conformance-division",
+                    "unproven-stays-visible"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "What the emulator is, and what it leaves out",
+                  "satisfies": [
+                    "conformance-division",
+                    "unproven-stays-visible"
+                  ],
+                  "paragraphs": [
+                    "Google describes the emulator as an in-memory stand-in that offers the same APIs as Spanner, for local development and testing and not for production. It loses all its state when it restarts, so each test should create the data it needs.",
+                    "Its limitations list says it has no authentication, IAM, permissions or roles. A test that depends on any of them proves nothing about them. Its pass says only that the code ran.",
+                    "The emulator's performance and scalability don't compare to production, and each read-write transaction locks the entire database. A passing concurrent test is therefore emulator-proven for the transaction's shape. How competing callers behave under production contention and latency stays cloud-required or unknown."
+                  ],
+                  "evidence": "The conformance report lists each assertion with its disposition, and no IAM, latency, performance or production-contention assertion appears under emulator-proven.",
+                  "references": [
+                    "spanner-emulator"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "shape-test-passes",
+                    "iam-not-simulated",
+                    "contention-unknown"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to divide a passing local suite into what it proved, what only the cloud can prove and what nobody has yet established."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-g03",
+        "realizes": {
+          "callers": "callers",
+          "spanner": "claim",
+          "provider": "provider",
+          "report": "report",
+          "tests": "conformance",
+          "emulator": "emulator"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Submit a settlement batch once",
+      "name": "Resolve one claim for two competing callers",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "two callers referring to the same eligible batch and version, each having read it as READY"
+        },
+        {
+          "keyword": "When",
+          "text": "each caller tries to commit the READY-to-SUBMITTING transition"
+        },
+        {
+          "keyword": "Then",
+          "text": "at most one caller holds the committed claim"
+        },
+        {
+          "keyword": "And",
+          "text": "only that caller invokes the provider, after the commit"
+        },
+        {
+          "keyword": "And",
+          "text": "a new read of the batch shows the committed result and the competing state"
+        }
+      ],
+      "paragraphs": [
+        "The retail settlement case states this as its submit-once scenario. This module reads it with a Spanner read-write transaction as the claim and the provider call as a separate boundary outside it.",
+        "The report and the tests take the same claim as their input. The report reads it with a declared read profile, and the tests assert it with a disposition."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Interactive claim laboratory",
+      "slug": "g03-spanner-authoritative-store-laboratory",
+      "lede": "You run the same circuit of claim, invocation, read and conformance under different injected conditions.",
+      "paragraphs": [
+        "Each exercise uses the same circuit and the same batch.",
+        "What varies is the injected condition, the boundary that decides it and the evidence that shows the disposition. A correct result can be a refusal, an `UNCERTAIN` outcome or an assertion that stays unproven."
+      ],
+      "fixture": "Two callers refer to the same eligible settlement batch, and both have read it as READY.",
+      "conditions": [
+        {
+          "id": "both-saw-ready",
+          "condition": "Both callers saw READY before they wrote",
+          "observable": "A new read shows one claim holder, and the other caller's result records that it did not claim the batch",
+          "boundary": "claim",
+          "disposition": "Not claimed",
+          "proof": [
+            "claim-exclusivity"
+          ],
+          "taught": "G03.1"
+        },
+        {
+          "id": "claim-aborted",
+          "condition": "The claim transaction aborts before it commits",
+          "observable": "Nothing is sent to the provider, and the retry reads the batch again before it writes",
+          "boundary": "claim",
+          "disposition": "Aborted for retry",
+          "proof": [
+            "claim-exclusivity",
+            "effect-after-commit"
+          ],
+          "taught": "G03.1"
+        },
+        {
+          "id": "response-lost",
+          "condition": "The provider's response is lost after the claim commits",
+          "observable": "The claim stays committed, and the outcome is recorded as uncertain, not as a failure",
+          "boundary": "effect",
+          "disposition": "UNCERTAIN",
+          "proof": [
+            "effect-after-commit"
+          ],
+          "taught": "G03.1"
+        },
+        {
+          "id": "snapshot-beside-claim",
+          "condition": "A read-only snapshot runs while a claim commits",
+          "observable": "The schedule lists what the snapshot may observe and what outcomes the claim transaction may have",
+          "boundary": "read",
+          "disposition": "Current",
+          "proof": [
+            "schedule-outcomes"
+          ],
+          "taught": "G03.2"
+        },
+        {
+          "id": "stale-as-current",
+          "condition": "A report treats an intentionally stale read as a current settlement decision",
+          "observable": "The report shows the kind of read and its freshness budget, and does not present the result as current",
+          "boundary": "read",
+          "disposition": "Too stale for the decision",
+          "proof": [
+            "read-fit"
+          ],
+          "taught": "G03.2"
+        },
+        {
+          "id": "stale-in-budget",
+          "condition": "A report that accepts a freshness budget uses a stale read",
+          "observable": "The result is shown with its freshness budget, for a decision that accepts it",
+          "boundary": "read",
+          "disposition": "Stale within budget",
+          "proof": [
+            "read-fit",
+            "schedule-outcomes"
+          ],
+          "taught": "G03.2"
+        },
+        {
+          "id": "shape-test-passes",
+          "condition": "A transaction-shape test passes on the emulator",
+          "observable": "The assertion is listed as emulator-proven, and the report says only what the emulator exhibited",
+          "boundary": "conformance",
+          "disposition": "Emulator-proven",
+          "proof": [
+            "conformance-division"
+          ],
+          "taught": "G03.3"
+        },
+        {
+          "id": "iam-not-simulated",
+          "condition": "An authorization failure the emulator cannot simulate",
+          "observable": "The assertion is listed as cloud-required, and the emulator's pass does not count for it",
+          "boundary": "conformance",
+          "disposition": "Cloud-required",
+          "proof": [
+            "conformance-division",
+            "unproven-stays-visible"
+          ],
+          "taught": "G03.3"
+        },
+        {
+          "id": "contention-unknown",
+          "condition": "Production contention and latency are not exercised",
+          "observable": "The assertion is listed as unknown, and no passed result stands in for it",
+          "boundary": "conformance",
+          "disposition": "Unknown",
+          "proof": [
+            "unproven-stays-visible"
+          ],
+          "taught": "G03.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is something you cause on purpose against the Spanner emulator: run two callers at once, abort the claim transaction before it commits, drop the provider's response, hold a read back so that it is stale, and run the suite and list what the emulator cannot show.",
+          "Then you watch which boundary decides each condition and what the report or the conformance report is told. The emulator's own limits mean the injected conditions can show the logic of the boundaries. They cannot show IAM, real latency or production contention."
+        ],
+        "references": [
+          "spanner-emulator",
+          "principles-of-chaos-engineering"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect the declared contract and, once a fixture has run, the observed result.",
+        "The primary proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "claim-exclusivity",
+          "name": "Claim exclusivity",
+          "text": "At most one caller's claim is committed for the same admitted batch, and a new read shows which caller holds it."
+        },
+        {
+          "id": "effect-after-commit",
+          "name": "Effect after commit",
+          "text": "The provider is invoked only after the claim has committed and never inside the transaction, and a lost response leaves the outcome uncertain."
+        },
+        {
+          "id": "schedule-outcomes",
+          "name": "Permitted outcomes",
+          "text": "A schedule lists the observations each read profile may make and the outcomes each transaction may have."
+        },
+        {
+          "id": "read-fit",
+          "name": "Read fits the decision",
+          "text": "Every read states its kind and freshness, and a stale read never supports a current settlement decision."
+        },
+        {
+          "id": "conformance-division",
+          "name": "Conformance division",
+          "text": "Every tested assertion is classified as emulator-proven, cloud-required or unknown."
+        },
+        {
+          "id": "unproven-stays-visible",
+          "name": "Unproven stays visible",
+          "text": "An emulator pass is never reported as proof of IAM, latency, performance or production contention."
+        }
+      ],
+      "paragraphs": [
+        "A concurrent fixture and a new read are an executed test: they show what occurred under the stated conditions. The schedule of permitted observations is a declared requirement until a run exercises it.",
+        "Google's documentation supports claims about Spanner and its emulator. It never supports a claim about this system. Nothing here has run, so every receipt reads \"not run\" until a fixture fills it."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "An assertion that the conformance report marks cloud-required or unknown is a proof still owed. When a cloud run proves it, the report's disposition changes, and the change keeps the history of what was unproven before.",
+        "A new read profile or a changed freshness budget is a change to the read profile boundary's policy. It is not a change to the report that asks for the read.",
+        "Each change follows the governed lifecycle: revise the applicable declaration, verify the change, admit the new version, and release it under the approved applicability policy."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can show from a new read which caller holds a claim, keep the provider call outside the transaction, choose a read whose guarantee fits each decision, and divide a passing local suite into what it proved and what stays owed. Teams can then reuse one clear transaction and reconciliation contract instead of each inventing its own consistency rules.",
+      "measure": "The measure of success is not that the emulator tests pass. It is that every statement the system makes about a batch, and about its own tests, goes no further than the transaction, the read and the evidence justify."
+    }
+  ]
+}

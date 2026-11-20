@@ -2,31 +2,45 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "lab-jvm-slo-incident-diagnosis",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["request-intervals"] },
+  "derivedFrom": {
+    "units": ["request-intervals", "gateway-read-deadline", "partner-bulkhead"]
+  },
   "title": "Where One Request’s Time Can Go",
   "subtitle": ["Request", "Dependencies", "Response"],
-  "description": "A request’s time as a series of intervals, from the moment it’s admitted to the moment the response reaches the client: time in the application queue, authentication and authorization, the database query, the remote provider wait, response formatting, and delivery to the client. Each step is an interval that can grow on its own, and one response-time number adds them all together.",
+  "description": "A request’s time as a series of intervals, from the moment it’s admitted to the moment the response reaches the client: time in the application queue, authentication and authorization, the database query, the remote provider wait, response formatting, and delivery to the client. Each step is an interval that can grow on its own, and one response-time number adds them all together. Two more cards come from the lab’s code: the permits that cap how many calls wait on the partner, and the deadline that ends a wait.",
   "groups": [
-    { "id": "request", "label": "Request", "icon": "route", "nodes": ["admitted", "queue", "auth"], "caption": "Each step is an interval that can grow on its own." },
-    { "id": "dependencies", "label": "Dependencies", "icon": "layers", "nodes": ["database", "provider"] },
-    { "id": "response", "label": "Response", "icon": "document", "nodes": ["formatting", "client"] }
+    { "id": "request", "label": "Request", "icon": "route", "means": "category", "nodes": ["admitted", "queue", "auth", "permits"] },
+    { "id": "dependencies", "label": "Dependencies", "icon": "layers", "means": "category", "nodes": ["database", "provider"] },
+    { "id": "time-bound", "label": "Timer", "icon": "clock", "means": "category", "nodes": ["deadline"] },
+    { "id": "response", "label": "Response", "icon": "document", "means": "category", "nodes": ["formatting", "client"], "caption": "Each step is an interval that can grow on its own." }
   ],
   "nodes": [
     { "id": "admitted", "label": "Admitted request", "icon": "envelope", "at": [0, 0] },
     { "id": "queue", "label": "Application queue", "icon": "queue", "at": [0, 1] },
     { "id": "auth", "label": "Authentication and authorization", "lines": ["Authentication &", "authorization"], "icon": "shield-lock", "at": [0, 2] },
+    { "id": "permits", "label": "Partner permits", "icon": "funnel", "at": [0, 3] },
     { "id": "database", "label": "Database", "icon": "database", "tone": "violet", "at": [1, 0] },
     { "id": "provider", "label": "Remote provider", "icon": "globe", "at": [1, 1] },
-    { "id": "formatting", "label": "Response formatting", "icon": "document", "at": [1, 2] },
-    { "id": "client", "label": "Client", "icon": "browser", "at": [1, 3] }
+    { "id": "deadline", "label": "Call deadline", "icon": "clock", "at": [1, 2] },
+    { "id": "formatting", "label": "Response formatting", "icon": "document", "at": [2, 1] },
+    { "id": "client", "label": "Client", "icon": "browser", "at": [2, 2] }
   ],
   "edges": [
-    { "id": "to-queue", "from": "admitted", "to": "queue" },
-    { "id": "to-auth", "from": "queue", "to": "auth" },
-    { "id": "to-database", "from": "auth", "to": "database" },
-    { "id": "to-provider", "from": "database", "to": "provider" },
-    { "id": "to-formatting", "from": "provider", "to": "formatting" },
-    { "id": "to-client", "from": "formatting", "to": "client" }
+    { "id": "to-queue", "from": "admitted", "to": "queue", "means": "invocation" },
+    { "id": "to-auth", "from": "queue", "to": "auth", "means": "invocation" },
+    { "id": "to-database", "from": "auth", "to": "database", "means": "invocation" },
+    { "id": "to-provider", "from": "database", "to": "provider", "means": "invocation" },
+    { "id": "to-formatting", "from": "provider", "to": "formatting", "means": "return", "via": [[546, 722]] },
+    { "id": "to-client", "from": "formatting", "to": "client", "means": "return" },
+    { "id": "take-permit", "from": "auth", "to": "permits", "means": "invocation" },
+    { "id": "call-partner", "from": "permits", "to": "provider", "means": "invocation", "via": [[1230, 438.5], [546, 438.5]] },
+    { "id": "arm-deadline", "from": "permits", "to": "deadline", "means": "invocation", "via": [[1264, 463.5], [966.5, 463.5]] },
+    { "id": "bound-wait", "from": "provider", "to": "deadline", "means": "invocation" },
+    { "id": "deadline-passes", "from": "deadline", "to": "formatting", "means": "cancellation", "via": [[966.5, 722], [660, 722]] }
   ],
-  "flow": ["to-queue", "to-auth", "to-database", "to-provider", "to-formatting", "to-client"]
+  "flows": [
+    { "id": "intervals", "label": "One request, interval by interval", "unit": "request-intervals", "edges": ["to-queue", "to-auth", "to-database", "to-provider", "to-formatting", "to-client"] },
+    { "id": "deadline-expires", "label": "A deadline ends the wait for the provider", "unit": "gateway-read-deadline", "edges": ["to-provider", "bound-wait", "deadline-passes", "to-client"] },
+    { "id": "bulkhead-call", "label": "A permit, a call and its deadline at once", "unit": "partner-bulkhead", "edges": ["take-permit", "call-partner", "arm-deadline", "to-formatting", "deadline-passes", "to-client"], "steps": [["take-permit"], ["call-partner", "arm-deadline"], ["to-formatting", "deadline-passes"], ["to-client"]] }
+  ]
 }

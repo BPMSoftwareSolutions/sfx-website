@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "i05-boundaries",
+  "objects": { "workload": "pod", "identity": "identity", "storage": "key", "telemetry": "telemetry", "network": "firewall", "service-identity": "identity", "claims": "check", "authorization": "gate" }
+}

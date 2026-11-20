@@ -1,11 +1,5 @@
 {
   "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
   "diagram": "module-g02",
-  "objects": {
-    "new-backend": "service",
-    "client": "client",
-    "proxy": "gateway",
-    "backend": "legacy",
-    "settlement": "record"
-  }
+  "objects": { "new-backend": "service", "client": "client", "proxy": "gateway", "backend": "legacy", "settlement": "record" }
 }

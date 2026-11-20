@@ -2,12 +2,14 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-m04",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["M04.1", "M04.2", "M04.3"] },
+  "derivedFrom": {
+    "units": ["M04.1", "M04.2", "M04.3"]
+  },
   "title": "Meaning and Provider Boundary",
   "subtitle": ["Consumers", "Meaning", "Provider"],
   "groups": [
-    { "id": "meaning", "label": "Meaning", "icon": "lock", "nodes": ["consumers", "contract", "check", "truth"] },
-    { "id": "provider-side", "label": "Provider", "icon": "route", "nodes": ["adapter", "provider"] }
+    { "id": "meaning", "label": "Meaning", "icon": "lock", "nodes": ["consumers", "contract", "check", "truth"], "means": "category" },
+    { "id": "provider-side", "label": "Provider", "icon": "route", "nodes": ["adapter", "provider"], "means": "category" }
   ],
   "nodes": [
     { "id": "consumers", "label": "Consumers", "icon": "users", "at": [0, 0] },
@@ -18,11 +20,11 @@
     { "id": "provider", "label": "Provider", "icon": "globe", "at": [1, 2] }
   ],
   "edges": [
-    { "id": "use", "from": "consumers", "to": "contract" },
-    { "id": "bind", "from": "contract", "to": "adapter" },
-    { "id": "call", "from": "adapter", "to": "provider" },
-    { "id": "respond", "from": "provider", "to": "check", "label": { "text": "API response", "icon": "bolt" } },
-    { "id": "record", "from": "check", "to": "truth" }
+    { "id": "use", "from": "consumers", "to": "contract", "means": "invocation" },
+    { "id": "bind", "from": "contract", "to": "adapter", "means": "dependency" },
+    { "id": "call", "from": "adapter", "to": "provider", "means": "invocation" },
+    { "id": "respond", "from": "provider", "to": "check", "means": "return", "label": { "text": "API response", "icon": "bolt" } },
+    { "id": "record", "from": "check", "to": "truth", "means": "evidence" }
   ],
   "notes": [
     { "node": "adapter", "label": "no authorization here", "icon": "lock" },

@@ -1,0 +1,760 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "gcp-platform-engineering",
+  "module": "G07",
+  "slug": "g07-helm-application-rollout",
+  "title": "Helm and application rollout",
+  "caseStudy": "Retail Settlement & Reconciliation",
+  "principle": "A release is predictable when its contract is explicit and every rollback names what it can actually restore.",
+  "gate": "Can you say what a rollback restores, and what it leaves alone, before you know how Helm records a revision? Explain the boundaries first. Then the mechanics show which obligation each Helm feature serves and what evidence shows it worked.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "If this release goes wrong after it has sent batches to the partner, what can we stop or roll back, and what can’t be undone?",
+      "paragraphs": [
+        "The answer begins with what each part of the system owns, not with the Helm commands.",
+        "A release changes several things at once: the manifests Helm renders, the database that the new code migrated, and the effects the settlement partner has already accepted. Each has an owner, an admissible input, required evidence and its own disposition.",
+        "In this case Helm is the Kubernetes release and package projection. It can record and reverse the first of those changes. The other two need their own evidence."
+      ],
+      "invariant": {
+        "title": "The deployability invariant",
+        "terms": [
+          "Inspect",
+          "Verify",
+          "Stop or roll back"
+        ],
+        "paragraphs": [
+          "A new release can be inspected, verified, stopped or rolled back without pretending external side effects are reversible.",
+          "Each scenario below takes one boundary of that claim: what the chart admits, what a rollback can reach, and what lets traffic move to a new version."
+        ]
+      }
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "The settlement system’s API is packaged as a Helm chart and released to Kubernetes. A new version goes out together with a database migration. The settlement partner accepts a settlement from the new version. Later, someone asks the team to roll the release back.",
+        "The team has to say what is true at each step, and only what its evidence supports."
+      ],
+      "distinctions": [
+        {
+          "term": "Rendered",
+          "text": "means the chart produced manifests from admitted values. It does not mean a workload is running."
+        },
+        {
+          "term": "Released",
+          "text": "means Helm recorded a revision of the manifests. It does not mean the database or the partner changed with it."
+        },
+        {
+          "term": "Rolled back",
+          "text": "means earlier manifests came back. It does not mean the schema, the data or an accepted settlement came back."
+        },
+        {
+          "term": "Promoted",
+          "text": "means the release strategy admitted more traffic for the new version. It does not mean every tenant is served correctly."
+        }
+      ],
+      "closing": "Each of those words gets its meaning from the contract of the boundary that says it."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing a command",
+      "items": [
+        {
+          "id": "environment-profile",
+          "name": "Environment profile",
+          "obligation": "Admit the decisions that differ between environments before they reach the chart",
+          "dispositions": [
+            "Admitted",
+            "refused",
+            "unsupported"
+          ],
+          "owner": "The owner of the environment the workload runs in.",
+          "input": "A set of environment decisions, each named and offered for admission.",
+          "evidence": "The record that the profile was admitted, and the list of configurations the chart does not support.",
+          "policy": "The environment profile policy: which decisions a profile may set."
+        },
+        {
+          "id": "workload-contract",
+          "name": "Workload contract",
+          "obligation": "Render a workload only from values the chart declares it supports",
+          "dispositions": [
+            "Rendered",
+            "refused",
+            "unsupported"
+          ],
+          "owner": "The team that owns the chart.",
+          "input": "Values supplied by configuration: the image digest, resources, probes and service identity.",
+          "evidence": "The rendered manifests and the schema checks that accepted or refused the values.",
+          "policy": "The chart’s values schema, with its list of unsupported configurations."
+        },
+        {
+          "id": "release",
+          "name": "Helm release",
+          "obligation": "Record each install, upgrade and rollback as a numbered revision of the manifests",
+          "dispositions": [
+            "Upgraded",
+            "rolled back",
+            "failed"
+          ],
+          "owner": "The team that releases the workload.",
+          "input": "A rendered chart with its admitted profile, offered as an install, an upgrade or a rollback.",
+          "evidence": "The release’s numbered revision history, and whether the revision was marked successful.",
+          "policy": "The release policy: what must hold before a revision is marked successful."
+        },
+        {
+          "id": "data-schema",
+          "name": "Database schema",
+          "obligation": "Say whether the code a rollback restores can still read the data the upgrade left",
+          "dispositions": [
+            "Compatible",
+            "incompatible",
+            "unverified"
+          ],
+          "owner": "The team that owns the database and its migrations.",
+          "input": "A migration that ran with the upgrade, and the version of the code that must read its result.",
+          "evidence": "A compatibility check of the restored code against the migrated schema.",
+          "policy": "The migration policy: whether and how a migration is reversed."
+        },
+        {
+          "id": "external-effect",
+          "name": "External effect",
+          "obligation": "Account for what the settlement partner has already accepted, which no manifest rollback reaches",
+          "dispositions": [
+            "Accepted",
+            "reversed",
+            "irreversible",
+            "unresolved"
+          ],
+          "owner": "The settlement partner, for its accepted effects; the business, for knowing which ones it sent.",
+          "input": "A settlement the partner accepted, identified by its batch.",
+          "evidence": "The partner’s record of the accepted effect and the business’s record of what it sent.",
+          "policy": "The policy for reversing an accepted effect."
+        },
+        {
+          "id": "rollout",
+          "name": "Release strategy",
+          "obligation": "Shift traffic to a new version only while its gating evidence holds",
+          "dispositions": [
+            "Promoted",
+            "held",
+            "rolled back"
+          ],
+          "owner": "The team that owns the release.",
+          "input": "A new version, the share of traffic it is offered and the tenants that share may reach.",
+          "evidence": "The SLO and failure signals the gating plan names, observed at each traffic shift.",
+          "policy": "The selection rationale and the gating plan for the chosen strategy."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal state vocabulary. The team that owns each boundary sets its actual vocabulary and the transitions it permits.",
+      "diagram": "g07-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "G07.1",
+          "unit": "G07.1",
+          "title": "Package one workload contract",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What belongs in Helm values, and what belongs in an admitted environment profile?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "You are packaging one stateless API for the settlement system. The chart has to say what the workload needs in order to run. The choices that differ between environments belong to someone who has admitted them."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The chart’s owner declares which values the chart accepts and which configurations it does not support. The environment’s owner admits the profile that sets the decisions that differ between environments. The release receives only what both have admitted."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The brief asks for an image digest, resources, probes and a service identity, each supplied by configuration. For each one, decide whether it belongs in the chart’s values or in an admitted profile, and write down the evidence that would justify the placement."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Now consider a chart that accepts a missing image reference. The release deploys an unknown artifact, and nothing in the release says so."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Admit a workload’s configuration only when it is complete and supported, so a release can render it."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The workload contract concludes rendered, refused or unsupported. Only a rendered workload reaches the release. The environment profile’s admission is the other input to the same release."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Missing image reference",
+                  "prompt": "Render the chart from values that leave out the image reference.",
+                  "expected": [
+                    "The chart refuses the values, so no manifest is produced, and the refusal names the missing image reference."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Unsupported configuration",
+                  "prompt": "Supply a configuration that the chart does not list as supported.",
+                  "expected": [
+                    "The configuration appears in the list of unsupported configurations and does not reach the rendered manifests."
+                  ]
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Keep the rendered manifests, the schema checks that ran and the list of unsupported configurations. They are the evidence this brief asks for."
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "declared-inputs"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Values, a values schema and rendered manifests",
+                  "satisfies": [
+                    "declared-inputs"
+                  ],
+                  "paragraphs": [
+                    "Your chart declares a schema for the values it accepts. The schema checks run on the values before you look at any manifest, which is why a missing image reference is refused instead of rendered.",
+                    "An admitted profile supplies the environment’s decisions as configuration to the same chart. The rendered manifests then show every value that came from configuration.",
+                    "Helm’s guide says that every install, upgrade and rollback adds a numbered revision to a release. The guide does not decide what belongs in values or in a profile. That decision is the contract you write."
+                  ],
+                  "evidence": "The rendered manifests show each value that came from configuration, the schema check refuses the missing image reference, and the list of unsupported configurations names what the chart does not take.",
+                  "references": [
+                    "helm-upgrade"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "missing-image",
+                    "unsupported-setting"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to separate what the chart declares it supports, what an owner admits for an environment, and what a release then renders, and to show the evidence for each."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "G07.2",
+          "unit": "G07.2",
+          "title": "Roll back what can actually roll back",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Does `helm rollback` restore the whole business system?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "An upgrade has gone out. It ran a database migration, and the settlement partner has since accepted a settlement effect. Now the team wants to roll back."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Three boundaries own three different kinds of state, and each decides for itself what can be restored. The release owns the manifests. The database owner owns the schema and the data. The settlement partner owns the effects it has accepted. A rollback makes a claim about one of them at a time."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The deployability invariant says what is at stake: a release can be rolled back without pretending that external side effects are reversible."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Now consider the prior Pod image coming back while its old code cannot read the migrated schema. The manifests rolled back. The system did not."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Name, for each rollback boundary, what a rollback restores and what it leaves."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The release concludes upgraded, rolled back or failed, which tells you which manifests are running. It does not supply the schema’s disposition or the partner’s. Each of those boundaries concludes its own, and the rollback matrix collects the three."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Roll back the manifests",
+                  "prompt": "Roll the release back to the revision before the upgrade, after the migration has run.",
+                  "expected": [
+                    "A new numbered revision records the rollback and the manifests match the earlier revision. Nothing in that revision claims the schema or the data was restored."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Read the migrated schema",
+                  "prompt": "Start the restored code against the migrated schema.",
+                  "expected": [
+                    "The schema boundary reports whether the old code can read it. If it cannot, the disposition is incompatible, and the rollback is not described as safe."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Find the accepted settlement",
+                  "prompt": "Look for the settlement the partner accepted before the rollback.",
+                  "expected": [
+                    "It is still recorded as accepted. Only the partner’s own evidence can show it was reversed, and the rollback matrix says so instead of listing the effect as restored."
+                  ]
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The evidence you hand over is a rollback matrix with one row each for configuration, schema or data, and external effects."
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "rollback-reach",
+                    "state-compatibility",
+                    "effect-accounting"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "What Helm records on a rollback, and what it cannot reach",
+                  "satisfies": [
+                    "rollback-reach",
+                    "state-compatibility"
+                  ],
+                  "paragraphs": [
+                    "Helm’s guide says that every install, upgrade and rollback adds a numbered revision to a release. A rollback returns the release to an earlier revision’s manifests, and the rollback is itself recorded as a new revision.",
+                    "The guide also says that a release that was uninstalled can no longer be rolled back. The revision history is what makes a rollback possible at all.",
+                    "Helm’s own scope stops there. The guide covers releases, not databases or a partner’s systems, so the schema and the accepted settlement each need evidence of their own.",
+                    "Cloud Deploy’s overview describes a rollback the same way at the delivery level: a new rollout of the last release that deployed successfully. That is still a statement about what was deployed, not about the data or the partner."
+                  ],
+                  "evidence": "The release history shows a new revision for the rollback. The rollback matrix has three rows, each with its own evidence and its own disposition, and the external effect row never reads as restored without the partner’s record.",
+                  "references": [
+                    "helm-upgrade",
+                    "cloud-deploy"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "rollback-to-revision",
+                    "rollback-after-migration",
+                    "accepted-settlement"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to produce a rollback matrix for configuration, schema or data, and external effects, and to say for each what a rollback restores and what evidence shows it."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "G07.3",
+          "unit": "G07.3",
+          "title": "Compare release strategies",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Canary, blue/green or rolling upgrade: which property matters?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "You are choosing how the next version of the settlement API reaches its users. The choice has to rest on what the system must keep true while traffic moves, not on which strategy is most familiar."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The release strategy boundary owns when traffic moves. It admits a new version together with the share of traffic and the tenants that share may reach. From its gating evidence it concludes promoted, held or rolled back."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The brief asks you to compare the strategies on five properties: traffic shift, availability, rollback time, state compatibility and service cost. Which of them matters most is your decision, and it needs a reason someone could question."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Now consider a green deployment that silently routes new-version traffic to the wrong tenant. Ask which signal in your gating plan would show it, and when."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Select a strategy for stated properties, and gate each traffic shift on evidence."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The release supplies the new version. The strategy’s disposition, promoted, held or rolled back, decides whether the next share of traffic goes ahead. State compatibility feeds the choice from the schema boundary: moving traffic back does not restore a schema."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Compare the strategies",
+                  "prompt": "Compare canary, blue/green and rolling upgrade on traffic shift, availability, rollback time, state compatibility and service cost.",
+                  "expected": [
+                    "For each property the comparison says what you would observe under each strategy, and the selection rationale names the property that decided."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Wrong tenant",
+                  "prompt": "Route a share of new-version traffic to the wrong tenant.",
+                  "expected": [
+                    "The gating plan detects it from a named failure signal, and the strategy holds or rolls back the shift before the share grows."
+                  ]
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The evidence you hand over is the selection rationale and an SLO and failure gating plan."
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "selection-rationale",
+                    "gated-shift"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Comparing strategies, and gating them",
+                  "satisfies": [
+                    "selection-rationale",
+                    "gated-shift"
+                  ],
+                  "paragraphs": [
+                    "Helm’s guide covers what Helm itself does: it upgrades a release, records a numbered revision, and with `--wait` checks before it marks a release successful. It does not choose a strategy for you.",
+                    "How traffic moves under each strategy is therefore something your comparison has to state and your gating plan has to observe.",
+                    "Whichever strategy you choose, the plan names the signals that gate each shift, the limit each signal must stay within and the action to take when one is breached.",
+                    "Cloud Deploy’s overview describes releases, rollouts, promotion, approvals and rollback. Use it to see how a delivery service models those steps, and keep your own evidence for your own workload."
+                  ],
+                  "evidence": "The selection rationale ties each of the five properties to evidence. The gating plan names the signal, the limit and the action for each traffic shift, including the one that would show a wrong-tenant route.",
+                  "references": [
+                    "helm-upgrade",
+                    "cloud-deploy"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "wrong-tenant",
+                    "gating-breach"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to choose a release strategy from named properties, and to show the signals that would hold or roll back a traffic shift."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at two depths. Each scenario’s flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-g07",
+        "realizes": {
+          "values": "workload-contract",
+          "chart": "workload-contract",
+          "profile": "environment-profile",
+          "release": "release",
+          "pods": "release",
+          "schema": "data-schema",
+          "partner": "external-effect"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Say what a rollback restored",
+      "name": "Report what a rollback restored and what it left",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a release upgraded to a new revision, a migration that ran with it and a settlement the partner has accepted"
+        },
+        {
+          "keyword": "When",
+          "text": "the release is rolled back to the revision before the upgrade"
+        },
+        {
+          "keyword": "Then",
+          "text": "the rollback matrix reports the manifests as restored"
+        },
+        {
+          "keyword": "And",
+          "text": "it reports the schema as restored only with a compatibility check, and the accepted settlement as still accepted"
+        }
+      ],
+      "paragraphs": [
+        "A rollback is not one claim. Each row of the matrix is the disposition of its own boundary, with its own evidence."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Interactive release laboratory",
+      "slug": "g07-helm-application-rollout-laboratory",
+      "lede": "You run one release through the same boundaries under different conditions.",
+      "paragraphs": [
+        "Each exercise uses the same circuit: the profile, the chart, the release, the schema, the partner and the release strategy.",
+        "What varies is the input condition and which boundary decides it."
+      ],
+      "fixture": "A chart for a stateless settlement API is released with Helm. The new version ships with a database migration, and the partner has already accepted a settlement.",
+      "conditions": [
+        {
+          "id": "missing-image",
+          "condition": "The image reference is missing",
+          "observable": "The chart refuses the values and no workload is rendered",
+          "boundary": "workload-contract",
+          "disposition": "refused",
+          "proof": [
+            "declared-inputs"
+          ],
+          "taught": "G07.1"
+        },
+        {
+          "id": "unsupported-setting",
+          "condition": "A configuration the chart does not support is supplied",
+          "observable": "The setting is listed as unsupported and does not reach the manifests",
+          "boundary": "workload-contract",
+          "disposition": "unsupported",
+          "proof": [
+            "declared-inputs"
+          ],
+          "taught": "G07.1"
+        },
+        {
+          "id": "rollback-to-revision",
+          "condition": "The manifests are rolled back to an earlier revision",
+          "observable": "A new numbered revision records the rollback, and only the manifests are claimed restored",
+          "boundary": "release",
+          "disposition": "rolled back",
+          "proof": [
+            "rollback-reach"
+          ],
+          "taught": "G07.2"
+        },
+        {
+          "id": "rollback-after-migration",
+          "condition": "The release is rolled back after the migration ran",
+          "observable": "The restored code is checked against the migrated schema, and the rollback is not called safe without that check",
+          "boundary": "data-schema",
+          "disposition": "incompatible",
+          "proof": [
+            "state-compatibility",
+            "rollback-reach"
+          ],
+          "taught": "G07.2"
+        },
+        {
+          "id": "accepted-settlement",
+          "condition": "The partner has already accepted a settlement",
+          "observable": "The effect stays recorded as accepted after the rollback, and nothing claims it was undone",
+          "boundary": "external-effect",
+          "disposition": "Accepted",
+          "proof": [
+            "effect-accounting",
+            "rollback-reach"
+          ],
+          "taught": "G07.2"
+        },
+        {
+          "id": "wrong-tenant",
+          "condition": "A green deployment routes new-version traffic to the wrong tenant",
+          "observable": "The shift stops and traffic returns to the prior version before more tenants are reached",
+          "boundary": "rollout",
+          "disposition": "rolled back",
+          "proof": [
+            "gated-shift"
+          ],
+          "taught": "G07.3"
+        },
+        {
+          "id": "gating-breach",
+          "condition": "A gating signal breaches its limit during a shift",
+          "observable": "Traffic stops growing, and the version is held or rolled back as the gating plan declares",
+          "boundary": "rollout",
+          "disposition": "held",
+          "proof": [
+            "gated-shift",
+            "selection-rationale"
+          ],
+          "taught": "G07.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is a change you make on purpose: leave out the image reference, supply an unsupported setting, roll the release back after the migration has run, or route a share of the new version’s traffic to the wrong tenant. Then you watch which boundary concludes and what evidence it keeps.",
+          "Chaos engineering calls this an experiment: a disruptive event you introduce to see how the system responds. Nothing here has been run, so a receipt’s observed disposition stays empty until a run fills it."
+        ],
+        "references": [
+          "helm-upgrade",
+          "principles-of-chaos-engineering"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect what each boundary declared and what the release recorded.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "declared-inputs",
+          "name": "Declared inputs",
+          "text": "A workload is rendered only from values and an admitted profile that its chart declares it supports."
+        },
+        {
+          "id": "rollback-reach",
+          "name": "Rollback reach",
+          "text": "A rollback claims to restore only the boundaries it can reach, and it names configuration, schema or data, and external effects separately."
+        },
+        {
+          "id": "state-compatibility",
+          "name": "State compatibility",
+          "text": "Code that a rollback restores is shown to read the data the upgrade left before the rollback is called safe."
+        },
+        {
+          "id": "effect-accounting",
+          "name": "External effect accounting",
+          "text": "An accepted external effect stays recorded as accepted until the partner’s evidence says otherwise."
+        },
+        {
+          "id": "gated-shift",
+          "name": "Gated traffic shift",
+          "text": "New-version traffic grows only while its gating evidence holds, and it reaches only the tenants it is meant for."
+        },
+        {
+          "id": "selection-rationale",
+          "name": "Selection rationale",
+          "text": "A release strategy is chosen against named properties, and each property has evidence."
+        }
+      ],
+      "paragraphs": [
+        "A schema check shows what the chart declares it accepts, and rendered manifests show what the chart produced. A revision history shows what Helm recorded. None of them shows that old code can read a migrated schema or that a partner effect was reversed.",
+        "Those claims need a compatibility check and the partner’s own record, each stated at its own strength. A rollback matrix keeps the three apart."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every condition will be anticipated when a chart is first written.",
+        "When a new one appears, decide which boundary should have concluded and what it should have said. The answer may be a new value in the chart’s schema, a new entry in the environment profile policy, a new row in the rollback matrix or a new threshold in the gating plan.",
+        "Each of those is data that a boundary’s owner revises. The change follows the same path as a release: revise the declaration, verify it, and release it.",
+        "A genuinely new mechanism may need platform work. Ordinary variation between workloads and environments should not."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can package one workload so that its configuration is complete and supported, say for each rollback boundary what a rollback restores and what it leaves, and choose a release strategy with a gating plan you can defend.",
+      "measure": "The measure of success is not that the Pods came back. It is whether every claim about the release, its rollback and its rollout is backed by evidence from the boundary that makes it."
+    }
+  ]
+}

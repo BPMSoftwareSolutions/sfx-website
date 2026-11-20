@@ -1,0 +1,885 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "spring-bootcamp",
+  "module": "05",
+  "slug": "spring-05-host-integration",
+  "title": "Host integration, retry and streaming",
+  "principle": "A Host call, a retry and a stream each end in a disposition the app can evidence, and the app claims no more about a run than that evidence supports.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "Which Host calls can the app repeat, how long can any of them wait, and what can the app still say about a run after a response fails or a window closes?",
+      "paragraphs": [
+        "Start with what the app is entitled to claim, not with the HTTP client. Every call to the Host crosses a boundary with its own obligation, its own admissible input and its own evidence.",
+        "A boundary advances only when the evidence it requires is in hand. When it isn't, the boundary ends in a disposition you can observe, such as a refused redirect, an uncertain admission or a stream that stopped at a limit."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The situation",
+      "paragraphs": [
+        "The Workbench reaches the Host through one gateway. A call can come back as a redirect, as valid JSON whose original bytes differ from what a parse shows, or as a status the gateway treats as transient. A call to admit a run can time out. Once a run is admitted, the app watches its events in a window that the user can close.",
+        "Each of those moments invites a claim the app may not be entitled to make."
+      ],
+      "distinctions": [
+        {
+          "term": "Parsed",
+          "text": "does not tell you which bytes arrived. The exact response digest does."
+        },
+        {
+          "term": "Timed out",
+          "text": "does not mean the Host did nothing, so the same approval cannot simply be sent again."
+        },
+        {
+          "term": "Observed",
+          "text": "covers only the events the app has evidence for, and a stream ends for a reason the record names."
+        },
+        {
+          "term": "Closed",
+          "text": "means the local read stopped. It does not mean the Host run stopped."
+        }
+      ],
+      "closing": "Which of these claims the app may make is set by the contract at each boundary below."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing behavior",
+      "items": [
+        {
+          "id": "retry",
+          "name": "Retry decision",
+          "obligation": "Decide per operation whether a failed call may be attempted again, within a bounded wait",
+          "dispositions": [
+            "Retry permitted",
+            "Not retried",
+            "Attempts exhausted"
+          ],
+          "owner": "The Host gateway, which holds the retry rule for each operation.",
+          "input": "A failed or transient outcome of one Host operation, with the attempts made and the time already spent.",
+          "evidence": "The operation, the error or disposition, the number of attempts and the total deadline.",
+          "policy": "The retry rule written for that operation, never one blanket default."
+        },
+        {
+          "id": "transport",
+          "name": "Host transport",
+          "obligation": "Send one Host call under the gateway's HTTP contract and keep the exact answer",
+          "dispositions": [
+            "Answered",
+            "Refused",
+            "Failed"
+          ],
+          "owner": "The Host gateway, through its `RestClient`.",
+          "input": "One permitted attempt of a Host operation, carrying its bearer credential.",
+          "evidence": "The sanitized header names, the exact response digest and the call count.",
+          "policy": "The gateway's HTTP contract: headers, response limit, deadlines, credential handling and redirects."
+        },
+        {
+          "id": "admission",
+          "name": "Run admission",
+          "obligation": "Admit or refuse a run, and say plainly when the answer is not known",
+          "dispositions": [
+            "Admitted",
+            "Refused",
+            "Uncertain"
+          ],
+          "owner": "The Host, for its runs; the gateway, for what it can say about the call.",
+          "input": "A call to admit a run, carrying the approval.",
+          "evidence": "The Host's answer with its digest, or the recorded timeout with the call count at the stub.",
+          "policy": "The Host's admission rules, and the gateway's retry rule for admission."
+        },
+        {
+          "id": "observation",
+          "name": "Bounded observation",
+          "obligation": "Read a run's event stream within declared limits and keep evidence for every event reported",
+          "dispositions": [
+            "Completed",
+            "Limit reached",
+            "Closed by the caller"
+          ],
+          "owner": "The Host gateway, with the event stream parser it reads through.",
+          "input": "A Host run's event stream: its events and its keepalive lines.",
+          "evidence": "The reason the stream ended, the number of events that arrived and the resources that closed.",
+          "policy": "The limits on event count, elapsed time and idle reads."
+        },
+        {
+          "id": "cancellation",
+          "name": "Local release",
+          "obligation": "Release the local read when observation closes, and claim nothing about the run",
+          "dispositions": [
+            "Released",
+            "Not released"
+          ],
+          "owner": "The app's stream cancellation, for the local stream and its worker.",
+          "input": "A close of the observation window while the stream is open.",
+          "evidence": "When the app released the stream, its response body and its worker.",
+          "policy": "The cancellation contract: closing observation stops the local read and nothing else."
+        },
+        {
+          "id": "status",
+          "name": "Run status",
+          "obligation": "Tell the user only what the evidence supports about the admitted run",
+          "dispositions": [
+            "Observed",
+            "Unknown"
+          ],
+          "owner": "The app, which tells the user what it knows about the run.",
+          "input": "The release record of the local read, and a later authorized read of the same run ID.",
+          "evidence": "The Host's own status for the run from an authorized read. The release record shows only that the local read stopped.",
+          "policy": "Closing observation is not evidence about the run."
+        }
+      ],
+      "note": "These dispositions are illustrative, not a vocabulary the Host publishes. The boundaries, the limits and the retry rules are the contracts you find in the sources.",
+      "diagram": "spring-05-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "05.1",
+          "unit": "05.1",
+          "title": "What does a parsed Host answer prove?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What can the caller conclude when the Host's JSON parses correctly?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A local HTTP stub answers one call with a redirect. For a separate run it returns valid JSON whose original bytes differ from what the parsed tree shows."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Every caller of the Host should get the same treatment of headers, limits and credentials, and the app should claim no more about an answer than the bytes it received support."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The Host gateway owns the HTTP contract for every Host call: where headers go, what limits the response, which bytes are hashed, the deadline and how the bearer credential is handled. `WorkbenchService` doesn't set any of these for itself."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The evidence that permits an answer to count is the exact response digest, the sanitized header names and the call count. A successful parse shows that the text fits a JSON shape. Find which bytes the gateway hashes before you decide what that shape lets you conclude."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Keep an answer whose digest covers the exact bytes the Host sent, and never send the bearer credential to another destination."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "This boundary's outcome supplies the next one. A request the gateway sends reaches the Host's run admission, and a redirect it refuses never reaches another destination."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "A redirect",
+                  "prompt": "Have the stub answer one call with a redirect. Capture the sanitized header names and the call count at the stub.",
+                  "expected": [
+                    "No request to another destination carries the bearer credential, and the captured header names show which headers were sent without exposing the credential."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Parsed, but other bytes",
+                  "prompt": "Have the stub return, for a separate run, valid JSON whose original bytes differ from what the parsed tree shows. Record the exact response digest.",
+                  "expected": [
+                    "The digest identifies the original bytes. A tree that parses correctly doesn't prove those bytes, so the caller concludes only what the original bytes support."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "credential-containment",
+                    "answer-provenance"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "A gateway that owns the HTTP contract",
+                  "satisfies": [
+                    "credential-containment",
+                    "answer-provenance"
+                  ],
+                  "paragraphs": [
+                    "Put the HTTP contract, deadlines and credential handling in the Host gateway, so that every caller gets the same behavior. In `HostGateway.java`, look for the calls that go through a `RestClient`: the headers they set, the limit on the response and the bytes they hash.",
+                    "This module's diagram marks redirects as refused at the `RestClient`. Treat that as a note to check. Find what the client does with a redirect response, and whether the `Authorization` header can follow it.",
+                    "Follow the response from the wire to the parse. For the digest to prove what the Host sent, it has to cover the bytes as received, before any parsing."
+                  ],
+                  "evidence": "The stub's call count, the sanitized header names and the exact response digest, captured in the same run.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "redirect-offered",
+                    "parsed-not-proven"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say what a parsed answer proves and what it doesn't, and to show from the call count and the header names that the credential stayed with its destination."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "05.2",
+          "unit": "05.2",
+          "title": "Which Host calls may be retried?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "How many attempts and how much wait time can a read use, and what happens when admission times out?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Reading an existing run returns a status the gateway treats as transient. A separate call to admit a run times out."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "No wait on the Host is unbounded, and a retry never turns one approval into two."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The Host gateway owns the retry rule, and the rule is written per operation, not as one default for every call. For each operation it says whether another attempt is allowed, how many attempts there may be and how long the call may wait in total."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Repeating a read repeats only a read. Admission is different: retrying `admitRun` blindly can send the same approval twice."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The evidence that permits or refuses a retry is the operation, the error or disposition, the number of attempts and the total deadline."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Decide whether a failed call is attempted again from the rule written for its operation, within a bounded total wait."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A read that is attempted again hands its next outcome back to the transport boundary. An admission that times out supplies an uncertain outcome to the admission boundary: not a failure, and not a success."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "A transient read",
+                  "prompt": "Have the stub return a transient status for a read of an existing run. Record the operation, the disposition, the number of attempts and the total deadline, and count the calls at the stub.",
+                  "expected": [
+                    "The attempts and the total wait stay within what the rule for the read allows, and the stub's call count equals the attempts recorded."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "An admission timeout",
+                  "prompt": "Have the stub let the call to admit a run time out. Record the same four values and count the calls at the stub.",
+                  "expected": [
+                    "The outcome is uncertain, because the app can't say whether the Host admitted the run.",
+                    "The rule written for admission decides whether the call is sent again. The same approval is not sent twice just because the first reply never came."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "retry-safety",
+                    "bounded-wait"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "A retry rule for each operation",
+                  "satisfies": [
+                    "retry-safety",
+                    "bounded-wait"
+                  ],
+                  "paragraphs": [
+                    "Open `HostGateway.java` and find the retry rule for each operation. Read how many attempts and how much wait time the read can use, then read the rule for `admitRun`. Don't assume the two match.",
+                    "`HostGatewayTest.java` is a test definition: it shows what the gateway's tests are designed to evaluate. It isn't an executed result, so run it before you cite what happened.",
+                    "Count the calls at the stub. If elapsed time alone decided the result, a slow machine could change your conclusion. The call count doesn't depend on timing."
+                  ],
+                  "evidence": "One record per call: the operation, the error or disposition, the number of attempts and the total deadline, with the stub's call count beside it.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "read-transient",
+                    "admission-timeout",
+                    "admission-not-resent"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to read the retry rule for each operation, predict its attempts and its wait, and explain why an admission that timed out is uncertain and can't be resent blindly."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "05.3",
+          "unit": "05.3",
+          "title": "What bounds a Host event stream?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which limits apply to event count, elapsed time and idle reads, and can a stream stay within one limit while hitting another?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "One peer sends keepalive lines but never finishes an event. A second peer sends many small, valid events."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The app never waits on a Host stream without end, and it never tells the user it saw an event it can't evidence."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The Host gateway owns the limits on a stream, and this module's diagram names three: event count, elapsed time and idle reads. A stream ends when it completes or when one of those limits is reached. Each end has a reason, and the record keeps the event count with it."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A peer that sends keepalive lines but never finishes an event has delivered no event. The user interface's polling is bounded in the same way as the stream."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "End every observation of a run with a recorded reason, and keep evidence for every event reported as observed."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The reason a stream ended supplies the next boundary. A completed stream and a stream that stopped at a limit are different inputs to what the app tells the user and to the release of the connection."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Keepalive lines only",
+                  "prompt": "Run the first peer, which sends keepalive lines but never finishes an event. Record why the stream ended, how many events arrived and which resources closed.",
+                  "expected": [
+                    "The stream ends at a declared limit, and the record names which one. No event is reported as observed."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Many small events",
+                  "prompt": "Run the second peer, which sends many small, valid events. Record the same three facts.",
+                  "expected": [
+                    "The stream ends at a declared limit that the record names, even though every event was valid.",
+                    "The number of events reported as observed matches the number that arrived."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Clean completion",
+                  "prompt": "Run a stream that completes cleanly, as the control.",
+                  "expected": [
+                    "The stream ends as completed with the events it carried, and its resources close."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "bounded-wait",
+                    "observation-evidence"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Three limits and an event parser",
+                  "satisfies": [
+                    "bounded-wait",
+                    "observation-evidence"
+                  ],
+                  "paragraphs": [
+                    "In `HostGateway.java`, find the three limits the diagram names: event count, elapsed time and idle reads. For each one, find where it is counted and what happens when it is reached.",
+                    "Predict which limit each peer reaches before you run it, then compare your prediction with the record. A stream can stay inside one limit while it reaches another.",
+                    "Read `EventStreamParser.java` to see when a partial event counts as an event, because the event count depends on it."
+                  ],
+                  "evidence": "For each peer, the record of why the stream ended, how many events arrived and which resources closed, set beside the clean completion's record.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "keepalive-only",
+                    "many-small-events",
+                    "clean-completion"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to name which limit ended each stream, with its event count and the resources that closed, and to say which events the app may tell the user it observed."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "05.4",
+          "unit": "05.4",
+          "title": "What does closing the window stop?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What happens to the local stream and worker when the window closes, and what does that say about the run?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A learner closes the observation window just after a Host run starts."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Closing the window frees what the app holds locally, and the app says no more about the run than its evidence supports."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Stream cancellation owns the local read: the stream, its response body and the worker that waits on it. A cancel signal stops only what it names."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The Host owns the run and its status. Closing observation stops the local read. It doesn't revoke the run's execution, and the diagram's caption says so."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Release the local stream, its response body and its worker when observation closes, and keep the claim about the run separate."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The release record supplies the status boundary with one fact: what was released. What the app can say about the run comes from a later authorized read of the same run ID."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Close the window",
+                  "prompt": "Start a run, then close the observation window just after it starts. Trace the local stream and the worker, and record when the app releases the stream.",
+                  "expected": [
+                    "The stream, its response body and its worker are released, and the record shows when."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Read the run later",
+                  "prompt": "Read the same run ID again with a later authorized read, and compare the Host's status.",
+                  "expected": [
+                    "Any change to the run is established by that read and not by the closed window.",
+                    "Until such a read has happened, the app says that what it knows about the run is unknown."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "local-release",
+                    "run-status-evidence"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Stream cancellation and the worker",
+                  "satisfies": [
+                    "local-release",
+                    "run-status-evidence"
+                  ],
+                  "paragraphs": [
+                    "Read `StreamCancellation.java` for the signal that tells the read to stop, and trace it to the stream and to the worker. Then check what you found against what `README.md` says about the app's behavior.",
+                    "Lesson 01.3 asks the same of the gateway: a closed window shouldn't leave a worker or a response body consuming capacity.",
+                    "Releasing the stream tells you nothing about the run. To learn whether the Host's status changed, make a later authorized read of the same run ID."
+                  ],
+                  "evidence": "The trace that shows when the app released the stream, and a later read of the same run ID that shows the Host's own status.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "window-closed",
+                    "run-read-later"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say what closing a window releases locally, and what independent evidence would be needed to say the remote run changed."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries and flows, seen at a second depth. This module's own diagram shows the components that realize each boundary, and each scenario's flow keeps its name in both views.",
+      "realization": {
+        "diagram": "spring-module-05",
+        "realizes": {
+          "workbench": "workbench",
+          "gateway": "retry",
+          "restclient": "transport",
+          "host": "admission",
+          "run": "admission",
+          "sse": "observation",
+          "window": "observation",
+          "cancel": "cancellation"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the module",
+      "feature": "Say only what the evidence supports about a Host run",
+      "name": "Close the window on an admitted run",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a Host run has been admitted and its events are being observed"
+        },
+        {
+          "keyword": "When",
+          "text": "the observation window is closed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the local stream, its response body and its worker are released"
+        },
+        {
+          "keyword": "And",
+          "text": "what the app says about the run comes from a later authorized read of the same run ID, not from the closed window"
+        }
+      ],
+      "paragraphs": [
+        "Each boundary keeps one responsibility. The local release answers for the local read, and the run status answers for the run."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Host integration laboratory",
+      "slug": "spring-05-host-integration-laboratory",
+      "lede": "You run the same circuit of Host boundaries under different injected conditions.",
+      "paragraphs": [
+        "Each condition uses the same gateway and the same stub. What varies is what the stub does and which boundary decides the result.",
+        "A condition passes when the boundary produced the disposition its contract requires and the evidence supports that conclusion. A refusal, an uncertain admission or a stream that stopped at a limit can be the correct result."
+      ],
+      "fixture": "A local HTTP stub that counts every call it receives, a Host run the Workbench has just admitted through the gateway, and one bearer credential for every call.",
+      "conditions": [
+        {
+          "id": "redirect-offered",
+          "condition": "The stub answers with a redirect",
+          "observable": "No request to another destination carries the bearer credential, shown by the call count and the sanitized header names",
+          "boundary": "transport",
+          "disposition": "Refused",
+          "proof": [
+            "credential-containment"
+          ],
+          "taught": "05.1"
+        },
+        {
+          "id": "parsed-not-proven",
+          "condition": "Valid JSON arrives with different original bytes",
+          "observable": "The recorded digest identifies the original bytes, and the parse is not taken as proof of them",
+          "boundary": "transport",
+          "disposition": "Answered",
+          "proof": [
+            "answer-provenance"
+          ],
+          "taught": "05.1"
+        },
+        {
+          "id": "read-transient",
+          "condition": "A read of an existing run returns a transient status",
+          "observable": "The attempts and total wait stay within the read's rule, and the stub's call count equals the attempts recorded",
+          "boundary": "retry",
+          "disposition": "Retry permitted",
+          "proof": [
+            "retry-safety",
+            "bounded-wait"
+          ],
+          "taught": "05.2"
+        },
+        {
+          "id": "admission-timeout",
+          "condition": "The call to admit a run times out",
+          "observable": "The outcome is recorded as uncertain, with no claim that the run was or wasn't admitted",
+          "boundary": "admission",
+          "disposition": "Uncertain",
+          "proof": [
+            "retry-safety"
+          ],
+          "taught": "05.2"
+        },
+        {
+          "id": "admission-not-resent",
+          "condition": "The same admission is a candidate for another attempt",
+          "observable": "The stub's call count shows the approval was not sent twice because the first reply never came",
+          "boundary": "retry",
+          "disposition": "Not retried",
+          "proof": [
+            "retry-safety",
+            "bounded-wait"
+          ],
+          "taught": "05.2"
+        },
+        {
+          "id": "keepalive-only",
+          "condition": "A peer sends keepalive lines and never finishes an event",
+          "observable": "The record names the limit that ended the stream, and no event is reported as observed",
+          "boundary": "observation",
+          "disposition": "Limit reached",
+          "proof": [
+            "bounded-wait",
+            "observation-evidence"
+          ],
+          "taught": "05.3"
+        },
+        {
+          "id": "many-small-events",
+          "condition": "A peer sends many small, valid events",
+          "observable": "The record names the limit that ended the stream, and the events reported match the events that arrived",
+          "boundary": "observation",
+          "disposition": "Limit reached",
+          "proof": [
+            "bounded-wait",
+            "observation-evidence"
+          ],
+          "taught": "05.3"
+        },
+        {
+          "id": "clean-completion",
+          "condition": "A stream completes cleanly",
+          "observable": "The record shows completion, the events carried and the resources that closed",
+          "boundary": "observation",
+          "disposition": "Completed",
+          "proof": [
+            "observation-evidence"
+          ],
+          "taught": "05.3"
+        },
+        {
+          "id": "window-closed",
+          "condition": "The window closes just after the run starts",
+          "observable": "The record shows when the stream, its response body and its worker were released",
+          "boundary": "cancellation",
+          "disposition": "Released",
+          "proof": [
+            "local-release"
+          ],
+          "taught": "05.4"
+        },
+        {
+          "id": "run-read-later",
+          "condition": "A later authorized read of the same run ID",
+          "observable": "The Host's own status for the run is what the app reports about it, and the closed window is not evidence of any change",
+          "boundary": "status",
+          "disposition": "Observed",
+          "proof": [
+            "run-status-evidence"
+          ],
+          "taught": "05.4"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions at the stub",
+        "paragraphs": [
+          "Each condition is injected at the local HTTP stub, not in the gateway. The stub returns the redirect, the transient status, the timeout, the keepalive lines or the many small events, and it counts every call it receives.",
+          "The observation points are the ones each lesson names: the sanitized header names, the exact response digest, the call count, the attempts and total deadline, and for a stream the reason it ended, its event count and which resources closed.",
+          "A clean completion runs beside the slow and busy peers as the control, so you can see what a stream that ends normally records."
+        ],
+        "references": []
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect both the declared rule and the observed behavior.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "credential-containment",
+          "name": "Credential containment",
+          "text": "A redirect cannot carry the bearer credential to another destination."
+        },
+        {
+          "id": "answer-provenance",
+          "name": "Answer provenance",
+          "text": "A claim about a Host answer rests on the digest of the exact bytes received, not on the fact that they parsed."
+        },
+        {
+          "id": "retry-safety",
+          "name": "Retry safety",
+          "text": "A call is attempted again only where the rule for its operation allows it, and a retry cannot send the same approval twice."
+        },
+        {
+          "id": "bounded-wait",
+          "name": "Bounded wait",
+          "text": "Every wait on the Host ends: a call within its total deadline, a stream within its event, time and idle limits."
+        },
+        {
+          "id": "observation-evidence",
+          "name": "Observation evidence",
+          "text": "Every stream ends with a recorded reason, and the app reports as observed only the events it has evidence for."
+        },
+        {
+          "id": "local-release",
+          "name": "Local release",
+          "text": "Closing observation releases the local stream, its response body and its worker."
+        },
+        {
+          "id": "run-status-evidence",
+          "name": "Run status evidence",
+          "text": "A claim that the Host run changed, or didn't, rests on an independent authorized read of its run ID."
+        }
+      ],
+      "paragraphs": [
+        "Name the category of each piece of evidence you cite. The sources you read are inspected source, a test's design is a test definition, the stub's counts after you run it are an executed test, and a trace you capture is an observed execution.",
+        "Nothing in this module has been run for you. A receipt field that no run has filled stays empty."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "You won't anticipate every response, stream or timeout. When a new condition shows up, first decide which boundary's contract it falls under, and what evidence would settle it.",
+        "A new Host operation needs its own retry rule, written for that operation. The rule for a read says nothing about a call that sends an approval.",
+        "A change to a deadline or a stream limit changes the contract at its boundary. Keep the same evidence: why the stream ended, how many events arrived and which resources closed.",
+        "Put the change in the Host gateway so that every caller gets it. A caller should never carry its own copy of an HTTP rule.",
+        "What the app tells the user about a run changes only when new evidence about the run arrives, such as a later authorized read. The state of a window is never that evidence."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can predict which Host calls can retry, how long they can wait and what evidence survives a failed response, and you can say what the app knows about a run after its observation ends.",
+      "measure": "The measure of success isn't whether every call succeeded or every stream completed. It is whether the app claims only what its evidence supports: the bytes it received, the attempts it made, the reason a stream ended and what a later read says about the run."
+    }
+  ]
+}

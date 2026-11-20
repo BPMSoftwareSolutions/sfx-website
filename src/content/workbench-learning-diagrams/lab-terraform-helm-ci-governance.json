@@ -2,13 +2,16 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "lab-terraform-helm-ci-governance",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["identity-chain"] },
+  "derivedFrom": {
+    "units": ["identity-chain", "release-script", "evidence-ledger", "rollback-runbook", "rollback-boundaries"]
+  },
   "title": "Release Identity Chain",
   "subtitle": ["Source", "Build", "Digest", "Environment", "Outcome"],
   "description": "The chain from source revision to customer outcome, one line at a time. The source revision names the code. The build record and dependency inventory say how the image was made and what went into it. The immutable image digest names the exact artifact. The manifests and bindings are specific to each environment. The deployment or promotion record says what went where. The observed workload and customer outcome are something you observe.",
   "groups": [
-    { "id": "artifact", "label": "Artifact identity", "icon": "package", "nodes": ["source", "build", "digest"] },
-    { "id": "environment", "label": "Each environment", "icon": "layers", "nodes": ["manifests", "promotion", "outcome"] }
+    { "id": "artifact", "label": "Artifact identity", "icon": "package", "means": "category", "nodes": ["source", "build", "digest"] },
+    { "id": "environment", "label": "Each environment", "icon": "layers", "means": "category", "nodes": ["manifests", "promotion", "outcome"] },
+    { "id": "evidence", "label": "Evidence and recovery", "icon": "scale", "means": "category", "nodes": ["ledger", "data", "effects"] }
   ],
   "nodes": [
     { "id": "source", "label": "Source revision", "icon": "branch", "at": [0, 0] },
@@ -16,20 +19,35 @@
     { "id": "digest", "label": "Immutable image digest", "lines": ["Immutable", "image digest"], "icon": "package", "at": [0, 2] },
     { "id": "manifests", "label": "Manifests and bindings", "lines": ["Manifests and", "bindings"], "icon": "file", "at": [1, 1] },
     { "id": "promotion", "label": "Deployment / promotion record", "lines": ["Deployment /", "promotion record"], "icon": "route", "at": [1, 2] },
-    { "id": "outcome", "label": "Workload and outcome", "lines": ["Workload and", "outcome"], "icon": "eye", "at": [1, 3] }
+    { "id": "outcome", "label": "Workload and outcome", "lines": ["Workload and", "outcome"], "icon": "eye", "at": [1, 3] },
+    { "id": "data", "label": "Schema and data", "lines": ["Schema and", "data"], "icon": "database", "tone": "violet", "at": [2, 1] },
+    { "id": "ledger", "label": "Evidence ledger", "lines": ["Evidence", "ledger"], "icon": "shield-check", "at": [2, 2] },
+    { "id": "effects", "label": "External effects", "lines": ["External", "effects"], "icon": "users", "at": [2, 3] }
   ],
   "edges": [
-    { "id": "to-build", "from": "source", "to": "build" },
-    { "id": "to-digest", "from": "build", "to": "digest" },
-    { "id": "to-manifests", "from": "digest", "to": "manifests", "label": { "text": "One image digest", "icon": "bolt" } },
-    { "id": "to-record", "from": "manifests", "to": "promotion" },
-    { "id": "to-outcome", "from": "promotion", "to": "outcome" }
+    { "id": "to-build", "from": "source", "to": "build", "means": "dependency" },
+    { "id": "to-digest", "from": "build", "to": "digest", "means": "evidence" },
+    { "id": "to-manifests", "from": "digest", "to": "manifests", "means": "dependency", "via": [[806, 566.5], [559, 566.5]], "label": { "text": "One image digest", "icon": "bolt", "box": [491, 428.5, 273.12, 51], "junction": [806, 453] } },
+    { "id": "to-record", "from": "manifests", "to": "promotion", "means": "evidence" },
+    { "id": "to-outcome", "from": "promotion", "to": "outcome", "means": "evidence" },
+    { "id": "digest-to-record", "from": "digest", "to": "promotion", "means": "evidence", "via": [[950, 560.5]] },
+    { "id": "digest-to-outcome", "from": "digest", "to": "outcome", "means": "evidence", "via": [[1094, 554], [1345, 554]] },
+    { "id": "apply-direct", "from": "build", "to": "manifests", "means": "invocation", "via": [[460, 500], [460, 600]] },
+    { "id": "helm-rollback", "from": "promotion", "to": "manifests", "means": "invocation" },
+    { "id": "bindings-to-ledger", "from": "manifests", "to": "ledger", "means": "evidence", "via": [[559, 812], [806, 812]] },
+    { "id": "promotion-to-ledger", "from": "promotion", "to": "ledger", "means": "evidence", "via": [[950, 812]] },
+    { "id": "rollout-to-ledger", "from": "outcome", "to": "ledger", "means": "evidence", "via": [[1345, 818], [1094, 818]] },
+    { "id": "promotion-to-data", "from": "promotion", "to": "data", "means": "evidence", "via": [[806, 818], [559, 818]] },
+    { "id": "promotion-to-effects", "from": "promotion", "to": "effects", "means": "evidence", "via": [[1094, 805.5], [1345, 805.5]] }
   ],
   "notes": [
-    { "node": "build", "label": "how the image was made", "icon": "document" },
-    { "node": "digest", "label": "names the exact artifact", "icon": "check-circle" },
-    { "node": "promotion", "label": "says what went where", "icon": "route" },
-    { "node": "outcome", "label": "something you observe", "icon": "eye" }
+    { "node": "build", "label": "how the image was made", "icon": "document", "box": [49, 442, 376, 62], "leaderX": 410 }
   ],
-  "flow": ["to-build", "to-digest", "to-manifests", "to-record", "to-outcome"]
+  "flows": [
+    { "id": "identity-chain", "label": "Source revision to customer outcome", "unit": "identity-chain", "edges": ["to-build", "to-digest", "to-manifests", "to-record", "to-outcome"] },
+    { "id": "release-today", "label": "Today: a green build goes straight to kubectl apply", "unit": "release-script", "edges": ["to-build", "apply-direct"] },
+    { "id": "release-proposed", "label": "Proposed: one digest, three records, one ledger", "unit": "evidence-ledger", "edges": ["to-build", "to-digest", "to-manifests", "digest-to-record", "digest-to-outcome", "bindings-to-ledger", "promotion-to-ledger", "rollout-to-ledger"], "steps": [["to-build"], ["to-digest"], ["to-manifests", "digest-to-record", "digest-to-outcome"], ["bindings-to-ledger", "promotion-to-ledger"], ["rollout-to-ledger"]] },
+    { "id": "rollback-today", "label": "Today: helm rollback is the undo for any bad release", "unit": "rollback-runbook", "edges": ["helm-rollback"] },
+    { "id": "rollback-boundaries", "label": "Proposed: three rollback questions, each with evidence", "unit": "rollback-boundaries", "edges": ["promotion-to-data", "promotion-to-ledger", "promotion-to-effects"], "steps": [["promotion-to-data", "promotion-to-ledger", "promotion-to-effects"]] }
+  ]
 }

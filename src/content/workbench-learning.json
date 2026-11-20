@@ -49,6 +49,14 @@
     "learning-worked-lab": {
       "title": "Worked lab",
       "description": "Work through one lab: open the evidence, predict what happens, compare two designs, explain it in your own words and see what to hand in."
+    },
+    "learning-module": {
+      "title": "Module lesson",
+      "description": "A module taught to the authoring standard: the governing rule, its scenarios stage by stage, and its laboratory."
+    },
+    "learning-laboratory": {
+      "title": "Laboratory",
+      "description": "A module’s laboratory: its boundaries under injected conditions, each with the receipt its contract requires."
     }
   },
   "nav": {
@@ -140,7 +148,14 @@
     "labsText": "Complete teaching designs you can work through now. Nothing in them has been deployed or run.",
     "sharedFrom": "From {course}",
     "startLab": "Open lab {nn}",
-    "workedIn": "Worked in"
+    "workedIn": "Worked in",
+    "lessonTag": "Lesson",
+    "lessonTagTitle": "A scenario lesson of a module taught to the authoring standard: the governing rule, its stages and a laboratory",
+    "openModule": "Open the module",
+    "openLab": "Open the laboratory",
+    "lessonCounts": "{modules} modules · {lessons} scenario lessons",
+    "mixedCounts": "{modules} modules · {briefs} lesson briefs · {lessons} scenario lessons",
+    "lessonStatus": "{lessons} scenario lessons across {modules} modules, each taught to the authoring standard with a laboratory."
   },
   "lesson": {
     "open": "Open lesson {lesson}",
@@ -313,6 +328,8 @@
     "step": "{from} to {to}",
     "reveal": "Reveal flow",
     "revealFor": "for {context}",
+    "path": "Path",
+    "marked": "Marked: the part of this path the code above carries out.",
     "topology": "The topology as the case’s architecture notes draw it",
     "sketch": "The lab’s original sketch",
     "spatial": {
@@ -385,6 +402,37 @@
           "does": "Play or pause."
         }
       ]
+    },
+    "meaningsHeading": "What the lines mean",
+    "groupsHeading": "What the outlines mean",
+    "together": "{edges}, together",
+    "meanings": {
+      "edges": {
+        "invocation": "Runtime invocation",
+        "event": "Event delivery",
+        "return": "Returned information",
+        "evidence": "Evidence reference",
+        "dependency": "Constructor dependency",
+        "cancellation": "Cancellation"
+      },
+      "groups": {
+        "category": {
+          "word": "Teaching category",
+          "says": "A dashed outline groups cards for teaching. It is not a process, a transaction or an owner."
+        },
+        "process": {
+          "word": "Process boundary",
+          "says": "Everything inside runs in one process."
+        },
+        "transaction": {
+          "word": "Transaction scope",
+          "says": "Everything inside commits or rolls back together."
+        },
+        "owner": {
+          "word": "Owner",
+          "says": "One team or system owns everything inside."
+        }
+      }
     }
   },
   "analysis": {
@@ -458,7 +506,8 @@
     "forms": {
       "standard": "Standard",
       "specification": "Specification",
-      "provider-documentation": "Provider documentation"
+      "provider-documentation": "Provider documentation",
+      "practitioner": "Practitioner"
     },
     "evidence": {
       "label": "Published reference",
@@ -624,5 +673,207 @@
       "lab": "Authored lesson, in review",
       "labTitle": "A complete teaching design. Nothing in it has been deployed or run."
     }
+  },
+  "standard": {
+    "heading": "The governing rule",
+    "rule": "Every workflow boundary is governed by a declared contract. Its status advances only when the required evidence satisfies that contract. Otherwise, the boundary produces a governed disposition, which may initiate another scenario.",
+    "scope": [
+      "This applies whether the execution is synchronous, asynchronous, involves five parallel processes, or depends on a human or external provider.",
+      "And critically, failure scenarios are not architectural exceptions to this model. They are ordinary consumers of the same model."
+    ],
+    "sequenceHeading": "How this module teaches",
+    "sequenceIntro": "The governing rule comes first. Then each scenario is taught in these stages, and its mechanics wait, collapsed, at execution realization.",
+    "sequence": [
+      {
+        "id": "promise",
+        "title": "Business promise",
+        "question": "What must become true?"
+      },
+      {
+        "id": "contract",
+        "title": "Boundary contract",
+        "question": "What conditions govern this step?"
+      },
+      {
+        "id": "composition",
+        "title": "Scenario composition",
+        "question": "Which outcomes supply the next boundary?"
+      },
+      {
+        "id": "evidence",
+        "title": "Evidence and verification",
+        "question": "What justifies the status?"
+      },
+      {
+        "id": "realization",
+        "title": "Execution realization",
+        "question": "Which mechanisms perform the responsibility?"
+      },
+      {
+        "id": "evolution",
+        "title": "Observation and evolution",
+        "question": "What happened, and what should change?"
+      }
+    ],
+    "labels": {
+      "question": "Lesson question",
+      "obligation": "Scenario obligation",
+      "demonstrate": "What the learner must demonstrate"
+    },
+    "gateHeading": "Before you open the mechanics",
+    "gate": "Explain why this is reliable before you name the mechanism: the contractual requirements first, then the evidence that would prove them. The mechanics then show which obligation each pattern satisfies and what proves it worked.",
+    "views": [
+      {
+        "id": "contract",
+        "word": "Contract and scenario",
+        "explains": "Why the work exists, what must become true, and which evidence justifies the outcome."
+      },
+      {
+        "id": "responsibility",
+        "word": "Responsibility and interaction",
+        "explains": "Which components own the work and how the obligation crosses their boundaries."
+      },
+      {
+        "id": "execution",
+        "word": "Execution detail",
+        "explains": "The methods, configuration, transactions, cancellation paths, and observations that realize the obligation."
+      }
+    ],
+    "evidence": {
+      "heading": "Evidence categories",
+      "categories": [
+        {
+          "id": "declared-requirement",
+          "word": "Declared requirement",
+          "establishes": "What the governing contract requires."
+        },
+        {
+          "id": "inspected-source",
+          "word": "Inspected source",
+          "establishes": "What implementation and configuration exist at the identified revision."
+        },
+        {
+          "id": "test-definition",
+          "word": "Test definition",
+          "establishes": "What a test is designed to evaluate."
+        },
+        {
+          "id": "executed-test",
+          "word": "Executed test",
+          "establishes": "What occurred under the specified test conditions."
+        },
+        {
+          "id": "formal-result",
+          "word": "Formal result",
+          "establishes": "What a model establishes under explicit assumptions."
+        },
+        {
+          "id": "observed-execution",
+          "word": "Observed execution",
+          "establishes": "What the identified run recorded at its instrumented boundaries."
+        }
+      ],
+      "receipt": [
+        {
+          "id": "obligation",
+          "word": "Obligation",
+          "category": "declared-requirement"
+        },
+        {
+          "id": "contract",
+          "word": "Contract revision",
+          "category": "declared-requirement"
+        },
+        {
+          "id": "implementation",
+          "word": "Implementation revision",
+          "category": "inspected-source"
+        },
+        {
+          "id": "input",
+          "word": "Input or fixture",
+          "category": "declared-requirement"
+        },
+        {
+          "id": "condition",
+          "word": "Injected condition",
+          "category": "test-definition"
+        },
+        {
+          "id": "observation",
+          "word": "Observation point",
+          "category": "test-definition"
+        },
+        {
+          "id": "expected",
+          "word": "Expected disposition",
+          "category": "declared-requirement"
+        },
+        {
+          "id": "observed",
+          "word": "Observed disposition",
+          "category": "observed-execution"
+        },
+        {
+          "id": "scope",
+          "word": "Scope of the conclusion",
+          "category": "declared-requirement"
+        }
+      ]
+    },
+    "successHeading": "A condition passes when",
+    "success": "The scenario produced the disposition required by its contract under the injected condition, and the evidence supports that conclusion."
+  },
+  "module": {
+    "kicker": "Module {id} · {course}",
+    "path": "Learning path",
+    "caseStudy": "Case study",
+    "principle": "Core principle",
+    "onThisPage": "On this page",
+    "table": {
+      "boundary": "Boundary",
+      "obligation": "Contractual obligation",
+      "dispositions": "Possible governed dispositions",
+      "owner": "Owner",
+      "input": "Admitted input",
+      "evidence": "Required evidence",
+      "policy": "Policy"
+    },
+    "exercise": "Exercise",
+    "expected": "Expected result",
+    "predict": "Your prediction (not kept)",
+    "reveal": "Show the expected result",
+    "proof": "Proof obligations this scenario exercises",
+    "explain": "Your explanation (not kept)",
+    "mechanics": "Execution realization: {title}",
+    "satisfies": "Satisfies",
+    "worked": "Evidence that it worked",
+    "laboratory": "In the laboratory",
+    "openLab": "Open the laboratory",
+    "conditions": "The conditions",
+    "realizes": "{node} realizes {boundary}",
+    "realization": "Descend to the realization: {view}",
+    "feature": "Feature",
+    "scenario": "Scenario",
+    "back": "Back to the course"
+  },
+  "laboratory": {
+    "kicker": "Laboratory · Module {id}",
+    "circuit": "The canonical circuit",
+    "circuitIntro": "The boundaries, in the order the fixture crosses them. The condition you pick lights the boundary that decides it.",
+    "fixture": "Fixture",
+    "pick": "Inject a condition",
+    "prompt": "Before you open the receipt, say which boundary decides this condition and what it may conclude.",
+    "receipt": "Show the receipt",
+    "observable": "What must become observable",
+    "question": "Contractual question",
+    "proof": "Proof obligations",
+    "taught": "Taught in",
+    "notRun": "Not run",
+    "noImplementation": "None pinned. This lesson names no implementation revision.",
+    "contract": "{file}, SHA-256 {digest}",
+    "scope": "What the {boundary} contract requires under this condition. Nothing was executed.",
+    "norun": "Nothing on this page was run. Each receipt shows what the contracts require, and its observed disposition stays empty until a run fills it.",
+    "back": "Back to the module"
   }
 }

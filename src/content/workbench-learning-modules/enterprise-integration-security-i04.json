@@ -1,0 +1,753 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "enterprise-integration-security",
+  "module": "I04",
+  "slug": "i04-oauth-openid-connect",
+  "title": "OAuth 2.0 and OpenID Connect",
+  "path": "Enterprise Integration & Reliability",
+  "principle": "Authenticating a user, issuing a token and authorizing an operation are separate decisions, each made at its own boundary on its own evidence.",
+  "gate": "Can you explain why a valid sign-in does not let an application approve a batch, before you know what an ID token, an access token or PKCE is? Explain who decides each claim and on what evidence first. Then the mechanics show which obligation each token and check satisfies and what proves it worked.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "When a user has signed in and a call reaches an API, who decided that the person is who they say they are, and who decided that this call may approve this batch?",
+      "paragraphs": [
+        "The answer begins with who owns each decision, not with the token formats.",
+        "Sign-in, redeeming the authorization code, the gateway's token check and the domain's authorization are different boundaries. Each has an owner, an admissible input and the evidence that lets it conclude.",
+        "A valid login settles the first of those questions. It does not settle the last one, and a tool that sits in front of the API cannot settle it for the domain."
+      ],
+      "invariant": {
+        "title": "The invariants this module serves",
+        "terms": [
+          "Identity",
+          "Admission"
+        ],
+        "paragraphs": [
+          "The studio's case study states two invariants that this module's briefs support. Identity: the same logical submission has a stable business identity, and an authorized caller whose scope is explicit.",
+          "Admission: only a valid, authorized submission is accepted, and accepting a request does not mean settling funds. This module teaches the OAuth 2.0 and OpenID Connect boundaries that keep the caller's identity and scope explicit when the request is admitted."
+        ]
+      }
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "A user signs in to a client with OpenID Connect and then asks it to approve a batch. The authorization server authenticates the user and issues tokens to the client. The client calls an Apigee gateway with a token, and the gateway forwards the call to a resource server that holds the batch state.",
+        "Each hop makes a claim about the request, and each claim is a different one. The module teaches you to keep them apart, because each of the three briefs starts from a failure that merges two of them."
+      ],
+      "distinctions": [
+        {
+          "term": "Signed in",
+          "text": "does not mean permitted to approve a batch."
+        },
+        {
+          "term": "ID token",
+          "text": "tells the client who authenticated, which is a different question from what an API call may do."
+        },
+        {
+          "term": "Code issued",
+          "text": "does not mean it was issued for the transaction that now presents it."
+        },
+        {
+          "term": "Gateway accepted",
+          "text": "does not mean the domain has authorized the operation."
+        }
+      ],
+      "closing": "Those meanings come from the declared contracts of each boundary, not from the names of the tokens."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing tokens",
+      "items": [
+        {
+          "id": "sign-in",
+          "name": "Sign-in",
+          "obligation": "Establish who authenticated and tell the client",
+          "dispositions": [
+            "Authenticated",
+            "Refused",
+            "Unresolved"
+          ],
+          "owner": "The authorization server performs the authentication, and the client validates the ID token it receives.",
+          "input": "A sign-in request that a client started for a user.",
+          "evidence": "An ID token, a JSON Web Token with claims about the user's authentication by the authorization server for this client.",
+          "policy": "The OpenID Connect Core rules for what an ID token contains and how a client validates it."
+        },
+        {
+          "id": "code-binding",
+          "name": "Code binding",
+          "obligation": "Issue tokens only to the transaction that asked for the code",
+          "dispositions": [
+            "Tokens issued",
+            "Refused",
+            "Replay refused"
+          ],
+          "owner": "The authorization server, at the point where a code is redeemed for tokens.",
+          "input": "An authorization code presented with the redirect URI and the PKCE verifier of the transaction that began the flow.",
+          "evidence": "A redirect URI that matches the registered one, a verifier that matches the challenge sent at the start, and a code not redeemed before.",
+          "policy": "The current OAuth 2.0 security best practice, RFC 9700."
+        },
+        {
+          "id": "gateway-check",
+          "name": "Gateway token check",
+          "obligation": "Verify the token before forwarding and forward it only toward its audience",
+          "dispositions": [
+            "Forwarded",
+            "Rejected"
+          ],
+          "owner": "The gateway, for the token checks its policy declares.",
+          "input": "A request that carries a bearer token for the API it fronts.",
+          "evidence": "The token's issuer, audience and expiry, checked by the gateway's token policy.",
+          "policy": "The gateway's token verification policy, which does not stand in for the domain's authorization."
+        },
+        {
+          "id": "domain-decision",
+          "name": "Domain authorization",
+          "obligation": "Decide whether this caller may perform this operation on this batch",
+          "dispositions": [
+            "Permitted",
+            "Forbidden",
+            "Token not for this resource"
+          ],
+          "owner": "The domain that owns the batch, at its resource server.",
+          "input": "A request the gateway forwarded, with the caller's validated token.",
+          "evidence": "The caller's role and the batch's owner, read from the domain's own records.",
+          "policy": "The domain's role and ownership rules for batch operations."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal vocabulary. Each domain declares its own, and a real authorization server and gateway add their own error names.",
+      "diagram": "i04-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "I04.1",
+          "unit": "I04.1",
+          "title": "Who authenticated, and who may act?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Is an ID token an access token?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A user has signed in and asks the client to approve a batch. Trace the sign-in and the authorization through the client, the authorization server, the gateway and the resource server, and ask what the sign-in entitles the application to do."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The brief's counterexample is an application that treats a valid login as permission to approve every batch. The promise to the business is that being signed in never becomes permission by itself."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Two boundaries own two different claims. Sign-in belongs to the authorization server, which authenticates the user, and its evidence is the ID token the client validates. Domain authorization belongs to the domain that owns the batch, and its evidence is the caller's role and the batch's owner."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "This module declares that the ID token is evidence of sign-in only. The API receives an access token, and nothing in the circuit lets the ID token stand in for the domain's decision."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Give every token one purpose, so that the Authenticated outcome tells the client who signed in and only the Domain authorization boundary decides whether the user may approve."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Token-purpose map",
+                  "prompt": "Draw a map with one row for the ID token and one for the access token. For each row, name who receives the token, what it claims and which boundary may act on it.",
+                  "expected": [
+                    "The ID token is read by the client as evidence of sign-in, the access token is what the API call carries, and no row lets the ID token stand as permission to approve."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "ID token as bearer",
+                  "prompt": "Present the ID token as the bearer token on the call that approves a batch.",
+                  "expected": [
+                    "The request is rejected and the batch is not approved."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Signed in, no approval role",
+                  "prompt": "Sign in a user who has no role that allows approving, and ask to approve a batch with a valid access token.",
+                  "expected": [
+                    "Domain authorization concludes Forbidden although sign-in concluded Authenticated."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "token-purpose",
+                    "domain-authorization"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "What an ID token carries",
+                  "satisfies": [
+                    "token-purpose"
+                  ],
+                  "paragraphs": [
+                    "OpenID Connect adds an identity layer on top of OAuth 2.0. Its ID token is a JSON Web Token that carries claims about the authentication of the user by the authorization server when using a client.",
+                    "Apigee's `OAuthV2` policy, by contrast, issues and verifies access tokens, and its `VerifyAccessToken` operation checks a token before a request is let through.",
+                    "The OpenID Connect specification describes what the ID token claims. It does not say whether an API may accept one as a bearer token. The rejection in this lesson is therefore a requirement this module declares, and your negative test is what shows it holds."
+                  ],
+                  "evidence": "The token-purpose map names a receiver and a purpose for each token, and the negative test shows the API refusing the ID token.",
+                  "references": [
+                    "oidc-core",
+                    "apigee-oauth"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "id-token-as-bearer",
+                    "signed-in-no-role"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say, for any token in a request, what it proves, who may read it and which boundary still has to decide."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "I04.2",
+          "unit": "I04.2",
+          "title": "Protect the code flow",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Why must the authorization code be bound to this transaction?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The brief's counterexample is an attacker who injects a code that was issued for a different session. If the code alone were enough to get tokens, the transaction that presents it would not need to be the one that asked for it."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The promise to the business is that a code buys tokens only for the transaction that began the sign-in."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The authorization server owns Code binding. Its admissible input is a code presented with the redirect URI and the PKCE verifier of the transaction that started the flow."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The governing policy is the current OAuth 2.0 security best practice, RFC 9700. It requires that clients prevent authorization code injection and misuse of authorization codes: public clients must use PKCE, and for confidential clients PKCE is recommended. The client owns the other half of the binding, the state and nonce values it sends and later checks."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Issue tokens only when the code, the redirect URI and the verifier all belong to one transaction. Tokens issued supply the client with the access token the Gateway token check will see, and every refusal ends the flow with no token."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Draw the flow before you test it. Mark where the redirect URI, the verifier, the state and the nonce are created and where each one is checked."
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Wrong redirect",
+                  "prompt": "Start the flow with a redirect URI that is not the registered one.",
+                  "expected": [
+                    "The authorization server refuses the request and sends no code to that address."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Mismatched verifier",
+                  "prompt": "Redeem a code with a verifier that does not match the challenge sent when the transaction began.",
+                  "expected": [
+                    "Code binding concludes Refused and issues no tokens."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Replay",
+                  "prompt": "Redeem a code that has already been redeemed.",
+                  "expected": [
+                    "Code binding concludes Replay refused and issues no tokens."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Different nonce",
+                  "prompt": "Return an ID token whose nonce is not the one the client sent with its sign-in request.",
+                  "expected": [
+                    "The client refuses the ID token, so nobody is treated as signed in for that transaction."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "code-binding"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Redirect matching, PKCE, state and nonce",
+                  "satisfies": [
+                    "code-binding"
+                  ],
+                  "paragraphs": [
+                    "RFC 9700 says clients must prevent authorization code injection attacks and misuse of authorization codes. Public clients must use PKCE. For confidential clients PKCE is recommended because it gives strong protection against misuse and injection of codes.",
+                    "With PKCE the client creates a secret verifier for each transaction, sends only a challenge derived from it in the authorization request and proves it holds the verifier when it redeems the code. A code taken from another session arrives without the right verifier.",
+                    "Redirect URI matching makes the authorization server return the code only to an address the client registered. The state value lets the client check that a response answers a request it made, and the nonce ties the ID token to the client's sign-in request.",
+                    "Which of these a given server enforces is configuration of that server. The best practice tells you what to require, and your negative cases show whether your server does."
+                  ],
+                  "evidence": "The flow drawing marks where each value is created and checked, and each negative case ends in a refusal with no tokens issued.",
+                  "references": [
+                    "oauth-bcp",
+                    "oidc-core"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "wrong-redirect",
+                    "verifier-mismatch",
+                    "code-replay",
+                    "nonce-mismatch"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to explain, for each negative case, which value did not match and which boundary refused."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "I04.3",
+          "unit": "I04.3",
+          "title": "Who validates the token?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Can Apigee take away domain authorization work?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The gateway sits in front of the resource server and checks tokens before it forwards a request. That is real work, and it is easy to read as the whole of authorization."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The brief's counterexample is a gateway that accepts a token for one audience and forwards it to another. The promise to the business is that every check has one owner, and that a request the gateway lets through is still refused by the domain when the domain's rules say so."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Two boundaries split the checks. The gateway owns the Gateway token check: issuer, audience and expiry, verified by its token policy. The domain owns Domain authorization: the role and ownership decision, made at the resource server from the domain's own records."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Apigee's own reference limits what the gateway can promise. It does not cover validating every external issuer's JWT, and it does not cover domain authorization."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Make each check once, at its owner. Forwarded supplies Domain authorization with its input, and Rejected ends the request before the domain sees it."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Policy ownership table",
+                  "prompt": "Fill in a table with one row each for issuer, audience, expiry, role and ownership. Name who checks it, where, and which test shows a failure.",
+                  "expected": [
+                    "Every row has one owner, and the role and ownership rows name the domain, not the gateway."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Token for another audience",
+                  "prompt": "Send a token issued for one audience to the gateway that fronts a different one.",
+                  "expected": [
+                    "The Gateway token check concludes Rejected. If the request still reached the resource server, Domain authorization would conclude Token not for this resource."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Authenticated but unauthorized",
+                  "prompt": "Send a valid token for a caller who holds the approval role but does not own the batch.",
+                  "expected": [
+                    "The gateway forwards the request, and Domain authorization concludes Forbidden."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "audience-fit",
+                    "domain-authorization",
+                    "policy-ownership"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "What the gateway checks and what it leaves to the domain",
+                  "satisfies": [
+                    "audience-fit",
+                    "policy-ownership"
+                  ],
+                  "paragraphs": [
+                    "Apigee's `OAuthV2` policy is its main policy for OAuth 2.0 endpoints. It issues authorization codes and access tokens, and it verifies and refreshes tokens. Its reference lists the errors an operation returns and the flow variables it sets.",
+                    "The gateway's check is therefore the first of two decisions on a request. The resource server still has to confirm the token is meant for it and make the role and ownership decision from its own records.",
+                    "Keep the table honest by naming the owner of each check next to the test that exercises it, so a check that no test reaches is visible."
+                  ],
+                  "evidence": "The ownership table names one owner for every check, and the tests for authenticated but unauthorized requests end in the domain's refusal.",
+                  "references": [
+                    "apigee-oauth"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "audience-mismatch",
+                    "wrong-resource",
+                    "not-owner"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say which owner each token and permission check belongs to, and to show a request that passes the gateway and is still refused."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-i04",
+        "realizes": {
+          "user": "user",
+          "auth": "sign-in",
+          "client": "client",
+          "gateway": "gateway-check",
+          "resource": "domain-decision",
+          "batch": "batch"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Approve a batch only when the domain permits it",
+      "name": "Reject an ID token and decide on an access token",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a user who has signed in, and a client that holds an ID token and an access token for the batch API"
+        },
+        {
+          "keyword": "When",
+          "text": "the client approves a batch with the ID token as the bearer token"
+        },
+        {
+          "keyword": "Then",
+          "text": "the request is rejected before the domain decides anything"
+        },
+        {
+          "keyword": "But",
+          "text": "when the client approves the batch with the access token, Domain authorization decides on the caller's role and the batch's owner"
+        },
+        {
+          "keyword": "And",
+          "text": "each decision names the token, the check and the boundary that made it"
+        }
+      ],
+      "paragraphs": [
+        "The code-flow cases of I04.2 are separate scenarios. Each keeps one bounded responsibility and produces an admissible result or an explicit refusal.",
+        "A received request is not automatically the `When` event of a scenario. It may instead form part of that scenario's input."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Interactive authorization laboratory",
+      "slug": "i04-oauth-openid-connect-laboratory",
+      "lede": "You run the same circuit under different conditions, and each one ends in the disposition its boundary's contract requires.",
+      "paragraphs": [
+        "Each exercise uses the same four boundaries.",
+        "What varies is the token presented, the value that does not match, the audience and the caller's role and ownership. A refusal is a correct result here, and the laboratory passes when the refusal comes from the boundary that owns the check."
+      ],
+      "fixture": "A client has signed in a user through the authorization code flow and holds an ID token and an access token. It calls the batch API through the gateway to approve one batch.",
+      "conditions": [
+        {
+          "id": "id-token-as-bearer",
+          "condition": "ID token presented as the API bearer token",
+          "observable": "The approval does not happen, and the refusal names the token that was presented",
+          "boundary": "gateway-check",
+          "disposition": "Rejected",
+          "proof": [
+            "token-purpose"
+          ],
+          "taught": "I04.1"
+        },
+        {
+          "id": "signed-in-no-role",
+          "condition": "A signed-in user without an approval role asks to approve",
+          "observable": "Sign-in stays Authenticated and the approval is refused by the domain's role decision",
+          "boundary": "domain-decision",
+          "disposition": "Forbidden",
+          "proof": [
+            "domain-authorization"
+          ],
+          "taught": "I04.1"
+        },
+        {
+          "id": "wrong-redirect",
+          "condition": "The redirect URI is not the registered one",
+          "observable": "No code is sent to that address",
+          "boundary": "code-binding",
+          "disposition": "Refused",
+          "proof": [
+            "code-binding"
+          ],
+          "taught": "I04.2"
+        },
+        {
+          "id": "verifier-mismatch",
+          "condition": "The verifier does not match the challenge",
+          "observable": "No tokens are issued for the code",
+          "boundary": "code-binding",
+          "disposition": "Refused",
+          "proof": [
+            "code-binding"
+          ],
+          "taught": "I04.2"
+        },
+        {
+          "id": "code-replay",
+          "condition": "A code is redeemed a second time",
+          "observable": "The second redemption issues no tokens and is recorded as a replay",
+          "boundary": "code-binding",
+          "disposition": "Replay refused",
+          "proof": [
+            "code-binding"
+          ],
+          "taught": "I04.2"
+        },
+        {
+          "id": "nonce-mismatch",
+          "condition": "The ID token carries a different nonce",
+          "observable": "The client does not treat the user as signed in for that transaction",
+          "boundary": "sign-in",
+          "disposition": "Refused",
+          "proof": [
+            "code-binding"
+          ],
+          "taught": "I04.2"
+        },
+        {
+          "id": "audience-mismatch",
+          "condition": "A token for one audience reaches the gateway of another",
+          "observable": "The gateway does not forward the request",
+          "boundary": "gateway-check",
+          "disposition": "Rejected",
+          "proof": [
+            "audience-fit"
+          ],
+          "taught": "I04.3"
+        },
+        {
+          "id": "wrong-resource",
+          "condition": "A forwarded token is not meant for this resource",
+          "observable": "The resource server refuses it and names the audience as the reason",
+          "boundary": "domain-decision",
+          "disposition": "Token not for this resource",
+          "proof": [
+            "audience-fit",
+            "policy-ownership"
+          ],
+          "taught": "I04.3"
+        },
+        {
+          "id": "not-owner",
+          "condition": "A caller with the approval role does not own the batch",
+          "observable": "The gateway forwards the request and the domain's ownership decision refuses it",
+          "boundary": "domain-decision",
+          "disposition": "Forbidden",
+          "proof": [
+            "domain-authorization",
+            "policy-ownership"
+          ],
+          "taught": "I04.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is a request you build on purpose. Present the ID token where the access token belongs, change the redirect URI, send a verifier from another transaction, redeem a code twice, return a different nonce, or send a token issued for another audience.",
+          "Then watch which boundary decides and what evidence it records. The laboratory passes when the disposition is the one the contract requires and the evidence supports it, not when every request succeeds.",
+          "Nothing here has been run, so every receipt's observed disposition stays empty until a run fills it."
+        ],
+        "references": [
+          "oauth-bcp",
+          "apigee-oauth"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect which token was presented, which boundary checked it and which evidence the decision rested on.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "token-purpose",
+          "name": "Token purpose",
+          "text": "Each token is accepted only for the purpose it was issued for, and an ID token is never accepted as an API bearer token."
+        },
+        {
+          "id": "code-binding",
+          "name": "Code binding",
+          "text": "An authorization code yields tokens only for the transaction that requested it, and a wrong redirect, a mismatched verifier or a replay is refused."
+        },
+        {
+          "id": "audience-fit",
+          "name": "Audience fit",
+          "text": "A token is forwarded and accepted only for the audience it was issued for."
+        },
+        {
+          "id": "domain-authorization",
+          "name": "Domain authorization",
+          "text": "An authenticated request with a valid token is still refused unless the domain's role and ownership decision permits it."
+        },
+        {
+          "id": "policy-ownership",
+          "name": "Policy ownership",
+          "text": "Every token and permission check has one declared owner and a test that shows its failure."
+        }
+      ],
+      "paragraphs": [
+        "The negative cases for the wrong redirect, the mismatched verifier and the replay are test definitions until someone runs them. An executed test names the authorization server, the client, the gateway and the revision it ran against.",
+        "The published references describe the standards and the policy. They do not describe the configuration of your identity provider or your gateway, and they do not decide your domain's authorization."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every condition will be anticipated. A new client, a new API or a change in the current best practice can raise a question the boundaries did not ask.",
+        "When that happens, work out which boundary owns the check and what evidence it would need. Then revise that boundary's declaration, verify the change with its negative cases, admit the new version and release it under the approved policy.",
+        "Reusing the established mechanics of authorization codes, PKCE, tokens, scopes and audiences is the point. The domain stays accountable for its sensitive operations, so a change to a token format should not move a role or ownership decision out of the domain."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can say, for any request in a sign-in and API flow, which token it carries, what that token proves, which boundary checked it and which domain decision still decides whether the operation happens.",
+      "measure": "The measure of success is not whether the sign-in worked or the gateway let the call through. It is whether each sensitive operation is decided by the domain that owns it, on evidence that domain can name."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "spring-07-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["07.1", "07.2", "07.3", "07.4"]
+  },
+  "title": "The Shared Service Across Its Boundaries",
+  "subtitle": ["Configure", "Probe", "Bound", "Admit"],
+  "groups": [
+    { "id": "presentation", "label": "Presentation", "icon": "eye", "nodes": ["desktop", "browser"], "means": "category" },
+    { "id": "service-group", "label": "Shared service", "icon": "cube", "nodes": ["executor", "service", "gateway"], "means": "category" },
+    { "id": "runtime", "label": "Settings and probes", "icon": "gauge", "nodes": ["readiness", "configuration"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "desktop", "label": "JavaFX desktop", "icon": "layers", "at": [0, 0] },
+    { "id": "browser", "label": "Browser", "icon": "browser", "at": [0, 1] },
+    { "id": "executor", "label": "Task executor", "icon": "queue", "at": [1, 0] },
+    { "id": "service", "label": "Shared service", "icon": "cube", "at": [1, 1] },
+    { "id": "gateway", "label": "Host gateway", "icon": "route", "at": [1, 2] },
+    { "id": "readiness", "label": "Readiness", "icon": "check-circle", "at": [2, 0] },
+    { "id": "configuration", "label": "Configuration", "icon": "gear", "at": [2, 1] }
+  ],
+  "edges": [
+    { "id": "dispatch", "from": "desktop", "to": "executor", "means": "invocation" },
+    { "id": "run", "from": "executor", "to": "service", "means": "invocation" },
+    { "id": "request", "from": "browser", "to": "service", "means": "invocation" },
+    { "id": "send", "from": "service", "to": "gateway", "means": "invocation" },
+    { "id": "configure", "from": "configuration", "to": "service", "means": "dependency" },
+    { "id": "declare", "from": "configuration", "to": "readiness", "means": "dependency" }
+  ],
+  "notes": [
+    { "node": "configuration", "label": "file-backed by default", "icon": "file" },
+    { "node": "executor", "label": "bounded pool and queue", "icon": "gauge" }
+  ],
+  "flows": [
+    { "id": "07-1", "label": "07.1 Which settings choose the resources?", "unit": "07.1", "edges": ["configure", "request"] },
+    { "id": "07-2", "label": "07.2 What does each health answer check?", "unit": "07.2", "edges": ["declare", "request"] },
+    { "id": "07-3", "label": "07.3 What happens at the executor's limit?", "unit": "07.3", "edges": ["dispatch", "run", "send"] },
+    { "id": "07-4", "label": "07.4 What must both presentations share?", "unit": "07.4", "edges": ["dispatch", "run", "request", "send"] }
+  ]
+}

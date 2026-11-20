@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "g07-boundaries",
+  "objects": { "environment-profile": "config", "workload-contract": "contract", "release": "release", "rollout": "router", "external-effect": "partner", "data-schema": "schema", "tenants": "client" }
+}

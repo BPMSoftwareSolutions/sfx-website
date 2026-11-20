@@ -1,0 +1,682 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "gcp-platform-engineering",
+  "module": "G02",
+  "slug": "g02-apigee-api-boundaries",
+  "title": "Apigee API boundaries",
+  "principle": "The gateway screens requests; the product team's service still decides what the caller may do.",
+  "gate": "Can you say which boundary decides each outcome of an API request (the gateway's screening, the traffic limits, the service's permission or the backend binding) before you name an Apigee policy? Explain the obligations first. Then the mechanics show which policy satisfies which obligation and what shows it worked.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "Which responsibilities belong at the API gateway, and which must stay with the service and the provider behind it?",
+      "paragraphs": [
+        "The answer begins with who owns each decision, not with which policy is available.",
+        "Apigee can centralize the mechanics of exposing an API. That only helps if the gateway takes the checks it can make from the request itself and leaves domain authorization with the product teams.",
+        "Each boundary on the request path has an obligation, an owner, admissible input, required evidence and a governing policy. When a request does not satisfy one of them, the refusal belongs to that boundary and is visible as its disposition."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "A store submits a settlement batch to the settlement partner through the company's API. Apigee exposes that API as a proxy in front of the product team's backend. The case is synthetic: no money moves and no partner is connected.",
+        "Several different things can turn a call away or let it through, and the people who own them are not the same. The platform team operates the gateway. The product team owns what a caller may do with a settlement."
+      ],
+      "distinctions": [
+        {
+          "term": "Passed the gateway",
+          "text": "does not mean the caller may access the settlement it asked for."
+        },
+        {
+          "term": "Within quota",
+          "text": "does not mean the backend is protected from a burst."
+        },
+        {
+          "term": "Worked once",
+          "text": "does not mean a new backend satisfies the published API contract."
+        }
+      ],
+      "closing": "Those meanings come from each boundary's contract and the policy that governs it."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing policies",
+      "items": [
+        {
+          "id": "gateway-screening",
+          "name": "Gateway screening",
+          "obligation": "Turn away calls that fail the checks the gateway can make from the request itself",
+          "dispositions": [
+            "Passed",
+            "Refused at the gateway"
+          ],
+          "owner": "The platform team that operates the Apigee API proxy.",
+          "input": "A request from a client app, with its token, its size and the route it asks for.",
+          "evidence": "A policy ownership matrix and a request corpus of calls that should pass and calls that should be refused.",
+          "policy": "The gateway policy: which of TLS termination, request-size limits, token checks and routing sit at the proxy, where each is justified."
+        },
+        {
+          "id": "traffic-limits",
+          "name": "Traffic limits",
+          "obligation": "Bound the volume each caller may send and shield the backend from bursts",
+          "dispositions": [
+            "Accepted",
+            "Rejected by quota",
+            "Rejected by spike limit"
+          ],
+          "owner": "The platform team, for the limits it configures on the proxy.",
+          "input": "A request that passed gateway screening, counted against the limits that apply per app, proxy and backend.",
+          "evidence": "A policy configuration and counted accepted and rejected requests under the defined window.",
+          "policy": "The `Quota` and `SpikeArrest` configuration, with what each counts and over which window."
+        },
+        {
+          "id": "domain-permission",
+          "name": "Domain permission",
+          "obligation": "Decide whether this caller may act on the requested settlement",
+          "dispositions": [
+            "Permitted",
+            "Forbidden"
+          ],
+          "owner": "The product team that owns the backend service.",
+          "input": "A request the gateway has passed, with the caller's identity and the settlement it names.",
+          "evidence": "A request carrying a valid token for a settlement the caller may not access, and the service's refusal of it.",
+          "policy": "The domain's access policy for settlements. A token check at the gateway does not stand in for it."
+        },
+        {
+          "id": "provider-binding",
+          "name": "Provider binding",
+          "obligation": "Keep the published API contract stable while the backend behind it changes",
+          "dispositions": [
+            "Bound",
+            "Refused before cutover",
+            "Rolled back"
+          ],
+          "owner": "The platform team that binds a backend to the published API.",
+          "input": "A candidate backend and the published API contract it must satisfy.",
+          "evidence": "A compatibility matrix, refusal fixtures and a safe rollback plan.",
+          "policy": "The API versioning policy: a change a client can see needs a new version."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal vocabulary. The business and the owning teams determine the actual vocabulary, obligations and permitted transitions. The client app and the backend service are actors, not boundaries.",
+      "diagram": "g02-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "G02.1",
+          "unit": "G02.1",
+          "title": "What belongs at the API gateway?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which checks should callers face before they reach the service?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A caller presents a valid token for a settlement it is not allowed to see. The gateway passes the token. Who decides the rest?"
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Gateway screening owns the checks the proxy can make from the request itself. Place TLS termination, request-size limits, token checks and routing at the gateway where each is justified."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Domain permission stays with the product team's service, because only the service knows what this caller may do with this settlement. A passing token is evidence about the token."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Pass a request to the service only after the gateway's checks, and leave the access decision to the service."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Gateway screening concludes passed or refused. A passed request is the input to domain permission, which concludes permitted or forbidden."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Policy ownership matrix",
+                  "prompt": "List TLS termination, request-size limits, token checks, routing and permission to access a settlement. Name the owner of each and the reason it sits there.",
+                  "expected": [
+                    "Each check has one named owner. Permission to access a particular settlement is owned by the service, not the gateway."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Token fails at the gateway",
+                  "prompt": "Send a request whose token fails the gateway's token check.",
+                  "expected": [
+                    "The gateway refuses it before the service is reached."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Valid token, forbidden settlement",
+                  "prompt": "Send a request with a valid token for a settlement the caller may not access.",
+                  "expected": [
+                    "The gateway passes it and the service refuses it. The refusal is attributed to domain permission, not to the gateway."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "ownership-matrix",
+                    "gateway-is-not-permission"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Token verification at the proxy, permission in the service",
+                  "satisfies": [
+                    "ownership-matrix",
+                    "gateway-is-not-permission"
+                  ],
+                  "paragraphs": [
+                    "In Apigee the token check is the `OAuthV2` policy, whose `VerifyAccessToken` operation decides whether a request may go through. Its reference describes what that operation checks, which errors it returns and which flow variables it sets.",
+                    "That reference supports claims about what the policy can do. It does not claim that the policy validates domain authorization, so the service still has to check the caller against the settlement it named."
+                  ],
+                  "evidence": "In the request corpus, the valid-token request for a forbidden settlement passes the gateway and is refused by the service, and the refusal is attributed to the service.",
+                  "references": [
+                    "apigee-oauth"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "invalid-token",
+                    "valid-token-forbidden-settlement"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say which checks the gateway can make from the request itself, and which decision only the service can make."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "G02.2",
+          "unit": "G02.2",
+          "title": "Rate limit without hiding overload",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Is a quota the same as protection from traffic spikes?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A large, brief spike of calls arrives and overloads the backend, even though the monthly quota is not exhausted."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Traffic limits own two different promises. A quota counts the requests a proxy accepts over an interval and rejects further calls once the limit is reached, until the counter resets."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Protection from a short spike is a separate promise, made by `SpikeArrest`. State which limit applies per app, per proxy and per backend, and over which window."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Bound each caller's volume and shield the backend from bursts, and report the two as separate dispositions."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A request that passed gateway screening meets the limits next. An accepted request continues to the backend. A rejected request ends here, and the disposition names the limit that rejected it."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Quota alone",
+                  "prompt": "Replay a bursty synthetic request trace against a `Quota` policy alone.",
+                  "expected": [
+                    "Requests inside the quota are accepted, so the burst reaches the backend. The counts show no rejection even though the backend is under pressure."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Quota and SpikeArrest",
+                  "prompt": "Add a `SpikeArrest` policy and replay the same trace.",
+                  "expected": [
+                    "The counted accepted and rejected requests under the defined window show which requests the spike limit stopped, reported apart from the quota's counts."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Limit scope",
+                  "prompt": "For each limit, state whether it applies per app, per proxy or per backend, and over which window.",
+                  "expected": [
+                    "Each limit names what it counts and its window, and the counts under that window match the policy configuration."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "limit-scope",
+                    "overload-visible"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "What Quota counts, and what it was not built for",
+                  "satisfies": [
+                    "limit-scope",
+                    "overload-visible"
+                  ],
+                  "paragraphs": [
+                    "The `Quota` policy keeps a counter of the requests a proxy accepts over an interval and rejects further calls once the limit is reached, until the counter resets. Its reference sets limits per app, developer or API product.",
+                    "The same reference says not to use `Quota` to shield against traffic spikes, and points to `SpikeArrest` for that. The reference does not tell you how real traffic will behave, so only the counts from your trace show what each limit did."
+                  ],
+                  "evidence": "A policy configuration and the counted accepted and rejected requests per window, which attribute each rejection to the quota or to the spike limit.",
+                  "references": [
+                    "apigee-quota"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "burst-within-quota",
+                    "quota-exhausted"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to explain why a quota that is not exhausted does not protect a backend from a spike, and to show the counts that prove which limit acted."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "G02.3",
+          "unit": "G02.3",
+          "title": "Change the provider behind a stable API",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What can change without a new consumer release?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A team wants to bind a different backend behind the API its clients already use. The published API contract is what those clients depend on."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Provider binding owns the promise that two backends bound to the same published API contract are interchangeable to a consumer."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "That is a claim about the contract, so it is established by comparing each binding with the contract, not by the new backend answering one request. An incompatibility found before cutover is a refusal to bind, not a release to repair."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Bind a backend only when it satisfies the published contract, and keep a safe way back."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A bound backend receives the requests the gateway routes to it. A refused binding leaves the current backend serving."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Compatibility matrix",
+                  "prompt": "Compare the two bindings against the published contract, one request and response element at a time.",
+                  "expected": [
+                    "The matrix records each element of the contract and the result for the current and the new backend."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Optional field becomes required",
+                  "prompt": "Make an optional response field required in the new backend without versioning the API.",
+                  "expected": [
+                    "A refusal fixture fails the compatibility check, and the cutover is refused before a client sees the change."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Roll back",
+                  "prompt": "Follow the rollback plan after a cutover.",
+                  "expected": [
+                    "Requests return to the current backend, which still satisfies the published contract."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "contract-stability",
+                    "safe-cutover"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Rebinding the proxy behind the same contract",
+                  "satisfies": [
+                    "contract-stability",
+                    "safe-cutover"
+                  ],
+                  "paragraphs": [
+                    "The consumer-facing contract is the published API of the proxy. The backend the proxy forwards to is a binding behind it, so a new backend can be bound without changing what clients see, as long as it satisfies that contract.",
+                    "This module's references do not describe how a proxy is pointed at another backend. This lesson therefore claims only what the compatibility matrix and the refusal fixtures show."
+                  ],
+                  "evidence": "A compatibility matrix with no failing element for the new backend, refusal fixtures that fail when the contract is broken, and a rollback plan that returns requests to the current backend.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "optional-field-required",
+                    "rollback"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to separate what a backend change may alter from what the published contract fixes, and to show the evidence before cutover."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-g02",
+        "realizes": {
+          "client": "client",
+          "proxy": "gateway-screening",
+          "backend": "backend",
+          "settlement": "domain-permission",
+          "new-backend": "provider-binding"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Decide a settlement request at the API boundary",
+      "name": "A passed request is not a permitted request",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a client app presents a valid token for a settlement the caller may not access"
+        },
+        {
+          "keyword": "When",
+          "text": "the request crosses the API gateway and reaches the service"
+        },
+        {
+          "keyword": "Then",
+          "text": "the gateway passes it and the service refuses it"
+        },
+        {
+          "keyword": "And",
+          "text": "the refusal is attributed to domain permission, with the evidence of the service's decision"
+        }
+      ],
+      "paragraphs": [
+        "The same shape covers the other boundaries. A limit rejects a request and names the limit that did it. A binding is refused and names the contract element that failed.",
+        "Each scenario keeps one bounded responsibility and produces an admissible result or an explicit non-success disposition."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Apigee API boundaries laboratory",
+      "slug": "g02-apigee-api-boundaries-laboratory",
+      "lede": "The learner sends the same settlement request through the same boundaries under different conditions.",
+      "paragraphs": [
+        "Each exercise uses the same request path: the client app, gateway screening, the traffic limits, the provider binding, the backend and domain permission.",
+        "What varies is the token, the caller's permission, the request trace, the limit configuration and the candidate backend."
+      ],
+      "fixture": "A client app calls the settlement API through the Apigee API proxy, using a synthetic request trace. No real traffic, partner or backend is involved.",
+      "conditions": [
+        {
+          "id": "invalid-token",
+          "condition": "Token fails the gateway's token check",
+          "observable": "The request is refused before the service is reached",
+          "boundary": "gateway-screening",
+          "disposition": "Refused at the gateway",
+          "proof": [
+            "ownership-matrix"
+          ],
+          "taught": "G02.1"
+        },
+        {
+          "id": "valid-token-forbidden-settlement",
+          "condition": "Valid token, settlement the caller may not access",
+          "observable": "The gateway passes the request and the service refuses it, and the refusal is attributed to domain permission",
+          "boundary": "domain-permission",
+          "disposition": "Forbidden",
+          "proof": [
+            "gateway-is-not-permission",
+            "ownership-matrix"
+          ],
+          "taught": "G02.1"
+        },
+        {
+          "id": "burst-within-quota",
+          "condition": "A brief burst inside the quota",
+          "observable": "The counted accepted and rejected requests show which limit acted, apart from the quota's counts",
+          "boundary": "traffic-limits",
+          "disposition": "Rejected by spike limit",
+          "proof": [
+            "overload-visible",
+            "limit-scope"
+          ],
+          "taught": "G02.2"
+        },
+        {
+          "id": "quota-exhausted",
+          "condition": "The caller's quota is used up for the window",
+          "observable": "Further requests are rejected until the counter resets, and the counts name the quota as the reason",
+          "boundary": "traffic-limits",
+          "disposition": "Rejected by quota",
+          "proof": [
+            "limit-scope"
+          ],
+          "taught": "G02.2"
+        },
+        {
+          "id": "optional-field-required",
+          "condition": "An optional response field becomes required without versioning",
+          "observable": "The compatibility check fails and the cutover is refused before a client is affected",
+          "boundary": "provider-binding",
+          "disposition": "Refused before cutover",
+          "proof": [
+            "contract-stability",
+            "safe-cutover"
+          ],
+          "taught": "G02.3"
+        },
+        {
+          "id": "rollback",
+          "condition": "The cutover is reversed",
+          "observable": "Requests return to the current backend, which still satisfies the published contract",
+          "boundary": "provider-binding",
+          "disposition": "Rolled back",
+          "proof": [
+            "safe-cutover"
+          ],
+          "taught": "G02.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is something you apply on purpose to a synthetic setup: a request with a failing token, a valid token for the wrong settlement, a bursty trace, a candidate backend whose response has changed.",
+          "Then you read which boundary decided it, and what the counts or the compatibility matrix show. Nothing here is a run: a receipt's observed disposition stays empty until a run fills it."
+        ],
+        "references": [
+          "principles-of-chaos-engineering"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "The learner should be able to inspect the declared policy and the evidence each request produced.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "ownership-matrix",
+          "name": "Policy ownership",
+          "text": "Every check on the request path has a named owner, the gateway or the service, and a reason it sits there."
+        },
+        {
+          "id": "gateway-is-not-permission",
+          "name": "Screening is not permission",
+          "text": "A request that passes gateway screening is not recorded as permitted until the service's domain permission decides it."
+        },
+        {
+          "id": "limit-scope",
+          "name": "Limit scope",
+          "text": "Each limit names what it counts and over which window, and the counted accepted and rejected requests match its configuration."
+        },
+        {
+          "id": "overload-visible",
+          "name": "Overload stays visible",
+          "text": "A burst the quota does not bound is shown by the counts and bounded by its own limit, never inferred from a quota that is not exhausted."
+        },
+        {
+          "id": "contract-stability",
+          "name": "Stable published contract",
+          "text": "Every backend bound behind the API satisfies the published contract, shown by a compatibility matrix and not by one successful request."
+        },
+        {
+          "id": "safe-cutover",
+          "name": "Safe cutover",
+          "text": "An incompatibility refuses the cutover before consumers see it, and a rollback plan exists for a cutover that proceeds."
+        }
+      ],
+      "paragraphs": [
+        "A policy configuration and a request corpus are declared requirements and test definitions. Counted requests under a defined window are what a replay of the trace recorded. A published reference supports claims about the product, never about this system.",
+        "Keep each of these apart in your evidence, and say what is not run."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every condition will be anticipated during initial design. When a new one appears, decide first which boundary owns it.",
+        "A new rule about what a caller may do belongs to domain permission and the product team. A new limit or token check belongs to gateway screening or the traffic limits, and to the platform team. A new backend belongs to provider binding.",
+        "That split is the module's downstream benefit: the platform centralizes supported API exposure mechanics without taking domain authorization from product teams.",
+        "The change then follows the governed lifecycle: revise the declaration, verify the change against its evidence, admit the new version and release it under the approved policy."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "The learner can place each API check at the boundary that owns it, show with counted requests which limit acted, and bind a different backend behind a stable published API only on evidence that it satisfies the contract.",
+      "measure": "The measure of success is not whether every request passes through the gateway. It is whether each acceptance or refusal is attributable to the boundary that owns it, with the evidence its contract requires."
+    }
+  ]
+}

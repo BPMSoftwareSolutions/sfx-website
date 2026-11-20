@@ -1,0 +1,761 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "reliability-performance",
+  "module": "R03",
+  "slug": "r03-kubernetes-operations",
+  "title": "Kubernetes operations and network diagnosis",
+  "caseStudy": "Retail Settlement & Reconciliation",
+  "principle": "A change follows a cause: name the first boundary that fails its contract and the observation that disproves its rivals before anything is restarted, resized or retuned.",
+  "gate": "Can you explain why restarting Pods would not have fixed a wrong Service selector, before you know how a selector, a CPU limit or a liveness probe works? State what each boundary must show first. The mechanics then show which observation each Kubernetes mechanism lets you read.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "When stores are still waiting for settlement results and every Pod reports Ready, which boundary failed, and what observation says so?",
+      "paragraphs": [
+        "Start from what each boundary has to show, not from the setting someone wants to change. A request crosses a name, a gateway, a Service and its endpoints before it reaches a Pod. Once it runs, the Pod depends on the resources the cluster gives it and on the probes that decide whether it stays alive.",
+        "Each of those is a boundary with an owner, an input it admits and the evidence it can show. Guessing at configuration skips that evidence. A boundary-by-boundary diagnosis asks each one in turn and records what it answered.",
+        "When the evidence cannot name a cause yet, the diagnosis says so. That is an admitted result, and it is better than a confident change that rests on a guess."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "In the retail settlement case, stores are waiting for settlement results while every Pod reports Ready. The team is already proposing changes: restart the Pods, raise a limit, loosen a probe.",
+        "Each proposal assumes a cause nobody has shown yet. Your job in this module is to show it, one boundary at a time, and to keep apart the claims that the proposals run together."
+      ],
+      "distinctions": [
+        {
+          "term": "Ready",
+          "text": "is what a Pod reports about itself. It does not show that a request's path reaches the Pod."
+        },
+        {
+          "term": "Scheduled",
+          "text": "means the scheduler placed the Pod. It does not mean the Pod gets the CPU it needs to perform."
+        },
+        {
+          "term": "Restarted",
+          "text": "means a container started again. It does not say whether the application, a probe or the node caused it."
+        }
+      ],
+      "closing": "Each meaning comes from the contract of the boundary that reports it, and from the evidence that boundary keeps."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before changing anything",
+      "items": [
+        {
+          "id": "entry",
+          "name": "Gateway entry",
+          "obligation": "Admit the probe at the name and the gateway, and forward it toward a Service",
+          "dispositions": [
+            "Forwarded",
+            "Fails at this hop",
+            "Not yet probed"
+          ],
+          "owner": "Whoever owns the name's DNS record and the gateway's route to the Service.",
+          "input": "A controlled probe sent from a known position, addressed by name.",
+          "evidence": "The probe's result at the gateway: where the name resolved and whether the gateway forwarded the probe.",
+          "policy": "The routing the gateway declares for this name."
+        },
+        {
+          "id": "selection",
+          "name": "Service selection",
+          "obligation": "Show which Pods the Service selects as its endpoints",
+          "dispositions": [
+            "Endpoints selected",
+            "Selects nothing",
+            "Not yet probed"
+          ],
+          "owner": "The Service's owner, through the selector it declares.",
+          "input": "A probe that reached the Service, and the labels the Pods carry.",
+          "evidence": "The Service's endpoints, and the probe's result against them.",
+          "policy": "The Service's declared selector."
+        },
+        {
+          "id": "pod",
+          "name": "Pod lifecycle",
+          "obligation": "Accept the request, and keep a record of every start, probe result and restart",
+          "dispositions": [
+            "Request served",
+            "Restarted by application",
+            "Restarted by probe",
+            "Restarted by node",
+            "Undetermined"
+          ],
+          "owner": "The workload's owner, for the application and its probes; the cluster, for the node it runs on.",
+          "input": "A request that reached the Pod, and the Pod's state transitions.",
+          "evidence": "The restart reason, the prior logs, and the readiness and liveness history.",
+          "policy": "The readiness and liveness probes the Pod declares."
+        },
+        {
+          "id": "placement",
+          "name": "Scheduling",
+          "obligation": "Place each Pod on a node that can offer its CPU requests",
+          "dispositions": [
+            "Scheduled",
+            "Pending",
+            "Not yet observed"
+          ],
+          "owner": "The cluster's scheduler.",
+          "input": "A Pod's declared CPU requests, and the capacity the nodes have to offer.",
+          "evidence": "The scheduling events that say where a Pod was placed, or why it was not.",
+          "policy": "The workload's declared CPU requests."
+        },
+        {
+          "id": "capacity",
+          "name": "Resource limits",
+          "obligation": "Hold a running workload to its limits, and scale it by its autoscaling settings",
+          "dispositions": [
+            "Within limits",
+            "Throttled",
+            "Scaled out",
+            "Undetermined"
+          ],
+          "owner": "The workload's owner, for its CPU limits and HPA settings.",
+          "input": "A scheduled Pod's CPU limit and the autoscaler's settings.",
+          "evidence": "The resource and event timeline, ordered against the rollout.",
+          "policy": "The declared limits and HPA settings."
+        },
+        {
+          "id": "findings",
+          "name": "Findings",
+          "obligation": "Conclude a cause only from observations that disprove its rivals, and bound the action it justifies",
+          "dispositions": [
+            "Cause established",
+            "Cause not established",
+            "Bounded action named"
+          ],
+          "owner": "The investigator who reads the evidence.",
+          "input": "The dispositions of the boundaries before it, each with the observation behind it.",
+          "evidence": "The first disproving observation for each hypothesis and, for an action, the observation that justifies it.",
+          "policy": "The rule that no change comes before its cause."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal state vocabulary. The team that owns each boundary decides the actual vocabulary and what each disposition permits.",
+      "diagram": "r03-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "R03.1",
+          "unit": "R03.1",
+          "title": "A request never reaches the Pod",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which hop failed?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A request never reaches the Pod, yet every Pod reports Ready. Treat each hop on the way as a claim you have to disprove: the name, the gateway, the Service selector, the endpoints and the Pod."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Three boundaries own the path. Gateway entry owns the name and the gateway's forward. Service selection owns which Pods the Service selects. Pod lifecycle owns whether the Pod takes the request."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Each one admits a controlled probe sent from a known position, and each concludes only from what that probe returned. The investigation is a layered fault tree: a hypothesis stays in it until an observation disproves it, and the first disproving observation is written down with it."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Locate the first hop that fails, and name the observation that disproves every hop before it."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A hop that passes hands the probe to the next boundary. A hop that fails ends the walk there, and its disposition goes to the findings, which receive the record of every hop that was probed and the ones that were not."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Selector mismatch",
+                  "prompt": "The Service's selector names a label the Pods do not carry. Probe each hop in order.",
+                  "expected": [
+                    "The probes at the name and the gateway pass, and the probe to the Service finds no endpoints behind it.",
+                    "The findings name the selection hop and the observations that disprove the hops before it. Restarting a Pod is not among the actions they justify."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Stopped earlier",
+                  "prompt": "The gateway refuses the probe.",
+                  "expected": [
+                    "The walk stops at the entry hop. The Service and its endpoints are not blamed, and the record says which hops were not probed."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "hop-isolation",
+                    "cause-before-change"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Following a request from the name to the Pod",
+                  "satisfies": [
+                    "hop-isolation"
+                  ],
+                  "paragraphs": [
+                    "Follow the path in the order a request travels: DNS and the gateway, then the Service, then the endpoints the Service selects, then the Pod. Validate each hop with a probe that tests that hop alone, so a failure points at one boundary.",
+                    "A Service finds its Pods by comparing its selector with the labels the Pods carry, and the endpoints are the result of that comparison. So an empty or unexpected endpoint list points at the selector. A restart creates a new Pod with the same labels, so it cannot change the comparison."
+                  ],
+                  "evidence": "Each hop has a probe result with its position and time, and the first hop whose probe fails has the observation that disproves the hops before it.",
+                  "references": [
+                    "gke-best-practices"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "selector-mismatch",
+                    "gateway-stop"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to show the first hop whose probe fails and the observation that disproves each hop before it, and to say why restarting Pods would have changed none of it."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R03.2",
+          "unit": "R03.2",
+          "title": "A rollout causes resource starvation",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Where do CPU requests, limits and HPA settings matter?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "After a rollout, the Pods are still scheduled, yet performance collapses. You will examine it against a constrained synthetic workload, so you can see which setting decided the outcome before anyone touches one."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Scheduling owns where a Pod is placed, judged against its CPU requests. Resource limits owns what a running workload is held to, which is its CPU limit and its HPA settings."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Each admits the workload's declared settings and the events observed against them, and each concludes only from a timeline of resource and event observations ordered against the rollout."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Order the resource and event observations against the rollout, and name a safe rollback or capacity action only once they point to a cause."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The scheduling disposition supplies the resource-limits boundary: a Pod that was never placed cannot be throttled. The resource-limits disposition supplies the findings, which name the action and the observation that justifies it."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Requests exceed the nodes",
+                  "prompt": "The rollout's CPU requests are larger than the nodes can offer.",
+                  "expected": [
+                    "The scheduling events say why the new Pods are not placed. No throttling is claimed for Pods that never ran."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Scheduled but throttled",
+                  "prompt": "The Pods are scheduled and report Ready, and performance collapses.",
+                  "expected": [
+                    "The timeline shows throttling against the rollout. The scheduled state is not accepted as evidence that the Pods have the CPU they need."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Name the action",
+                  "prompt": "Choose what to do about the throttled workload.",
+                  "expected": [
+                    "The findings name either a rollback or a capacity action, state the observation that justifies it, and say what would show it worked. A restart is not the action."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "resource-timeline",
+                    "bounded-remediation",
+                    "cause-before-change"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Requests, limits and the autoscaler",
+                  "satisfies": [
+                    "resource-timeline",
+                    "bounded-remediation"
+                  ],
+                  "paragraphs": [
+                    "A CPU request is what the scheduler reserves when it places a Pod. A CPU limit is the ceiling the running container is held to, and a container held to its limit is throttled: it keeps running, only slower. That is how Pods can stay scheduled and Ready while performance collapses.",
+                    "An HPA changes how many Pods run, based on the metrics it observes. It acts on those settings, so a workload whose limit is too low for its load can still be slow while the autoscaler does what it was told.",
+                    "Read the scheduling events, the throttling observations and the rollout's own events into one timeline. The order tells you whether the rollout came first, and so whether a rollback or a capacity change fits."
+                  ],
+                  "evidence": "The timeline places the rollout, the scheduling events and the throttling on one clock, and the action named is one the timeline supports.",
+                  "references": [
+                    "gke-best-practices"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "requests-exceed-nodes",
+                    "throttled-after-rollout",
+                    "capacity-action"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to build a resource and event timeline, explain why scheduled Pods can still be starved, and name a safe rollback or capacity action that the timeline supports."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R03.3",
+          "unit": "R03.3",
+          "title": "Why did the Pod restart?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Was it the application, the probe or the node?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A Pod's restart count has gone up. Before anyone changes a probe threshold, you need to know what restarted it."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Pod lifecycle owns the restart record: the container's state transitions, its restart reason, its prior logs and its readiness and liveness history. The findings admit that record as it was kept."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The findings may name a cause only when the evidence tells the three candidates apart. A probe threshold changes only after that."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Attribute the restart to the application, a probe or the node from recorded evidence, and bound the remediation to that cause."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The Pod lifecycle disposition supplies the findings. When the record cannot tell the causes apart, the findings conclude that the cause is not established. That is an admitted result, not a failure of the lesson."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Liveness during startup",
+                  "prompt": "The liveness probe fails while the application is still starting, and the container is restarted.",
+                  "expected": [
+                    "The prior logs show startup still progressing, and the probe history shows the liveness failures began before startup finished.",
+                    "The disposition is a restart by the probe, and the bounded remediation addresses the probe, not the application."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Application exit",
+                  "prompt": "The container terminates, and its state transition records a reason.",
+                  "expected": [
+                    "The restart reason and the prior logs attribute the restart to the application, and the probe thresholds stay as they are."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Node",
+                  "prompt": "The restarts line up with an event on the node the Pod ran on.",
+                  "expected": [
+                    "The node's events match the restart, and the Pod's own record shows neither an application exit nor a probe failure for it."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Silent evidence",
+                  "prompt": "The retained logs and history do not separate the three causes.",
+                  "expected": [
+                    "The findings record that the cause is not established, and name the observation that would settle it before any change is made."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "restart-attribution",
+                    "honest-uncertainty",
+                    "bounded-remediation"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Reading the restart record",
+                  "satisfies": [
+                    "restart-attribution",
+                    "honest-uncertainty"
+                  ],
+                  "paragraphs": [
+                    "A container's state transitions and restart reason say how its last run ended. The prior logs show what the application was doing before it stopped, which a restarted container's current logs no longer show.",
+                    "Readiness and liveness answer different questions. A readiness result decides whether the Pod takes traffic. A liveness failure is what can restart the container, so the liveness history is the record to read when a long, legitimate startup might have been cut short.",
+                    "Read these before changing a probe threshold. A raised threshold treats the probe as the cause, and it hides the application or node cause if either was the real one."
+                  ],
+                  "evidence": "The findings cite the restart reason, the prior logs and the probe history for the restart they attribute, and say so when those records cannot separate the causes.",
+                  "references": [
+                    "gke-best-practices"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "startup-killed",
+                    "application-exit",
+                    "node-restart",
+                    "evidence-silent"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to tell a restart by the application, a probe or the node from the record, and to bound the remediation to the cause the record supports, or to say that it does not name one."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-r03",
+        "realizes": {
+          "dns": "entry",
+          "gateway": "entry",
+          "service": "selection",
+          "endpoints": "selection",
+          "scheduler": "placement",
+          "node": "capacity",
+          "pod": "pod"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Locate the first failing boundary of a request that is not served",
+      "name": "Name the cause the evidence justifies",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a request path that does not return the result a store waits for, while every Pod reports Ready"
+        },
+        {
+          "keyword": "When",
+          "text": "each boundary on the path is probed in order and its records are read"
+        },
+        {
+          "keyword": "Then",
+          "text": "the findings name the first boundary whose observation fails its contract, and the observation that disproves the boundaries before it"
+        },
+        {
+          "keyword": "And",
+          "text": "any action taken is bounded by that cause, or the findings say the cause is not established"
+        }
+      ],
+      "paragraphs": [
+        "A hop, a resource and a restart are three different boundaries, and the same rule governs all of them: no change comes before its cause.",
+        "A restart, a larger limit or a looser probe is an action. The scenario admits it only as the bounded result of a cause the evidence names."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Interactive diagnosis laboratory",
+      "slug": "r03-kubernetes-diagnosis-laboratory",
+      "lede": "You run the same boundary-by-boundary diagnosis under different injected conditions.",
+      "paragraphs": [
+        "Each exercise walks the same circuit: the hops, the scheduling and resource boundaries, the Pod's record and the findings.",
+        "What varies is the injected condition and the evidence each boundary keeps. A condition passes when the boundary that decides it concludes the disposition its contract requires, and the evidence supports that conclusion."
+      ],
+      "fixture": "Stores are waiting for settlement results in the retail settlement case while every Pod reports Ready, with a constrained synthetic workload to investigate.",
+      "conditions": [
+        {
+          "id": "selector-mismatch",
+          "condition": "The Service's selector matches no Pod labels",
+          "observable": "The Service has no endpoints while the Pods run, and no restart appears among the justified actions",
+          "boundary": "selection",
+          "disposition": "Selects nothing",
+          "proof": [
+            "hop-isolation",
+            "cause-before-change"
+          ],
+          "taught": "R03.1"
+        },
+        {
+          "id": "gateway-stop",
+          "condition": "The probe is refused at the gateway",
+          "observable": "The walk stops at the entry hop, and the hops after it are recorded as not probed",
+          "boundary": "entry",
+          "disposition": "Fails at this hop",
+          "proof": [
+            "hop-isolation"
+          ],
+          "taught": "R03.1"
+        },
+        {
+          "id": "requests-exceed-nodes",
+          "condition": "The rollout's CPU requests exceed what the nodes can offer",
+          "observable": "The scheduling events say why the new Pods are not placed",
+          "boundary": "placement",
+          "disposition": "Pending",
+          "proof": [
+            "resource-timeline"
+          ],
+          "taught": "R03.2"
+        },
+        {
+          "id": "throttled-after-rollout",
+          "condition": "Pods are scheduled but performance collapses after the rollout",
+          "observable": "The timeline shows throttling after the rollout, while the Pods stay scheduled",
+          "boundary": "capacity",
+          "disposition": "Throttled",
+          "proof": [
+            "resource-timeline",
+            "cause-before-change"
+          ],
+          "taught": "R03.2"
+        },
+        {
+          "id": "capacity-action",
+          "condition": "A throttled workload needs an action",
+          "observable": "A rollback or a capacity action is named, with the observation that justifies it",
+          "boundary": "findings",
+          "disposition": "Bounded action named",
+          "proof": [
+            "bounded-remediation"
+          ],
+          "taught": "R03.2"
+        },
+        {
+          "id": "startup-killed",
+          "condition": "The liveness probe fails during a legitimate long startup",
+          "observable": "The probe history shows the failures began before startup finished, and the prior logs show startup progressing",
+          "boundary": "pod",
+          "disposition": "Restarted by probe",
+          "proof": [
+            "restart-attribution",
+            "bounded-remediation"
+          ],
+          "taught": "R03.3"
+        },
+        {
+          "id": "application-exit",
+          "condition": "The application exits and the container restarts",
+          "observable": "The restart reason and the prior logs attribute the restart to the application",
+          "boundary": "pod",
+          "disposition": "Restarted by application",
+          "proof": [
+            "restart-attribution"
+          ],
+          "taught": "R03.3"
+        },
+        {
+          "id": "node-restart",
+          "condition": "Restarts line up with an event on the node",
+          "observable": "The node's events match the restart, and the Pod's own record shows no application exit or probe failure for it",
+          "boundary": "pod",
+          "disposition": "Restarted by node",
+          "proof": [
+            "restart-attribution"
+          ],
+          "taught": "R03.3"
+        },
+        {
+          "id": "evidence-silent",
+          "condition": "The retained records do not separate the restart causes",
+          "observable": "The findings say the cause is not established, and name the observation that would settle it",
+          "boundary": "findings",
+          "disposition": "Cause not established",
+          "proof": [
+            "honest-uncertainty",
+            "cause-before-change"
+          ],
+          "taught": "R03.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is a controlled change to a constrained synthetic workload: a selector that names the wrong label, requests larger than the nodes offer, a limit that throttles, a liveness probe that fires early. Then you read which boundary decides it and what its records show.",
+          "Chaos engineering calls this an experiment: a disruption you introduce on purpose to see how the system responds. The same discipline applies here, so the workload stays synthetic and every change is one you can name."
+        ],
+        "references": [
+          "principles-of-chaos-engineering"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to point at the observation behind every diagnosis, and at the boundary that kept it.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "hop-isolation",
+          "name": "Hop isolation",
+          "text": "Each hop is validated by a controlled probe, and the first disproving observation for each hypothesis is recorded."
+        },
+        {
+          "id": "cause-before-change",
+          "name": "Cause before change",
+          "text": "No restart, rollback, resize or threshold change is justified before the evidence names its cause."
+        },
+        {
+          "id": "resource-timeline",
+          "name": "Resource timeline",
+          "text": "Resource and event observations are ordered against the rollout, so scheduling, throttling and scaling are not confused."
+        },
+        {
+          "id": "restart-attribution",
+          "name": "Restart attribution",
+          "text": "A restart is attributed to the application, a probe or the node only by its recorded state transitions, reason, prior logs and probe history."
+        },
+        {
+          "id": "bounded-remediation",
+          "name": "Bounded remediation",
+          "text": "An action is no larger than what its evidence supports, and it names the observation that justifies it."
+        },
+        {
+          "id": "honest-uncertainty",
+          "name": "Honest uncertainty",
+          "text": "When the evidence cannot name a cause, the findings say so and name the observation that would."
+        }
+      ],
+      "paragraphs": [
+        "Each claim in the findings belongs to a category: a declared requirement, an inspected source, an executed test or an observed execution. A probe result and a restart record are observations of what a run recorded. They support claims about that run, and nothing wider.",
+        "A published GKE reference supports a claim about the technology. It never supports a claim about what happened in this workload."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every cause will be anticipated. A new condition may be a hop the fault tree does not list or a restart reason the record does not distinguish.",
+        "When that happens, the team evaluates what the condition means and decides how the diagnosis should respond. That might be a new probe at a hop, another observation in the timeline, a changed disposition for a boundary, or a new scenario.",
+        "The change follows the same lifecycle as any other: revise the declaration, verify the change against the conditions above, and release it under the team's approved policy. A new kind of failure should add a condition to the laboratory before it adds a step to anyone's habits."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can diagnose a request that is not served, a rollout that starves a workload and a Pod that restarts by working through the boundaries in order, naming the observation that disproves each rival cause, and choosing an action no larger than the evidence supports.",
+      "measure": "The measure of success is not how quickly a setting changed. It is whether you can show which boundary failed and what observation says so, and whether you say so plainly when the evidence cannot name a cause yet."
+    }
+  ]
+}

@@ -26,6 +26,12 @@
  * reference reader opened from a lab's tab (?from=lab:<id>:<tab>) returns to that tab, kept only for a declared lab and a
  * tab it has.
  *
+ * Modules taught to the authoring standard (content/workbench-learning-module; designs/learning-studio/AUTHORING.md): each module's
+ * lesson and its laboratory are lessons of its course at the lesson route, by the addresses the module declares (its slug, its
+ * laboratory's slug); the laboratory's condition is the address's fragment, so it opens without a script. Every module must name only
+ * what exists and teach its units in the studio's stages (src/lib/learning-modules.js), and no two addresses of a course may be the
+ * same, or the server does not start.
+ *
  * The case study (designs/sidefx-learning-studio-enterprise-v04): declared once (content/workbench-learning-case-study), and
  * every brief, module and worked lab it names must exist and its scenarios must be the feature file's own, or the server
  * does not start.
@@ -52,6 +58,7 @@ import { readQueryValues } from '../../lib/validate.js';
 import { LESSON_TABS } from '../../lib/workbench-paths.js';
 import { retainSources } from '../../lib/learning-sources.js';
 import { labCodeRefs, labReferenceRefs } from '../../lib/learning-labs.js';
+import { moduleProblems, sectionOf } from '../../lib/learning-modules.js';
 import { compileHints, labTermPattern, termPattern } from '../../lib/code-hints.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../generated/query.js';
 
@@ -60,7 +67,7 @@ import { schemas as querySchemas, validators as queryValidators } from '../../ge
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/learning-sources.js').RetainedSource} RetainedSource */
 /** @typedef {import('../../lib/source-syntax.js').SyntaxToken} SyntaxToken */
-/** @typedef {'learning'|'learning-path'|'learning-course'|'learning-lesson'|'learning-worked-lab'|'learning-cases'|'learning-lab'|'learning-review'|'learning-source'|'learning-analysis'|'learning-reference'|'learning-case-study'} LearningKind */
+/** @typedef {'learning'|'learning-path'|'learning-course'|'learning-lesson'|'learning-worked-lab'|'learning-module'|'learning-laboratory'|'learning-cases'|'learning-lab'|'learning-review'|'learning-source'|'learning-analysis'|'learning-reference'|'learning-case-study'} LearningKind */
 /**
  * @typedef {{kind: 'learning', id: string}
  *   | {kind: 'learning-path', id: string, path: string}
@@ -265,6 +272,34 @@ function checkLabs({ catalog, labs, references, diagrams, files, spring, languag
  * @param {any} catalog @param {ReadonlyMap<string, RetainedSource>} files @param {string[]} languages
  * @param {(path: string) => {classify: (text: string) => SyntaxToken[][]}} languageOf
  */
+/**
+ * Check every module against what it names (src/lib/learning-modules.js), and give each module's lesson and laboratory their address
+ * among their course's lessons: a module or a laboratory address that is another lesson's, lab's, module's or laboratory's is wrong
+ * content, and the server does not start with it.
+ * @param {{catalog: any, copy: any, modules: readonly any[], labs: readonly any[], references: ReadonlyMap<string, any>, diagrams: ReadonlyMap<string, any>}} o
+ * @returns {ReadonlyMap<string, {module: any, page: 'module' | 'laboratory'}>} by course and address (<course>/<slug>)
+ */
+function checkModules({ catalog, copy, modules, labs, references, diagrams }) {
+  /** @type {string[]} */
+  const problems = [];
+  const stages = copy.standard.sequence.map((/** @type {any} */ s) => s.id);
+  const labIds = new Set(labs.map((l) => l.id));
+  /** @type {Map<string, {module: any, page: 'module' | 'laboratory'}>} */
+  const addressed = new Map();
+  for (const m of modules) {
+    for (const p of moduleProblems(m, { catalog, stages, references, labIds, diagram: (id) => diagrams.get(id)?.spec })) problems.push(`module ${m.course} ${m.module}: ${p}`);
+    const lab = sectionOf(m, 'laboratory');
+    for (const [slug, page] of /** @type {[string, 'module' | 'laboratory'][]} */ ([[m.slug, 'module'], [lab?.slug, 'laboratory']])) {
+      if (!slug) continue;
+      const key = `${m.course}/${slug}`;
+      if (addressed.has(key)) problems.push(`module ${m.course} ${m.module}: the address ${slug} is already ${addressed.get(key)?.module.module}'s`);
+      else addressed.set(key, { module: m, page });
+    }
+  }
+  if (problems.length) throw new Error(`Learning Studio modules:\n${problems.map((p) => `  ${p}`).join('\n')}`);
+  return addressed;
+}
+
 function checkReferences(catalog, files, languages, languageOf) {
   const course = interactiveOf(catalog);
   const { lesson } = course;
@@ -339,6 +374,7 @@ function checkReferences(catalog, files, languages, languageOf) {
  *   references: {checked: string, references: ReadonlyMap<string, any>},
  *   caseStudy: any,
  *   labs: readonly any[],
+ *   modules: readonly any[],
  *   diagrams: ReadonlyMap<string, unknown>,
  *   fenceLanguage: (fence: string) => {classify: (text: string) => SyntaxToken[][]},
  *   renderPage: (req: Req, res: Res, url: URL, viewer: Viewer, kind: LearningKind, page: {title: string, description: string}, data: Record<string, any>) => unknown,
@@ -346,10 +382,10 @@ function checkReferences(catalog, files, languages, languageOf) {
  * }} deps
  *   catalog and copy: content/workbench-learning-catalog and content/workbench-learning; sources: the retained objects
  *   (content/workbench-learning-sources); sourcePolicy: policy/learning-source, and languageOf the language it reads a
- *   path in; hints: the code tooltips' glossary (content/workbench-learning-hints); references: the published references (content/workbench-learning-references); caseStudy: the shared case study (content/workbench-learning-case-study); labs: the worked labs (content/workbench-learning-lab) and diagrams the declared teaching diagrams, fenceLanguage an authored example's language. All handed in by the composition
+ *   path in; hints: the code tooltips' glossary (content/workbench-learning-hints); references: the published references (content/workbench-learning-references); caseStudy: the shared case study (content/workbench-learning-case-study); labs: the worked labs (content/workbench-learning-lab); modules: the modules taught to the authoring standard (content/workbench-learning-module); and diagrams the declared teaching diagrams, fenceLanguage an authored example's language. All handed in by the composition
  *   root: server modules never import content.
  */
-export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, languageOf, hints, references, caseStudy, labs, diagrams, fenceLanguage, renderPage, notFound }) {
+export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, languageOf, hints, references, caseStudy, labs, modules, diagrams, fenceLanguage, renderPage, notFound }) {
   const course = interactiveOf(catalog);
   /** Every course by id. */
   const courses = new Map(catalog.courses.map((/** @type {any} */ c) => [c.id, c]));
@@ -358,6 +394,7 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
   const files = retainSources({ files: course.source.files, objects: sources, maxBytes: sourcePolicy.maxBytes });
   checkReferences(catalog, files, Object.keys(sourcePolicy.languages), languageOf);
   checkLabs({ catalog, labs, references: references.references, diagrams, files, spring: course, languageOf, fenceLanguage });
+  const addressed = checkModules({ catalog, copy, modules, labs, references: references.references, diagrams });
   // The glossary names only the reader's languages, and every term that spans tokens has its entry.
   compileHints(hints, Object.fromEntries(Object.entries(sourcePolicy.languages).map(([id, p]) => [id, { ignoreCase: Boolean(p.grammar?.ignoreCase) }])));
   /** The reader's files by their own name. */
@@ -448,6 +485,12 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
         return show('learning-analysis', copy.pages['learning-analysis'].title, { course: course.id, file: drawn(file), sources: drawnFiles });
       }
       case 'learning-lesson': {
+        // A module's lesson and its laboratory are lessons of the module's course, at the addresses the module declares.
+        const taught = addressed.get(`${route.course}/${route.lesson}`);
+        if (taught) {
+          const title = taught.page === 'module' ? taught.module.title : sectionOf(taught.module, 'laboratory').title;
+          return show(taught.page === 'module' ? 'learning-module' : 'learning-laboratory', title, { course: taught.module.course, module: taught.module.module });
+        }
         // A worked lab is a lesson of the course that owns it, and of no other course.
         const lab = labById.get(route.lesson);
         if (lab) {

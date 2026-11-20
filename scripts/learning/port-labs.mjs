@@ -112,7 +112,7 @@ const labFiles = draft.map((/** @type {any} */ l) => `src/content/workbench-lear
 if (labFiles.length) {
   const at = manifest.sources.findIndex((/** @type {any} */ f) => f.file === 'src/content/workbench-learning-case-study.json');
   manifest.sources.splice(at + 1, 0, ...labFiles.map((file) => ({
-    schema: 'https://www.sidefx.io/contracts/content/workbench-learning-lab/v2.json',
+    schema: 'https://www.sidefx.io/contracts/content/workbench-learning-lab/v3.json',
     file,
     description: `A worked lab of the Learning Studio's enterprise courses (src/content/workbench.js learningLabs; designs/sidefx-learning-studio-enterprise-v04, data/labs): ${path.basename(file, '.json')}, a lesson of its owning course in the five activities. Repository excerpts name their lines and are read where the Spring course retains them; the loader checks the course, briefs, references, code, excerpts and diagram it names.`,
   })));

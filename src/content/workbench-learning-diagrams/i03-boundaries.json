@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "i03-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["I03.1", "I03.2", "I03.3"]
+  },
+  "title": "A Settlement Across Its Boundaries",
+  "subtitle": ["Translate", "Meet the contract", "Reconcile"],
+  "groups": [
+    { "id": "translate", "label": "Translate identifiers", "icon": "route", "nodes": ["legacy", "mapping", "canonical"], "means": "category" },
+    { "id": "reconcile", "label": "Reconcile", "icon": "scale", "nodes": ["ledger"], "means": "category" },
+    { "id": "partner-side", "label": "Meet the partner", "icon": "globe", "nodes": ["simulation", "contract", "partner"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "legacy", "label": "Legacy systems", "icon": "server", "at": [0, 0] },
+    { "id": "mapping", "label": "Identifier mapping", "icon": "route", "at": [0, 1] },
+    { "id": "canonical", "label": "Canonical contract", "icon": "document", "at": [0, 2] },
+    { "id": "ledger", "label": "Ledger", "icon": "scale", "tone": "violet", "at": [0, 3] },
+    { "id": "simulation", "label": "Local simulator", "icon": "terminal", "at": [1, 1] },
+    { "id": "contract", "label": "Partner contract", "icon": "document", "at": [1, 2] },
+    { "id": "partner", "label": "Live partner", "icon": "globe", "at": [1, 3] }
+  ],
+  "edges": [
+    { "id": "map", "from": "legacy", "to": "mapping", "means": "invocation" },
+    { "id": "translate", "from": "mapping", "to": "canonical", "means": "invocation" },
+    { "id": "record", "from": "canonical", "to": "ledger", "means": "evidence" },
+    { "id": "submit", "from": "canonical", "to": "contract", "means": "invocation" },
+    { "id": "simulate", "from": "contract", "to": "simulation", "means": "dependency" },
+    { "id": "connect", "from": "contract", "to": "partner", "means": "invocation" },
+    { "id": "confirm", "from": "partner", "to": "ledger", "means": "evidence" }
+  ],
+  "notes": [
+    { "node": "mapping", "label": "lossy mappings rejected", "icon": "x-circle" },
+    { "node": "simulation", "label": "deterministic", "icon": "check-circle" },
+    { "node": "partner", "label": "eventual confirmation", "icon": "clock" }
+  ],
+  "flows": [
+    { "id": "i03-1", "label": "I03.1 Model a partner contract before connecting", "unit": "I03.1", "edges": ["simulate", "connect"], "steps": [["simulate", "connect"]] },
+    { "id": "i03-2", "label": "I03.2 Translate legacy identifiers without losing meaning", "unit": "I03.2", "edges": ["map", "translate"] },
+    { "id": "i03-3", "label": "I03.3 Reconcile, don’t assume", "unit": "I03.3", "edges": ["submit", "record", "connect", "confirm"], "steps": [["submit", "record"], ["connect"], ["confirm"]] }
+  ]
+}

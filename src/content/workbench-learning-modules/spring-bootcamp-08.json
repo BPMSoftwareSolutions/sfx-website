@@ -1,0 +1,875 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "spring-bootcamp",
+  "module": "08",
+  "slug": "capstone-approval-refactor-review",
+  "title": "Capstone: review an enterprise refactor",
+  "principle": "Approve a refactor only for the obligation it keeps and on evidence that could have changed your decision.",
+  "gate": "Can you say what the operator may rely on after an approval before you compare `TransactionTemplate` with a separate advised bean? State the promise and what each step blocks first. Then the mechanics show which design keeps it and what evidence shows that it did.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "Would you approve this refactor of the approval mechanism, and what evidence could change your decision?",
+      "paragraphs": [
+        "A refactor of code that makes a remote call is consequential because a mistake can send a request twice or hide a request that was sent. The answer begins with the promise the feature keeps, not with the code that was moved.",
+        "The approval is a workflow boundary. Each step of it has an obligation, an input it admits, evidence it needs and a disposition it may conclude. A step advances only when its contract is satisfied.",
+        "Your review reads the real source and the real tests against that promise, and it says which test would change your mind."
+      ],
+      "invariant": {
+        "title": "The law the refactor must keep",
+        "terms": [
+          "Claim",
+          "Send",
+          "Outcome"
+        ],
+        "paragraphs": [
+          "A local transaction can never undo a remote admission. So the guarded claim commits before anything is sent, the approved request is sent at most once, and the answer is saved in a write of its own.",
+          "When the app cannot tell whether the Host admitted the request, it shows that uncertainty. It never turns a missing answer into a second send."
+        ]
+      }
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The review in front of you",
+      "paragraphs": [
+        "A stakeholder says an approval should always either complete or let the operator try again. The operator approves a reviewed request, and `WorkbenchService` claims it, sends it to the Host and saves the Host's answer.",
+        "The team is weighing three ways to build that order: keep `TransactionTemplate`, extract a separate advised bean, or move the whole operation under one database transaction. The release review cites one green persistence test and one green wire test. A later team also wants to reuse the mechanism from a new adapter.",
+        "You are asked to decide whether the refactor is safe to approve, and whether the mechanism is ready to reuse."
+      ],
+      "distinctions": [
+        {
+          "term": "READY",
+          "text": "means the reviewed request is staged. Nothing has been sent."
+        },
+        {
+          "term": "SUBMITTING",
+          "text": "means the claim has committed. The Host may or may not hold the request, so the app shows the row as `UNCERTAIN`."
+        },
+        {
+          "term": "ADMITTED",
+          "text": "means the Host answered with a run identity. It does not mean the run fulfilled its objective."
+        },
+        {
+          "term": "UNCERTAIN",
+          "text": "does not mean the request failed, and it does not mean the operator may send it again."
+        },
+        {
+          "term": "A green test",
+          "text": "supports only the order its fixture forces."
+        }
+      ],
+      "closing": "Those meanings come from the service's own rules, which your review reads instead of assuming."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before you compare designs",
+      "items": [
+        {
+          "id": "obligation",
+          "name": "Feature obligation",
+          "obligation": "State the one promise the approval keeps, specific enough to test before an implementation is chosen",
+          "dispositions": [
+            "Testable",
+            "Underspecified",
+            "Uncertainty shown"
+          ],
+          "owner": "The reviewer who writes the promise, together with the stakeholder who asked for it.",
+          "input": "The stakeholder's request and the source of `WorkbenchService`.",
+          "evidence": "For each step, its state, owner, precondition, observable evidence and the transition the service must block.",
+          "policy": "A promise is testable only when it names what the customer sees, what the app can safely do and what it still has to learn from the Host."
+        },
+        {
+          "id": "claim",
+          "name": "Submission claim",
+          "obligation": "Commit one guarded claim on the stored approval before anything is sent",
+          "dispositions": [
+            "Claimed",
+            "Conflict",
+            "Needs fresh review"
+          ],
+          "owner": "`WorkbenchService.approve`, which owns the stored interaction row.",
+          "input": "An approval carrying the expected version and the digest of the reviewed request.",
+          "evidence": "The committed `SUBMITTING` row, written by a conditional update that changed exactly one row.",
+          "policy": "The claim commits in its own transaction before any network call, and a changed or already submitted request is refused."
+        },
+        {
+          "id": "admission",
+          "name": "Host admission",
+          "obligation": "Send the approved request to the Host once and conclude only what the Host's answer supports",
+          "dispositions": [
+            "Admitted",
+            "Refused",
+            "Uncertain"
+          ],
+          "owner": "`HostGateway`, which makes the call for the service, while the Host decides whether to admit.",
+          "input": "The approved request bytes, the bearer credential and an idempotency key.",
+          "evidence": "The Host's answer with a run identity, or its refusal; a timeout or a lost answer proves neither.",
+          "policy": "An admission whose outcome is unknown is never retried."
+        },
+        {
+          "id": "outcome",
+          "name": "Outcome record",
+          "obligation": "Save the Host's answer in a write separate from the claim and keep uncertainty visible",
+          "dispositions": [
+            "Retained",
+            "Not retained",
+            "Uncertain"
+          ],
+          "owner": "`WorkbenchService`, through its stored interaction row.",
+          "input": "The final status, the run identity and the disposition that the admission concluded.",
+          "evidence": "The updated row, changed only while it still says `SUBMITTING`.",
+          "policy": "A row still `SUBMITTING` is shown as `UNCERTAIN` and cannot be approved again, and a failed save says not to resubmit."
+        },
+        {
+          "id": "proof",
+          "name": "Proof review",
+          "obligation": "Credit each test with only the order it forces and name the claim it leaves open",
+          "dispositions": [
+            "Claim supported",
+            "Claim open",
+            "Gap found"
+          ],
+          "owner": "The reviewer who cites the tests in the release review.",
+          "input": "`ConsumerPersistenceTest` for the stored states and `HostGatewayTest` for the wire.",
+          "evidence": "Where each fixture pauses, the expected state and version, the wire count and one failure test for each gap.",
+          "policy": "A test definition supports a claim only as far as its fixture exercises it, and a result needs a run."
+        },
+        {
+          "id": "reuse",
+          "name": "Reuse decision",
+          "obligation": "Judge whether another adapter can reuse the approval without learning the database or Host details",
+          "dispositions": [
+            "Reusable",
+            "Not yet shown",
+            "Roll back"
+          ],
+          "owner": "The team that owns the mechanism, together with the team that would adopt it.",
+          "input": "The new adapter's use, the alternatives considered, an operational metric and its threshold.",
+          "evidence": "Evidence from a second adopter, and the trigger that would roll the change back.",
+          "policy": "A mechanism is not called reusable before a second adopter shows it."
+        }
+      ],
+      "note": "These dispositions are illustrative. The status names in the code (`READY`, `SUBMITTING`, `ADMITTED`, `REFUSED` and `UNCERTAIN`) belong to the approval itself; your review uses whatever vocabulary the team's contracts declare.",
+      "diagram": "spring-08-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The review, one obligation at a time",
+      "intro": "Each lesson takes one obligation of the review through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "08.1",
+          "unit": "08.1",
+          "title": "What must the approval promise?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What can the approval promise the operator, given what the app can learn only from the Host?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A stakeholder says an approval should always either complete or let the operator try again. Before you choose an implementation, write the one promise the feature has to keep, specific enough to test."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The feature obligation boundary owns the sentence of the promise. The submission claim, the Host admission and the outcome record each own one step of it. For every step, name its state, its owner, the precondition that must hold, the evidence you can observe and the transition the service must block."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Then ask what you would show if two remote outcomes fit the same stored row: the Host admitted the request, or it never received it. 'Complete or try again' has no answer for that row, so the promise has to say what the operator sees."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Turn the stakeholder's sentence into a promise whose steps (claim, send and save) each name the transition they block."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Each step's outcome supplies the next boundary: a committed claim lets the send proceed, and the Host's answer supplies the outcome to save. An unknown answer supplies a visible `UNCERTAIN`, not a retry."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Write the step table",
+                  "prompt": "Read `WorkbenchService.approve` and write a row for each step: its state, owner, precondition, observable evidence and the transition the service must block.",
+                  "expected": [
+                    "The claim step blocks a second approval, because its update applies only to a `READY` row at the expected version and digest. The send step is reached only after the `SUBMITTING` claim commits. The save step changes the row only while it is still `SUBMITTING`."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Two outcomes, one row",
+                  "prompt": "The Host admitted the request, or it never received it, and the stored row cannot tell which. What do you show the operator?",
+                  "expected": [
+                    "The row reads `UNCERTAIN`, with the disposition `ADMISSION_UNCONFIRMED` while it is still `SUBMITTING`. It shows neither admitted nor refused, and it cannot be approved again."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "obligation-testable",
+                    "uncertainty-visible"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "The states `WorkbenchService` keeps for an approval",
+                  "satisfies": [
+                    "obligation-testable",
+                    "uncertainty-visible"
+                  ],
+                  "paragraphs": [
+                    "`stage` stores the reviewed request as `READY` at version 1, with its digest. `approve` rechecks the session, loads the row for its owner and refuses with a conflict unless the row is `READY`, at the expected version and carrying the same digest.",
+                    "The claim is a conditional update from `READY` to `SUBMITTING` that must change exactly one row. After the Host answers, a second update moves the row from `SUBMITTING` to `ADMITTED`, `REFUSED` or `UNCERTAIN`, and it must also change exactly one row.",
+                    "When a row is read back, `SUBMITTING` is shown as `UNCERTAIN` with the disposition `ADMISSION_UNCONFIRMED`. So the operator is never shown a state that says the request was or was not sent."
+                  ],
+                  "evidence": "Every row of your step table matches a status value or a `WHERE` condition in `WorkbenchService`, and every transition you listed as blocked is a condition in one of its updates.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "vague-promise",
+                    "two-remote-outcomes"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can state the approval's promise as steps that each have a state, an owner, a precondition, evidence and a blocked transition, and you can say what the operator sees when two remote outcomes fit one stored row."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "08.2",
+          "unit": "08.2",
+          "title": "Which implementation path keeps the promise?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which design keeps the guarantee the customer depends on when the Host stalls?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The team can keep `TransactionTemplate`, extract a separate advised bean, or move the full operation under one database transaction. Judge all three against the same rule."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The rule is the same for every option: commit the guarded claim before sending, keep uncertainty visible and save the answer in a separate write."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The submission claim boundary owns the first part. The claim commits in its own transaction before the call. The outcome record owns the last part: the answer is saved by a write that follows the call."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Find the first point where the options behave differently, and judge that difference against the guarantee, not against how tidy the code looks."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Compare the three designs on one rule and choose the one whose first difference leaves the guarantee intact."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Whichever design you choose must hand the Host admission a claim that has already committed, and must hand the outcome record an answer to save on its own."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Put each design in order",
+                  "prompt": "For each design, write the SQL and the HTTP call in order. Mark when the claim commits, what can stay open while the Host call waits, and what you could still roll back.",
+                  "expected": [
+                    "With `TransactionTemplate` and `PROPAGATION_REQUIRES_NEW`, the claim commits before the call, so nothing is held open while the Host stalls. The answer is saved by a later write.",
+                    "With the whole operation under one database transaction, the claim has not committed when the call starts. A stalled Host keeps a connection and its locks open, and the claim could still be rolled back after the Host had admitted the request.",
+                    "A separate advised bean can keep the first design's order. The order does the work, so the claim must still commit before the call even if the SQL lives somewhere else."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Stall the Host",
+                  "prompt": "The Host holds its response open past the client's deadline after the claim has committed. What do the row, the wire count and the operator's options look like?",
+                  "expected": [
+                    "The call ends as `UNCERTAIN`, the stub has counted exactly one request, and the stored row reads `UNCERTAIN`. There is no automatic replay."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "claim-before-send",
+                    "outcome-retained"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Where the transaction boundary sits",
+                  "satisfies": [
+                    "claim-before-send",
+                    "outcome-retained"
+                  ],
+                  "paragraphs": [
+                    "`approve` carries `@Transactional(propagation = Propagation.NOT_SUPPORTED)`, so Spring suspends an existing caller transaction while the method runs. The service builds its own `TransactionTemplate` with `PROPAGATION_REQUIRES_NEW` and uses it for both writes.",
+                    "The claim runs inside `transactions.executeWithoutResult` and commits before `host.call(\"admitRun\", ...)`. No database transaction spans the call, and the comment in the source says a crash after the claim remains uncertain, never retryable.",
+                    "The answer is saved by a second `executeWithoutResult`. If its update does not change exactly one row, the service throws that the admission outcome could not be retained and tells the caller not to resubmit."
+                  ],
+                  "evidence": "Reading `approve` from top to bottom shows the claim's commit before the `host.call` line and the save in a separate transaction after it, with no transaction around both.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "host-stalls",
+                    "answer-not-saved"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can compare the designs at the first point where they behave differently, and you can say which guarantee that difference keeps or breaks."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "08.3",
+          "unit": "08.3",
+          "title": "What do the green tests actually prove?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What do one green persistence test and one green wire test justify about the refactor, and what do they leave open?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The release review cites both tests as proof. Before you accept that, read the order each fixture actually forces."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The proof review boundary owns the claim you make from a test. A claim needs the fixture's pause point, the expected state and version, and the wire count as its evidence."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "`ConsumerPersistenceTest` stubs the Host and checks the stored row. `HostGatewayTest` runs against a local HTTP stub and counts the requests it receives, so each fixture sees one half of the order."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Add a failure test for each gap around commit, send and saving the result, and name one claim each fixture leaves open."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The stored states and the wire count supply the evidence that the reuse decision will later weigh."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Find where the fixture pauses",
+                  "prompt": "In `simultaneousApprovalCannotCrossTheCommittedSubmissionClaim`, find where the first approval waits and what the test reads while it waits.",
+                  "expected": [
+                    "The first approval waits inside the Host stub, after the claim has committed. The test reads the row as `UNCERTAIN`, a second approval is refused with a conflict, and `admitRun` is verified once."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Read the wire fixture",
+                  "prompt": "In `unknownAdmissionIsNeverRetried` and `fullBodyDeadlineStopsSlowResponseAndAdmissionStaysUncertain`, find the response the stub sends and how many requests it counts.",
+                  "expected": [
+                    "A 503 answer and a slow body that outlasts the one-second deadline each end as `UNCERTAIN`, and the stub counts exactly one request."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Add a failure test for each gap",
+                  "prompt": "Choose a pause point around the commit, the send and the save of the result. Write down where the test pauses, the expected state and version, and the wire count.",
+                  "expected": [
+                    "Pause after the claim commits and before the send: the row reads `UNCERTAIN` at version 2 and the wire count is zero.",
+                    "Pause after the Host answers and before the save: the row is still `SUBMITTING`, reads `UNCERTAIN`, and the wire count is one."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Name what each fixture leaves open",
+                  "prompt": "For each cited test, name one claim it leaves open, and say which test would change your mind about security, reliability, scale, maintenance or rollback.",
+                  "expected": [
+                    "The persistence test stubs the Host, so it says nothing about the bytes on the wire. The wire test has no database, so it says nothing about the stored row.",
+                    "Neither cited fixture makes the save of the answer fail."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "single-send",
+                    "fixture-scope",
+                    "uncertainty-visible"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "What each fixture drives",
+                  "satisfies": [
+                    "single-send",
+                    "fixture-scope"
+                  ],
+                  "paragraphs": [
+                    "The persistence test is a `@SpringBootTest` over an in-memory H2 database with `@MockitoBean HostGateway`. It counts calls to `admitRun` with `verify(host, times(1))`, and it reads the stored status after each approval.",
+                    "The wire test builds a real `HostGateway` against an `HttpServer` on the loopback address, with `requestTimeoutSeconds` set to 1. It asserts the exact approved bytes, the `Bearer` header and the `idempotency-key`, and it counts the requests its `/sfx/v1/runs` handler receives.",
+                    "`simultaneousApprovalCannotCrossTheCommittedSubmissionClaim` uses two latches to park the first caller in the Host stub before it starts the second approval. It forces the claim's commit before the second approval. It does not make both callers read `READY` before either update, which is what lesson 04.5 asks you to add with a barrier."
+                  ],
+                  "evidence": "Each test's assertions name the state, the version or the count they check, and your list of open claims names what no assertion reaches.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "second-approval",
+                    "interrupted-claim",
+                    "unproven-claim"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can say what each passing fixture forces, add a failure test for each gap with its pause point, expected state and version and wire count, and name the test that would change your mind."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "08.4",
+          "unit": "08.4",
+          "title": "Can another team reuse this approval?",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What could another adapter reuse without learning the database or Host details, and what evidence says so?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A later team wants to reuse the approval mechanism from a new adapter and promises faster delivery. Decide what you will tell them."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The team that owns the mechanism owns the reuse decision. It needs the alternatives you considered, the owner, an operational metric with a threshold you can check with the new team, and what triggers rollback."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "It also needs evidence from a second adopter before anyone calls the mechanism reusable. The first adopter's tests show how the mechanism behaves for its first adopter."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Decide whether the mechanism is reusable, not yet shown, or should be rolled back."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The proof review supplies this decision's evidence: what the tests show for the first adopter, and what only a second adopter can show."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "What the new adapter calls",
+                  "prompt": "Using `docs/architecture.md`, list what a new adapter would call and what it should never need to know.",
+                  "expected": [
+                    "It calls the `workbench` service's public API. It never needs the claim's SQL or the Host's wire details, because the web and desktop adapters depend on public service APIs and services never import either adapter."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Metric, threshold and rollback",
+                  "prompt": "Choose one operational metric and a threshold you can check with the new team. Write down the owner and what triggers rollback.",
+                  "expected": [
+                    "A metric and a threshold that both teams can check, a named owner for the decision, and a rollback trigger that is the threshold being crossed."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Is it reusable yet?",
+                  "prompt": "The new team has not adopted the mechanism yet. Do you call it reusable?",
+                  "expected": [
+                    "No. The decision is 'not yet shown': you have the first adopter's tests, and you need a second adopter's evidence before you call it reusable."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "reuse-evidence"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "The public service boundary an adapter would use",
+                  "satisfies": [
+                    "reuse-evidence"
+                  ],
+                  "paragraphs": [
+                    "`docs/architecture.md` describes the application as a modular monolith. The `workbench` module uses `identity`, `host`, `catalog`, `evidence` and `contracts`, and the `web` and `desktop` adapters depend on public service APIs.",
+                    "Spring Modulith verifies cycles, internal access and declared dependencies in the normal Maven test run. That checks that an adapter stays on the public side of the boundary. It does not show that a second team can adopt the mechanism."
+                  ],
+                  "evidence": "A second adopter's run of the same approval order, with its metric and threshold recorded, would show that the mechanism reuses without the new team learning the database or the Host. Until then the evidence is the first adopter's.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "no-second-adopter",
+                    "threshold-missed"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can name what an adapter reuses, the alternatives, the owner, the metric and threshold and the rollback trigger, and you can say why the decision is reversible and what could prove you wrong."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the review",
+      "feature": "Approve a reviewed request without losing track of what the Host may already hold",
+      "name": "Interrupt the approval after the claim commits",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a reviewed request staged as `READY` at version 1"
+        },
+        {
+          "keyword": "When",
+          "text": "the operator approves it and the process stops after the claim commits"
+        },
+        {
+          "keyword": "Then",
+          "text": "the stored row reads `UNCERTAIN` and cannot be approved again"
+        },
+        {
+          "keyword": "And",
+          "text": "no second request reaches the Host"
+        }
+      ],
+      "paragraphs": [
+        "The row is `SUBMITTING` in storage and reads as `UNCERTAIN`. The persistence test `uncertainAndInterruptedAdmissionsCannotBeResubmitted` sets a row to `SUBMITTING` by hand, checks that approving it is refused, and verifies that the Host was called once across both of its rows.",
+        "Each lesson of this module is one obligation of this scenario seen from a different step: the promise it states, the order the designs give it, the tests that exercise it and the reuse that depends on it."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Interactive review laboratory",
+      "slug": "capstone-approval-refactor-laboratory",
+      "lede": "You inject each condition into the same approval circuit and check that the boundary that owns it concludes the disposition its contract requires.",
+      "paragraphs": [
+        "Every condition uses the same circuit: the promise, the claim, the send, the saved outcome, the proof review and the reuse decision.",
+        "What varies is the condition you inject, the boundary that decides it, the disposition its contract requires and the evidence that supports the conclusion."
+      ],
+      "fixture": "A reviewed request is staged as `READY` at version 1, and the operator approves it.",
+      "conditions": [
+        {
+          "id": "vague-promise",
+          "condition": "The promise is only 'complete or try again'",
+          "observable": "The review writes down each step's state, owner, precondition, evidence and blocked transition, and marks a promise that names none of them as underspecified",
+          "boundary": "obligation",
+          "disposition": "Underspecified",
+          "proof": [
+            "obligation-testable"
+          ],
+          "taught": "08.1"
+        },
+        {
+          "id": "two-remote-outcomes",
+          "condition": "Two remote outcomes fit one stored row",
+          "observable": "The row reads `UNCERTAIN`, shows neither admitted nor refused and offers no second approval",
+          "boundary": "admission",
+          "disposition": "Uncertain",
+          "proof": [
+            "uncertainty-visible",
+            "obligation-testable"
+          ],
+          "taught": "08.1"
+        },
+        {
+          "id": "host-stalls",
+          "condition": "The Host stalls after the claim commits",
+          "observable": "The claim is committed, and no database lock or connection stays open while the Host call waits",
+          "boundary": "claim",
+          "disposition": "Claimed",
+          "proof": [
+            "claim-before-send"
+          ],
+          "taught": "08.2"
+        },
+        {
+          "id": "answer-not-saved",
+          "condition": "The Host answers but saving its answer fails",
+          "observable": "The service says the outcome could not be retained and not to resubmit, and the row stays `SUBMITTING`, which reads `UNCERTAIN`",
+          "boundary": "outcome",
+          "disposition": "Not retained",
+          "proof": [
+            "outcome-retained",
+            "uncertainty-visible"
+          ],
+          "taught": "08.2"
+        },
+        {
+          "id": "second-approval",
+          "condition": "A second approval arrives for the same reviewed request",
+          "observable": "No additional admission is sent, and the conflict says the request changed or was already submitted",
+          "boundary": "claim",
+          "disposition": "Conflict",
+          "proof": [
+            "single-send"
+          ],
+          "taught": "08.3"
+        },
+        {
+          "id": "interrupted-claim",
+          "condition": "The process stops after the claim and before the answer is saved",
+          "observable": "A row left `SUBMITTING` reads `UNCERTAIN` with the disposition `ADMISSION_UNCONFIRMED` and cannot be approved again",
+          "boundary": "outcome",
+          "disposition": "Uncertain",
+          "proof": [
+            "uncertainty-visible",
+            "single-send"
+          ],
+          "taught": "08.3"
+        },
+        {
+          "id": "unproven-claim",
+          "condition": "A green test is cited for a claim its fixture never exercises",
+          "observable": "The review marks the claim open and asks for a failure test with its pause point, expected state and version, and wire count",
+          "boundary": "proof",
+          "disposition": "Claim open",
+          "proof": [
+            "fixture-scope"
+          ],
+          "taught": "08.3"
+        },
+        {
+          "id": "no-second-adopter",
+          "condition": "A new adapter wants the mechanism and no second adopter has shown it",
+          "observable": "The decision records that only the first adopter's evidence exists",
+          "boundary": "reuse",
+          "disposition": "Not yet shown",
+          "proof": [
+            "reuse-evidence"
+          ],
+          "taught": "08.4"
+        },
+        {
+          "id": "threshold-missed",
+          "condition": "The agreed metric crosses its threshold after adoption",
+          "observable": "The rollback trigger fires, and the owner named for the decision acts on it",
+          "boundary": "reuse",
+          "disposition": "Roll back",
+          "proof": [
+            "reuse-evidence"
+          ],
+          "taught": "08.4"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "The failure conditions are injected the way the existing tests inject them: a Host stub that waits on a latch, a stub that answers 503 or sends a slow body, a row set to `SUBMITTING` by hand, and a second call to `approve` with the same version and digest.",
+          "The conditions about reasoning (a vague promise, an unproven claim, no second adopter and a missed threshold) are injected as the question a reviewer has to answer, not as a fault in the code.",
+          "Chaos engineering calls a deliberately injected, realistic failure an experiment. Each failure condition here is a small experiment on one service."
+        ],
+        "references": [
+          "principles-of-chaos-engineering"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to point to the source that declares each rule and to the test that exercises it.",
+        "The primary proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "obligation-testable",
+          "name": "Testable obligation",
+          "text": "Every step of the promise names its state, owner, precondition, observable evidence and the transition the service must block."
+        },
+        {
+          "id": "claim-before-send",
+          "name": "Claim before send",
+          "text": "The guarded claim commits before any network call, so no database transaction spans the remote effect."
+        },
+        {
+          "id": "single-send",
+          "name": "Single send",
+          "text": "An approved request reaches the Host at most once, and a conflicting approval sends nothing."
+        },
+        {
+          "id": "uncertainty-visible",
+          "name": "Uncertainty stays visible",
+          "text": "An unconfirmed or interrupted admission reads `UNCERTAIN` and is never turned into a second send."
+        },
+        {
+          "id": "outcome-retained",
+          "name": "Outcome retained",
+          "text": "The Host's answer is saved in a write of its own, and a save that fails says not to resubmit."
+        },
+        {
+          "id": "fixture-scope",
+          "name": "Fixture scope",
+          "text": "A test is credited with only the order its fixture forces, and the claim it leaves open is named."
+        },
+        {
+          "id": "reuse-evidence",
+          "name": "Reuse evidence",
+          "text": "A mechanism is called reusable only with evidence from a second adopter, an owner, a metric with a threshold and a rollback trigger."
+        }
+      ],
+      "paragraphs": [
+        "The source and tests cited here are the course's pinned revision of the consumer, `607713693aaf1c1b07edf671294db7158c9dafbd`. Reading them gives you inspected source and test definitions. A test becomes an executed test only when you run it, and nothing in this module claims a run.",
+        "A receipt for a laboratory condition names the obligation, the revision, the fixture, the injected condition, the observation point and the expected disposition. Its observed disposition stays empty until someone observes it."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "A review will not anticipate every condition. When a new one appears, such as an answer from the Host that the service's dispositions do not name, first decide what it means for the promise.",
+        "Then change the obligation before the code. Revise the promise, add the failure test that would have caught the gap, and have the owner decide whether the change still keeps the claim before the send, the single send and the visible uncertainty.",
+        "A design that moves the SQL, adds a bean or brings the mechanism to a new adapter passes through the same review: the same rule, the first point where the designs differ, and the evidence.",
+        "Name the trigger that rolls the change back before you merge it. That trigger is what makes the decision reversible."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can review a consequential refactor by stating the obligation each step keeps, comparing the designs against one rule, deriving what the tests prove and leave open, and defending the decision with an owner, a metric and a rollback trigger.",
+      "measure": "The measure of success is not whether the tests are green. It is whether your decision rests on evidence that could have changed it, and whether you can say what would prove you wrong."
+    }
+  ]
+}

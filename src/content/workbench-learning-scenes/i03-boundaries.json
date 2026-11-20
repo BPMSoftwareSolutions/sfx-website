@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "i03-boundaries",
+  "objects": { "legacy": "legacy", "mapping": "router", "canonical": "schema", "ledger": "record", "simulation": "emulator", "contract": "contract", "partner": "partner" }
+}

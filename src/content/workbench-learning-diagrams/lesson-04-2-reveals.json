@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "lesson-04-2-reveals",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["04.2"]
+  },
+  "title": "The Approval Boundary",
+  "subtitle": ["Claim", "Commit", "Host call"],
+  "groups": [
+    { "id": "approve-call", "label": "Approve call", "icon": "check-circle", "nodes": ["adapter", "proxy", "service", "gateway"], "means": "process" },
+    { "id": "transactions", "label": "Transactions", "icon": "lock", "nodes": ["tx-result", "tx-claim", "tx-rival"], "means": "transaction" },
+    { "id": "remote", "label": "Host", "icon": "cloud", "nodes": ["host"], "means": "owner" },
+    { "id": "local", "label": "Consumer database", "icon": "database", "nodes": ["database"], "means": "owner" }
+  ],
+  "nodes": [
+    { "id": "adapter", "label": "WorkbenchController", "lines": ["Workbench", "Controller"], "icon": "terminal", "at": [0, 0] },
+    { "id": "proxy", "label": "Spring proxy", "icon": "shield-check", "at": [0, 1] },
+    { "id": "service", "label": "WorkbenchService", "lines": ["Workbench", "Service"], "icon": "cube", "at": [0, 2] },
+    { "id": "gateway", "label": "HostGateway", "icon": "route", "at": [0, 3] },
+    { "id": "tx-result", "label": "Result transaction", "lines": ["Result", "transaction"], "icon": "layers", "at": [1, 0] },
+    { "id": "tx-claim", "label": "Claim transaction", "lines": ["Claim", "transaction"], "icon": "layers", "at": [1, 1] },
+    { "id": "tx-rival", "label": "Second caller's claim", "lines": ["Second", "claim"], "icon": "layers", "at": [1, 2] },
+    { "id": "host", "label": "Host", "icon": "server", "at": [1, 3] },
+    { "id": "database", "label": "Consumer database", "lines": ["Consumer", "database"], "icon": "database", "tone": "violet", "at": [2, 1] }
+  ],
+  "edges": [
+    { "id": "call", "from": "adapter", "to": "proxy", "means": "invocation" },
+    { "id": "enter", "from": "proxy", "to": "service", "means": "invocation" },
+    { "id": "open-claim", "from": "service", "to": "tx-claim", "means": "invocation", "via": [[807, 432], [572.5, 432]] },
+    { "id": "open-rival", "from": "service", "to": "tx-rival", "means": "invocation", "via": [[923.5, 432]] },
+    { "id": "claim-update", "from": "tx-claim", "to": "database", "means": "invocation", "via": [[572.5, 683.5]] },
+    { "id": "rival-update", "from": "tx-rival", "to": "database", "means": "invocation", "via": [[923.5, 683.5], [687, 683.5]] },
+    { "id": "claim-result", "from": "database", "to": "tx-claim", "means": "return", "via": [[520, 700]] },
+    { "id": "claimed", "from": "tx-claim", "to": "service", "means": "return", "via": [[640, 460], [840, 460]] },
+    { "id": "helper-update", "from": "service", "to": "database", "means": "invocation", "via": [[732, 350], [732, 810]] },
+    { "id": "send", "from": "service", "to": "gateway", "means": "invocation" },
+    { "id": "admit", "from": "gateway", "to": "host", "means": "invocation" },
+    { "id": "reply", "from": "host", "to": "gateway", "means": "return", "via": [[1400, 470]] },
+    { "id": "answer", "from": "gateway", "to": "service", "means": "return", "via": [[1121, 350]] },
+    { "id": "save-result", "from": "service", "to": "tx-result", "means": "invocation", "via": [[790, 405], [330, 405]] },
+    { "id": "store-result", "from": "tx-result", "to": "database", "means": "invocation", "via": [[220, 700], [450, 700]] },
+    { "id": "load", "from": "service", "to": "database", "means": "invocation", "via": [[760, 365], [760, 850]] }
+  ],
+  "flows": [
+    { "id": "as-written", "label": "04.2 As written: claim, commit, then send", "unit": "04.2", "edges": ["call", "enter", "open-claim", "claim-update", "claim-result", "claimed", "send", "admit", "reply", "answer", "save-result", "store-result"] },
+    { "id": "private-helper", "label": "04.2 Hypothetical: the private helper claims on this", "unit": "04.2", "edges": ["call", "enter", "helper-update", "send", "admit", "reply", "answer", "save-result", "store-result"] },
+    { "id": "two-callers", "label": "04.2 Two callers race for one row", "unit": "04.2", "edges": ["call", "enter", "open-claim", "open-rival", "claim-update", "rival-update"], "steps": [["call"], ["enter"], ["open-claim", "open-rival"], ["claim-update", "rival-update"]] },
+    { "id": "interrupted", "label": "04.2 Interrupted after the claim: the next read", "unit": "04.2", "edges": ["call", "enter", "open-claim", "claim-update", "claim-result", "claimed", "load"] },
+    { "id": "unconfirmed", "label": "04.2 Host answer lost or not saved: row stays SUBMITTING", "unit": "04.2", "edges": ["call", "enter", "open-claim", "claim-update", "claim-result", "claimed", "send", "admit", "reply", "answer", "save-result", "load"] },
+    { "id": "send-again", "label": "04.2 Wrong assumption: send again after UNCERTAIN", "unit": "04.2", "edges": ["call", "enter", "load", "send", "admit"] }
+  ]
+}

@@ -2,13 +2,15 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "spring-module-02",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["02.1", "02.2", "02.3", "02.4"] },
+  "derivedFrom": {
+    "units": ["02.1", "02.2", "02.3", "02.4"]
+  },
   "title": "Spring MVC and Presentation Contracts",
   "subtitle": ["Request", "Response", "Downstream"],
   "groups": [
-    { "id": "request", "label": "Request", "icon": "route", "nodes": ["browser", "controller", "service", "gateway"] },
-    { "id": "response", "label": "Response", "icon": "document", "nodes": ["renderer", "model"] },
-    { "id": "downstream", "label": "Downstream", "icon": "layers", "nodes": ["database", "host"] }
+    { "id": "request", "label": "Request", "icon": "route", "nodes": ["browser", "controller", "service", "gateway"], "means": "category" },
+    { "id": "response", "label": "Response", "icon": "document", "nodes": ["renderer", "model"], "means": "category" },
+    { "id": "downstream", "label": "Downstream", "icon": "layers", "nodes": ["database", "host"], "means": "category" }
   ],
   "nodes": [
     { "id": "browser", "label": "Browser", "icon": "browser", "at": [0, 0] },
@@ -21,14 +23,14 @@
     { "id": "host", "label": "Host", "icon": "server", "at": [1, 3] }
   ],
   "edges": [
-    { "id": "request", "from": "browser", "to": "controller" },
-    { "id": "call", "from": "controller", "to": "service" },
-    { "id": "send", "from": "service", "to": "gateway" },
-    { "id": "admit", "from": "gateway", "to": "host" },
-    { "id": "store", "from": "service", "to": "database" },
-    { "id": "model", "from": "controller", "to": "model" },
-    { "id": "render", "from": "model", "to": "renderer" },
-    { "id": "respond", "from": "renderer", "to": "browser" }
+    { "id": "request", "from": "browser", "to": "controller", "means": "invocation" },
+    { "id": "call", "from": "controller", "to": "service", "means": "invocation" },
+    { "id": "send", "from": "service", "to": "gateway", "means": "invocation" },
+    { "id": "admit", "from": "gateway", "to": "host", "means": "invocation" },
+    { "id": "store", "from": "service", "to": "database", "means": "invocation" },
+    { "id": "model", "from": "controller", "to": "model", "means": "return" },
+    { "id": "render", "from": "model", "to": "renderer", "means": "return" },
+    { "id": "respond", "from": "renderer", "to": "browser", "means": "return" }
   ],
   "flows": [
     { "id": "02-1", "unit": "02.1", "label": "02.1 Controller, model and redirect", "edges": ["request", "call", "store", "send", "admit", "model", "render", "respond"] },

@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "spring-01-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["01.1", "01.2", "01.3", "01.4"]
+  },
+  "title": "An Approved Request Across Its Boundaries",
+  "subtitle": ["Approve", "Submit", "Observe"],
+  "groups": [
+    { "id": "approve", "label": "Approve and submit", "icon": "route", "nodes": ["reviewer", "policy", "binding", "admission"], "means": "category" },
+    { "id": "host", "label": "Host and release", "icon": "server", "nodes": ["cleanup", "host"], "means": "category" },
+    { "id": "observe", "label": "Evidence and capacity", "icon": "eye", "nodes": ["evidence", "capacity"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "reviewer", "label": "Reviewer", "icon": "user", "at": [0, 0] },
+    { "id": "policy", "label": "Transaction policy", "lines": ["Transaction", "policy"], "icon": "layers", "at": [0, 1] },
+    { "id": "binding", "label": "Datasource binding", "lines": ["Datasource", "binding"], "icon": "database", "tone": "violet", "at": [0, 2] },
+    { "id": "admission", "label": "Host admission", "lines": ["Host", "admission"], "icon": "shield-check", "at": [0, 3] },
+    { "id": "evidence", "label": "Response evidence", "lines": ["Response", "evidence"], "icon": "document", "at": [2, 2] },
+    { "id": "host", "label": "Host", "icon": "server", "at": [1, 3] },
+    { "id": "cleanup", "label": "Observation cleanup", "lines": ["Observation", "cleanup"], "icon": "undo", "at": [1, 2] },
+    { "id": "capacity", "label": "Observation capacity", "lines": ["Observation", "capacity"], "icon": "gauge", "at": [2, 3] }
+  ],
+  "edges": [
+    { "id": "approve", "from": "reviewer", "to": "policy", "means": "invocation" },
+    { "id": "bind", "from": "policy", "to": "binding", "means": "invocation" },
+    { "id": "submit", "from": "binding", "to": "admission", "means": "invocation" },
+    { "id": "ask", "from": "admission", "to": "host", "means": "invocation" },
+    { "id": "answer", "from": "host", "to": "evidence", "means": "return" },
+    { "id": "follow", "from": "capacity", "to": "host", "means": "invocation" },
+    { "id": "cancel", "from": "cleanup", "to": "host", "means": "cancellation" }
+  ],
+  "notes": [
+    { "node": "policy", "label": "REQUIRES_NEW at construction", "icon": "gear" },
+    { "node": "evidence", "label": "digest of received bytes", "icon": "document" },
+    { "node": "capacity", "label": "maxFollowers", "icon": "gauge" }
+  ],
+  "flows": [
+    { "id": "01-1", "unit": "01.1", "label": "01.1 Can another request change the policy?", "edges": ["approve", "bind", "submit", "ask"] },
+    { "id": "01-2", "unit": "01.2", "label": "01.2 Does rollback govern the row?", "edges": ["bind"] },
+    { "id": "01-3", "unit": "01.3", "label": "01.3 What remains when observation ends?", "edges": ["cancel"] },
+    { "id": "01-4a", "unit": "01.4", "label": "01.4A Is this the captured evidence?", "edges": ["ask", "answer"] },
+    { "id": "01-4b", "unit": "01.4", "label": "01.4B How much observation is admitted?", "edges": ["follow"] }
+  ]
+}

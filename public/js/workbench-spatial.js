@@ -125,7 +125,7 @@ const make = (f, onResize) => {
 	const got = acquire(canvas);
 	if (!got) throw new Error('No canvas');
 	const soft = !got.gl, gl = got.gl, ctx = got.ctx;
-	let scene = { plates: [], objs: [], arcs: [], notes: [], bounds: null }, st = { selectedId: null, currentId: null, activeEdge: null, reached: new Set(), dim: new Set(), tags: new Set(), dot: null };
+	let scene = { plates: [], objs: [], arcs: [], notes: [], bounds: null }, st = { selectedId: null, currentIds: new Set(), activeEdges: new Set(), reached: new Set(), dim: new Set(), tags: new Set(), focus: new Set(), dot: null };
 	let marks = '', width = 1, height = 1, dpr = 1, fitDist = 20, target = [0, 0, 0], vp = null, eye = null, frame = 0, anim = null, lost = false, faces = [], back = [], behind = true, prog, loc, dyn;
 	const r = { cam, live: false, soft };
 
@@ -256,12 +256,12 @@ const make = (f, onResize) => {
 		r.setState({});
 	};
 	r.setState = (next) => {
-		for (const k of Object.keys(next)) st[k] = ['reached', 'dim', 'tags'].includes(k) ? new Set(next[k]) : next[k];
-		const key = st.selectedId + '|' + st.currentId + '|' + [...st.dim];
+		for (const k of Object.keys(next)) st[k] = ['reached', 'dim', 'tags', 'currentIds', 'activeEdges', 'focus'].includes(k) ? new Set(next[k]) : next[k];
+		const key = st.selectedId + '|' + [...st.currentIds] + '|' + [...st.dim];
 		if (key !== marks) {
 			marks = key;
 			for (const [id, b] of f.pill) {
-				b.classList.toggle('is-selected', st.selectedId === id); b.classList.toggle('is-current', st.currentId === id); b.classList.toggle('is-dim', st.dim.has(id));
+				b.classList.toggle('is-selected', st.selectedId === id); b.classList.toggle('is-current', st.currentIds.has(id)); b.classList.toggle('is-dim', st.dim.has(id));
 				pressed(b, st.selectedId === id);
 			}
 		}
@@ -354,14 +354,17 @@ const make = (f, onResize) => {
 			lines([p.x1, y, p.z1, p.x2, y, p.z1, p.x2, y, p.z1, p.x2, y, p.z2, p.x2, y, p.z2, p.x1, y, p.z2, p.x1, y, p.z2, p.x1, y, p.z1], tint, T.outlineOpacity);
 		}
 	};
+	/* An arc the Reveal flow's code carries out (st.focus) is drawn in the focus color, at least the policy's focus width and opacity. */
 	const arcsPaint = () => {
-		const col = P[E.color];
+		const col = P[E.color], F = E.focus;
 		for (const a of scene.arcs) {
-			const s = E.states[a.id === st.activeEdge || a.from.id === st.selectedId || a.to.id === st.selectedId ? 'active' : st.reached.has(a.id) ? 'reached' : 'dim'];
+			const k0 = E.states[st.activeEdges.has(a.id) || a.from.id === st.selectedId || a.to.id === st.selectedId ? 'active' : st.reached.has(a.id) ? 'reached' : 'dim'];
+			const marked = st.focus.has(a.id), c = marked ? P[F.color] : col;
+			const s = marked ? { width: Math.max(k0.width, F.width), opacity: Math.max(k0.opacity, F.opacity), arrow: Math.max(k0.arrow, F.arrow) } : k0;
 			let prev = edgePoint(a, 0);
-			for (let i = 1; i <= E.segments; i++) { const p = edgePoint(a, i / E.segments); tube(prev, p, s.width, col, s.opacity); prev = p; }
+			for (let i = 1; i <= E.segments; i++) { const p = edgePoint(a, i / E.segments); tube(prev, p, s.width, c, s.opacity); prev = p; }
 			const tip = edgePoint(a, E.arrow.at), before = edgePoint(a, E.arrow.before), dir = norm(sub(tip, before)), side = norm(cross(dir, [0, 1, 0])), base = sub(tip, scale(dir, E.arrow.length));
-			for (const k of [1, -1]) tube(add(base, scale(side, E.arrow.half * k)), tip, s.width, col, s.arrow);
+			for (const k of [1, -1]) tube(add(base, scale(side, E.arrow.half * k)), tip, s.width, c, s.arrow);
 		}
 	};
 	const objectsPaint = () => {
@@ -369,16 +372,19 @@ const make = (f, onResize) => {
 			const dim = st.dim.has(o.id);
 			paintParts(parts('base', [C.base.disc, C.base.pedestal], o.tint), o.pos, dim);
 			if (o.id === st.selectedId) paintParts(parts('selected', C.selected, o.tint), o.pos, false);
-			else if (o.id === st.currentId) paintParts(parts('current', C.current, o.tint), o.pos, false);
+			else if (st.currentIds.has(o.id)) paintParts(parts('current', C.current, o.tint), o.pos, false);
 			paintParts(parts(o.kind, C.types[o.kind].parts, o.tint), o.pos, dim);
 		}
 	};
+	/* One dot for each arc of the step, every dot at the same fraction of its own arc: a fork shows them splitting, a join meeting. */
 	const dotPaint = () => {
-		const dt = st.dot, a = dt && scene.arcs.find((x) => x.id === dt.edge);
-		if (!a) return;
-		const D = C.dot, p = edgePoint(a, clamp(dt.t, 0, 1)), s = D.radius, c = s * D.coreScale;
-		draw('sphere', model(p, [s, s, s]), P[D.color], .7);
-		draw('sphere', model(p, [c, c, c]), P[D.core], 1);
+		const dt = st.dot;
+		if (!dt) return;
+		for (const a of scene.arcs.filter((x) => dt.edges.includes(x.id))) {
+			const D = C.dot, p = edgePoint(a, clamp(dt.t, 0, 1)), s = D.radius, c = s * D.coreScale;
+			draw('sphere', model(p, [s, s, s]), P[D.color], .7);
+			draw('sphere', model(p, [c, c, c]), P[D.core], 1);
+		}
 	};
 	const render = () => {
 		if (lost || !scene.bounds || !host.isConnected || !host.offsetWidth || !host.offsetHeight) return;
@@ -476,32 +482,34 @@ const timing = (f, n) => {
 			if (!e) c.edges[id] = { s: kt[1], e: kt[2] }; else { e.s = Math.min(e.s, kt[1]); e.e = Math.min(e.e, kt[2]); }
 		}
 	}
+	// A step's window runs from the earliest start to the latest end of its edges' windows (equal by construction).
+	c.steps = f.data.flows.find((x) => x.n === n).steps.map((ids) => ({ s: Math.min(...ids.map((id) => c.edges[id].s)), e: Math.max(...ids.map((id) => c.edges[id].e)) }));
 	return c;
 };
-const arrival = (f, k) => { const c = timing(f, flowN(f)), e = c.edges[flow(f).edges[k - 1]]; return e ? e.e * c.dur : 0; };
+const arrival = (f, k) => { const c = timing(f, flowN(f)); return c.steps[k - 1].e * c.dur; };
 const clockStep = (f) => {
 	const c = timing(f, flowN(f)), t = c.dur ? f.svg.getCurrentTime() % c.dur : 0;
 	let k = 1;
-	flow(f).edges.forEach((id, i) => { const e = c.edges[id]; if (e && e.s * c.dur <= t) k = i + 1; });
+	c.steps.forEach((w, i) => { if (w.s * c.dur <= t) k = i + 1; });
 	return k;
 };
 const curStep = (f) => (f.s.clock === 'step' ? f.s.step : clockStep(f));
-/* The dot: the edge it is on and how far along it (0..1). At a step it stands at the end of its edge. */
+/* The dots: the edges of the step they are on and how far along them (0..1), the same for every edge of the step. At a step they stand at the end of their edges. */
 const dotAt = (f) => {
-	const c = timing(f, flowN(f)), edges = flow(f).edges;
+	const c = timing(f, flowN(f)), steps = flow(f).steps;
 	if (!c.dur) return null;
 	let i = 0, t;
 	if (f.s.clock === 'step') { i = f.s.step - 1; t = arrival(f, f.s.step); } else {
 		t = f.svg.getCurrentTime() % c.dur;
-		edges.forEach((id, j) => { const e = c.edges[id]; if (e && e.s * c.dur <= t) i = j; });
+		c.steps.forEach((w, j) => { if (w.s * c.dur <= t) i = j; });
 	}
-	const e = c.edges[edges[i]];
-	return e ? { edge: edges[i], t: clamp((t - e.s * c.dur) / Math.max(0.001, (e.e - e.s) * c.dur), 0, 1) } : null;
+	const w = c.steps[i];
+	return { edges: steps[i], t: clamp((t - w.s * c.dur) / Math.max(0.001, (w.e - w.s) * c.dur), 0, 1) };
 };
-/* What the figure's controls say now, told to the renderer: the selection, the arriving object, the step's arc, the dot, what is off the flow. */
+/* What the figure's controls say now, told to the renderer: the selection, the arriving objects, the step's arcs, the dots, what is off the flow. */
 const sync = (f) => {
-	const edges = flow(f).edges, k = curStep(f), cur = f.edge[edges[k - 1]], n = flowN(f);
-	f.r.setState({ selectedId: f.s.selected, currentId: cur ? cur.to : null, activeEdge: edges[k - 1] || null, reached: edges.slice(0, k - 1), tags: edges, dim: f.data.flows.length > 1 ? f.data.nodes.filter((nd) => !nd.on.includes(n)).map((nd) => nd.id) : [], dot: dotAt(f) });
+	const edges = flow(f).edges, steps = flow(f).steps, k = curStep(f), n = flowN(f);
+	f.r.setState({ selectedId: f.s.selected, currentIds: steps[k - 1].map((id) => f.edge[id].to), activeEdges: steps[k - 1], reached: steps.slice(0, k - 1).flat(), tags: edges, focus: f.focus, dim: f.data.flows.length > 1 ? f.data.nodes.filter((nd) => !nd.on.includes(n)).map((nd) => nd.id) : [], dot: dotAt(f) });
 };
 const tick = () => {
 	raf = 0;
@@ -526,7 +534,7 @@ const reapply = (f) => {
 	sync(f); updateUi(f); wake();
 };
 const goStep = (f, k) => {
-	f.s.clock = 'step'; f.s.step = clamp(k, 1, flow(f).edges.length);
+	f.s.clock = 'step'; f.s.step = clamp(k, 1, flow(f).steps.length);
 	f.svg.pauseAnimations(); f.svg.setCurrentTime(Math.max(0, arrival(f, f.s.step) - 0.02));
 	sync(f); updateUi(f); wake();
 };
@@ -575,7 +583,7 @@ const nearest = (f, dir) => {
 
 /* The step bar, the toolbar's pressed states and Play's. Every word is the server's: the count's template, the figure's own step lines. */
 const updateUi = (f) => {
-	const steps = flow(f).edges.length, k = curStep(f), run = isRun(f), ol = [...f.el.querySelectorAll('ol.dg-steps')].find((x) => Number(x.getAttribute('data-flow')) === flowN(f)), li = ol.children[k - 1];
+	const steps = flow(f).steps.length, k = curStep(f), run = isRun(f), ol = [...f.el.querySelectorAll('ol.dg-steps')].find((x) => Number(x.getAttribute('data-flow')) === flowN(f)), li = ol.children[k - 1];
 	f.count.textContent = d(f.count, 'spCount').replace('{k}', k).replace('{n}', steps);
 	f.stepText.textContent = li ? li.textContent.replace(/\s+/g, ' ').trim() : '';
 	f.stepText.setAttribute('aria-live', run ? 'off' : 'polite');
@@ -728,8 +736,19 @@ const leave = (f) => {
 };
 
 /* The figure's view data, read when it first turns Spatial, and the server-drawn elements it drives. */
+/* The view data names a node's group, a note's node, an edge's ends and a flow's edges by their place in its own lists, and a flow
+ * carries steps only when it forks or joins (src/policy/learning-spatial.js packView): here each is its id again, and every flow has
+ * its edges and its steps, one edge a step where it declares none. */
+const unpack = (v) => {
+	const nodeAt = (i) => v.nodes[i].id, edgeAt = (i) => v.edges[i].id;
+	return { ...v,
+		nodes: v.nodes.map((n) => ({ ...n, group: v.groups[n.group].id })),
+		notes: v.notes.map((n) => ({ ...n, node: nodeAt(n.node) })),
+		edges: v.edges.map((e) => ({ ...e, from: nodeAt(e.from), to: nodeAt(e.to) })),
+		flows: v.flows.map((fl) => { const steps = fl.steps ? fl.steps.map((s) => s.map(edgeAt)) : fl.edges.map((i) => [edgeAt(i)]); return { n: fl.n, edges: steps.flat(), steps }; }) };
+};
 const load = (f) => {
-	f.data = JSON.parse(f.stage.dataset.spView);
+	f.data = unpack(JSON.parse(f.stage.dataset.spView));
 	const q = f.el, s = f.stage, dt = f.data;
 	f.pill = by(s.querySelectorAll('button.sp-pill[data-sp-pill]'), 'spPill'); f.line = by(s.querySelectorAll('line[data-sp-leader]'), 'spLeader'); f.tip = by(s.querySelectorAll('circle[data-sp-tip]'), 'spTip');
 	f.plateEl = by(s.querySelectorAll('span.sp-plate-label[data-sp-plate]'), 'spPlate'); f.noteEl = by(s.querySelectorAll('span.sp-note[data-sp-note]'), 'spNote'); f.edgeEl = by(s.querySelectorAll('span.sp-edge-tag[data-sp-edge]'), 'spEdge');
@@ -791,7 +810,9 @@ const loseContext = (f) => { leave(f); fail(f); };
 const init = (el) => {
 	const stage = el.querySelector('.sp-stage'), sw = el.querySelector('.sp-switch'), canvas = stage && stage.querySelector('canvas.sp-canvas'), svg = stage && stage.querySelector('svg.dg');
 	if (!stage || !sw || !canvas || !svg) return;
-	const f = { el, stage, sw, canvas, svg, frame: el.querySelector('.dg-frame'), det: el.closest('[data-flow-reveal]'), section: d(el, 'section'), opts: [...sw.querySelectorAll('button.sp-opt[data-sp-mode]')], tm: {}, visible: false, r: null, data: null, s: { mode: 'flat', clock: 'playing', step: 1, kind: 'tilted', expanded: false, selected: null } };
+	// A figure a Reveal flow draws marks the edges its code carries out (data-dg-focus on the Reveal flow).
+	const marked = el.closest('[data-dg-focus]');
+	const f = { el, stage, sw, canvas, svg, frame: el.querySelector('.dg-frame'), det: el.closest('[data-flow-reveal]'), section: d(el, 'section'), focus: marked ? marked.getAttribute('data-dg-focus').split(' ') : [], opts: [...sw.querySelectorAll('button.sp-opt[data-sp-mode]')], tm: {}, visible: false, r: null, data: null, s: { mode: 'flat', clock: 'playing', step: 1, kind: 'tilted', expanded: false, selected: null } };
 	f.lose = () => loseContext(f);
 	sw.addEventListener('click', (e) => {
 		const b = e.target.closest('button.sp-opt[data-sp-mode]');
@@ -803,15 +824,12 @@ const init = (el) => {
 	show(sw, true);
 };
 
-const start = () => {
-	const all = [...doc.querySelectorAll('figure.dg-figure')];
-	// A canvas can be drawn when the first figure's canvas gives a context; each figure then draws on its own.
-	const first = all.map((fg) => fg.querySelector('canvas.sp-canvas')).find(Boolean);
-	if (!first || !acquire(first)) return;
-	all.forEach((fg) => init(fg));
-	if (!figs.length) return;
+/* The figures: those drawn with the page, and each one a Reveal flow draws when it first opens (public/js/workbench.js announces it
+ * with a dg-figure event). A canvas can be drawn when the first figure's canvas gives a context; each figure then draws on its own. */
+let able = null, io = null;
+const begin = () => {
 	if (window.IntersectionObserver) {
-		const io = new window.IntersectionObserver((entries) => {
+		io = new window.IntersectionObserver((entries) => {
 			for (const e of entries) {
 				const f = figs.find((x) => x.el === e.target);
 				f.visible = e.isIntersecting;
@@ -820,9 +838,26 @@ const start = () => {
 			}
 			wake();
 		}, { rootMargin: `${CTL.nearScreen}px` });
-		figs.forEach((f) => io.observe(f.el));
-	} else figs.forEach((f) => { f.visible = true; });
+	}
 	if (reduced.addEventListener) reduced.addEventListener('change', () => figs.forEach(reapply));
+};
+const adopt = (fg) => {
+	if (able === null) {
+		const first = fg.querySelector('canvas.sp-canvas');
+		if (!first) return;
+		able = !!acquire(first);
+		if (able) begin();
+	}
+	if (!able) return;
+	const before = figs.length;
+	init(fg);
+	if (figs.length === before) return;
+	const f = figs[figs.length - 1];
+	if (io) io.observe(f.el); else f.visible = true;
+};
+const start = () => {
+	doc.addEventListener('dg-figure', (e) => adopt(e.target));
+	doc.querySelectorAll('figure.dg-figure').forEach(adopt);
 	deepLink();
 };
 const deepLink = () => {

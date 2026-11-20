@@ -1,0 +1,978 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "spring-bootcamp",
+  "module": "04",
+  "slug": "spring-04-jdbc-transactions",
+  "title": "JDBC, transactions and distributed effects",
+  "principle": "A local transaction can make the app's own state durable, but only evidence from the Host can establish what the Host did.",
+  "gate": "Can you explain why the claim is safe to commit before the Host call, and why a missing reply is not a failure, before you know what `TransactionTemplate`, a conditional `UPDATE` or an isolation level is? State the obligation first. The mechanics then show which guarantee each one provides and what proves it.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "When an approval commits locally and then calls the Host, what can the app's own transaction promise, and what must it still learn from the Host?",
+      "paragraphs": [
+        "The answer begins with what the approval owes, not with Spring's transaction machinery. `WorkbenchService.approve()` has to decide which caller may send, make that decision durable, and only then call the Host.",
+        "The Host is a different system. Once it has admitted a request, nothing the app does to its own database can take that admission back. The service's own comment says it plainly: a local transaction can never undo a remote admission.",
+        "Each step is a governed boundary with its own evidence. A step advances only when its evidence is there, and when the evidence is missing the app shows what it knows instead of guessing."
+      ],
+      "invariant": {
+        "title": "The approval invariant",
+        "terms": [
+          "Claim",
+          "Host call",
+          "Evidence"
+        ],
+        "paragraphs": [
+          "Commit the reviewed claim before calling the Host.",
+          "If two callers try to approve the same row, only the one that commits the claim can send.",
+          "If the service loses the reply or cannot save it, the next read shows `UNCERTAIN` until there is evidence of what happened."
+        ]
+      }
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "A person reviews a staged request and approves it. The app checks that the request is still `READY` at the version and digest the person reviewed, claims it in its own database, and then asks the Host to admit it.",
+        "Two approvers can reach the same request at the same moment, and the Host can accept a request while the app never sees the answer. The app has to stay truthful through both."
+      ],
+      "distinctions": [
+        {
+          "term": "Claimed",
+          "text": "means the claim committed in the app's database. It does not mean the Host has seen the request."
+        },
+        {
+          "term": "Sent",
+          "text": "means the app made its one call. It does not mean the Host accepted the request."
+        },
+        {
+          "term": "Admitted",
+          "text": "means the Host's answer arrived and the app retained it as `ADMITTED`."
+        },
+        {
+          "term": "UNCERTAIN",
+          "text": "means the claim was made and the app has no evidence of what the Host did. It is not a failure, and it is not permission to send again."
+        }
+      ],
+      "closing": "Those meanings come from the boundaries below and the evidence each one requires."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing a mechanism",
+      "items": [
+        {
+          "id": "schema",
+          "name": "Schema rules",
+          "obligation": "Refuse any row that breaks a rule the schema declares",
+          "dispositions": [
+            "Row accepted",
+            "row refused"
+          ],
+          "owner": "Flyway migrations own the relational schema, and the database enforces what they declare.",
+          "input": "A write issued through `JdbcClient` against the schema the migrations built.",
+          "evidence": "The migration that declares the rule, and the database's refusal of a row that breaks it.",
+          "policy": "The schema the Flyway migrations declare."
+        },
+        {
+          "id": "transaction",
+          "name": "Local transaction",
+          "obligation": "Make related local writes visible together, or not at all, and visible before the Host is called",
+          "dispositions": [
+            "Committed",
+            "rolled back"
+          ],
+          "owner": "The code that opens the transaction: the `TransactionTemplate` in `WorkbenchService` and the transaction manager behind it.",
+          "input": "Writes made on the connection that the transaction manager controls.",
+          "evidence": "A read from a separate connection: the rows are visible after a commit and absent after a rollback.",
+          "policy": "Commit the claim before any network call."
+        },
+        {
+          "id": "claim",
+          "name": "Claim",
+          "obligation": "Let one caller claim a reviewed request, and only one",
+          "dispositions": [
+            "Claimed",
+            "conflict"
+          ],
+          "owner": "The conditional `UPDATE` in `WorkbenchService.approve()`.",
+          "input": "The request's id, its owner, the version and the digest the approver reviewed.",
+          "evidence": "The number of rows the `UPDATE` changed, and the committed `SUBMITTING` status.",
+          "policy": "Only a claim that changes exactly one row may be followed by a Host call."
+        },
+        {
+          "id": "send",
+          "name": "Host send",
+          "obligation": "Send the claimed request once, and record only what the app knows",
+          "dispositions": [
+            "Admitted",
+            "refused",
+            "uncertain"
+          ],
+          "owner": "`HostGateway` makes the call, and the Host owns what it did with the request.",
+          "input": "A request whose claim has committed, with its idempotency key.",
+          "evidence": "The Host's answer when one arrives. Otherwise the Host's own evidence, which the app does not yet have.",
+          "policy": "One send, no automatic replay, and an unknown outcome stays `UNCERTAIN`."
+        }
+      ],
+      "note": "These dispositions are illustrative, not a universal vocabulary. Where the code names a status (`READY`, `SUBMITTING`, `ADMITTED`, `REFUSED`, `UNCERTAIN`), the lessons use its name.",
+      "diagram": "spring-04-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "04.1",
+          "unit": "04.1",
+          "title": "JdbcClient, Flyway and local consistency",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "If creating a draft fails halfway, what is the app entitled to say about the draft?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A draft creation writes a pointer and an immutable revision, then throws before the transaction exits."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Two boundaries answer different questions here. The schema owns the rules about each row, and Flyway owns changes to the schema. The local transaction owns whether the pointer and the revision become visible together."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Neither can claim the other's guarantee. The schema cannot make two separate inserts atomic, and a transaction cannot make a row satisfy a rule the schema does not declare."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Leave either both rows visible or neither, and name which rules the database enforces on them."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The disposition, committed or rolled back, is the local state every later scenario starts from. It is also the place to see where a local transaction ends."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Rollback",
+                  "prompt": "Run the draft creation so it throws before the transaction exits. From a separate transaction, read the pointer table and the revision table while it is still open, and again after the rollback.",
+                  "expected": [
+                    "Neither row is visible after the rollback. Record what the read before the rollback shows, because that depends on the isolation level."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Control",
+                  "prompt": "Run the same creation to a successful commit and read both tables from a separate transaction.",
+                  "expected": [
+                    "Both rows are visible. The control shows the read can see committed rows, so the rollback result means something."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Who owns each rule",
+                  "prompt": "For the pointer and the revision, list the rules the Flyway migrations declare. Then name the one guarantee that comes only from writing both rows in one transaction.",
+                  "expected": [
+                    "The migrations account for every rule that refuses a row. The shared transaction accounts for both or neither, and nothing else."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "schema-rules",
+                    "atomic-local-write"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Flyway migrations, `JdbcClient` and one transaction",
+                  "satisfies": [
+                    "schema-rules",
+                    "atomic-local-write"
+                  ],
+                  "paragraphs": [
+                    "Flyway manages the relational schema, so the rules the database enforces live in migrations you can read. A change to a rule is a new migration, not an edit to the service.",
+                    "The service writes through `JdbcClient`. In `ConsumerPersistenceTest`, `draftPointerAndRevisionRollBackTogether` wraps `drafts.create` in a `TransactionTemplate`, throws an `IllegalStateException` after it, and then expects `drafts.list()` to be empty and the count of revision rows for the owner to be zero.",
+                    "That test shows the rollback. Your evidence adds the control: a successful commit, read the same way."
+                  ],
+                  "evidence": "After the rollback, `drafts.list()` is empty and no revision rows exist for the owner. After a commit, both rows are visible.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "rollback-after-both-writes",
+                    "rule-violating-write"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "Which guarantee comes from the schema and which from the transaction, and what another transaction can see before and after a rollback."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "04.2",
+          "unit": "04.2",
+          "title": "TransactionTemplate versus proxy interception",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Does the claim commit before the Host is called, and what shows that it did?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A refactor moves the SQL into a private helper, and the tests still pass with the default JDBC pool. Then someone turns auto-commit off."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The local transaction boundary owns one rule: the database commits the claim before the Host call, wherever the SQL lives. The evidence is a read from a separate connection that sees the claim while the Host call is still in progress."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "How the transaction is opened is an implementation choice. A rule that holds only because of a connection setting is not a guarantee the contract can rely on."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Commit the claim before the Host call, and keep that order when the code moves."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The committed claim is the outcome that supplies the Host send. If the claim does not commit, the send does not start."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Both versions, both settings",
+                  "prompt": "Compare the explicit `TransactionTemplate` version with the private-helper version, each with auto-commit on and then off. For each, pause the Host call and read the claim on a separate connection.",
+                  "expected": [
+                    "Expect the template version to show the claim before the Host call in both settings.",
+                    "Expect the private helper to commit only because auto-commit is on, since its call never crosses Spring's proxy."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Stop after the claim",
+                  "prompt": "Predict what you would see if the process stopped after the claim committed and before the Host answered. Then test two failure points: one before the Host call and one before the result is saved.",
+                  "expected": [
+                    "The row stays `SUBMITTING`, and the next read shows `UNCERTAIN`. The source comment says a crash after the claim stays uncertain and is never retryable."
+                  ]
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Then decide whether you would merge the refactor, and say which evidence decides it. The interactive lab works through the full review."
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "commit-before-send",
+                    "honest-uncertainty"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "`TransactionTemplate`, the proxy and the connection",
+                  "satisfies": [
+                    "commit-before-send"
+                  ],
+                  "paragraphs": [
+                    "`approve()` is annotated with `Propagation.NOT_SUPPORTED`, so Spring suspends any caller transaction while the method runs. The method then opens its own short transactions with a `TransactionTemplate` set to `PROPAGATION_REQUIRES_NEW`, and the claim `UPDATE` runs inside one of them.",
+                    "`executeWithoutResult` returns only after that transaction exits, so the Host call comes after a successful commit. A comment in the source says so: this commits before network I/O.",
+                    "An annotation on a private helper takes effect only when a call crosses Spring's proxy. A call from `approve()` to a private method on the same object does not cross it, so such a helper may commit only because the connection's auto-commit is on."
+                  ],
+                  "evidence": "A separate connection reads `SUBMITTING` for the claim while the Host stub is still parked, with auto-commit on and with it off.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "auto-commit-off",
+                    "stop-after-claim"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "Where the claim commits, which calls cross Spring's proxy, and what the app shows when the process stops after the claim."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "04.3",
+          "unit": "04.3",
+          "title": "Compare-and-set protects intent",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "When two approvals read the same request at the same time, which one may send?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Two approvals both read `READY` at version 7 for the same digest before either reaches the conditional `UPDATE`."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The claim boundary owns the choice of winner. It admits a caller only with the request's id, its owner, the version the approver reviewed and the digest of what they reviewed."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The evidence is the number of rows the conditional `UPDATE` changed. Exactly one means the caller holds the claim. Anything else is a conflict, and a conflict sends nothing."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Let one conditional write choose the winner, so that any team reusing the service gets the same decision."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The winner's committed claim is the outcome that supplies the Host send. The loser's conflict supplies nothing, and its message says that no additional admission was sent."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Two sessions",
+                  "prompt": "Write a two-session schedule in which both sessions read `READY` at version 7 for the same digest before either reaches the `UPDATE`. For each `UPDATE`, give what it returns, whether it waits on a lock or fails, which commit makes the winner visible and how many Host calls follow.",
+                  "expected": [
+                    "One `UPDATE` changes one row, and its commit makes the claim visible. The other changes no rows and raises a conflict.",
+                    "Exactly one Host call follows."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Remove the conditions",
+                  "prompt": "Keep the `SELECT` but remove the conditions from the `UPDATE`, then replay the same schedule.",
+                  "expected": [
+                    "Both `UPDATE`s can now change a row, because the earlier `SELECT` is not checked again at write time. Two callers can claim, and two requests can reach the Host."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Stale digest",
+                  "prompt": "Separately, approve with a digest that does not match the one the approver reviewed.",
+                  "expected": [
+                    "The approval is refused as a conflict, nothing is claimed and the Host is never called."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "single-winner"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "A conditional `UPDATE` and its row count",
+                  "satisfies": [
+                    "single-winner"
+                  ],
+                  "paragraphs": [
+                    "The claim is one statement: `UPDATE consumer_interaction SET status='SUBMITTING', version=version+1 ...` with a `WHERE` clause on the id, the owner, the version, `status='READY'` and the request digest. The clause restates what the approver reviewed, so the database checks it again at write time.",
+                    "`JdbcClient` returns the number of rows the statement changed. `approve()` throws `conflict()`, an `OptimisticLockingFailureException`, unless that number is exactly 1, and the exception ends the transaction without a commit.",
+                    "Reading `READY` earlier decides nothing, because two callers can both get that far. Only the write's row count does."
+                  ],
+                  "evidence": "In the schedule, one `UPDATE` reports one changed row and the other reports none, and the Host stub counts one call.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "both-read-ready",
+                    "stale-digest"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "Why the read cannot choose a winner, why the conditional write can, and what the loser must not do."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "04.4",
+          "unit": "04.4",
+          "title": "The remote effect cannot be rolled back",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "When the response never arrives, what can an operator safely tell the customer?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The Host accepts the request, but the client's response deadline expires before the full body arrives."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The send boundary owns one send, with no automatic replay. It may conclude admitted or refused only from the Host's answer. Otherwise it concludes uncertain."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The same local timeout fits two histories: the Host accepted the request, or the request never arrived. The app's own evidence cannot tell them apart, so only the Host's evidence can."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Show what the app knows after an interrupted approval, and never turn a missing result into a second send."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The send's disposition is the status the next read shows. An uncertain send supplies a state that cannot be approved again, and the Host's own evidence is what would later supply a different one."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Two histories",
+                  "prompt": "Construct two histories with the same local timeout: one where the Host accepted the request and one where it never received it. Fill in a failure table for each.",
+                  "expected": [
+                    "In both histories the app records `UNCERTAIN`, with one send and no automatic replay.",
+                    "The table names the remote evidence that tells acceptance from non-delivery, because the local timeout cannot."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Slow body",
+                  "prompt": "Make the Host send its headers and then trickle the body past the response deadline.",
+                  "expected": [
+                    "The call ends at the deadline with an `UNCERTAIN` disposition, and the Host stub has counted exactly one request."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "What to tell the customer",
+                  "prompt": "Write what an operator may say to the customer after an interrupted approval.",
+                  "expected": [
+                    "The approval was claimed, and the Host's outcome is not yet known. The operator does not say it failed and does not suggest approving again."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "one-send",
+                    "honest-uncertainty"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "`HostGateway`: one send, and `UNCERTAIN` when unsure",
+                  "satisfies": [
+                    "one-send",
+                    "honest-uncertainty"
+                  ],
+                  "paragraphs": [
+                    "`HostGateway` sends an admission once. In `HostGatewayTest`, `unknownAdmissionIsNeverRetried` answers with a 503 and expects an `UNCERTAIN` disposition after exactly one request. `fullBodyDeadlineStopsSlowResponseAndAdmissionStaysUncertain` expects the same for a body that outlasts the deadline.",
+                    "In `approve()`, a `HostException` that is not a refusal, and any other runtime failure, ends as `UNCERTAIN`. A refusal ends as `REFUSED`. The result is saved in a second transaction that changes the row only while its status is still `SUBMITTING`.",
+                    "A row still `SUBMITTING` on the next read is shown as `UNCERTAIN` with the disposition `ADMISSION_UNCONFIRMED`, and approving a row in that state is refused as a conflict.",
+                    "Kafka's design notes describe the same shape of problem for a producer: after a network error it cannot be sure whether its message was committed. That helps you see why the uncertainty is real. It says nothing about what this Host did."
+                  ],
+                  "evidence": "The failure table shows one request counted in every history, `UNCERTAIN` for each unclear one, and no path from `UNCERTAIN` to a second send.",
+                  "references": [
+                    "kafka-message-delivery-semantics"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "response-deadline",
+                    "never-received"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "What the app can and cannot know after an interrupted send, and which Host evidence would settle it."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "04.5",
+          "unit": "04.5",
+          "title": "Concurrent approval and transaction isolation",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Can two approvers who read at the same moment send more than once?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The existing latch test parks one caller in the Host stub and then starts the second approval, so the first caller has already committed its claim by then."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The claim boundary's contract does not change when callers overlap, but its evidence does. The test has to show both callers past the read of `READY` before either runs the `UPDATE`."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "What one transaction can see of another's writes is set by its isolation level. Name the level, and use update counts or serialization errors as the evidence rather than the callers' timing."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Show that two concurrent approvers send at most once, even when a later read shows `UNCERTAIN`."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The claim's winner supplies the single send, and the send's uncertain disposition supplies what a later read shows. Neither outcome may admit a second send."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "When each caller starts",
+                  "prompt": "In the existing test, identify when each caller starts: where the first caller is parked, and when the second approval begins.",
+                  "expected": [
+                    "The first caller commits its claim and parks in the Host stub. The second starts after that, so it meets a committed claim and is refused as a conflict. The test never has both callers read `READY` first."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Add the barrier",
+                  "prompt": "Add a barrier so both callers read `READY` before either runs the conditional `UPDATE`. Hold the Host stub, and read the row from a separate connection. Record the isolation level, the committed states, the update counts or serialization errors, and how many calls reach the Host.",
+                  "expected": [
+                    "One caller's update count is 1 and its commit makes the claim visible. The other caller's count is 0, or it fails with a serialization error, and it sends nothing.",
+                    "The Host stub counts at most one call, and a read taken while the Host is held shows `UNCERTAIN`."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "single-winner",
+                    "one-send"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Isolation, the row count and the latch test",
+                  "satisfies": [
+                    "single-winner",
+                    "one-send"
+                  ],
+                  "paragraphs": [
+                    "`simultaneousApprovalCannotCrossTheCommittedSubmissionClaim` uses two `CountDownLatch` objects. One signals that the first caller entered the Host stub, and the other releases it. The test is built so that the second caller arrives after the claim is committed.",
+                    "The new test moves the race earlier. Both callers read `READY`, so the `version` and `status='READY'` conditions on the `UPDATE` decide. Depending on the database and its isolation level, the second `UPDATE` waits for the first commit and then changes no rows, or it fails with a serialization error. Either way it must not send, so record which one you observe.",
+                    "The test runs on an in-memory H2 database, so its result is evidence about that database. Another database needs its own run."
+                  ],
+                  "evidence": "The barrier test records the isolation level, one update count of 1, another of 0 or a serialization error, and a Host stub that counts at most one call.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "barrier-concurrent",
+                    "uncertain-concurrent"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "Why two concurrent approvers send at most once, what the isolation level changes in the evidence, and why `UNCERTAIN` on a read is not permission to send."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "spring-module-04",
+        "realizes": {
+          "approvers": "approvers",
+          "proxy": "claim",
+          "service": "claim",
+          "template": "transaction",
+          "drafts": "transaction",
+          "database": "schema",
+          "gateway": "send",
+          "host": "host"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the module",
+      "feature": "Approve a reviewed request at most once",
+      "name": "Resolve two concurrent approvals and an unclear Host answer",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a staged request that is `READY` at the version and digest an approver reviewed"
+        },
+        {
+          "keyword": "When",
+          "text": "two callers approve it at the same moment and the Host does not answer before the deadline"
+        },
+        {
+          "keyword": "Then",
+          "text": "exactly one claim commits and exactly one request reaches the Host"
+        },
+        {
+          "keyword": "And",
+          "text": "the next read shows `UNCERTAIN`, and no further approval can send the request"
+        }
+      ],
+      "paragraphs": [
+        "Each scenario lesson owns one obligation. This scenario crosses all of them: the claim chooses the winner, the local transaction makes the claim durable, and the send stops at one call.",
+        "An `UNCERTAIN` result is a correct, governed outcome here, not a failed test. The status is justified by the evidence the app holds."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Local transactions and distributed effects laboratory",
+      "slug": "spring-04-jdbc-transactions-laboratory",
+      "lede": "You run the same approval under injected faults, and check that each boundary concludes the disposition its contract requires.",
+      "paragraphs": [
+        "Every condition uses the same circuit: the schema, the local transaction, the claim and the Host send. What changes is the fault you inject and the boundary that has to decide.",
+        "A condition passes when the boundary produced the disposition its contract requires and the evidence supports that conclusion. An `UNCERTAIN` status, a conflict and a refused row can each be the correct result."
+      ],
+      "fixture": "A draft creation, and a staged request that is `READY` at version 7 with the digest its approvers reviewed, against a Host stub the test controls.",
+      "conditions": [
+        {
+          "id": "rollback-after-both-writes",
+          "condition": "Draft creation throws before the transaction exits",
+          "observable": "Neither the pointer nor the revision is visible from a separate transaction",
+          "boundary": "transaction",
+          "disposition": "rolled back",
+          "proof": [
+            "atomic-local-write"
+          ],
+          "taught": "04.1"
+        },
+        {
+          "id": "rule-violating-write",
+          "condition": "A write breaks a rule the migrations declare",
+          "observable": "The database refuses the row, whatever transaction surrounds it",
+          "boundary": "schema",
+          "disposition": "row refused",
+          "proof": [
+            "schema-rules"
+          ],
+          "taught": "04.1"
+        },
+        {
+          "id": "auto-commit-off",
+          "condition": "The claim runs through a private helper with auto-commit off",
+          "observable": "The claim is visible on a separate connection before the Host call starts",
+          "boundary": "transaction",
+          "disposition": "Committed",
+          "proof": [
+            "commit-before-send"
+          ],
+          "taught": "04.2"
+        },
+        {
+          "id": "stop-after-claim",
+          "condition": "The process stops after the claim commits",
+          "observable": "The row stays `SUBMITTING`, the next read shows `UNCERTAIN` and no approval can send again",
+          "boundary": "send",
+          "disposition": "uncertain",
+          "proof": [
+            "honest-uncertainty",
+            "one-send"
+          ],
+          "taught": "04.2"
+        },
+        {
+          "id": "both-read-ready",
+          "condition": "Two approvals both read `READY` at version 7",
+          "observable": "One `UPDATE` changes one row, the other changes none, and no Host call follows from the loser",
+          "boundary": "claim",
+          "disposition": "conflict",
+          "proof": [
+            "single-winner"
+          ],
+          "taught": "04.3"
+        },
+        {
+          "id": "stale-digest",
+          "condition": "An approval carries a digest that no longer matches",
+          "observable": "Nothing is claimed and the Host is never called",
+          "boundary": "claim",
+          "disposition": "conflict",
+          "proof": [
+            "single-winner"
+          ],
+          "taught": "04.3"
+        },
+        {
+          "id": "response-deadline",
+          "condition": "The Host accepts the request but the response deadline expires first",
+          "observable": "One request is counted, the status is `UNCERTAIN` and nothing is sent again",
+          "boundary": "send",
+          "disposition": "uncertain",
+          "proof": [
+            "one-send",
+            "honest-uncertainty"
+          ],
+          "taught": "04.4"
+        },
+        {
+          "id": "never-received",
+          "condition": "The request never reaches the Host",
+          "observable": "The local timeout looks the same as when the Host accepted, so the status stays `UNCERTAIN` until Host evidence says otherwise",
+          "boundary": "send",
+          "disposition": "uncertain",
+          "proof": [
+            "honest-uncertainty"
+          ],
+          "taught": "04.4"
+        },
+        {
+          "id": "barrier-concurrent",
+          "condition": "Both callers read `READY` before either runs the `UPDATE`",
+          "observable": "The isolation level, update counts or serialization errors are recorded, and one claim wins",
+          "boundary": "claim",
+          "disposition": "conflict",
+          "proof": [
+            "single-winner"
+          ],
+          "taught": "04.5"
+        },
+        {
+          "id": "uncertain-concurrent",
+          "condition": "A read shows `UNCERTAIN` while a concurrent approval is in flight",
+          "observable": "At most one request reaches the Host",
+          "boundary": "send",
+          "disposition": "uncertain",
+          "proof": [
+            "one-send",
+            "honest-uncertainty"
+          ],
+          "taught": "04.5"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is a fault you cause on purpose in a test: throw inside the transaction, turn auto-commit off, park both callers at a barrier, delay the Host's body past its deadline, or stop the call before the result is saved.",
+          "Then you read the claim from a separate connection, count the rows each `UPDATE` changed and count the requests that reach the Host stub. Chaos engineering calls this an experiment: a failure you introduce on purpose to see how the system responds."
+        ],
+        "references": [
+          "principles-of-chaos-engineering"
+        ]
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect the declared requirement and the evidence of what happened.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "schema-rules",
+          "name": "Schema rules",
+          "text": "The database refuses a row that breaks a rule the migrations declare, and no claim about that rule rests on the transaction."
+        },
+        {
+          "id": "atomic-local-write",
+          "name": "Atomic local write",
+          "text": "Writes made in one transaction become visible together or not at all, as seen from a separate transaction."
+        },
+        {
+          "id": "commit-before-send",
+          "name": "Commit before send",
+          "text": "The claim is committed, and visible on a separate connection, before the Host is called."
+        },
+        {
+          "id": "single-winner",
+          "name": "Single winner",
+          "text": "Of the callers approving the same request, one conditional write claims it and every other caller changes no rows."
+        },
+        {
+          "id": "one-send",
+          "name": "One send",
+          "text": "A request is sent to the Host at most once, and a missing or unclear result never causes a second send."
+        },
+        {
+          "id": "honest-uncertainty",
+          "name": "Honest uncertainty",
+          "text": "A status says `UNCERTAIN` until there is evidence of what the Host did, and never claims success or failure without it."
+        }
+      ],
+      "paragraphs": [
+        "`ConsumerPersistenceTest` and `HostGatewayTest` are test definitions of what they were written to evaluate. A passing run shows what occurred under those conditions only. The barrier test this module asks for has not been run here, so its receipt stays empty until someone runs it.",
+        "A claim about the real Host needs the Host's own evidence. The gateway test counts one request against a stub, and it does not show whether the real Host accepted or deduplicated that request."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every condition will be anticipated. When a new one appears, such as a connection setting or a pool change, first ask what it means for the boundary's contract, and only then change code.",
+        "The rule to keep is that the database commits the claim before the Host call, even if you change where the SQL lives. If you move the SQL, replace the pool or swap the Host client, run the same ordering and failure tests again.",
+        "Those tests are commit before send, one winner, one send and `UNCERTAIN` for an unclear reply. If they pass for the same reasons, the contract still holds, and other teams can reuse the service without solving the race again.",
+        "A newly observed condition becomes a new row in the laboratory. It names the boundary that decides it and the proof it exercises, instead of becoming a rule hidden in one test."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can predict what a local Spring transaction makes durable, name the boundary that owns each guarantee, and say what you still have to learn from the Host before you tell a customer anything.",
+      "measure": "The measure of success is not that every approval reached the Host. It is that the app claims only what its evidence supports: one winner, one send, and `UNCERTAIN` until the Host's own evidence says otherwise."
+    }
+  ]
+}

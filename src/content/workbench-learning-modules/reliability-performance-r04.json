@@ -1,0 +1,773 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "reliability-performance",
+  "module": "R04",
+  "slug": "r04-resilience-and-observability",
+  "title": "Resilience patterns and observability",
+  "path": "Reliability & Performance Engineering",
+  "caseStudy": "Retail Settlement & Reconciliation",
+  "principle": "A retry, a limit and a trace each support only the claim their own evidence makes, so a timeout stays an unknown result until something settles it.",
+  "gate": "Can you say why a timed-out settlement submission is not a refusal, why one slow provider must not take the workers settlement approval needs, and why a log line that says success proves nothing about a request, before you know what a retry policy, a bulkhead or a trace ID is? State the obligation and the evidence first. The mechanics then show which control serves which obligation.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "When a call to a provider times out, slows down or leaves no trace, what can the team still say is true, and what must it refuse to assume?",
+      "paragraphs": [
+        "Start from the business contract, not from the resilience library. A retry, a bulkhead and a trace are controls. Each one answers a question the business has already asked: what may repeat, what must keep working, and what can we show about one customer request.",
+        "Three briefs take those questions in turn. The first asks when a retry is safe and what exactly can repeat. The second asks whether one dependency can consume every worker and connection. The third asks whether the team can reconstruct one request without exposing secrets.",
+        "Each boundary has an owner, an admitted input and the evidence that lets it conclude. When the evidence is missing, the boundary reports a disposition that says so, and it does not guess."
+      ],
+      "invariant": {
+        "title": "The case study's rules this module leans on",
+        "terms": [
+          "Same key",
+          "Unknown result",
+          "Safe telemetry"
+        ],
+        "paragraphs": [
+          "The retail settlement case keeps three rules fixed. Under the specified policy, competing callers cannot create two submissions with external consequences for the same admitted key.",
+          "A local database commit cannot undo a remote effect, and a lost response may legitimately leave the outcome `UNCERTAIN`.",
+          "Personal or financial information is not disclosed to unauthorized clients or emitted into general-purpose telemetry. Every resilience control and every trace in this module has to hold to those rules."
+        ]
+      }
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "A store's end-of-day settlement batch reaches the API. The API records the submission in the database and calls the settlement provider. The same API also calls an analytics provider.",
+        "Three things go wrong on different days. The settlement provider does not answer before the client stops waiting. The analytics provider answers slowly. And a customer asks what happened to one request, and the only evidence is a log line."
+      ],
+      "distinctions": [
+        {
+          "term": "Timed out",
+          "text": "does not mean refused. The provider may never have received the call, or it may have acted on it and lost the reply."
+        },
+        {
+          "term": "Retried",
+          "text": "does not mean once. A repeat is a second attempt, and a consequential one needs a contract that says what may repeat."
+        },
+        {
+          "term": "Slow",
+          "text": "does not stay local. A dependency that holds workers and connections takes them from every capability that shares them."
+        },
+        {
+          "term": "Logged success",
+          "text": "does not mean this request succeeded. Without a run or request identity the line supports no claim about any request."
+        }
+      ],
+      "closing": "Those meanings come from the contracts of the operations involved, and the evidence each boundary keeps."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing a control",
+      "items": [
+        {
+          "id": "retry",
+          "name": "Retry decision",
+          "obligation": "Decide whether a failed or timed-out call may be repeated, and how many times",
+          "dispositions": [
+            "Repeat allowed",
+            "Repeat refused",
+            "Result unknown",
+            "Attempts exhausted"
+          ],
+          "owner": "The caller that would repeat the call, under the contract of the operation it calls.",
+          "input": "The operation's declared effect (read-only or consequential), its idempotency or authority contract and the failure observed.",
+          "evidence": "A fault schedule that records each attempt, its outcome and the declared maximum number of attempts.",
+          "policy": "The retry policy: which operations may repeat and the maximum attempts for each."
+        },
+        {
+          "id": "submission",
+          "name": "Settlement submission",
+          "obligation": "Admit no more than one effect for each admitted key",
+          "dispositions": [
+            "Admitted",
+            "Duplicate",
+            "Refused",
+            "Uncertain"
+          ],
+          "owner": "The service that admits settlement submissions, with its database holding the idempotency boundary.",
+          "input": "A settlement submission with its business identity and an authorized caller.",
+          "evidence": "The durable claim for the key, and the provider's answer when one arrived.",
+          "policy": "The idempotency and authority contract of the submission."
+        },
+        {
+          "id": "isolation",
+          "name": "Dependency isolation",
+          "obligation": "Keep one dependency's slowness from consuming the workers and connections another capability needs",
+          "dispositions": [
+            "Within limit",
+            "Timed out",
+            "Shed",
+            "Circuit open"
+          ],
+          "owner": "The service that calls the dependency.",
+          "input": "A call to one dependency, with its deadline and the share of workers and connections it may hold.",
+          "evidence": "A concurrency experiment that records what each dependency held and what callers were told.",
+          "policy": "The isolation policy: the capacity limit, deadline, circuit breaker and shedding rule for each dependency."
+        },
+        {
+          "id": "timeline",
+          "name": "Request timeline",
+          "obligation": "Reconstruct one customer request from linked evidence without exposing secrets",
+          "dispositions": [
+            "Reconstructed",
+            "Sanitized",
+            "Source-limited",
+            "Unattributable"
+          ],
+          "owner": "The team that reads the timeline. Each layer owns the entries it emits.",
+          "input": "Trace IDs, structured logs, metrics and evidence receipts from the API, database and provider layers.",
+          "evidence": "The shared request or run identity that links each entry to one request.",
+          "policy": "The telemetry policy: common names, no secrets and no high-cardinality user labels."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal state vocabulary. The business determines the actual vocabulary, obligations, applicability rules and permitted transitions.",
+      "diagram": "r04-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "R04.1",
+          "unit": "R04.1",
+          "title": "A timeout has an unknown result",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "When is retry safe, and what exactly can repeat?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A store's settlement call times out. The client holds no answer. The provider may have refused the call, may never have received it, or may have admitted it and lost the reply."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The retry decision belongs to the caller that would repeat the call. It decides under the contract of the operation it calls. A read-only call changes nothing, so a repeat repeats nothing. A consequential settlement submission is different. Its idempotency and authority contract says what a repeat may do."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Here is the failure to avoid. A client repeats a payment `POST` because it treats the timeout as a refusal. The timeout never said that."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Repeat a call only as far as its contract allows, and leave an unknown result unknown."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The retry decision's disposition supplies the next boundary. For a read, Repeat allowed sends the same call again. For a submission, the repeat reaches the settlement submission boundary, whose Admitted or Duplicate disposition says what the key now holds. When the schedule runs out, Attempts exhausted leaves the caller with a result it must report as unknown."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Read-only retry",
+                  "prompt": "Time out a read-only call under a fault schedule with a declared maximum number of attempts.",
+                  "expected": [
+                    "The call is repeated within the maximum, and nothing the repeat touches changes state."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Consequential submission",
+                  "prompt": "Time out a settlement submission, then repeat it with the same key.",
+                  "expected": [
+                    "The key admits no more than one effect. The repeat is either the first admission or reported as a duplicate, and the caller never reports a refusal."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Every attempt fails",
+                  "prompt": "Fail every attempt in the schedule.",
+                  "expected": [
+                    "The retry decision stops at the declared maximum with Attempts exhausted, and the caller reports an unknown result."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "repeat-safety",
+                    "unknown-result",
+                    "bounded-attempts"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "A retry schedule and an idempotency key",
+                  "satisfies": [
+                    "repeat-safety",
+                    "bounded-attempts"
+                  ],
+                  "paragraphs": [
+                    "A retry schedule sends the same call again after a failure, up to a declared maximum number of attempts. The maximum is what keeps a failing dependency from receiving an unbounded stream of repeats.",
+                    "A schedule is safe for a read because the call has no effect to repeat. For a submission, the key does the work. The database records a claim for the key before the provider is called, so a second attempt with the same key finds the claim and does not admit a second effect.",
+                    "A lost reply leaves the outcome uncertain. The schedule alone cannot turn that into success or failure."
+                  ],
+                  "evidence": "The fault schedule shows each attempt and stops at its maximum, and the key holds one admitted effect however many attempts reached the submission.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "read-timeout-retry",
+                    "submission-timeout",
+                    "repeat-same-key",
+                    "attempts-exhausted"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say, for a read and for a settlement submission, what a repeat may do, and to show from a fault schedule that no repeat added a second admitted effect."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R04.2",
+          "unit": "R04.2",
+          "title": "Protect the system from one slow provider",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Can one dependency consume every worker and connection?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The analytics provider slows down while settlement approvals keep arriving. The failure to avoid is a slow analytics provider that exhausts the threads settlement approval uses."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The service that calls the dependency owns the isolation. Its policy gives each dependency a limit on the workers and connections it may hold, a deadline, a circuit breaker and a shedding rule."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "These are four separate controls and four separate decisions. A bulkhead limits capacity, a deadline ends a wait, a circuit breaker stops calls after repeated failures, and load shedding refuses work beyond a limit. When they are blurred together, nobody can say which one acted."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Keep one dependency's slowness inside its own share of workers and connections, and tell the user what was degraded."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The isolation disposition supplies what the caller can show. Timed out, Shed and Circuit open each end in a degraded outcome the user can see. Within limit lets the call proceed."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "A slow dependency",
+                  "prompt": "Slow the analytics provider while settlement approvals keep arriving.",
+                  "expected": [
+                    "Analytics calls wait and end at their deadline. Settlement approval keeps the workers and connections its own share reserves."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Calls beyond the limit",
+                  "prompt": "Send more analytics calls than its limit allows.",
+                  "expected": [
+                    "The excess is shed with a named degraded outcome the user can see, and settlement approval is unaffected."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Repeated failures",
+                  "prompt": "Make the analytics provider fail repeatedly.",
+                  "expected": [
+                    "The circuit breaker opens, analytics calls stop reaching the provider, the user sees a degraded outcome, and settlement approval still completes."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "failure-containment",
+                    "degraded-outcome"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Four controls, four decisions",
+                  "satisfies": [
+                    "failure-containment",
+                    "degraded-outcome"
+                  ],
+                  "paragraphs": [
+                    "A bulkhead gives a dependency its own bounded share of workers and connections, so a slow dependency can hold only its share. A deadline bounds how long one call may wait, so a held worker is eventually released.",
+                    "A circuit breaker watches for repeated failures and stops sending calls for a while, so a failing provider is not asked again immediately. Load shedding refuses work beyond a limit, so the queue in front of a slow dependency does not grow without bound.",
+                    "Each control ends in a result the caller can name. That is what makes the degraded outcome visible to the user instead of a silent wait."
+                  ],
+                  "evidence": "The concurrency experiment records what analytics held and what settlement approval held at the same time, and each degraded call carries the name of the control that ended it.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "slow-analytics",
+                    "analytics-over-limit"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to name which control acted in a concurrency experiment, and to show that settlement approval kept its capacity while the user saw a degraded outcome."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R04.3",
+          "unit": "R04.3",
+          "title": "Follow evidence across boundaries",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Can the team reconstruct one customer request without exposing secrets?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A customer asks what happened to one request. The API, the database and the provider each hold part of the answer, and so do the evidence receipts."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "Each layer owns the entries it emits. The request timeline owns the correlation: it joins trace IDs, structured logs, metrics and evidence receipts by a shared request or run identity."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The timeline also has limits. It carries no secrets and no high-cardinality user labels, and it says which layer it has no evidence from. The failure to avoid is a log whose only content says success, with no run or request identity."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Present one sanitized timeline of a request, and state what its sources cannot show."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The timeline's disposition supplies what anyone may say about the request next. Reconstructed supports a claim about what each layer recorded. Source-limited and Unattributable supply a stated limit, so no one fills the gap by inference."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Follow one request",
+                  "prompt": "Reconstruct one request from the API, database and provider entries and the evidence receipts.",
+                  "expected": [
+                    "One sanitized timeline lists each entry with its source and the identity that linked it."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A log with no identity",
+                  "prompt": "Offer a log line that says success and carries no run or request identity.",
+                  "expected": [
+                    "The timeline refuses to attach it to any request and marks it Unattributable."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A silent layer",
+                  "prompt": "Remove the provider layer's entries from the evidence.",
+                  "expected": [
+                    "The timeline is Source-limited. It names the missing layer and does not fill the gap."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "request-reconstruction",
+                    "telemetry-safety",
+                    "source-limitation"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "A shared identity and common names",
+                  "satisfies": [
+                    "request-reconstruction",
+                    "telemetry-safety"
+                  ],
+                  "paragraphs": [
+                    "Correlation needs one identity that every layer writes on what it emits. With it, a trace ID, a structured log line, a metric and an evidence receipt can be placed on the same timeline.",
+                    "OpenTelemetry's semantic conventions give code, libraries and platforms common names for their telemetry, so entries from different layers describe the same kinds of operations in the same words. The conventions name fields. They do not show that a trace was recorded or that a customer's transaction was fulfilled.",
+                    "Metrics aggregate. A user identifier as a metric label creates a new series for every user, which is why the telemetry policy forbids high-cardinality user labels there."
+                  ],
+                  "evidence": "The timeline lists the source and linking identity of every entry, and a search of it finds no secret values and no user identifiers used as labels.",
+                  "references": [
+                    "otel-conventions"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "request-followed",
+                    "missing-identity",
+                    "layer-silent",
+                    "secret-in-telemetry"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to build one sanitized timeline for a request, say which entries it could and could not attach, and state the limits of its sources."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-r04",
+        "realizes": {
+          "client": "caller",
+          "api": "submission",
+          "database": "submission",
+          "provider": "provider",
+          "analytics": "analytics",
+          "bulkhead": "isolation",
+          "trace": "timeline",
+          "receipt": "timeline"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Reconstruct one settlement request without exposing secrets",
+      "name": "Follow a submission whose provider call timed out",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a settlement submission whose provider call timed out"
+        },
+        {
+          "keyword": "And",
+          "text": "the API, database and provider layers each recorded entries carrying the request identity"
+        },
+        {
+          "keyword": "When",
+          "text": "the timeline for that request is built"
+        },
+        {
+          "keyword": "Then",
+          "text": "it lists each entry with its source and states that the provider's result is unknown until evidence settles it"
+        },
+        {
+          "keyword": "But",
+          "text": "it contains no secret and no high-cardinality user label"
+        }
+      ],
+      "paragraphs": [
+        "The scenario holds one bounded responsibility: the request timeline. The retry decision and the dependency isolation are other scenarios, and their outcomes are inputs to this one."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Interactive resilience laboratory",
+      "slug": "r04-resilience-and-observability-laboratory",
+      "lede": "You run one settlement request under injected faults and read which boundary decided each one.",
+      "paragraphs": [
+        "Each condition uses the same circuit. What varies is the fault, the boundary that decides it and the evidence it leaves.",
+        "A condition passes when the boundary produced the disposition its contract requires and the evidence supports that conclusion. An unknown result, a shed call or a source-limited timeline can be the correct result."
+      ],
+      "fixture": "A settlement submission goes from the client through the API and the database to the settlement provider, while the API also calls an analytics provider.",
+      "conditions": [
+        {
+          "id": "read-timeout-retry",
+          "condition": "A read-only call times out",
+          "observable": "The call is repeated within its maximum attempts and nothing it repeats changes state",
+          "boundary": "retry",
+          "disposition": "Repeat allowed",
+          "proof": [
+            "repeat-safety",
+            "bounded-attempts"
+          ],
+          "taught": "R04.1"
+        },
+        {
+          "id": "submission-timeout",
+          "condition": "A settlement submission times out",
+          "observable": "The caller records an unknown result and does not treat the timeout as a refusal",
+          "boundary": "retry",
+          "disposition": "Result unknown",
+          "proof": [
+            "unknown-result"
+          ],
+          "taught": "R04.1"
+        },
+        {
+          "id": "repeat-same-key",
+          "condition": "The same submission arrives again with its key",
+          "observable": "The key holds no more than one admitted effect",
+          "boundary": "submission",
+          "disposition": "Duplicate",
+          "proof": [
+            "repeat-safety"
+          ],
+          "taught": "R04.1"
+        },
+        {
+          "id": "attempts-exhausted",
+          "condition": "Every attempt in the schedule fails",
+          "observable": "The schedule stops at its declared maximum and the caller reports an unknown result",
+          "boundary": "retry",
+          "disposition": "Attempts exhausted",
+          "proof": [
+            "bounded-attempts",
+            "unknown-result"
+          ],
+          "taught": "R04.1"
+        },
+        {
+          "id": "slow-analytics",
+          "condition": "The analytics provider answers slowly",
+          "observable": "Analytics calls end at their deadline while settlement approval keeps its workers and connections",
+          "boundary": "isolation",
+          "disposition": "Timed out",
+          "proof": [
+            "failure-containment"
+          ],
+          "taught": "R04.2"
+        },
+        {
+          "id": "analytics-over-limit",
+          "condition": "Analytics calls exceed their limit",
+          "observable": "The excess is refused with a named degraded outcome the user can see",
+          "boundary": "isolation",
+          "disposition": "Shed",
+          "proof": [
+            "failure-containment",
+            "degraded-outcome"
+          ],
+          "taught": "R04.2"
+        },
+        {
+          "id": "request-followed",
+          "condition": "One request is followed across the layers",
+          "observable": "One sanitized timeline joins the API, database and provider entries by their shared identity",
+          "boundary": "timeline",
+          "disposition": "Reconstructed",
+          "proof": [
+            "request-reconstruction"
+          ],
+          "taught": "R04.3"
+        },
+        {
+          "id": "missing-identity",
+          "condition": "The only log says success and has no request identity",
+          "observable": "The line is not attached to any request and supports no claim about one",
+          "boundary": "timeline",
+          "disposition": "Unattributable",
+          "proof": [
+            "request-reconstruction",
+            "source-limitation"
+          ],
+          "taught": "R04.3"
+        },
+        {
+          "id": "layer-silent",
+          "condition": "A layer left no entries",
+          "observable": "The timeline names the layer it has no evidence from and does not fill the gap",
+          "boundary": "timeline",
+          "disposition": "Source-limited",
+          "proof": [
+            "source-limitation"
+          ],
+          "taught": "R04.3"
+        },
+        {
+          "id": "secret-in-telemetry",
+          "condition": "An entry carries a secret or a user label",
+          "observable": "The secret is absent from the timeline and no user identifier appears as a metric label",
+          "boundary": "timeline",
+          "disposition": "Sanitized",
+          "proof": [
+            "telemetry-safety"
+          ],
+          "taught": "R04.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is a fault you cause on purpose in a test realization of the circuit: delay or drop a provider's reply, slow the analytics provider, send one key twice, or remove one layer's entries from the evidence.",
+          "Then you read which boundary decided, which disposition it reached and what the caller and the timeline say about it."
+        ],
+        "references": []
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect the declared contract and the observed behavior under each injected fault.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "repeat-safety",
+          "name": "Repeat safety",
+          "text": "A repeated call is admitted only as far as its contract allows, and no repeat adds a second admitted effect for the same key."
+        },
+        {
+          "id": "unknown-result",
+          "name": "Unknown result",
+          "text": "A timeout is recorded as an unknown result, never as a refusal, until evidence settles it."
+        },
+        {
+          "id": "bounded-attempts",
+          "name": "Bounded attempts",
+          "text": "Every retry schedule declares a maximum number of attempts and stops at it."
+        },
+        {
+          "id": "failure-containment",
+          "name": "Failure containment",
+          "text": "A slow or failing dependency cannot consume the workers and connections another capability needs."
+        },
+        {
+          "id": "degraded-outcome",
+          "name": "Degraded outcome",
+          "text": "When a control limits work, the user sees a named degraded outcome and not a silent wait."
+        },
+        {
+          "id": "request-reconstruction",
+          "name": "Request reconstruction",
+          "text": "One request can be reconstructed from entries that carry a shared identity across the API, database and provider layers."
+        },
+        {
+          "id": "telemetry-safety",
+          "name": "Telemetry safety",
+          "text": "Telemetry carries no secrets and no high-cardinality user labels."
+        },
+        {
+          "id": "source-limitation",
+          "name": "Source limitation",
+          "text": "A timeline states what its sources cannot show and does not fill the gap by inference."
+        }
+      ],
+      "paragraphs": [
+        "A fault schedule and a concurrency experiment show what happened under the specified conditions. A timeline shows what the identified request recorded at its instrumented boundaries. A published convention supports a claim about naming, never about this system.",
+        "A field that nothing has established says so. It is never filled in."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every failure will be anticipated. When a new one appears, decide which boundary owns it and what disposition its contract should give.",
+        "A new limit, deadline or maximum number of attempts is a change to the declared policy. Revise it, verify it with the laboratory condition that exercises it, and release it under the usual lifecycle.",
+        "A condition no boundary owns is a new scenario with its own obligation. Add it to the laboratory so that it is exercised with the others.",
+        "Ordinary variation in these values should not require a new runtime mechanism."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can explain when a retry is safe and what it may repeat, show that one slow provider cannot take the capacity settlement approval needs, and reconstruct one request into a sanitized timeline that states the limits of its sources.",
+      "measure": "The measure of success is not whether every call eventually succeeded. It is whether the system claims only what its contracts and evidence justify, and says plainly when a result is unknown."
+    }
+  ]
+}

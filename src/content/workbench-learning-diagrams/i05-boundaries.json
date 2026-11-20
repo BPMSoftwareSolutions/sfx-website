@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "i05-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["I05.1", "I05.2", "I05.3"]
+  },
+  "title": "Zero Trust Across Its Boundaries",
+  "subtitle": ["Identify", "Check", "Record"],
+  "groups": [
+    { "id": "access", "label": "Reach storage", "icon": "key", "nodes": ["workload", "identity", "storage"], "means": "category" },
+    { "id": "observe", "label": "Observe", "icon": "eye", "nodes": ["telemetry"], "means": "category" },
+    { "id": "checks", "label": "Separate checks", "icon": "shield-lock", "nodes": ["network", "service-identity", "claims", "authorization"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "workload", "label": "GKE workload", "icon": "cube", "at": [0, 0] },
+    { "id": "identity", "label": "Workload identity", "icon": "key", "at": [0, 1] },
+    { "id": "storage", "label": "Storage permission", "icon": "bucket", "at": [0, 2] },
+    { "id": "telemetry", "label": "Telemetry policy", "icon": "eye", "at": [0, 3] },
+    { "id": "network", "label": "Network path", "icon": "route", "at": [1, 0] },
+    { "id": "service-identity", "label": "Service identity", "icon": "shield-check", "at": [1, 1] },
+    { "id": "claims", "label": "Token claims", "icon": "document", "at": [1, 2] },
+    { "id": "authorization", "label": "Domain authorization", "icon": "lock", "at": [1, 3] }
+  ],
+  "edges": [
+    { "id": "credential", "from": "workload", "to": "identity", "means": "invocation" },
+    { "id": "access", "from": "identity", "to": "storage", "means": "invocation" },
+    { "id": "call", "from": "workload", "to": "network", "label": { "text": "Inside the cluster", "icon": "bolt" }, "means": "invocation" },
+    { "id": "identify", "from": "network", "to": "service-identity", "means": "invocation" },
+    { "id": "verify", "from": "service-identity", "to": "claims", "means": "invocation" },
+    { "id": "authorize", "from": "claims", "to": "authorization", "means": "invocation" },
+    { "id": "record", "from": "authorization", "to": "telemetry", "means": "evidence" }
+  ],
+  "notes": [
+    { "node": "identity", "label": "no embedded keys", "icon": "lock" },
+    { "node": "storage", "label": "limited grants", "icon": "shield-check" },
+    { "node": "authorization", "label": "this tenant's data?", "icon": "scale" }
+  ],
+  "flows": [
+    { "id": "i05-1", "label": "I05.1 Stop shipping credentials with containers", "unit": "I05.1", "edges": ["credential", "access"] },
+    { "id": "i05-2", "label": "I05.2 Private network is not permission", "unit": "I05.2", "edges": ["call", "identify", "verify", "authorize"] },
+    { "id": "i05-3", "label": "I05.3 Observe without leaking secrets", "unit": "I05.3", "edges": ["verify", "authorize", "record"] }
+  ]
+}

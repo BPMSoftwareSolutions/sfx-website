@@ -341,7 +341,8 @@
         "warn",
         "stop",
         "edge",
-        "dot"
+        "dot",
+        "focus"
       ]
     }
   }

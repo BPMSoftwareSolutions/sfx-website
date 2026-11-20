@@ -2,32 +2,47 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "lab-spanner-memorystore-reconciliation",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["spanner-claim", "cache-entry"] },
+  "derivedFrom": {
+    "units": ["spanner-claim", "cache-entry", "approve-claim", "approve-admission", "visible-status"]
+  },
   "title": "Settlement Claim & Status Cache",
   "subtitle": ["Callers", "Application", "Stores", "Partner"],
   "description": "Two clients submit the same settlement batch to the application. The application records the attempt in Spanner, in a short read-write transaction, before it makes the remote call. After the commit it calls the settlement partner, whose reply can be lost. It also caches status reads in Memorystore, a copy that can be out of date.",
   "groups": [
-    { "id": "callers", "label": "Callers", "icon": "users", "nodes": ["clients"] },
-    { "id": "application", "label": "Application and its stores", "icon": "database", "nodes": ["spanner", "application", "cache"] },
-    { "id": "remote", "label": "Remote partner", "icon": "globe", "nodes": ["partner"] }
+    { "id": "callers", "label": "Callers", "icon": "users", "means": "category", "nodes": ["clients", "caller-b"] },
+    { "id": "application", "label": "Application and its stores", "icon": "database", "means": "category", "nodes": ["spanner", "application", "cache"] },
+    { "id": "remote", "label": "Remote partner", "icon": "globe", "means": "category", "nodes": ["partner"] }
   ],
   "nodes": [
-    { "id": "clients", "label": "Two clients", "icon": "users", "at": [0, 1] },
+    { "id": "clients", "label": "First caller", "icon": "users", "at": [0, 1] },
+    { "id": "caller-b", "label": "Second caller", "icon": "users", "at": [0, 2] },
     { "id": "spanner", "label": "Spanner", "icon": "database", "tone": "violet", "at": [1, 0] },
     { "id": "application", "label": "Application", "icon": "cube", "at": [1, 1] },
     { "id": "cache", "label": "Memorystore cache", "icon": "bolt", "tone": "violet", "at": [1, 2] },
     { "id": "partner", "label": "Settlement partner", "icon": "globe", "at": [2, 1] }
   ],
   "edges": [
-    { "id": "submit", "from": "clients", "to": "application" },
-    { "id": "claim", "from": "application", "to": "spanner" },
-    { "id": "call", "from": "application", "to": "partner", "label": { "text": "Call after commit", "icon": "bolt" } },
-    { "id": "copy", "from": "application", "to": "cache" }
+    { "id": "submit", "from": "clients", "to": "application", "means": "invocation", "via": [[685.5, 470.5]] },
+    { "id": "claim", "from": "application", "to": "spanner", "means": "invocation" },
+    { "id": "call", "from": "application", "to": "partner", "means": "invocation", "label": { "text": "Call after commit", "icon": "bolt" } },
+    { "id": "copy", "from": "application", "to": "cache", "means": "invocation" },
+    { "id": "submit-b", "from": "caller-b", "to": "application", "means": "invocation", "label": { "text": "Second caller's request", "icon": "users" }, "via": [[1131, 470.5], [834, 470.5]] },
+    { "id": "read-row", "from": "spanner", "to": "application", "means": "return", "via": [[263.5, 750], [536.5, 750]] },
+    { "id": "reply", "from": "partner", "to": "application", "means": "return" },
+    { "id": "serve", "from": "cache", "to": "application", "means": "return", "via": [[1131, 629], [834, 629]] },
+    { "id": "show", "from": "application", "to": "caller-b", "means": "return" }
   ],
   "notes": [
-    { "node": "spanner", "label": "short read-write transaction", "icon": "lock" },
+    { "node": "spanner", "label": "short read-write transaction", "icon": "lock", "leaderX": 140 },
     { "node": "cache", "label": "copy can be out of date", "icon": "clock" },
     { "node": "partner", "label": "reply can be lost", "icon": "alert" }
   ],
-  "flow": ["submit", "claim", "call", "copy"]
+  "flows": [
+    { "id": "claim-race", "label": "Two callers race for one claim", "unit": "spanner-claim", "edges": ["submit", "submit-b", "read-row", "claim"], "steps": [["submit", "submit-b"], ["read-row"], ["claim"]] },
+    { "id": "claim-then-call", "label": "The claim commits, then the call", "unit": "approve-claim", "edges": ["submit", "read-row", "claim", "call", "reply"] },
+    { "id": "lost-reply", "label": "The partner's reply is lost", "unit": "approve-admission", "edges": ["claim", "call", "submit-b", "read-row", "serve", "show"], "steps": [["claim"], ["call"], ["submit-b"], ["read-row", "serve"], ["show"]] },
+    { "id": "status-read", "label": "A status read meets the cache and the row", "unit": "cache-entry", "edges": ["submit-b", "read-row", "serve", "show"], "steps": [["submit-b"], ["read-row", "serve"], ["show"]] },
+    { "id": "write-and-read", "label": "A claim write beside a cached read", "unit": "cache-entry", "edges": ["submit", "submit-b", "claim", "serve", "show"], "steps": [["submit", "submit-b"], ["claim", "serve"], ["show"]] },
+    { "id": "crash-after-commit", "label": "The process dies after the commit", "unit": "visible-status", "edges": ["claim", "submit-b", "read-row", "show"] }
+  ]
 }

@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "g01-boundaries",
+  "objects": { "workload-contract": "contract", "runtime-selection": "check", "dependency": "service", "readiness": "probe", "status": "dashboard", "client": "client", "routing": "router", "isolation": "firewall" }
+}

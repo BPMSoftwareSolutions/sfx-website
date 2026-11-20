@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/learning-spatial/v1.json",
+  "$id": "https://www.sidefx.io/contracts/policy/learning-spatial/v2.json",
   "title": "Learning Studio spatial scene",
   "description": "How the Learning Studio's Spatial view draws a teaching diagram as a scene (src/policy/learning-spatial.json, held at load by src/policy/learning-spatial.js and drawn by public/js/workbench-spatial.js): the named colors, resolved at load to design tokens (designs/tokens.json through src/generated/tokens.js) and to the diagram theme (policy/learning-diagram-theme); the plate tints; the world scale; what every object stands on; the rings; how objects off the flow fade; the light; the plates; the floor; the arcs; the dot; the camera; and the byte budgets. The objects are content (content/workbench-learning-objects) and each diagram's scene names its nodes' types (content/workbench-learning-scene), so the renderer holds no geometry, color or size of its own (docs/testing.md rule 8).",
   "$comment": "v1 (designs/sidefx-learning-studio-spatial-v05, approved by the owner 2026-11-19, admitted): the design's catalog without the object sheet's layout and the label styles, which the stylesheet holds (public/css/workbench-spatial.css); the controls, which the design held as constants in its scripts, and the budgets, the design's holds.",
@@ -309,7 +309,8 @@
         "liftMax",
         "segments",
         "arrow",
-        "states"
+        "states",
+        "focus"
       ],
       "description": "An arc from the top of one object to the top of the next.",
       "properties": {
@@ -394,6 +395,36 @@
             "dim": {
               "$ref": "#/$defs/edgeState",
               "description": "Every other arc."
+            }
+          }
+        },
+        "focus": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "width",
+            "opacity",
+            "arrow"
+          ],
+          "description": "How an arc is drawn when the code a Reveal flow stands beside carries it out (designs/sidefx-learning-studio-enterprise-v04/DIAGRAMS.md §6; the owner, 2026-11-20: no two Reveal flows on a page the same, and code that changes changes its flow): in this color, at least this wide and this opaque whatever its state, so the marked arcs stay visible on every step.",
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/colorName"
+            },
+            "width": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 6,
+              "description": "The arc's width in CSS pixels."
+            },
+            "opacity": {
+              "$ref": "#/$defs/unit",
+              "description": "The arc's opacity."
+            },
+            "arrow": {
+              "$ref": "#/$defs/unit",
+              "description": "The arrowhead's opacity."
             }
           }
         }

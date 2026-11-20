@@ -2,13 +2,15 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-i03",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["I03.1", "I03.2", "I03.3"] },
+  "derivedFrom": {
+    "units": ["I03.1", "I03.2", "I03.3"]
+  },
   "title": "ERP and Partner Integration",
   "subtitle": ["Mapping", "Partner contract", "Reconciliation"],
   "groups": [
-    { "id": "canonical", "label": "Canonical boundary", "icon": "layers", "nodes": ["legacy", "mapping", "canonical"] },
-    { "id": "reconciliation", "label": "Reconcile", "icon": "refresh", "nodes": ["ledger"] },
-    { "id": "partner", "label": "Partner side", "icon": "route", "nodes": ["live", "contract", "simulator"] }
+    { "id": "canonical", "label": "Canonical boundary", "icon": "layers", "nodes": ["legacy", "mapping", "canonical"], "means": "category" },
+    { "id": "reconciliation", "label": "Reconcile", "icon": "refresh", "nodes": ["ledger"], "means": "category" },
+    { "id": "partner", "label": "Partner side", "icon": "route", "nodes": ["live", "contract", "simulator"], "means": "category" }
   ],
   "nodes": [
     { "id": "legacy", "label": "Legacy systems", "icon": "server", "at": [0, 0] },
@@ -20,12 +22,12 @@
     { "id": "simulator", "label": "Local simulator", "icon": "terminal", "at": [1, 3] }
   ],
   "edges": [
-    { "id": "map", "from": "legacy", "to": "mapping" },
-    { "id": "translate", "from": "mapping", "to": "canonical" },
-    { "id": "submit", "from": "canonical", "to": "contract" },
-    { "id": "simulate", "from": "contract", "to": "simulator" },
-    { "id": "connect", "from": "contract", "to": "live" },
-    { "id": "confirm", "from": "live", "to": "ledger" }
+    { "id": "map", "from": "legacy", "to": "mapping", "means": "invocation" },
+    { "id": "translate", "from": "mapping", "to": "canonical", "means": "invocation" },
+    { "id": "submit", "from": "canonical", "to": "contract", "means": "invocation" },
+    { "id": "simulate", "from": "contract", "to": "simulator", "means": "dependency" },
+    { "id": "connect", "from": "contract", "to": "live", "means": "invocation" },
+    { "id": "confirm", "from": "live", "to": "ledger", "means": "evidence" }
   ],
   "notes": [
     { "node": "mapping", "label": "lossy mappings rejected", "icon": "x-circle" },

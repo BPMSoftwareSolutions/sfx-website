@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "spring-03-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["03.1", "03.2", "03.3", "03.4"]
+  },
+  "title": "A Request Across Its Security Boundaries",
+  "subtitle": ["Callers", "Checks", "Identity", "Host"],
+  "groups": [
+    { "id": "callers", "label": "Callers", "icon": "users", "nodes": ["browser", "inprocess"], "means": "category" },
+    { "id": "checks", "label": "Consumer checks", "icon": "shield-lock", "nodes": ["http-edge", "method-security", "ownership"], "means": "category" },
+    { "id": "upstream", "label": "Identity and Host", "icon": "cloud", "nodes": ["identity", "host-call"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "browser", "label": "Browser", "icon": "browser", "at": [0, 0] },
+    { "id": "inprocess", "label": "In-process caller", "icon": "terminal", "at": [0, 1] },
+    { "id": "http-edge", "label": "HTTP boundary", "icon": "funnel", "at": [1, 0] },
+    { "id": "method-security", "label": "Method security", "icon": "shield-check", "at": [1, 1] },
+    { "id": "ownership", "label": "Session and ownership", "lines": ["Session and", "ownership"], "icon": "lock", "at": [1, 2] },
+    { "id": "identity", "label": "Caller identity", "icon": "key", "at": [2, 2] },
+    { "id": "host-call", "label": "Host call", "icon": "server", "at": [2, 3] }
+  ],
+  "edges": [
+    { "id": "browse", "from": "browser", "to": "http-edge", "means": "invocation" },
+    { "id": "invoke", "from": "inprocess", "to": "method-security", "means": "invocation" },
+    { "id": "pass", "from": "http-edge", "to": "method-security", "means": "invocation" },
+    { "id": "enter", "from": "method-security", "to": "ownership", "means": "invocation" },
+    { "id": "recheck", "from": "ownership", "to": "identity", "means": "invocation" },
+    { "id": "admit", "from": "identity", "to": "host-call", "means": "invocation" }
+  ],
+  "notes": [
+    { "node": "method-security", "label": "same-object call?", "icon": "refresh" },
+    { "node": "identity", "label": "live Host recheck", "icon": "refresh" }
+  ],
+  "flows": [
+    { "id": "03-1", "unit": "03.1", "label": "03.1 What belongs in the filter chain?", "edges": ["browse", "pass", "enter"] },
+    { "id": "03-2", "unit": "03.2", "label": "03.2 Host identity or consumer authority?", "edges": ["browse", "pass", "enter", "recheck"] },
+    { "id": "03-3", "unit": "03.3", "label": "03.3 Does the call cross the Spring proxy?", "edges": ["invoke", "enter"] },
+    { "id": "03-4", "unit": "03.4", "label": "03.4 When does a sign-out stop the request?", "edges": ["browse", "pass", "enter", "recheck", "admit"] }
+  ]
+}

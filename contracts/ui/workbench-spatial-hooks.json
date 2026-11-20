@@ -17,6 +17,7 @@
     { "selector": ".dg-pick-input:checked", "purpose": "The picked flow" },
     { "selector": ".dg-stop-input", "purpose": "The stop control: while it is checked the dot holds and Play is disabled" },
     { "selector": "[data-flow-reveal]", "purpose": "A figure inside a closed Reveal flow holds the dot and disables Play" },
+    { "selector": "[data-dg-focus]", "purpose": "The Reveal flow a figure was drawn in: its arcs that the Reveal code beside it carries out are drawn in the focus color" },
     { "selector": "details", "purpose": "Ancestor disclosures a deep link opens so the figure shows" },
     { "selector": "svg.sp-leaders", "purpose": "The leader lines' layer: its viewBox follows the viewport" },
     { "selector": "line[data-sp-leader]", "purpose": "An object's leader line, from its foot to its label; its geometry and color are set" },
@@ -59,6 +60,7 @@
   "checkedClasses": [],
   "readAttributes": [
     { "attribute": "data-flow", "purpose": "Which flow a motion group belongs to; a figure of one flow has none" },
+    { "attribute": "data-dg-focus", "purpose": "The edges a Reveal flow's code carries out, which its figure marks" },
     { "attribute": "dur", "purpose": "A route animation's duration, from which each edge's time on the clock follows" },
     { "attribute": "hidden", "purpose": "Whether a label, card, row or switch is hidden, so only a change is written" },
     { "attribute": "href", "purpose": "A route animation's route (the edge it follows)" },

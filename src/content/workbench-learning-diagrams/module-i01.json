@@ -2,12 +2,14 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-i01",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["I01.1", "I01.2", "I01.3"] },
+  "derivedFrom": {
+    "units": ["I01.1", "I01.2", "I01.3"]
+  },
   "title": "API Request and Outcome",
   "subtitle": ["Contract", "Receipt", "Outcome"],
   "groups": [
-    { "id": "call", "label": "Call the API", "icon": "terminal", "nodes": ["client", "contract", "service"] },
-    { "id": "outcome", "label": "Receipt and outcome", "icon": "refresh", "nodes": ["status", "record", "reconcile"], "caption": "Do not use HTTP status as business fulfillment evidence." }
+    { "id": "call", "label": "Call the API", "icon": "terminal", "nodes": ["client", "contract", "service"], "means": "category" },
+    { "id": "outcome", "label": "Receipt and outcome", "icon": "refresh", "nodes": ["status", "record", "reconcile"], "caption": "Do not use HTTP status as business fulfillment evidence.", "means": "category" }
   ],
   "nodes": [
     { "id": "client", "label": "Client", "icon": "terminal", "at": [0, 0] },
@@ -18,12 +20,12 @@
     { "id": "reconcile", "label": "Reconciliation", "icon": "refresh", "tone": "violet", "at": [1, 3] }
   ],
   "edges": [
-    { "id": "request", "from": "client", "to": "contract" },
-    { "id": "deliver", "from": "contract", "to": "service" },
-    { "id": "accept", "from": "service", "to": "record", "label": { "text": "202 Accepted", "icon": "bolt" } },
-    { "id": "reconcile", "from": "record", "to": "reconcile" },
-    { "id": "inquire", "from": "record", "to": "status" },
-    { "id": "answer", "from": "status", "to": "client" }
+    { "id": "request", "from": "client", "to": "contract", "means": "invocation" },
+    { "id": "deliver", "from": "contract", "to": "service", "means": "invocation" },
+    { "id": "accept", "from": "service", "to": "record", "label": { "text": "202 Accepted", "icon": "bolt" }, "means": "invocation" },
+    { "id": "reconcile", "from": "record", "to": "reconcile", "means": "evidence" },
+    { "id": "inquire", "from": "record", "to": "status", "means": "evidence" },
+    { "id": "answer", "from": "status", "to": "client", "means": "return" }
   ],
   "notes": [
     { "node": "contract", "label": "breaking changes refused", "icon": "shield-check" },

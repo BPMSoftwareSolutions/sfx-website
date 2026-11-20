@@ -52,7 +52,13 @@
       "carries": "The Learning Studio's pages under its project: declared content, a lesson's tabs, GET-form feedback, course source drawn only when its bytes match its digest, investigations, code tooltips and teaching diagrams. Nothing kept or graded.",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v9.json",
+          "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v10.json",
+          "enforcedBy": [
+            "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/observed/learning-reveal-flows/v1.json",
           "enforcedBy": [
             "observed"
           ]
@@ -66,7 +72,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/learning-diagram-theme/v2.json",
+          "schema": "https://www.sidefx.io/contracts/policy/learning-diagram-theme/v3.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -82,7 +88,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/learning-spatial/v1.json",
+          "schema": "https://www.sidefx.io/contracts/policy/learning-spatial/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -90,13 +96,13 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v2.json",
           "enforcedBy": [
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json",
           "enforcedBy": [
             "observed"
           ]
@@ -234,7 +240,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v37.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v38.json",
           "enforcedBy": [
             "observed"
           ]
@@ -1086,14 +1092,14 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-learning/v8.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning/v9.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v7.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v8.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
@@ -1114,14 +1120,14 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-references/v1.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-references/v2.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
@@ -1135,7 +1141,14 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v2.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v3.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-module/v1.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"

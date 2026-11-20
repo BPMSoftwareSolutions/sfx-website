@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "m01-boundaries",
+  "objects": { "consumers": "client", "legacy": "legacy", "scope": "check", "comparison": "test", "traffic": "router", "schema-change": "schema", "ownership": "gate" }
+}

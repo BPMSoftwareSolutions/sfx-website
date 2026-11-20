@@ -2,12 +2,14 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "spring-module-05",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["05.1", "05.2", "05.3", "05.4"] },
+  "derivedFrom": {
+    "units": ["05.1", "05.2", "05.3", "05.4"]
+  },
   "title": "Host Calls and Run Streams",
   "subtitle": ["Integration", "Retry", "Streaming"],
   "groups": [
-    { "id": "calls", "label": "Bounded calls", "icon": "route", "nodes": ["workbench", "gateway", "restclient", "host"] },
-    { "id": "observe", "label": "Run observation", "icon": "eye", "nodes": ["cancel", "window", "sse", "run"], "caption": "A canceled observation does not cancel estate execution." }
+    { "id": "calls", "label": "Bounded calls", "icon": "route", "nodes": ["workbench", "gateway", "restclient", "host"], "means": "category" },
+    { "id": "observe", "label": "Run observation", "icon": "eye", "nodes": ["cancel", "window", "sse", "run"], "caption": "A canceled observation does not cancel estate execution.", "means": "category" }
   ],
   "nodes": [
     { "id": "workbench", "label": "WorkbenchService", "lines": ["Workbench", "Service"], "icon": "cube", "at": [0, 0] },
@@ -20,13 +22,13 @@
     { "id": "cancel", "label": "Stream cancellation", "icon": "x-circle", "at": [1, 0] }
   ],
   "edges": [
-    { "id": "call", "from": "workbench", "to": "gateway" },
-    { "id": "attempt", "from": "gateway", "to": "restclient" },
-    { "id": "request", "from": "restclient", "to": "host" },
-    { "id": "admit", "from": "host", "to": "run", "label": { "text": "Admitted run", "icon": "bolt" } },
-    { "id": "events", "from": "run", "to": "sse" },
-    { "id": "frames", "from": "sse", "to": "window" },
-    { "id": "close", "from": "window", "to": "cancel" }
+    { "id": "call", "from": "workbench", "to": "gateway", "means": "invocation" },
+    { "id": "attempt", "from": "gateway", "to": "restclient", "means": "invocation" },
+    { "id": "request", "from": "restclient", "to": "host", "means": "invocation" },
+    { "id": "admit", "from": "host", "to": "run", "label": { "text": "Admitted run", "icon": "bolt" }, "means": "invocation" },
+    { "id": "events", "from": "run", "to": "sse", "means": "event" },
+    { "id": "frames", "from": "sse", "to": "window", "means": "event" },
+    { "id": "close", "from": "window", "to": "cancel", "means": "cancellation" }
   ],
   "notes": [
     { "node": "gateway", "label": "retry per operation", "icon": "refresh" },

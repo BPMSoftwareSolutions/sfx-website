@@ -2,13 +2,15 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-m02",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["M02.2", "M02.3"] },
+  "derivedFrom": {
+    "units": ["M02.2", "M02.3"]
+  },
   "title": "Release Supply Chain",
   "subtitle": ["Build", "Release", "Exception"],
   "groups": [
-    { "id": "build", "label": "Build", "icon": "gear", "nodes": ["source", "workflow", "dependencies"] },
-    { "id": "release", "label": "Release", "icon": "package", "nodes": ["artifact", "policy", "deployment"] },
-    { "id": "exception", "label": "Exception decision", "icon": "clock", "nodes": ["record", "overdue"] }
+    { "id": "build", "label": "Build", "icon": "gear", "nodes": ["source", "workflow", "dependencies"], "means": "category" },
+    { "id": "release", "label": "Release", "icon": "package", "nodes": ["artifact", "policy", "deployment"], "means": "category" },
+    { "id": "exception", "label": "Exception decision", "icon": "clock", "nodes": ["record", "overdue"], "means": "category" }
   ],
   "nodes": [
     { "id": "source", "label": "Source revision", "icon": "branch", "at": [0, 0] },
@@ -21,12 +23,12 @@
     { "id": "overdue", "label": "Overdue test", "icon": "clock", "at": [2, 2] }
   ],
   "edges": [
-    { "id": "commit", "from": "source", "to": "workflow" },
-    { "id": "pull", "from": "dependencies", "to": "workflow" },
-    { "id": "build", "from": "workflow", "to": "artifact" },
-    { "id": "check", "from": "artifact", "to": "policy" },
-    { "id": "deploy", "from": "policy", "to": "deployment" },
-    { "id": "expire", "from": "record", "to": "overdue" }
+    { "id": "commit", "from": "source", "to": "workflow", "means": "dependency" },
+    { "id": "pull", "from": "dependencies", "to": "workflow", "means": "dependency" },
+    { "id": "build", "from": "workflow", "to": "artifact", "means": "return" },
+    { "id": "check", "from": "artifact", "to": "policy", "means": "evidence" },
+    { "id": "deploy", "from": "policy", "to": "deployment", "means": "invocation" },
+    { "id": "expire", "from": "record", "to": "overdue", "means": "event" }
   ],
   "notes": [
     { "node": "record", "label": "owner and reassessment trigger", "icon": "clock" }

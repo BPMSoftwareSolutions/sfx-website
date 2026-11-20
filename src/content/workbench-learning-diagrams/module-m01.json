@@ -2,12 +2,14 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-m01",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["M01.1", "M01.2", "M01.3"] },
+  "derivedFrom": {
+    "units": ["M01.1", "M01.2", "M01.3"]
+  },
   "title": "Modernizing the Settlement Read",
   "subtitle": ["Legacy read", "New read", "Schema"],
   "groups": [
-    { "id": "existing", "label": "Existing read", "icon": "server", "nodes": ["consumers", "seam", "erp"] },
-    { "id": "compatibility", "label": "Schema compatibility", "icon": "layers", "nodes": ["new-read", "schema"], "caption": "Modernize expensive responsibilities without stranding existing systems." }
+    { "id": "existing", "label": "Existing read", "icon": "server", "nodes": ["consumers", "seam", "erp"], "means": "category" },
+    { "id": "compatibility", "label": "Schema compatibility", "icon": "layers", "nodes": ["new-read", "schema"], "caption": "Modernize expensive responsibilities without stranding existing systems.", "means": "category" }
   ],
   "nodes": [
     { "id": "consumers", "label": "Consumers", "icon": "users", "at": [0, 0] },
@@ -17,11 +19,11 @@
     { "id": "schema", "label": "Schema", "icon": "database", "tone": "violet", "at": [1, 2] }
   ],
   "edges": [
-    { "id": "call", "from": "consumers", "to": "seam" },
-    { "id": "legacy", "from": "seam", "to": "erp" },
-    { "id": "switch", "from": "seam", "to": "new-read", "label": { "text": "Shadow read, then switch", "icon": "route" } },
-    { "id": "legacy-schema", "from": "erp", "to": "schema" },
-    { "id": "new-schema", "from": "new-read", "to": "schema" }
+    { "id": "call", "from": "consumers", "to": "seam", "means": "invocation" },
+    { "id": "legacy", "from": "seam", "to": "erp", "means": "invocation" },
+    { "id": "switch", "from": "seam", "to": "new-read", "label": { "text": "Shadow read, then switch", "icon": "route" }, "means": "invocation" },
+    { "id": "legacy-schema", "from": "erp", "to": "schema", "means": "dependency" },
+    { "id": "new-schema", "from": "new-read", "to": "schema", "means": "dependency" }
   ],
   "notes": [
     { "node": "new-read", "label": "only approved variance", "icon": "scale" },

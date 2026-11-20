@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "x02-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["X02.1", "X02.2", "X02.3"]
+  },
+  "title": "One Provider Across Its Boundaries",
+  "subtitle": ["Call", "Respond", "Check", "Choose"],
+  "groups": [
+    { "id": "call", "label": "Call and cancel", "icon": "clock", "nodes": ["client", "cancellation", "remote-effect"], "means": "category" },
+    { "id": "judge", "label": "Judge and choose", "icon": "scale", "nodes": ["contract", "parsing", "decision"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "client", "label": "Provider client", "icon": "terminal", "at": [0, 0] },
+    { "id": "cancellation", "label": "Cancellation scope", "icon": "x-circle", "at": [0, 1] },
+    { "id": "remote-effect", "label": "Remote effect", "icon": "globe", "at": [0, 2] },
+    { "id": "contract", "label": "Response contract", "icon": "document", "at": [1, 2] },
+    { "id": "parsing", "label": "Runtime parsing", "icon": "check-circle", "at": [1, 1] },
+    { "id": "decision", "label": "Runtime decision", "icon": "scale", "at": [1, 0] }
+  ],
+  "edges": [
+    { "id": "call", "from": "client", "to": "cancellation", "means": "invocation" },
+    { "id": "forward", "from": "cancellation", "to": "remote-effect", "means": "invocation" },
+    { "id": "respond", "from": "remote-effect", "to": "contract", "label": { "text": "Provider response", "icon": "bolt" }, "means": "return" },
+    { "id": "project", "from": "contract", "to": "parsing", "means": "dependency" },
+    { "id": "compare", "from": "parsing", "to": "decision", "means": "evidence" },
+    { "id": "choose", "from": "decision", "to": "client", "means": "return" }
+  ],
+  "notes": [
+    { "node": "contract", "label": "shared negative corpus", "icon": "scale" },
+    { "node": "parsing", "label": "same verdict?", "icon": "alert" }
+  ],
+  "flows": [
+    { "id": "x02-1", "label": "X02.1 One provider contract, many clients", "unit": "X02.1", "edges": ["respond", "project"] },
+    { "id": "x02-2", "label": "X02.2 Async does not make external effects safe", "unit": "X02.2", "edges": ["call", "forward"] },
+    { "id": "x02-3", "label": "X02.3 Choose a language because it earns its place", "unit": "X02.3", "edges": ["compare", "choose"] }
+  ]
+}

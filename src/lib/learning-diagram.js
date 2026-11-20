@@ -171,10 +171,13 @@ function labelBesideRun(e, line, T, M) {
   return { ...e.label, box: lb, junction, cap: [lb.x, cy(lb)] };
 }
 
-/** The flows a diagram animates: its named paths, or its one flow, or every edge in order. */
+/**
+ * The flows a diagram animates: its named paths, or its one flow, or every edge in order; each with its steps, the edges that set out
+ * together and arrive together (a step of several edges is a fork or a join), one edge a step when the diagram declares none.
+ */
 function flowsOf(spec) {
-  if (spec.flows?.length) return spec.flows;
-  return [{ id: 'flow', label: spec.title, edges: spec.flow ?? spec.edges.map((e) => e.id) }];
+  const flows = spec.flows?.length ? spec.flows : [{ id: 'flow', label: spec.title, edges: spec.flow ?? spec.edges.map((e) => e.id) }];
+  return flows.map((f) => ({ ...f, steps: f.steps ?? f.edges.map((e) => [e]) }));
 }
 
 /**
@@ -496,6 +499,8 @@ export function lintDiagram(spec, kit) {
   for (const f of L.flows) {
     if (!f.edges.length) say(`flow ${f.id} has no edges`);
     for (const id of f.edges) if (!edgeIds.has(id)) say(`flow ${f.id} names a missing edge ${id}`);
+    // A flow's steps are its edges in order, grouped: each step the edges that set out and arrive together.
+    if (f.steps.flat().join() !== f.edges.join()) say(`flow ${f.id}'s steps are not its edges in order`);
   }
   for (const n of L.notes) if (!ids.has(n.node)) say(`a note names a missing node ${n.node}`);
 
@@ -697,13 +702,14 @@ export function renderDiagram(spec, kit, options = {}) {
   // Each node and note is one named part (data-sp, data-id) the Spatial view reads; with several flows it sits inside its dg-part.
   const named = (kind, pid, body) => `<g data-sp="${kind}" data-id="${esc(pid)}">${body}</g>`;
 
-  // Groups: a dashed outline, the label pill over its top edge, the caption.
+  // Groups: an outline drawn as what the group declares it is (the theme's meanings), the label pill over its top edge, the caption.
   for (const g of L.groups) {
     const b = g.box;
-    parts.push(`<rect x="${num(b.x)}" y="${num(b.y)}" width="${num(b.w)}" height="${num(b.h)}" rx="${T.group.radius}" fill="none" stroke="${T.group.stroke}" stroke-width="${T.group.width}" stroke-dasharray="${T.group.dash.join(' ')}"/>`);
+    const dash = T.meanings.groups[g.means].dash;
+    parts.push(`<rect x="${num(b.x)}" y="${num(b.y)}" width="${num(b.w)}" height="${num(b.h)}" rx="${T.group.radius}" fill="none" stroke="${T.group.stroke}" stroke-width="${T.group.width}"${dash.length ? ` stroke-dasharray="${dash.join(' ')}"` : ''} data-means="${g.means}"/>`);
   }
 
-  // Edges under the cards: a soft glow, the line, the arrowhead.
+  // Edges under the cards: a soft glow, the line, the arrowhead, one part (data-edge) a page marks when a Reveal flow's code carries it.
   const head = (e) => {
     const [tx, ty] = e.tip;
     const [dx, dy] = e.dir;
@@ -714,11 +720,16 @@ export function renderDiagram(spec, kit, options = {}) {
     const ny = dx;
     return `M${num(tx)} ${num(ty)}L${num(bx + nx * hw / 2)} ${num(by + ny * hw / 2)}L${num(tx - dx * (hl - notch))} ${num(ty - dy * (hl - notch))}L${num(bx - nx * hw / 2)} ${num(by - ny * hw / 2)}Z`;
   };
+  const F = T.edge.focus;
   for (const e of L.edges) {
     const d = roundedPath(e.line, T.edge.radius);
-    parts.push(part(onEdge(e.id), `<path d="${d}" fill="none" stroke="${T.edge.glow.color}" stroke-width="${T.edge.glow.width}" stroke-opacity="${T.edge.glow.opacity}" stroke-linecap="round" stroke-linejoin="round" filter="url(#${id}-edgeglow)"/>`
-      + `<path id="${id}-edge-${e.id}" d="${d}" fill="none" stroke="${T.edge.color}" stroke-width="${T.edge.width}" stroke-linecap="round" stroke-linejoin="round"/>`
-      + `<path d="${head(e)}" fill="${T.edge.color}" stroke="${T.edge.color}" stroke-width="1" stroke-linejoin="round"/>`));
+    const dash = T.meanings.edges[e.means].dash.length ? ` stroke-dasharray="${T.meanings.edges[e.means].dash.join(' ')}"` : '';
+    // The mark (dg-focus-line), hidden until a page marks the edge (data-dg-marked): the edge again in the theme's focus color, its dash kept.
+    parts.push(part(onEdge(e.id), `<g data-edge="${e.id}"><path d="${d}" fill="none" stroke="${T.edge.glow.color}" stroke-width="${T.edge.glow.width}" stroke-opacity="${T.edge.glow.opacity}" stroke-linecap="round" stroke-linejoin="round" filter="url(#${id}-edgeglow)"/>`
+      + `<path id="${id}-edge-${e.id}" d="${d}" fill="none" stroke="${T.edge.color}" stroke-width="${T.edge.width}" stroke-linecap="round" stroke-linejoin="round"${dash} data-means="${e.means}"/>`
+      + `<path d="${head(e)}" fill="${T.edge.color}" stroke="${T.edge.color}" stroke-width="1" stroke-linejoin="round"/>`
+      + `<path class="dg-focus-line" visibility="hidden" d="${d}" fill="none" stroke="${F.color}" stroke-width="${F.width}" stroke-opacity="${F.opacity}" stroke-linecap="round" stroke-linejoin="round"${dash}/>`
+      + `<path class="dg-focus-line" visibility="hidden" d="${head(e)}" fill="${F.color}" fill-opacity="${F.opacity}" stroke="${F.color}" stroke-width="1" stroke-linejoin="round"/></g>`));
     // The motion runs to the arrow's tip.
     defs.push(`<path id="${id}-route-${e.id}" d="${roundedPath(e.motion, T.edge.radius)}"/>`);
   }
@@ -797,10 +808,11 @@ export function renderDiagram(spec, kit, options = {}) {
     if (multi) parts.splice(start, parts.length - start, part(onEdge(e.id), parts.slice(start).join('')));
   }
 
-  // The flow: a dot that travels each edge in order, and the nodes and notes it reaches light up.
+  // The flow: a dot that travels it a step at a time, splitting where a step fans out and rejoining where one fans in, and the nodes
+  // and notes it reaches light up.
   const D = T.motion.dot;
   const motion = `<defs><radialGradient id="${id}-halo"><stop offset="0" stop-color="${D.color}" stop-opacity=".9"/><stop offset=".35" stop-color="${D.color}" stop-opacity=".35"/><stop offset="1" stop-color="${D.color}" stop-opacity="0"/></radialGradient></defs>`
-    + L.flows.map((/** @type {any} */ f, /** @type {number} */ i) => flowMotion(L, kit, id, f.edges, multi ? i + 1 : 0)).join('');
+    + L.flows.map((/** @type {any} */ f, /** @type {number} */ i) => flowMotion(L, kit, id, f.steps, multi ? i + 1 : 0)).join('');
 
   const description = spec.description ?? describe(L);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L.W} ${L.H}" width="${num(L.W * (options.scale ?? 1))}" height="${num(L.H * (options.scale ?? 1))}" role="img" aria-labelledby="${id}-title ${id}-desc" class="dg" data-diagram="${esc(spec.id)}">`
@@ -808,58 +820,71 @@ export function renderDiagram(spec, kit, options = {}) {
     + `<defs>${defs.join('')}</defs>${parts.join('')}${motion}</svg>`;
 }
 
-/** A flow's SMIL timeline: one period; each edge's dot moves in its window, each arrival lights its node and note. */
-function flowMotion(L, kit, id, flow, index) {
+/** SMIL key times must rise strictly: neighbours that would be equal are nudged apart by this much (a format rule, not a timing). */
+const NUDGE = 0.0005;
+
+/**
+ * A flow's SMIL timeline, a step at a time: one period; every edge of a step sets out at the step's start and arrives at its end, the
+ * step lasting as long as its longest edge, so the dot splits where a step fans out and rejoins where one fans in (AGENTS.md rule 7).
+ * Each arrival lights its node and note once, each edge label as its step passes it. Every timing is the theme's (motion.timing; the
+ * owner, 2026-11-20: parallelism and concurrency are data under contract, never literals).
+ */
+function flowMotion(L, kit, id, steps, index) {
   const { theme: T } = kit;
   const Mo = T.motion;
-  const edges = flow.map((eid) => L.edges.find((e) => e.id === eid)).filter(Boolean);
-  if (!edges.length) return '';
+  const Ti = Mo.timing;
   const windows = [];
-  let t = 0.3;
-  for (const e of edges) {
-    const duration = Math.max(0.55, pathLength(e.motion, T.edge.radius) / Mo.speed);
-    windows.push({ e, start: t, end: t + duration });
+  let t = Ti.lead;
+  for (const step of steps) {
+    const es = step.map((eid) => L.edges.find((e) => e.id === eid)).filter(Boolean);
+    if (!es.length) continue;
+    const duration = Math.max(Ti.minStep, ...es.map((e) => pathLength(e.motion, T.edge.radius) / Mo.speed));
+    windows.push({ es, start: t, end: t + duration });
     t += duration + Mo.dwell;
   }
+  if (!windows.length) return '';
   const period = t - Mo.dwell + Mo.rest;
   const f = (s) => Math.min(1, Math.max(0, s / period));
   const keys = (...xs) => {
     /** @type {number[]} */
     const out = [];
-    for (const x of xs) out.push(out.length ? Math.max(x, out[out.length - 1] + 0.0005) : x);
+    for (const x of xs) out.push(out.length ? Math.max(x, out[out.length - 1] + NUDGE) : x);
     return out.map((x) => Number(num(Math.min(1, x) * 10000)) / 10000).join(';');
   };
   const dur = `${num(period)}s`;
   const D = Mo.dot;
+  const P = Ti.pulse;
   let out = index ? `<g class="dg-motion dg-flow" data-flow="${index}" aria-hidden="true">` : '<g class="dg-motion" aria-hidden="true">';
 
-  // Pulses: the first node as the dot sets out, then every node and note as it arrives.
+  // Pulses: the first step's sources as the dot sets out, then every node and note as a step arrives, once however many edges arrive.
   const pulse = (b, rx, at, extra = 0) => {
-    const a = f(at - 0.05);
-    const p = f(at + 0.12);
-    const z = f(at + Mo.dwell + 0.55 + extra);
+    const a = f(at - P.rise);
+    const p = f(at + P.peak);
+    const z = f(at + Mo.dwell + P.hold + extra);
     return `<rect x="${num(b.x)}" y="${num(b.y)}" width="${num(b.w)}" height="${num(b.h)}" rx="${num(rx)}" fill="none" stroke="${Mo.pulse.color}" stroke-width="${Mo.pulse.width}" opacity="0" filter="url(#${id}-pulse)"><animate attributeName="opacity" dur="${dur}" repeatCount="indefinite" calcMode="linear" values="0;0;.95;0;0" keyTimes="${keys(0, a, p, z, 1)}"/></rect>`;
   };
-  const first = L.nodes.get(edges[0].e?.from ?? edges[0].from);
-  out += pulse(first.box, T.node.radius, windows[0].start - 0.15);
+  for (const from of new Set(windows[0].es.map((e) => e.from))) out += pulse(L.nodes.get(from).box, T.node.radius, windows[0].start - P.lead);
   for (const w of windows) {
-    const target = L.nodes.get(w.e.to);
-    out += pulse(target.box, T.node.radius, w.end);
-    for (const note of L.notes.filter((x) => x.node === w.e.to)) out += pulse(note.box, T.note.radius, w.end + 0.15, 0.2);
-    if (w.e.label) out += pulse(w.e.label.box, w.e.label.box.h / 2, (w.start + w.end) / 2 - 0.2, 0.3);
+    for (const to of new Set(w.es.map((e) => e.to))) {
+      out += pulse(L.nodes.get(to).box, T.node.radius, w.end);
+      for (const note of L.notes.filter((x) => x.node === to)) out += pulse(note.box, T.note.radius, w.end + P.noteDelay, P.noteHold);
+    }
+    for (const e of w.es.filter((x) => x.label)) out += pulse(e.label.box, e.label.box.h / 2, (w.start + w.end) / 2 - P.labelBefore, P.labelHold);
   }
 
-  // Dots: a halo and a bright core on each edge's route, with a short trail behind.
-  for (const w of windows) {
+  // Dots: a halo and a bright core on each edge's route, with a short trail behind; a step's dots share its window.
+  const R = Ti.trail;
+  const S = Ti.show;
+  for (const w of windows) for (const e of w.es) {
     for (let k = D.trail; k >= 0; k--) {
-      const lag = k * 0.055;
+      const lag = k * R.lag;
       const s = w.start + lag;
       const e2 = w.end + lag;
-      const r = k ? D.radius * (1 - k * 0.28) : D.radius;
-      const op = k ? 0.55 - k * 0.18 : 1;
+      const r = k ? D.radius * (1 - k * R.shrink) : D.radius;
+      const op = k ? R.opacity - k * R.fade : 1;
       const timing = `dur="${dur}" repeatCount="indefinite" calcMode="linear"`;
-      const move = `<animateMotion ${timing} keyPoints="0;0;1;1" keyTimes="${keys(0, f(s), f(e2), 1)}"><mpath href="#${id}-route-${w.e.id}"/></animateMotion>`;
-      const show = `<animate attributeName="opacity" ${timing} values="0;0;${op};${op};0;0" keyTimes="${keys(0, f(s), f(s + 0.06), f(e2 - 0.04), f(e2 + 0.02), 1)}"/>`;
+      const move = `<animateMotion ${timing} keyPoints="0;0;1;1" keyTimes="${keys(0, f(s), f(e2), 1)}"><mpath href="#${id}-route-${e.id}"/></animateMotion>`;
+      const show = `<animate attributeName="opacity" ${timing} values="0;0;${op};${op};0;0" keyTimes="${keys(0, f(s), f(s + S.fadeIn), f(e2 - S.fadeOut), f(e2 + S.after), 1)}"/>`;
       out += `<g opacity="0">${k ? '' : `<circle r="${D.halo}" fill="url(#${id}-halo)"/>`}<circle r="${num(r)}" fill="${k ? D.color : D.core}"/>${move}${show}</g>`;
     }
   }
@@ -877,15 +902,20 @@ export function describe(L) {
   return [...groups, ...flows, ...notes].join(' ');
 }
 
-/** The diagram's flow as ordered steps, for a page's text version. */
+/**
+ * The diagram's flow as ordered steps, for a page's text version: each step the edges that move together (one, but for a fork or a
+ * join), each edge with its ends, its label and what it means.
+ */
 export function steps(spec, kit) {
   const L = layoutDiagram(spec, kit);
   const name = (id) => L.nodes.get(id).label;
-  const walk = (flow) => flow.map((eid) => L.edges.find((e) => e.id === eid)).filter(Boolean).map((e) => ({ from: name(e.from), to: name(e.to), label: e.label?.text ?? null }));
+  const edge = (eid) => L.edges.find((e) => e.id === eid);
+  const said = (e) => ({ id: e.id, from: name(e.from), to: name(e.to), label: e.label?.text ?? null, means: e.means });
+  const walk = (flow) => flow.map(edge).filter(Boolean).map(said);
   return {
-    groups: L.groups.map((g) => ({ label: g.label, detail: g.detail ?? null, nodes: g.nodes.map(name), caption: g.caption ?? null })),
+    groups: L.groups.map((g) => ({ label: g.label, detail: g.detail ?? null, nodes: g.nodes.map(name), caption: g.caption ?? null, means: g.means })),
     flow: walk(L.flow),
-    flows: L.flows.map((f) => ({ id: f.id, label: f.label, unit: f.unit ?? null, steps: walk(f.edges) })),
+    flows: L.flows.map((f) => ({ id: f.id, label: f.label, unit: f.unit ?? null, steps: f.steps.map((step) => step.map(edge).filter(Boolean).map(said)) })),
     notes: L.notes.map((n) => ({ node: name(n.node), label: n.label })),
   };
 }

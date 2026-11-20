@@ -171,6 +171,14 @@
         "code": [
           "identity-chain"
         ],
+        "flow": {
+          "flow": "identity-chain",
+          "focus": [
+            "to-manifests",
+            "to-record",
+            "to-outcome"
+          ]
+        },
         "references": [
           "gke-workload-identity"
         ]
@@ -181,6 +189,13 @@
         "code": [
           "identity-chain"
         ],
+        "flow": {
+          "flow": "identity-chain",
+          "focus": [
+            "to-digest",
+            "to-manifests"
+          ]
+        },
         "references": [
           "gke-workload-identity"
         ]
@@ -191,6 +206,13 @@
         "code": [
           "identity-chain"
         ],
+        "flow": {
+          "flow": "identity-chain",
+          "focus": [
+            "to-build",
+            "to-digest"
+          ]
+        },
         "references": [
           "gke-workload-identity"
         ]
@@ -201,6 +223,12 @@
     "code": [
       "identity-chain"
     ],
+    "flow": {
+      "flow": "identity-chain",
+      "focus": [
+        "to-manifests"
+      ]
+    },
     "references": [
       "gke-workload-identity"
     ]
@@ -232,6 +260,20 @@
           [
             "workload-profile"
           ]
+        ],
+        "flows": [
+          {
+            "flow": "release-today",
+            "focus": [
+              "apply-direct"
+            ]
+          },
+          {
+            "flow": "release-proposed",
+            "focus": [
+              "to-manifests"
+            ]
+          }
         ]
       },
       {
@@ -247,6 +289,23 @@
           [
             "evidence-ledger"
           ]
+        ],
+        "flows": [
+          {
+            "flow": "release-today",
+            "focus": [
+              "to-build",
+              "apply-direct"
+            ]
+          },
+          {
+            "flow": "release-proposed",
+            "focus": [
+              "bindings-to-ledger",
+              "promotion-to-ledger",
+              "rollout-to-ledger"
+            ]
+          }
         ],
         "key": true,
         "why": "This is the gap the incident exposed: the team couldn’t quickly say whether the release passed the same checks in staging. A green build shows that the code compiled and the build’s own tests passed. It can’t show whether staging ran the same checks, which policy allowed the release or how the rollout went. When each check leaves its own evidence, the team can answer that question from records instead of from memory."
@@ -271,6 +330,22 @@
           [
             "rollback-boundaries"
           ]
+        ],
+        "flows": [
+          {
+            "flow": "rollback-today",
+            "focus": [
+              "helm-rollback"
+            ]
+          },
+          {
+            "flow": "rollback-boundaries",
+            "focus": [
+              "promotion-to-data",
+              "promotion-to-ledger",
+              "promotion-to-effects"
+            ]
+          }
         ]
       }
     ],
@@ -324,6 +399,17 @@
       "helm-inspect",
       "rollback-boundaries"
     ],
+    "flow": {
+      "flow": "release-proposed",
+      "focus": [
+        "to-manifests",
+        "digest-to-record",
+        "digest-to-outcome",
+        "bindings-to-ledger",
+        "promotion-to-ledger",
+        "rollout-to-ledger"
+      ]
+    },
     "references": [
       "terraform-tests",
       "helm-upgrade",

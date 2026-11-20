@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/learning-diagram-theme/v2.json",
+  "$id": "https://www.sidefx.io/contracts/policy/learning-diagram-theme/v3.json",
   "title": "Learning diagram theme",
   "description": "Every color, size, radius, dash, effect and motion setting the Learning Studio's diagram renderer draws with (src/policy/learning-diagram-theme.json, validated at load by src/policy/learning-diagram.js; src/lib/learning-diagram.js), measured from the design's reference image (designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md). Diagrams carry no visual values of their own, so every infographic is one family. The font names its family only: the stylesheet declares the face (public/css/workbench-learning.css, public/fonts), never a third-party stylesheet.",
   "$comment": "v1 (designs/sidefx-learning-studio-enterprise-v04 diagram theme draft, admitted): the font carries its family only. v2 (the owner, 2026-11-19: “These should be contractual to leave room for variability without code changes, and to facilitate our standard contract testing/governance.”): the glyphs the renderer drew from literals in its code are the theme’s, each as its declared shapes and its ink (icons.glyphs), with the cut that crosses a filled shape (icons.cut), the edge label’s glyph when it names none (edgeLabel.glyph) and the header glyph’s three plates (header.plates); the renderer holds no glyph, no color and no fallback of its own.",
@@ -20,7 +20,9 @@
     "icons",
     "motion",
     "auto",
-    "page"
+    "page",
+    "meanings",
+    "routes"
   ],
   "properties": {
     "$schema": {
@@ -182,8 +184,36 @@
         "radius",
         "inset",
         "glow",
-        "head"
-      ]
+        "head",
+        "focus"
+      ],
+      "properties": {
+        "focus": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "color",
+            "width",
+            "opacity"
+          ],
+          "description": "How an edge is marked when the code a Reveal flow stands beside carries it out (designs/sidefx-learning-studio-enterprise-v04/DIAGRAMS.md §6): a line over the edge in this color, keeping the edge's meaning's dash, and its arrowhead in the same color. The page shows it only on the marked edges of the flow that Reveal flow draws.",
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/hex"
+            },
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 12
+            },
+            "opacity": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            }
+          }
+        }
+      }
     },
     "edgeLabel": {
       "type": "object",
@@ -282,7 +312,8 @@
         "dwell",
         "rest",
         "dot",
-        "pulse"
+        "pulse",
+        "timing"
       ],
       "properties": {
         "speed": {
@@ -302,6 +333,146 @@
           "minimum": 0,
           "maximum": 6,
           "description": "Seconds between the end of the flow and its next start."
+        },
+        "timing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lead",
+            "minStep",
+            "pulse",
+            "trail",
+            "show"
+          ],
+          "description": "How a flow moves a step at a time, every value the renderer once held as a literal (the owner, 2026-11-20: parallelism and concurrency are data under contract). A step's branches set out at its start and arrive at its end together.",
+          "properties": {
+            "lead": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2,
+              "description": "Seconds before the first step sets out."
+            },
+            "minStep": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 2,
+              "description": "The shortest a step lasts, in seconds, however short its longest branch."
+            },
+            "pulse": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "lead",
+                "rise",
+                "peak",
+                "hold",
+                "noteDelay",
+                "noteHold",
+                "labelBefore",
+                "labelHold"
+              ],
+              "properties": {
+                "lead": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "rise": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "peak": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "hold": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "noteDelay": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "noteHold": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "labelBefore": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "labelHold": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                }
+              }
+            },
+            "trail": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "lag",
+                "shrink",
+                "opacity",
+                "fade"
+              ],
+              "properties": {
+                "lag": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "shrink": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.5
+                },
+                "opacity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "fade": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.5
+                }
+              }
+            },
+            "show": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "fadeIn",
+                "fadeOut",
+                "after"
+              ],
+              "properties": {
+                "fadeIn": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "fadeOut": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "after": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -439,6 +610,104 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 1
+        }
+      }
+    },
+    "meanings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "edges",
+        "groups"
+      ],
+      "description": "What an edge or a group can mean, and how each meaning is drawn (designs/learning-studio/AUTHORING.md §5). A diagram declares one of these for every edge and group; contracts/generated/learning-diagram-edge-meanings.json and -group-meanings.json are generated from these keys, so a new meaning is data, never a code change. Its words are the copy's (content/workbench-learning diagram.meanings).",
+      "properties": {
+        "edges": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 12,
+          "propertyNames": {
+            "pattern": "^[a-z]+$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dash"
+            ],
+            "properties": {
+              "dash": {
+                "type": "array",
+                "maxItems": 6,
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 40
+                },
+                "description": "The stroke's dash pattern in diagram units; empty for a solid line."
+              }
+            }
+          }
+        },
+        "groups": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 8,
+          "propertyNames": {
+            "pattern": "^[a-z]+$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dash"
+            ],
+            "properties": {
+              "dash": {
+                "type": "array",
+                "maxItems": 6,
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 40
+                },
+                "description": "The stroke's dash pattern in diagram units; empty for a solid line."
+              }
+            }
+          }
+        }
+      }
+    },
+    "routes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "margin",
+        "gap",
+        "minGap",
+        "snap"
+      ],
+      "description": "How a fork or a join of more than two branches routes (scripts/learning/fork-join.mjs): the branches leave or enter one side of a card at distinct points, the outermost nearest the corner, and the outer ones take the channel nearest that card.",
+      "properties": {
+        "margin": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "minGap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "snap": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 4
         }
       }
     }

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v4.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
   "title": "Learning Studio diagram",
   "description": "One teaching diagram (src/content/workbench-learning-diagrams/<id>.json), drawn by src/lib/learning-diagram.js in the visual system of policy/learning-diagram-theme: groups of nodes, the edges between them, notes under nodes and the named flows the animation follows (designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md). A diagram carries content and either grid cells or pinned geometry; it never carries colors or sizes. It is a teaching figure: it names the catalog units (a lesson, a brief or the lab) it draws, and nothing in it claims a deployment or a run. The loader lays every diagram out and lints it at startup.",
   "$comment": "v1 (the design's diagram contract, admitted): derivedFrom names catalog units (lesson ids, or lab) in place of the design's source files. v2 (designs/sidefx-learning-studio-enterprise-v04): a unit may also be a lesson brief of a briefs course (G01.1, I04.2). v3 (designs/sidefx-learning-studio-enterprise-v04, the case study): a unit may also be one the case study declares by its slug (a person, the topology, a scenario’s tag). v4: an icon is one of the glyphs the theme declares (policy/learning-diagram-theme icons.glyphs), through the generated enum contracts/generated/learning-diagram-glyphs.json, never a list kept here.",
@@ -83,7 +83,8 @@
           "id",
           "label",
           "icon",
-          "nodes"
+          "nodes",
+          "means"
         ],
         "properties": {
           "id": {
@@ -127,6 +128,10 @@
           },
           "labelNudge": {
             "$ref": "#/$defs/nudge"
+          },
+          "means": {
+            "$ref": "https://www.sidefx.io/contracts/generated/learning-diagram-group-meanings.json",
+            "description": "What the outline is: a teaching category, a process, a transaction scope or an owner (designs/learning-studio/AUTHORING.md §5), drawn as the theme declares it."
           }
         }
       }
@@ -211,7 +216,8 @@
         "required": [
           "id",
           "from",
-          "to"
+          "to",
+          "means"
         ],
         "properties": {
           "id": {
@@ -254,6 +260,10 @@
                 "$ref": "#/$defs/point"
               }
             }
+          },
+          "means": {
+            "$ref": "https://www.sidefx.io/contracts/generated/learning-diagram-edge-meanings.json",
+            "description": "What the line means: a runtime invocation, an event delivery, returned information, an evidence reference, a constructor dependency or a cancellation (designs/learning-studio/AUTHORING.md §5), drawn as the theme declares it and named in the text version."
           }
         }
       }
@@ -340,6 +350,21 @@
               "$ref": "#/$defs/slug"
             },
             "description": "The edges the dot travels, in order."
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/slug"
+              }
+            },
+            "description": "The flow a step at a time: each step the edges that set out together and arrive together, so the dot splits where a step fans out and rejoins where one fans in (AGENTS.md rule 7). Flattened, the steps are the flow's edges in order (the diagram lint checks it). Without steps, each edge is a step."
           }
         }
       }

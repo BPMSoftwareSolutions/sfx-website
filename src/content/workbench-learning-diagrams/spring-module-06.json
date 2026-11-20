@@ -2,13 +2,15 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "spring-module-06",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["06.1", "06.2", "06.3", "06.4"] },
+  "derivedFrom": {
+    "units": ["06.1", "06.2", "06.3", "06.4"]
+  },
   "title": "What Each Test Can See",
   "subtitle": ["Modules", "Fixtures", "Evidence", "Deployment"],
   "groups": [
-    { "id": "tests", "label": "Repository tests", "icon": "check-circle", "nodes": ["mvc", "persistence", "wire"] },
-    { "id": "modules", "label": "Consumer modules", "icon": "layers", "nodes": ["web", "workbench", "gateway"] },
-    { "id": "resources", "label": "Resources and authority", "icon": "server", "nodes": ["database", "host"], "caption": "Deployment still needs evidence for the resources and authority it will actually use." }
+    { "id": "tests", "label": "Repository tests", "icon": "check-circle", "nodes": ["mvc", "persistence", "wire"], "means": "category" },
+    { "id": "modules", "label": "Consumer modules", "icon": "layers", "nodes": ["web", "workbench", "gateway"], "means": "category" },
+    { "id": "resources", "label": "Resources and authority", "icon": "server", "nodes": ["database", "host"], "caption": "Deployment still needs evidence for the resources and authority it will actually use.", "means": "category" }
   ],
   "nodes": [
     { "id": "mvc", "label": "MVC fixture", "icon": "check-circle", "at": [0, 0] },
@@ -21,13 +23,13 @@
     { "id": "host", "label": "Host", "icon": "server", "at": [2, 2] }
   ],
   "edges": [
-    { "id": "mvc-in", "from": "mvc", "to": "web" },
-    { "id": "persistence-in", "from": "persistence", "to": "workbench" },
-    { "id": "wire-in", "from": "wire", "to": "gateway" },
-    { "id": "call", "from": "web", "to": "workbench" },
-    { "id": "send", "from": "workbench", "to": "gateway" },
-    { "id": "commit", "from": "workbench", "to": "database" },
-    { "id": "request", "from": "gateway", "to": "host" }
+    { "id": "mvc-in", "from": "mvc", "to": "web", "means": "invocation" },
+    { "id": "persistence-in", "from": "persistence", "to": "workbench", "means": "invocation" },
+    { "id": "wire-in", "from": "wire", "to": "gateway", "means": "invocation" },
+    { "id": "call", "from": "web", "to": "workbench", "means": "invocation" },
+    { "id": "send", "from": "workbench", "to": "gateway", "means": "invocation" },
+    { "id": "commit", "from": "workbench", "to": "database", "means": "invocation" },
+    { "id": "request", "from": "gateway", "to": "host", "means": "invocation" }
   ],
   "notes": [
     { "node": "web", "label": "public service APIs", "icon": "layers" },

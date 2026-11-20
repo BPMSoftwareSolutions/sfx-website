@@ -100,6 +100,9 @@
     },
     "dot": {
       "theme": "motion.dot.color"
+    },
+    "focus": {
+      "theme": "edge.focus.color"
     }
   },
   "tints": [
@@ -282,6 +285,12 @@
         "opacity": 0.19,
         "arrow": 0.3
       }
+    },
+    "focus": {
+      "color": "focus",
+      "width": 2.8,
+      "opacity": 0.95,
+      "arrow": 0.95
     }
   },
   "dot": {

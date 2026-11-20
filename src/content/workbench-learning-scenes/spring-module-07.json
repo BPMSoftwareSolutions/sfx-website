@@ -1,14 +1,5 @@
 {
   "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
   "diagram": "spring-module-07",
-  "objects": {
-    "desktop": "desktop",
-    "browser": "browser",
-    "executor": "worker",
-    "workbench": "service",
-    "gateway": "connector",
-    "readiness": "probe",
-    "database": "database",
-    "host": "cloud"
-  }
+  "objects": { "desktop": "desktop", "browser": "browser", "executor": "worker", "workbench": "service", "gateway": "connector", "readiness": "probe", "database": "database", "host": "cloud" }
 }

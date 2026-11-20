@@ -175,7 +175,15 @@
         "feedback": "A larger heap might help with a specific GC problem, but these symptoms alone don’t establish one. Raising it is also a change rather than an observation, so it can’t tell you which interval of the request is growing.",
         "code": [
           "request-intervals"
-        ]
+        ],
+        "flow": {
+          "flow": "intervals",
+          "focus": [
+            "to-queue",
+            "to-auth",
+            "to-formatting"
+          ]
+        }
       },
       {
         "text": "Correlate queue depth, thread states, backend wait time, connection-pool saturation and GC pauses for the slow requests.",
@@ -183,6 +191,17 @@
         "code": [
           "request-intervals"
         ],
+        "flow": {
+          "flow": "intervals",
+          "focus": [
+            "to-queue",
+            "to-auth",
+            "to-database",
+            "to-provider",
+            "to-formatting",
+            "to-client"
+          ]
+        },
         "references": [
           "otel-conventions"
         ]
@@ -194,7 +213,14 @@
           "gateway-read-deadline",
           "admission-uncertain",
           "stalled-admission-test"
-        ]
+        ],
+        "flow": {
+          "flow": "deadline-expires",
+          "focus": [
+            "bound-wait",
+            "deadline-passes"
+          ]
+        }
       }
     ],
     "correct": 1,
@@ -242,6 +268,10 @@
             "partner-bulkhead"
           ]
         ],
+        "flows": [
+          null,
+          { "flow": "bulkhead-call", "focus": ["take-permit", "call-partner", "arm-deadline", "deadline-passes"] }
+        ],
         "key": true,
         "why": "This is where the developer’s first idea can backfire. A longer HTTP timeout lets each slow partner call hold its thread and connection even longer, and the customer still waits. The evidence here calls for the opposite: a deadline on each call, a bulkhead so the partner can’t tie up every thread and connection, and a status that tells the customer the outcome is still pending or uncertain."
       }
@@ -265,6 +295,16 @@
       "partner-bulkhead",
       "virtual-threads"
     ],
+    "flow": {
+      "flow": "bulkhead-call",
+      "focus": [
+        "take-permit",
+        "call-partner",
+        "arm-deadline",
+        "deadline-passes",
+        "to-client"
+      ]
+    },
     "references": [
       "otel-conventions"
     ]
@@ -323,7 +363,15 @@
     "impact": "A repeatable way to diagnose JVM and Kubernetes performance saves each team from guessing during every outage. The business team still owns the outcome it promised customers, and decides how urgent it is.",
     "code": [
       "stalled-admission-test"
-    ]
+    ],
+    "flow": {
+      "flow": "deadline-expires",
+      "focus": [
+        "to-provider",
+        "bound-wait",
+        "deadline-passes"
+      ]
+    }
   },
   "basis": [
     "otel-conventions"

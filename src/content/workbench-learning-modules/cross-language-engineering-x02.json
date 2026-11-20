@@ -1,0 +1,718 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "cross-language-engineering",
+  "module": "X02",
+  "slug": "x02-provider-boundaries",
+  "title": "Python, TypeScript/Node and Go provider boundaries",
+  "path": "Cross-Language Engineering",
+  "caseStudy": "Retail Settlement & Reconciliation",
+  "principle": "A provider's contract stays the same in every runtime; only the toolchain is allowed to vary.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "How do you give every team the same access to a provider when the clients are written in Python, TypeScript/Node and Go?",
+      "paragraphs": [
+        "The answer starts with what the provider's contract requires, not with what any one language does by default.",
+        "Each client sits at a boundary. The boundary has an obligation, an input it admits, the evidence that justifies its conclusion and a disposition when the evidence is not there. The runtime changes how the client is written. It must not change what the client is entitled to conclude.",
+        "That is how the module's downstream benefit is met: consistent capability access, without demanding identical toolchains."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The settlement provider and its clients",
+      "paragraphs": [
+        "Suppose the settlement service reaches its partner through one provider boundary, and the teams that call it do not all work in the same language. One writes a Python client, another a TypeScript client on Node, and a third is considering Go for the code that waits on the partner.",
+        "Each client reads the provider's responses, sets a timeout on its calls and reports a result to the store. If each language answers those three things in its own way, the store gets three different truths from one provider."
+      ],
+      "distinctions": [
+        {
+          "term": "Valid",
+          "text": "means the provider contract says so, in every runtime. It does not mean one runtime's parser let the response through."
+        },
+        {
+          "term": "Cancelled",
+          "text": "means the client stopped waiting. It does not mean the partner undid work it had already accepted."
+        },
+        {
+          "term": "Chosen",
+          "text": "does not mean justified. A runtime is justified by a decision record that weighs the alternatives, not by being chosen."
+        }
+      ],
+      "closing": "The case study states the rule behind the second claim: a local outcome cannot undo a remote effect, and a lost response may legitimately leave the outcome `UNCERTAIN`."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing a runtime",
+      "items": [
+        {
+          "id": "contract",
+          "name": "Response contract",
+          "obligation": "Define once which provider responses are valid, for every runtime",
+          "dispositions": [
+            "Valid",
+            "invalid"
+          ],
+          "owner": "The owner of the provider contract, who publishes the one JSON Schema every client projects.",
+          "input": "A provider response as JSON, before any runtime has parsed it.",
+          "evidence": "A shared negative corpus: invalid responses that every client must reject.",
+          "policy": "The provider contract's JSON Schema, the single definition of a valid response."
+        },
+        {
+          "id": "parsing",
+          "name": "Runtime parsing",
+          "obligation": "Show that each runtime reaches the contract's verdict, and keeps each value's meaning",
+          "dispositions": [
+            "Same verdict",
+            "different verdict",
+            "value changed"
+          ],
+          "owner": "The owner of each runtime's client, Python and TypeScript/Node.",
+          "input": "The contract's JSON Schema projected to that runtime, and each response in the shared corpus.",
+          "evidence": "That target's observed validation, parsing and error handling for each corpus response, kept per target.",
+          "policy": "Every target is run against the same corpus, and a difference is reported as that target's own result."
+        },
+        {
+          "id": "cancellation",
+          "name": "Cancellation scope",
+          "obligation": "Say only what the client's own cancellation stopped",
+          "dispositions": [
+            "Stopped waiting",
+            "completed",
+            "uncertain"
+          ],
+          "owner": "The client in each runtime, for what its own promise, task or context did.",
+          "input": "A synthetic timeout reaching a Node promise, a Python asyncio task or a Go context.",
+          "evidence": "An outcome matrix that separates client cancellation from remote-effect cancellation.",
+          "policy": "A client may report that it stopped waiting; it may not report `CANCELLED` as if the remote operation were undone."
+        },
+        {
+          "id": "remote-effect",
+          "name": "Remote effect",
+          "obligation": "Establish what the provider did from the provider's own result",
+          "dispositions": [
+            "Accepted",
+            "uncertain",
+            "not accepted"
+          ],
+          "owner": "The provider, for what it did; the client's team, for observing it.",
+          "input": "The provider's result for the request the client sent.",
+          "evidence": "The provider's attributable result, or the recorded absence of one.",
+          "policy": "A local outcome cannot undo a remote effect, and a lost response may leave the outcome `UNCERTAIN`."
+        },
+        {
+          "id": "decision",
+          "name": "Runtime decision",
+          "obligation": "Admit a specialist runtime for one bounded provider only when it earns its place",
+          "dispositions": [
+            "Adopted",
+            "declined",
+            "needs measurement"
+          ],
+          "owner": "The team that would run and support the provider, with the teams that operate it across the organization.",
+          "input": "Ecosystem, deployment, SLO, support and cross-team operations, compared for one bounded provider.",
+          "evidence": "A decision record that considers the alternatives and the portability costs.",
+          "policy": "A runtime is added only with a record that names its alternatives, its portability cost and its measured benefit."
+        }
+      ],
+      "note": "These dispositions are illustrative, not a universal vocabulary. The teams that own each boundary set the actual vocabulary and its permitted transitions.",
+      "diagram": "x02-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "X02.1",
+          "unit": "X02.1",
+          "title": "One provider contract, many clients",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Can a Python client and a TypeScript client reject the same invalid response?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Your two clients read the same provider response. You may say they honor one contract only if they treat the same bad response the same way."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The response contract owns what a valid response is: one JSON Schema, with a shared negative corpus of responses every client must reject. It does not belong to any runtime."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The owner of each client owns that runtime's projection of the schema and its parsing. The runtime-parsing boundary concludes that the verdict is the same only when that target's observed result matches what the contract requires."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Rejecting the same response is not the whole obligation. A JavaScript number loses decimal precision that Python preserves, so two clients can both accept a valid response and still disagree about the value in it."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Establish that each runtime reaches the contract's verdict on the same response and keeps the meaning of its values."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The contract's disposition, valid or invalid, is the input to runtime parsing. The per-target results that parsing keeps then supply the runtime decision in X02.3, where they count toward the portability cost."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "A shared invalid response",
+                  "prompt": "Give the Python client and the TypeScript client the same invalid response from the shared negative corpus.",
+                  "expected": [
+                    "Both clients reject it, and each result is recorded under its own target.",
+                    "If one client accepts it, that is a finding about that target's projection of the schema, not a pass."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A decimal amount",
+                  "prompt": "Give both clients a valid response whose amount has decimal precision that a JavaScript number loses.",
+                  "expected": [
+                    "The two results differ, and the TypeScript result is recorded as a change of value, not as a pass.",
+                    "The difference is reported against the contract; it is not averaged away or hidden behind the shared verdict."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "contract-agreement",
+                    "value-fidelity"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Projecting one JSON Schema to each runtime",
+                  "satisfies": [
+                    "contract-agreement",
+                    "value-fidelity"
+                  ],
+                  "paragraphs": [
+                    "The contract is a JSON Schema. For each runtime you project that same schema into a validator the runtime can run, one in Python and one in TypeScript, and you feed both the same negative corpus.",
+                    "For every corpus response you record, per target, what the validator did, how the response was parsed and which error each runtime raised. Two runtimes that both reject a response can still raise very different errors, so the record keeps the error as well as the verdict.",
+                    "The decimal counterexample shows why parsing belongs in the comparison. The schema admits the amount, but a JavaScript number loses decimal precision that Python preserves, so the value the TypeScript client holds is no longer the value the provider sent."
+                  ],
+                  "evidence": "A shared negative corpus with one result per target, in which a difference of verdict, of error or of parsed value is visible as that target's own result.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "shared-invalid-response",
+                    "runtime-verdict-differs",
+                    "decimal-precision"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to show whether two runtimes keep the same contract by running both against the same corpus, and to report each difference as a result for its own target."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "X02.2",
+          "unit": "X02.2",
+          "title": "Async does not make external effects safe",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What happens when cancellation arrives after the provider accepted work?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A call to the provider times out in your client, but the provider had already accepted the work. The client still has to tell the store something, and what it may truthfully say is the promise."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The cancellation boundary belongs to the client. It owns what its own promise, task or context did, and it may report only that."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The remote effect belongs to the provider. The client may claim something about it only from the provider's attributable result. The case study's rule applies: a local outcome cannot undo a remote effect, and a lost response may legitimately leave the outcome `UNCERTAIN`. A cancelled call is a local act in the same way."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The counterexample is a client that reports `CANCELLED` and assumes the remote operation was undone. Nothing in that report is evidence about the remote operation."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Separate what the client's cancellation stopped from what the provider's remote effect did."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The cancellation boundary concludes only what the client's own wait did. Its disposition does not supply the remote-effect boundary. That boundary takes the provider's result, and its disposition, accepted or uncertain, is what a later status may rely on."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Cancel after accept",
+                  "prompt": "Let a stand-in provider accept the work, then apply the same synthetic timeout in a Node promise, a Python asyncio task and a Go context before its response arrives.",
+                  "expected": [
+                    "Each runtime reports that its own wait stopped, and the matrix records that as the client's cancellation.",
+                    "The matrix leaves the remote-effect column to the provider's own result."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Reading `CANCELLED`",
+                  "prompt": "A client reports `CANCELLED`. May it tell the store the batch was never sent?",
+                  "expected": [
+                    "No. The remote effect stays uncertain until the provider's result says what it did."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "cancellation-scope",
+                    "remote-effect-evidence"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Node promises, asyncio tasks and Go contexts under a timeout",
+                  "satisfies": [
+                    "cancellation-scope",
+                    "remote-effect-evidence"
+                  ],
+                  "paragraphs": [
+                    "Each runtime has its own way to stop waiting: a Node promise, a Python asyncio task or a Go context. You apply one synthetic timeout to a call against a stand-in provider that accepts the work, in each of the three.",
+                    "You then fill an outcome matrix with two columns for each runtime. The first holds what the client's cancellation did. The second holds what the remote effect did, and only the provider's own result may fill it.",
+                    "Async code makes waiting cheap and cancelling easy to write. That convenience is on the client's side of the boundary and says nothing about the provider's."
+                  ],
+                  "evidence": "An outcome matrix in which every row names what the client stopped and where the provider's result is, or is missing, for the remote effect.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "timeout-three-runtimes",
+                    "cancel-after-accept",
+                    "cancelled-not-undone"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to read an outcome matrix and say, for each runtime, what the client stopped and what only the provider can say."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "X02.3",
+          "unit": "X02.3",
+          "title": "Choose a language because it earns its place",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "When does a specialist runtime help more than it costs?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Someone proposes a different runtime for one provider integration. The team owes the organization a reason it can inspect, not a preference."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The runtime-decision boundary belongs to the team that would run and support the provider, together with the teams that operate it across the organization. Their input is a comparison of ecosystem, deployment, SLO, support and cross-team operations for one bounded provider."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "What permits a conclusion is a decision record that considers the alternatives and the portability costs. Without it the boundary concludes nothing."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The counterexample is a team that adds Go, Java and Python implementations to a tiny workload without a measured benefit."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Admit a runtime for one bounded provider only with a decision record that justifies it."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The decision takes the per-target results from X02.1 as evidence of portability cost, beside the comparison of ecosystem, deployment, SLO, support and operations. Its disposition returns to the owners of the provider client as the choice of runtime."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "A tiny workload",
+                  "prompt": "A small, bounded provider is proposed in Go, Java and Python at once, with no measurement attached. Review the decision record.",
+                  "expected": [
+                    "The record does not justify three implementations: the benefit is unmeasured, so the proposal is declined or held until it is measured."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A runtime that earns its place",
+                  "prompt": "Compare ecosystem, deployment, SLO, support and cross-team operations for one bounded provider, in a specialist runtime and in the runtime the team already runs.",
+                  "expected": [
+                    "The record names the alternatives it considered and the portability cost of each.",
+                    "The record states the measured difference that decides the choice."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "runtime-justification"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "A decision record for one bounded provider",
+                  "satisfies": [
+                    "runtime-justification"
+                  ],
+                  "paragraphs": [
+                    "The record covers one bounded provider, so the comparison stays small enough to measure. For each candidate runtime, including the one the team already runs, it sets out ecosystem, deployment, SLO, support and cross-team operations.",
+                    "It also states the portability cost of the choice. That cost is partly what the first scenario measured: how many differences the shared corpus finds between targets, and how many of them the team has to carry.",
+                    "The record ends in a disposition: adopted, declined, or needs measurement. A record that cannot show a measured benefit does not end in adopted."
+                  ],
+                  "evidence": "A decision record that lists the alternatives, states the portability cost and cites a measured benefit for the runtime it adopts.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "tiny-workload-three-languages",
+                    "benefit-unmeasured",
+                    "specialist-earns-place"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to justify a runtime choice, or decline it, with a record that weighs the alternatives and the portability cost."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-x02",
+        "realizes": {
+          "client": "client",
+          "provider": "remote-effect",
+          "remote": "remote-effect",
+          "python": "parsing",
+          "typescript": "parsing",
+          "contract": "contract"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Judge one provider response in more than one runtime",
+      "name": "Both clients reach the contract's verdict",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "an invalid provider response from the shared negative corpus"
+        },
+        {
+          "keyword": "And",
+          "text": "the contract's JSON Schema projected to the Python client and the TypeScript client"
+        },
+        {
+          "keyword": "When",
+          "text": "each client validates and parses the response"
+        },
+        {
+          "keyword": "Then",
+          "text": "each client rejects it, as the contract requires"
+        },
+        {
+          "keyword": "And",
+          "text": "the result for each target is recorded with the corpus response it answers"
+        }
+      ],
+      "paragraphs": [
+        "A scenario like this one keeps one bounded responsibility and produces either an admissible result or an explicit non-success disposition.",
+        "A client that accepts the response, or that rejects it with a different error, has not failed the scenario. It has produced a disposition, and that disposition is the evidence the first lesson asks you to read."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Provider boundary laboratory",
+      "slug": "x02-provider-boundaries-laboratory",
+      "lede": "You run the same provider boundary under different conditions and read which boundary decides each one.",
+      "paragraphs": [
+        "Each condition uses the same boundaries. What varies is the response, the timeout or the proposal that reaches them, and the evidence each boundary has.",
+        "A condition passes when the boundary produces the disposition its contract requires and the evidence supports that conclusion. A different verdict between runtimes, or an uncertain remote effect, can be the correct result."
+      ],
+      "fixture": "A settlement provider's JSON response is checked by a Python client and a TypeScript client, and a call to a stand-in provider that accepts work is timed out in a Node promise, a Python asyncio task and a Go context.",
+      "conditions": [
+        {
+          "id": "shared-invalid-response",
+          "condition": "Both clients receive the same invalid response",
+          "observable": "Each client rejects the response, and the result is kept for its own target",
+          "boundary": "parsing",
+          "disposition": "Same verdict",
+          "proof": [
+            "contract-agreement"
+          ],
+          "taught": "X02.1"
+        },
+        {
+          "id": "runtime-verdict-differs",
+          "condition": "One runtime accepts a response another rejects",
+          "observable": "The difference is reported as the accepting target's result, not hidden",
+          "boundary": "parsing",
+          "disposition": "different verdict",
+          "proof": [
+            "contract-agreement"
+          ],
+          "taught": "X02.1"
+        },
+        {
+          "id": "decimal-precision",
+          "condition": "A valid amount loses decimal precision in a JavaScript number",
+          "observable": "The two runtimes' values for the same amount are compared and the change is reported",
+          "boundary": "parsing",
+          "disposition": "value changed",
+          "proof": [
+            "value-fidelity"
+          ],
+          "taught": "X02.1"
+        },
+        {
+          "id": "timeout-three-runtimes",
+          "condition": "One synthetic timeout reaches a Node promise, an asyncio task and a Go context",
+          "observable": "One matrix row per runtime, each naming what its own wait did",
+          "boundary": "cancellation",
+          "disposition": "Stopped waiting",
+          "proof": [
+            "cancellation-scope"
+          ],
+          "taught": "X02.2"
+        },
+        {
+          "id": "cancel-after-accept",
+          "condition": "Cancellation arrives after the provider accepted the work",
+          "observable": "What the provider did becomes observable from its own result, apart from the client's cancellation",
+          "boundary": "remote-effect",
+          "disposition": "Accepted",
+          "proof": [
+            "remote-effect-evidence"
+          ],
+          "taught": "X02.2"
+        },
+        {
+          "id": "cancelled-not-undone",
+          "condition": "A client reports `CANCELLED` and nothing else",
+          "observable": "The remote effect stays uncertain; no claim that it was undone",
+          "boundary": "remote-effect",
+          "disposition": "uncertain",
+          "proof": [
+            "remote-effect-evidence",
+            "cancellation-scope"
+          ],
+          "taught": "X02.2"
+        },
+        {
+          "id": "tiny-workload-three-languages",
+          "condition": "A tiny workload is given Go, Java and Python implementations",
+          "observable": "The record shows no measured benefit that justifies three implementations",
+          "boundary": "decision",
+          "disposition": "declined",
+          "proof": [
+            "runtime-justification"
+          ],
+          "taught": "X02.3"
+        },
+        {
+          "id": "benefit-unmeasured",
+          "condition": "A runtime is proposed and its benefit has not been measured",
+          "observable": "The record says the benefit is unmeasured and the choice waits",
+          "boundary": "decision",
+          "disposition": "needs measurement",
+          "proof": [
+            "runtime-justification"
+          ],
+          "taught": "X02.3"
+        },
+        {
+          "id": "specialist-earns-place",
+          "condition": "A specialist runtime shows a measured benefit for one bounded provider",
+          "observable": "The record names the alternatives, the portability cost and the measured benefit",
+          "boundary": "decision",
+          "disposition": "Adopted",
+          "proof": [
+            "runtime-justification"
+          ],
+          "taught": "X02.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is something you provide on purpose: a response from the shared negative corpus, an amount a JavaScript number cannot hold exactly, one synthetic timeout applied in each runtime, or a decision record with its measurement left out.",
+          "You then read which boundary decides it and what its record says. Nothing here has run. A receipt's observed disposition stays empty until a run fills it."
+        ],
+        "references": []
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect the declared contract and the observed result for each target.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "contract-agreement",
+          "name": "Contract agreement",
+          "text": "Every runtime that claims the provider contract rejects the same invalid responses, and each target's result is kept separately."
+        },
+        {
+          "id": "value-fidelity",
+          "name": "Value fidelity",
+          "text": "A value the contract admits keeps its meaning in every runtime, or the change is reported as that target's result."
+        },
+        {
+          "id": "cancellation-scope",
+          "name": "Cancellation scope",
+          "text": "A cancellation outcome says what the client's own wait stopped and claims nothing about the remote effect."
+        },
+        {
+          "id": "remote-effect-evidence",
+          "name": "Remote-effect evidence",
+          "text": "A claim about what the provider did rests on the provider's attributable result, never on the client's cancellation."
+        },
+        {
+          "id": "runtime-justification",
+          "name": "Runtime justification",
+          "text": "A runtime is added for a bounded provider only with a decision record that considers the alternatives and the portability costs and cites a measured benefit."
+        }
+      ],
+      "paragraphs": [
+        "A shared negative corpus is a declared requirement run against each target; its results show what each target did under those inputs. An outcome matrix records what each runtime's client reported and what the provider's result shows. A decision record states why a runtime was chosen, and it is only as strong as the measurement it cites."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every difference between runtimes will be found in the first corpus. When one is observed, such as a response that one target parses differently, the team decides what the contract requires and adds that case to the shared corpus.",
+        "The change follows the existing governed lifecycle: revise the declaration, verify it against every target, admit the new version and release it under the approved applicability policy.",
+        "A new runtime follows the same path. It enters through a decision record, and it passes the same corpus before it counts as a client of the provider.",
+        "Ordinary variation between toolchains should not change what the contract requires. Only a genuinely missing mechanism calls for more than a revised declaration."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can show that clients in different runtimes keep one provider contract by running them against the same inputs, separate a client's cancellation from the provider's remote effect, and justify each runtime you accept with a decision record.",
+      "measure": "The measure of success is not whether every runtime behaves identically. It is whether each difference is reported as that target's own result and no runtime claims more than its evidence supports."
+    }
+  ]
+}

@@ -1,15 +1,5 @@
 {
   "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
   "diagram": "case-scenarios",
-  "objects": {
-    "operator": "person",
-    "admission": "gate",
-    "refusal": "record",
-    "competitor": "client",
-    "claim": "database",
-    "partner": "partner",
-    "cache": "cache",
-    "status": "dashboard",
-    "reconcile": "job"
-  }
+  "objects": { "operator": "person", "admission": "gate", "refusal": "record", "competitor": "client", "claim": "database", "partner": "partner", "cache": "cache", "status": "dashboard", "reconcile": "job" }
 }

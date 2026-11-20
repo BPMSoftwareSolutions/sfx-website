@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "r04-boundaries",
+  "objects": { "caller": "client", "retry": "check", "submission": "gate", "provider": "partner", "analytics": "partner", "isolation": "bulkhead", "timeline": "report" }
+}

@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "spring-00-boundaries",
+  "objects": { "caller": "person", "delivery": "adapter", "entry": "interceptor", "ledger": "database", "service": "service", "host": "cloud", "claim": "report", "evidence": "record" }
+}

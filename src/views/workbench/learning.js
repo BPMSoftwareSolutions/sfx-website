@@ -53,15 +53,16 @@ import { html, raw, cx } from '../../lib/html.js';
 import { renderMarkdown } from '../../lib/markdown.js';
 import { compileHints, labTermPattern, termPattern } from '../../lib/code-hints.js';
 import { labReferenceRefs } from '../../lib/learning-labs.js';
+import { sectionOf, moduleReferences } from '../../lib/learning-modules.js';
 import { renderDiagram } from '../../lib/learning-diagram.js';
-import { learningCopy, learningCatalog, learningHints, learningReferences, learningCaseStudy, learningLabs } from '../../content/workbench.js';
+import { learningCopy, learningCatalog, learningHints, learningReferences, learningCaseStudy, learningLabs, learningModules } from '../../content/workbench.js';
 import { learningSourcePolicy, sourceLanguage, fenceLanguage, languageById } from '../../policy/learning-source.js';
 import { diagramKit, learningDiagrams } from '../../policy/learning-diagram.js';
-import { spatialView, pageCatalog, jsonAttribute, figurePrefix, spatialObjects, SPATIAL_SCRIPT, SPATIAL_STYLES } from '../../policy/learning-spatial.js';
+import { spatialView, packView, pageCatalog, jsonAttribute, figurePrefix, spatialObjects, SPATIAL_SCRIPT, SPATIAL_STYLES } from '../../policy/learning-spatial.js';
 import { workbenchPage, crumb, pageTitle, paths } from './shell.js';
 import { studioEntries, interactiveCourse, referenceLabel } from './learning-nav.js';
 import { icon } from './icons.js';
-import { ui, fill } from './copy.js';
+import { ui, fill, fillHtml } from './copy.js';
 
 /** @type {any} */
 const C = learningCopy;
@@ -75,7 +76,7 @@ const Q = learningCaseStudy;
 const courseById = new Map(K.courses.map((/** @type {any} */ c) => [c.id, c]));
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
-/** @typedef {'catalog'|'path'|'course'|'lesson'|'worked-lab'|'source'|'analysis'|'cases'|'lab'|'review'|'reference'|'case-study'} Screen */
+/** @typedef {'catalog'|'path'|'course'|'lesson'|'worked-lab'|'module'|'laboratory'|'source'|'analysis'|'cases'|'lab'|'review'|'reference'|'case-study'} Screen */
 /** @typedef {import('../../lib/source-syntax.js').SyntaxToken} SyntaxToken */
 /** @typedef {import('../../policy/learning-source.js').SourceLanguage} SourceLanguage */
 /** @typedef {{name: string, path: string, digest: string, state: 'ok'|'held'|'missing', text?: string}} DrawnFile */
@@ -302,8 +303,8 @@ const editorPanel = (body) => html`<div class="wb-ls-panel wb-ls-code wb-ls-file
  * activity it came from); or code the lesson authors, labeled, never linked as source. Its terms carry the page's
  * tooltips, and a pinned excerpt of the lesson file its lesson notes.
  * @param {any} d the page's view data (its project and the files it draws) @param {string[]} ids @param {string} context what it is the code for
- * @param {{hints: PageHints, code: Record<string, any>, from?: string, flow: (context: string) => unknown}} o the page's tooltips, the code its ids name,
- *   the activity a reader link returns to, and the page's Reveal flows, one of which stands beside every Reveal code
+ * @param {{hints: PageHints, code: Record<string, any>, from?: string, flow: unknown}} o the page's tooltips, the code its ids name,
+ *   the activity a reader link returns to, and the Reveal flow that stands beside it (revealFlows), drawing the path this code takes
  */
 function reveal(d, ids, context, o) {
   const R = S;
@@ -329,14 +330,15 @@ function reveal(d, ids, context, o) {
         : editor(fill(C.reveal.excerpt, { file: file.name, first: String(x.first), last: String(x.last) }), sourceLanguage(file.path), fileLines(/** @type {any} */ (file)).slice(x.first - 1, x.last), { first: x.first, notes: x.path === R.lesson.file, hints: o.hints }))}
     </figure>`;
   });
-  return html`<details class="wb-ls-rationale wb-ls-reveal"><summary>${icon('chev-right', 'wb-i-xs')}<span>${C.reveal.label}<span class="visually-hidden"> ${fill(C.reveal.for, { context })}</span></span></summary><div class="wb-ls-reveal-body">${figures}</div></details>${o.flow(context)}`;
+  return html`<details class="wb-ls-rationale wb-ls-reveal"><summary>${icon('chev-right', 'wb-i-xs')}<span>${C.reveal.label}<span class="visually-hidden"> ${fill(C.reveal.for, { context })}</span></span></summary><div class="wb-ls-reveal-body">${figures}</div></details>${o.flow}`;
 }
 
 /**
  * An exercise: a GET form to its own page, its answers, and the feedback the server drew for the answer chosen, with
  * the code behind that answer and behind the reasoning when the exercise names it. A lesson's tab is part of its route
- * (?tab=) and a GET form replaces its action's query, so a tab's form carries the tab; a case's form carries its case.
- * @param {{id: string, action: string, fields: Record<string, string>, exercise: any, chosen?: number, code?: (ids: string[], context: string) => unknown}} o
+ * (?tab=) and a GET form replaces its action's query, so a tab's form carries the tab; a case's form carries its case. The code of an
+ * answer and of the reasoning each stand with their own Reveal flow, the pairing beside the code in the exercise's data.
+ * @param {{id: string, action: string, fields: Record<string, string>, exercise: any, chosen?: number, code?: (ids: string[], context: string, pairing: any) => unknown}} o
  */
 function exercise({ id, action, fields, exercise: x, chosen, code }) {
   const answered = chosen === undefined ? null : x.answers[chosen];
@@ -348,8 +350,8 @@ function exercise({ id, action, fields, exercise: x, chosen, code }) {
         ${x.answers.map((/** @type {any} */ a, /** @type {number} */ i) => html`<label class="wb-ls-option"><input type="radio" name="answer" value="${String(i)}" required${i === chosen ? raw(' checked') : ''}><span>${a.text}</span></label>`)}
       </fieldset>
       <div class="wb-row wb-ls-exercise-actions"><button class="wb-btn wb-btn-primary" type="submit">${C.lesson.checkAnswer}</button></div>
-      ${answered ? html`<div class="wb-ls-feedback"><p class="${cx('wb-note', right ? 'wb-ls-note-ok' : 'wb-note-warn')}" role="status">${icon(right ? 'check-circle' : 'info', 'wb-i-sm')}<span>${answered.feedback}</span></p>${code && answered.code ? code(answered.code, C.lesson.answerCode) : ''}</div>` : ''}
-      ${reasoning(C.lesson.reasoning, html`<p>${x.rationale}</p>${code && x.code ? code(x.code, C.lesson.reasoningCode) : ''}`)}
+      ${answered ? html`<div class="wb-ls-feedback"><p class="${cx('wb-note', right ? 'wb-ls-note-ok' : 'wb-note-warn')}" role="status">${icon(right ? 'check-circle' : 'info', 'wb-i-sm')}<span>${answered.feedback}</span></p>${code && answered.code ? code(answered.code, C.lesson.answerCode, answered.flow) : ''}</div>` : ''}
+      ${reasoning(C.lesson.reasoning, html`<p>${x.rationale}</p>${code && x.code ? code(x.code, C.lesson.reasoningCode, x.flow) : ''}`)}
     </form>`;
 }
 
@@ -396,6 +398,34 @@ function drawing(id, prefix) {
 }
 
 /**
+ * One step of a flow in words: each edge's ends, its label and what it means; a fork's or a join's edges together. An edge the code
+ * beside a Reveal flow carries out is marked.
+ * @param {{id: string, from: string, to: string, label: string | null, means: string}[]} step @param {ReadonlySet<string>} [marked]
+ */
+const stepWords = (step, marked) => {
+  const said = step.map((s) => {
+    const words = html`${fill(G.step, { from: s.from, to: s.to })} <span class="dg-muted">(${s.label ? `${s.label} · ` : ''}${G.meanings.edges[s.means]})</span>`;
+    return marked?.has(s.id) ? html`<mark class="dg-mark">${words}</mark>` : words;
+  });
+  return step.length > 1 ? fillHtml(G.together, { edges: said.map((x, i) => html`${i ? '; ' : ''}${x}`) }) : said[0];
+};
+
+/**
+ * What a figure's lines and outlines mean: one sample of each meaning it draws, its dash the theme's, its word the copy's.
+ * @param {any} spec the diagram
+ */
+const meaningsLegend = (spec) => {
+  const T = diagramKit.theme;
+  const edges = [...new Set(spec.edges.map((/** @type {any} */ e) => e.means))];
+  const groups = [...new Set(spec.groups.map((/** @type {any} */ g) => g.means))];
+  // A sample is drawn as the page draws the figure: the theme's stroke, width and dash at the page's scale.
+  const at = (/** @type {number} */ x) => String(Math.round(x * T.page.scale * 100) / 100);
+  const sample = (/** @type {number[]} */ dash, /** @type {string} */ stroke, /** @type {number} */ width) => html`<svg class="dg-legend-line" viewBox="0 0 36 8" aria-hidden="true" focusable="false"><line x1="0" y1="4" x2="36" y2="4" stroke="${stroke}" stroke-width="${at(width)}"${dash.length ? raw(` stroke-dasharray="${dash.map(at).join(' ')}"`) : ''}></line></svg>`;
+  return html`<div class="dg-legend"><p class="dg-legend-h">${G.meaningsHeading}</p><ul>${edges.map((m) => html`<li>${sample(T.meanings.edges[m].dash, T.edge.color, T.edge.width)}${G.meanings.edges[m]}</li>`)}</ul>
+    <p class="dg-legend-h">${G.groupsHeading}</p><ul>${groups.map((m) => html`<li>${sample(T.meanings.groups[m].dash, T.group.stroke, T.group.width)}<b>${G.meanings.groups[m].word}</b> ${G.meanings.groups[m].says}</li>`)}</ul></div>`;
+};
+
+/**
  * The figure of a diagram the catalog places (what it is, the Trace picker, the drawing, the stop control and the text
  * version of every offered flow), alone, as a section draws one that stands open. The first offered flow is picked; a
  * flow's number is its place among the diagram's own, which the stylesheet's picking and the drawing's data-on share. With
@@ -414,16 +444,17 @@ function diagramFigure(placed, section, extra, note) {
     <figcaption class="dg-cap"><span class="dg-tag">${G.tag}</span><b>${diagram.title}</b><span class="dg-meta">${G.animated}</span>${spatialSwitch()}</figcaption>
     ${note ? html`<p class="dg-note">${note}</p>` : ''}
     ${several ? html`<fieldset class="dg-picks"><legend>${G.trace}</legend>${shown.map((flow, i) => html`<label class="dg-pick"><input type="radio" class="dg-pick-input" name="${prefix}-flow" value="${String(flow.n)}"${i === 0 ? raw(' checked') : ''}><span>${flow.label}</span></label>`)}</fieldset>` : ''}
-    <div class="dg-frame" tabindex="0" role="region" aria-label="${diagram.title}"><div class="sp-stage" data-sp-view=${raw(`'${jsonAttribute(view)}'`)}>${raw(drawing(diagram.id, prefix))}${spatialScene(view)}</div>${spatialTools()}</div>
+    <div class="dg-frame" tabindex="0" role="region" aria-label="${diagram.title}"><div class="sp-stage" data-sp-view=${raw(`'${jsonAttribute(packView(view))}'`)}>${raw(drawing(diagram.id, prefix))}${spatialScene(view)}</div>${spatialTools()}</div>
     ${spatialSteps()}
     ${spatialSide(view, several ? shown : [])}
     <div class="dg-tools"><label class="dg-stop"><input type="checkbox" class="dg-stop-input" data-dg-motion> ${G.stop}</label><span class="dg-hint">${G.motionNote}</span>${spatialKeys()}</div>
     <details class="dg-text"><summary>${icon('chev-right', 'wb-i-xs')}<span>${G.text}</span></summary><div class="dg-text-body">
       ${text.groups.map((g) => html`<p><b>${g.label}${g.detail ? ` ${g.detail}` : ''}:</b> ${g.nodes.join(', ')}.${g.caption ? html` <span class="dg-muted">${g.caption}</span>` : ''}</p>`)}
-      ${shown.map((flow) => html`${several ? html`<p class="dg-flow-name"><b>${flow.label}</b></p>` : ''}<ol class="dg-steps" data-flow="${String(flow.n)}">${flow.steps.map((s) => html`<li>${fill(G.step, { from: s.from, to: s.to })}${s.label ? html` <span class="dg-muted">(${s.label})</span>` : ''}</li>`)}</ol>`)}
+      ${shown.map((flow) => html`${several ? html`<p class="dg-flow-name"><b>${flow.label}</b></p>` : ''}<ol class="dg-steps" data-flow="${String(flow.n)}">${flow.steps.map((step) => html`<li>${stepWords(step)}</li>`)}</ol>`)}
       ${text.notes.length ? html`<p>${text.notes.map((n, i) => html`${i ? ' ' : ''}<b>${n.node}:</b> ${n.label}.`)}</p>` : ''}
       ${extra ?? ''}
     </div></details>
+    ${meaningsLegend(diagram.spec)}
   </figure>`;
   return figure;
 }
@@ -474,38 +505,45 @@ const spatialSide = (view, flows) => {
 /** The keyboard, in the figure's tools, as a disclosure. */
 const spatialKeys = () => html`<details class="sp-keys"><summary>${SP.keys}</summary><dl>${SP.keyList.map((/** @type {{key: string, does: string}} */ k) => html`<dt>${k.key}</dt><dd>${k.does}</dd>`)}</dl></details>`;
 
+/** A Reveal flow's summary: its name, and for a reader of the page by its headings what it is for. @param {string} context */
+const revealSummary = (context) => html`<summary>${icon('chev-right', 'wb-i-xs')}<span>${G.reveal}<span class="visually-hidden"> ${fill(G.revealFor, { context })}</span></span></summary>`;
+
 /**
  * A closed "Reveal flow" holding a diagram the catalog places: its figure, behind a disclosure named for what it is for.
  * @param {{diagram: string, flows?: string[]}} placed @param {string} section where it is placed (a stable name) @param {string} context what the disclosure is for, for a reader of the page by its headings
  */
-function flowReveal(placed, section, context, share = false) {
-  const figure = diagramFigure(placed, section);
-  return html`<details class="dg-reveal" data-flow-reveal data-section="${section}"${share ? html` data-dg-share="${section}"` : ''}><summary>${icon('chev-right', 'wb-i-xs')}<span>${G.reveal}<span class="visually-hidden"> ${fill(G.revealFor, { context })}</span></span></summary><div class="dg-reveal-body">${figure}</div></details>`;
+function flowReveal(placed, section, context) {
+  return html`<details class="dg-reveal" data-flow-reveal data-section="${section}">${revealSummary(context)}<div class="dg-reveal-body">${diagramFigure(placed, section)}</div></details>`;
 }
 
 /**
- * A Reveal flow that shares its page's figure (designs/sidefx-learning-studio-enterprise-v04/DIAGRAMS.md §6): public/js/workbench.js
- * moves the figure into it when it opens. Without a script it reads the section's path as text, step by step, in the diagram's words.
- * @param {{diagram: string, flows?: string[]}} placed @param {string} section @param {string} context what the Reveal code beside it is for
+ * The Reveal flows of one page (designs/sidefx-learning-studio-enterprise-v04/DIAGRAMS.md §6; src/lib/learning-reveals.js): beside
+ * each Reveal code a closed Reveal flow of its own, which draws the path its code takes through the page's diagram with the edges that
+ * code carries out marked, as the code's pairing declares. Code that differs takes another path or marks other edges, so no two on a
+ * page are the same (the loader refuses two that are). The page draws the diagram once, as a template after its content;
+ * public/js/workbench.js copies it into a Reveal flow the first time that opens, each copy with ids of its own, so any two can be open
+ * side by side. Without a script a Reveal flow reads its path as text, its marked steps the same.
+ * @param {string} id the diagram the page's Reveal flows open @param {string} scope the page (a stable name)
  */
-function sharedReveal(placed, section, context) {
-  const text = /** @type {import('../../policy/learning-diagram.js').LearningDiagram} */ (learningDiagrams.get(placed.diagram)).steps;
-  const flow = /** @type {any} */ (placed.flows ? text.flows.find((f) => f.id === placed.flows?.[0]) : text.flows[0]);
-  return html`<details class="dg-reveal dg-reveal-shared" data-flow-reveal data-section="${section}" data-dg-share="${section}"><summary>${icon('chev-right', 'wb-i-xs')}<span>${G.reveal}<span class="visually-hidden"> ${fill(G.revealFor, { context })}</span></span></summary><div class="dg-reveal-body"><div class="dg-flow-text">${text.flows.length > 1 ? html`<p class="dg-flow-name"><b>${flow.label}</b></p>` : ''}<ol class="dg-flow-steps">${flow.steps.map((/** @type {any} */ s) => html`<li>${fill(G.step, { from: s.from, to: s.to })}${s.label ? html` <span class="dg-muted">(${s.label})</span>` : ''}</li>`)}</ol></div></div></details>`;
-}
-
-/**
- * The Reveal flow beside every Reveal code of a page (designs/sidefx-learning-studio-enterprise-v04/DIAGRAMS.md §6; the owner,
- * 2026-11-20: no Reveal code without a Reveal flow): the section's one diagram, as the page's placement declares it, opened at its
- * path. The first holds the figure, drawn once; every later one shares it.
- * @param {{diagram: string, flows?: string[]}} placed @param {string} section @returns {(context: string) => unknown}
- */
-function pairedFlows(placed, section) {
-  let drawn = false;
-  return (context) => {
-    if (drawn) return sharedReveal(placed, section, context);
-    drawn = true;
-    return flowReveal(placed, section, context, true);
+function revealFlows(id, scope) {
+  const flows = /** @type {import('../../policy/learning-diagram.js').LearningDiagram} */ (learningDiagrams.get(id)).steps.flows;
+  const template = figurePrefix(`tpl:${scope}`);
+  let k = 0;
+  return {
+    /** The Reveal flow beside a Reveal code. @param {{flow: string, focus: string[]}} pairing @param {string} context what the Reveal code is for */
+    flow(pairing, context) {
+      k += 1;
+      const section = `${scope}:${k}`;
+      const n = flows.findIndex((f) => f.id === pairing.flow);
+      const marked = new Set(pairing.focus);
+      return html`<details class="dg-reveal" data-flow-reveal data-section="${section}" data-dg-template="${template}" data-dg-prefix="${figurePrefix(section)}" data-dg-flow="${String(n + 1)}" data-dg-focus="${pairing.focus.join(' ')}">${revealSummary(context)}<div class="dg-reveal-body">
+        <p class="dg-reveal-path"><span class="wb-ls-meta">${G.path}</span> <b>${flows[n].label}</b></p>
+        <ol class="dg-flow-steps">${flows[n].steps.map((step) => html`<li${step.some((s) => marked.has(s.id)) ? raw(' class="dg-focus"') : ''}>${stepWords(step, marked)}</li>`)}</ol>
+        <p class="dg-hint dg-marked">${G.marked}</p>
+      </div></details>`;
+    },
+    /** The diagram, drawn once for the page's Reveal flows to copy; nothing when the page drew none. */
+    template: () => (k ? html`<template id="${template}" data-dg-prefix="${template}">${diagramFigure({ diagram: id }, `tpl:${scope}`)}</template>` : ''),
   };
 }
 
@@ -610,6 +648,18 @@ export function coursePage(ctx) {
 }
 
 /**
+ * A module's way into its lesson and its laboratory on its course page, when it is taught to the authoring standard
+ * (content/workbench-learning-module): tagged a lesson, before its briefs or its investigations, which keep their anchors.
+ * @param {string} project @param {any} course @param {any} m the course's module
+ */
+const taughtLinks = (project, course, m) => {
+  const t = taughtModule(course.id, m.id);
+  return t ? html`<div class="wb-row wb-ls-taught"><span class="wb-tag wb-tag-indigo" title="${C.course.lessonTagTitle}">${C.course.lessonTag}</span>${button(moduleHref(project, t), C.course.openModule, true)}${button(laboratoryHref(project, t), C.course.openLab)}</div>` : '';
+};
+/** How many scenario lessons a course's taught modules hold. @param {any} course */
+const taughtCount = (course) => course.modules.reduce((/** @type {number} */ n, /** @type {any} */ m) => n + (sectionOf(taughtModule(course.id, m.id) ?? { sections: [] }, 'lessons')?.lessons.length ?? 0), 0);
+
+/**
  * A course of lesson briefs: what is written, its worked labs (none yet), and every module with its mechanisms,
  * competencies, what product teams gain, the references it uses (each opens in the reader), its diagram in a closed Reveal
  * flow and its briefs. A brief is labeled a brief and links nowhere: it is an obligation, not a lesson.
@@ -648,6 +698,7 @@ function briefsCoursePage(ctx, c) {
           ...(m.references.length ? [/** @type {[unknown, unknown]} */ ([C.course.references, html`<span class="wb-ls-inline-links">${m.references.map((/** @type {string} */ r) => html`<a href="${paths.withQuery(paths.learningReference(p.id, r), { from: `course:${c.id}` })}">${referenceLabel(r)}</a>`)}</span>`])] : []),
         ])}
         ${figures.has(m.id) ? flowReveal(figures.get(m.id), `module:${m.id}`, m.title) : ''}
+        ${taughtLinks(p.id, c, m)}
         ${m.briefs.map((/** @type {any} */ b) => {
           const worked = learningLabs.filter((/** @type {any} */ l) => l.relatedBriefs.includes(b.id));
           return html`<article class="wb-ls-lesson-row" id="brief-${b.id.replace('.', '-')}" data-brief="${b.id}">
@@ -656,7 +707,7 @@ function briefsCoursePage(ctx, c) {
           ${pairs([[C.course.investigate, codeText(b.investigation)], [C.course.counterexample, codeText(b.failureCounterexample)], [C.course.bring, codeText(b.evidenceObligation)]])}
           ${worked.length ? html`<p class="wb-ls-worked"><span class="wb-ls-meta">${C.course.workedIn}</span>${worked.map((/** @type {any} */ l) => html`<a href="${labHref(p.id, l)}">${labName(l)}</a>`)}</p>` : ''}
         </article>`;
-        })}`, { id: `module-${m.id}`, group: 'modules', open: i === 0, meta: fill(C.course.module, { id: m.id }) }))}</div>`, fill(C.course.briefCounts, { modules: String(c.modules.length), briefs: String(count) }))}
+        })}`, { id: `module-${m.id}`, group: 'modules', open: i === 0, meta: fill(C.course.module, { id: m.id }) }))}</div>`, taughtCount(c) ? fill(C.course.mixedCounts, { modules: String(c.modules.length), briefs: String(count), lessons: String(taughtCount(c)) }) : fill(C.course.briefCounts, { modules: String(c.modules.length), briefs: String(count) }))}
     ${onward(button(paths.learning(p.id), C.course.backCatalog), first ? button(labHref(p.id, first), fill(C.course.startLab, { nn: first.number }), true) : button(paths.learningCaseStudy(p.id, Q.id), C.course.openCase, true))}`;
   return frame(ctx, { screen: 'course', entry: `course:${c.id}`, glyph: c.icon, title: c.title, body });
 }
@@ -678,6 +729,7 @@ function interactiveCoursePage(ctx) {
     ${section(C.course.outline, html`<div class="wb-ls-stack">${R.modules.map((/** @type {any} */ m) => disclosure(m.title, html`
         <p class="wb-ls-module-outcome">${m.outcome}</p>
         ${figures.has(m.id) ? flowReveal(figures.get(m.id), `module:${m.id}`, m.title) : ''}
+        ${taughtLinks(p.id, R, m)}
         ${m.lessons.map((/** @type {any} */ l) => html`<article class="wb-ls-lesson-row">
           <h3><code>${l.id}</code> ${l.title}</h3>
           ${l.id === R.lesson.id ? button(lessonHref, C.course.openInteractive) : ''}
@@ -773,14 +825,15 @@ export function analysisPage(ctx) {
   const A = R.analyses.find((/** @type {any} */ a) => a.file === d.file.path);
   const W = C.analysis;
   const hints = pageHints();
-  /** @param {string[]} ids @param {string} context */
-  const code = (ids, context) => reveal(d, ids, context, { hints, code: { ...R.lesson.code, ...A.code }, flow });
-  // The investigation reads the lesson's file: every Reveal code beside its claims opens the lesson's diagram.
-  const flow = pairedFlows({ diagram: R.lesson.diagram.id, flows: R.lesson.diagram.flows }, 'reveal:analysis');
+  // The investigation reads the lesson's file: the Reveal flow beside each claim's code opens the diagram of the system that code acts
+  // on, at the path the claim's code takes.
+  const flows = revealFlows(R.lesson.reveals, 'reveal:analysis');
+  /** @param {string[]} ids @param {string} context @param {{flow: string, focus: string[]}} pairing */
+  const code = (ids, context, pairing) => reveal(d, ids, context, { hints, code: { ...R.lesson.code, ...A.code }, flow: flows.flow(pairing, context) });
   /** @param {unknown} title @param {unknown} body @param {unknown} [status] */
   const panel = (title, body, status) => html`<article class="wb-ls-panel wb-ls-stack">${status ? html`<p class="wb-ls-meta">${status}</p>` : ''}<h3>${title}</h3>${body}</article>`;
-  /** A claim, what it says and the code behind it. @param {{title: string, text: string, code: string[]}} x @param {unknown} [status] */
-  const claim = (x, status) => panel(x.title, html`<p>${x.text}</p>${code(x.code, x.title)}`, status);
+  /** A claim, what it says and the code behind it. @param {{title: string, text: string, code: string[], reveal: any}} x @param {unknown} [status] */
+  const claim = (x, status) => panel(x.title, html`<p>${x.text}</p>${code(x.code, x.title, x.reveal)}`, status);
   /** @param {string} lens @param {unknown} heading @param {unknown} body */
   const view = (lens, heading, body) => html`<section id="wb-ls-${lens}" tabindex="-1" class="wb-ls-analysis-section" aria-labelledby="wb-ls-${lens}-h"><div class="wb-section-h"><h2 id="wb-ls-${lens}-h">${heading}</h2></div>${body}</section>`;
   const source = paths.learningSource(p.id, R.id, d.file.name);
@@ -792,14 +845,14 @@ export function analysisPage(ctx) {
       <div class="wb-note wb-note-quiet">${icon('contract', 'wb-i-sm')}<p><strong>${W.guarantee}</strong><br>${A.invariant}</p></div>
       <ol class="wb-ls-analysis-trace wb-ls-stack" aria-label="${A.flowLabel}">${A.flow.map((/** @type {any} */ x) => html`<li>${claim(x)}</li>`)}</ol>`)}
     ${view('smells', W.headings.smells, html`<div class="wb-ls-stack">
-      ${A.findings.map((/** @type {any} */ x) => panel(x.title, html`<p>${x.text}</p>${code(x.code, x.title)}${x.kind === 'concern' ? textLink('#wb-ls-refactor', W.compare) : ''}`, W.kinds[x.kind]))}
+      ${A.findings.map((/** @type {any} */ x) => panel(x.title, html`<p>${x.text}</p>${code(x.code, x.title, x.reveal)}${x.kind === 'concern' ? textLink('#wb-ls-refactor', W.compare) : ''}`, W.kinds[x.kind]))}
       <p class="wb-muted">${A.unverified}</p>
     </div>`)}
     ${view('solid', W.headings.solid, html`<div class="wb-ls-stack">${A.solid.map((/** @type {any} */ x) => panel(fill(W.principle, { letter: x.letter, label: x.label }),
-      html`<p><strong>${x.question}</strong></p><p>${x.judgment}</p>${code(x.code, x.label)}`, W.status[x.status]))}</div>`)}
+      html`<p><strong>${x.question}</strong></p><p>${x.judgment}</p>${code(x.code, x.label, x.reveal)}`, W.status[x.status]))}</div>`)}
     ${view('quality', W.headings.quality, html`<div class="wb-ls-stack">${A.proof.map((/** @type {any} */ x) => claim(x, W.proof[x.kind]))}</div>`)}
     ${view('refactor', W.headings.refactor, html`
-      <div class="wb-ls-analysis-options">${A.alternatives.map((/** @type {any} */ x) => panel(x.title, html`<p>${x.summary}</p>${code(x.code, x.title)}`, W.nature[x.nature]))}</div>
+      <div class="wb-ls-analysis-options">${A.alternatives.map((/** @type {any} */ x) => panel(x.title, html`<p>${x.summary}</p>${code(x.code, x.title, x.reveal)}`, W.nature[x.nature]))}</div>
       <div class="wb-out-md table-scroll wb-ls-analysis-matrix" tabindex="0" role="region" aria-label="${W.matrix}">
         <table class="md-table">
           <thead><tr><th scope="col">${W.dimension}</th>${A.alternatives.map((/** @type {any} */ x) => html`<th scope="col">${x.title}</th>`)}</tr></thead>
@@ -815,7 +868,8 @@ export function analysisPage(ctx) {
         <label class="wb-ls-field-label" for="wb-ls-decision">${W.draft}</label>
         <textarea id="wb-ls-decision" rows="4" placeholder="${W.placeholder}"></textarea>
         <p class="wb-field-hint">${W.kept}</p>
-      </div>`)}`;
+      </div>`)}
+    ${flows.template()}`;
   return frame(ctx, { screen: 'analysis', entry: 'course', inside: true, glyph: 'file', title: C.kickers.analysis, body, hints });
 }
 
@@ -844,10 +898,10 @@ export function lessonPage(ctx) {
   /** A file in the reader, opened from this tab. @param {string} path @param {number} [line] */
   const reader = (path, line) => `${paths.withQuery(paths.learningSource(p.id, R.id, nameOf(path)), { from: d.tab })}${line ? `#L${line}` : ''}`;
   const hints = pageHints();
-  /** @param {string[]} ids @param {string} context */
-  const code = (ids, context) => reveal(d, ids, context, { hints, code: L.code, from: d.tab, flow });
-  // Every Reveal code on a tab opens the lesson's diagram beside it, at the lesson's own path first.
-  const flow = pairedFlows({ diagram: L.diagram.id, flows: L.diagram.flows }, `reveal:lesson:${L.id}`);
+  // Beside every Reveal code on a tab, a Reveal flow of its own: the path that code takes through the system the lesson's code acts on.
+  const flows = revealFlows(L.reveals, `reveal:lesson:${L.id}:${d.tab}`);
+  /** @param {string[]} ids @param {string} context @param {{flow: string, focus: string[]}} pairing */
+  const code = (ids, context, pairing) => reveal(d, ids, context, { hints, code: L.code, from: d.tab, flow: flows.flow(pairing, context) });
   // The OV3 network's section tabs: a nav of links, the open one current, each a Tab stop with or without a script.
   const tabs = html`<nav class="wbm-tabs wb-ls-tabs" aria-label="${C.lesson.tabsLabel}" data-wb-ls-tabs>${TABS.map(([t, glyph]) => html`<a class="wbm-tab" href="${tabHref(t)}"${t === d.tab ? raw(' aria-current="page"') : ''}>${icon(glyph, 'wb-i-sm')}<span>${tabName(t)}</span></a>`)}</nav>`;
   const header = html`${head('learning', fill(C.kickers.lesson, { course: R.title, lesson: L.id }), L.title, L.lede)}${tabs}`;
@@ -896,36 +950,36 @@ export function lessonPage(ctx) {
         return html`<li class="${cx('wb-ls-step', diverges && 'wb-ls-step-diverges')}" id="wb-ls-step-${String(n)}">
           <div class="wb-ls-step-h"><span class="wb-ls-step-n" aria-hidden="true">${String(n)}</span><h3><span class="visually-hidden">${fill(C.lesson.compare.step, { n: String(n) })}</span>${s.title}</h3>${diverges ? html`<span class="wb-pill wb-pill-warn">${C.lesson.compare.diverges}</span>` : ''}</div>
           <div class="wb-ls-two">
-            <div class="wb-ls-track"><p class="wb-ls-meta">${C.lesson.compare.written}</p><p>${codeText(s.written)}</p>${code(s.code.written, fill(C.lesson.compare.writtenLane, { step: s.title }))}</div>
-            <div class="wb-ls-track"><p class="wb-ls-meta">${C.lesson.compare.hypothetical}</p><p>${codeText(s.hypothetical)}</p>${code(s.code.hypothetical, fill(C.lesson.compare.hypotheticalLane, { step: s.title }))}</div>
+            <div class="wb-ls-track"><p class="wb-ls-meta">${C.lesson.compare.written}</p><p>${codeText(s.written)}</p>${code(s.code.written, fill(C.lesson.compare.writtenLane, { step: s.title }), s.flows.written)}</div>
+            <div class="wb-ls-track"><p class="wb-ls-meta">${C.lesson.compare.hypothetical}</p><p>${codeText(s.hypothetical)}</p>${code(s.code.hypothetical, fill(C.lesson.compare.hypotheticalLane, { step: s.title }), s.flows.hypothetical)}</div>
           </div>
           <p class="wb-ls-why">${codeText(s.why)}</p>
         </li>`;
       })}</ol>`, C.lesson.compare.note)}
-      ${section(C.lesson.compare.profiles, html`<div class="wb-ls-panel">${titled(L.compare.profiles.items)}${code(L.compare.profiles.code, C.lesson.compare.profilesCode)}</div>`, fill(C.lesson.compare.profilesNote, { n: String(L.compare.profiles.items.length) }))}
-      ${section(C.lesson.compare.schedules, html`<div class="wb-ls-stack">${L.compare.schedules.map((/** @type {any} */ s, /** @type {number} */ i) => disclosure(s.title, html`${pairs([[C.lesson.compare.outcome, s.outcome], [C.lesson.compare.capture, s.evidence]])}${code(s.code, s.title)}`, { group: 'failure-window', open: i === 0 }))}</div>`)}`,
+      ${section(C.lesson.compare.profiles, html`<div class="wb-ls-panel">${titled(L.compare.profiles.items)}${code(L.compare.profiles.code, C.lesson.compare.profilesCode, L.compare.profiles.flow)}</div>`, fill(C.lesson.compare.profilesNote, { n: String(L.compare.profiles.items.length) }))}
+      ${section(C.lesson.compare.schedules, html`<div class="wb-ls-stack">${L.compare.schedules.map((/** @type {any} */ s, /** @type {number} */ i) => disclosure(s.title, html`${pairs([[C.lesson.compare.outcome, s.outcome], [C.lesson.compare.capture, s.evidence]])}${code(s.code, s.title, s.flow)}`, { group: 'failure-window', open: i === 0 }))}</div>`)}`,
     explain: () => section(C.lesson.explain.heading, html`<div class="wb-ls-panel wb-ls-stack">
       <label class="wb-ls-question" for="wb-ls-recall">${L.explain.question}</label>
       <textarea id="wb-ls-recall" rows="5" placeholder="${C.lesson.explain.placeholder}"></textarea>
       <p class="wb-field-hint">${C.lesson.explain.notKept}</p>
-      ${disclosure(C.lesson.explain.criteria, html`<p>${L.explain.criteria}</p>${code(L.explain.code, C.lesson.explain.criteriaCode)}`)}
+      ${disclosure(C.lesson.explain.criteria, html`<p>${L.explain.criteria}</p>${code(L.explain.code, C.lesson.explain.criteriaCode, L.explain.flow)}`)}
     </div>`),
     check: () => html`${section(C.lesson.check.heading, exercise({ id: 'wb-ls-check', action: base, fields: { tab: 'check' }, exercise: L.check, chosen: d.answered?.choice, code }), C.lesson.check.note)}
       ${section(C.lesson.check.limits, html`<div class="wb-ls-panel wb-ls-stack">
         <ul class="wb-ls-bullets">${L.check.limits.items.map((/** @type {string} */ x) => html`<li>${x}</li>`)}</ul>
         <div class="wb-ls-sources">${L.check.limits.tests.map((/** @type {any} */ t) => textLink(reader(t.path, t.line), t.label))}</div>
-        ${code(L.check.limits.code, C.lesson.check.limitsCode)}
+        ${code(L.check.limits.code, C.lesson.check.limitsCode, L.check.limits.flow)}
       </div>`)}
       ${section(C.lesson.check.choices, html`<div class="wb-ls-panel">${titled(L.check.choices)}</div>`)}
       ${section(C.lesson.check.evidence, html`<div class="wb-ls-panel wb-ls-stack"><p>${L.check.plan.text}</p>
         <label class="wb-ls-field-label" for="wb-ls-plan">${C.lesson.check.plan}</label><textarea id="wb-ls-plan" rows="4" placeholder="${C.lesson.check.placeholder}"></textarea>
         <p class="wb-field-hint">${C.lesson.check.notKept}</p>
-        ${code(L.check.plan.code, C.lesson.check.planCode)}
+        ${code(L.check.plan.code, C.lesson.check.planCode, L.check.plan.flow)}
       </div>`)}`,
   };
   const forward = d.tab === 'check' ? button(paths.learningCases(p.id), C.lesson.check.practice, true) : near(1);
   const back = d.tab === 'explore' ? button(paths.learningCourse(p.id, R.id), C.lesson.outline) : near(-1);
-  const body = html`${header}${bodies[d.tab]()}${onward(back, forward)}`;
+  const body = html`${header}${bodies[d.tab]()}${onward(back, forward)}${flows.template()}`;
   return frame(ctx, { screen: 'lesson', entry: 'course', inside: true, glyph: 'inspect', title: L.title, body, hints });
 }
 
@@ -1038,6 +1092,8 @@ export function referencePage(ctx) {
   const citedBy = K.courses.flatMap((/** @type {any} */ c) => (c.maturity === 'briefs' ? c.modules.filter((/** @type {any} */ m) => m.references.includes(r.id)).map((/** @type {any} */ m) => ({ c, m })) : []));
   const from = d.from ? courseById.get(d.from) : undefined;
   const citedByLabs = learningLabs.filter((/** @type {any} */ l) => labReferenceRefs(l).includes(r.id));
+  // A module taught to the authoring standard cites it where a scenario's mechanics or its laboratory rest on it.
+  const citedByModules = learningModules.filter((/** @type {any} */ m) => moduleReferences(m).includes(r.id));
   // Back to the worked lab's tab it was opened from, else the course, else the catalog.
   const back = d.lab ? button(labHref(p.id, labById.get(d.lab.id), d.lab.tab), W.backLab)
     : from ? button(paths.learningCourse(p.id, from.id), W.backCourse) : button(paths.learning(p.id), W.backCatalog);
@@ -1056,7 +1112,7 @@ export function referencePage(ctx) {
     ${section(W.excerpt, x
     ? html`<figure class="wb-ls-evidence" data-evidence="framework-standard"><figcaption class="wb-ls-evidence-meta">${tag}<b>${x.heading}</b>${outLink(x.url, /^\d/.test(x.section) ? fill(W.openSection, { section: x.section }) : W.openPublisher)}</figcaption>${quote}</figure>`
     : html`<p class="wb-ls-none" data-empty="excerpt">${icon('info', 'wb-i-sm')}<span>${W.noExcerpt}</span></p>`)}
-    ${section(W.citedBy, html`<div class="wb-ls-panel"><ul class="wb-ls-sources">${citedBy.map(({ c, m }) => html`<li><a href="${paths.learningCourse(p.id, c.id)}#module-${m.id}"><code>${m.id}</code> ${m.title}</a> <span class="wb-muted">${c.title}</span></li>`)}${citedByLabs.map((/** @type {any} */ l) => html`<li><a href="${labHref(p.id, l)}">${labName(l)}</a> <span class="wb-muted">${courseTitle(l.course)}</span></li>`)}</ul></div>`)}
+    ${section(W.citedBy, html`<div class="wb-ls-panel"><ul class="wb-ls-sources">${citedBy.map(({ c, m }) => html`<li><a href="${paths.learningCourse(p.id, c.id)}#module-${m.id}"><code>${m.id}</code> ${m.title}</a> <span class="wb-muted">${c.title}</span></li>`)}${citedByLabs.map((/** @type {any} */ l) => html`<li><a href="${labHref(p.id, l)}">${labName(l)}</a> <span class="wb-muted">${courseTitle(l.course)}</span></li>`)}${citedByModules.map((/** @type {any} */ m) => html`<li><a href="${moduleHref(p.id, m)}"><code>${m.module}</code> ${m.title}</a> <span class="wb-muted">${courseTitle(m.course)}</span></li>`)}</ul></div>`)}
     ${onward(back, outLink(r.address, W.openDocument))}`;
   return frame(ctx, { screen: 'reference', entry: 'catalog', inside: true, glyph: 'basis', title: referenceLabel(r.id), crumbTitle: referenceCrumb(r.id), body });
 }
@@ -1236,17 +1292,18 @@ export function workedLabPage(ctx) {
     </figure>`;
   };
 
+  /** Beside every Reveal code of a tab, a Reveal flow of its own: the path that code takes through the lab's diagram. */
+  const flows = revealFlows(lab.diagram, `reveal:lab:${lab.id}:${tab}`);
   /**
-   * Reveal code, a native disclosure beside the claim, closed, so code opens in place without a submit or losing a draft.
-   * @param {{code?: string[], references?: string[]}} o @param {string} context
+   * Reveal code, a native disclosure beside the claim, closed, so code opens in place without a submit or losing a draft; with code,
+   * the Reveal flow its pairing declares stands after it.
+   * @param {{code?: string[], references?: string[], flow?: any}} o @param {string} context
    */
-  const reveals = ({ code = [], references: refs = [] }, context) => {
+  const reveals = ({ code = [], references: refs = [], flow }, context) => {
     if (!code.length && !refs.length) return '';
     const label = code.length && refs.length ? X.revealBoth : code.length ? X.revealCode : X.revealStandard;
-    return html`<details class="wb-ls-rationale wb-ls-reveal"><summary>${icon('chev-right', 'wb-i-xs')}<span>${label}<span class="visually-hidden"> ${fill(C.reveal.for, { context })}</span></span></summary><div class="wb-ls-reveal-body">${code.map(codeFigure)}${refs.map((r) => referenceFigure(r))}</div></details>${code.length ? flow(context) : ''}`;
+    return html`<details class="wb-ls-rationale wb-ls-reveal"><summary>${icon('chev-right', 'wb-i-xs')}<span>${label}<span class="visually-hidden"> ${fill(C.reveal.for, { context })}</span></span></summary><div class="wb-ls-reveal-body">${code.map(codeFigure)}${refs.map((r) => referenceFigure(r))}</div></details>${code.length ? flows.flow(flow, context) : ''}`;
   };
-  /** Every Reveal code of the lab opens its diagram beside it. */
-  const flow = pairedFlows({ diagram: lab.diagram }, `reveal:lab:${lab.id}`);
 
   /** What an answer's feedback rests on, by evidence kind. @param {any} a */
   const restsOn = (a) => {
@@ -1343,14 +1400,14 @@ export function workedLabPage(ctx) {
             const n = String(i + 1);
             return html`<li class="${cx('wb-ls-step', r.key && 'wb-ls-step-diverges')}" id="wb-ls-step-${n}">
               <div class="wb-ls-step-h"><a class="wb-ls-step-n wb-ls-step-link" href="#wb-ls-step-${n}" aria-label="${fill(C.lesson.compare.step, { n })}${r.title}">${n}</a><h3>${codeText(r.title)}</h3>${r.key ? html`<span class="wb-pill wb-pill-warn">${X.key}</span>` : ''}</div>
-              <div class="wb-ls-two">${[0, 1].map((k) => html`<div class="wb-ls-track"><p class="wb-ls-meta">${x.lanes[k].title}</p><p>${codeText(r.cells[k])}</p>${reveals({ code: r.code?.[k] ?? [] }, `${r.title}, ${x.lanes[k].title}`)}</div>`)}</div>
+              <div class="wb-ls-two">${[0, 1].map((k) => html`<div class="wb-ls-track"><p class="wb-ls-meta">${x.lanes[k].title}</p><p>${codeText(r.cells[k])}</p>${reveals({ code: r.code?.[k] ?? [], flow: r.flows?.[k] }, `${r.title}, ${x.lanes[k].title}`)}</div>`)}</div>
               ${r.why ? html`<p class="wb-ls-why">${codeText(r.why)}</p>` : ''}
             </li>`;
           })}</ol>
           ${labNote('alert', codeText(x.takeaway), 'warn')}`)}
         ${x.drills ? section(X.drills, html`<p class="wb-ls-instruction"><b>${codeText(x.drills.heading)}.</b> ${codeText(x.drills.instruction)}</p>
           <div class="wb-ls-stack">${x.drills.items.map((/** @type {any} */ dr, /** @type {number} */ i) => disclosure(codeText(dr.title), html`<p>${codeText(dr.text)}</p>
-            ${reveals({ code: dr.code ?? [] }, dr.title)}
+            ${reveals({ code: dr.code ?? [], flow: dr.flow }, dr.title)}
             <div class="wb-ls-panel wb-ls-drill-fields">${x.drills.prompts.map((/** @type {string} */ q, /** @type {number} */ k) => html`<label class="wb-ls-field-label" for="wb-ls-drill-${String(i)}-${String(k)}">${codeText(q)}</label><textarea id="wb-ls-drill-${String(i)}-${String(k)}" rows="2" placeholder="${X.drillAnswer}"></textarea>`)}</div>`,
             { group: 'drill', open: i === 0, meta: String(i + 1) }))}</div>`, X.drillsNote) : ''}
         ${inspector(true)}`;
@@ -1372,7 +1429,7 @@ export function workedLabPage(ctx) {
       return html`${section(X.deliverables, html`<div class="wb-ls-panel wb-ls-stack">${bullets(x.deliverables, true)}${labNote('info', X.handIn)}</div>`)}
         ${section(X.retain, html`<div class="wb-ls-panel"><ul class="wb-ls-retain">${x.retain.map((/** @type {any} */ r) => html`<li>${evidenceTag(r.kind)}${isResult(r.kind) ? noRunTag() : ''}<span>${codeText(r.text)}</span></li>`)}</ul></div>`)}
         ${section(X.notProven, html`<div class="wb-ls-panel">${bullets(x.notProven)}</div>`)}
-        ${section(X.impact, html`<div class="wb-ls-panel wb-ls-stack"><p>${codeText(x.impact)}</p>${labNote('person-required', X.reviewer)}${reveals({ code: x.code ?? [] }, X.impact)}</div>`)}
+        ${section(X.impact, html`<div class="wb-ls-panel wb-ls-stack"><p>${codeText(x.impact)}</p>${labNote('person-required', X.reviewer)}${reveals({ code: x.code ?? [], flow: x.flow }, X.impact)}</div>`)}
         ${section(X.maturity.heading, html`<ol class="wb-ls-ladder" aria-label="${X.maturity.heading}">${levels.map((/** @type {any} */ l, /** @type {number} */ i) => {
           const state = i < standsAt ? 'reached' : i === standsAt ? 'here' : 'not';
           // Only the reached step and the lab's own step are styled; a step not yet reached is the ladder's plain row.
@@ -1389,5 +1446,192 @@ export function workedLabPage(ctx) {
     ? (nextLab ? button(labHref(p.id, nextLab), fill(X.nextLab, { nn: nextLab.number }), true) : button(paths.learningCourse(p.id, course.id), fill(X.backCourse, { course: course.title }), true))
     : near(1);
   const back = tab === 'explore' ? button(paths.learningCourse(p.id, course.id), fill(X.backCourse, { course: course.title })) : near(-1);
-  return frame(ctx, { screen: 'worked-lab', entry: `course:${course.id}`, inside: true, glyph: 'inspect', title: lab.title, crumbTitle: fill(X.crumb, { nn: lab.number }), course, body: html`${header}${bodies[tab]()}${onward(back, forward)}` });
+  return frame(ctx, { screen: 'worked-lab', entry: `course:${course.id}`, inside: true, glyph: 'inspect', title: lab.title, crumbTitle: fill(X.crumb, { nn: lab.number }), course, body: html`${header}${bodies[tab]()}${onward(back, forward)}${flows.template()}` });
+}
+
+/* ------------------------------------------------------------------ a module taught to the authoring standard */
+
+/** The authoring standard's words (content/workbench-learning standard): the governing rule, the six stages, the views, the evidence. @type {any} */
+const STD = C.standard;
+/** A module lesson's words. @type {any} */
+const MW = C.module;
+/** A laboratory's words. @type {any} */
+const LW = C.laboratory;
+/** Every module taught to the authoring standard (content/workbench-learning-module), by its course and module id. @type {Map<string, any>} */
+const moduleById = new Map(learningModules.map((/** @type {any} */ m) => [`${m.course}/${m.module}`, m]));
+/** The module lesson of a course's module, when the module is taught to the standard. @param {string} course @param {string} id */
+const taughtModule = (course, id) => moduleById.get(`${course}/${id}`);
+/** A scenario lesson's anchor on its module page (I02.1 is I02-1). @param {string} id */
+const unitAnchor = (id) => id.replace('.', '-');
+/** A module lesson's address among its course's lessons. @param {string} project @param {any} m */
+const moduleHref = (project, m) => paths.learningLesson(project, m.course, m.slug);
+/** A module's laboratory's address, at a condition when one is named. @param {string} project @param {any} m @param {string} [condition] */
+const laboratoryHref = (project, m, condition) => `${paths.learningLesson(project, m.course, sectionOf(m, 'laboratory').slug)}${condition ? `#condition-${condition}` : ''}`;
+/** A number in a stage's, a view's or a condition's badge. @param {number} n */
+const badge = (n) => html`<span class="wb-ls-badge" aria-hidden="true">${String(n)}</span>`;
+/** Paragraphs whose `spans` are code. @param {readonly string[]} xs */
+const paragraphsOf = (xs) => xs.map((x) => html`<p>${codeText(x)}</p>`);
+/** The sidebar entry and the breadcrumb a module's pages sit under: their course's. @param {any} course */
+const courseFrame = (course) => ({ entry: course.maturity === 'briefs' ? `course:${course.id}` : 'course', inside: true, course });
+
+/**
+ * A module's lesson (designs/sidefx-learning-studio-event-reliability-v06; designs/learning-studio/AUTHORING.md): the governing rule
+ * first, the studio's six stages, the way through the page, then the module's sections by kind in the module's own order, each scenario
+ * lesson taken through the six stages. Every word is the module's (content/workbench-learning-module) or the studio's (content/
+ * workbench-learning standard and module); a module that declares other sections, or orders them otherwise, needs no change here.
+ * @param {PageContext} ctx
+ */
+export function modulePage(ctx) {
+  const d = /** @type {any} */ (ctx.data);
+  const p = d.project;
+  const M = /** @type {any} */ (taughtModule(d.course, d.module));
+  const course = courseById.get(M.course);
+  const lab = sectionOf(M, 'laboratory');
+  const proofs = new Map((sectionOf(M, 'proof')?.obligations ?? []).map((/** @type {any} */ o) => [o.id, o]));
+  const conditions = new Map(lab.conditions.map((/** @type {any} */ c) => [c.id, c]));
+  const B = sectionOf(M, 'boundaries');
+  const lessons = sectionOf(M, 'lessons')?.lessons ?? [];
+  const reference = (/** @type {string} */ id) => html`<li>${textLink(paths.withQuery(paths.learningReference(p.id, id), { from: `course:${M.course}` }), referenceLabel(id))} <span class="wb-muted">${RW.forms[/** @type {any} */ (learningReferences.references.get(id)).form]} · ${/** @type {any} */ (learningReferences.references.get(id)).publisher}</span></li>`;
+  const obligations = (/** @type {string[]} */ ids) => html`<ul class="wb-ls-proof">${ids.map((id) => html`<li><b>${proofs.get(id).name}:</b> ${codeText(proofs.get(id).text)}</li>`)}</ul>`;
+  const label = (/** @type {unknown} */ text) => html`<span class="wb-ls-part-label">${text}</span>`;
+
+  /** One part of a scenario's stage, by its kind. @param {any} x @param {any} l @param {string} key */
+  const part = (x, l, key) => {
+    const id = `wb-ls-${unitAnchor(l.id)}-${key}`;
+    switch (x.kind) {
+      case 'paragraph': return html`<p>${codeText(x.text)}</p>`;
+      case 'labeled': return html`<p>${label(x.label)}${x.label === STD.labels.question ? html`<b>${codeText(x.text)}</b>` : codeText(x.text)}</p>`;
+      case 'exercise': return html`<div class="wb-ls-exercise-part">${x.name ? html`<b>${codeText(x.name)}</b>` : ''}<p>${label(MW.exercise)}${codeText(x.prompt)}</p>
+        <label class="wb-ls-field-label" for="${id}">${MW.predict}</label><textarea id="${id}" rows="2"></textarea>
+        ${reasoning(MW.reveal, html`<div class="wb-ls-stack">${label(MW.expected)}${paragraphsOf(x.expected)}</div>`)}</div>`;
+      case 'proof': return html`<div>${label(MW.proof)}${obligations(x.obligations)}</div>`;
+      case 'mechanics': return html`<div class="wb-ls-gate">${label(STD.gateHeading)}<p>${codeText(M.gate ?? STD.gate)}</p>
+          <label class="wb-ls-field-label" for="${id}">${MW.explain}</label><textarea id="${id}" rows="3"></textarea></div>
+        ${disclosure(fillHtml(MW.mechanics, { title: codeText(x.title) }), html`${paragraphsOf(x.paragraphs)}
+          ${pairs([[MW.satisfies, x.satisfies.map((/** @type {string} */ s) => proofs.get(s).name).join(' · ')], [MW.worked, codeText(x.evidence)]])}
+          ${x.references.length ? html`<ul class="wb-ls-sources">${x.references.map(reference)}</ul>` : ''}`, { id: `realization-${unitAnchor(l.id)}` })}`;
+      case 'laboratory': return html`<div>${label(MW.laboratory)}<p class="wb-ls-inline-links">${x.conditions.map((/** @type {string} */ c) => textLink(laboratoryHref(p.id, M, c), conditions.get(c).condition))}</p></div>`;
+      default: return '';
+    }
+  };
+  /** A scenario lesson taken through the six stages, each numbered with the question it answers. @param {any} l @param {number} i */
+  const scenarioLesson = (l, i) => disclosure(html`<code>${l.id}</code> ${codeText(l.title)}`, html`${l.stages.map((/** @type {any} */ s, /** @type {number} */ n) => {
+    const stage = STD.sequence.find((/** @type {any} */ x) => x.id === s.stage);
+    return html`<section class="wb-ls-stage" data-stage="${s.stage}"><h4 class="wb-ls-stage-h">${badge(n + 1)}${stage.title}<small>${stage.question}</small></h4>
+      <div class="wb-ls-stage-body">${s.parts.map((/** @type {any} */ x, /** @type {number} */ k) => part(x, l, `${n + 1}-${k + 1}`))}</div></section>`;
+  })}`, { id: unitAnchor(l.id), group: 'lessons', open: i === 0, heading: true });
+
+  /** Each section by its kind, under its own heading and anchor. @type {Record<string, (s: any) => unknown>} */
+  const kinds = {
+    question: (s) => html`<p class="wb-ls-question">${codeText(s.text)}</p>${paragraphsOf(s.paragraphs)}
+      ${s.invariant ? html`<h3>${s.invariant.title}</h3><ol class="wb-ls-formula">${s.invariant.terms.map((/** @type {string} */ x) => html`<li>${x}</li>`)}</ol>${paragraphsOf(s.invariant.paragraphs)}` : ''}`,
+    situation: (s) => html`${paragraphsOf(s.paragraphs)}<ul class="wb-ls-distinctions">${s.distinctions.map((/** @type {any} */ x) => html`<li><b>${x.term}</b> ${codeText(x.text)}</li>`)}</ul>${s.closing ? html`<p>${codeText(s.closing)}</p>` : ''}`,
+    boundaries: (s) => html`<div class="wb-out-md table-scroll" tabindex="0" role="region" aria-label="${s.title}"><table class="md-table">
+        <thead><tr><th scope="col">${MW.table.boundary}</th><th scope="col">${MW.table.obligation}</th><th scope="col">${MW.table.dispositions}</th><th scope="col">${MW.table.owner}</th></tr></thead>
+        <tbody>${s.items.map((/** @type {any} */ b) => html`<tr id="boundary-${b.id}"><th scope="row">${b.name}</th><td>${codeText(b.obligation)}</td><td>${b.dispositions.join(', ')}</td><td>${codeText(b.owner)}</td></tr>`)}</tbody>
+      </table></div>
+      <div class="wb-ls-stack">${s.items.map((/** @type {any} */ b) => disclosure(b.name, pairs([[MW.table.input, codeText(b.input)], [MW.table.evidence, codeText(b.evidence)], [MW.table.policy, codeText(b.policy)]]), { group: 'boundaries' }))}</div>
+      ${s.note ? html`<p>${codeText(s.note)}</p>` : ''}
+      ${diagramFigure({ diagram: s.diagram }, `module:${M.module}:${s.id}`)}`,
+    convergence: (s) => html`${paragraphsOf(s.paragraphs)}${flowReveal({ diagram: s.diagram }, `module:${M.module}:${s.id}`, s.title)}`,
+    lessons: (s) => html`${s.intro ? html`<p>${codeText(s.intro)}</p>` : ''}${s.lessons.map(scenarioLesson)}`,
+    views: (s) => {
+      const realization = /** @type {any} */ (learningDiagrams.get(s.realization.diagram)).spec;
+      const contract = /** @type {any} */ (learningDiagrams.get(B.diagram)).spec;
+      const named = (/** @type {any} */ spec, /** @type {string} */ id) => spec.nodes.find((/** @type {any} */ n) => n.id === id).label;
+      return html`${s.intro ? html`<p>${codeText(s.intro)}</p>` : ''}
+        <ol class="wb-ls-views">${STD.views.map((/** @type {any} */ v, /** @type {number} */ n) => html`<li><b>${badge(n + 1)}${v.word}</b><span>${v.explains}</span>${v.id === 'contract' ? textLink(`#${B.id}`, B.title) : v.id === 'execution' ? html`<span class="wb-ls-inline-links">${lessons.map((/** @type {any} */ l) => textLink(`#realization-${unitAnchor(l.id)}`, l.id))}</span>` : ''}</li>`)}</ol>
+        ${disclosure(fill(MW.realization, { view: STD.views[1].word }), html`${diagramFigure({ diagram: s.realization.diagram }, `module:${M.module}:${s.id}`)}
+          <ul class="wb-ls-realizes">${realization.nodes.map((/** @type {any} */ n) => html`<li>${fill(MW.realizes, { node: n.label, boundary: named(contract, s.realization.realizes[n.id]) })}</li>`)}</ul>`, { id: `${s.id}-realization` })}`;
+    },
+    scenario: (s) => html`<div class="wb-ls-panel wb-ls-stack"><p><b>${MW.feature}:</b> ${s.feature}</p><p><b>${MW.scenario}:</b> ${s.name}</p>
+        <ul class="wb-ls-gherkin">${s.steps.map((/** @type {any} */ x) => html`<li><b>${x.keyword}</b> ${codeText(x.text)}</li>`)}</ul></div>${paragraphsOf(s.paragraphs ?? [])}`,
+    laboratory: (s) => html`<p>${codeText(s.lede)}</p>${paragraphsOf(s.paragraphs)}
+      ${label(MW.conditions)}<ol class="wb-ls-list">${s.conditions.map((/** @type {any} */ c) => html`<li>${textLink(laboratoryHref(p.id, M, c.id), c.condition)}</li>`)}</ol>
+      <p>${button(laboratoryHref(p.id, M), MW.openLab, true)}</p>`,
+    proof: (s) => html`${paragraphsOf(s.intro ?? [])}${pairs(s.obligations.map((/** @type {any} */ o) => [o.name, codeText(o.text)]))}${paragraphsOf(s.paragraphs ?? [])}`,
+    text: (s) => html`${paragraphsOf(s.paragraphs)}`,
+    outcome: (s) => html`<div class="wb-ls-panel wb-ls-stack"><p>${codeText(s.text)}</p>${s.measure ? html`<p class="wb-ls-measure">${codeText(s.measure)}</p>` : ''}</div>`,
+  };
+  const toc = [['rule', STD.heading], ['sequence', STD.sequenceHeading], ...M.sections.map((/** @type {any} */ s) => [s.id, s.title])];
+  const body = html`
+    ${head('stages', fill(MW.kicker, { id: M.module, course: course.title }), M.title, codeText(M.principle))}
+    <div class="wb-ls-intro"><section class="wb-ls-panel">${pairs([
+      ...(M.path ? [/** @type {[unknown, unknown]} */ ([MW.path, M.path])] : []),
+      ...(M.caseStudy ? [/** @type {[unknown, unknown]} */ ([MW.caseStudy, textLink(paths.learningCaseStudy(p.id, Q.id), M.caseStudy)])] : []),
+      [MW.principle, codeText(M.principle)],
+    ])}</section></div>
+    ${section(STD.heading, html`<div class="wb-ls-panel wb-ls-stack wb-ls-rule"><p class="wb-ls-rule-text">${codeText(STD.rule)}</p>${paragraphsOf(STD.scope)}</div>`, undefined, 'rule')}
+    ${section(STD.sequenceHeading, html`<div class="wb-ls-stack"><p>${STD.sequenceIntro}</p><ol class="wb-ls-sequence">${STD.sequence.map((/** @type {any} */ s, /** @type {number} */ n) => html`<li><b>${badge(n + 1)}${s.title}</b><small>${s.question}</small></li>`)}</ol></div>`, undefined, 'sequence')}
+    <nav class="wb-ls-panel wb-ls-toc" aria-label="${MW.onThisPage}"><b>${MW.onThisPage}</b>${toc.map(([id, title]) => html`<a href="#${id}">${title}</a>`)}</nav>
+    ${M.sections.map((/** @type {any} */ s) => section(s.title, html`<div class="wb-ls-stack">${kinds[s.kind](s)}</div>`, undefined, s.id))}
+    ${onward(button(paths.learningCourse(p.id, course.id), MW.back), button(laboratoryHref(p.id, M), MW.openLab, true))}`;
+  return frame(ctx, { screen: 'module', ...courseFrame(course), glyph: 'stages', title: M.title, body });
+}
+
+/**
+ * A module's laboratory (designs/sidefx-learning-studio-event-reliability-v06): its circuit of boundaries in the order its fixture
+ * crosses them, and each condition the learner injects, opened by the address's fragment (#condition-<id>), with the receipt its
+ * contracts require: every field with its evidence category, its observed disposition empty because nothing was run. The stylesheet
+ * shows the condition the address names and lights the boundary that decides it, so the page needs no script.
+ * @param {PageContext} ctx
+ */
+export function laboratoryPage(ctx) {
+  const d = /** @type {any} */ (ctx.data);
+  const p = d.project;
+  const M = /** @type {any} */ (taughtModule(d.course, d.module));
+  const course = courseById.get(M.course);
+  const lab = sectionOf(M, 'laboratory');
+  const B = sectionOf(M, 'boundaries');
+  const boundaries = new Map(B.items.map((/** @type {any} */ b) => [b.id, b]));
+  const proofs = new Map((sectionOf(M, 'proof')?.obligations ?? []).map((/** @type {any} */ o) => [o.id, o]));
+  const lessons = new Map((sectionOf(M, 'lessons')?.lessons ?? []).map((/** @type {any} */ l) => [l.id, l]));
+  const categories = new Map(STD.evidence.categories.map((/** @type {any} */ c) => [c.id, c]));
+  const contract = fill(LW.contract, { file: M.source.file, digest: M.source.digest.slice(0, 12) });
+  const none = (/** @type {unknown} */ text) => html`<span class="wb-ls-unrun">${text}</span>`;
+  /** Where the module teaches a condition: a scenario lesson, or a section of the module. @param {string} id */
+  const taught = (id) => {
+    const l = lessons.get(id);
+    const s = M.sections.find((/** @type {any} */ x) => x.id === id);
+    return l ? textLink(`${moduleHref(p.id, M)}#${unitAnchor(l.id)}`, `${l.id} ${l.title}`) : textLink(`${moduleHref(p.id, M)}#${s.id}`, s.title);
+  };
+  /** A condition's receipt, field by field, each with its evidence category. @param {any} c */
+  const receipt = (c) => {
+    const b = boundaries.get(c.boundary);
+    /** @type {Record<string, unknown>} */
+    const values = {
+      obligation: codeText(b.obligation),
+      contract,
+      implementation: none(LW.noImplementation),
+      input: codeText(lab.fixture),
+      condition: c.condition,
+      observation: b.name,
+      expected: html`<b>${c.disposition}</b>`,
+      observed: none(LW.notRun),
+      scope: fill(LW.scope, { boundary: b.name }),
+    };
+    return html`<dl class="wb-ls-receipt">${STD.evidence.receipt.map((/** @type {any} */ f) => html`<div data-field="${f.id}"><dt>${f.word}</dt><dd>${values[f.id]}</dd><dd><span class="wb-tag wb-tag-muted" title="${categories.get(f.category).establishes}">${categories.get(f.category).word}</span></dd></div>`)}</dl>`;
+  };
+  const body = html`
+    ${head('release', fill(LW.kicker, { id: M.module }), lab.title, codeText(lab.lede))}
+    <div class="wb-ls-intro"><section class="wb-ls-panel wb-ls-stack">${pairs([[LW.fixture, codeText(lab.fixture)]])}<p class="wb-note wb-note-quiet">${icon('info', 'wb-i-sm')}<span>${LW.norun}</span></p></section></div>
+    <div class="wb-ls-lab">
+      ${section(LW.circuit, html`<div class="wb-ls-stack"><p>${LW.circuitIntro}</p><ol class="wb-ls-circuit">${B.items.map((/** @type {any} */ b) => html`<li data-boundary="${b.id}"><b>${b.name}</b>${codeText(b.obligation)}</li>`)}</ol></div>`, undefined, 'circuit')}
+      ${section(LW.pick, html`<div class="wb-ls-stack"><ol class="wb-ls-picks">${lab.conditions.map((/** @type {any} */ c, /** @type {number} */ n) => html`<li><a href="#condition-${c.id}" data-condition="${c.id}">${badge(n + 1)}${c.condition}</a></li>`)}</ol>
+        ${lab.conditions.map((/** @type {any} */ c, /** @type {number} */ n) => html`<section class="wb-ls-condition" id="condition-${c.id}" data-condition="${c.id}" aria-labelledby="condition-${c.id}-h"><h3 id="condition-${c.id}-h">${badge(n + 1)}${c.condition}</h3>
+          <ol class="wb-ls-circuit wb-ls-circuit-line" aria-label="${LW.circuit}">${B.items.map((/** @type {any} */ b) => html`<li data-boundary="${b.id}"${b.id === c.boundary ? raw(' aria-current="step"') : ''}><b>${b.name}</b></li>`)}</ol>
+          <p>${LW.prompt}</p><label class="wb-ls-field-label" for="wb-ls-c-${c.id}">${MW.predict}</label><textarea id="wb-ls-c-${c.id}" rows="2"></textarea>
+          ${reasoning(LW.receipt, html`<div class="wb-ls-stack">${pairs([
+            ...(c.question ? [/** @type {[unknown, unknown]} */ ([LW.question, codeText(c.question)])] : []),
+            [LW.observable, html`<b>${codeText(c.observable)}</b>`],
+            [LW.proof, html`<ul class="wb-ls-proof">${c.proof.map((/** @type {string} */ id) => html`<li><b>${proofs.get(id).name}:</b> ${codeText(proofs.get(id).text)}</li>`)}</ul>`],
+            [LW.taught, taught(c.taught)],
+          ])}${receipt(c)}</div>`)}
+        </section>`)}</div>`, undefined, 'conditions')}
+    </div>
+    ${section(STD.successHeading, html`<div class="wb-ls-panel wb-ls-stack"><p class="wb-ls-measure">${codeText(STD.success)}</p>${paragraphsOf(lab.paragraphs)}</div>`, undefined, 'success')}
+    ${section(STD.evidence.heading, html`<ul class="wb-ls-categories">${STD.evidence.categories.map((/** @type {any} */ c) => html`<li><b>${c.word}</b>${c.establishes}</li>`)}</ul>`, undefined, 'categories')}
+    ${disclosure(codeText(lab.realization.title), html`${paragraphsOf(lab.realization.paragraphs)}${lab.realization.references.length ? html`<ul class="wb-ls-sources">${lab.realization.references.map((/** @type {string} */ id) => html`<li>${textLink(paths.withQuery(paths.learningReference(p.id, id), { from: `course:${M.course}` }), referenceLabel(id))}</li>`)}</ul>` : ''}`, { id: 'realization' })}
+    ${onward(button(moduleHref(p.id, M), LW.back), button(paths.learningCourse(p.id, course.id), MW.back))}`;
+  return frame(ctx, { screen: 'laboratory', ...courseFrame(course), glyph: 'release', title: lab.title, body });
 }

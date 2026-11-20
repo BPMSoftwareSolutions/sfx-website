@@ -93,7 +93,8 @@ const views = new Map();
 
 /**
  * What a figure's stage carries for the Spatial view (contracts/workbench/learning-spatial-view): the content box, the groups, the
- * nodes with their entity type, the notes, the edges and each flow's edges, every value from the diagram's layout and its scene.
+ * nodes with their entity type, the notes, the edges and each flow's edges and steps (a fork or a join a step of several), every value from the
+ * diagram's layout and its scene.
  * @param {string} id the diagram @param {string} prefix the drawing's id prefix
  */
 export function spatialView(id, prefix) {
@@ -118,10 +119,54 @@ export function spatialView(id, prefix) {
     nodes: nodes.map((n) => ({ id: n.id, label: n.label, group: n.group.id, object: scene[n.id], box: whole(n.box) })),
     notes: L.notes.map((/** @type {any} */ n) => ({ node: n.node, label: n.label, box: whole(n.box) })),
     edges: L.edges.map((/** @type {any} */ e) => (e.label ? { id: e.id, from: e.from, to: e.to, label: e.label.text } : { id: e.id, from: e.from, to: e.to })),
-    flows: L.flows.map((/** @type {any} */ f, /** @type {number} */ i) => ({ n: i + 1, edges: f.edges })),
+    flows: L.flows.map((/** @type {any} */ f, /** @type {number} */ i) => ({ n: i + 1, edges: f.edges, steps: f.steps })),
   });
   views.set(key, view);
   return view;
+}
+
+/**
+ * The view data as a figure's stage carries it (contracts/workbench/learning-spatial-view): a node names its group, a note its node,
+ * an edge its ends and a flow its edges by their place in the view's own lists, and a flow carries steps only when one of them forks
+ * or joins (one edge a step otherwise). The same view in a fraction of the bytes, so every figure stays within the policy's budget
+ * however many paths its diagram draws (AGENTS.md rule 13). public/js/workbench-spatial.js unpacks it as it loads a figure.
+ * @param {any} view a view spatialView drew
+ */
+export function packView(view) {
+  /** @param {readonly {id: string}[]} xs */
+  const places = (xs) => new Map(xs.map((x, i) => [x.id, i]));
+  const group = places(view.groups);
+  const node = places(view.nodes);
+  const edge = places(view.edges);
+  return {
+    ...view,
+    nodes: view.nodes.map((/** @type {any} */ n) => ({ ...n, group: group.get(n.group) })),
+    notes: view.notes.map((/** @type {any} */ n) => ({ ...n, node: node.get(n.node) })),
+    edges: view.edges.map((/** @type {any} */ e) => ({ ...e, from: node.get(e.from), to: node.get(e.to) })),
+    flows: view.flows.map((/** @type {any} */ f) => (f.steps.some((/** @type {string[]} */ s) => s.length > 1)
+      ? { n: f.n, steps: f.steps.map((/** @type {string[]} */ s) => s.map((id) => edge.get(id))) }
+      : { n: f.n, edges: f.edges.map((/** @type {string} */ id) => edge.get(id)) })),
+  };
+}
+
+/**
+ * A packed view named by id again, every flow with its edges and its steps: what spatialView drew. The crawl reads a page's figures
+ * through it; public/js/workbench-spatial.js does the same as it loads one.
+ * @param {any} packed
+ */
+export function unpackView(packed) {
+  const nodeAt = (/** @type {number} */ i) => packed.nodes[i].id;
+  const edgeAt = (/** @type {number} */ i) => packed.edges[i].id;
+  return {
+    ...packed,
+    nodes: packed.nodes.map((/** @type {any} */ n) => ({ ...n, group: packed.groups[n.group].id })),
+    notes: packed.notes.map((/** @type {any} */ n) => ({ ...n, node: nodeAt(n.node) })),
+    edges: packed.edges.map((/** @type {any} */ e) => ({ ...e, from: nodeAt(e.from), to: nodeAt(e.to) })),
+    flows: packed.flows.map((/** @type {any} */ f) => {
+      const steps = f.steps ? f.steps.map((/** @type {number[]} */ s) => s.map(edgeAt)) : f.edges.map((/** @type {number} */ i) => [edgeAt(i)]);
+      return { n: f.n, edges: steps.flat(), steps };
+    }),
+  };
 }
 
 /* ------------------------------------------------------------------ what a page carries */

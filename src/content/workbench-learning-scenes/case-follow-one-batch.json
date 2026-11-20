@@ -1,13 +1,5 @@
 {
   "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
   "diagram": "case-follow-one-batch",
-  "objects": {
-    "store": "client",
-    "contract": "contract",
-    "admission": "gate",
-    "claim": "database",
-    "partner": "partner",
-    "reconcile": "job",
-    "status": "dashboard"
-  }
+  "objects": { "store": "client", "contract": "contract", "admission": "gate", "claim": "database", "partner": "partner", "reconcile": "job", "status": "dashboard" }
 }

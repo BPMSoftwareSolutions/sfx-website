@@ -1,0 +1,719 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "modernization-governance",
+  "module": "M03",
+  "slug": "m03-platform-products-team-autonomy",
+  "title": "Platform products and team autonomy",
+  "principle": "A platform owns a decision only when evidence shows it removes work, and it carries variation as declared data before it changes its mechanism.",
+  "gate": "Can you say why a golden path that adds six approvals is not cheaper, why a new report field is not automatically a new platform primitive, and why a longer feature list does not show the platform helps, before you open any template or metric? State what each claim needs first. The mechanics then show which obligation each practice satisfies and what proves it worked.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "How does a platform team decide which decisions to own, which variation to carry and whether the platform helps, without forcing every product team into the same shape?",
+      "paragraphs": [
+        "The platform exists to reduce repeat work and cross-team waiting while retaining freedom for legitimate domain differences. Each part of that promise needs its own evidence, and a count of features is not any of it.",
+        "What stays fixed is the platform's mechanism. What varies is carried as configuration, domain meaning or a provider binding, owned by the team that knows it. Only a genuinely new mechanic asks the platform to change itself."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "A product team is about to start its next service. It needs identity, logging, deployment and tests, and the platform team can take some of those decisions on so that the next team repeats less and waits less.",
+        "Another team then asks for something the platform does not do yet, and the platform team has to decide whether that needs a new primitive. Later someone asks whether any of it helped."
+      ],
+      "distinctions": [
+        {
+          "term": "Platform-owned",
+          "text": "does not mean the product team's decisions disappear. Every decision the platform has not taken on stays with the product team."
+        },
+        {
+          "term": "Offered",
+          "text": "does not mean cheaper. A path is cheaper only when it costs fewer steps than the work it replaces."
+        },
+        {
+          "term": "Classified",
+          "text": "does not mean a new primitive. Only a genuinely new mechanic is."
+        },
+        {
+          "term": "Adopted",
+          "text": "does not mean it helped. Adoption is one measure among several."
+        }
+      ],
+      "closing": "Those meanings come from the platform's policies and are expressed through the contract of each boundary."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before choosing the platform's features",
+      "items": [
+        {
+          "id": "platform-ownership",
+          "name": "Platform ownership",
+          "obligation": "Decide which decisions the platform owns and which stay with the product team",
+          "dispositions": [
+            "Platform-owned",
+            "Team-owned",
+            "Needs evidence"
+          ],
+          "owner": "The platform team, for the decisions it takes on; each product team, for the decisions it keeps.",
+          "input": "A decision that repeats across teams, such as identity, logging, deployment or test contracts, with the onboarding journey before and after the platform takes it on.",
+          "evidence": "A before/after task inventory, and a wait-time saving that is measured or explicitly labelled hypothetical.",
+          "policy": "The platform ownership policy: what a decision must show before the platform owns it."
+        },
+        {
+          "id": "golden-path",
+          "name": "Supported path",
+          "obligation": "Offer a supported path that removes work without adding steps",
+          "dispositions": [
+            "Offered",
+            "Reduce steps",
+            "Withdrawn"
+          ],
+          "owner": "The platform team that offers the path.",
+          "input": "A platform-owned decision, with every step, approval and wait a team goes through to use the path.",
+          "evidence": "The path's task inventory compared with the work it replaces, counting every approval and wait.",
+          "policy": "The supported-path policy: a path may not cost more than the work it replaces."
+        },
+        {
+          "id": "change-classification",
+          "name": "Change classification",
+          "obligation": "Classify a requested change as configuration, domain meaning, provider binding or a genuinely new mechanic",
+          "dispositions": [
+            "Configuration",
+            "Domain meaning",
+            "Provider binding",
+            "New mechanic"
+          ],
+          "owner": "The platform team, for the decision tree; each class names its own owner.",
+          "input": "A change a product team asks for, with the supported path it was trying to use.",
+          "evidence": "The decision tree walked for the change, ending in one class and the owner of that class.",
+          "policy": "The change classification policy: the decision tree and the owner of each class."
+        },
+        {
+          "id": "primitive-admission",
+          "name": "New primitive",
+          "obligation": "Admit a new platform primitive only for a change no other class can carry",
+          "dispositions": [
+            "Admitted",
+            "Declined",
+            "Reclassified"
+          ],
+          "owner": "The platform team.",
+          "input": "A change classified as a genuinely new mechanic, with the reason configuration, domain meaning and a provider binding each cannot carry it.",
+          "evidence": "The classification and the reasons the other three classes were ruled out.",
+          "policy": "The primitive admission policy."
+        },
+        {
+          "id": "evaluation",
+          "name": "Platform evaluation",
+          "obligation": "Show whether the platform helps teams ship, with evidence that keeps its measures apart",
+          "dispositions": [
+            "Supported",
+            "Inconclusive",
+            "Contradicted"
+          ],
+          "owner": "The platform team, which owes the evidence for its own claim.",
+          "input": "Adoption, support contacts, repeated work, lead time, change failure rate and developer survey results, each kept as its own measure.",
+          "evidence": "An evaluation plan with a baseline, a sample size and the confounding factors.",
+          "policy": "The platform evaluation policy: which measures count and what a baseline must include."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal state vocabulary. The platform team and the product teams determine the actual vocabulary, owners, thresholds and permitted transitions.",
+      "diagram": "m03-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "M03.1",
+          "unit": "M03.1",
+          "title": "Make the next service cheaper",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which decisions can the platform responsibly own?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "You compare the journey a team takes to onboard a service before and after shared identity, logging, deployment and test contracts exist, and you ask whether the next service is cheaper."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The platform ownership boundary decides which decisions the platform takes on. It owns that call, and the product team keeps every decision the platform has not taken on."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The supported path boundary owns the other half of the promise. A path is only worth offering if it costs less than the work it replaces."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Take on a shared decision only when the before/after task inventory shows the next service gets cheaper."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The disposition of platform ownership supplies the supported path: only a platform-owned decision gets one. The path's own disposition, whether offered, reduce steps or withdrawn, is then the evidence M03.3 evaluates."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Before and after",
+                  "prompt": "List every task a team performs to onboard a service before the platform owns identity, logging, deployment and test contracts, then the tasks that remain. Estimate the wait time each removed task saved.",
+                  "expected": [
+                    "The inventory names the removed and the remaining tasks, and each wait-time saving says whether it was measured or is hypothetical."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Six approvals",
+                  "prompt": "A golden path adds six approvals to perform a simple deployment. Decide whether the path is offered.",
+                  "expected": [
+                    "The path is not offered as it stands. It adds approvals to work it was meant to make cheaper, so its disposition is reduce steps."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "ownership-evidence",
+                    "path-cost"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Shared contracts, templates and the cost of a path",
+                  "satisfies": [
+                    "ownership-evidence",
+                    "path-cost"
+                  ],
+                  "paragraphs": [
+                    "A golden path is a supported route through a recurring task. It is built from shared identity, logging, deployment and test contracts that a new service can use without rebuilding them, and a supported template is how a team starts on it.",
+                    "The mechanism is only as good as the task inventory behind it. Count what a team does by hand, then count what remains once the template runs, including every approval the path adds.",
+                    "The platform spends its team's effort once, and each service that adopts the path saves effort and waiting. That saving is the claim, so it says whether it was measured or is hypothetical."
+                  ],
+                  "evidence": "The inventory lists the tasks the template removes and the approvals it adds, and each wait-time saving says whether it was measured.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "shared-decision-saves-wait",
+                    "saving-without-inventory",
+                    "six-approvals"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to show which decisions the platform owns with a task inventory, and to tell a path that removes work from one that adds approvals."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M03.2",
+          "unit": "M03.2",
+          "title": "Support variation instead of forcing sameness",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "When does a team need a new platform primitive?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A product team asks for a change the platform does not do yet. You decide whether it needs a new mechanic or whether the platform already carries it."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The change classification boundary owns the answer. It walks one decision tree and ends in one of four classes: configuration, domain meaning, provider binding or a genuinely new mechanic. Each class has its own owner, so the classification also says who acts."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Only the last class reaches the new primitive boundary, which owns the decision to admit it."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Classify the requested change, and send only a genuinely new mechanic on to admission."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The classification supplies the next boundary. Configuration, domain meaning and provider binding each stay with their owners, and only a new mechanic becomes the input to primitive admission."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Three owners",
+                  "prompt": "Walk three requested changes through the decision tree: one that sets a value the platform already reads, one that defines what a term means in a team's own domain, and one that binds a different provider to a capability the platform already offers.",
+                  "expected": [
+                    "Each change ends in a different class, with a different owner named for each.",
+                    "None of the three becomes new platform code."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A genuinely new mechanic",
+                  "prompt": "Bring a change that none of those three classes can carry.",
+                  "expected": [
+                    "Only this change reaches primitive admission, with the reason each other class was ruled out."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "One-off code",
+                  "prompt": "A product team asks for a new report field, and the platform team adds one-off code for it. Reclassify the request.",
+                  "expected": [
+                    "The code is declined unless the classification shows that no other class can carry the field. Otherwise the field stays with its class and its owner."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "change-classification",
+                    "primitive-necessity"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Configuration, meaning and bindings as declared data",
+                  "satisfies": [
+                    "change-classification",
+                    "primitive-necessity"
+                  ],
+                  "paragraphs": [
+                    "A platform that keeps its variation in declared data can answer most changes without new code. Configuration sets a value the mechanism already reads. A domain meaning is a definition the owning team writes. A provider binding connects a capability to a different provider.",
+                    "The mechanism stays fixed through all three, which is why each change is cheap and why its owner is clear.",
+                    "A genuinely new mechanic is the only change that needs the mechanism itself to change. It earns admission by showing that the other three classes cannot carry it."
+                  ],
+                  "evidence": "The decision tree's walk for each change names its class and its owner and shows why the earlier branches did not fit. Only a new mechanic carries an admission decision.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "report-field-configuration",
+                    "team-domain-meaning",
+                    "different-provider",
+                    "genuinely-new-mechanic",
+                    "one-off-code"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to classify a change by what has to change and who owns it, and to name the owner of each class."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "M03.3",
+          "unit": "M03.3",
+          "title": "Measure cognitive load and delivery outcomes",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What evidence would show the platform actually helps?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The platform team believes the platform helps. A skeptical colleague asks what would show that teams ship with less effort, and which measures you would choose without mixing them up."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The platform evaluation boundary owns the claim that the platform helps. It admits adoption, support contacts, repeated work, lead time, change failure rate and developer survey results, and it keeps each as its own measure."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A claim that the platform helps needs a baseline, a sample size and the factors that could explain the change in some other way."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Support or withhold the claim that the platform helps, from evidence that keeps its measures apart."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The disposition of evaluation, whether supported, inconclusive or contradicted, returns to platform ownership. A decision the evidence does not support is reconsidered, and the supported path the platform offers follows from that."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Plan the evaluation",
+                  "prompt": "Write an evaluation plan for the platform. Choose which measures answer whether teams ship with less effort, then state the baseline, the sample size and the confounding factors.",
+                  "expected": [
+                    "The plan keeps adoption, support contacts, repeated work, lead time, change failure rate and survey results as separate measures, each with a baseline and a sample size, and it names the confounders."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "More features, more help",
+                  "prompt": "The platform boasts more features, while teams need more help to ship. Say which measures move and what disposition follows.",
+                  "expected": [
+                    "Rising support contacts contradict the claim that the platform helps, however long the feature list is. The disposition is contradicted."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A confounded improvement",
+                  "prompt": "Lead time improves, but the plan names another change that landed over the same period.",
+                  "expected": [
+                    "The disposition is inconclusive until the confounder is separated. The improvement is not attributed to the platform yet."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "outcome-evidence",
+                    "metric-separation"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Baselines, samples and the load on a team",
+                  "satisfies": [
+                    "outcome-evidence",
+                    "metric-separation"
+                  ],
+                  "paragraphs": [
+                    "Adoption tells you how many teams use the platform. It does not tell you whether they ship with less effort. Support contacts and repeated work show how much load teams still carry, lead time and change failure rate describe delivery outcomes, and a developer survey records how teams experience the platform.",
+                    "Each measure answers a different question, so each stays its own measure. Adding them into one score hides which question the evidence answers.",
+                    "A baseline taken before the change gives a later number something to be compared with. A sample sized for the question says how far to trust the comparison, and the confounding factors are whatever else changed over the same period."
+                  ],
+                  "evidence": "The plan states each measure's baseline and sample size, and each result is reported beside the confounders that could explain it.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "features-without-help",
+                    "confounded-lead-time"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to choose measures that answer different questions, and to say what the evidence supports and what it does not."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Respond to a product team's request for a change",
+      "name": "Classify a requested change before building anything",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a product team has asked for a change the platform does not do yet"
+        },
+        {
+          "keyword": "When",
+          "text": "the change is classified by the platform's decision tree"
+        },
+        {
+          "keyword": "Then",
+          "text": "it is carried as configuration, domain meaning or a provider binding, or it is admitted as a genuinely new mechanic"
+        },
+        {
+          "keyword": "And",
+          "text": "the classification names its owner and the evidence it rests on"
+        }
+      ],
+      "paragraphs": [
+        "Each boundary in this module keeps one bounded responsibility and produces a disposition. This scenario ties them together, because only a genuinely new mechanic changes the platform itself."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Platform autonomy laboratory",
+      "slug": "m03-platform-products-team-autonomy-laboratory",
+      "lede": "You run the same boundaries under different conditions and check which disposition each contract requires.",
+      "paragraphs": [
+        "Each condition uses the same boundaries. What varies is the change requested, the evidence, the applicable policy and the disposition the deciding boundary must reach."
+      ],
+      "fixture": "A product team onboards a new service on the platform's supported path, then asks for a change the path does not provide.",
+      "conditions": [
+        {
+          "id": "shared-decision-saves-wait",
+          "condition": "A shared contract removes onboarding tasks",
+          "observable": "The task inventory lists the removed tasks and a wait-time saving that is labelled measured or hypothetical",
+          "boundary": "platform-ownership",
+          "disposition": "Platform-owned",
+          "proof": [
+            "ownership-evidence"
+          ],
+          "taught": "M03.1"
+        },
+        {
+          "id": "saving-without-inventory",
+          "condition": "A saving is claimed without a before/after inventory",
+          "observable": "The decision stays with the product team until the inventory exists",
+          "boundary": "platform-ownership",
+          "disposition": "Needs evidence",
+          "proof": [
+            "ownership-evidence"
+          ],
+          "taught": "M03.1"
+        },
+        {
+          "id": "six-approvals",
+          "condition": "The path adds six approvals to a simple deployment",
+          "observable": "The path costs more than the work it replaces, and it is not offered as it stands",
+          "boundary": "golden-path",
+          "disposition": "Reduce steps",
+          "proof": [
+            "path-cost"
+          ],
+          "taught": "M03.1"
+        },
+        {
+          "id": "report-field-configuration",
+          "condition": "A team needs a report field the platform can carry as declared data",
+          "observable": "The field is declared with its owner, and no platform code changes",
+          "boundary": "change-classification",
+          "disposition": "Configuration",
+          "proof": [
+            "change-classification"
+          ],
+          "taught": "M03.2"
+        },
+        {
+          "id": "team-domain-meaning",
+          "condition": "A team needs a term whose meaning belongs to its own domain",
+          "observable": "The requesting team owns the definition, and the platform adds no mechanism",
+          "boundary": "change-classification",
+          "disposition": "Domain meaning",
+          "proof": [
+            "change-classification"
+          ],
+          "taught": "M03.2"
+        },
+        {
+          "id": "different-provider",
+          "condition": "A team needs a different provider behind a capability the platform offers",
+          "observable": "A binding is declared and its owner is named, and the platform's mechanism is unchanged",
+          "boundary": "change-classification",
+          "disposition": "Provider binding",
+          "proof": [
+            "change-classification"
+          ],
+          "taught": "M03.2"
+        },
+        {
+          "id": "genuinely-new-mechanic",
+          "condition": "No configuration, meaning or binding can carry the change",
+          "observable": "The reasons the other three classes were ruled out are recorded with the admission decision",
+          "boundary": "primitive-admission",
+          "disposition": "Admitted",
+          "proof": [
+            "primitive-necessity"
+          ],
+          "taught": "M03.2"
+        },
+        {
+          "id": "one-off-code",
+          "condition": "The platform team adds one-off code for each new report field",
+          "observable": "The request returns for reclassification instead of becoming platform code",
+          "boundary": "primitive-admission",
+          "disposition": "Reclassified",
+          "proof": [
+            "primitive-necessity",
+            "change-classification"
+          ],
+          "taught": "M03.2"
+        },
+        {
+          "id": "features-without-help",
+          "condition": "The platform adds features while teams need more help to ship",
+          "observable": "Support contacts are reported on their own, and they contradict the claim that the platform helps",
+          "boundary": "evaluation",
+          "disposition": "Contradicted",
+          "proof": [
+            "outcome-evidence",
+            "metric-separation"
+          ],
+          "taught": "M03.3"
+        },
+        {
+          "id": "confounded-lead-time",
+          "condition": "Lead time improves while another change landed in the same period",
+          "observable": "The confounder is named beside the result, and no improvement is attributed to the platform yet",
+          "boundary": "evaluation",
+          "disposition": "Inconclusive",
+          "proof": [
+            "outcome-evidence"
+          ],
+          "taught": "M03.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is something you set up on purpose in a working platform: a path with extra approvals, a request for a field, a feature added while support contacts rise. Then you watch which boundary decides it and which evidence it needs.",
+          "Nothing is run here. A receipt's observed disposition stays empty until a run fills it."
+        ],
+        "references": []
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect the declared owner, the evidence and the disposition behind each claim about the platform.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "ownership-evidence",
+          "name": "Ownership evidence",
+          "text": "The platform owns a decision only when a before/after task inventory shows the next service gets cheaper, and each wait-time saving is measured or labelled hypothetical."
+        },
+        {
+          "id": "path-cost",
+          "name": "Path cost",
+          "text": "A supported path does not ask for more steps, approvals or waits than the work it replaces."
+        },
+        {
+          "id": "change-classification",
+          "name": "Change classification",
+          "text": "Every requested change ends in one class, configuration, domain meaning, provider binding or new mechanic, and the class names its owner."
+        },
+        {
+          "id": "primitive-necessity",
+          "name": "Primitive necessity",
+          "text": "A new platform primitive is admitted only when no other class can carry the change."
+        },
+        {
+          "id": "outcome-evidence",
+          "name": "Outcome evidence",
+          "text": "A claim that the platform helps rests on a baseline, a sample size and the named confounding factors."
+        },
+        {
+          "id": "metric-separation",
+          "name": "Metric separation",
+          "text": "Adoption, support contacts, repeated work, lead time, change failure rate and survey results are reported as separate measures, never conflated."
+        }
+      ],
+      "paragraphs": [
+        "A task inventory, a decision tree and an evaluation plan are the evidence these contracts ask for. A saving labelled hypothetical stays hypothetical until a run observes it, and a declared requirement is never a measurement."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every request will fit the decision tree the first time. When one does not, the platform team reclassifies it and decides how the platform should respond.",
+        "That response might be a new setting, a clearer domain definition, a new provider binding or, rarely, a new primitive. Each follows the same lifecycle: revise the applicable declaration, verify the change, admit the new version and release it under the approved policy.",
+        "The platform's ownership decisions are revisited the same way, whenever evaluation does not support them. A genuinely new mechanic may need platform engineering, but ordinary variation between product teams should not."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can recommend which decisions a platform should own, classify a requested change by what has to change and who owns it, and show with a baseline-backed plan whether the platform helps teams ship, so that repeat work and cross-team waiting fall while legitimate domain differences stay free.",
+      "measure": "The measure of success is not how many features the platform has. It is whether the evidence shows the next service is cheaper to ship and the teams keep the freedom their domains need."
+    }
+  ]
+}

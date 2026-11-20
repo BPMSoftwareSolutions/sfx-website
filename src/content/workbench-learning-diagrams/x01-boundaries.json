@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "x01-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["X01.1", "X01.2", "X01.3"]
+  },
+  "title": "A Settlement Rule in Java and C#",
+  "subtitle": ["Claim", "Authority", "Compare"],
+  "groups": [
+    { "id": "commit", "label": "Request, commit, send", "icon": "lock", "nodes": ["user", "claim", "send"], "means": "category" },
+    { "id": "background", "label": "Background work", "icon": "clock", "nodes": ["task", "authority"], "means": "category" },
+    { "id": "compare", "label": "Compare, then optimize", "icon": "scale", "nodes": ["parity", "performance"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "user", "label": "User request", "icon": "user", "at": [0, 0] },
+    { "id": "claim", "label": "Local claim", "icon": "database", "tone": "violet", "at": [0, 1] },
+    { "id": "send", "label": "Partner send", "icon": "globe", "at": [0, 2] },
+    { "id": "task", "label": "Scheduled task", "icon": "clock", "at": [1, 0] },
+    { "id": "authority", "label": "Task authority", "icon": "key", "at": [1, 1] },
+    { "id": "parity", "label": "Outcome parity", "icon": "scale", "at": [1, 2] },
+    { "id": "performance", "label": "Performance", "icon": "gauge", "at": [1, 3] }
+  ],
+  "edges": [
+    { "id": "submit", "from": "user", "to": "claim", "means": "invocation" },
+    { "id": "commit", "from": "claim", "to": "send", "means": "invocation" },
+    { "id": "enqueue", "from": "user", "to": "task", "means": "event" },
+    { "id": "authorize", "from": "task", "to": "authority", "means": "dependency" },
+    { "id": "admit", "from": "authority", "to": "claim", "means": "invocation" },
+    { "id": "observe", "from": "send", "to": "parity", "means": "evidence" },
+    { "id": "measure", "from": "parity", "to": "performance", "means": "dependency" }
+  ],
+  "notes": [
+    { "node": "authority", "label": "still authorized?", "icon": "x-circle" },
+    { "node": "parity", "label": "same corpus, both languages", "icon": "check-circle" }
+  ],
+  "flows": [
+    { "id": "x01-1", "label": "X01.1 Same obligation, different transaction syntax", "unit": "X01.1", "edges": ["submit", "commit"] },
+    { "id": "x01-2", "label": "X01.2 Identity across request and background work", "unit": "X01.2", "edges": ["enqueue", "authorize", "admit"] },
+    { "id": "x01-3", "label": "X01.3 Compare first, then optimize", "unit": "X01.3", "edges": ["observe", "measure"] }
+  ]
+}

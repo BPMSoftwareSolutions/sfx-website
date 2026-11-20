@@ -1,0 +1,812 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "spring-bootcamp",
+  "module": "02",
+  "slug": "spring-mvc-presentation-contracts",
+  "title": "Spring MVC and presentation contracts",
+  "principle": "Each layer of the web flow owns one decision, and no layer claims more than its evidence shows.",
+  "gate": "Can you explain why a redirect to a rendered page does not show that the Host admitted an approval, before you know what a controller, a model or MockMvc is? Explain which boundary owns each decision and what evidence supports it. Then the mechanics show where the code makes that decision.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "When a user approves a request in the web app, where is each decision made: in the controller that receives it, in the service that owns the rule, or in the page that shows the result?",
+      "paragraphs": [
+        "The answer begins with the contract each layer keeps, not with the framework annotations.",
+        "A web flow crosses several boundaries. The controller handles the request, the service admits the values and owns what a result means, the Host admits the request, and the renderer shows the result.",
+        "Each boundary has an obligation, an input it admits and the evidence that permits its disposition. A layer that claims more than its own evidence supports has taken over another boundary's decision."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The business situation",
+      "paragraphs": [
+        "A user approves a staged request in the Workbench web app. The browser sends a POST, the server redirects, and the browser follows the redirect with a GET. Behind that exchange the service checks the submitted values, the app saves a request, and the Host admits or refuses it.",
+        "The web and desktop clients share one service, so the rules they share must stay in the service that owns them. The web layer decides how requests arrive and how results look. It does not decide what they mean."
+      ],
+      "distinctions": [
+        {
+          "term": "Redirected",
+          "text": "does not mean the Host admitted the approval."
+        },
+        {
+          "term": "Passed the shape check",
+          "text": "does not mean the value survives conversion to the shared wire representation."
+        },
+        {
+          "term": "Rendered",
+          "text": "does not mean fulfilled. A page can show NOT_FULFILLED correctly."
+        },
+        {
+          "term": "Request-level test passed",
+          "text": "does not prove commit order or what went over the wire."
+        }
+      ],
+      "closing": "Each meaning comes from the contract of the boundary that owns the claim."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before reading the code",
+      "items": [
+        {
+          "id": "request",
+          "name": "Request handling",
+          "obligation": "Receive the request, call the service and shape the response",
+          "dispositions": [
+            "Handed to the service",
+            "redirected",
+            "refused"
+          ],
+          "owner": "`WorkbenchController`, for the web flow.",
+          "input": "An HTTP request from a browser: its verb, its address and the values it submits.",
+          "evidence": "The recorded HTTP verbs, the service calls the controller made and the redirect it returned.",
+          "policy": "The web flow's routing and security checks, which hold no approval rule."
+        },
+        {
+          "id": "admission",
+          "name": "Contract admission",
+          "obligation": "Admit a value only when the shared contract holds, before any effect",
+          "dispositions": [
+            "Admitted",
+            "rejected"
+          ],
+          "owner": "`WorkbenchService`, the shared consumer boundary that every adapter calls.",
+          "input": "A submitted value, such as a number, in its original form.",
+          "evidence": "The original number, its canonical bytes and the parsed value, compared.",
+          "policy": "The shared wire representation's contract, checked before the app stores or sends anything."
+        },
+        {
+          "id": "host",
+          "name": "Host admission",
+          "obligation": "Admit or refuse the request the service sends",
+          "dispositions": [
+            "Admitted",
+            "refused"
+          ],
+          "owner": "The Host, reached through `HostGateway`.",
+          "input": "A request the service sent after it passed its own checks.",
+          "evidence": "A recorded Host admission for the request, or the record's absence of one.",
+          "policy": "The Host's admission contract."
+        },
+        {
+          "id": "outcome",
+          "name": "Execution outcome",
+          "obligation": "Decide what a result means",
+          "dispositions": [
+            "Fulfilled",
+            "NOT_FULFILLED"
+          ],
+          "owner": "The service that produced the result.",
+          "input": "The result of the work, from the Host's admission and the service's own checks.",
+          "evidence": "The outcome the service returned, which no later layer may change.",
+          "policy": "The service's rule for what each result means."
+        },
+        {
+          "id": "presentation",
+          "name": "HTML presentation",
+          "obligation": "Show a result as the user reads it, without changing what it means",
+          "dispositions": [
+            "Escaped as text",
+            "shown unchanged"
+          ],
+          "owner": "The HTML renderer in the web layer.",
+          "input": "A model carrying text and a status from the service.",
+          "evidence": "The rendered DOM: markup-like text shown as plain text and the status shown as given.",
+          "policy": "The presentation contract: escape text and display the status unchanged."
+        },
+        {
+          "id": "verification",
+          "name": "Request-level verification",
+          "obligation": "Claim only what a request-level test can observe",
+          "dispositions": [
+            "Established",
+            "Needs database test",
+            "Needs HTTP fixture"
+          ],
+          "owner": "The web layer's tests, in `WebJourneyTest`.",
+          "input": "A request sent to the controller by MockMvc.",
+          "evidence": "Assertions on CSRF handling, the redirect URL, the model data and the service arguments.",
+          "policy": "A test claims only what its level can observe."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal state vocabulary. The service and the Host declare the actual vocabulary, obligations and permitted transitions.",
+      "diagram": "spring-02-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "02.1",
+          "unit": "02.1",
+          "title": "Controller, model and redirect",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "When a user reloads after approving a request, which calls run, and what still protects the API if someone sends the POST again?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A user reloads the result of approving a request after the server redirects. The browser sent a POST, the server answered with a redirect, and the browser followed it with a GET."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The controller owns the request. It receives the POST, calls the service, fills the model the page needs and returns the redirect. The service owns the approval rule, and the Host owns its admission of the request."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Because the rule lives in the service, changing an approval rule does not mean rewriting the web flow. The evidence the contract requires is the record of HTTP verbs, service calls and Host admissions for each request."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Keep request handling in the controller, and let the service's call and the Host's admission decide what the approval means."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The controller's hand-off supplies the service's input. The service's result and the Host admission it records supply the model that the next GET renders."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Trace one approval",
+                  "prompt": "Approve a request and record the HTTP verbs, the service calls and the Host admissions for the POST, the redirect and the GET.",
+                  "expected": [
+                    "The record lists the POST, the redirect and the GET in order, with the service calls and Host admissions that ran for each request."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Repeat the POST",
+                  "prompt": "Send the POST again with the same reviewed version.",
+                  "expected": [
+                    "The repeated POST appears in the record with its own service calls and Host admissions. What protects the API is named from that record, not assumed from the redirect."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "request-ownership",
+                    "repeat-protection"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Where the controller hands off",
+                  "satisfies": [
+                    "request-ownership",
+                    "repeat-protection"
+                  ],
+                  "paragraphs": [
+                    "Read `src/main/java/com/sidefx/consumer/web/WorkbenchController.java` in `BPMSoftwareSolutions/sfx-springboot` at revision `607713693aaf1c1b07edf671294db7158c9dafbd`. Find the handler for the approval POST, the call it makes on the service, the model it fills and the redirect it returns.",
+                    "A redirect answers the POST with an instruction to fetch another address. A reload then repeats the GET, not the POST. That is why the repeated POST in the second exercise is a separate request that you send yourself, and it is checked again."
+                  ],
+                  "evidence": "The record shows the verbs in order, with the approval's service calls and Host admissions attached to the POST requests.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "repeat-post"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to trace one approval through the POST, the redirect and the GET, and to name from the record what protects the API when the POST is sent again."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "02.2",
+          "unit": "02.2",
+          "title": "Contract admission before delivery",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which checks must pass before a user can approve, and which checks apply to the request the app saves?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A submitted number passes the JSON shape check, but converting it to the shared wire representation changes its value. The shape check alone cannot say that the value the user sent is the value that would travel."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The service owns the check. It sits in the shared consumer boundary, before any effect, so every adapter applies the same rule."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The admissible input is a number that survives the conversion exactly. The evidence is the original number, its canonical bytes and the parsed value, compared. Name the checks a user's approval requires and the checks that apply to the saved request before you run anything."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Reject a value that the conversion would change before any effect, and admit one that it preserves."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "An admitted number goes on to the Host admission. A rejected one ends at the service, so the Host receives no admission."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "A number that survives",
+                  "prompt": "Submit a number that survives conversion exactly. Compare the original number, the canonical bytes and the parsed value, and predict what staging returns before you run it.",
+                  "expected": [
+                    "The three forms agree, so the request is admitted and goes on toward the Host."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "A number that loses precision",
+                  "prompt": "Submit a number that loses precision in the conversion. Predict what staging returns, then confirm that the Host gets no admission.",
+                  "expected": [
+                    "The forms disagree, staging rejects the request, and the record shows no Host admission for it."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "admission-before-effect"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Where the service checks the number",
+                  "satisfies": [
+                    "admission-before-effect"
+                  ],
+                  "paragraphs": [
+                    "Read `src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java` at the same revision. Find the check that runs before the service stores or sends anything.",
+                    "A shape check asks whether a value has the right form. This check asks a different question: whether the value that would travel is the value that was sent. Compare the original number, the canonical bytes and the parsed value to see where they part."
+                  ],
+                  "evidence": "A rejected number leaves no Host admission in the record, and an exact number's request goes on to the Host.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "exact-number",
+                    "lossy-number"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to explain why the shape check is not enough, and to show from the record that nothing reached the Host when the value was refused."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "02.3",
+          "unit": "02.3",
+          "title": "HTML rendering vs domain execution",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Which text should the renderer escape, and which status should it display unchanged?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "An output contains a valid string that looks like markup. A separate output says its objective was unfulfilled."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The renderer owns how text appears. It escapes text, so a string that looks like markup is shown as plain text. The service owns what the result means, so the status NOT_FULFILLED is displayed unchanged."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The evidence for the first claim is the DOM. The evidence for the second is a separate assertion on the outcome. One assertion cannot stand in for the other."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Present a result without changing what it means."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The service's outcome supplies the model. The model supplies the renderer, and the renderer supplies the page the browser shows. A view can change how a result looks while the service still owns what the result means."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Markup shown as text",
+                  "prompt": "Render an output that contains a valid string that looks like markup. Check the DOM.",
+                  "expected": [
+                    "The DOM displays the markup as plain text."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "An unfulfilled outcome",
+                  "prompt": "In a separate assertion, check the outcome of the output whose objective was unfulfilled.",
+                  "expected": [
+                    "The outcome stays NOT_FULFILLED, and the page displays it as the service decided."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Find the decision",
+                  "prompt": "Find the code that decided what the result means.",
+                  "expected": [
+                    "You can point to the service code that produced the outcome, and show that the controller and the renderer only pass it on."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "presentation-fidelity"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "What the controller passes on and the test asserts",
+                  "satisfies": [
+                    "presentation-fidelity"
+                  ],
+                  "paragraphs": [
+                    "Read `WorkbenchController.java` and `src/test/java/com/sidefx/consumer/web/WebJourneyTest.java` at the same revision. Find where the controller puts the result into the model, and the assertions in the test that read the rendered page.",
+                    "Keep the two assertions apart. One looks at the DOM for the escaped text. The other looks at the outcome, so a presentation change cannot hide a change in what the service decided."
+                  ],
+                  "evidence": "The DOM assertion and the outcome assertion each pass on their own, and neither depends on the other.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "markup-text",
+                    "unfulfilled-outcome"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to say which layer decides how a result looks and which decides what it means, and to support each with its own assertion."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "02.4",
+          "unit": "02.4",
+          "title": "MockMvc across boundaries",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What can a request-level test claim about the approve controller, and which claims need other evidence?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The approve controller returns a successful redirect even though several different downstream histories are possible."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "A request-level test shows how the web layer routes a request, fills the model, applies security checks and handles errors. It owns those claims and no others."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Commit order and what went over the wire belong to other evidence. A database test or an HTTP fixture supports them. The redirect is the same whichever downstream history happened."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Claim at each level only what that level observes, and name the test that would support the rest."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The request-level result supplies the web-layer claim. Commit order and wire content are the next claims, and each needs its own test."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "What MockMvc can assert",
+                  "prompt": "Use MockMvc to assert CSRF handling, the redirect URL and the service arguments.",
+                  "expected": [
+                    "The assertions cover routing, CSRF handling, the redirect URL and the service arguments, and they say nothing about what the database committed or what the Host received."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Name the other tests",
+                  "prompt": "Name the tests that would verify commit order and what went over the wire.",
+                  "expected": [
+                    "A database test supports the claim about commit order, and an HTTP fixture supports the claim about what went over the wire."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "test-claim-scope"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "What the request-level test reaches",
+                  "satisfies": [
+                    "test-claim-scope"
+                  ],
+                  "paragraphs": [
+                    "Read `src/test/java/com/sidefx/consumer/web/WebJourneyTest.java` at the same revision. List what each assertion observes: the routing, the model data, the CSRF handling, the redirect URL and the arguments the service received.",
+                    "Then list what none of them observes. The service call is the edge of the test's view, so the order of the commit and the bytes sent to the Host stay outside it."
+                  ],
+                  "evidence": "Every assertion in the test maps to a claim the web layer owns, and the list of unobserved claims names a database test and an HTTP fixture.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "request-level-claims",
+                    "commit-order",
+                    "wire-content"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "The ability to separate what a request-level test establishes from what needs a database test or an HTTP fixture."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "spring-module-02",
+        "realizes": {
+          "browser": "browser",
+          "controller": "request",
+          "service": "admission",
+          "gateway": "host",
+          "host": "host",
+          "database": "admission",
+          "model": "outcome",
+          "renderer": "presentation"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Approve a request from the web page",
+      "name": "Keep what the page shows apart from what the service decided",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a staged request at a reviewed version and an authorized session"
+        },
+        {
+          "keyword": "When",
+          "text": "the user approves it and the browser follows the redirect"
+        },
+        {
+          "keyword": "Then",
+          "text": "the record shows the POST, the redirect, the GET, each service call and each Host admission"
+        },
+        {
+          "keyword": "And",
+          "text": "the page shows the outcome the service decided, with any markup-like text displayed as plain text"
+        }
+      ],
+      "paragraphs": [
+        "Each scenario lesson takes one step of this flow. The first reads the record, the second checks the value before it travels, the third separates the page from the outcome, and the fourth says what a request-level test may claim."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "Interactive web-flow laboratory",
+      "slug": "spring-mvc-presentation-contracts-laboratory",
+      "lede": "You run the same approval under different conditions to see which boundary decides each one.",
+      "paragraphs": [
+        "Each condition uses the same web flow. What varies is the input, the boundary that decides it and the evidence that supports the conclusion.",
+        "A condition passes when the boundary produced the disposition its contract requires and the evidence supports that conclusion. A refusal or a request-level claim that stops short of the database can be the correct result."
+      ],
+      "fixture": "A staged request at a reviewed version, approved from the web page by an authorized session.",
+      "conditions": [
+        {
+          "id": "repeat-post",
+          "condition": "The same POST is sent again with the same reviewed version",
+          "observable": "The repeat has its own service calls and Host admissions in the record, and it is not accepted as a second approval",
+          "boundary": "host",
+          "disposition": "refused",
+          "proof": [
+            "repeat-protection",
+            "request-ownership"
+          ],
+          "taught": "02.1"
+        },
+        {
+          "id": "exact-number",
+          "condition": "A number survives conversion exactly",
+          "observable": "The original number, the canonical bytes and the parsed value agree, and the request is admitted",
+          "boundary": "admission",
+          "disposition": "Admitted",
+          "proof": [
+            "admission-before-effect"
+          ],
+          "taught": "02.2"
+        },
+        {
+          "id": "lossy-number",
+          "condition": "A number loses precision in conversion",
+          "observable": "Staging rejects the request, and the record shows no Host admission for it",
+          "boundary": "admission",
+          "disposition": "rejected",
+          "proof": [
+            "admission-before-effect"
+          ],
+          "taught": "02.2"
+        },
+        {
+          "id": "markup-text",
+          "condition": "An output contains a valid string that looks like markup",
+          "observable": "The DOM displays the markup as plain text",
+          "boundary": "presentation",
+          "disposition": "Escaped as text",
+          "proof": [
+            "presentation-fidelity"
+          ],
+          "taught": "02.3"
+        },
+        {
+          "id": "unfulfilled-outcome",
+          "condition": "An output says its objective was unfulfilled",
+          "observable": "The outcome stays NOT_FULFILLED, and the page displays it as the service decided",
+          "boundary": "outcome",
+          "disposition": "NOT_FULFILLED",
+          "proof": [
+            "presentation-fidelity"
+          ],
+          "taught": "02.3"
+        },
+        {
+          "id": "request-level-claims",
+          "condition": "MockMvc drives the approve controller",
+          "observable": "CSRF handling, the redirect URL and the service arguments are asserted, and no more is claimed",
+          "boundary": "verification",
+          "disposition": "Established",
+          "proof": [
+            "test-claim-scope",
+            "request-ownership"
+          ],
+          "taught": "02.4"
+        },
+        {
+          "id": "commit-order",
+          "condition": "The redirect is successful but the commit order is unknown",
+          "observable": "The claim about commit order is named as one for a database test",
+          "boundary": "verification",
+          "disposition": "Needs database test",
+          "proof": [
+            "test-claim-scope"
+          ],
+          "taught": "02.4"
+        },
+        {
+          "id": "wire-content",
+          "condition": "The redirect is successful but what went over the wire is unknown",
+          "observable": "The claim about what went over the wire is named as one for an HTTP fixture",
+          "boundary": "verification",
+          "disposition": "Needs HTTP fixture",
+          "proof": [
+            "test-claim-scope"
+          ],
+          "taught": "02.4"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "Each condition is an input you choose on purpose. Send the same POST twice, submit a number that survives conversion and one that does not, render an output with a markup-like string and one that says NOT_FULFILLED, then run the MockMvc assertions.",
+          "For each one, watch which boundary decides it and what the record, the DOM or the assertion shows."
+        ],
+        "references": []
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to point to the record, the assertion or the source that supports each claim about the web flow.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "request-ownership",
+          "name": "Request ownership",
+          "text": "The controller receives the request, calls the service and fills the model, and holds no approval rule."
+        },
+        {
+          "id": "repeat-protection",
+          "name": "Repeat protection",
+          "text": "A repeated POST is checked again, and a redirect is never taken as evidence that the Host admitted it."
+        },
+        {
+          "id": "admission-before-effect",
+          "name": "Admission before effect",
+          "text": "A value is checked in the shared boundary before any effect, and a rejected value reaches no Host admission."
+        },
+        {
+          "id": "presentation-fidelity",
+          "name": "Presentation fidelity",
+          "text": "The renderer shows text as text and the status as the service decided it."
+        },
+        {
+          "id": "test-claim-scope",
+          "name": "Test claim scope",
+          "text": "A test claims only what its level can observe, and names the evidence that would support the rest."
+        }
+      ],
+      "paragraphs": [
+        "Each lesson's evidence part says which of these it exercises. The source readings show what the code at the identified revision does. The test assertions show what a test is designed to evaluate. Neither one is a record of a run until you run it."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "Not every change will be anticipated. When one arrives, first decide which boundary owns it.",
+        "A new approval rule belongs to the service, so the web flow does not change. A new way to display a result belongs to the renderer, and the status it shows stays as the service decided it. A new claim belongs to a test at the level that can observe it.",
+        "Then revise that boundary's contract and the exercise that shows it, and run the checks the change can affect. Because the rules live in the service, the web and desktop clients pick up the change together."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can follow Spring MVC from request binding to the rendered response, and say for each step which boundary owns it and what evidence supports the claim. The rules shared by web and desktop stay in the service that owns them.",
+      "measure": "The measure of success is not that the page renders. It is that every claim about the request is made at the boundary that owns it, with evidence you can point to."
+    }
+  ]
+}

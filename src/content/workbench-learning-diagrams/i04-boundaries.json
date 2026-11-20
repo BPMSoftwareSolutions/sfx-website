@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "i04-boundaries",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": ["I04.1", "I04.2", "I04.3"]
+  },
+  "title": "A Batch Approval Across Its Boundaries",
+  "subtitle": ["Sign in", "Redeem the code", "Call the API"],
+  "groups": [
+    { "id": "sign-in-group", "label": "Sign in and redeem the code", "icon": "lock", "nodes": ["user", "sign-in", "code-binding", "client"], "means": "category" },
+    { "id": "api-group", "label": "Call the API", "icon": "layers", "nodes": ["gateway-check", "domain-decision", "batch"], "means": "category" }
+  ],
+  "nodes": [
+    { "id": "user", "label": "User", "icon": "user", "at": [0, 0] },
+    { "id": "sign-in", "label": "Sign-in", "icon": "shield-lock", "at": [0, 1] },
+    { "id": "code-binding", "label": "Code binding", "icon": "key", "at": [0, 2] },
+    { "id": "client", "label": "Client", "icon": "browser", "at": [0, 3] },
+    { "id": "gateway-check", "label": "Gateway token check", "icon": "nodes", "at": [1, 3] },
+    { "id": "domain-decision", "label": "Domain authorization", "icon": "shield-check", "at": [1, 2] },
+    { "id": "batch", "label": "Batch state", "icon": "database", "tone": "violet", "at": [1, 1] }
+  ],
+  "edges": [
+    { "id": "sign-in", "from": "user", "to": "sign-in", "means": "invocation" },
+    { "id": "code", "from": "sign-in", "to": "code-binding", "means": "return" },
+    { "id": "tokens", "from": "code-binding", "to": "client", "means": "return" },
+    { "id": "present", "from": "client", "to": "gateway-check", "label": { "text": "API bearer token", "icon": "key" }, "means": "invocation" },
+    { "id": "forward", "from": "gateway-check", "to": "domain-decision", "means": "invocation" },
+    { "id": "approve", "from": "domain-decision", "to": "batch", "means": "invocation" }
+  ],
+  "notes": [
+    { "node": "code-binding", "label": "code bound to this transaction", "icon": "lock" },
+    { "node": "gateway-check", "label": "token checks", "icon": "shield-check" },
+    { "node": "domain-decision", "label": "role and ownership decisions", "icon": "key" }
+  ],
+  "flows": [
+    { "id": "i04-1", "label": "I04.1 Who authenticated, and who may act?", "unit": "I04.1", "edges": ["sign-in", "code", "tokens", "present", "forward", "approve"] },
+    { "id": "i04-2", "label": "I04.2 Protect the code flow", "unit": "I04.2", "edges": ["sign-in", "code", "tokens"] },
+    { "id": "i04-3", "label": "I04.3 Who validates the token?", "unit": "I04.3", "edges": ["present", "forward", "approve"] }
+  ]
+}

@@ -1,14 +1,5 @@
 {
   "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
   "diagram": "module-r02",
-  "objects": {
-    "threads": "worker",
-    "code": "source",
-    "heap": "memory",
-    "gc": "job",
-    "thread-dump": "snapshot",
-    "spans": "telemetry",
-    "heap-dump": "snapshot",
-    "store": "bucket"
-  }
+  "objects": { "threads": "worker", "code": "source", "heap": "memory", "gc": "job", "thread-dump": "snapshot", "spans": "telemetry", "heap-dump": "snapshot", "store": "bucket" }
 }

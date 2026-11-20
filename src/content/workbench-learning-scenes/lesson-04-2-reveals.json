@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "lesson-04-2-reveals",
+  "objects": { "adapter": "adapter", "proxy": "interceptor", "service": "service", "gateway": "connector", "tx-result": "transaction", "tx-claim": "transaction", "tx-rival": "transaction", "host": "cloud", "database": "database" }
+}

@@ -2,13 +2,15 @@
   "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
   "id": "module-i05",
   "kind": "teaching-example",
-  "derivedFrom": { "units": ["I05.1", "I05.2", "I05.3"] },
+  "derivedFrom": {
+    "units": ["I05.1", "I05.2", "I05.3"]
+  },
   "title": "Workload Trust Boundaries",
   "subtitle": ["Identity", "Permission", "Telemetry"],
   "groups": [
-    { "id": "storage", "label": "Storage access", "icon": "key", "nodes": ["workload", "identity", "storage"] },
-    { "id": "telemetry", "label": "Telemetry", "icon": "eye", "nodes": ["traces"] },
-    { "id": "settlement", "label": "Settlement", "icon": "shield-check", "nodes": ["data", "service"] }
+    { "id": "storage", "label": "Storage access", "icon": "key", "nodes": ["workload", "identity", "storage"], "means": "category" },
+    { "id": "telemetry", "label": "Telemetry", "icon": "eye", "nodes": ["traces"], "means": "category" },
+    { "id": "settlement", "label": "Settlement", "icon": "shield-check", "nodes": ["data", "service"], "means": "category" }
   ],
   "nodes": [
     { "id": "workload", "label": "GKE workload", "icon": "cube", "at": [0, 1] },
@@ -19,11 +21,11 @@
     { "id": "data", "label": "Settlement data", "icon": "database", "tone": "violet", "at": [1, 0] }
   ],
   "edges": [
-    { "id": "credential", "from": "workload", "to": "identity" },
-    { "id": "access", "from": "identity", "to": "storage" },
-    { "id": "call", "from": "workload", "to": "service", "label": { "text": "Inside the cluster", "icon": "bolt" } },
-    { "id": "write", "from": "service", "to": "data" },
-    { "id": "record", "from": "service", "to": "traces" }
+    { "id": "credential", "from": "workload", "to": "identity", "means": "invocation" },
+    { "id": "access", "from": "identity", "to": "storage", "means": "invocation" },
+    { "id": "call", "from": "workload", "to": "service", "label": { "text": "Inside the cluster", "icon": "bolt" }, "means": "invocation" },
+    { "id": "write", "from": "service", "to": "data", "means": "invocation" },
+    { "id": "record", "from": "service", "to": "traces", "means": "evidence" }
   ],
   "notes": [
     { "node": "identity", "label": "no embedded keys", "icon": "lock" },

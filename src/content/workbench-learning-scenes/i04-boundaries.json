@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "i04-boundaries",
+  "objects": { "user": "person", "sign-in": "identity", "code-binding": "gate", "client": "client", "gateway-check": "gateway", "domain-decision": "check", "batch": "record" }
+}

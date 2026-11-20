@@ -1,0 +1,748 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-module.schema.json",
+  "course": "reliability-performance",
+  "module": "R02",
+  "slug": "r02-jvm-performance-diagnosis",
+  "title": "JVM performance diagnosis",
+  "principle": "A cause is named only when its evidence separates it from the competing explanations.",
+  "gate": "Can you explain why a diagnosis is justified before you open a profiler, a thread dump or a heap dump? Name the competing explanations and the evidence that would tell them apart first. The mechanics then show which tool produces which evidence, and what each one cannot tell you.",
+  "sections": [
+    {
+      "kind": "question",
+      "id": "question",
+      "title": "The question",
+      "text": "When a JVM service is slow, how do you find out where the time actually goes before you change a setting?",
+      "paragraphs": [
+        "The answer begins with what each kind of evidence is entitled to say, not with a tuning knob.",
+        "A diagnosis is a set of governed boundaries. Each one has an obligation, an admissible input, the evidence it requires and the conclusions it may reach. A boundary names a cause only when its evidence supports that claim.",
+        "When the evidence cannot name a cause yet, the boundary says so, and the ledger keeps the uncertainty. Guessing and tuning blindly is what that rule replaces."
+      ]
+    },
+    {
+      "kind": "situation",
+      "id": "situation",
+      "title": "The slow settlement lookup",
+      "paragraphs": [
+        "Stores are waiting for settlement results, and the service that looks them up is slow. Someone suggests raising the heap and the timeout.",
+        "Before anyone changes a setting, you need to know where the requests are spending their time. Three different symptoms point at three different kinds of evidence, and each one is easy to read as something it is not."
+      ],
+      "distinctions": [
+        {
+          "term": "High CPU",
+          "text": "does not automatically mean a garbage collection problem."
+        },
+        {
+          "term": "Slow requests",
+          "text": "do not mean the threads are busy. They can be waiting."
+        },
+        {
+          "term": "A growing heap",
+          "text": "is a leak hypothesis until a comparison of heap dumps confirms it."
+        },
+        {
+          "term": "A heap dump",
+          "text": "is evidence, and it can also hold the customer details the case protects."
+        }
+      ],
+      "closing": "Each meaning comes from the contract of the boundary that concludes it, and the evidence that boundary requires."
+    },
+    {
+      "kind": "boundaries",
+      "id": "boundaries",
+      "title": "Identify the boundaries before you reach for a tool",
+      "items": [
+        {
+          "id": "profile",
+          "name": "CPU evidence",
+          "obligation": "Show where CPU time goes, and how allocation and garbage collection behave, before anyone names a cause",
+          "dispositions": [
+            "Hot application code",
+            "Allocation pressure",
+            "Inconclusive"
+          ],
+          "owner": "The engineer who runs the profile, for what the capture covers.",
+          "input": "CPU profiles, allocation rates, GC pause timelines and throughput, measured over the same slow period.",
+          "evidence": "A profiler evidence ledger that records what each measurement shows and how uncertain it is.",
+          "policy": "The diagnosis policy for what a profile must cover before it supports a claim."
+        },
+        {
+          "id": "thread-state",
+          "name": "Thread state",
+          "obligation": "Show where threads are actually waiting",
+          "dispositions": [
+            "Lock contention",
+            "Blocking I/O",
+            "Executor exhaustion",
+            "Not yet discriminated"
+          ],
+          "owner": "The team that runs the service and reads its thread dumps.",
+          "input": "A thread dump taken while requests are blocked, and the trace spans of those requests.",
+          "evidence": "A thread-state map and an experiment that discriminates among the candidate causes.",
+          "policy": "The diagnosis policy for when a thread dump is taken and what it must be correlated to."
+        },
+        {
+          "id": "heap-evidence",
+          "name": "Heap evidence",
+          "obligation": "Confirm or refute a leak hypothesis by comparing heap dumps and following what retains the objects",
+          "dispositions": [
+            "Leak confirmed",
+            "Leak not confirmed",
+            "Inconclusive"
+          ],
+          "owner": "The team that runs the service and analyzes its heap dumps.",
+          "input": "Heap dumps taken at different times and released for reading by evidence handling.",
+          "evidence": "A leak hypothesis and a heap comparison, drawn from the retained-reference graph, that confirms or refutes it.",
+          "policy": "The heap analysis policy for comparing dumps and naming what retains the growth."
+        },
+        {
+          "id": "evidence-handling",
+          "name": "Evidence handling",
+          "obligation": "Capture, share and keep diagnostic evidence without exposing customer data",
+          "dispositions": [
+            "Held protected",
+            "Refused",
+            "Expired"
+          ],
+          "owner": "The team that owns the service and the customer data its memory can hold.",
+          "input": "A request to capture a heap dump, to read it or to keep it.",
+          "evidence": "A protected evidence-handling plan that says who captures the dump, who may read it, where it lives and how long it is kept.",
+          "policy": "The capture, access and retention policy for diagnostic evidence."
+        },
+        {
+          "id": "hypothesis",
+          "name": "Cause hypothesis",
+          "obligation": "Keep competing explanations open until a measurement or an experiment tells them apart",
+          "dispositions": [
+            "Supported",
+            "Refuted",
+            "Undecided"
+          ],
+          "owner": "The engineer diagnosing the slowdown.",
+          "input": "Two or more competing hypotheses and the evidence the boundaries before this one supply.",
+          "evidence": "A test that one hypothesis passes and another fails, with the uncertainty that remains.",
+          "policy": "The diagnosis policy: a cause is named only on evidence that distinguishes it from the competing hypotheses."
+        },
+        {
+          "id": "change",
+          "name": "Measured change",
+          "obligation": "Admit a tuning change only with a plan that measures its effect before and after",
+          "dispositions": [
+            "Improved",
+            "Unchanged",
+            "Not measured"
+          ],
+          "owner": "The engineer who proposes the change, and the team that releases it.",
+          "input": "A supported hypothesis and a before and after measurement plan.",
+          "evidence": "The measurements taken before and after the change, against the same plan.",
+          "policy": "The change policy: no setting is changed without a plan that measures its effect."
+        }
+      ],
+      "note": "These are illustrative dispositions, not a universal vocabulary. Your team sets the actual obligations, the evidence each one requires and the conclusions each may reach.",
+      "diagram": "r02-boundaries"
+    },
+    {
+      "kind": "lessons",
+      "id": "scenarios",
+      "title": "The scenarios",
+      "intro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+      "lessons": [
+        {
+          "id": "R02.1",
+          "unit": "R02.1",
+          "title": "High CPU is not automatically a GC problem",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "What would distinguish allocation pressure from hot application code?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The service is using a lot of CPU. The tempting explanation is garbage collection, and the tempting fix is a bigger heap. An engineer increases the heap size, and CPU consumption stays unchanged."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The CPU evidence boundary owns this step. It admits CPU profiles, allocation rates, GC pause timelines and throughput. It may conclude hot application code, allocation pressure or inconclusive, and only as far as the evidence ledger supports."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "High CPU is a symptom, and it names no cause. The cause hypothesis boundary holds at least two competing explanations until a measurement tells them apart."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Form two competing hypotheses, test them against the profile evidence and plan a measured before and after change."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "What CPU evidence concludes supplies the cause hypothesis boundary. A supported hypothesis then supplies the measured change boundary, which admits a change only with its plan."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Two competing hypotheses",
+                  "prompt": "Name two hypotheses for the high CPU, hot application code and allocation pressure. For each, say which measurement in the CPU profile, the allocation rate or the GC pause timeline would count against it.",
+                  "expected": [
+                    "Each hypothesis names a measurement that would count against it, so the same capture can tell the two apart.",
+                    "The ledger records how uncertain each measurement is."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Raise the heap",
+                  "prompt": "Raise the heap size and measure again, against the plan you wrote before the change.",
+                  "expected": [
+                    "CPU consumption is unchanged, so the change is recorded as unchanged, not as an improvement.",
+                    "The change does not count as evidence for the heap explanation, and the competing hypotheses still need the measurements that separate them."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "evidence-sufficiency",
+                    "competing-hypotheses",
+                    "measured-change"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "CPU profiles, allocation rates and GC pauses",
+                  "satisfies": [
+                    "competing-hypotheses",
+                    "measured-change"
+                  ],
+                  "paragraphs": [
+                    "A CPU profile, the allocation rate, the GC pause timeline and throughput are four views of the same slow period. Read together, they let you tell allocation pressure apart from hot application code. Read one at a time, each can fit either explanation.",
+                    "The measured plan captures the same four measurements before the change, makes one change and captures them again. The comparison then shows whether the hypothesis held, which a single response-time number cannot show."
+                  ],
+                  "evidence": "The ledger holds the CPU profile, allocation rate, pause timeline and throughput from before and after the change, with the uncertainty of each.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "heap-raised-cpu-unchanged",
+                    "profile-ambiguous",
+                    "hypotheses-both-fit"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can show which measurement separates hot application code from allocation pressure, and you say so when the evidence cannot yet."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R02.2",
+          "unit": "R02.2",
+          "title": "Requests blocked without high CPU",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "Where are threads actually waiting?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "Requests are blocked, and CPU is not high. The service remains available, yet every request queues behind a shared lock."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The thread state boundary owns this step. It admits a thread dump taken while requests are blocked, and the trace spans of those requests. It may conclude lock contention, blocking I/O, executor exhaustion or not yet discriminated."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A thread dump shows where threads wait at the moment it was taken. It does not say which cause produced the wait, so the contract also requires an experiment that discriminates among the causes."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Map where threads wait, correlate each wait to a trace span and run an experiment that separates the candidate causes."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The thread-state conclusion supplies the cause hypothesis boundary. A supported hypothesis then supplies the measured change boundary."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Read a synthetic thread dump",
+                  "prompt": "Inspect a synthetic thread dump in which many request threads are waiting. For each waiting thread, say whether it waits on a lock, on blocking I/O or for a free executor thread, and tie it to a trace span.",
+                  "expected": [
+                    "Every waiting thread is placed in the thread-state map under one cause, or marked as not yet discriminated.",
+                    "Each placement is correlated to the trace span of a request that waited."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Separate two causes",
+                  "prompt": "Two causes fit the dump equally well. Propose an experiment that would separate them.",
+                  "expected": [
+                    "The experiment predicts a different observation for each cause, so its result moves the conclusion from not yet discriminated to one cause."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "The service still answers",
+                  "prompt": "Every request queues behind a shared lock while the service stays available. What does the fact that it answers tell you about the wait?",
+                  "expected": [
+                    "Availability does not show the wait. The thread-state map and the trace spans do."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "thread-state-discrimination",
+                    "uncertainty-recorded"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Thread dumps and trace spans",
+                  "satisfies": [
+                    "thread-state-discrimination"
+                  ],
+                  "paragraphs": [
+                    "A thread dump shows which threads are blocked or waiting at the moment it is taken. Reading it for lock contention, blocking I/O and executor exhaustion gives you three places a thread can be waiting.",
+                    "A trace can tie those waits to one particular request, but only if each service passes the trace context along and the spans you need were actually collected. Without that, the dump shows waiting threads and nothing links them to a request."
+                  ],
+                  "evidence": "The thread-state map names a cause for each waiting thread, and the span of a blocked request lines up with the wait of its thread.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "shared-lock",
+                    "blocking-io",
+                    "executor-exhaustion"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can show where the threads wait, and you can design the experiment that tells the causes apart."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R02.3",
+          "unit": "R02.3",
+          "title": "Diagnose growth without leaking customer data",
+          "stages": [
+            {
+              "stage": "promise",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "question",
+                  "text": "How can a heap dump expose a leak while respecting privacy?"
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The service's memory keeps growing. A heap dump can show why. It can also hold the details the case protects, and the case asks whether a batch's details could leak into a log, a trace or a heap dump."
+                }
+              ]
+            },
+            {
+              "stage": "contract",
+              "parts": [
+                {
+                  "kind": "paragraph",
+                  "text": "The evidence handling boundary owns the first decision: whether a heap dump may be captured, who may read it and how long it is kept. The case's data-protection rule governs it: personal or financial information is not disclosed to unauthorized clients or emitted into general-purpose telemetry."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "The heap evidence boundary owns the second: whether a comparison of dumps confirms the leak hypothesis. It admits only the dumps that evidence handling has released for reading."
+                }
+              ]
+            },
+            {
+              "stage": "composition",
+              "parts": [
+                {
+                  "kind": "labeled",
+                  "label": "obligation",
+                  "text": "Capture and keep heap evidence under a protected handling plan, then confirm or refute the leak hypothesis by comparing dumps."
+                },
+                {
+                  "kind": "paragraph",
+                  "text": "A captured dump goes into protected handling first. Only what handling releases for reading reaches the cause hypothesis boundary, and a supported hypothesis supplies the measured change boundary."
+                }
+              ]
+            },
+            {
+              "stage": "evidence",
+              "parts": [
+                {
+                  "kind": "exercise",
+                  "name": "Compare two dumps",
+                  "prompt": "Analyze a synthetic retained-reference graph from two heap dumps taken at different times. Form a leak hypothesis, and say what in the comparison would confirm it.",
+                  "expected": [
+                    "The hypothesis names the objects whose retained references grow between the dumps, and the comparison confirms or refutes it.",
+                    "When the dumps do not confirm it, the conclusion is leak not confirmed, not leak."
+                  ]
+                },
+                {
+                  "kind": "exercise",
+                  "name": "Upload to a public tracker",
+                  "prompt": "Someone attaches a diagnostic heap dump to a public issue tracker. Check the upload against the handling plan.",
+                  "expected": [
+                    "The plan says who may read the dump and where it may be kept, so the upload falls outside it and is refused.",
+                    "The same plan says how the dump is captured and how long it is kept."
+                  ]
+                },
+                {
+                  "kind": "proof",
+                  "obligations": [
+                    "leak-confirmation",
+                    "evidence-protection"
+                  ]
+                }
+              ]
+            },
+            {
+              "stage": "realization",
+              "parts": [
+                {
+                  "kind": "mechanics",
+                  "title": "Heap dumps, retained references and protected handling",
+                  "satisfies": [
+                    "leak-confirmation",
+                    "evidence-protection"
+                  ],
+                  "paragraphs": [
+                    "A retained-reference graph shows what keeps objects alive. Comparing the graphs of two heap dumps shows which references grew between them, which is the evidence a leak hypothesis needs.",
+                    "Because the objects in a dump may include customer details, the dump is protected evidence. The handling plan names who captures it, who may read it, where it lives and how long it is kept, and the dump goes nowhere the plan does not allow."
+                  ],
+                  "evidence": "The handling plan names capture, access and retention, and the comparison of dumps either confirms the leak hypothesis or leaves it unconfirmed.",
+                  "references": []
+                }
+              ]
+            },
+            {
+              "stage": "evolution",
+              "parts": [
+                {
+                  "kind": "laboratory",
+                  "conditions": [
+                    "dump-to-public-tracker",
+                    "leak-confirmed",
+                    "growth-unconfirmed"
+                  ]
+                },
+                {
+                  "kind": "labeled",
+                  "label": "demonstrate",
+                  "text": "You can confirm or refute a leak from a comparison of heap dumps, and you can show that the evidence stayed protected while you did it."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "views",
+      "id": "views",
+      "title": "The views of this module",
+      "intro": "The same boundaries and flows, seen at three depths. Each scenario's flow keeps its name in every view.",
+      "realization": {
+        "diagram": "module-r02",
+        "realizes": {
+          "threads": "thread-state",
+          "code": "profile",
+          "heap": "heap-evidence",
+          "gc": "profile",
+          "thread-dump": "thread-state",
+          "spans": "thread-state",
+          "heap-dump": "heap-evidence",
+          "store": "evidence-handling"
+        }
+      }
+    },
+    {
+      "kind": "scenario",
+      "id": "scenario",
+      "title": "One executable scenario to anchor the experience",
+      "feature": "Name the cause of a slow service only as far as its evidence supports",
+      "name": "Resolve a diagnosis from admitted evidence",
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "a slow JVM service and the evidence captured under the evidence-handling plan"
+        },
+        {
+          "keyword": "When",
+          "text": "the cause hypothesis is evaluated against the competing hypotheses"
+        },
+        {
+          "keyword": "Then",
+          "text": "a cause is named only when the evidence separates it from the others"
+        },
+        {
+          "keyword": "And",
+          "text": "a tuning change is admitted only with a plan that measures it before and after"
+        },
+        {
+          "keyword": "But",
+          "text": "where the evidence cannot name a cause, the ledger says so"
+        }
+      ],
+      "paragraphs": [
+        "Each scenario lesson is this scenario with a different boundary supplying the evidence: the CPU profile, the thread dump or the heap comparison."
+      ]
+    },
+    {
+      "kind": "laboratory",
+      "id": "laboratory",
+      "title": "JVM diagnosis laboratory",
+      "slug": "r02-jvm-performance-diagnosis-laboratory",
+      "lede": "You run the same diagnosis under different evidence.",
+      "paragraphs": [
+        "Every condition uses the same boundaries. What changes is the evidence a boundary receives and the conclusion its contract requires.",
+        "A condition passes when the boundary reaches the conclusion its contract requires and the evidence supports it. That includes the cases where the right conclusion is that the cause is not yet known."
+      ],
+      "fixture": "A JVM service answers settlement lookups for stores, and the stores are waiting for results while the service is still responding.",
+      "conditions": [
+        {
+          "id": "heap-raised-cpu-unchanged",
+          "condition": "Heap size is raised and CPU consumption stays unchanged",
+          "observable": "The change is recorded as unchanged against its plan, not as an improvement",
+          "boundary": "change",
+          "disposition": "Unchanged",
+          "proof": [
+            "measured-change",
+            "evidence-sufficiency"
+          ],
+          "taught": "R02.1"
+        },
+        {
+          "id": "profile-ambiguous",
+          "condition": "The profile cannot separate hot code from allocation pressure",
+          "observable": "The ledger says the evidence is inconclusive and records its uncertainty",
+          "boundary": "profile",
+          "disposition": "Inconclusive",
+          "proof": [
+            "uncertainty-recorded",
+            "evidence-sufficiency"
+          ],
+          "taught": "R02.1"
+        },
+        {
+          "id": "hypotheses-both-fit",
+          "condition": "Two competing hypotheses both fit the evidence",
+          "observable": "Neither hypothesis is named as the cause, and the test that would separate them is stated",
+          "boundary": "hypothesis",
+          "disposition": "Undecided",
+          "proof": [
+            "competing-hypotheses",
+            "uncertainty-recorded"
+          ],
+          "taught": "R02.1"
+        },
+        {
+          "id": "shared-lock",
+          "condition": "Every request queues behind a shared lock",
+          "observable": "The thread-state map shows threads waiting on the lock, and a trace span ties the wait to a request",
+          "boundary": "thread-state",
+          "disposition": "Lock contention",
+          "proof": [
+            "thread-state-discrimination"
+          ],
+          "taught": "R02.2"
+        },
+        {
+          "id": "blocking-io",
+          "condition": "Threads wait on blocking I/O",
+          "observable": "The thread-state map places the waiting threads under blocking I/O, correlated to trace spans",
+          "boundary": "thread-state",
+          "disposition": "Blocking I/O",
+          "proof": [
+            "thread-state-discrimination"
+          ],
+          "taught": "R02.2"
+        },
+        {
+          "id": "executor-exhaustion",
+          "condition": "Requests wait for a free executor thread",
+          "observable": "The thread-state map places the waiting requests under executor exhaustion, and an experiment separates it from the other causes",
+          "boundary": "thread-state",
+          "disposition": "Executor exhaustion",
+          "proof": [
+            "thread-state-discrimination",
+            "uncertainty-recorded"
+          ],
+          "taught": "R02.2"
+        },
+        {
+          "id": "dump-to-public-tracker",
+          "condition": "A diagnostic heap dump is uploaded to a public issue tracker",
+          "observable": "The upload falls outside the handling plan's access and retention rules and is refused",
+          "boundary": "evidence-handling",
+          "disposition": "Refused",
+          "proof": [
+            "evidence-protection"
+          ],
+          "taught": "R02.3"
+        },
+        {
+          "id": "leak-confirmed",
+          "condition": "A comparison of heap dumps shows references retained and growing",
+          "observable": "The comparison confirms the leak hypothesis and names what retains the growth",
+          "boundary": "heap-evidence",
+          "disposition": "Leak confirmed",
+          "proof": [
+            "leak-confirmation"
+          ],
+          "taught": "R02.3"
+        },
+        {
+          "id": "growth-unconfirmed",
+          "condition": "The heap dumps do not confirm the leak hypothesis",
+          "observable": "The ledger records leak not confirmed, and no leak is claimed",
+          "boundary": "heap-evidence",
+          "disposition": "Leak not confirmed",
+          "proof": [
+            "leak-confirmation",
+            "uncertainty-recorded"
+          ],
+          "taught": "R02.3"
+        }
+      ],
+      "realization": {
+        "title": "Injecting the conditions",
+        "paragraphs": [
+          "The briefs work from synthetic evidence: a synthetic thread dump and synthetic retained-reference graphs. Each condition supplies one of them, or a measurement of a change, to the boundary that decides it.",
+          "You then watch which boundary decides, what conclusion its contract requires and what the ledger records. Nothing here is a measurement of a running service."
+        ],
+        "references": []
+      }
+    },
+    {
+      "kind": "proof",
+      "id": "proof",
+      "title": "Verification and proof",
+      "intro": [
+        "You should be able to inspect the evidence behind each conclusion and the contract that admitted it.",
+        "The proof obligations are:"
+      ],
+      "obligations": [
+        {
+          "id": "evidence-sufficiency",
+          "name": "Evidence sufficiency",
+          "text": "A cause is not named on evidence that supports only a weaker claim, such as a symptom."
+        },
+        {
+          "id": "competing-hypotheses",
+          "name": "Competing hypotheses",
+          "text": "More than one explanation is tested, and the evidence tells them apart."
+        },
+        {
+          "id": "measured-change",
+          "name": "Measured change",
+          "text": "A tuning change is admitted only with a before and after measurement plan, and it is judged by that plan."
+        },
+        {
+          "id": "thread-state-discrimination",
+          "name": "Thread-state discrimination",
+          "text": "Where threads wait is mapped from a thread dump, and an experiment discriminates among the candidate causes."
+        },
+        {
+          "id": "leak-confirmation",
+          "name": "Leak confirmation",
+          "text": "Heap growth is called a leak only when a comparison of heap dumps confirms the hypothesis."
+        },
+        {
+          "id": "evidence-protection",
+          "name": "Evidence protection",
+          "text": "Diagnostic evidence is captured, read and kept under a declared policy, and goes nowhere that policy does not allow."
+        },
+        {
+          "id": "uncertainty-recorded",
+          "name": "Uncertainty recorded",
+          "text": "Where the evidence cannot name a cause, the ledger says so."
+        }
+      ],
+      "paragraphs": [
+        "Each obligation is exercised by a lesson's exercises and by the laboratory's conditions.",
+        "Nothing in this module has been run. No JVM has been profiled and no dump has been taken, so the evidence is synthetic. What it establishes is what a contract requires and what an exercise is designed to evaluate."
+      ]
+    },
+    {
+      "kind": "text",
+      "id": "evolving",
+      "title": "Evolving the capability",
+      "paragraphs": [
+        "No list of causes is complete. A cause that no disposition names does not break the model. The boundary concludes inconclusive or not yet discriminated, and the ledger records the uncertainty.",
+        "What you learn from it can change a boundary. You might add a disposition, an experiment that tells two causes apart or a rule in the evidence-handling policy.",
+        "A change to how you diagnose is held to the same standard as a tuning change: say what it should change, measure before and after, and keep the evidence protected while you do."
+      ]
+    },
+    {
+      "kind": "outcome",
+      "id": "outcome",
+      "title": "Final learning outcome",
+      "text": "You can isolate where a JVM service actually spends its time, name a cause only on evidence that separates it from the competing explanations, and handle diagnostic evidence so that it does not expose customer data. A shared approach like this helps a team find the real bottleneck instead of guessing and tuning blindly.",
+      "measure": "The measure of success is not whether the service got faster. It is whether every cause you named and every change you made rests on evidence that tells the hypotheses apart, and whether you said so when the evidence could not."
+    }
+  ]
+}
