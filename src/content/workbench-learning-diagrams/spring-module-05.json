@@ -37,9 +37,9 @@
     { "node": "cancel", "label": "stops the local read", "icon": "eye" }
   ],
   "flows": [
-    { "id": "05-1", "label": "05.1 RestClient transport design", "unit": "05.1", "edges": ["call", "attempt", "request"] },
-    { "id": "05-2", "label": "05.2 Retry policy is not a blanket default", "unit": "05.2", "edges": ["call", "attempt", "request", "admit"] },
-    { "id": "05-3", "label": "05.3 SSE and bounded observation", "unit": "05.3", "edges": ["events", "frames"] },
-    { "id": "05-4", "label": "05.4 Cancellation is not revocation of execution", "unit": "05.4", "edges": ["admit", "events", "frames", "close"] }
+    { "id": "05-1", "label": "05.1 What does a parsed Host answer prove?", "unit": "05.1", "edges": ["call", "attempt", "request"] },
+    { "id": "05-2", "label": "05.2 Which Host calls may be retried?", "unit": "05.2", "edges": ["call", "attempt", "request", "admit"] },
+    { "id": "05-3", "label": "05.3 What bounds a Host event stream?", "unit": "05.3", "edges": ["events", "frames"] },
+    { "id": "05-4", "label": "05.4 What does closing the window stop?", "unit": "05.4", "edges": ["admit", "events", "frames", "close"] }
   ]
 }

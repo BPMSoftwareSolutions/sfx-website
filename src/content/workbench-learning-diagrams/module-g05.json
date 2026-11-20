@@ -36,7 +36,7 @@
   ],
   "flows": [
     { "id": "g05-1", "unit": "G05.1", "label": "G05.1 Preserve the exact report", "edges": ["write", "read", "compare"] },
-    { "id": "g05-2", "unit": "G05.2", "label": "G05.2 Delete, restore and retain", "edges": ["keep"] },
-    { "id": "g05-3", "unit": "G05.3", "label": "G05.3 Permissions are not object consistency", "edges": ["write", "read", "revoke", "access"] }
+    { "id": "g05-2", "unit": "G05.2", "label": "G05.2 Does versioning protect every kind of deletion?", "edges": ["keep"] },
+    { "id": "g05-3", "unit": "G05.3", "label": "G05.3 When does a read guarantee differ from revoked access?", "edges": ["write", "read", "revoke", "access"] }
   ]
 }

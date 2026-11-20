@@ -39,9 +39,9 @@
     { "node": "template", "label": "REQUIRES_NEW at construction", "icon": "gear" }
   ],
   "flows": [
-    { "id": "01-1", "unit": "01.1", "label": "01.1 private, final and object identity", "edges": ["transact", "manage"] },
-    { "id": "01-2", "unit": "01.2", "label": "01.2 Constructor injection and bean selection", "edges": ["transact", "manage", "connect", "query", "update"] },
-    { "id": "01-3", "unit": "01.3", "label": "01.3 Bean lifecycle and cleanup", "edges": ["follow", "stream"] },
+    { "id": "01-1", "unit": "01.1", "label": "01.1 Can another request change the transaction policy?", "edges": ["transact", "manage"] },
+    { "id": "01-2", "unit": "01.2", "label": "01.2 Does rollback govern the row this operation changes?", "edges": ["transact", "manage", "connect", "query", "update"] },
+    { "id": "01-3", "unit": "01.3", "label": "01.3 What remains when local observation ends?", "edges": ["follow", "stream"] },
     { "id": "01-4", "unit": "01.4", "label": "01.4 Java records and virtual threads", "edges": ["follow", "stream", "respond"] }
   ]
 }

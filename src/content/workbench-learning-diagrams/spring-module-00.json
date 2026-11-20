@@ -42,7 +42,7 @@
   ],
   "flows": [
     { "id": "00-1", "unit": "00.1", "label": "00.1 Map the source and ownership", "edges": ["browse", "dispatch", "open", "enter", "lookup"] },
-    { "id": "00-2", "unit": "00.2", "label": "00.2 Understand the Spring entry point", "edges": ["construct", "dispatch", "enter"] },
+    { "id": "00-2", "unit": "00.2", "label": "00.2 Where does Spring enter the call?", "edges": ["construct", "dispatch", "enter"] },
     { "id": "00-3", "unit": "00.3", "label": "00.3 Classify claims and evidence", "edges": ["run-read", "retain"] }
   ]
 }

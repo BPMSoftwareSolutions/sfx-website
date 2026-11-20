@@ -85,6 +85,7 @@
     { "selector": "ol.dg-steps", "purpose": "The Learning Studio: a figure's text version of each flow; a Reveal flow's figure keeps only its own path's" },
     { "selector": ".dg-flow-name", "purpose": "The Learning Studio: a flow's name before its steps in a figure's text version, removed with them" },
     { "selector": "[data-edge]", "purpose": "The Learning Studio: an edge of a drawing, which a Reveal flow's figure marks when its code carries it out" },
+    { "selector": "*", "purpose": "The Learning Studio: every element of a Reveal flow's copied figure, each attribute that names the template's id prefix renamed to the Reveal flow's" },
     { "selector": "details.wb-ls-details", "purpose": "The Learning Studio: a module, a brief or a competency disclosure that a link to inside it opens, so the target is visible" },
     { "selector": ".wb-ls-page", "purpose": "The Learning Studio: a studio page, where a link into a disclosure opens the disclosure it lands in" }
   ],

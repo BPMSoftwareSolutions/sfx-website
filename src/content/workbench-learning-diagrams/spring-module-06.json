@@ -37,9 +37,9 @@
     { "node": "host", "label": "no live admission in tests", "icon": "alert" }
   ],
   "flows": [
-    { "id": "06-1", "label": "06.1 Spring Modulith module boundaries", "unit": "06.1", "edges": ["call", "send"] },
+    { "id": "06-1", "label": "06.1 Which dependencies do module boundaries allow?", "unit": "06.1", "edges": ["call", "send"] },
     { "id": "06-2", "label": "06.2 Choose the right test boundary", "unit": "06.2", "edges": ["mvc-in", "persistence-in", "commit", "wire-in", "request"] },
     { "id": "06-3", "label": "06.3 Contract tests vs execution evidence", "unit": "06.3", "edges": ["wire-in", "request"] },
-    { "id": "06-4", "label": "06.4 When a passing build proves too little", "unit": "06.4", "edges": ["call", "commit", "send", "request"] }
+    { "id": "06-4", "label": "06.4 When does a passing build prove too little?", "unit": "06.4", "edges": ["call", "commit", "send", "request"] }
   ]
 }

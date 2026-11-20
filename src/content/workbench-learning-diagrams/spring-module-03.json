@@ -33,9 +33,9 @@
     { "node": "identity", "label": "live Host recheck", "icon": "refresh" }
   ],
   "flows": [
-    { "id": "03-1", "unit": "03.1", "label": "03.1 FilterChain as an HTTP boundary", "edges": ["browse", "pass", "invoke", "enter"] },
-    { "id": "03-2", "unit": "03.2", "label": "03.2 Host identity vs consumer authority", "edges": ["browse", "pass", "enter", "recheck"] },
-    { "id": "03-3", "unit": "03.3", "label": "03.3 Method security and Spring proxies", "edges": ["invoke", "enter"] },
-    { "id": "03-4", "unit": "03.4", "label": "03.4 CSRF, session invalidation, and ownership", "edges": ["browse", "pass", "enter", "recheck", "admit"] }
+    { "id": "03-1", "unit": "03.1", "label": "03.1 What belongs in the filter chain?", "edges": ["browse", "pass", "invoke", "enter"] },
+    { "id": "03-2", "unit": "03.2", "label": "03.2 Host identity or consumer authority?", "edges": ["browse", "pass", "enter", "recheck"] },
+    { "id": "03-3", "unit": "03.3", "label": "03.3 Does the call cross the Spring proxy?", "edges": ["invoke", "enter"] },
+    { "id": "03-4", "unit": "03.4", "label": "03.4 When does a sign-out stop the request?", "edges": ["browse", "pass", "enter", "recheck", "admit"] }
   ]
 }

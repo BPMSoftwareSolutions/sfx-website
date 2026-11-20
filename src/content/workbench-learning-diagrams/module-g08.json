@@ -37,6 +37,6 @@
   "flows": [
     { "id": "g08-1", "unit": "G08.1", "label": "G08.1 Build once, promote deliberately", "edges": ["build", "release", "deploy", "verify", "promote"] },
     { "id": "g08-2", "unit": "G08.2", "label": "G08.2 Stop a bad rollout", "edges": ["verify", "promote"] },
-    { "id": "g08-3", "unit": "G08.3", "label": "G08.3 The release that failed after success", "edges": ["rollback", "accepted"] }
+    { "id": "g08-3", "unit": "G08.3", "label": "G08.3 What can a rollback prove?", "edges": ["rollback", "accepted"] }
   ]
 }

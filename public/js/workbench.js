@@ -751,10 +751,15 @@
     var template = doc.getElementById(reveal.getAttribute('data-dg-template'));
     var path = reveal.querySelector('.dg-reveal-path');
     if (!template || !path) return;
-    var box = doc.createElement('div');
-    box.innerHTML = template.innerHTML.split(template.getAttribute('data-dg-prefix')).join(reveal.getAttribute('data-dg-prefix'));
-    var figure = box.querySelector('.dg-figure');
+    var figure = template.content.cloneNode(true).querySelector('.dg-figure');
     if (!figure) return;
+    // The copy's ids become its own: every attribute that names the template's prefix (an id, a reference to one, a radio group,
+    // the Spatial view's data) names the Reveal flow's instead.
+    var from = template.getAttribute('data-dg-prefix');
+    var to = reveal.getAttribute('data-dg-prefix');
+    [figure].concat(list(figure.querySelectorAll('*'))).forEach(function (el) {
+      list(el.attributes).forEach(function (a) { if (a.value.indexOf(from) >= 0) el.setAttribute(a.name, a.value.split(from).join(to)); });
+    });
     figure.setAttribute('data-section', reveal.getAttribute('data-section'));
     var flow = reveal.getAttribute('data-dg-flow');
     list(figure.querySelectorAll('.dg-pick-input')).forEach(function (pick) { pick.checked = pick.value === flow; });

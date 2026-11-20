@@ -156,7 +156,7 @@
         {
           "id": "01.1",
           "unit": "01.1",
-          "title": "Can another request change this operation’s transaction policy?",
+          "title": "Can another request change the transaction policy?",
           "stages": [
             {
               "stage": "promise",
@@ -412,7 +412,7 @@
         {
           "id": "01.3",
           "unit": "01.3",
-          "title": "What responsibility remains when local observation ends?",
+          "title": "What remains when local observation ends?",
           "stages": [
             {
               "stage": "promise",

@@ -36,6 +36,6 @@
   "flows": [
     { "id": "i01-1", "label": "I01.1 What does 202 Accepted mean?", "unit": "I01.1", "edges": ["request", "deliver", "accept", "reconcile"] },
     { "id": "i01-2", "label": "I01.2 Change a schema without breaking a caller", "unit": "I01.2", "edges": ["request", "deliver"] },
-    { "id": "i01-3", "label": "I01.3 Timeouts and ambiguity", "unit": "I01.3", "edges": ["request", "deliver", "accept", "inquire", "answer"] }
+    { "id": "i01-3", "label": "I01.3 Can a client infer failure from a timeout?", "unit": "I01.3", "edges": ["request", "deliver", "accept", "inquire", "answer"] }
   ]
 }

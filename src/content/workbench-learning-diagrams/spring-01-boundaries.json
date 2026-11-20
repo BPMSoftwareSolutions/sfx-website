@@ -37,10 +37,10 @@
     { "node": "capacity", "label": "maxFollowers", "icon": "gauge" }
   ],
   "flows": [
-    { "id": "01-1", "unit": "01.1", "label": "01.1 Can another request change the policy?", "edges": ["approve", "bind", "submit", "ask"] },
-    { "id": "01-2", "unit": "01.2", "label": "01.2 Does rollback govern the row?", "edges": ["bind"] },
-    { "id": "01-3", "unit": "01.3", "label": "01.3 What remains when observation ends?", "edges": ["cancel"] },
-    { "id": "01-4a", "unit": "01.4", "label": "01.4A Is this the captured evidence?", "edges": ["ask", "answer"] },
-    { "id": "01-4b", "unit": "01.4", "label": "01.4B How much observation is admitted?", "edges": ["follow"] }
+    { "id": "01-1", "unit": "01.1", "label": "01.1 Can another request change the transaction policy?", "edges": ["approve", "bind", "submit", "ask"] },
+    { "id": "01-2", "unit": "01.2", "label": "01.2 Does rollback govern the row this operation changes?", "edges": ["bind"] },
+    { "id": "01-3", "unit": "01.3", "label": "01.3 What remains when local observation ends?", "edges": ["cancel"] },
+    { "id": "01-4a", "unit": "01.4", "label": "01.4A Is this still the evidence that was captured?", "edges": ["ask", "answer"] },
+    { "id": "01-4b", "unit": "01.4", "label": "01.4B How much observation work may be admitted?", "edges": ["follow"] }
   ]
 }
