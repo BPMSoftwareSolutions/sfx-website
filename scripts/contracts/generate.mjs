@@ -10,6 +10,8 @@
  *                                          never shipped, since the image carries src/ only
  *   design tokens (manifest "tokens")      the :root region of a stylesheet (between the
  *                                          @generated tokens:start/end markers) and src/generated/tokens.js
+ *   what runs CI                           the path lists of .github/workflows/ci-cd.yml (between the
+ *                                          @generated ci-inputs:start/end markers): scripts/contracts/ci-inputs.mjs
  *
  * Usage:
  *   node scripts/contracts/generate.mjs           write generated files
@@ -20,6 +22,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import standaloneImport from 'ajv/dist/standalone/index.js';
 import { ROOT, DRAFT, ID_BASE, GENERATED_BANNER, GENERATED_SCHEMA_DIR, EDITOR_DIR, RUNTIME_DATA_OUT, GENERATING, createAjv, expandSources, loadManifest, loadSchemaFiles, loadSource, rel } from './lib.mjs';
+import { ciWorkflow } from './ci-inputs.mjs';
 
 /** @type {typeof import('ajv/dist/standalone/index.js').default} */
 // @ts-ignore - CJS default interop
@@ -186,6 +189,10 @@ export async function buildGenerated() {
     files.set(jsPath, js);
     for (const [file, contents] of templates) files.set(file, contents);
   }
+
+  // What runs CI: the workflow's path lists, computed from the files CI reads (scripts/contracts/ci-inputs.mjs).
+  const ci = ciWorkflow();
+  files.set(ci.file, ci.contents);
 
   // Fieldset schemas: an object keyed by each file's base name whose value must have EXACTLY the
   // property names found at `pointer` in that file. Lets copy/presentation files be checked against the

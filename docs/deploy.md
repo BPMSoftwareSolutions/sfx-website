@@ -165,7 +165,15 @@ azd up
 
 ### What runs CI
 
-A change only to Markdown, documents, designs or flight working files runs nothing and deploys nothing: the image holds only `package.json`, `server.js`, `src/` and `public/`, and no check reads those files. The workflow's `paths` lists say so, and list back in the few files under `docs/` and `designs/` that the checks do read: the manifest's sources `docs/records/` (a closed folder), `docs/gcp-integration/`, `designs/tokens.json`, the sign-in walkthrough's two JSON files and `designs/templates/`. When a check starts reading another file there, add it to both lists in the same change. The owner, 2026-11-20: "We need to ensure that document changes, design changes, and changes that are not relevant to CI/CD do not trigger git workflows. This is standard cost efficiency." `workflow_dispatch` still runs everything on demand.
+A push or pull request runs the workflow when it changes a file CI reads, and never otherwise. The workflow's path lists are that set, computed by `scripts/contracts/ci-inputs.mjs` and written by the contract generator between the `@generated ci-inputs` markers; the "Contracts are up to date" step fails when they differ. The set is:
+
+1. The folders CI reads whole: those `.dockerignore` lets into the image (`src/`, `public/`), `test/` and `contracts/`.
+2. The files its own tools read: the workflow, `package.json`, `package-lock.json`, `tsconfig.json`, the `Dockerfile`, `.dockerignore` and the files `.dockerignore` allows.
+3. Every script a `run:` command names, and every module it, the whole folders and the manifest's modules import.
+4. What `contracts/manifest.json` names: source files, `<folder>/*.json` for every source folder and closed folder, the folders enums, dispatches, fieldsets and bundles read, bundle outputs, and the design tokens and templates.
+5. The files the generator's sources open by name, the one hand-kept list (`READS` in `ci-inputs.mjs`).
+
+So documents, designs, flight working files and tools no step runs (`scripts/learning/`, for one) run nothing. When a check starts reading a new file, the generator puts it in the list through 3 or 4; a generator source that opens a file by name adds it to `READS`. The owner, 2026-11-20: "We need to ensure that document changes, design changes, and changes that are not relevant to CI/CD do not trigger git workflows." And: "The logic needs deterministic and not fuzzy." `workflow_dispatch` still runs everything on demand.
 
 On pushes to `main`, once both pass, it builds the container image in ACR with `--build-arg BUILD_ID=<sha>` and points the web app at it. It then waits until `/healthz` reports that build, and requires `/healthz/ready` to report `"store": "azure-table"`.
 
