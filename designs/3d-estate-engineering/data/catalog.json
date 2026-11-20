@@ -636,6 +636,7 @@
     "port": 16
   },
   "labels": {
+    "shown": true,
     "names": "level",
     "ports": "chosen",
     "narrow": 600
@@ -714,6 +715,13 @@
       "label": "Frames",
       "icon": "target",
       "key": "F",
+      "group": "view"
+    },
+    {
+      "id": "labels",
+      "label": "Labels",
+      "icon": "badge",
+      "key": "L",
       "group": "view"
     },
     {

@@ -15,7 +15,8 @@
  *   const C = SFXEstateRenderer.catalog(window.SFXSpatialObjects, SFXEstate.catalog, SFXEstate.kinds)
  *   const r = new SFXEstateRenderer(host, { catalog: C, label, onSelect(ref), onFallback(err), onResize() })
  *   r.load(assembly) | r.loadSheet()                one assembly, or every kind family by family
- *   r.setView({ open, removed, bindings, moved, explode, run, proposal, frames, selected, entered, lights, draft })
+ *   r.setView({ open, removed, bindings, moved, explode, run, proposal, frames, labels, selected, entered, lights, draft })
+ *     labels: false draws no label over the scene (no name, plate, port, frame or measure): the person's labels tool
  *   r.preset(name) | r.fitTo(ref or [refs]) -> camera;  r.setCamera(c) | r.animateTo(c, ms) | r.zoomAt(k, x, y) | r.pan(dx, dy)
  *   r.pick(x, y) -> { type, ref, card?, port?, role? } | null      type: card plate cell body space port handle wire link kind
  *   r.floorAt(x, y, h) -> [x, z] | null;  r.dragCard(ref, x, y) -> [x, z];  r.dragBody(id, x, y) / r.dragHandle(id, x, y) -> metres
@@ -72,7 +73,7 @@ class SFXEstateRenderer extends Base {
 		this.canvas.className = 'ee-canvas'; this.overlay.className = 'ee-labels';
 		if (options.label) this.canvas.setAttribute('aria-label', options.label);
 		this.E = this.C.estate; this.A = null; this.sheet = false;
-		this.V = { open: [], removed: [], bindings: null, moved: {}, explode: 0, run: false, proposal: false, frames: false, selected: null, entered: null, lights: {}, draft: null };
+		this.V = { open: [], removed: [], bindings: null, moved: {}, explode: 0, run: false, proposal: false, frames: false, labels: this.E.labels.shown, selected: null, entered: null, lights: {}, draft: null };
 		this.dots = []; this.labelKey = ''; this.minis = new Map(); this.joints = new Map(); this.carried = new Map(); this.rigs = new Map();
 	}
 
@@ -572,19 +573,21 @@ class SFXEstateRenderer extends Base {
 	_labels() {
 		const doc = document, S0 = this.scene, V = this.V, E = this.E;
 		const el = (tag, cls, text, value) => { const e = doc.createElement(tag); e.className = cls; if (text != null) e.textContent = text; if (value) e.setAttribute('data-ee-value', ''); return e; };
-		const narrow = this.width < E.labels.narrow;
-		const names = S0.objs.filter((o) => (V.selected === o.ref || (!narrow && (E.labels.names === 'all' || !V.entered || !this._dimmed(o.ref)))));
+		const narrow = this.width < E.labels.narrow, shown = V.labels !== false;
+		// Labels off (the labels tool): nothing is drawn over the scene; the inspector and the outline still name every part.
+		const names = shown ? S0.objs.filter((o) => (V.selected === o.ref || (!narrow && (E.labels.names === 'all' || !V.entered || !this._dimmed(o.ref))))) : [];
+		const plates = shown ? S0.plates : [];
 		const tags = [];
-		const chosen = V.selected;
+		const chosen = shown && V.selected;
 		if (chosen) for (const s of S0.sockets) if ((s.card || s.cell || s.ref.split('.')[0]) === chosen && s.contractId) tags.push({ key: `p:${s.ref}`, kind: 'port', at: s.at, text: s.contractId, value: true, role: s.role });
-		if (V.frames && this.F) for (const f of this.F.values()) { tags.push({ key: `f:${f.id}`, kind: 'frame', at: f.origin, text: f.label }); for (const [axis, v] of [['x', [1, 0, 0]], ['y', [0, 1, 0]], ['z', [0, 0, 1]]]) tags.push({ key: `a:${f.id}:${axis}`, kind: 'axis', at: add(f.origin, scale(turn(f.yaw, v), E.frames.length * 1.12)), text: E.frames.axes[axis].label, axis }); }
-		for (const d of S0.dims) tags.push({ key: `d:${d.id}`, kind: 'dim', at: add(scale(add(d.a, d.b), 0.5), [0, E.dimensions.rise, 0]), text: d.label, measure: d.id });
-		const key = JSON.stringify([names.map((o) => o.ref + o.type), S0.plates.map((p) => p.ref), tags.map((t) => t.key), V.selected]);
+		if (shown && V.frames && this.F) for (const f of this.F.values()) { tags.push({ key: `f:${f.id}`, kind: 'frame', at: f.origin, text: f.label }); for (const [axis, v] of [['x', [1, 0, 0]], ['y', [0, 1, 0]], ['z', [0, 0, 1]]]) tags.push({ key: `a:${f.id}:${axis}`, kind: 'axis', at: add(f.origin, scale(turn(f.yaw, v), E.frames.length * 1.12)), text: E.frames.axes[axis].label, axis }); }
+		if (shown) for (const d of S0.dims) tags.push({ key: `d:${d.id}`, kind: 'dim', at: add(scale(add(d.a, d.b), 0.5), [0, E.dimensions.rise, 0]), text: d.label, measure: d.id });
+		const key = JSON.stringify([names.map((o) => o.ref + o.type), plates.map((p) => p.ref), tags.map((t) => t.key), V.selected]);
 		if (key === this.labelKey) return;
 		this.labelKey = key;
 		this.overlay.replaceChildren(); this.pills = []; this.tagEls = []; this.plateEls = [];
 		const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'ee-leaders'); svg.setAttribute('aria-hidden', 'true'); this.overlay.append(svg); this.leaderSVG = svg;
-		for (const p of S0.plates) {
+		for (const p of plates) {
 			const e = el('button', `ee-plate-label ee-${p.type}`); e.type = 'button'; e.dataset.ref = p.ref;
 			e.append(el('span', 'ee-plate-name', p.label, p.value)); e.style.setProperty('--ee-tint', this._css(this.C.palette[this.C.tints[p.tint]]));
 			e.addEventListener('click', () => this.options.onSelect && this.options.onSelect(p.ref));

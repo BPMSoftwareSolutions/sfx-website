@@ -33,6 +33,8 @@ import { canonicalDigest } from '../../src/lib/authoring.js';
 import { compositionIn, linksIn, noticeIn, schemaOf } from './workbench-compose.js';
 import operationsCopy from '../../src/content/workbench-operations.json' with { type: 'json' };
 import composeCopy from '../../src/content/workbench-compose.json' with { type: 'json' };
+import { assertSceneMarkup } from './workbench-compose-spatial.js';
+import estateCopy from '../../src/content/workbench-estate.json' with { type: 'json' };
 
 const paths = workbenchPaths(endpoints.adminWorkbench);
 const INVOKED = 'nested-capability-invocation.v1';
@@ -215,6 +217,8 @@ export async function driveComposition(drive) {
     return { href: /** @type {string} */ (href), page: await expect(b, label, /** @type {string} */ (href), 200) };
   };
 
+  /** The cases whose Spatial view drew an operation on a port no kind names. */
+  let unrepresented = 0;
   for (const c of compositionCases()) {
     const L = (/** @type {string} */ s) => `composition case ${c.caseId}: ${s}`;
     const restore = setUp(owner.fake, c);
@@ -350,11 +354,57 @@ export async function driveComposition(drive) {
     owner.fake.eventsUnavailable(runId, true);
     const unreadPage = await expect(b, L('the chain, its run unread just now'), at, 200);
     const unread = drawn();
+    // The same composition in Spatial (?view=spatial; docs/estate-engineering-plan.md), its run unread just now: every board says its circuit was not read, no link is drawn,
+    // and each card is a link to its inspector with the view kept, so a pick needs no script.
+    const spatialUnread = await expect(b, L('the Spatial view, its run unread just now'), paths.withQuery(at, { view: 'spatial' }), 200);
+    const cardLinks = (/** @type {string} */ text) => linksIn(text).map((h) => new URL(h, 'http://page.invalid')).filter((u) => u.pathname === at && u.searchParams.get('view') === 'spatial');
+    assert.ok(drawn()?.view === 'spatial' && !('canvas' in drawn()) && !('chain' in drawn()) && drawn().spatial.run.state === 'unread' && drawn().spatial.links.length === 0
+      && drawn().spatial.cards.every((/** @type {any} */ k) => k.circuit.state === 'not-read') && spatialUnread.text.includes(estateCopy.circuitUnread)
+      && cards.every((/** @type {any} */ k) => cardLinks(spatialUnread.text).some((u) => u.searchParams.get('card') === k.id)), L('Spatial, its run unread: not-read boards, no links, each card a link to its inspector'));
+    assertSceneMarkup(spatialUnread.text, drawn().spatial, L('Spatial, its run unread'));
     owner.fake.eventsUnavailable(runId, false);
     const chainUnread = unread?.chain?.state === 'run-unread' && !('canvas' in (unread ?? {}))
       && same(rowsOf(unread.chain, 'inside').map((/** @type {any} */ r) => [r.within, r.card]), cards.slice(1).map((/** @type {any} */ k) => [c1.id, k.id]))
       && unreadPage.text.includes(composeCopy.chain.unread.replaceAll('{card}', c1.id));
     clock.t += (workbenchPolicy.declarationCacheSeconds + 1) * 1000;
+    // Spatial, its run read: the scene's cards are the composition's, in its order, each a link to its inspector; with the labels on (not the default) the link to turn them on keeps the selection.
+    const spatialRead = await expect(b, L('the Spatial view'), paths.withQuery(at, { view: 'spatial', card: c2?.id, labels: 'on' }), 200);
+    const scene = drawn()?.spatial;
+    assert.ok(scene?.run.state === 'read' && scene.run.runId === runId && same(scene.cards.map((/** @type {any} */ k) => k.id), cards.map((/** @type {any} */ k) => k.id))
+      && scene.labels === true && scene.selection.card === c2?.id && same(scene.layout.positions.map((/** @type {any} */ p) => p.card).sort(), cards.map((/** @type {any} */ k) => k.id).sort())
+      && cards.every((/** @type {any} */ k) => cardLinks(spatialRead.text).some((u) => u.searchParams.get('card') === k.id && u.searchParams.get('labels') === 'on')), L('Spatial, its run read: the composition’s cards, labels on, each card a link keeping the view'));
+    // A card placed from the catalog after the derivation stands in the grid, inside no plate, and the run never executed it: its board says
+    // its circuit was not read, the rest of the scene is as the run drew it. Placed for this look only, then undone.
+    const placeable = /** @type {any[]} */ (owner.fake.catalog()).find((r) => typeof r.definitionDigest === 'string' && !cards.some((/** @type {any} */ k) => k.capability.capabilityId === r.capabilityId));
+    assert.ok(placeable, L('the catalog holds a capability the composition does not'));
+    const placed = await postBody(b, L('place a card from the catalog'), spatialRead, at, { intent: 'compose-place', at: String((await stored()).find((d) => d.compositionId === id).candidate.revision), capability: placeable.capabilityId, namespace: placeable.namespaceId });
+    assert.equal(noticeIn(placed.location), 'card-placed', L('the card is placed'));
+    const lateRes = await expect(b, L('the Spatial view, a card placed from the catalog'), paths.withQuery(at, { view: 'spatial' }), 200);
+    const late = drawn()?.spatial;
+    assertSceneMarkup(lateRes.text, late, L('Spatial, a card placed from the catalog'));
+    const latest = late?.cards.at(-1);
+    assert.ok(late?.run.state === 'read' && late.cards.length === scene.cards.length + 1 && latest?.capabilityId === placeable.capabilityId && !('within' in latest)
+      && latest.circuit.state === 'not-read' && latest.calls === 0 && late.layout.positions.length === late.cards.length
+      && late.cards.slice(0, -1).every((/** @type {any} */ k, /** @type {number} */ i) => k.id === scene.cards[i].id && k.circuit.state === scene.cards[i].circuit.state)
+      && late.links.every((/** @type {any} */ l) => l.to.card !== latest.id && l.from.card !== latest.id), L('Spatial, a card placed from the catalog: its circuit not read, no call touches it'));
+    const undone = await submit(b, L('undo the placement'), placed.page, at, { intent: 'compose-undo' });
+    assert.ok(noticeIn(undone.location), L('the placement is undone'));
+    // A port no machine kind names is drawn as a machine not yet represented that names it, never as another kind (consumer stability C11): a fixture
+    // sets one operation's port to one no kind names, as the crawl does for a state the fake run cannot reach, and the page says so.
+    const circuited = scene.cards.find((/** @type {any} */ k) => k.circuit.state === 'read');
+    if (circuited) {
+      const unnamed = 'unrepresented-machine-port.v1';
+      const patched = structuredClone(scene);
+      const target = patched.cards.find((/** @type {any} */ k) => k.id === circuited.id).circuit.scenarios[0].operations[0];
+      target.kind = unnamed;
+      views.set({ label: 'a port no kind names', key: 'workbench-compose', data: { spatial: patched } });
+      const said = await expect(b, L('the Spatial view, an operation on a port no kind names'), paths.withQuery(at, { view: 'spatial' }), 200);
+      views.set(null);
+      assertSceneMarkup(said.text, patched, L('Spatial, an operation on a port no kind names'));
+      assert.ok(said.text.includes(estateCopy.notRepresented.replace('{port}', unnamed)), L('the machine not yet represented names its port'));
+      unrepresented += 1;
+    }
+    assertSceneMarkup(spatialRead.text, scene, L('Spatial, its run read'));
     let noGrid = Boolean(chain) && !('canvas' in (composed ?? {}));
 
     // ------------------------------------------------ as derived: one operation, and the review ready (nothing to do)
@@ -459,5 +509,6 @@ export async function driveComposition(drive) {
     restore();
     clock.t += (workbenchPolicy.declarationCacheSeconds + 1) * 1000;
   }
+  assert.ok(unrepresented > 0, 'a case drew an operation on a port no kind names');
   return { orchestration, promotion };
 }

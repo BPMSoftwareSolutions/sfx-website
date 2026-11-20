@@ -1,0 +1,1895 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-estate-kinds.schema.json",
+  "family": "invocation",
+  "label": "Invocation",
+  "about": "Ports that call a capability or project it so another part of the estate can call it.",
+  "kinds": {
+    "generic-capability-invocation.v1": {
+      "label": "Generic invocation",
+      "meaning": "A platform port that invokes a capability named at run time from paths in the request.",
+      "standing": "declared",
+      "source": "docs/compose-orchestration-plan.md",
+      "object": {
+        "labelHeight": 1.4,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.17,
+              0
+            ],
+            "size": [
+              1.2,
+              0.1,
+              0.9
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.15,
+              0.5,
+              0
+            ],
+            "size": [
+              0.75,
+              0.5,
+              0.64
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.2
+              ]
+            }
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              -0.3,
+              0.88,
+              0
+            ],
+            "size": [
+              0.2,
+              0.26,
+              0.2
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.45
+              ]
+            }
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              -0.3,
+              1.02,
+              0
+            ],
+            "size": [
+              0.12,
+              0.04,
+              0.12
+            ],
+            "color": "tint",
+            "glow": 0.5
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              0.45,
+              0.5,
+              0.2
+            ],
+            "size": [
+              0.07,
+              0.34,
+              0.07
+            ],
+            "color": "gold",
+            "repeat": {
+              "count": 2,
+              "step": [
+                0,
+                0,
+                -0.4
+              ]
+            },
+            "rotate": [
+              0,
+              0,
+              1.5707963267948966
+            ]
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              0.4,
+              0.78,
+              0
+            ],
+            "size": [
+              0.06,
+              0.06,
+              0.06
+            ],
+            "color": "ok",
+            "glow": 0.6
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.15,
+              0.36,
+              0.325
+            ],
+            "size": [
+              0.5,
+              0.04,
+              0.01
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "white",
+                0.3
+              ]
+            },
+            "repeat": {
+              "count": 3,
+              "step": [
+                0,
+                0.1,
+                0
+              ]
+            }
+          }
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "lever",
+              "label": "Lever",
+              "type": "revolute",
+              "axis": "z",
+              "at": [
+                -0.2,
+                0.95,
+                0
+              ],
+              "min": -40,
+              "max": 40,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.1,
+                    0.95,
+                    0
+                  ],
+                  "size": [
+                    0.6,
+                    0.05,
+                    0.1
+                  ],
+                  "color": "metal",
+                  "rotate": [
+                    0,
+                    0,
+                    0.3
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Throw",
+              "seconds": 1,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "lever": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "lever": -35
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "lever": 25
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "lever": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Jam",
+              "seconds": 0.7,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "lever": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "lever": 30
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "lever": 24
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "lever": 28
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -0.66,
+            0.5,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            0.66,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "declared",
+        "items": [
+          {
+            "id": "provider-id",
+            "label": "Provider",
+            "type": "reference",
+            "source": "src/policy/workbench.json#compose.promotion.steps.call"
+          },
+          {
+            "id": "authority-source",
+            "label": "Authority source",
+            "type": "text",
+            "source": "src/policy/workbench.json#compose.promotion.steps.call"
+          },
+          {
+            "id": "capability-id-path",
+            "label": "Capability id path",
+            "type": "path",
+            "source": "src/policy/workbench.json#compose.promotion.steps.call"
+          },
+          {
+            "id": "namespace-path",
+            "label": "Namespace path",
+            "type": "path",
+            "source": "src/policy/workbench.json#compose.promotion.steps.call"
+          },
+          {
+            "id": "scenario-path",
+            "label": "Scenario path",
+            "type": "path",
+            "source": "src/policy/workbench.json#compose.promotion.steps.call"
+          },
+          {
+            "id": "request-path",
+            "label": "Request path",
+            "type": "path",
+            "source": "src/policy/workbench.json#compose.promotion.steps.call"
+          },
+          {
+            "id": "result-path",
+            "label": "Result path",
+            "type": "path",
+            "source": "src/policy/workbench.json#compose.promotion.steps.call"
+          },
+          {
+            "id": "lineage-mode",
+            "label": "Lineage mode",
+            "type": "text",
+            "source": "src/policy/workbench.json#compose.promotion.steps.call"
+          }
+        ]
+      },
+      "edits": [
+        "set-parameter"
+      ]
+    },
+    "sda-node-consumer-runtime.v1": {
+      "label": "Node consumer runtime",
+      "meaning": "A platform port that runs a consumer on a node and invokes scenarios.",
+      "standing": "declared",
+      "source": "src/policy/workbench.json",
+      "object": {
+        "labelHeight": 1.5,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.16,
+              0
+            ],
+            "size": [
+              1.2,
+              0.08,
+              0.9
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.62,
+              -0.1
+            ],
+            "size": [
+              1,
+              0.9,
+              0.6
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.15
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.52,
+              0.28
+            ],
+            "size": [
+              0.9,
+              0.5,
+              0.06
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              -0.3,
+              0.52,
+              0.34
+            ],
+            "size": [
+              0.07,
+              0.2,
+              0.07
+            ],
+            "color": "gold",
+            "rotate": [
+              1.5707963267948966,
+              0,
+              0
+            ],
+            "repeat": {
+              "count": 3,
+              "step": [
+                0.3,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.3,
+              0.88,
+              0.205
+            ],
+            "size": [
+              0.2,
+              0.03,
+              0.01
+            ],
+            "color": "tint",
+            "glow": 0.6,
+            "repeat": {
+              "count": 3,
+              "step": [
+                0.3,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              0.4,
+              1.02,
+              0.2
+            ],
+            "size": [
+              0.03,
+              0.03,
+              0.03
+            ],
+            "color": "ok",
+            "glow": 0.6
+          }
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "rotor",
+              "label": "Rotor",
+              "type": "revolute",
+              "axis": "y",
+              "at": [
+                0,
+                1.2,
+                -0.1
+              ],
+              "min": -360,
+              "max": 360,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "hex",
+                  "at": [
+                    0,
+                    1.2,
+                    -0.1
+                  ],
+                  "size": [
+                    0.3,
+                    0.2,
+                    0.3
+                  ],
+                  "color": {
+                    "mix": [
+                      "metal",
+                      "tint",
+                      0.5
+                    ]
+                  },
+                  "glow": 0.25
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Spin up",
+              "seconds": 1.2,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "rotor": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "rotor": 120
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "rotor": 240
+                  }
+                },
+                {
+                  "at": 0.8,
+                  "joints": {
+                    "rotor": 120
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "rotor": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Stall",
+              "seconds": 0.8,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "rotor": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "rotor": 60
+                  }
+                },
+                {
+                  "at": 0.55,
+                  "joints": {
+                    "rotor": 40
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "rotor": 50
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -0.66,
+            0.5,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            0.66,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "none",
+        "items": []
+      },
+      "edits": []
+    },
+    "sda-projected-capability-invocation-port.v2": {
+      "label": "Projected invocation",
+      "meaning": "A platform port that invokes a capability through a projected port.",
+      "standing": "declared",
+      "source": "src/policy/workbench.json",
+      "object": {
+        "labelHeight": 1.45,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.17,
+              0
+            ],
+            "size": [
+              1.2,
+              0.1,
+              0.9
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.2,
+              0.55,
+              -0.05
+            ],
+            "size": [
+              0.7,
+              0.5,
+              0.7
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.2
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.2,
+              0.9,
+              -0.05
+            ],
+            "size": [
+              0.4,
+              0.05,
+              0.4
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0.55,
+              0.34,
+              0
+            ],
+            "size": [
+              0.04,
+              0.3,
+              0.6
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.4
+              ]
+            },
+            "glow": 0.3
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              -0.4,
+              0.82,
+              0.3
+            ],
+            "size": [
+              0.03,
+              0.03,
+              0.03
+            ],
+            "color": "ok",
+            "glow": 0.5
+          }
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "lens",
+              "label": "Lens",
+              "type": "revolute",
+              "axis": "y",
+              "at": [
+                0.2,
+                0.55,
+                0.15
+              ],
+              "min": -45,
+              "max": 45,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    0.2,
+                    0.55,
+                    0.15
+                  ],
+                  "size": [
+                    0.2,
+                    0.34,
+                    0.2
+                  ],
+                  "color": "dark",
+                  "rotate": [
+                    1.5707963267948966,
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    0.2,
+                    0.55,
+                    0.35
+                  ],
+                  "size": [
+                    0.15,
+                    0.05,
+                    0.15
+                  ],
+                  "color": "tint",
+                  "rotate": [
+                    1.5707963267948966,
+                    0,
+                    0
+                  ],
+                  "glow": 0.7
+                },
+                {
+                  "mesh": "cone",
+                  "at": [
+                    0.2,
+                    0.55,
+                    0.15
+                  ],
+                  "size": [
+                    0.05,
+                    0.1,
+                    0.05
+                  ],
+                  "color": "tint",
+                  "rotate": [
+                    1.5707963267948966,
+                    0,
+                    0
+                  ],
+                  "taper": 0.5,
+                  "glow": 0.2
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Sweep",
+              "seconds": 1.2,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "lens": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "lens": 35
+                  }
+                },
+                {
+                  "at": 0.7,
+                  "joints": {
+                    "lens": -35
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "lens": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Skew",
+              "seconds": 0.7,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "lens": 0
+                  }
+                },
+                {
+                  "at": 0.5,
+                  "joints": {
+                    "lens": -45
+                  }
+                },
+                {
+                  "at": 0.7,
+                  "joints": {
+                    "lens": -38
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "lens": -42
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -0.66,
+            0.5,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            0.66,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "none",
+        "items": []
+      },
+      "edits": []
+    },
+    "sfx-api-ingress-compose-port.v1": {
+      "label": "Ingress compose port",
+      "meaning": "A port that composes the raw HTTP response of a status, a content type and a body.",
+      "standing": "declared",
+      "source": "docs/records/compose-evidence-2026-11-13.json",
+      "object": {
+        "labelHeight": 1.4,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.16,
+              0
+            ],
+            "size": [
+              1.2,
+              0.08,
+              0.9
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.5,
+              0.62,
+              0
+            ],
+            "size": [
+              0.12,
+              1,
+              0.7
+            ],
+            "color": "metal",
+            "repeat": {
+              "count": 2,
+              "step": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              1.15,
+              0
+            ],
+            "size": [
+              1.12,
+              0.12,
+              0.7
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.3
+              ]
+            }
+          },
+          {
+            "mesh": "wedge",
+            "at": [
+              -0.15,
+              0.27,
+              0.3
+            ],
+            "size": [
+              0.6,
+              0.2,
+              0.4
+            ],
+            "color": "metal",
+            "apex": 1
+          }
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "slab",
+              "label": "Slab",
+              "type": "prismatic",
+              "axis": "z",
+              "at": [
+                0.1,
+                0.7,
+                0
+              ],
+              "min": 0,
+              "max": 0.3,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.1,
+                    0.5,
+                    0
+                  ],
+                  "size": [
+                    0.7,
+                    0.12,
+                    0.5
+                  ],
+                  "color": {
+                    "mix": [
+                      "metal",
+                      "tint",
+                      0.2
+                    ]
+                  },
+                  "repeat": {
+                    "count": 3,
+                    "step": [
+                      0,
+                      0.2,
+                      0
+                    ]
+                  }
+                },
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.1,
+                    0.5,
+                    0.255
+                  ],
+                  "size": [
+                    0.5,
+                    0.03,
+                    0.01
+                  ],
+                  "color": "tint",
+                  "glow": 0.6,
+                  "repeat": {
+                    "count": 3,
+                    "step": [
+                      0,
+                      0.2,
+                      0
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Slide out",
+              "seconds": 1.1,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "slab": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "slab": 0.3
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "slab": 0.3
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "slab": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Jam",
+              "seconds": 0.7,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "slab": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "slab": 0.12
+                  }
+                },
+                {
+                  "at": 0.5,
+                  "joints": {
+                    "slab": 0.05
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "slab": 0.1
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -0.66,
+            0.5,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            0.66,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "none",
+        "items": []
+      },
+      "edits": []
+    },
+    "sda-governed-external-root-projected-application-execution-port.v1": {
+      "label": "Projected app execution",
+      "meaning": "A platform port that executes a projected application under a caller-authorized external root.",
+      "standing": "declared",
+      "source": "docs/records/compose-evidence-2026-11-13.json",
+      "object": {
+        "labelHeight": 1.4,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.16,
+              0
+            ],
+            "size": [
+              1.2,
+              0.08,
+              0.9
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "wedge",
+            "at": [
+              0,
+              0.34,
+              0
+            ],
+            "size": [
+              1.2,
+              0.26,
+              0.3
+            ],
+            "color": "metal",
+            "apex": 0
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.55,
+              0
+            ],
+            "size": [
+              1.1,
+              0.06,
+              0.5
+            ],
+            "color": "metal",
+            "rotate": [
+              0,
+              0,
+              0.22
+            ]
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.5,
+              0.4,
+              0.3
+            ],
+            "size": [
+              0.04,
+              0.4,
+              0.04
+            ],
+            "color": "metal",
+            "repeat": {
+              "count": 2,
+              "step": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.3,
+              0.22,
+              0.46
+            ],
+            "size": [
+              0.12,
+              0.03,
+              0.01
+            ],
+            "color": "tint",
+            "glow": 0.6,
+            "repeat": {
+              "count": 4,
+              "step": [
+                0.2,
+                0,
+                0
+              ]
+            }
+          }
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "carriage",
+              "label": "Carriage",
+              "type": "prismatic",
+              "axis": "x",
+              "at": [
+                -0.1,
+                0.78,
+                0
+              ],
+              "min": -0.1,
+              "max": 0.4,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    -0.1,
+                    0.78,
+                    0
+                  ],
+                  "size": [
+                    0.4,
+                    0.18,
+                    0.3
+                  ],
+                  "color": {
+                    "mix": [
+                      "metal",
+                      "tint",
+                      0.3
+                    ]
+                  }
+                },
+                {
+                  "mesh": "cone",
+                  "at": [
+                    0.2,
+                    0.82,
+                    0
+                  ],
+                  "size": [
+                    0.1,
+                    0.3,
+                    0.1
+                  ],
+                  "color": "metal",
+                  "rotate": [
+                    0,
+                    0,
+                    -1.3707963267948966
+                  ],
+                  "taper": 0
+                },
+                {
+                  "mesh": "sphere",
+                  "at": [
+                    0.38,
+                    0.84,
+                    0
+                  ],
+                  "size": [
+                    0.05,
+                    0.05,
+                    0.05
+                  ],
+                  "color": "gold",
+                  "glow": 0.7
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Launch",
+              "seconds": 1.1,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "carriage": 0
+                  }
+                },
+                {
+                  "at": 0.2,
+                  "joints": {
+                    "carriage": -0.08
+                  }
+                },
+                {
+                  "at": 0.5,
+                  "joints": {
+                    "carriage": 0.4
+                  }
+                },
+                {
+                  "at": 0.7,
+                  "joints": {
+                    "carriage": 0.4
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "carriage": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Stall",
+              "seconds": 0.8,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "carriage": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "carriage": 0.15
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "carriage": -0.1
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "carriage": -0.1
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -0.66,
+            0.5,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            0.66,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "none",
+        "items": []
+      },
+      "edits": []
+    },
+    "sda-governed-external-root-consumer-projection-port.v1": {
+      "label": "Consumer projection port",
+      "meaning": "A platform port that projects a consumer from a caller-authorized external root, bound to a digest.",
+      "standing": "declared",
+      "source": "docs/records/compose-evidence-2026-11-13.json",
+      "object": {
+        "labelHeight": 1.35,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.16,
+              0
+            ],
+            "size": [
+              1.2,
+              0.08,
+              0.9
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.4,
+              0.5,
+              0
+            ],
+            "size": [
+              0.36,
+              0.5,
+              0.6
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.2
+              ]
+            }
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              -0.2,
+              0.5,
+              0
+            ],
+            "size": [
+              0.14,
+              0.1,
+              0.14
+            ],
+            "color": "dark",
+            "rotate": [
+              0,
+              0,
+              1.5707963267948966
+            ]
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0.35,
+              0.5,
+              0
+            ],
+            "size": [
+              0.3,
+              0.4,
+              0.5
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.35
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0.35,
+              0.78,
+              0
+            ],
+            "size": [
+              0.2,
+              0.04,
+              0.2
+            ],
+            "color": "tint",
+            "glow": 0.5
+          }
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "plug",
+              "label": "Plug",
+              "type": "prismatic",
+              "axis": "x",
+              "at": [
+                0,
+                0.5,
+                0
+              ],
+              "min": -0.1,
+              "max": 0.15,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    0,
+                    0.5,
+                    0
+                  ],
+                  "size": [
+                    0.1,
+                    0.4,
+                    0.1
+                  ],
+                  "color": "metal",
+                  "rotate": [
+                    0,
+                    0,
+                    1.5707963267948966
+                  ]
+                },
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    0.2,
+                    0.5,
+                    0.07
+                  ],
+                  "size": [
+                    0.05,
+                    0.2,
+                    0.05
+                  ],
+                  "color": "gold",
+                  "rotate": [
+                    0,
+                    0,
+                    1.5707963267948966
+                  ],
+                  "repeat": {
+                    "count": 2,
+                    "step": [
+                      0,
+                      0,
+                      -0.14
+                    ]
+                  }
+                },
+                {
+                  "mesh": "ring",
+                  "at": [
+                    0.1,
+                    0.5,
+                    0
+                  ],
+                  "size": [
+                    0.2,
+                    0.4,
+                    0.2
+                  ],
+                  "color": "gold",
+                  "rotate": [
+                    0,
+                    0,
+                    1.5707963267948966
+                  ],
+                  "glow": 0.4
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Seat",
+              "seconds": 1,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "plug": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "plug": -0.1
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "plug": 0.15
+                  }
+                },
+                {
+                  "at": 0.8,
+                  "joints": {
+                    "plug": 0.15
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "plug": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Reject",
+              "seconds": 0.7,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "plug": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "plug": 0.15
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "plug": -0.1
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "plug": -0.1
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -0.66,
+            0.5,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            0.66,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "none",
+        "items": []
+      },
+      "edits": []
+    },
+    "sfx-http-vault-exchange-port.v1": {
+      "label": "HTTP vault exchange port",
+      "meaning": "A platform port that, in run 321bffd5, runs the exchange operation of http-exchange, the HTTP exchange itself.",
+      "standing": "declared",
+      "source": "designs/3d-estate-engineering/data/reads/run-321bffd5.json",
+      "object": {
+        "labelHeight": 1.8,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0
+            ],
+            "size": [
+              1.2,
+              0.08,
+              0.9
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.4,
+              -0.15
+            ],
+            "size": [
+              0.5,
+              0.42,
+              0.36
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.3
+              ]
+            }
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              0,
+              0.85,
+              -0.15
+            ],
+            "size": [
+              0.07,
+              0.5,
+              0.07
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              0.4,
+              0.3,
+              0.3
+            ],
+            "size": [
+              0.035,
+              0.035,
+              0.035
+            ],
+            "color": "ok",
+            "glow": 0.6
+          }
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "dish",
+              "label": "Dish",
+              "type": "revolute",
+              "axis": "y",
+              "at": [
+                0,
+                0.9,
+                -0.15
+              ],
+              "min": -60,
+              "max": 60,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "cone",
+                  "at": [
+                    0,
+                    1.05,
+                    0
+                  ],
+                  "size": [
+                    0.45,
+                    0.26,
+                    0.45
+                  ],
+                  "color": "metal",
+                  "rotate": [
+                    -1.8,
+                    0,
+                    0
+                  ],
+                  "taper": 0.35
+                },
+                {
+                  "mesh": "sphere",
+                  "at": [
+                    0,
+                    1.12,
+                    0.28
+                  ],
+                  "size": [
+                    0.06,
+                    0.06,
+                    0.06
+                  ],
+                  "color": "gold",
+                  "glow": 0.7
+                },
+                {
+                  "mesh": "ring",
+                  "at": [
+                    0,
+                    1.12,
+                    0.4
+                  ],
+                  "size": [
+                    0.1,
+                    0.25,
+                    0.1
+                  ],
+                  "color": "teal",
+                  "rotate": [
+                    1.5708,
+                    0,
+                    0
+                  ],
+                  "glow": 0.5
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Aim",
+              "seconds": 1.2,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "dish": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "dish": 50
+                  }
+                },
+                {
+                  "at": 0.7,
+                  "joints": {
+                    "dish": -50
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "dish": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Lock-out",
+              "seconds": 0.7,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "dish": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "dish": -60
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "dish": -50
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "dish": -55
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -0.66,
+            0.5,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            0.66,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "not-read",
+        "items": []
+      },
+      "edits": []
+    }
+  }
+}

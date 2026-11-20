@@ -218,6 +218,10 @@
               "type": "boolean",
               "description": "The coordinate frames are drawn."
             },
+            "labels": {
+              "type": "boolean",
+              "description": "The labels are drawn over the scene (true) or hidden (false). Absent: the catalog's labels.shown."
+            },
             "flow": {
               "$ref": "estate-assembly.draft.schema.json#/$defs/id"
             },

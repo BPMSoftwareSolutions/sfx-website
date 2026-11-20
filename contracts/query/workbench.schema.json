@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/query/workbench/v14.json",
+  "$id": "https://www.sidefx.io/contracts/query/workbench/v15.json",
   "title": "Query parameters of the workbench",
-  "description": "What every page under the adminWorkbench endpoint (src/policy/endpoints.json) reads from its query string: ?notice names the outcome of the post that redirected here (Post/Redirect/Get), ?from where a moved conversation came from (so the notice can offer Undo), ?confirm=delete asks a conversation page to show its delete confirmation; v2 (docs/outcome-views-plan.md 4.7): ?sample the retained turn a view editor previews against, and the views notices; v3 (docs/gcp-integration-plan.md section 6.3): ?service picks a declared service for the composer, ?unit a program unit, ?tab and ?turn the review panel's tab and delivered turn, and ?download=1 answers the review's page as an attachment. v4 (docs/capability-composer-plan.md 7.2 and 8): the Capability Composer's view state: ?q and ?section the catalog panel's search, ?card and ?binding the selection the inspector shows, ?viewpoint, ?altitude, ?outline=1, ?inspect (findings or trail), the simulate page's ?kind, ?step and the replayed ?conversation and ?turn, and the composer's notices. Validated with the generated validator (src/generated/query.js); an invalid value is ignored.",
+  "description": "What every page under the adminWorkbench endpoint (src/policy/endpoints.json) reads from its query string: ?notice names the outcome of the post that redirected here (Post/Redirect/Get), ?from where a moved conversation came from (so the notice can offer Undo), ?confirm=delete asks a conversation page to show its delete confirmation; v2 (docs/outcome-views-plan.md 4.7): ?sample the retained turn a view editor previews against, and the views notices; v3 (docs/gcp-integration-plan.md section 6.3): ?service picks a declared service for the composer, ?unit a program unit, ?tab and ?turn the review panel's tab and delivered turn, and ?download=1 answers the review's page as an attachment. v4 (docs/capability-composer-plan.md 7.2 and 8): the Capability Composer's view state: ?q and ?section the catalog panel's search, ?card and ?binding the selection the inspector shows, ?viewpoint, ?altitude, ?outline=1, ?inspect (findings or trail), the simulate page's ?kind, ?step and the replayed ?conversation and ?turn, and the composer's notices. v15 (docs/estate-engineering-plan.md): ?view=spatial draws the composer's Spatial view and ?labels=off hides its labels. Validated with the generated validator (src/generated/query.js); an invalid value is ignored.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -197,6 +197,14 @@
       "const": "1",
       "$comment": "v4: the composition as the outline form (screen 15)."
     },
+    "view": {
+      "const": "spatial",
+      "$comment": "v15 (docs/estate-engineering-plan.md): the composer draws the composition as its Spatial view (a derived composition's cards as capability boards on a floor you can turn). Absent: Flat, the canvas or the chain."
+    },
+    "labels": {
+      "enum": ["on", "off"],
+      "$comment": "v15: with view=spatial, the labels over the scene are shown (on) or hidden (off). Absent: the setting's own (policy/workbench-estate labels.shown)."
+    },
     "inspect": {
       "enum": [
         "findings",
@@ -261,6 +269,11 @@
     {
       "q": "financial",
       "section": "sidefx:capabilities",
+      "card": "c2"
+    },
+    {
+      "view": "spatial",
+      "labels": "off",
       "card": "c2"
     },
     {

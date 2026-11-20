@@ -15,6 +15,8 @@ import { icon } from '../icons.js';
 import { menu } from '../menus.js';
 import { hidden, post } from '../forms.js';
 import { ui } from '../copy.js';
+import { SPATIAL_ENGINE } from '../../../policy/learning-spatial.js';
+import { ESTATE_SCRIPT, ESTATE_STYLES, estateSettings } from '../../../policy/workbench-estate.js';
 
 /** The composer's words (contracts/content/workbench-compose.schema.json). @type {any} */
 export const cc = composeCopy;
@@ -33,10 +35,12 @@ const STYLES = ['/css/workbench-machinery.css', '/css/workbench-views.css', '/cs
  *   raw?: boolean,
  *   busy?: boolean,
  *   undoAt?: string,
+ *   spatial?: boolean,
  * }} ComposePage
  *   raw: the body is the composer's own regions (<div class="wb-cc" id="wb-view">), as on a composition's pages; the
  *   compositions page is an ordinary view. busy: the composition's own conversation has a turn in flight (the OV3 pill
- *   says running). undoAt: the composition a change of meaning's notice offers Undo on (its own page, 6.8).
+ *   says running). undoAt: the composition a change of meaning's notice offers Undo on (its own page, 6.8). spatial: the page draws the
+ *   Spatial view, so it loads the shared 3D engine, the view's script and its stylesheet (and no other page does).
  */
 
 /**
@@ -58,10 +62,26 @@ export function composePage(ctx, p) {
     sideClosed: open,
     busy: p.busy,
     compositionPath: p.undoAt,
-    styles: STYLES,
-    scripts: ['/js/workbench-compose.js'],
+    styles: p.spatial ? [...STYLES, ESTATE_STYLES] : STYLES,
+    scripts: p.spatial ? ['/js/workbench-compose.js', SPATIAL_ENGINE, ESTATE_SCRIPT] : ['/js/workbench-compose.js'],
   });
 }
+
+/**
+ * What a link on a composition's page keeps of how it is drawn: Spatial (?view=spatial) and its labels off (?labels=off), so a
+ * selection, a search or a panel does not return the person to Flat or bring the labels back. Nothing in Flat.
+ * @param {any} d ctx.data
+ * @returns {Record<string, string>}
+ */
+export const viewKept = (d) => (d.view === 'spatial' ? { view: 'spatial', ...labelsQuery(d.spatial.labels) } : {});
+
+/**
+ * The labels key for a state (query/workbench labels): the value only when it differs from the setting's own default
+ * (policy/workbench-estate labels.shown), so the default page's address carries none.
+ * @param {boolean} on
+ * @returns {{labels?: 'on'|'off'}}
+ */
+export const labelsQuery = (on) => (on === estateSettings.labels.shown ? {} : { labels: on ? 'on' : 'off' });
 
 /** The breadcrumb's first step: Compose. */
 export const composeCrumb = () => crumb(paths.compose(), 'canvas', cc.frame.compose);

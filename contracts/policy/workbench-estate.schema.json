@@ -1,0 +1,1205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/policy/workbench-estate/v1.json",
+  "title": "Capability Composer Spatial view settings",
+  "description": "src/policy/workbench-estate.json: everything the Composer's Spatial view of a composition (designs/3d-estate-engineering) draws and does apart from the kinds' objects (content/workbench-estate-kinds) and the words (content/workbench-estate), so neither the views nor the script hold a geometry, a color, a size, a setting or a word. It adds to the Learning Studio's scene (policy/learning-spatial: the palette, tints, base, plates, floor, lighting, fit and the pointer's controls), which the scene shares: where cards stand, the camera's own views, containment, sockets, wires, links, state lights, flow, picking, labels, tools, triggers, cascade and paths. Every color is a name of that palette; every label of a wire state, link kind, light state, tool or view is a word, kept in the words under the same id.",
+  "$comment": "v1 (designs/3d-estate-engineering, approved by the owner 2026-11-20, admitted): the first build's members of the design's catalog (data/catalog.json). Left out, to come with what draws them: the physical cell (world, volumes, frames, dimensions, handles, drag), the proposal's ghosts, the exploded view, and the edit tools. Not repeated: controls (the pointer, wheel and keys are policy/learning-spatial's, one hand for both views) and the scene's palette, tints and lighting. The graph links (sequence, return, selection) and the governs link are not here: a circuit's joins are its kind's own miniature traces, and governs belongs to the physical cell.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "families",
+    "layout",
+    "camera",
+    "nest",
+    "sockets",
+    "wires",
+    "links",
+    "lights",
+    "flow",
+    "pick",
+    "labels",
+    "tools",
+    "triggers",
+    "cascade",
+    "paths",
+    "stickers"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "families": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/generated/estate-families.json"
+      },
+      "description": "The kind families, in the order they stand. Each has its file src/content/workbench-estate-kinds/<family>.json; the test proves every file is listed."
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "columns",
+        "gap",
+        "aside"
+      ],
+      "properties": {
+        "columns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "How many cards stand across, in a row, on the plate of the scope card of a derived composition. The row fills before the next begins, in the order the composition holds its cards."
+        },
+        "gap": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 20
+          },
+          "description": "From one card to the next across, and from one row to the next, in world units, measured from the middle of a card."
+        },
+        "aside": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "description": "How far beyond the grid's near edge the scope card's own board stands, in world units: the pad it has on its plate beside the cards inside it. The grid is centered on the plate, and the scope card stands level with its middle row."
+        }
+      },
+      "description": "Where cards stand when the composition keeps no place for them: the cards inside the scope card of a composition derived from a run, in a grid, and the scope card beside them."
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fov",
+        "start",
+        "presets",
+        "limits",
+        "moveMs"
+      ],
+      "properties": {
+        "fov": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 1.4,
+          "description": "The lens, in radians. An engineering scene uses a narrower one than a figure: near and far parts keep nearly the same size, as in a drawing."
+        },
+        "start": {
+          "$ref": "#/$defs/name",
+          "description": "The view a scene opens in: one of presets."
+        },
+        "presets": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 8,
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tilt",
+              "azimuth"
+            ],
+            "properties": {
+              "tilt": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 88
+              },
+              "azimuth": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
+            }
+          },
+          "description": "The views the scene adds to the Learning Studio's, each named (its words are content/workbench-estate camera, under the same name): tilt in degrees from straight down (0 is the plan view), azimuth about the vertical."
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tiltMax",
+            "pitchMax",
+            "zoomMin",
+            "zoomMax"
+          ],
+          "properties": {
+            "tiltMax": {
+              "type": "number",
+              "minimum": 10,
+              "maximum": 88
+            },
+            "pitchMax": {
+              "type": "number",
+              "minimum": 60,
+              "maximum": 89.5
+            },
+            "zoomMin": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "zoomMax": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 12
+            }
+          },
+          "description": "How far the camera may tilt and zoom. An engineering scene looks from the side, so these reach further than a figure's."
+        },
+        "moveMs": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3000,
+          "description": "How long the camera takes to move to a view and to fit the scene."
+        }
+      }
+    },
+    "nest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "pad",
+        "front",
+        "rim"
+      ],
+      "properties": {
+        "step": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 2,
+          "description": "How much higher a plate stands than the plate it is inside, in world units."
+        },
+        "pad": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 3,
+          "description": "The room a plate keeps between its edge and what stands on it."
+        },
+        "front": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "Extra room at a plate's front edge, for its name."
+        },
+        "rim": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "How far outside a plate's edge its own boundary ports sit."
+        }
+      },
+      "description": "Containment: a card that holds others is a plate, and what it holds stands on it. Its boundary ports sit on its rim, so its interfaces stay visible when its inside is."
+    },
+    "sockets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input",
+        "outcome",
+        "facing",
+        "reach"
+      ],
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/shape"
+        },
+        "outcome": {
+          "$ref": "#/$defs/shape"
+        },
+        "facing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input",
+            "outcome"
+          ],
+          "properties": {
+            "input": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "outcome": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            }
+          },
+          "description": "How each role's socket is turned about the vertical, in degrees: an input faces the way a payload comes in, an outcome the way it leaves."
+        },
+        "reach": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "How far a wire runs straight out of a socket before it rises."
+        }
+      },
+      "description": "A port, drawn where its kind says it sits. The two roles differ in shape as well as color."
+    },
+    "wires": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lift",
+        "liftMax",
+        "segments",
+        "states"
+      ],
+      "properties": {
+        "lift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "liftMax": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "segments": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 64
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unchecked",
+            "holds",
+            "does-not-hold",
+            "stale",
+            "unavailable",
+            "not-published"
+          ],
+          "properties": {
+            "unchecked": {
+              "$ref": "#/$defs/line"
+            },
+            "holds": {
+              "$ref": "#/$defs/line"
+            },
+            "does-not-hold": {
+              "$ref": "#/$defs/line"
+            },
+            "stale": {
+              "$ref": "#/$defs/line"
+            },
+            "unavailable": {
+              "$ref": "#/$defs/line"
+            },
+            "not-published": {
+              "$ref": "#/$defs/line"
+            }
+          },
+          "description": "A binding's states, as the composer names them (workbench/compose-defs bindingState with the estate's finding). The page never judges a binding: holds and does-not-hold are the estate's finding only, and a binding with none is unchecked."
+        }
+      },
+      "description": "A binding, drawn from an outcome socket to an input socket."
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lift",
+        "liftMax",
+        "kinds"
+      ],
+      "properties": {
+        "lift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "liftMax": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "kinds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "request-named",
+            "scenario-child",
+            "port-mechanic",
+            "unmapped"
+          ],
+          "properties": {
+            "request-named": {
+              "$ref": "#/$defs/line"
+            },
+            "scenario-child": {
+              "$ref": "#/$defs/line"
+            },
+            "port-mechanic": {
+              "$ref": "#/$defs/line"
+            },
+            "unmapped": {
+              "$ref": "#/$defs/line"
+            }
+          },
+          "description": "What a link means: the kinds of call a run kept (policy/workbench compose.callKinds: REQUEST_NAMED, SCENARIO_CHILD, PORT_MECHANIC, and a platform it does not map)."
+        }
+      },
+      "description": "A relation that is not a binding: something that happened, never something the person drew."
+    },
+    "lights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ring",
+        "states",
+        "exchange"
+      ],
+      "properties": {
+        "ring": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at",
+            "size"
+          ],
+          "properties": {
+            "at": {
+              "$ref": "#/$defs/vec3"
+            },
+            "size": {
+              "$ref": "#/$defs/dim3"
+            }
+          }
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "idle",
+            "running",
+            "success",
+            "failure",
+            "uncertain",
+            "refused"
+          ],
+          "properties": {
+            "idle": {
+              "$ref": "#/$defs/light"
+            },
+            "running": {
+              "$ref": "#/$defs/light"
+            },
+            "success": {
+              "$ref": "#/$defs/light"
+            },
+            "failure": {
+              "$ref": "#/$defs/light"
+            },
+            "uncertain": {
+              "$ref": "#/$defs/light"
+            },
+            "refused": {
+              "$ref": "#/$defs/light"
+            }
+          },
+          "description": "What a part's ring says of its invocation in the run being shown. success and failure are the classification of the outcome variant it returned; uncertain and refused are the run's own phases. The page takes each from the evidence and computes none."
+        },
+        "exchange": {
+          "enum": [
+            "idle",
+            "running",
+            "success",
+            "failure",
+            "uncertain",
+            "refused"
+          ],
+          "description": "The state a part's ring shows while a payload moves to it, before its own outcome is known."
+        }
+      },
+      "description": "A part's ring is quiet, as the paths are: it lights only while a payload moves between that part and another, on the two ends of the path the dot is on. Every other part shows no ring."
+    },
+    "flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "speed",
+        "dwell",
+        "rest"
+      ],
+      "properties": {
+        "speed": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 40,
+          "description": "World units a second."
+        },
+        "dwell": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5,
+          "description": "Seconds the dot stays at a part it has reached."
+        },
+        "rest": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Seconds the dot rests when a run is played to its end, before it starts again."
+        }
+      },
+      "description": "How the dot moves through the run's calls, in the order they were made."
+    },
+    "pick": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "object",
+        "port",
+        "drag"
+      ],
+      "properties": {
+        "object": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 120
+        },
+        "port": {
+          "type": "number",
+          "minimum": 6,
+          "maximum": 60
+        },
+        "drag": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24,
+          "description": "How far a pointer moves before a press turns or pans the scene instead of choosing what is under it."
+        }
+      },
+      "description": "How close a pointer must come to choose an object or a port, and how far it may move and still choose, in pixels."
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shown",
+        "names",
+        "ports",
+        "narrow",
+        "foot"
+      ],
+      "properties": {
+        "foot": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "Where a name's leader meets its part, as a share of the part's height above its foot."
+        },
+        "shown": {
+          "type": "boolean",
+          "description": "Whether the scene opens with its labels drawn over it: names, plates and ports. The person turns them off and on with the labels tool (?labels=off, key L) so a crowd of names never hides the scene; the inspector and the outline still name everything."
+        },
+        "names": {
+          "enum": [
+            "all",
+            "level"
+          ],
+          "description": "Which objects carry their name: every one, or those of the level being worked on (the rest name themselves when chosen)."
+        },
+        "ports": {
+          "enum": [
+            "chosen",
+            "all"
+          ],
+          "description": "Which ports carry their contract's name: those of the chosen part, or every one."
+        },
+        "narrow": {
+          "type": "integer",
+          "minimum": 240,
+          "maximum": 1200,
+          "description": "A viewport narrower than this many pixels names only the chosen part and the plates."
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "icon",
+          "key"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "labels",
+              "zoom-out",
+              "zoom-in",
+              "fit"
+            ],
+            "description": "The tool, one the script has a handler for (contracts/ui/workbench-estate-hooks.json). Its label is content/workbench-estate tools, under the same id."
+          },
+          "icon": {
+            "$ref": "https://www.sidefx.io/contracts/generated/workbench-icon-names.json",
+            "description": "An icon of the workbench's own sprite (src/views/workbench/icons.js), by name: the tools add no icon of their own."
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12,
+            "description": "The key that takes the tool."
+          }
+        }
+      },
+      "description": "The tools, in the order they stand on the bar. Every tool is a link or a button and a key. A tool changes what is seen and nothing kept."
+    },
+    "triggers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arrive",
+        "select",
+        "failure",
+        "uncertain",
+        "refused"
+      ],
+      "properties": {
+        "arrive": {
+          "$ref": "#/$defs/name",
+          "description": "The flow reaches the part: the dot arrives at it."
+        },
+        "select": {
+          "$ref": "#/$defs/name",
+          "description": "The person picks the part."
+        },
+        "failure": {
+          "$ref": "#/$defs/name",
+          "description": "The flow reaches it and its light says it returned a failure variant."
+        },
+        "uncertain": {
+          "$ref": "#/$defs/name",
+          "description": "The flow reaches it and its light says the outcome is uncertain."
+        },
+        "refused": {
+          "$ref": "#/$defs/name",
+          "description": "The flow reaches it and its light says it was refused."
+        }
+      },
+      "description": "What makes a part move: each event names the action a part plays when it happens to it, an action its kind declares by that name (content/workbench-estate-kinds rig actions). A trigger moves the drawing only."
+    },
+    "cascade": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stagger"
+      ],
+      "properties": {
+        "stagger": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Seconds between one operation and the next."
+        }
+      },
+      "description": "A part composed of a circuit passes its trigger on to its operations, one after another in their declared order: a capability's board comes alive as the run reaches it."
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route",
+        "offset",
+        "clearance",
+        "idle",
+        "selected",
+        "active"
+      ],
+      "properties": {
+        "clearance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5,
+          "description": "The most of a base path's length that each end may stand back from its part, so a path between two near parts still shows."
+        },
+        "route": {
+          "enum": [
+            "base",
+            "arc"
+          ],
+          "description": "How a link or a wire runs between its ends. base: from the base of one part to the base of the next, just above the surface each part stands on, straight between them; a wire drops from its socket to its part's base and rises into the next socket. arc: over the parts (links.lift, wires.lift)."
+        },
+        "offset": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5,
+          "description": "How high above a part's foot a base path runs."
+        },
+        "idle": {
+          "$ref": "#/$defs/traffic",
+          "description": "A path no payload is on: before it is traversed and after."
+        },
+        "selected": {
+          "$ref": "#/$defs/traffic",
+          "description": "A path that touches the chosen part."
+        },
+        "active": {
+          "$ref": "#/$defs/traffic",
+          "description": "A path while a payload moves along it: the dot is on it."
+        }
+      },
+      "description": "Flow paths stay quiet until data moves. A path lights only while a payload moves along it, so the scene shows the integration that is live now and nothing else; every other path, waiting or done, stays dim. Its kind or state still shows in its color and its dash."
+    },
+    "stickers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "machine",
+        "board",
+        "width",
+        "fill",
+        "standoff",
+        "plate",
+        "ink",
+        "pixels",
+        "pad",
+        "weight"
+      ],
+      "properties": {
+        "machine": {
+          "$ref": "#/$defs/sticker",
+          "description": "The sticker on each machine of a circuit, in its kind's own size (a machine drawn small on a board carries it as small)."
+        },
+        "board": {
+          "$ref": "#/$defs/sticker",
+          "description": "The sticker on each card's board, in world units."
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "At most this share of its face's width: longer words make the sticker smaller, never wider than what it is on."
+        },
+        "fill": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "At most this share of its face's height (or, lying on top, of the room before the circuit)."
+        },
+        "standoff": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.05,
+          "description": "How far in front of its face the sticker stands, so it is never lost in the face."
+        },
+        "plate": {
+          "$ref": "#/$defs/colorName",
+          "description": "The sticker's own color, behind its words."
+        },
+        "ink": {
+          "$ref": "#/$defs/colorName",
+          "description": "The color of its words."
+        },
+        "pixels": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 128,
+          "description": "How tall its words are drawn in the sticker's image, in pixels: how sharp they stay as the camera comes close."
+        },
+        "pad": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The room around its words, as a share of their height."
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 900,
+          "multipleOf": 100,
+          "description": "How heavy its words are, in the page's own type."
+        }
+      },
+      "description": "What each part is, printed on it like a small sticker: a machine's kind on its front, a board's capability on the strip before its circuit, in the words of the part's own label. Too small to read from afar, they are read by coming close, so the floating labels can stay off (labels.shown)."
+    }
+  },
+  "$defs": {
+    "sticker": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "face",
+            "height",
+            "lift"
+          ],
+          "properties": {
+            "face": {
+              "const": "front",
+              "description": "Standing on the front of the part's largest upright panel, facing the way the camera opens."
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "How tall the sticker is."
+            },
+            "lift": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Where its middle stands on the panel, as a share of the panel's height above its foot."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "face",
+            "height"
+          ],
+          "properties": {
+            "face": {
+              "const": "top",
+              "description": "Lying on the part's top, along its front edge, before the circuit drawn on it."
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "How deep the sticker is, from its back edge to its front."
+            }
+          }
+        }
+      ]
+    },
+    "name": {
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/name"
+    },
+    "unit": {
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/unit"
+    },
+    "vec3": {
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/vec3"
+    },
+    "dim3": {
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/dim3"
+    },
+    "colorName": {
+      "$ref": "https://www.sidefx.io/contracts/generated/learning-spatial-colors.json",
+      "description": "One of the scene's named colors (policy/learning-spatial palette)."
+    },
+    "shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parts"
+      ],
+      "properties": {
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/part"
+          }
+        }
+      },
+      "description": "A small object in the spatial vocabulary's own part grammar, drawn about the point it marks."
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "color",
+        "width",
+        "opacity",
+        "dash"
+      ],
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/colorName"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 6,
+          "description": "In pixels."
+        },
+        "opacity": {
+          "$ref": "#/$defs/unit"
+        },
+        "dash": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 4
+              }
+            }
+          ],
+          "description": "null: a solid line. Otherwise how long each stroke and each gap is, in world units. Color never carries a meaning alone: every state and kind differs in its line as well."
+        }
+      },
+      "description": "How a state or a kind of line is drawn. Its words are content/workbench-estate, under the same id."
+    },
+    "light": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "color",
+        "glow"
+      ],
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/colorName"
+        },
+        "glow": {
+          "$ref": "#/$defs/unit"
+        }
+      }
+    },
+    "traffic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opacity",
+        "width"
+      ],
+      "properties": {
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "A multiple of the line's own opacity (wires.states, links.kinds), at most fully solid in the end."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 4,
+          "description": "A multiple of the line's own width."
+        },
+        "toward": {
+          "$ref": "#/$defs/colorName",
+          "description": "A palette color the line is lightened toward."
+        },
+        "amount": {
+          "$ref": "#/$defs/unit"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "$schema": "../../contracts/editor/policy/workbench-estate.schema.json",
+      "families": [
+        "structure"
+      ],
+      "layout": {
+        "columns": 5,
+        "gap": [
+          3.7,
+          3
+        ],
+        "aside": 4
+      },
+      "camera": {
+        "fov": 0.4,
+        "start": "bench",
+        "presets": {
+          "bench": {
+            "tilt": 44,
+            "azimuth": 14
+          }
+        },
+        "limits": {
+          "tiltMax": 86,
+          "pitchMax": 88,
+          "zoomMin": 0.3,
+          "zoomMax": 8
+        },
+        "moveMs": 700
+      },
+      "nest": {
+        "step": 0.3,
+        "pad": 1.1,
+        "front": 0.6,
+        "rim": 0.3
+      },
+      "sockets": {
+        "input": {
+          "parts": [
+            {
+              "mesh": "cylinder",
+              "at": [
+                0,
+                0,
+                0
+              ],
+              "size": [
+                0.085,
+                0.07,
+                0.085
+              ],
+              "color": "ice"
+            }
+          ]
+        },
+        "outcome": {
+          "parts": [
+            {
+              "mesh": "cone",
+              "at": [
+                0.04,
+                0,
+                0
+              ],
+              "size": [
+                0.085,
+                0.15,
+                0.085
+              ],
+              "color": "accent",
+              "taper": 0.25
+            }
+          ]
+        },
+        "facing": {
+          "input": 180,
+          "outcome": 0
+        },
+        "reach": 0.35
+      },
+      "wires": {
+        "lift": 0.14,
+        "liftMax": 1.4,
+        "segments": 24,
+        "states": {
+          "unchecked": {
+            "color": "slate",
+            "width": 2,
+            "opacity": 0.85,
+            "dash": [
+              0.22,
+              0.14
+            ]
+          },
+          "holds": {
+            "color": "ok",
+            "width": 2.4,
+            "opacity": 0.95,
+            "dash": null
+          },
+          "does-not-hold": {
+            "color": "stop",
+            "width": 2.4,
+            "opacity": 0.95,
+            "dash": [
+              0.08,
+              0.12
+            ]
+          },
+          "stale": {
+            "color": "warn",
+            "width": 2,
+            "opacity": 0.8,
+            "dash": [
+              0.34,
+              0.1
+            ]
+          },
+          "unavailable": {
+            "color": "stroke",
+            "width": 1.6,
+            "opacity": 0.7,
+            "dash": [
+              0.1,
+              0.22
+            ]
+          },
+          "not-published": {
+            "color": "slate",
+            "width": 2,
+            "opacity": 0.7,
+            "dash": [
+              0.44,
+              0.18
+            ]
+          }
+        }
+      },
+      "links": {
+        "lift": 0.1,
+        "liftMax": 1.2,
+        "kinds": {
+          "request-named": {
+            "color": "warn",
+            "width": 1.8,
+            "opacity": 0.8,
+            "dash": [
+              0.18,
+              0.12
+            ]
+          },
+          "scenario-child": {
+            "color": "ok",
+            "width": 1.8,
+            "opacity": 0.8,
+            "dash": null
+          },
+          "port-mechanic": {
+            "color": "slate",
+            "width": 1.8,
+            "opacity": 0.8,
+            "dash": [
+              0.4,
+              0.1
+            ]
+          },
+          "unmapped": {
+            "color": "stroke",
+            "width": 1.6,
+            "opacity": 0.8,
+            "dash": [
+              0.06,
+              0.14
+            ]
+          }
+        }
+      },
+      "lights": {
+        "ring": {
+          "at": [
+            0,
+            0.13,
+            0
+          ],
+          "size": [
+            1.01,
+            0.4,
+            1.01
+          ]
+        },
+        "states": {
+          "idle": {
+            "color": "stroke",
+            "glow": 0
+          },
+          "running": {
+            "color": "accent",
+            "glow": 0.6
+          },
+          "success": {
+            "color": "ok",
+            "glow": 0.6
+          },
+          "failure": {
+            "color": "stop",
+            "glow": 0.6
+          },
+          "uncertain": {
+            "color": "warn",
+            "glow": 0.5
+          },
+          "refused": {
+            "color": "slate",
+            "glow": 0.25
+          }
+        },
+        "exchange": "running"
+      },
+      "flow": {
+        "speed": 5,
+        "dwell": 0.25,
+        "rest": 1.2
+      },
+      "pick": {
+        "object": 60,
+        "port": 16,
+        "drag": 4
+      },
+      "labels": {
+        "shown": true,
+        "names": "level",
+        "ports": "chosen",
+        "narrow": 600,
+        "foot": 0.55
+      },
+      "tools": [
+        {
+          "id": "labels",
+          "icon": "badge",
+          "key": "L"
+        }
+      ],
+      "triggers": {
+        "arrive": "run",
+        "select": "run",
+        "failure": "fault",
+        "uncertain": "fault",
+        "refused": "fault"
+      },
+      "cascade": {
+        "stagger": 0.12
+      },
+      "paths": {
+        "route": "base",
+        "offset": 0.03,
+        "clearance": 0.4,
+        "idle": {
+          "opacity": 0.3,
+          "width": 0.85
+        },
+        "selected": {
+          "opacity": 0.85,
+          "width": 1.2
+        },
+        "active": {
+          "opacity": 1.4,
+          "width": 2,
+          "toward": "white",
+          "amount": 0.3
+        }
+      },
+      "stickers": {
+        "machine": {
+          "face": "front",
+          "height": 0.24,
+          "lift": 0.5
+        },
+        "board": {
+          "face": "top",
+          "height": 0.1
+        },
+        "width": 0.92,
+        "fill": 0.8,
+        "standoff": 0.006,
+        "plate": "dark",
+        "ink": "white",
+        "pixels": 56,
+        "pad": 0.3,
+        "weight": 600
+      }
+    }
+  ]
+}

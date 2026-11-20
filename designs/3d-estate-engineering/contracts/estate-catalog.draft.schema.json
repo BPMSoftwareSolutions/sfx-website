@@ -781,11 +781,16 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "shown",
         "names",
         "ports",
         "narrow"
       ],
       "properties": {
+        "shown": {
+          "type": "boolean",
+          "description": "Whether the scene opens with its labels drawn over it: names, plates, ports, frames and measures. The person turns them off and on with the labels tool (tools, id labels) so a crowd of names never hides the scene; the inspector and the outline still name everything. A screen state may declare its own (estate-screen set.labels)."
+        },
         "narrow": {
           "type": "integer",
           "minimum": 240,

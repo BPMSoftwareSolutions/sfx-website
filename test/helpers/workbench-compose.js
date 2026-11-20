@@ -331,6 +331,10 @@ export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost,
   await driveDocuments(drive);
   await driveEdits(drive);
   await driveCanvas(drive);
+  // A composition no run it was derived from has nothing to read for a circuit: ?view=spatial draws the canvas as ever, and offers no switch.
+  const notDerived = await expect(b, 'the story at ?view=spatial (derived from no run: drawn Flat)', paths.withQuery(at, { view: 'spatial' }), 200);
+  const flat = views.last()?.ctx.data;
+  assert.ok(flat?.view === 'flat' && !('spatial' in flat) && !('spatialCatalog' in flat) && !notDerived.text.includes('ee-root'), 'a composition derived from no run is drawn Flat at ?view=spatial');
   await driveSimulate(drive);
   await driveAsk(drive);
   await driveProposals(drive);
@@ -357,10 +361,11 @@ export async function renderWorkbenchComposePages({ t, grab, bootReal }) {
 }
 
 /**
- * @param {{t: import('node:test').TestContext, add: (file: string, label: string, value: unknown) => void}} ctx
+ * @param {{t: import('node:test').TestContext, add: (file: string, label: string, value: unknown) => void, page?: (label: string, res: Response, app: any) => void}} ctx
+ *   page: told of every response the crawl gets (scripts/compose/check-observed.mjs measures the pages from it; the contract crawl passes none)
  * @returns {Promise<{orchestration: Map<string, Record<string, any>>}>} each derivation case's screen facts, by its id
  */
-export async function observeWorkbenchCompose({ t, add }) {
+export async function observeWorkbenchCompose({ t, add, page }) {
   /** @type {{key: string, ctx: any}[]} */
   const seen = [];
   const views = composeViews((key, ctx) => seen.push({ key, ctx }));
@@ -382,6 +387,7 @@ export async function observeWorkbenchCompose({ t, add }) {
       return async (label, req) => {
         await snapshot();
         const res = await app.request(req);
+        page?.(label, res, app);
         for (const m of res.text.matchAll(/\shref="([^"#]*)"/g)) {
           const href = decode(m[1]);
           if (href.startsWith(endpoints.adminWorkbench) && href.includes('?')) query(`workbench compose: ${label}: link ${href}`, href);
@@ -414,7 +420,14 @@ export async function observeWorkbenchCompose({ t, add }) {
   }
   const keys = new Set(seen.map((s) => s.key));
   for (const key of ['workbench-compose-list', 'workbench-compose', 'workbench-compose-simulate', 'workbench-compose-review', 'workbench-compose-assembly']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
-  for (const { key, ctx } of seen) add('page-context.schema.json', `workbench compose: ctx for view "${key}" at ${ctx.path}`, ctx);
+  for (const { key, ctx } of seen) {
+    add('page-context.schema.json', `workbench compose: ctx for view "${key}" at ${ctx.path}`, ctx);
+    // The Spatial view's scene and the catalog of the kinds it draws, as the page carries them (compose/spatial, compose/spatial-catalog).
+    if (ctx.data?.spatial) {
+      add('workbench/compose/spatial.schema.json', `workbench compose: the scene at ${ctx.path}`, ctx.data.spatial);
+      add('workbench/compose/spatial-catalog.schema.json', `workbench compose: the scene's catalog at ${ctx.path}`, ctx.data.spatialCatalog);
+    }
+  }
   // Every OV3 answer the composer recognized as a proposal, as answered (workbench/composition-proposal: CC9).
   const proposals = new Map();
   for (const { ctx } of seen) for (const item of ctx.data?.proposal?.items ?? []) if (item.record) proposals.set(JSON.stringify(item.record), item.record);

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/ui/hooks/v6.json",
+  "$id": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
   "title": "Client-script DOM hooks",
-  "description": "One file per client script: the selectors, classes, attributes and custom properties it shares with server-rendered markup and stylesheets. The contract suite checks each script and the markup it uses. v4 (docs/capability-composer-plan.md CC16): the Capability Composer's script, which also sets declared SVG geometry attributes (transform, x, y, d and the like) on elements the server rendered, never style or an event handler. v5: the incident operations' script (public/js/workbench-operations.js).",
+  "description": "One file per client script: the selectors, classes, attributes and custom properties it shares with server-rendered markup and stylesheets. The contract suite checks each script and the markup it uses. v4 (docs/capability-composer-plan.md CC16): the Capability Composer's script, which also sets declared SVG geometry attributes (transform, x, y, d and the like) on elements the server rendered, never style or an event handler. v5: the incident operations' script (public/js/workbench-operations.js). v7: the shared 3D layer (public/js/spatial-engine.js) and the Capability Composer's Spatial view (public/js/workbench-estate.js).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -27,9 +27,11 @@
         "public/js/workbench-views.js",
         "public/js/workbench-compose.js",
         "public/js/workbench-operations.js",
-        "public/js/workbench-spatial.js"
+        "public/js/workbench-spatial.js",
+        "public/js/spatial-engine.js",
+        "public/js/workbench-estate.js"
       ],
-      "$comment": "site.js runs on every page; workbench.js on the signed-in workbench's pages; workbench-door.js on the public workbench page. v4 (docs/capability-composer-plan.md CC16): workbench-compose.js on the Capability Composer's pages. v5 (docs/incident-operations-plan.md 6.7): workbench-operations.js on the incident operations' pages. v6 (designs/sidefx-learning-studio-spatial-v05): workbench-spatial.js on the Learning Studio's pages that draw a teaching figure, which load workbench-spatial.css (the Spatial view's states)."
+      "$comment": "site.js runs on every page; workbench.js on the signed-in workbench's pages; workbench-door.js on the public workbench page. v4 (docs/capability-composer-plan.md CC16): workbench-compose.js on the Capability Composer's pages. v5 (docs/incident-operations-plan.md 6.7): workbench-operations.js on the incident operations' pages. v6 (designs/sidefx-learning-studio-spatial-v05): workbench-spatial.js on the Learning Studio's pages that draw a teaching figure, which load workbench-spatial.css (the Spatial view's states). v7: spatial-engine.js, the 3D layer the Spatial view and any later scene script share, which reads and sets no markup (its hooks file declares none). workbench-estate.js (v7): the Capability Composer's Spatial view, which draws a composition as a scene from the server's markup and data, on the shared 3D layer, and loads workbench-estate.css (its states)."
     },
     "selectors": {
       "type": "array",
@@ -261,6 +263,36 @@
           }
         }
       }
+    },
+    {
+      "$comment": "v7: workbench-estate.js runs only on the Capability Composer's Spatial view, which loads workbench-estate.css (the view's states).",
+      "if": {
+        "type": "object",
+        "required": [
+          "script"
+        ],
+        "properties": {
+          "script": {
+            "const": "public/js/workbench-estate.js"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "toggledClasses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "styledIn": {
+                  "const": "/css/workbench-estate.css"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "$defs": {
@@ -328,7 +360,8 @@
             "/css/workbench-door.css",
             "/css/workbench-views.css",
             "/css/workbench-compose.css",
-            "/css/workbench-spatial.css"
+            "/css/workbench-spatial.css",
+            "/css/workbench-estate.css"
           ],
           "$comment": "The stylesheet every page the script runs on loads: site.css for site.js (every page), workbench.css for workbench.js, workbench-door.css for workbench-door.js. v4: workbench-compose.css for workbench-compose.js."
         },

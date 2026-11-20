@@ -1,0 +1,362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-estate/v1.json",
+  "title": "Capability Composer Spatial view copy",
+  "description": "src/content/workbench-estate.json: the words the Composer's Spatial view of a composition draws (designs/3d-estate-engineering): the stage and its hint, the view switch, the tools and the camera's views, the legend, the replay, the circuit's states, and the label of every wire state, link kind and light state of src/policy/workbench-estate.json, each keyed by the same id. The server draws every word; the script is handed what it shows.",
+  "$comment": "v1 (designs/3d-estate-engineering, approved by the owner 2026-11-20, admitted). CC14 (X1, V1), as content/workbench-compose: the frame's words only. Every word about a capability, a port, a contract, a finding or a step is data from a read or a kept answer, so no string here may be shaped like a capability id or a contract id ($defs/text). The words of a kind (its name, its meaning, its ports' and joints' and actions' names) are the kind's own, in content/workbench-estate-kinds.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "canvas",
+    "viewport",
+    "noScene",
+    "cardsList",
+    "viewSwitch",
+    "viewFlat",
+    "viewSpatial",
+    "toolbar",
+    "toolTitle",
+    "views",
+    "legend",
+    "legendWires",
+    "legendLinks",
+    "legendLights",
+    "legendEmpty",
+    "player",
+    "play",
+    "pause",
+    "restart",
+    "stepOf",
+    "circuitHead",
+    "circuitSays",
+    "circuitNone",
+    "circuitUnread",
+    "notRepresented",
+    "callsWord",
+    "tools",
+    "camera",
+    "wires",
+    "links",
+    "lights"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "canvas": {
+      "$ref": "#/$defs/text",
+      "$comment": "The stage's name for a screen reader, and what drags and scrolls do."
+    },
+    "viewport": {
+      "$ref": "#/$defs/text",
+      "$comment": "The stage's keyboard help."
+    },
+    "noScene": {
+      "$ref": "#/$defs/text",
+      "$comment": "The note a reader without the scene sees (no script, or one that could not draw it): the cards beneath it are links to their inspectors, so a pick has a way that needs no script."
+    },
+    "cardsList": {
+      "$ref": "#/$defs/text",
+      "$comment": "The name of that list of cards."
+    },
+    "viewSwitch": {
+      "$ref": "#/$defs/text",
+      "$comment": "The name of the group of links that choose Flat or Spatial."
+    },
+    "viewFlat": {
+      "$ref": "#/$defs/text"
+    },
+    "viewSpatial": {
+      "$ref": "#/$defs/text"
+    },
+    "toolbar": {
+      "$ref": "#/$defs/text",
+      "$comment": "The name of the tool bar."
+    },
+    "toolTitle": {
+      "$ref": "#/$defs/text",
+      "$comment": "A tool's tooltip: its label and its key ({label}, {key})."
+    },
+    "views": {
+      "$ref": "#/$defs/text",
+      "$comment": "The name of the group of camera views."
+    },
+    "legend": {
+      "$ref": "#/$defs/text"
+    },
+    "legendWires": {
+      "$ref": "#/$defs/text"
+    },
+    "legendLinks": {
+      "$ref": "#/$defs/text"
+    },
+    "legendLights": {
+      "$ref": "#/$defs/text"
+    },
+    "legendEmpty": {
+      "$ref": "#/$defs/text"
+    },
+    "player": {
+      "$ref": "#/$defs/text",
+      "$comment": "The name of the group that plays the run: a projection of what was read, never a run."
+    },
+    "play": {
+      "$ref": "#/$defs/text"
+    },
+    "pause": {
+      "$ref": "#/$defs/text"
+    },
+    "restart": {
+      "$ref": "#/$defs/text"
+    },
+    "stepOf": {
+      "$ref": "#/$defs/text",
+      "$comment": "Where the replay stands ({k} of {n})."
+    },
+    "circuitHead": {
+      "$ref": "#/$defs/text"
+    },
+    "circuitSays": {
+      "$ref": "#/$defs/text",
+      "$comment": "What a card's board draws ({n}, a count)."
+    },
+    "circuitNone": {
+      "$ref": "#/$defs/text",
+      "$comment": "A card the run did not execute: placed later, so it has no circuit read."
+    },
+    "circuitUnread": {
+      "$ref": "#/$defs/text",
+      "$comment": "The run cannot be read now, so no card has a circuit."
+    },
+    "notRepresented": {
+      "$ref": "#/$defs/text",
+      "$comment": "An operation whose port no kind names ({port}): a machine not yet represented, never a stand-in (consumer stability C11)."
+    },
+    "callsWord": {
+      "$ref": "#/$defs/text",
+      "$comment": "The word between an operation and the capability it calls."
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "labels",
+        "zoom-out",
+        "zoom-in",
+        "fit"
+      ],
+      "properties": {
+        "labels": {
+          "$ref": "#/$defs/text"
+        },
+        "zoom-out": {
+          "$ref": "#/$defs/text"
+        },
+        "zoom-in": {
+          "$ref": "#/$defs/text"
+        },
+        "fit": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "$comment": "The label of each tool of policy/workbench-estate tools, by its id."
+    },
+    "camera": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 8,
+      "propertyNames": {
+        "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/label"
+      },
+      "$comment": "The label of each camera view of policy/workbench-estate camera.presets, by its name (the test proves each has one)."
+    },
+    "wires": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unchecked",
+        "holds",
+        "does-not-hold",
+        "stale",
+        "unavailable",
+        "not-published"
+      ],
+      "properties": {
+        "unchecked": {
+          "$ref": "#/$defs/label"
+        },
+        "holds": {
+          "$ref": "#/$defs/label"
+        },
+        "does-not-hold": {
+          "$ref": "#/$defs/label"
+        },
+        "stale": {
+          "$ref": "#/$defs/label"
+        },
+        "unavailable": {
+          "$ref": "#/$defs/label"
+        },
+        "not-published": {
+          "$ref": "#/$defs/label"
+        }
+      },
+      "$comment": "The label of each wire state of policy/workbench-estate wires.states, by its id."
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request-named",
+        "scenario-child",
+        "port-mechanic",
+        "unmapped"
+      ],
+      "properties": {
+        "request-named": {
+          "$ref": "#/$defs/label"
+        },
+        "scenario-child": {
+          "$ref": "#/$defs/label"
+        },
+        "port-mechanic": {
+          "$ref": "#/$defs/label"
+        },
+        "unmapped": {
+          "$ref": "#/$defs/label"
+        }
+      },
+      "$comment": "The label of each link kind of policy/workbench-estate links.kinds, by its id."
+    },
+    "lights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "idle",
+        "running",
+        "success",
+        "failure",
+        "uncertain",
+        "refused"
+      ],
+      "properties": {
+        "idle": {
+          "$ref": "#/$defs/label"
+        },
+        "running": {
+          "$ref": "#/$defs/label"
+        },
+        "success": {
+          "$ref": "#/$defs/label"
+        },
+        "failure": {
+          "$ref": "#/$defs/label"
+        },
+        "uncertain": {
+          "$ref": "#/$defs/label"
+        },
+        "refused": {
+          "$ref": "#/$defs/label"
+        }
+      },
+      "$comment": "The label of each light state of policy/workbench-estate lights.states, by its id."
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*\\S[^\\u0000-\\u001f\\u007f]*$",
+      "not": {
+        "anyOf": [
+          {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+){2,}$",
+            "$comment": "X1: shaped like a capability id."
+          },
+          {
+            "pattern": "^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$",
+            "$comment": "V1: shaped like a contract id."
+          }
+        ]
+      },
+      "$comment": "One line of the Spatial view's words. {name} placeholders are filled by the views (src/views/workbench/copy.js fill)."
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 40,
+      "allOf": [
+        {
+          "$ref": "#/$defs/text"
+        }
+      ],
+      "$comment": "A state's, a kind's, a tool's or a view's name: short."
+    }
+  },
+  "examples": [
+    {
+      "$schema": "../../contracts/editor/content/workbench-estate.schema.json",
+      "canvas": "The composition as an assembly you can turn. Drag to turn, scroll to zoom.",
+      "viewport": "The assembly. Shift and the arrow keys turn it.",
+      "noScene": "The assembly is drawn by a script. If you see this, it has not run here.",
+      "cardsList": "Cards",
+      "viewSwitch": "View",
+      "viewFlat": "Flat",
+      "viewSpatial": "Spatial",
+      "toolbar": "Tools",
+      "toolTitle": "{label} ({key})",
+      "views": "Camera views",
+      "legend": "Legend",
+      "legendWires": "Wires",
+      "legendLinks": "Calls",
+      "legendLights": "Lights",
+      "legendEmpty": "Nothing with a line or a light is drawn yet.",
+      "player": "Replay",
+      "play": "Play",
+      "pause": "Pause",
+      "restart": "Restart",
+      "stepOf": "Step {k} of {n}",
+      "circuitHead": "Its circuit",
+      "circuitSays": "Operations drawn: {n}. They stand in the order its declaration holds them.",
+      "circuitNone": "Its circuit has not been read.",
+      "circuitUnread": "The run cannot be read now, so no circuit is drawn.",
+      "notRepresented": "A machine not yet represented. Its port: {port}.",
+      "callsWord": "calls",
+      "tools": {
+        "labels": "Labels",
+        "zoom-out": "Zoom out",
+        "zoom-in": "Zoom in",
+        "fit": "Fit"
+      },
+      "camera": {
+        "bench": "Bench"
+      },
+      "wires": {
+        "unchecked": "Unchecked",
+        "holds": "Holds",
+        "does-not-hold": "Does not hold",
+        "stale": "Stale",
+        "unavailable": "Unavailable",
+        "not-published": "Not published"
+      },
+      "links": {
+        "request-named": "Named at run time",
+        "scenario-child": "Declared child",
+        "port-mechanic": "Through a port",
+        "unmapped": "A call, its kind not read here"
+      },
+      "lights": {
+        "idle": "Not reached",
+        "running": "Running",
+        "success": "Returned a success variant",
+        "failure": "Returned a failure variant",
+        "uncertain": "Uncertain",
+        "refused": "Refused"
+      }
+    }
+  ]
+}

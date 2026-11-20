@@ -19,7 +19,7 @@ import { fill, fillHtml } from '../copy.js';
 import { time } from '../format.js';
 import { icon } from '../icons.js';
 import { post } from '../forms.js';
-import { absence, atField, cc, paths } from './frame.js';
+import { absence, atField, cc, paths, viewKept } from './frame.js';
 
 /** The panel's id: its fold controls name it. */
 const PANEL_ID = 'wb-cc-cat';
@@ -39,6 +39,7 @@ const keptOf = (d) => ({
   ...(d.viewpoint && d.viewpoint !== 'capabilities' ? { viewpoint: d.viewpoint } : {}),
   ...(d.altitude && d.altitude !== 'assembly' ? { altitude: d.altitude } : {}),
   ...(d.outline ? { outline: '1' } : {}),
+  ...viewKept(d),
 });
 
 /**

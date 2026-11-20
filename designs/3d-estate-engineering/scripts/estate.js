@@ -132,7 +132,7 @@ const proposalShown = () => !!(A && A.proposal && S.prop.shown && !S.prop.dismis
 let anim = null;
 function push() {
 	if (sheet) { r.setView({ selected: S.selected }); return; }
-	r.setView({ open: S.open, removed: S.removed, bindings: viewBindings(), moved: S.moved, explode: anim ? anim.v : S.explode, run: S.run, proposal: proposalShown(), frames: S.frames, selected: S.selected, entered: S.entered, lights: S.lights, draft: S.draft });
+	r.setView({ open: S.open, removed: S.removed, bindings: viewBindings(), moved: S.moved, explode: anim ? anim.v : S.explode, run: S.run, proposal: proposalShown(), frames: S.frames, labels: S.labels, selected: S.selected, entered: S.entered, lights: S.lights, draft: S.draft });
 }
 function animateExplode(from, to) {
 	if (anim) window.cancelAnimationFrame(anim.raf);
@@ -244,6 +244,7 @@ function useTool(id) {
 		commit('explode', S.explode ? T('whatExplode') : T('whatImplode'), before, from);
 	} else if (id === 'arrange') arrange();
 	else if (id === 'frames') { S.frames = !S.frames; push(); ui(); }
+	else if (id === 'labels') { S.labels = !S.labels; push(); ui(); }
 	else if (id === 'zoom-out') { manual(); r.zoomAt(1 / E.controls.zoomKey); }
 	else if (id === 'zoom-in') { manual(); r.zoomAt(E.controls.zoomKey); }
 	else if (id === 'fit') refit();
@@ -562,6 +563,8 @@ function loadState(st, first) {
 	S = {
 		state: st, mode: st.mode, tool: set.tool || 'select', question: set.question || 'what', selected: set.select || null,
 		outline: prev ? prev.outline : location.hash === '#outline', entered: set.enter || null, run: !!set.run, frames: !!set.frames, explode: set.explode || 0,
+		// The person's labels stay as they set them from step to step, unless a screen declares its own (set.labels).
+		labels: 'labels' in set ? set.labels : prev ? prev.labels : E.labels.shown,
 		removed: [...(set.removed || [])], open: [...(set.open || (A ? A.layout.open : []))],
 		bindings: A ? copy(set.bindings ? A.bindings.filter((b) => set.bindings.includes(b.id)) : A.bindings) : [],
 		moved: Object.fromEntries((set.moved || []).map((m) => [m.id, m.at])), prop: { shown: !!set.proposal, meaning: false, layout: false, dismissed: false },
@@ -652,7 +655,7 @@ const toolButtons = new Map();
 	}
 }
 function renderTools() {
-	const toggled = { explode: S.explode > 0.5, frames: S.frames };
+	const toggled = { explode: S.explode > 0.5, frames: S.frames, labels: S.labels };
 	for (const [id, b] of toolButtons) {
 		const exclusive = id === 'select' || id === 'move' || id === 'connect' || id === 'open' || id === 'enter';
 		if (exclusive) b.setAttribute('aria-pressed', String(S.tool === id)); else if (id in toggled) b.setAttribute('aria-pressed', String(toggled[id])); else b.removeAttribute('aria-pressed');

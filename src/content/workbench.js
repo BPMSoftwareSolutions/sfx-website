@@ -113,6 +113,14 @@ export const machineryCopy = Object.freeze((({ $schema, ...c }) => c)(loadConten
  */
 export const composeCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-compose.json')));
 
+/**
+ * The Composer's Spatial view's own words (contracts/content/workbench-estate.schema.json; designs/3d-estate-engineering): the
+ * stage, the tools, the camera's views, the legend, the replay, the circuit's states, and the label of every wire state, link kind
+ * and light state of policy/workbench-estate, by the same id. The frame's words only (CC14). Not carried to the page: the server draws them.
+ * @type {any}
+ */
+export const estateCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-estate.json')));
+
 /** The capability drafts' own words (content/workbench-author; docs/capability-authoring-port-assessment.md). */
 export const authorCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-author.json')));
 

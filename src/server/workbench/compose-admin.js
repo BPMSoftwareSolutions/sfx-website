@@ -36,6 +36,7 @@ import { operationsOf } from '../../lib/composition-dsl.js';
 import { insideCounts } from '../../lib/composition.js';
 import { compositionChain } from '../../lib/composition-chain.js';
 import { runCalls } from '../../lib/run-calls.js';
+import { spatialView } from '../../lib/compose-spatial.js';
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -99,7 +100,7 @@ const OWNER = Object.freeze({
  * site's strict-origin-when-cross-origin policy), each value through the query contract; anything else is dropped. turn:
  * the proposal the inspector or the canvas shows (query/workbench v5).
  */
-const KEPT_VIEW = Object.freeze(['viewpoint', 'altitude', 'outline', 'panel', 'inspect', 'card', 'binding', 'q', 'section', 'turn']);
+const KEPT_VIEW = Object.freeze(['viewpoint', 'altitude', 'outline', 'panel', 'inspect', 'card', 'binding', 'q', 'section', 'turn', 'view', 'labels']);
 
 /** @param {{kind: string}} route @returns {route is ComposeRoute} */
 export const isComposeRoute = (route) => ['compose', 'compose-latest', 'composition', 'compose-simulate', 'compose-review', 'compose-assembly'].includes(route.kind);
@@ -114,6 +115,7 @@ export const isComposeRoute = (route) => ['compose', 'compose-latest', 'composit
  *   policy: import('../../policy/workbench.js').WorkbenchPolicy,
  *   copy: any,
  *   composeCopy: any,
+ *   estate: {kinds: Record<string, any>, settings: any, pageCatalog: (kindIds: string[]) => any},
  *   renderer: import('../render.js').Renderer,
  *   render: (req: Req, res: Res, url: URL, viewer: Viewer, kind: any, data: Record<string, any>, opts?: {status?: number, title?: string}) => unknown,
  *   done: (res: Res, path: string, notice: string, more?: Record<string, string>) => unknown,
@@ -136,7 +138,8 @@ export const isComposeRoute = (route) => ['compose', 'compose-latest', 'composit
  *   there; the replay reads the viewer's finished turns). estateDatabase: the one read a promotion assembles its request
  *   from, and the target's status (./compose-promotion.js). estateAuthoring: the composer's one effect, a promotion
  *   written into the estate database by the consumer's own authoring (./estate-authoring.js; the owner, 2026-11-17);
- *   it admits no run.
+ *   it admits no run. estate: the Spatial view's data, handed in by the composition root (policy/workbench-estate: the kinds,
+ *   the scene's settings, and the page catalog of the kinds a page draws).
  */
 export function createComposeAdmin(deps) {
   const { paths, compositions, renderer, render } = deps;
@@ -162,22 +165,54 @@ export function createComposeAdmin(deps) {
    * Orchestration tab's events read, at most once per declarationCacheSeconds for each person and run, so a page drawn
    * again after an edit reads nothing. Only the calls are held, never the events, and only in memory; nothing is stored.
    * Null when it cannot be read just now (no session, no read, an unavailable answer): the chain says so.
-   * @type {Map<string, {expires: number, run: import('../../lib/run-calls.js').RunCalls}>}
+   * @type {Map<string, {expires: number, readAt: string, run: import('../../lib/run-calls.js').RunCalls}>}
    */
   const runsRead = new Map();
-  /** @param {ComposeCtx} ctx @param {string} runId */
-  async function derivedRun(ctx, runId) {
+  /**
+   * The run as read, and when it was.
+   * @param {ComposeCtx} ctx @param {string} runId
+   * @returns {Promise<{run: import('../../lib/run-calls.js').RunCalls, readAt: string} | null>}
+   */
+  async function derivedRunRead(ctx, runId) {
     if (!deps.readEvents || !ctx.principal || !ctx.token) return null;
     const key = `${ctx.principal}|${runId}`;
     const at = deps.now();
     const held = runsRead.get(key);
-    if (held && held.expires > at) return held.run;
+    if (held && held.expires > at) return held;
     for (const [k, v] of runsRead) if (v.expires <= at) runsRead.delete(k);
     const read = await deps.readEvents({ runId, token: ctx.token });
     if (read.kind !== 'events' || !read.events.length) return null;
-    const run = runCalls(/** @type {any[]} */ (read.events));
-    runsRead.set(key, { expires: at + deps.policy.declarationCacheSeconds * 1000, run });
-    return run;
+    const kept = { expires: at + deps.policy.declarationCacheSeconds * 1000, readAt: new Date(at).toISOString(), run: runCalls(/** @type {any[]} */ (read.events)) };
+    runsRead.set(key, kept);
+    return kept;
+  }
+  /** @param {ComposeCtx} ctx @param {string} runId */
+  const derivedRun = async (ctx, runId) => (await derivedRunRead(ctx, runId))?.run ?? null;
+
+  /**
+   * The composition as the Spatial view draws it (?view=spatial; src/lib/compose-spatial.js): from the same read of the run the chain
+   * shares, so a Spatial page reads nothing more and admits nothing (CC1, CC7), with the page catalog of the kinds it draws. Only a
+   * composition derived from a run with a card is drawn so; any other is drawn Flat.
+   * @param {ComposeCtx} ctx @param {any} doc @param {Map<string, {state: string}>} drift @param {{card?: string, binding?: string}} selection
+   */
+  async function spatialOf(ctx, doc, drift, selection) {
+    const read = await derivedRunRead(ctx, doc.candidate.derivedFrom.runId);
+    const spatial = spatialView({
+      candidate: doc.candidate,
+      run: read?.run ?? null,
+      ...(read ? { readAt: read.readAt } : {}),
+      declarations: drift,
+      roles: deps.policy.compose.roles,
+      callKinds: deps.policy.compose.callKinds,
+      layout: deps.estate.settings.layout,
+      camera: deps.estate.settings.camera.start,
+      kinds: deps.estate.kinds,
+      bounds: deps.policy.compose.tree,
+      selection,
+      labels: ctx.query.labels === 'on' ? true : ctx.query.labels === 'off' ? false : deps.estate.settings.labels.shown,
+    });
+    const drawn = [...spatial.cards.map((c) => c.kind), ...spatial.cards.flatMap((c) => (c.circuit.scenarios ?? []).flatMap((s) => s.operations.map((op) => op.kind)))];
+    return { spatial, spatialCatalog: deps.estate.pageCatalog(drawn) };
   }
 
   /**
@@ -200,7 +235,8 @@ export function createComposeAdmin(deps) {
   /**
    * The composer page (6.7), assembled from each region. 404 when the viewer has no such composition (CC12). A
    * composition with a card inside another is drawn as its chain, never as the grid (designs/derived-lifecycle; the
-   * owner, 2026-11-17: “this is not matching the UX flow at all”); every other one as the grid.
+   * owner, 2026-11-17: “this is not matching the UX flow at all”); every other one as the grid. With ?view=spatial, a composition derived from a run is drawn as
+   * its scene instead (docs/estate-engineering-plan.md), from the same read of the run.
    * @param {ComposeCtx} ctx @param {ComposerState} [state]
    */
   async function showComposer(ctx, state = {}) {
@@ -225,6 +261,8 @@ export function createComposeAdmin(deps) {
     };
     const view = { selection, viewpoint: query.viewpoint ?? 'capabilities', altitude: query.altitude ?? 'assembly' };
     const declared = operationsOf(doc.candidate, deps.policy.compose.roles);
+    // Spatial (?view=spatial): only a composition derived from a run, with a card; any other is drawn Flat.
+    const spatial = query.view === 'spatial' && doc.candidate.derivedFrom && doc.candidate.cards.length > 0;
     const inside = insideCounts(doc.candidate);
     return render(
       req,
@@ -239,11 +277,15 @@ export function createComposeAdmin(deps) {
         composition: summaryOf(doc),
         ...view,
         outline: query.outline === '1',
+        // How the composition is drawn (compose-view composer v18): Spatial carries its scene and neither the canvas nor the chain.
+        view: spatial ? 'spatial' : 'flat',
         ...(query.panel ? { panel: /** @type {'catalog'|'inspector'|'ov3'} */ (query.panel) } : {}),
         confirmDelete: query.confirm === 'delete',
         catalog: await documents.catalogPanel(ctx, doc),
-        // The chain while a card is inside another; else the grid (compose-view composer: one or the other).
-        ...(inside.length ? { chain: await chainOf(ctx, doc, declared, selection.card) } : { canvas: await canvas.canvasOf(ctx, doc, { drift, ...view }) }),
+        // Spatial: the scene. Flat: the chain while a card is inside another, else the grid (compose-view composer: one of them).
+        ...(spatial
+          ? await spatialOf(ctx, doc, drift, { ...(selection.card ? { card: selection.card } : {}), ...(selection.binding ? { binding: selection.binding } : {}) })
+          : inside.length ? { chain: await chainOf(ctx, doc, declared, selection.card) } : { canvas: await canvas.canvasOf(ctx, doc, { drift, ...view }) }),
         status: canvas.statusOf(ctx, doc),
         inspector: await edits.inspectorOf(ctx, doc, { drift, ...view }),
         outlineForm: await edits.outlineOf(ctx, doc, { drift, ...view }),

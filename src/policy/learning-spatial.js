@@ -24,7 +24,8 @@ import { diagramKit, learningDiagrams } from './learning-diagram.js';
 
 /** The folder the scenes live in, under src/content. */
 const FOLDER = 'content/workbench-learning-scenes';
-/** The files of the spatial layer every figure page loads, under public/. */
+/** The files of the spatial layer every figure page loads, under public/: the shared 3D engine first, then the Learning Studio's script. */
+export const SPATIAL_ENGINE = '/js/spatial-engine.js';
 export const SPATIAL_SCRIPT = '/js/workbench-spatial.js';
 export const SPATIAL_STYLES = '/css/workbench-spatial.css';
 

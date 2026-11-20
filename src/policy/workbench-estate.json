@@ -1,0 +1,109 @@
+{
+  "$schema": "../../contracts/editor/policy/workbench-estate.schema.json",
+  "families": ["structure", "invocation", "shaping", "stores", "binding", "meaning", "checking", "evidence", "physical", "spaces"],
+  "layout": {
+    "columns": 5,
+    "gap": [3.7, 3],
+    "aside": 4
+  },
+  "camera": {
+    "fov": 0.4,
+    "start": "bench",
+    "presets": {
+      "bench": { "tilt": 44, "azimuth": 14 },
+      "front": { "tilt": 80, "azimuth": 0 },
+      "side": { "tilt": 80, "azimuth": 90 }
+    },
+    "limits": { "tiltMax": 86, "pitchMax": 88, "zoomMin": 0.3, "zoomMax": 8 },
+    "moveMs": 700
+  },
+  "nest": { "step": 0.3, "pad": 1.1, "front": 0.6, "rim": 0.3 },
+  "sockets": {
+    "input": {
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0, 0], "size": [0.085, 0.07, 0.085], "color": { "mix": ["metal", "ice", 0.35] }, "rotate": [0, 0, 1.5708] },
+        { "mesh": "ring", "at": [0, 0, 0], "size": [0.105, 0.6, 0.105], "color": "ice", "rotate": [0, 0, 1.5708], "glow": 0.45 }
+      ]
+    },
+    "outcome": {
+      "parts": [
+        { "mesh": "cylinder", "at": [-0.04, 0, 0], "size": [0.095, 0.04, 0.095], "color": { "mix": ["metal", "accent", 0.4] }, "rotate": [0, 0, 1.5708] },
+        { "mesh": "cone", "at": [0.04, 0, 0], "size": [0.085, 0.15, 0.085], "color": "accent", "rotate": [0, 0, -1.5708], "glow": 0.4, "taper": 0.25 }
+      ]
+    },
+    "facing": { "input": 180, "outcome": 0 },
+    "reach": 0.35
+  },
+  "wires": {
+    "lift": 0.14,
+    "liftMax": 1.4,
+    "segments": 24,
+    "states": {
+      "unchecked": { "color": "slate", "width": 2, "opacity": 0.85, "dash": [0.22, 0.14] },
+      "holds": { "color": "ok", "width": 2.4, "opacity": 0.95, "dash": null },
+      "does-not-hold": { "color": "stop", "width": 2.4, "opacity": 0.95, "dash": [0.08, 0.12] },
+      "stale": { "color": "warn", "width": 2, "opacity": 0.8, "dash": [0.34, 0.1] },
+      "unavailable": { "color": "stroke", "width": 1.6, "opacity": 0.7, "dash": [0.1, 0.22] },
+      "not-published": { "color": "slate", "width": 2, "opacity": 0.7, "dash": [0.44, 0.18] }
+    }
+  },
+  "links": {
+    "lift": 0.1,
+    "liftMax": 1.2,
+    "kinds": {
+      "request-named": { "color": "warn", "width": 1.8, "opacity": 0.8, "dash": [0.18, 0.12] },
+      "scenario-child": { "color": "ok", "width": 1.8, "opacity": 0.8, "dash": null },
+      "port-mechanic": { "color": "slate", "width": 1.8, "opacity": 0.8, "dash": [0.4, 0.1] },
+      "unmapped": { "color": "stroke", "width": 1.6, "opacity": 0.8, "dash": [0.06, 0.14] }
+    }
+  },
+  "lights": {
+    "ring": { "at": [0, 0.13, 0], "size": [1.01, 0.4, 1.01] },
+    "states": {
+      "idle": { "color": "stroke", "glow": 0 },
+      "running": { "color": "accent", "glow": 0.6 },
+      "success": { "color": "ok", "glow": 0.6 },
+      "failure": { "color": "stop", "glow": 0.6 },
+      "uncertain": { "color": "warn", "glow": 0.5 },
+      "refused": { "color": "slate", "glow": 0.25 }
+    },
+    "exchange": "running"
+  },
+  "flow": { "speed": 5, "dwell": 0.25, "rest": 1.2 },
+  "pick": { "object": 60, "port": 16, "drag": 4 },
+  "labels": { "shown": false, "names": "level", "ports": "chosen", "narrow": 600, "foot": 0.55 },
+  "stickers": {
+    "machine": { "face": "front", "height": 0.24, "lift": 0.5 },
+    "board": { "face": "top", "height": 0.1 },
+    "width": 0.92,
+    "fill": 0.8,
+    "standoff": 0.006,
+    "plate": "dark",
+    "ink": "white",
+    "pixels": 56,
+    "pad": 0.3,
+    "weight": 600
+  },
+  "tools": [
+    { "id": "labels", "icon": "badge", "key": "L" },
+    { "id": "zoom-out", "icon": "zoom-out", "key": "-" },
+    { "id": "zoom-in", "icon": "zoom-in", "key": "+" },
+    { "id": "fit", "icon": "fit", "key": "0" }
+  ],
+  "triggers": {
+    "arrive": "run",
+    "select": "run",
+    "failure": "fault",
+    "uncertain": "fault",
+    "refused": "fault"
+  },
+  "cascade": { "stagger": 0.12 },
+  "paths": {
+    "route": "base",
+    "offset": 0.03,
+    "clearance": 0.4,
+    "idle": { "opacity": 0.3, "width": 0.85 },
+    "selected": { "opacity": 0.85, "width": 1.2 },
+    "active": { "opacity": 1.4, "width": 2, "toward": "white", "amount": 0.3 }
+  }
+}

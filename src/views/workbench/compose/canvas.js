@@ -43,6 +43,7 @@ import { shortDigest, time, utcText } from '../format.js';
 import { copyButton } from '../outcome.js';
 import { atField, cc, paths } from './frame.js';
 import { derivedChip } from './operations.js';
+import { viewSwitch } from './spatial.js';
 
 /** @typedef {import('../../../lib/canvas-layout.js').CardBox} CardBox */
 /**
@@ -751,7 +752,7 @@ export function canvasToolbar(d) {
   });
   const outlineHref = hrefOf(canvas, { outline: d.outline ? undefined : '1' });
   return html`<div class="wb-cc-stagebar"><div class="wb-cc-tools" role="toolbar" aria-label="${T.label}">
-      ${zoomGroup()}
+      ${viewSwitch(d)}${zoomGroup()}
       <span class="wb-cc-tgroup">${comp.candidate.cards ? form('compose-arrange', 'arrange', T.arrange) : tool('arrange', T.arrange, off)}</span>
       <span class="wb-cc-tgroup">${viewpoints}${altitudes}</span>
       <span class="wb-cc-tgroup">${comp.canUndo ? form('compose-undo', 'undo', T.undo, atField(comp)) : tool('undo', T.undo, off)}${comp.canRedo ? form('compose-redo', 'redo', T.redo, atField(comp)) : tool('redo', T.redo, off)}</span>

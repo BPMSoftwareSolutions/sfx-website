@@ -24,7 +24,7 @@
  * fills while a card is moved or a connector drawn (contracts/ui/workbench-compose-hooks.json).
  */
 import { html, cx } from '../../lib/html.js';
-import { cc, composeCrumb, composePage, compositionTitle, deleteConfirm, modeTabs, paths, sessionNote } from '../workbench/compose/frame.js';
+import { cc, composeCrumb, composePage, compositionTitle, deleteConfirm, modeTabs, paths, sessionNote, viewKept } from '../workbench/compose/frame.js';
 import { catalogPanel } from '../workbench/compose/catalog.js';
 import { canvasSvg, canvasToolbar, statusStrip } from '../workbench/compose/canvas.js';
 import { inspectorPanel } from '../workbench/compose/inspector.js';
@@ -33,6 +33,7 @@ import { ov3Panel } from '../workbench/compose/ov3.js';
 import { proposalInspector } from '../workbench/compose/proposal.js';
 import { operationsPanel } from '../workbench/compose/operations.js';
 import { chainStage, chainToolbar } from '../workbench/compose/chain.js';
+import { spatialStage } from '../workbench/compose/spatial.js';
 import { icon } from '../workbench/icons.js';
 import { fill } from '../workbench/copy.js';
 
@@ -54,12 +55,15 @@ export default function render(ctx) {
   /** @type {[Panel, string, string][]} */
   const bar = [['catalog', 'catalog', R.catalog], ['inspector', 'inspector', R.inspector], ['ov3', 'chat', R.ov3]];
   const thread = d.ov3.thread;
+  /** Spatial: the scene under the same bar as the chain's, in the stage's canvas place (a phone shows the outline only, as for the grid). */
+  const spatial = d.view === 'spatial';
   return composePage(ctx, {
     title: `${d.composition.title} · ${cc.frame.surface}`,
     top: html`${composeCrumb()}${compositionTitle(d)}`,
     bar: html`<div class="wb-cc-bar">${modeTabs(d.composition.id, 'compose')}${statusStrip(d)}</div>`,
     mode: 'compose',
     mainClass: cx(sheet && 'has-sheet'),
+    spatial,
     raw: true,
     busy: thread.state === 'ok' && thread.polling === true,
     undoAt: at,
@@ -67,16 +71,16 @@ export default function render(ctx) {
       ${catalogPanel(d, { sheet: sheet === 'catalog', close: at })}
       <div class="wb-cc-work">
         <section class="${cx('wb-cc-stage', d.outline && 'is-outline', d.chain && 'has-chain')}" aria-label="${R.canvas}">
-          ${d.chain ? chainToolbar(d) : canvasToolbar(d)}
-          ${deleteConfirm(d)}${sessionNote(d.run)}${d.chain ? '' : operationsPanel(d)}
-          <div class="wb-cc-canvas">${d.chain ? chainStage(d) : canvasSvg(d.canvas, { proposal: d.proposal })}</div>
+          ${d.chain || spatial ? chainToolbar(d) : canvasToolbar(d)}
+          ${deleteConfirm(d)}${sessionNote(d.run)}${d.chain || spatial ? '' : operationsPanel(d)}
+          <div class="wb-cc-canvas">${spatial ? spatialStage(d) : d.chain ? chainStage(d) : canvasSvg(d.canvas, { proposal: d.proposal })}</div>
           ${outlineForm(d)}
         </section>
         ${inspector ? (d.selection.inspect === 'proposal' ? proposalInspector : inspectorPanel)(d, { sheet: sheet === 'inspector' }) : ''}
       </div>
       ${ov3Panel(d, ctx, { sheet: sheet === 'ov3', close: at })}
     </div>
-    <nav class="wb-cc-sheetbar" aria-label="${cc.frame.panels}">${bar.map(([panel, ic, label]) => html`<a href="${paths.withQuery(at, { panel })}"${panel === sheet ? html` aria-current="true"` : ''}>${icon(ic, 'wb-i-sm')}<span>${label}</span></a>`)}</nav>
+    <nav class="wb-cc-sheetbar" aria-label="${cc.frame.panels}">${bar.map(([panel, ic, label]) => html`<a href="${paths.withQuery(at, { panel, ...viewKept(d) })}"${panel === sheet ? html` aria-current="true"` : ''}>${icon(ic, 'wb-i-sm')}<span>${label}</span></a>`)}</nav>
     <p class="visually-hidden" role="status" aria-live="polite" data-wb-say data-wb-say-move="${A.move}" data-wb-say-drag="${A.drag}" data-wb-say-at="${A.at}" data-wb-say-placed="${A.placed}" data-wb-say-stays="${A.stays}" data-wb-say-connect="${A.connect}" data-wb-say-connect-none="${A.connectNone}" data-wb-say-draw="${A.draw}" data-wb-say-over="${A.over}" data-wb-say-bind="${A.bind}" data-wb-say-cancelled="${A.cancelled}"></p>`,
   });
 }

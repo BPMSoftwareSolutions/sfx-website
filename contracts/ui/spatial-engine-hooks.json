@@ -1,0 +1,10 @@
+{
+  "$schema": "../editor/ui/hooks.schema.json",
+  "script": "public/js/spatial-engine.js",
+  "selectors": [],
+  "toggledClasses": [],
+  "checkedClasses": [],
+  "readAttributes": [],
+  "setAttributes": [],
+  "customProperties": []
+}

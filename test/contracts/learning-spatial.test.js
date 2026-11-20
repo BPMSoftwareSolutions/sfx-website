@@ -14,7 +14,7 @@ import { learningCatalog, learningCaseStudy, learningLabs, learningModules } fro
 import { sectionOf } from '../../src/lib/learning-modules.js';
 import { LESSON_TABS } from '../../src/lib/workbench-paths.js';
 import { diagramKit, learningDiagrams } from '../../src/policy/learning-diagram.js';
-import { spatialPolicy, spatialObjects, sceneOf, spatialView, packView, pageCatalog, jsonAttribute, figurePrefix, SPATIAL_SCRIPT, SPATIAL_STYLES } from '../../src/policy/learning-spatial.js';
+import { spatialPolicy, spatialObjects, sceneOf, spatialView, packView, pageCatalog, jsonAttribute, figurePrefix, SPATIAL_ENGINE, SPATIAL_SCRIPT, SPATIAL_STYLES } from '../../src/policy/learning-spatial.js';
 
 const SCENES = new URL('../../src/content/workbench-learning-scenes/', import.meta.url);
 
@@ -76,7 +76,7 @@ test('every placed figure\'s view data and the heaviest page\'s spatial layer st
     pages.push({ page: "the investigation of the lesson's file", placed: [{ diagram: lesson.reveals, section: 'tpl:reveal:analysis' }] });
   }
   for (const lab of learningLabs) for (const tab of LESSON_TABS) pages.push({ page: `worked lab ${lab.id} ${tab}`, placed: [{ diagram: /** @type {any} */ (lab).diagram, section: `tpl:reveal:lab:${lab.id}:${tab}` }] });
-  const layer = fs.statSync(new URL(`../../public${SPATIAL_SCRIPT}`, import.meta.url)).size + fs.statSync(new URL(`../../public${SPATIAL_STYLES}`, import.meta.url)).size;
+  const layer = [SPATIAL_ENGINE, SPATIAL_SCRIPT].reduce((sum, file) => sum + fs.statSync(new URL(`../../public${file}`, import.meta.url)).size, 0) + fs.statSync(new URL(`../../public${SPATIAL_STYLES}`, import.meta.url)).size;
   for (const { page, placed } of pages.filter((p) => p.placed.length)) {
     for (const { diagram, section } of placed) {
       // What the figure's stage carries: the view packed (src/policy/learning-spatial.js packView).
@@ -84,6 +84,6 @@ test('every placed figure\'s view data and the heaviest page\'s spatial layer st
       assert.ok(bytes <= B.viewData, `${page}: the figure ${section} (${diagram}) carries ${bytes} bytes of view data; the budget is ${B.viewData}`);
     }
     const bytes = layer + Buffer.byteLength(jsonAttribute(pageCatalog(placed.map((p) => p.diagram))));
-    assert.ok(bytes <= B.layer, `${page} loads ${bytes} bytes of the spatial layer (the script and the stylesheet ${layer}, and its catalog); the budget is ${B.layer}`);
+    assert.ok(bytes <= B.layer, `${page} loads ${bytes} bytes of the spatial layer (the scripts and the stylesheet ${layer}, and its catalog); the budget is ${B.layer}`);
   }
 });

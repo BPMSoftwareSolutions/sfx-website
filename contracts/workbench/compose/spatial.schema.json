@@ -1,0 +1,782 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/compose/spatial/v1.json",
+  "title": "Capability Composer Spatial view data",
+  "description": "The scene the server hands public/js/workbench-estate.js for one composition drawn in Spatial (?view=spatial), carried as JSON in the stage's data-ee-view attribute (src/lib/compose-spatial.js builds it; src/views/workbench/compose/spatial.js draws the markup; the script reads it). It is a second view of the composition, never a second model: the cards are the composition's own (a card pins a capability by identity, revision and digest; within names the card that holds it), the bindings are its own, and the layout is the floor each card stands on, kept apart from the meaning. Around them it carries what the page reads by reference when it draws and never stores: the run the composition was derived from (read, or why not), each card's circuit as that run kept it, the calls the run made, and the order it made them in. A card's circuit is its operations in the order its declaration holds them, each by the platform port it runs through (the id of the machine that draws it, from content/workbench-estate-kinds: a port no kind names is drawn as a machine not yet represented, and its port named); the words, the geometry, the colors and the settings are not here (the page catalog, workbench/compose/spatial-catalog, and the server's own markup carry them). First build: derived compositions, boards at rest in the circuit, calls drawn from the calling operation to the called card, bindings drawn unchecked (the page judges no binding, CC4); no frames, volumes, handles or editing in 3D.",
+  "$comment": "Observed contract (the compose crawl validates every Spatial composer page's view data, as the learning crawl validates workbench/learning-spatial-view). Every bound is the composer's own or the run's, and none is raised (a limit passed is a stop): cards at most 40 (policy/workbench compose.cardsMax) and bindings at most 80 (compose.bindingsMax); links, flow steps and every card's calls at most 200 (compose.tree.callsMax, which cuts the run's calls the chain draws); the operations of one card's circuit at most 200 in all (compose.tree.operationsMax; a scenario holds at least one, so scenarios are at most 200 too, and a run whose execution passes the bound is a stop for the builder, never cut here); a card's ports at most 6 (content/workbench-estate-kinds: a kind's ports). A scene is at most 0.6 KB a card, 0.1 KB a binding, 0.1 KB a link and 0.09 KB an operation (docs/estate-engineering-plan.md, Cost); the 15 cards and 105 operations of run 321bffd5 are about 14 KB; nothing grows with the size of what a card refers to, only with what the run kept. Read cost: none beyond the chain's (the run's events, at most once per person and run per policy/workbench declarationCacheSeconds, in memory). link kinds are policy/workbench-estate links.kinds' ids; the wire states are its wires.states' ids. A part is named by its id: a card by its id (c1), an operation by its card and its id (c1:select), as data-ee-part carries it. The selection is the inspector's (?card=, ?binding=); the labels flag is ?labels=off over policy/workbench-estate labels.shown. The camera names one of the catalog's presets (policy/workbench-estate camera.start); the floor is metres across and down, as the policy's layout places the cards in the composition's order (the scope first, aside; the rest in rows).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run",
+    "cards",
+    "bindings",
+    "links",
+    "layout",
+    "selection",
+    "labels"
+  ],
+  "properties": {
+    "run": {
+      "$ref": "#/$defs/run"
+    },
+    "cards": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "x-uniqueBy": "id",
+      "items": {
+        "$ref": "#/$defs/card"
+      },
+      "$comment": "The composition's cards in its order. The first is the scope capability (docs/composition-lifecycle.md 2.3); every other card has within naming it. A composition with no card is drawn Flat (its empty state), never here."
+    },
+    "bindings": {
+      "type": "array",
+      "maxItems": 80,
+      "x-uniqueBy": "id",
+      "items": {
+        "$ref": "#/$defs/binding"
+      }
+    },
+    "links": {
+      "type": "array",
+      "maxItems": 200,
+      "x-uniqueBy": "id",
+      "items": {
+        "$ref": "#/$defs/link"
+      },
+      "$comment": "One link for each distinct operation that called a card in the run (the card that made the call, the operation, the card it reached). Empty when the run is unread."
+    },
+    "flow": {
+      "$ref": "#/$defs/flow"
+    },
+    "layout": {
+      "$ref": "#/$defs/layout"
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "card": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId"
+        },
+        "binding": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/bindingId"
+        }
+      },
+      "$comment": "What the inspector shows (compose-view composer selection card and binding): a card, a binding, both or neither. A selected card's board and its call links are drawn as selected; picking a part follows that card's inspector link."
+    },
+    "labels": {
+      "type": "boolean",
+      "$comment": "Whether the labels over the scene are shown (?labels=off hides them; absent, policy/workbench-estate labels.shown). The server draws every label either way; the script hides and shows them."
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 32
+    },
+    "linkId": {
+      "type": "string",
+      "pattern": "^l[0-9]{1,4}$"
+    },
+    "floor": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "number",
+        "minimum": -60,
+        "maximum": 60
+      },
+      "$comment": "A place on the floor in the scene's units: across, then down (x, z)."
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "runId"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "read",
+            "unread"
+          ],
+          "$comment": "read: the composition's run was read now (or within declarationCacheSeconds) and the circuits, the calls and the flow are the run's own. unread: the run could not be read just now (no session, no read, an unavailable answer): every circuit is not-read, and there are no links or flow."
+        },
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId",
+          "$comment": "The run the composition was derived from (derivedFrom.runId): named, never copied. A composition that was derived from no run is drawn Flat."
+        },
+        "readAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
+          "$comment": "When the run's events were read (the read the chain shares). Only when read."
+        }
+      },
+      "if": {
+        "properties": {
+          "state": {
+            "const": "read"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "readAt"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "readAt"
+          ]
+        }
+      }
+    },
+    "port": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "role",
+        "contractId"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id",
+          "$comment": "The id of the port of the card's kind (content/workbench-estate-kinds) the socket stands on, where the kind says: a binding names a port by it."
+        },
+        "role": {
+          "enum": [
+            "input",
+            "outcome"
+          ],
+          "$comment": "input: a contract the card takes (policy/workbench compose.roles.inputs). outcome: one it answers with (compose.roles.products). The kind's port of that role is where the socket stands."
+        },
+        "contractId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/contractId"
+        }
+      }
+    },
+    "end": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "card",
+        "port"
+      ],
+      "properties": {
+        "card": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId"
+        },
+        "port": {
+          "$ref": "#/$defs/id",
+          "$comment": "A port id of that card's ports."
+        }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "from",
+        "to",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/bindingId"
+        },
+        "from": {
+          "$ref": "#/$defs/end",
+          "$comment": "An outcome port: the product."
+        },
+        "to": {
+          "$ref": "#/$defs/end",
+          "$comment": "An input port: what takes it."
+        },
+        "state": {
+          "enum": [
+            "unchecked",
+            "holds",
+            "does-not-hold",
+            "stale",
+            "unavailable",
+            "not-published"
+          ],
+          "$comment": "policy/workbench-estate wires.states' ids. First build: every binding is unchecked (CC4: the page judges no binding)."
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "role"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/local",
+          "$comment": "The operation's name within its capability (src/lib/run-calls.js localName): unique in its card."
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/local",
+          "$comment": "The word drawn for it: its name within its capability."
+        },
+        "kind": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/platform",
+          "$comment": "The platform port the operation runs through, as the run's graph names it (the cell's authority without its operation: prefix): the id of the kind that draws it (content/workbench-estate-kinds). Not restricted to the ids the kinds name, so a port no kind names is drawn as a machine not yet represented that names it (consumer stability C11), never as another kind. A cell the graph names no port for is not a circuit the run kept: the card's circuit is not-read."
+        },
+        "role": {
+          "enum": [
+            "step",
+            "call"
+          ],
+          "$comment": "call: the run made at least one nested call from this operation (it wears the call ring). step: it did not."
+        },
+        "calls": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId"
+          },
+          "$comment": "Only with role call: the composition's cards the run's calls from this operation reached, in the order it first reached them. Absent when none of them is a card of the composition (one removed since)."
+        }
+      },
+      "if": {
+        "properties": {
+          "role": {
+            "const": "call"
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "calls"
+          ]
+        }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "operations"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/local",
+          "$comment": "The scenario's name in the capability's graph (the scenario cell's id without its prefix): the pad its operations stand on."
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "x-uniqueBy": "id",
+          "items": {
+            "$ref": "#/$defs/operation"
+          },
+          "$comment": "In the order the declaration holds them (src/lib/run-calls.js graphOperations): along the scenario's sequence edges."
+        }
+      }
+    },
+    "circuit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "read",
+            "not-read"
+          ],
+          "$comment": "read: the run kept this card's capability's graph, so its scenarios and operations are the run's own. not-read: the run did not execute it (a card placed later), kept no graph for it, or could not be read (run state unread, which the page says in its own words): its board is drawn without a circuit and says so."
+        },
+        "scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "x-uniqueBy": "id",
+          "items": {
+            "$ref": "#/$defs/scenario"
+          },
+          "$comment": "From the entry scenario along the selection edges (src/lib/run-calls.js): the order the miniature lays them out. At most 200 operations in all."
+        }
+      },
+      "if": {
+        "properties": {
+          "state": {
+            "const": "read"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "scenarios"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "scenarios"
+          ]
+        }
+      }
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "capabilityId",
+        "digest",
+        "declaration",
+        "calls",
+        "ports",
+        "circuit"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId"
+        },
+        "kind": {
+          "const": "capability",
+          "$comment": "The id of the kind that draws the card: a composition's card is a capability (compose-defs card kind). The board of a capability carries its circuit (its kind's miniature)."
+        },
+        "capabilityId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capabilityId"
+        },
+        "revision": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/capability/properties/revision",
+          "$comment": "The revision the card pins, when the read that placed it kept one."
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/definitionDigest",
+          "$comment": "The definition digest the card pins."
+        },
+        "declaration": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/declarationState",
+          "$comment": "The estate's declaration against the card's pin (current, newer, gone, unreadable), as the canvas says it."
+        },
+        "within": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId",
+          "$comment": "The card that holds this one: its plate stands under it. Every card of a derived composition but the first is within the first."
+        },
+        "calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200,
+          "$comment": "How many times the run called this card's capability (0: the run never did, as with the scope capability itself or a card placed later). Only the run's own calls, never an inference."
+        },
+        "ports": {
+          "type": "array",
+          "maxItems": 6,
+          "x-uniqueBy": "id",
+          "items": {
+            "$ref": "#/$defs/port"
+          },
+          "$comment": "The card's sockets: its contracts by the port of its kind they stand on. Drawn whether or not a binding uses them."
+        },
+        "circuit": {
+          "$ref": "#/$defs/circuit"
+        }
+      }
+    },
+    "linkFrom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "card"
+      ],
+      "properties": {
+        "card": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId",
+          "$comment": "The card whose capability made the call."
+        },
+        "operation": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/local",
+          "$comment": "The operation of that card's circuit that made it (an id of an operation with role call), drawn from its machine on the board. Absent when the run kept no graph for the card (the link leaves the card's board)."
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/linkId"
+        },
+        "kind": {
+          "enum": [
+            "request-named",
+            "scenario-child",
+            "port-mechanic",
+            "unmapped"
+          ],
+          "$comment": "policy/workbench-estate links.kinds' ids, the kebab-case of policy/workbench compose.callKinds: how the call was made. unmapped: a call whose platform no kind of compose.callKinds maps."
+        },
+        "from": {
+          "$ref": "#/$defs/linkFrom"
+        },
+        "to": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "card"
+          ],
+          "properties": {
+            "card": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId",
+              "$comment": "The card whose capability the call reached."
+            }
+          }
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/compose/orchestration-defs/v7.json#/$defs/local",
+          "$comment": "The word drawn on the link when it is selected or moving: the operation's name within its capability, when the run named one."
+        }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "steps"
+      ],
+      "properties": {
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/linkId"
+            }
+          },
+          "$comment": "Play the run: the run's calls in cursor order, a step being the links that run at once (the first build's steps hold one each: the run's events say which came first, never which overlapped). The dot runs each step's links together and then on to the next; a link is in as many steps as the run made calls along it. Absent when the run is unread or made no call between the composition's cards."
+        }
+      },
+      "$comment": "A projection of what was read: nothing is admitted, nothing more is read, and no link is in it that the run did not make."
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "camera",
+        "positions"
+      ],
+      "properties": {
+        "camera": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json#/$defs/name",
+          "$comment": "The preset the camera opens in: an id of the catalog's camera.presets (policy/workbench-estate camera.start)."
+        },
+        "positions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "x-uniqueBy": "card",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "card",
+              "at"
+            ],
+            "properties": {
+              "card": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/compose-defs/v3.json#/$defs/cardId"
+              },
+              "at": {
+                "$ref": "#/$defs/floor"
+              }
+            }
+          },
+          "$comment": "Where each card stands, one for every card: the scope card aside, the others centred in rows as policy/workbench-estate layout places them. A card the plate holds stands on it; the plate is drawn from the positions of the cards within it."
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "run": {
+        "state": "read",
+        "runId": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+        "readAt": "2026-11-20T09:12:30.000Z"
+      },
+      "cards": [
+        {
+          "id": "c1",
+          "kind": "capability",
+          "capabilityId": "request-capability-from-objective-v3",
+          "revision": "5253189",
+          "digest": "sha256:d8ea216d16c4c884d8ea216d16c4c884d8ea216d16c4c884d8ea216d16c4c884",
+          "declaration": "current",
+          "calls": 0,
+          "ports": [
+            {
+              "id": "input",
+              "role": "input",
+              "contractId": "objective-pursuit-request.v1"
+            },
+            {
+              "id": "outcome",
+              "role": "outcome",
+              "contractId": "objective-pursuit.v1"
+            }
+          ],
+          "circuit": {
+            "state": "read",
+            "scenarios": [
+              {
+                "id": "request-capability-from-objective-v3",
+                "operations": [
+                  {
+                    "id": "prepare-catalogue",
+                    "label": "prepare-catalogue",
+                    "kind": "sda-embodiment-plan-port.v1",
+                    "role": "step"
+                  },
+                  {
+                    "id": "select",
+                    "label": "select",
+                    "kind": "generic-capability-invocation.v1",
+                    "role": "call",
+                    "calls": [
+                      "c2"
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "request-capability-from-objective-v3-turn",
+                "operations": [
+                  {
+                    "id": "compose",
+                    "label": "compose",
+                    "kind": "sda-embodiment-plan-port.v1",
+                    "role": "step"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "c2",
+          "kind": "capability",
+          "capabilityId": "ask-system-one",
+          "revision": "4962895",
+          "digest": "sha256:b78dcad106a425d7b78dcad106a425d7b78dcad106a425d7b78dcad106a425d7",
+          "declaration": "current",
+          "within": "c1",
+          "calls": 1,
+          "ports": [
+            {
+              "id": "input",
+              "role": "input",
+              "contractId": "system-one-request.v1"
+            },
+            {
+              "id": "outcome",
+              "role": "outcome",
+              "contractId": "system-one-answers.v1"
+            }
+          ],
+          "circuit": {
+            "state": "read",
+            "scenarios": [
+              {
+                "id": "ask-system-one",
+                "operations": [
+                  {
+                    "id": "vault",
+                    "label": "vault",
+                    "kind": "sfx-vault-host-read-port.v1",
+                    "role": "step"
+                  },
+                  {
+                    "id": "exchange",
+                    "label": "exchange",
+                    "kind": "generic-capability-invocation.v1",
+                    "role": "call",
+                    "calls": [
+                      "c3"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "c3",
+          "kind": "capability",
+          "capabilityId": "http-exchange",
+          "revision": "4952636",
+          "digest": "sha256:0d3c5a170d3c5a170d3c5a170d3c5a170d3c5a170d3c5a170d3c5a170d3c5a17",
+          "declaration": "newer",
+          "within": "c1",
+          "calls": 1,
+          "ports": [
+            {
+              "id": "input",
+              "role": "input",
+              "contractId": "http-exchange-request.v1"
+            },
+            {
+              "id": "outcome",
+              "role": "outcome",
+              "contractId": "http-exchange-result.v1"
+            }
+          ],
+          "circuit": {
+            "state": "read",
+            "scenarios": [
+              {
+                "id": "http-exchange",
+                "operations": [
+                  {
+                    "id": "request",
+                    "label": "request",
+                    "kind": "a-port-no-kind-names.v1",
+                    "role": "step"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "c4",
+          "kind": "capability",
+          "capabilityId": "deliver-estate-artifact",
+          "digest": "sha256:9f1e2d3c9f1e2d3c9f1e2d3c9f1e2d3c9f1e2d3c9f1e2d3c9f1e2d3c9f1e2d3c",
+          "declaration": "current",
+          "within": "c1",
+          "calls": 0,
+          "ports": [
+            {
+              "id": "input",
+              "role": "input",
+              "contractId": "artifact-delivery-request.v1"
+            }
+          ],
+          "circuit": {
+            "state": "not-read"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "id": "b1",
+          "from": {
+            "card": "c2",
+            "port": "outcome"
+          },
+          "to": {
+            "card": "c4",
+            "port": "input"
+          },
+          "state": "unchecked"
+        }
+      ],
+      "links": [
+        {
+          "id": "l1",
+          "kind": "request-named",
+          "from": {
+            "card": "c1",
+            "operation": "select"
+          },
+          "to": {
+            "card": "c2"
+          },
+          "label": "select"
+        },
+        {
+          "id": "l2",
+          "kind": "port-mechanic",
+          "from": {
+            "card": "c2",
+            "operation": "exchange"
+          },
+          "to": {
+            "card": "c3"
+          },
+          "label": "exchange"
+        }
+      ],
+      "flow": {
+        "steps": [
+          [
+            "l1"
+          ],
+          [
+            "l2"
+          ]
+        ]
+      },
+      "layout": {
+        "camera": "bench",
+        "positions": [
+          {
+            "card": "c1",
+            "at": [
+              -7.4,
+              0
+            ]
+          },
+          {
+            "card": "c2",
+            "at": [
+              -3.7,
+              0
+            ]
+          },
+          {
+            "card": "c3",
+            "at": [
+              0,
+              0
+            ]
+          },
+          {
+            "card": "c4",
+            "at": [
+              3.7,
+              0
+            ]
+          }
+        ]
+      },
+      "selection": {
+        "card": "c2",
+        "binding": "b1"
+      },
+      "labels": true
+    }
+  ]
+}

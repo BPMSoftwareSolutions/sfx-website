@@ -3,7 +3,8 @@
  * data-sp-catalog) as a WebGL scene of the catalog's objects: an object for each node, a tinted plate for each group, an arc for
  * each edge and the picked flow's dot; Canvas 2D draws it where WebGL is missing. The server draws every element and every word.
  * This file builds no markup: it toggles classes, sets attributes, text and CSS custom properties on what is there, and draws on
- * the canvas. The drawing's SMIL clock is public/js/workbench.js's; this reads it for the dot and restores it on leaving Spatial.
+ * the canvas through public/js/spatial-engine.js (SFXSpatialEngine, loaded first), which holds the 3D layer this file draws its scene
+ * with. The drawing's SMIL clock is public/js/workbench.js's; this reads it for the dot and restores it on leaving Spatial.
  * Deep links: ?sp-figure=SECTION&sp-mode=spatial|flat&sp-flow=N&sp-step=K&sp-select=NODE&sp-view=top|tilted&sp-expand=1&sp-still=1.
  * Every selector is a literal, so the hooks the test suite extracts are all the hooks there are:
  * contracts/ui/workbench-spatial-hooks.json declares exactly those. */
@@ -13,7 +14,7 @@ const doc = document, root = doc.querySelector('[data-sp-catalog]');
 if (!root) return;
 // The page's catalog: data its contract and the learning crawl hold, so it is read as it is.
 const C = JSON.parse(root.dataset.spCatalog);
-const PI = Math.PI, RAD = PI / 180, KEY = 'sfx.spatial.mode';
+const PI = Math.PI, KEY = 'sfx.spatial.mode';
 // How the scene answers a drag, a key, the wheel and the screen: the policy's controls (policy/learning-spatial), in the catalog.
 const CTL = C.controls, TURN = CTL.turn, TILT = CTL.tilt, KEY_TURN = CTL.keyTurn, KEY_TILT = CTL.keyTilt, ZOOM_KEY = CTL.zoomKey, ZOOM_TOOL = CTL.zoomTool, WHEEL = CTL.wheel, WHEEL_PINCH = CTL.wheelPinch;
 const mq = (q) => (window.matchMedia ? window.matchMedia(q) : { matches: false });
@@ -21,7 +22,8 @@ const reduced = mq('(prefers-reduced-motion: reduce)');
 const figs = [];
 let raf = 0;
 
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// The 3D layer (public/js/spatial-engine.js) holds the vectors, the shapes, the camera and both painters; this file holds the scene.
+const GL = window.SFXSpatialEngine, { clamp, add, sub, scale, cross, norm, blend, rgb, model } = GL.math;
 const d = (e, k) => e.dataset[k];
 const by = (list, k) => new Map([...list].map((e) => [d(e, k), e]));
 const pressed = (e, on) => e.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -30,187 +32,20 @@ const ms = () => (reduced.matches ? 0 : C.camera.easeMs);
 const remembered = () => { try { return window.sessionStorage.getItem(KEY); } catch (e) { return null; } };
 const remember = (v) => { try { window.sessionStorage.setItem(KEY, v); } catch (e) { /* private window */ } };
 
-/* ---------------------------------------------------------------- vectors and matrices */
-const add = (a, b) => a.map((v, i) => v + b[i]);
-const sub = (a, b) => a.map((v, i) => v - b[i]);
-const scale = (a, s) => a.map((v) => v * s);
-const dot = (a, b) => a.reduce((v, x, i) => v + x * b[i], 0);
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const len3 = (a) => Math.hypot(a[0], a[1], a[2]);
-const norm = (a) => scale(a, 1 / (len3(a) || 1));
-const blend = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-const rgb = (c) => 'rgb(' + c.map((v) => Math.round(clamp(v, 0, 1) * 255)).join(',') + ')';
-const ident = () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-const mul = (a, b) => { const o = new Array(16).fill(0); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; };
-const xform = (m, p) => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]];
-/* A part's matrix: translate, turn about x, y, z in that order, then size. */
-const model = (at, sz, rot) => {
-	let m = ident();
-	m[12] = at[0]; m[13] = at[1]; m[14] = at[2];
-	for (let axis = 0; axis < 3; axis++) {
-		const a = (rot && rot[axis]) || 0;
-		if (!a) continue;
-		const q = ident(), c = Math.cos(a), s = Math.sin(a);
-		if (axis === 0) { q[5] = c; q[6] = s; q[9] = -s; q[10] = c; }
-		if (axis === 1) { q[0] = c; q[2] = -s; q[8] = s; q[10] = c; }
-		if (axis === 2) { q[0] = c; q[1] = s; q[4] = -s; q[5] = c; }
-		m = mul(m, q);
-	}
-	const q = ident(); q[0] = sz[0]; q[5] = sz[1]; q[10] = sz[2];
-	return mul(m, q);
-};
-const perspective = (fov, aspect, near, far) => { const f = 1 / Math.tan(fov / 2), k = 1 / (near - far); return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * k, -1, 0, 0, 2 * far * near * k, 0]; };
-const lookAt = (eye, target) => { const z = norm(sub(eye, target)), x = norm(cross([0, 1, 0], z)), y = cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]; };
-/* The Workbench's own easing, read from its --ease token (a cubic-bezier); none declared means linear. */
-const easing = () => {
-	const m = /cubic-bezier\(([^)]*)\)/.exec(window.getComputedStyle(doc.documentElement).getPropertyValue('--ease'));
-	const [x1, y1, x2, y2] = m ? m[1].split(',').map(Number) : [];
-	if (!m || [x1, y1, x2, y2].some((v) => !Number.isFinite(v))) return (t) => t;
-	const bez = (a, b, s) => 3 * a * s * (1 - s) * (1 - s) + 3 * b * s * s * (1 - s) + s * s * s;
-	return (t) => { let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (bez(x1, x2, mid) < t) lo = mid; else hi = mid; } return bez(y1, y2, (lo + hi) / 2); };
-};
-
-/* The seven unit shapes. A cone takes its taper (top radius over base radius), a wedge its apex (0 the left corner, 1 the right). */
-const geometry = (kind, param) => {
-	const p = [], n = [];
-	const tri = (a, b, c, normal) => { p.push(...a, ...b, ...c); const v = normal || norm(cross(sub(b, a), sub(c, a))); n.push(...v, ...v, ...v); };
-	if (kind === 'box') {
-		const faces = [[[1, 0, 0], [.5, -.5, -.5], [.5, .5, -.5], [.5, .5, .5], [.5, -.5, .5]], [[-1, 0, 0], [-.5, -.5, .5], [-.5, .5, .5], [-.5, .5, -.5], [-.5, -.5, -.5]], [[0, 1, 0], [-.5, .5, -.5], [-.5, .5, .5], [.5, .5, .5], [.5, .5, -.5]], [[0, -1, 0], [-.5, -.5, .5], [-.5, -.5, -.5], [.5, -.5, -.5], [.5, -.5, .5]], [[0, 0, 1], [.5, -.5, .5], [.5, .5, .5], [-.5, .5, .5], [-.5, -.5, .5]], [[0, 0, -1], [-.5, -.5, -.5], [-.5, .5, -.5], [.5, .5, -.5], [.5, -.5, -.5]]];
-		for (const [v, a, b, c, e] of faces) { tri(a, b, c, v); tri(a, c, e, v); }
-	} else if (kind === 'sphere') {
-		const f = (u, v) => [Math.cos(u) * Math.sin(v), Math.cos(v), Math.sin(u) * Math.sin(v)];
-		for (let y = 0; y < 12; y++) for (let x = 0; x < 20; x++) { const a = f(x / 20 * 2 * PI, y / 12 * PI), b = f((x + 1) / 20 * 2 * PI, y / 12 * PI), c = f((x + 1) / 20 * 2 * PI, (y + 1) / 12 * PI), e = f(x / 20 * 2 * PI, (y + 1) / 12 * PI); p.push(...a, ...b, ...c, ...a, ...c, ...e); n.push(...a, ...b, ...c, ...a, ...c, ...e); }
-	} else if (kind === 'ring') {
-		const f = (u, v) => [(1 + Math.cos(v) * .07) * Math.cos(u), Math.sin(v) * .07, (1 + Math.cos(v) * .07) * Math.sin(u)];
-		for (let x = 0; x < 48; x++) for (let y = 0; y < 6; y++) { const a = f(x / 48 * PI * 2, y / 6 * PI * 2), b = f((x + 1) / 48 * PI * 2, y / 6 * PI * 2), c = f((x + 1) / 48 * PI * 2, (y + 1) / 6 * PI * 2), e = f(x / 48 * PI * 2, (y + 1) / 6 * PI * 2); tri(a, b, c); tri(a, c, e); }
-	} else if (kind === 'cone') {
-		for (let x = 0; x < 32; x++) {
-			const a = x / 32 * PI * 2, b = (x + 1) / 32 * PI * 2, pa = [Math.cos(a), -.5, Math.sin(a)], pb = [Math.cos(b), -.5, Math.sin(b)], pc = [param * Math.cos(b), .5, param * Math.sin(b)], pd = [param * Math.cos(a), .5, param * Math.sin(a)];
-			const side = norm([Math.cos((a + b) / 2), 1 - param, Math.sin((a + b) / 2)]);
-			tri(pa, pb, pc, side); tri(pa, pc, pd, side); tri([0, -.5, 0], pb, pa, [0, -1, 0]);
-			if (param > 0) tri([0, .5, 0], pd, pc, [0, 1, 0]);
-		}
-	} else if (kind === 'wedge') {
-		const l = [-.5, -.5], r = [.5, -.5], top = [param - .5, .5], z = .5, at = (q, zz) => [q[0], q[1], zz];
-		tri(at(l, z), at(r, z), at(top, z), [0, 0, 1]); tri(at(r, -z), at(l, -z), at(top, -z), [0, 0, -1]);
-		tri(at(l, z), at(l, -z), at(r, -z), [0, -1, 0]); tri(at(l, z), at(r, -z), at(r, z), [0, -1, 0]);
-		const left = norm([-1, top[0] - l[0], 0]), right = norm([1, r[0] - top[0], 0]);
-		tri(at(l, z), at(top, z), at(top, -z), left); tri(at(l, z), at(top, -z), at(l, -z), left);
-		tri(at(r, z), at(r, -z), at(top, -z), right); tri(at(r, z), at(top, -z), at(top, z), right);
-	} else {
-		const seg = kind === 'hex' ? 6 : 32;
-		for (let x = 0; x < seg; x++) {
-			const a = x / seg * PI * 2, b = (x + 1) / seg * PI * 2, pa = [Math.cos(a), -.5, Math.sin(a)], pb = [Math.cos(b), -.5, Math.sin(b)], pc = [Math.cos(b), .5, Math.sin(b)], pd = [Math.cos(a), .5, Math.sin(a)];
-			const side = norm([Math.cos((a + b) / 2), 0, Math.sin((a + b) / 2)]);
-			tri(pa, pb, pc, side); tri(pa, pc, pd, side); tri([0, .5, 0], pd, pc, [0, 1, 0]); tri([0, -.5, 0], pb, pa, [0, -1, 0]);
-		}
-	}
-	return { positions: p, normals: n };
-};
-
-/* The canvas's context: WebGL, else the 2D context the software fallback draws with. A canvas keeps the first kind it gives. */
-const acquire = (canvas) => {
-	try { const gl = canvas.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: 'low-power' }); if (gl) return { gl }; } catch (e) { /* no WebGL */ }
-	try { const ctx = canvas.getContext('2d', { alpha: false }); if (ctx) return { ctx }; } catch (e) { /* no Canvas */ }
-	return null;
-};
-
 /* ---------------------------------------------------------------- the renderer of one figure */
-const VS = 'attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uMVP;uniform mat4 uModel;varying vec3 vNormal;varying vec3 vWorld;void main(){gl_Position=uMVP*vec4(aPosition,1.0);vWorld=(uModel*vec4(aPosition,1.0)).xyz;vNormal=mat3(uModel)*aNormal;}';
-const FS = 'precision mediump float;varying vec3 vNormal;varying vec3 vWorld;uniform vec3 uColor;uniform float uEmission;uniform float uAlpha;uniform vec3 uEye;uniform vec3 uLight;uniform vec3 uRim;uniform vec3 uShade;void main(){vec3 N=normalize(vNormal);float l=max(dot(N,uLight),0.0);float rim=pow(1.0-abs(dot(N,normalize(uEye-vWorld))),uShade.z);vec3 c=uColor*(uShade.x+uShade.y*l)+uColor*uEmission+uRim*rim;gl_FragColor=vec4(c,uAlpha);}';
 const make = (f, onResize) => {
-	const canvas = f.canvas, host = f.stage, P = C.palette, E = C.edges, K = C.camera, L = C.lighting, light = norm(L.direction);
+	const canvas = f.canvas, P = C.palette, E = C.edges, K = C.camera;
 	const tintOf = (i) => P[C.tints[i % C.tints.length]];
-	const meshes = new Map(), cache = new Map(), cam = { tilt: 0, az: 0, dist: 20, px: 0, py: 0 }, ease = easing();
-	const got = acquire(canvas);
-	if (!got) throw new Error('No canvas');
-	const soft = !got.gl, gl = got.gl, ctx = got.ctx;
+	const cache = new Map();
 	let scene = { plates: [], objs: [], arcs: [], notes: [], bounds: null }, st = { selectedId: null, currentIds: new Set(), activeEdges: new Set(), reached: new Set(), dim: new Set(), tags: new Set(), focus: new Set(), dot: null };
-	let marks = '', width = 1, height = 1, dpr = 1, fitDist = 20, target = [0, 0, 0], vp = null, eye = null, frame = 0, anim = null, lost = false, faces = [], back = [], behind = true, prog, loc, dyn;
-	const r = { cam, live: false, soft };
+	let marks = '';
+	// The engine draws a pass: the floor and the plates behind, then the arcs, the objects and the dot, then the labels over the canvas.
+	const r = new (class extends GL {
+		paint() { floor(); platesPaint(); this.behind = false; arcsPaint(); objectsPaint(); dotPaint(); }
+		afterPaint() { placeLabels(); }
+	})(canvas, f.stage, { palette: P, lighting: C.lighting, camera: K, controls: CTL }, { onResize, onLost: () => f.lose() });
+	const draw = (kind, m, color, emission, alpha) => r.draw(kind, m, color, emission, alpha), lines = (points, color, alpha) => r.lines(points, color, alpha), tube = (a, b, px, color, alpha) => r.tube(a, b, px, color, alpha), project = (p) => r.project(p);
 
-	/* graphics */
-	const upload = (data) => {
-		if (soft) return { positions: data.positions, normals: data.normals, count: data.positions.length / 3 };
-		const p = gl.createBuffer(), n = gl.createBuffer();
-		gl.bindBuffer(gl.ARRAY_BUFFER, p); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data.positions), gl.STATIC_DRAW);
-		gl.bindBuffer(gl.ARRAY_BUFFER, n); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data.normals), gl.STATIC_DRAW);
-		return { position: p, normal: n, count: data.positions.length / 3 };
-	};
-	if (!soft) {
-		const compile = (kind, source) => { const s = gl.createShader(kind); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-		const v = compile(gl.VERTEX_SHADER, VS), fr = compile(gl.FRAGMENT_SHADER, FS);
-		prog = gl.createProgram(); gl.attachShader(prog, v); gl.attachShader(prog, fr); gl.linkProgram(prog);
-		if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-		gl.useProgram(prog);
-		loc = {};
-		for (const name of ['uMVP', 'uModel', 'uColor', 'uEmission', 'uAlpha', 'uEye', 'uLight', 'uRim', 'uShade']) loc[name] = gl.getUniformLocation(prog, name);
-		loc.aPosition = gl.getAttribLocation(prog, 'aPosition'); loc.aNormal = gl.getAttribLocation(prog, 'aNormal');
-		gl.enableVertexAttribArray(loc.aPosition); gl.enableVertexAttribArray(loc.aNormal);
-		gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-		gl.clearColor(P.bg[0], P.bg[1], P.bg[2], 1);
-		gl.uniform3fv(loc.uLight, light); gl.uniform3fv(loc.uRim, P[L.rim.color]); gl.uniform3fv(loc.uShade, [L.ambient, L.diffuse, L.rim.power]);
-		dyn = { position: gl.createBuffer(), normal: gl.createBuffer() };
-	}
-	for (const kind of ['box', 'cylinder', 'sphere', 'hex', 'ring']) meshes.set(kind, upload(geometry(kind, 0)));
-	const pt = (m, p) => { const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; return w <= 0 ? null : { x: (m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w * width / 2 + width / 2, y: -(m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w * height / 2 + height / 2, depth: w }; };
-	const project = (p) => pt(vp, p);
-	const softMesh = (mesh, m, color, emission, alpha) => {
-		const rimColor = P[L.rim.color], p = mesh.positions, n = mesh.normals, out = behind ? back : faces;
-		for (let i = 0; i < p.length; i += 9) {
-			const world = [xform(m, p.slice(i, i + 3)), xform(m, p.slice(i + 3, i + 6)), xform(m, p.slice(i + 6, i + 9))];
-			const normal = norm([m[0] * n[i] + m[4] * n[i + 1] + m[8] * n[i + 2], m[1] * n[i] + m[5] * n[i + 1] + m[9] * n[i + 2], m[2] * n[i] + m[6] * n[i + 1] + m[10] * n[i + 2]]);
-			const center = scale(add(add(world[0], world[1]), world[2]), 1 / 3);
-			if (dot(normal, sub(eye, center)) < -.001) continue;
-			const screen = world.map(project);
-			if (screen.some((v) => !v) || screen.every((v) => v.x < 0) || screen.every((v) => v.x > width) || screen.every((v) => v.y < 0) || screen.every((v) => v.y > height)) continue;
-			const shade = L.ambient + L.diffuse * Math.max(dot(normal, light), 0) + emission, rim = Math.pow(1 - Math.abs(dot(normal, norm(sub(eye, center)))), L.rim.power);
-			const c = color.map((v, j) => Math.round(clamp(v * shade + rimColor[j] * rim, 0, 1) * 255));
-			out.push({ points: screen, depth: screen.reduce((v, s) => v + s.depth, 0) / 3, color: 'rgba(' + c.join(',') + ',' + alpha + ')' });
-		}
-	};
-	/* One shape with its matrix, color (r, g, b in 0..1), glow and opacity. */
-	const draw = (kind, m, color, emission, alpha) => {
-		const b = meshes.get(kind), em = emission || 0, al = alpha == null ? 1 : alpha;
-		if (soft) { softMesh(b, m, color, em, al); return; }
-		gl.uniformMatrix4fv(loc.uModel, false, m); gl.uniformMatrix4fv(loc.uMVP, false, mul(vp, m));
-		gl.uniform3fv(loc.uColor, color); gl.uniform1f(loc.uEmission, em); gl.uniform1f(loc.uAlpha, al);
-		gl.bindBuffer(gl.ARRAY_BUFFER, b.position); gl.vertexAttribPointer(loc.aPosition, 3, gl.FLOAT, false, 0, 0);
-		gl.bindBuffer(gl.ARRAY_BUFFER, b.normal); gl.vertexAttribPointer(loc.aNormal, 3, gl.FLOAT, false, 0, 0);
-		gl.drawArrays(gl.TRIANGLES, 0, b.count);
-	};
-	/* Straight lines (the floor's grid, a plate's outline), two points a segment. */
-	const lines = (points, color, alpha) => {
-		if (soft) {
-			const out = behind ? back : faces, c = color.map((v) => Math.round(clamp(v, 0, 1) * 255));
-			for (let i = 0; i + 5 < points.length; i += 6) { const a = project(points.slice(i, i + 3)), b = project(points.slice(i + 3, i + 6)); if (a && b) out.push({ points: [a, b], depth: (a.depth + b.depth) / 2 - .01, color: 'rgba(' + c.join(',') + ',' + alpha + ')', line: true }); }
-			return;
-		}
-		const nrm = new Float32Array(points.length);
-		for (let i = 1; i < nrm.length; i += 3) nrm[i] = 1;
-		gl.bindBuffer(gl.ARRAY_BUFFER, dyn.position); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.DYNAMIC_DRAW); gl.vertexAttribPointer(loc.aPosition, 3, gl.FLOAT, false, 0, 0);
-		gl.bindBuffer(gl.ARRAY_BUFFER, dyn.normal); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(loc.aNormal, 3, gl.FLOAT, false, 0, 0);
-		gl.uniformMatrix4fv(loc.uModel, false, ident()); gl.uniformMatrix4fv(loc.uMVP, false, vp);
-		gl.uniform3fv(loc.uColor, color); gl.uniform1f(loc.uEmission, .22); gl.uniform1f(loc.uAlpha, alpha);
-		gl.drawArrays(gl.LINES, 0, points.length / 3);
-	};
-	/* A line of a given width in pixels, as a thin box between two world points (a GL line is one pixel wide). */
-	const tube = (a, b, px, color, alpha) => {
-		const v = sub(b, a), length = len3(v);
-		if (length < 1e-6) return;
-		const mid = scale(add(a, b), .5), w = px * 2 * Math.tan(K.fov / 2) * len3(sub(mid, eye)) / height;
-		const x = scale(v, 1 / length), z = norm(cross(x, Math.abs(x[1]) > .95 ? [1, 0, 0] : [0, 1, 0])), y = cross(z, x);
-		draw('box', [x[0] * length, x[1] * length, x[2] * length, 0, y[0] * w, y[1] * w, y[2] * w, 0, z[0] * w, z[1] * w, z[2] * w, 0, mid[0], mid[1], mid[2], 1], color, .35, alpha);
-	};
-	const paintSoftware = () => {
-		ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = rgb(P.bg); ctx.fillRect(0, 0, width, height);
-		faces.sort((a, b) => b.depth - a.depth);
-		for (const face of [...back, ...faces]) {
-			ctx.beginPath(); ctx.moveTo(face.points[0].x, face.points[0].y);
-			for (let i = 1; i < face.points.length; i++) ctx.lineTo(face.points[i].x, face.points[i].y);
-			if (face.line) { ctx.strokeStyle = face.color; ctx.lineWidth = 1; ctx.stroke(); } else { ctx.closePath(); ctx.fillStyle = face.color; ctx.fill(); ctx.strokeStyle = face.color; ctx.lineWidth = .45; ctx.stroke(); }
-		}
-	};
 
 	/* the catalog's colors and parts */
 	const color = (ref, tint) => (typeof ref === 'string' ? (ref === 'tint' ? tint : P[ref]) : blend(color(ref.mix[0], tint), color(ref.mix[1], tint), ref.mix[2]));
@@ -218,11 +53,7 @@ const make = (f, onResize) => {
 	const expand = (list) => list.map((p) => (Array.isArray(p) ? { mesh: p[0], at: p[1], size: p[2], color: Array.isArray(p[3]) ? { mix: p[3] } : p[3], ...p[4] } : p))
 		.flatMap((p) => Array.from({ length: p.repeat ? p.repeat.count : 1 }, (_, i) => (i ? { ...p, at: p.at.map((v, j) => v + p.repeat.step[j] * i) } : p)));
 	/* The shape a part is drawn with: a cone and a wedge are made once for each taper and apex a part declares. */
-	const shape = (p) => {
-		const key = p.mesh === 'cone' ? 'cone:' + (p.taper || 0) : p.mesh === 'wedge' ? 'wedge:' + (p.apex == null ? .5 : p.apex) : p.mesh;
-		if (!meshes.has(key)) meshes.set(key, upload(geometry(p.mesh, key.includes(':') ? Number(key.split(':')[1]) : 0)));
-		return key;
-	};
+	const shape = (p) => r.mesh(p.mesh, p.mesh === 'cone' ? (p.taper || 0) : p.mesh === 'wedge' ? (p.apex == null ? .5 : p.apex) : 0);
 	/* A part list compiled for one tint, with its dimmed colors, as matrices at the object's foot. */
 	const parts = (key, list, tintIndex) => {
 		const id = key + '|' + tintIndex;
@@ -247,6 +78,12 @@ const make = (f, onResize) => {
 		const notes = view.notes.filter((n) => byId.has(n.node)).map((n) => ({ obj: byId.get(n.node), el: f.noteEl.get(n.node) }));
 		const xs = plates.flatMap((p) => [p.x1, p.x2]), zs = plates.flatMap((p) => [p.z1, p.z2]);
 		scene = { plates, objs, byId, arcs, notes, bounds: { low: [Math.min(...xs), 0, Math.min(...zs)], high: [Math.max(...xs), Math.max(...plates.map((p) => p.level)), Math.max(...zs)] } };
+		// The camera frames the whole scene: the plates and the tops of the objects, with room above for their labels.
+		const { low, high } = scene.bounds, pts = [];
+		for (const p of scene.plates) for (const x of [p.x1, p.x2]) for (const z of [p.z1, p.z2]) pts.push([x, p.level, z]);
+		for (const o of scene.objs) pts.push([o.pos[0], o.pos[1], o.pos[2]], [o.pos[0], o.pos[1] + C.types[o.kind].labelHeight + K.fit.headroom, o.pos[2]]);
+		r.frame(pts, [(low[0] + high[0]) / 2, high[1] / 2 + .6, (low[2] + high[2]) / 2]);
+		r.ready = true;
 		for (const p of plates) { const e = f.plateEl.get(p.id); if (e) e.style.setProperty('--sp-tint', rgb(tintOf(p.tint))); }
 		for (const o of objs) {
 			const c = rgb(tintOf(o.tint)), line = f.line.get(o.id), tip = f.tip.get(o.id);
@@ -268,71 +105,6 @@ const make = (f, onResize) => {
 		r.request();
 	};
 
-	/* the camera */
-	const view = (tilt, az, dist, tgt) => {
-		const L2 = K.limits, pitch = clamp((90 - tilt) * RAD, (90 - L2.tiltMax) * RAD, L2.pitchMax * RAD), yaw = az * RAD;
-		const e = add(tgt, scale([Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)], dist));
-		return { eye: e, vp: mul(perspective(K.fov, width / height, .1, 1000), lookAt(e, tgt)) };
-	};
-	/* The camera that frames the whole scene (plates and the tops of the objects, with room above for their labels). */
-	r.fit = (tilt, az) => {
-		if (!scene.bounds) return { tilt, az, dist: fitDist, px: 0, py: 0 };
-		const { low, high } = scene.bounds, pts = [];
-		for (const p of scene.plates) for (const x of [p.x1, p.x2]) for (const z of [p.z1, p.z2]) pts.push([x, p.level, z]);
-		for (const o of scene.objs) pts.push([o.pos[0], o.pos[1], o.pos[2]], [o.pos[0], o.pos[1] + C.types[o.kind].labelHeight + K.fit.headroom, o.pos[2]]);
-		const tgt = [(low[0] + high[0]) / 2, high[1] / 2 + .6, (low[2] + high[2]) / 2];
-		const extent = (dist) => {
-			const m = view(tilt, az, dist, tgt).vp;
-			let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-			for (const p of pts) { const q = pt(m, p); if (!q) return { w: Infinity, h: Infinity }; x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
-			return { w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
-		};
-		let lo = 1, hi = 600;
-		for (let i = 0; i < 32; i++) { const mid = (lo + hi) / 2, e = extent(mid); if (e.w <= width * K.fit.width && e.h <= height * K.fit.height) hi = mid; else lo = mid; }
-		const e = extent(hi);
-		fitDist = hi; target = tgt;
-		return { tilt, az, dist: hi, px: width / 2 - e.cx, py: height / 2 - e.cy };
-	};
-	r.preset = (name) => r.fit(K.presets[name].tilt, K.presets[name].azimuth);
-	r.setCamera = (c) => {
-		Object.assign(cam, c);
-		cam.tilt = clamp(cam.tilt, 0, K.limits.tiltMax); cam.dist = clamp(cam.dist, fitDist / K.limits.zoomMax, fitDist / K.limits.zoomMin);
-		r.request();
-	};
-	/* Zoom by k about a point (pixels from the viewport's center). */
-	r.zoomAt = (k, mx, my) => {
-		const x = mx || 0, y = my || 0, before = cam.dist;
-		r.setCamera({ dist: before / k });
-		const real = before / cam.dist;
-		cam.px = x - (x - cam.px) * real; cam.py = y - (y - cam.py) * real;
-	};
-	r.stop = () => { if (anim) { window.cancelAnimationFrame(anim.raf); anim.resolve(); anim = null; } };
-	/* Moves the camera to another; resolves when it has arrived. Nothing is eased when ms is 0. */
-	r.animateTo = (to, time) => {
-		r.stop();
-		if (!time) { r.setCamera(to); return Promise.resolve(); }
-		const from = { ...cam }, t0 = performance.now(), keys = ['tilt', 'az', 'dist', 'px', 'py'];
-		return new Promise((resolve) => {
-			anim = { resolve, raf: 0 };
-			const step = (now) => {
-				const k = clamp((now - t0) / time, 0, 1), e = ease(k);
-				r.setCamera(Object.fromEntries(keys.map((key) => [key, from[key] + (to[key] - from[key]) * e])));
-				if (k < 1 && anim) anim.raf = window.requestAnimationFrame(step); else { anim = null; resolve(); }
-			};
-			anim.raf = window.requestAnimationFrame(step);
-		});
-	};
-	r.resize = () => {
-		const box = host.getBoundingClientRect(), w = Math.max(1, box.width), h = Math.max(1, box.height), ratio = Math.min(window.devicePixelRatio || 1, soft ? CTL.pixelRatio.software : CTL.pixelRatio.webgl);
-		const pw = Math.round(w * ratio), ph = Math.round(h * ratio), same = w === width && h === height;
-		width = w; height = h; dpr = ratio;
-		if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; if (gl) gl.viewport(0, 0, pw, ph); }
-		r.request();
-		if (!same && w > 8 && h > 8) onResize();
-	};
-
-	/* drawing */
-	r.request = () => { if (!frame && r.live) frame = window.requestAnimationFrame(() => { frame = 0; render(); }); };
 	const edgePoint = (a, t) => {
 		const p = add(a.from.pos, [0, E.anchor, 0]), q = add(a.to.pos, [0, E.anchor, 0]), len = Math.hypot(q[0] - p[0], q[2] - p[2]);
 		return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t + Math.sin(t * PI) * Math.min(E.liftMax, len * E.lift), p[2] + (q[2] - p[2]) * t];
@@ -386,23 +158,11 @@ const make = (f, onResize) => {
 			draw('sphere', model(p, [c, c, c]), P[D.core], 1);
 		}
 	};
-	const render = () => {
-		if (lost || !scene.bounds || !host.isConnected || !host.offsetWidth || !host.offsetHeight) return;
-		const v = view(cam.tilt, cam.az, cam.dist, target);
-		eye = v.eye;
-		const t = ident(); t[12] = 2 * cam.px / width; t[13] = -2 * cam.py / height;
-		vp = mul(t, v.vp);
-		if (soft) { faces = []; back = []; behind = true; } else { gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(prog); gl.uniform3fv(loc.uEye, eye); }
-		floor(); platesPaint(); behind = false;
-		arcsPaint(); objectsPaint(); dotPaint();
-		if (soft) paintSoftware();
-		placeLabels();
-	};
 
 	/* labels over the scene: placed through custom properties the stylesheet reads (--sp-x, --sp-y, --sp-z) and declared leader geometry */
 	const put = (e, p, z) => { e.style.setProperty('--sp-x', p.x.toFixed(1)); e.style.setProperty('--sp-y', p.y.toFixed(1)); if (z != null) e.style.setProperty('--sp-z', String(z)); };
 	const placeLabels = () => {
-		const W = width, H = height;
+		const W = r.width, H = r.height;
 		f.leaders.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
 		for (const p of scene.plates) {
 			const e = f.plateEl.get(p.id), q = e && project([p.x1, p.level, p.z2]);
@@ -443,22 +203,9 @@ const make = (f, onResize) => {
 		}
 	};
 	/* The object under a point (pixels in the viewport), or null. */
-	r.pick = (x, y) => {
-		let chosen = null, best = Infinity;
-		for (const o of scene.objs) {
-			const p = project(add(o.pos, [0, .8, 0]));
-			if (!p) continue;
-			const dist = Math.hypot(x - p.x, y - p.y), radius = clamp(height / p.depth * 1.3, 22, 95);
-			if (dist < radius && dist + p.depth * .3 < best) { chosen = o.id; best = dist + p.depth * .3; }
-		}
-		return chosen;
-	};
+	r.pickObject = (x, y) => r.pick(scene.objs.map((o) => ({ id: o.id, at: add(o.pos, [0, .8, 0]) })), x, y);
 	/* Where an object stands on the screen, in viewport pixels. */
-	r.screen = (id) => { const o = scene.byId && scene.byId.get(id), p = o && vp && project(add(o.pos, [0, .8, 0])); return p ? { x: p.x, y: p.y } : null; };
-	r.size = () => [width, height];
-	r.zoom = () => fitDist / cam.dist;
-	canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; f.lose(); });
-	if (window.ResizeObserver) new window.ResizeObserver(() => { if (r.live) r.resize(); }).observe(host);
+	r.screen = (id) => { const o = scene.byId && scene.byId.get(id), p = o && r.vp && project(add(o.pos, [0, .8, 0])); return p ? { x: p.x, y: p.y } : null; };
 	r.resize();
 	return r;
 };
@@ -641,7 +388,7 @@ const gestures = (f) => {
 		if (!ptrs.delete(e.pointerId)) return;
 		if (ptrs.size) { g = null; return; }
 		fr.classList.remove('sp-grabbing'); f.drag = false;
-		if (g && !g.moved && g.kind !== 'pinch' && e.type === 'pointerup') { const [x, y] = rel(e.clientX, e.clientY); select(f, f.r.pick(x + fr.clientWidth / 2, y + fr.clientHeight / 2)); }
+		if (g && !g.moved && g.kind !== 'pinch' && e.type === 'pointerup') { const [x, y] = rel(e.clientX, e.clientY); select(f, f.r.pickObject(x + fr.clientWidth / 2, y + fr.clientHeight / 2)); }
 		g = null;
 	};
 	on('pointerup', up); on('pointercancel', up);
@@ -845,7 +592,7 @@ const adopt = (fg) => {
 	if (able === null) {
 		const first = fg.querySelector('canvas.sp-canvas');
 		if (!first) return;
-		able = !!acquire(first);
+		able = !!GL.acquire(first);
 		if (able) begin();
 	}
 	if (!able) return;

@@ -46,7 +46,7 @@
       "description": "Boundary registry: every system boundary, its contracts and how each is enforced (proven by test/contracts/boundaries.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v6.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
       "file": "contracts/ui/hooks.json",
       "description": "DOM hooks public/js/site.js depends on (selectors, classes, attributes, custom properties); the suite proves the script uses exactly these"
     },
@@ -399,7 +399,7 @@
       "description": "Workbench policy: the objective entry runs are admitted to (OV3) and the workbench's bounds (docs/workbench-plan.md, W7); validated at load (src/policy/workbench.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench/v18.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench/v19.json",
       "file": "src/content/workbench.json",
       "description": "Workbench copy: page titles, one message per notice code, and every string of the signed-in workbench's views (src/content/workbench.js)."
     },
@@ -409,7 +409,7 @@
       "description": "Copy for the workbench outcome view editor, network Views tab and revision history."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v6.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
       "file": "contracts/ui/workbench-views-hooks.json",
       "description": "DOM hooks shared by the workbench view editor and its client script."
     },
@@ -434,12 +434,12 @@
       "description": "The programs a workbench project runs as a board (docs/gcp-integration-plan.md GD7); source of the generated enum workbench-program-ids."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v6.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
       "file": "contracts/ui/workbench-hooks.json",
       "description": "What public/js/workbench.js relies on in the workbench's markup and styles."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v6.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
       "file": "contracts/ui/workbench-door-hooks.json",
       "description": "What public/js/workbench-door.js relies on in the public workbench page's markup and styles."
     },
@@ -550,7 +550,7 @@
       "description": "The Capability Composer's own words (src/content/workbench.js composeCopy; docs/capability-composer-plan.md 6.6): the frame's and each region's, every empty state and the ask's template. The frame's words only (CC14)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v6.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
       "file": "contracts/ui/workbench-compose-hooks.json",
       "description": "What public/js/workbench-compose.js relies on in the Capability Composer's markup and styles (CC16)."
     },
@@ -560,14 +560,24 @@
       "description": "The incident operations' own words (src/content/workbench.js operationsCopy; docs/incident-operations-plan.md 6.6): the frame's (the network's tabs, the absence states of 6.4, the three facts, cohorts, signal kinds, whose read it is) and each region's (health, rehearsals, incident, runs, person, views), every empty state. The frame's words only (RI12)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v6.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
       "file": "contracts/ui/workbench-operations-hooks.json",
       "description": "What public/js/workbench-operations.js relies on in the incident operations' markup and styles: the frame's and each track's section."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v6.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
       "file": "contracts/ui/workbench-spatial-hooks.json",
       "description": "Every hook public/js/workbench-spatial.js uses: the Learning Studio’s Spatial view (designs/sidefx-learning-studio-spatial-v05), which draws a teaching figure as a scene from the server’s markup and data and builds none."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
+      "file": "contracts/ui/spatial-engine-hooks.json",
+      "description": "What public/js/spatial-engine.js relies on in the page: nothing. It is the shared 3D layer (SFXSpatialEngine) that the Learning Studio’s Spatial view and later scene scripts draw through; it reads no selector and sets no attribute, class or custom property."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
+      "file": "contracts/ui/workbench-estate-hooks.json",
+      "description": "Every hook public/js/workbench-estate.js uses: the Capability Composer’s Spatial view (designs/3d-estate-engineering), which draws a composition as a scene from the server’s markup and data (the stage, its labels, leaders and tags, the tools and the player) and builds none."
     },
     {
       "schema": "https://www.sidefx.io/contracts/records/compose-evidence/v1.json",
@@ -1244,6 +1254,66 @@
       "description": "The Learning Studio's Spatial scene: the named colors (resolved to design tokens and the diagram theme), plate tints, world scale, base, rings, fading, light, plates, floor, arcs, dot, camera and byte budgets, held at load (src/policy/learning-spatial.js)."
     },
     {
+      "schema": "https://www.sidefx.io/contracts/policy/workbench-estate/v1.json",
+      "file": "src/policy/workbench-estate.json",
+      "description": "The Capability Composer's Spatial view of a composition (designs/3d-estate-engineering): the families' order, where cards stand, the camera's views, containment, sockets, wires, links, lights, flow, picking, labels, tools, triggers, cascade and paths, on the Learning Studio's scene (policy/learning-spatial), held at load (src/policy/workbench-estate.js)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-estate/v1.json",
+      "file": "src/content/workbench-estate.json",
+      "description": "The Capability Composer's Spatial view's own words: the stage, the view switch, the tools, the camera's views, the legend, the replay, the circuit's states, and the label of every wire state, link kind and light state (src/policy/workbench-estate.json), keyed by the same id. The frame's words only (CC14)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v1.json",
+      "file": "src/content/workbench-estate-kinds/binding.json",
+      "description": "The kinds of the binding family of the Spatial view, each with its own object, ports, rig and edits (designs/3d-estate-engineering), held at load by src/policy/workbench-estate.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v1.json",
+      "file": "src/content/workbench-estate-kinds/checking.json",
+      "description": "The kinds of the checking family of the Spatial view, each with its own object, ports, rig and edits (designs/3d-estate-engineering), held at load by src/policy/workbench-estate.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v1.json",
+      "file": "src/content/workbench-estate-kinds/evidence.json",
+      "description": "The kinds of the evidence family of the Spatial view, each with its own object, ports, rig and edits (designs/3d-estate-engineering), held at load by src/policy/workbench-estate.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v1.json",
+      "file": "src/content/workbench-estate-kinds/invocation.json",
+      "description": "The kinds of the invocation family of the Spatial view, each with its own object, ports, rig and edits (designs/3d-estate-engineering), held at load by src/policy/workbench-estate.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v1.json",
+      "file": "src/content/workbench-estate-kinds/meaning.json",
+      "description": "The kinds of the meaning family of the Spatial view, each with its own object, ports, rig and edits (designs/3d-estate-engineering), held at load by src/policy/workbench-estate.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v1.json",
+      "file": "src/content/workbench-estate-kinds/physical.json",
+      "description": "The kinds of the physical family of the Spatial view, each with its own object, ports, rig and edits (designs/3d-estate-engineering), held at load by src/policy/workbench-estate.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v1.json",
+      "file": "src/content/workbench-estate-kinds/shaping.json",
+      "description": "The kinds of the shaping family of the Spatial view, each with its own object, ports, rig and edits (designs/3d-estate-engineering), held at load by src/policy/workbench-estate.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v1.json",
+      "file": "src/content/workbench-estate-kinds/spaces.json",
+      "description": "The kinds of the spaces family of the Spatial view, each with its own object, ports, rig and edits (designs/3d-estate-engineering), held at load by src/policy/workbench-estate.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v1.json",
+      "file": "src/content/workbench-estate-kinds/stores.json",
+      "description": "The kinds of the stores family of the Spatial view, each with its own object, ports, rig and edits (designs/3d-estate-engineering), held at load by src/policy/workbench-estate.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v1.json",
+      "file": "src/content/workbench-estate-kinds/structure.json",
+      "description": "The kinds of the structure family of the Spatial view, each with its own object, ports, rig and edits (designs/3d-estate-engineering), held at load by src/policy/workbench-estate.js."
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v1.json",
       "file": "src/content/workbench-learning-objects.json",
       "description": "Every entity type a Learning Studio diagram shows, by family, each with its own 3D object and its meaning (designs/sidefx-learning-studio-spatial-v05), held at load by src/policy/learning-spatial.js."
@@ -1884,6 +1954,24 @@
       },
       "pick": "self",
       "description": "The Spatial view’s named colors (src/policy/learning-spatial.json palette); every color a part, ring, plate, floor, arc, dot, mix or tint names must be one of these"
+    },
+    {
+      "name": "estate-families",
+      "from": {
+        "module": "scripts/contracts/sources/estate-kinds.mjs",
+        "export": "estateFamilies"
+      },
+      "pick": "self",
+      "description": "The families of the Composer’s Spatial view’s kinds (src/content/workbench-estate-kinds, one file each); the policy lists every one and a family file names its own"
+    },
+    {
+      "name": "estate-kind-ids",
+      "from": {
+        "module": "scripts/contracts/sources/estate-kinds.mjs",
+        "export": "estateKindIds"
+      },
+      "pick": "self",
+      "description": "Every kind of the Composer’s Spatial view (src/content/workbench-estate-kinds); every kind a sample circuit names must be one of these"
     }
   ],
   "validators": [
@@ -2165,7 +2253,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v38.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v39.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -2349,7 +2437,7 @@
       "description": "Every capture post the readings page's form makes during the readings crawl (test/helpers/readings-admin.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/query/workbench/v14.json",
+      "schema": "https://www.sidefx.io/contracts/query/workbench/v15.json",
       "description": "What every workbench page reads from each redirect and link the server produces during the workbench crawl (test/helpers/workbench-admin.js), plus a hostile value"
     },
     {
@@ -2529,7 +2617,7 @@
       "description": "Every new post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/input/compose-place/v11.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/input/compose-place/v12.json",
       "description": "Every place post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
     },
     {
@@ -2811,6 +2899,14 @@
     {
       "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v2.json",
       "description": "Each Learning Studio page's spatial catalog (data-sp-catalog): measured by the learning crawl (test/helpers/workbench-learning.js) on every page that draws a figure"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/compose/spatial/v1.json",
+      "description": "Each Spatial composer page's view data (data-ee-view): the cards with their circuits, the bindings, the run's calls as links and its flow, the layout and the selection; measured by the compose crawl (test/helpers/workbench-admin.js) on every composition page drawn with ?view=spatial"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/compose/spatial-catalog/v1.json",
+      "description": "Each Spatial composer page's catalog (data-ee-catalog): the scene's system, the estate's settings and only the kinds the page draws; measured by the compose crawl (test/helpers/workbench-admin.js) on every composition page drawn with ?view=spatial"
     }
   ],
   "dispatches": [

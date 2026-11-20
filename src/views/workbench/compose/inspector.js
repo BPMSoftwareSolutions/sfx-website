@@ -33,7 +33,7 @@ import { post } from '../forms.js';
 import { time, shortDigest } from '../format.js';
 import { fill, fillHtml, notices } from '../copy.js';
 import { outcomeCard } from '../outcome/index.js';
-import { absence, cc, paths } from './frame.js';
+import { absence, cc, paths, viewKept } from './frame.js';
 
 /** The edits region's words (content/workbench-compose edits). */
 const E = cc.edits;
@@ -76,6 +76,7 @@ export const here = (d, extra = {}) =>
     ...(d.viewpoint && d.viewpoint !== 'capabilities' ? { viewpoint: d.viewpoint } : {}),
     ...(d.altitude && d.altitude !== 'assembly' ? { altitude: d.altitude } : {}),
     ...(d.outline ? { outline: '1' } : {}),
+    ...viewKept(d),
     ...extra,
   });
 

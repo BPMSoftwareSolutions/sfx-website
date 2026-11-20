@@ -7,7 +7,8 @@
  * Orchestration tab draws a run (src/views/workbench/orchestration.js: the same SVG, parts and connectors). Every box,
  * row and link is placed by src/lib/composition-chain.js (Ring 0); this module only draws them.
  *
- *   chainToolbar(d)   the stage's bar: Undo, Redo and the outline, as the grid's (the chain has no grid to arrange)
+ *   chainToolbar(d)   the stage's bar: Flat and Spatial, Undo, Redo and the outline, as the grid's (the chain has no grid to arrange);
+ *                     the Spatial view's bar too (./spatial.js), which has no grid to arrange either
  *   chainStage(d)     the chain itself, the cards counted under the operations, the run unread said, and the legend
  *
  * Opening a card is selecting it (?card=): a link, so it works without a script; the inspector shows it beside. Words:
@@ -18,8 +19,9 @@ import { icon } from '../icons.js';
 import { fill } from '../copy.js';
 import { post } from '../forms.js';
 import { partSvg, treeLink, treeSvg } from '../orchestration.js';
-import { cc, paths, atField } from './frame.js';
+import { cc, paths, atField, viewKept } from './frame.js';
 import { insideList } from './operations.js';
+import { viewSwitch } from './spatial.js';
 
 /** The chain's words (content/workbench-compose chain). */
 const C = cc.chain;
@@ -41,8 +43,9 @@ export function chainToolbar(d) {
   const form = (intent, ic, label) => post({ cls: 'wb-inline-form', action, intent, token: d.token, body: html`${atField(comp)}<button class="wb-cc-tool" type="submit" aria-label="${label}" title="${label}">${icon(ic, 'wb-i-sm')}</button>` });
   /** @param {string} ic @param {string} label */
   const off = (ic, label) => html`<button class="wb-cc-tool" type="button" aria-label="${label}" title="${label}" aria-disabled="true">${icon(ic, 'wb-i-sm')}</button>`;
-  const outlineHref = paths.withQuery(action, { outline: d.outline ? undefined : '1', card: d.selection.card });
+  const outlineHref = paths.withQuery(action, { outline: d.outline ? undefined : '1', card: d.selection.card, ...viewKept(d) });
   return html`<div class="wb-cc-stagebar"><div class="wb-cc-tools" role="toolbar" aria-label="${T.label}">
+      ${viewSwitch(d)}
       <span class="wb-cc-tgroup">${comp.canUndo ? form('compose-undo', 'undo', T.undo) : off('undo', T.undo)}${comp.canRedo ? form('compose-redo', 'redo', T.redo) : off('redo', T.redo)}</span>
       <span class="wb-cc-tgroup"><a class="${cx('wb-cc-tool', 'wb-cc-tool-wide', d.outline && 'is-on')}" href="${outlineHref}"${d.outline ? html` aria-current="true"` : ''}>${icon('outline', 'wb-i-sm')}<span>${T.outline}</span></a></span>
       <span class="wb-cc-tgroup"><a class="wb-btn wb-btn-primary wb-btn-sm" href="${paths.composeReview(comp.id)}">${icon('admission', 'wb-i-sm')}${cc.promotion.review}</a></span>

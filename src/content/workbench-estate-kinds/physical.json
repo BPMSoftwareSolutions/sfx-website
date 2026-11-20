@@ -1,0 +1,3308 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-estate-kinds.schema.json",
+  "family": "physical",
+  "label": "Physical",
+  "about": "Equipment a capability governs through a qualified provider boundary.",
+  "kinds": {
+    "vision-camera": {
+      "label": "Vision camera",
+      "meaning": "Proposed kind: a camera that observes the part. A capability governs it through a qualified provider boundary.",
+      "standing": "proposed",
+      "object": {
+        "labelHeight": 1.8,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0
+            ],
+            "size": [
+              0.8,
+              0.06,
+              0.7
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0.35
+            ],
+            "size": [
+              0.8,
+              0.03,
+              0.02
+            ],
+            "color": "gold"
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              -0.15,
+              0.7,
+              0
+            ],
+            "size": [
+              0.07,
+              1.1,
+              0.07
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "hex",
+            "at": [
+              -0.15,
+              0.2,
+              0
+            ],
+            "size": [
+              0.14,
+              0.06,
+              0.14
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "ring",
+            "at": [
+              0.3,
+              0.18,
+              0.3
+            ],
+            "size": [
+              0.2,
+              0.1,
+              0.2
+            ],
+            "color": "teal",
+            "glow": 0.5
+          }
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "pan",
+              "label": "Pan",
+              "type": "revolute",
+              "axis": "y",
+              "at": [
+                -0.15,
+                1.3,
+                0
+              ],
+              "min": -45,
+              "max": 45,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.05,
+                    1.3,
+                    0
+                  ],
+                  "size": [
+                    0.5,
+                    0.07,
+                    0.07
+                  ],
+                  "color": "metal"
+                }
+              ]
+            },
+            {
+              "id": "tilt",
+              "label": "Tilt",
+              "parent": "pan",
+              "type": "revolute",
+              "axis": "x",
+              "at": [
+                0.3,
+                1.3,
+                0
+              ],
+              "min": -30,
+              "max": 30,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.3,
+                    1.3,
+                    0
+                  ],
+                  "size": [
+                    0.46,
+                    0.3,
+                    0.34
+                  ],
+                  "color": {
+                    "mix": [
+                      "metal",
+                      "tint",
+                      0.3
+                    ]
+                  },
+                  "rotate": [
+                    0.45,
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    0.3,
+                    1.2,
+                    0.12
+                  ],
+                  "size": [
+                    0.13,
+                    0.2,
+                    0.13
+                  ],
+                  "color": "dark",
+                  "rotate": [
+                    2,
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    0.3,
+                    1.17,
+                    0.22
+                  ],
+                  "size": [
+                    0.1,
+                    0.02,
+                    0.1
+                  ],
+                  "color": "teal",
+                  "rotate": [
+                    2,
+                    0,
+                    0
+                  ],
+                  "glow": 0.6
+                },
+                {
+                  "mesh": "sphere",
+                  "at": [
+                    0.5,
+                    1.36,
+                    0.1
+                  ],
+                  "size": [
+                    0.03,
+                    0.03,
+                    0.03
+                  ],
+                  "color": "ok",
+                  "glow": 0.5
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Scan",
+              "seconds": 1.4,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "pan": 0,
+                    "tilt": 0
+                  }
+                },
+                {
+                  "at": 0.25,
+                  "joints": {
+                    "pan": -35,
+                    "tilt": -10
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "pan": 35,
+                    "tilt": 10
+                  }
+                },
+                {
+                  "at": 0.85,
+                  "joints": {
+                    "pan": -10,
+                    "tilt": 0
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "pan": 0,
+                    "tilt": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Droop",
+              "seconds": 0.9,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "pan": 0,
+                    "tilt": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "pan": 12,
+                    "tilt": -5
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "pan": 5,
+                    "tilt": 28
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "pan": 5,
+                    "tilt": 24
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [],
+      "parameters": {
+        "state": "declared",
+        "items": [
+          {
+            "id": "exposure",
+            "label": "Exposure",
+            "type": "number",
+            "unit": "ms"
+          }
+        ]
+      },
+      "edits": [
+        "pose-body",
+        "set-parameter"
+      ]
+    },
+    "robot-arm": {
+      "label": "Robot arm",
+      "meaning": "Proposed kind: an articulated arm with a turret, a shoulder, an elbow, a wrist that twists and a two-finger gripper, which performs the transfer. A capability governs it through its controller.",
+      "standing": "proposed",
+      "object": {
+        "labelHeight": 2.4,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0
+            ],
+            "size": [
+              1.3,
+              0.06,
+              1
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0.5
+            ],
+            "size": [
+              1.3,
+              0.03,
+              0.02
+            ],
+            "color": "gold"
+          },
+          {
+            "mesh": "hex",
+            "at": [
+              0,
+              0.22,
+              0
+            ],
+            "size": [
+              0.42,
+              0.1,
+              0.42
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              0.52,
+              0.2,
+              0.38
+            ],
+            "size": [
+              0.035,
+              0.035,
+              0.035
+            ],
+            "color": "ok",
+            "glow": 0.6
+          }
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "turret",
+              "label": "Turret",
+              "type": "revolute",
+              "axis": "y",
+              "at": [
+                0,
+                0.27,
+                0
+              ],
+              "min": -170,
+              "max": 170,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    0,
+                    0.37,
+                    0
+                  ],
+                  "size": [
+                    0.3,
+                    0.2,
+                    0.3
+                  ],
+                  "color": "dark"
+                },
+                {
+                  "mesh": "box",
+                  "at": [
+                    0,
+                    0.63,
+                    0
+                  ],
+                  "size": [
+                    0.46,
+                    0.32,
+                    0.42
+                  ],
+                  "color": {
+                    "mix": [
+                      "metal",
+                      "tint",
+                      0.4
+                    ]
+                  }
+                },
+                {
+                  "mesh": "ring",
+                  "at": [
+                    0,
+                    0.48,
+                    0
+                  ],
+                  "size": [
+                    0.32,
+                    0.5,
+                    0.32
+                  ],
+                  "color": "gold",
+                  "glow": 0.3
+                }
+              ]
+            },
+            {
+              "id": "shoulder",
+              "label": "Shoulder",
+              "parent": "turret",
+              "type": "revolute",
+              "axis": "z",
+              "at": [
+                0,
+                0.75,
+                0
+              ],
+              "min": -120,
+              "max": 90,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    0,
+                    0.75,
+                    0
+                  ],
+                  "size": [
+                    0.13,
+                    0.5,
+                    0.13
+                  ],
+                  "color": "dark",
+                  "rotate": [
+                    1.5708,
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.11287,
+                    1.39013,
+                    0
+                  ],
+                  "size": [
+                    0.2,
+                    1.3,
+                    0.18
+                  ],
+                  "color": {
+                    "mix": [
+                      "metal",
+                      "tint",
+                      0.4
+                    ]
+                  },
+                  "rotate": [
+                    0,
+                    0,
+                    -0.17453
+                  ]
+                },
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    0.22574,
+                    2.03025,
+                    0
+                  ],
+                  "size": [
+                    0.11,
+                    0.36,
+                    0.11
+                  ],
+                  "color": "dark",
+                  "rotate": [
+                    1.5708,
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "mesh": "sphere",
+                  "at": [
+                    0.22574,
+                    2.14025,
+                    0
+                  ],
+                  "size": [
+                    0.04,
+                    0.04,
+                    0.04
+                  ],
+                  "color": "ok",
+                  "glow": 0.6
+                }
+              ]
+            },
+            {
+              "id": "elbow",
+              "label": "Elbow",
+              "parent": "shoulder",
+              "type": "revolute",
+              "axis": "z",
+              "at": [
+                0.22574,
+                2.03025,
+                0
+              ],
+              "min": -160,
+              "max": 160,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.61484,
+                    1.7578,
+                    0
+                  ],
+                  "size": [
+                    0.16,
+                    0.95,
+                    0.15
+                  ],
+                  "color": {
+                    "mix": [
+                      "metal",
+                      "tint",
+                      0.4
+                    ]
+                  },
+                  "rotate": [
+                    0,
+                    0,
+                    -2.18166
+                  ]
+                },
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    1.00393,
+                    1.48535,
+                    0
+                  ],
+                  "size": [
+                    0.085,
+                    0.26,
+                    0.085
+                  ],
+                  "color": "metal",
+                  "rotate": [
+                    1.5708,
+                    0,
+                    0
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "wrist",
+              "label": "Wrist",
+              "parent": "elbow",
+              "type": "revolute",
+              "axis": "z",
+              "at": [
+                1.00393,
+                1.48535,
+                0
+              ],
+              "min": -180,
+              "max": 180,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    1.00393,
+                    1.38535,
+                    0
+                  ],
+                  "size": [
+                    0.1,
+                    0.08,
+                    0.1
+                  ],
+                  "color": "metal"
+                }
+              ]
+            },
+            {
+              "id": "twist",
+              "label": "Twist",
+              "parent": "wrist",
+              "type": "revolute",
+              "axis": "y",
+              "at": [
+                1.00393,
+                1.48535,
+                0
+              ],
+              "min": -180,
+              "max": 180,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    1.00393,
+                    1.30535,
+                    0
+                  ],
+                  "size": [
+                    0.44,
+                    0.06,
+                    0.16
+                  ],
+                  "color": "metal"
+                },
+                {
+                  "mesh": "box",
+                  "at": [
+                    1.00393,
+                    1.30535,
+                    0.081
+                  ],
+                  "size": [
+                    0.3,
+                    0.02,
+                    0.004
+                  ],
+                  "color": "gold",
+                  "glow": 0.4
+                }
+              ]
+            },
+            {
+              "id": "grip-left",
+              "label": "Left finger",
+              "parent": "twist",
+              "type": "prismatic",
+              "axis": "x",
+              "at": [
+                0.83393,
+                1.16535,
+                0
+              ],
+              "min": 0,
+              "max": 0.07,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.83393,
+                    1.16535,
+                    0
+                  ],
+                  "size": [
+                    0.045,
+                    0.24,
+                    0.07
+                  ],
+                  "color": "dark"
+                },
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.86193,
+                    1.08535,
+                    0
+                  ],
+                  "size": [
+                    0.012,
+                    0.08,
+                    0.055
+                  ],
+                  "color": "ok",
+                  "glow": 0.5
+                }
+              ]
+            },
+            {
+              "id": "grip-right",
+              "label": "Right finger",
+              "parent": "twist",
+              "type": "prismatic",
+              "axis": "-x",
+              "at": [
+                1.17393,
+                1.16535,
+                0
+              ],
+              "min": 0,
+              "max": 0.07,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    1.17393,
+                    1.16535,
+                    0
+                  ],
+                  "size": [
+                    0.045,
+                    0.24,
+                    0.07
+                  ],
+                  "color": "dark"
+                },
+                {
+                  "mesh": "box",
+                  "at": [
+                    1.14593,
+                    1.08535,
+                    0
+                  ],
+                  "size": [
+                    0.012,
+                    0.08,
+                    0.055
+                  ],
+                  "color": "ok",
+                  "glow": 0.5
+                }
+              ]
+            }
+          ],
+          "tool": {
+            "joint": "twist",
+            "at": [
+              1.00393,
+              1.08535,
+              0
+            ]
+          },
+          "actions": {
+            "run": {
+              "label": "Ready",
+              "seconds": 1.2,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "turret": 0,
+                    "shoulder": 0,
+                    "elbow": 0,
+                    "wrist": 0,
+                    "grip-left": 0,
+                    "grip-right": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "turret": 25,
+                    "shoulder": -12,
+                    "elbow": 20,
+                    "wrist": -15,
+                    "grip-left": 0.05,
+                    "grip-right": 0.05
+                  }
+                },
+                {
+                  "at": 0.65,
+                  "joints": {
+                    "turret": -20,
+                    "shoulder": -8,
+                    "elbow": -15,
+                    "wrist": 15,
+                    "grip-left": 0.05,
+                    "grip-right": 0.05
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "turret": 0,
+                    "shoulder": 0,
+                    "elbow": 0,
+                    "wrist": 0,
+                    "grip-left": 0,
+                    "grip-right": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Jolt",
+              "seconds": 0.8,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "turret": 0,
+                    "shoulder": 0,
+                    "elbow": 0,
+                    "wrist": 0
+                  }
+                },
+                {
+                  "at": 0.35,
+                  "joints": {
+                    "turret": 12,
+                    "shoulder": 28,
+                    "elbow": -20,
+                    "wrist": 30
+                  }
+                },
+                {
+                  "at": 0.55,
+                  "joints": {
+                    "turret": 10,
+                    "shoulder": 20,
+                    "elbow": -15,
+                    "wrist": 20
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "turret": 10,
+                    "shoulder": 22,
+                    "elbow": -16,
+                    "wrist": 22
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [],
+      "parameters": {
+        "state": "declared",
+        "items": [
+          {
+            "id": "tool-offset",
+            "label": "Tool offset",
+            "type": "length",
+            "unit": "mm",
+            "framed": true
+          }
+        ]
+      },
+      "edits": [
+        "pose-body",
+        "set-parameter"
+      ]
+    },
+    "motion-controller": {
+      "label": "Motion controller",
+      "meaning": "Proposed kind: the local real-time controller that reads hardware state and writes commands to close the feedback loop.",
+      "standing": "proposed",
+      "object": {
+        "labelHeight": 1.8,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0
+            ],
+            "size": [
+              1,
+              0.06,
+              0.8
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0.4
+            ],
+            "size": [
+              1,
+              0.03,
+              0.02
+            ],
+            "color": "gold"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.82,
+              0
+            ],
+            "size": [
+              0.9,
+              1.3,
+              0.7
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.15
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              1.5,
+              0
+            ],
+            "size": [
+              0.96,
+              0.06,
+              0.76
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.8,
+              0.356
+            ],
+            "size": [
+              0.8,
+              1.18,
+              0.012
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              1.2,
+              0.365
+            ],
+            "size": [
+              0.5,
+              0.2,
+              0.01
+            ],
+            "color": {
+              "mix": [
+                "tint",
+                "white",
+                0.3
+              ]
+            },
+            "glow": 0.4
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.45,
+              0.37
+            ],
+            "size": [
+              0.5,
+              0.03,
+              0.01
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "white",
+                0.3
+              ]
+            },
+            "repeat": {
+              "count": 4,
+              "step": [
+                0,
+                -0.07,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              -0.3,
+              0.6,
+              0.37
+            ],
+            "size": [
+              0.03,
+              0.03,
+              0.03
+            ],
+            "color": "ok",
+            "glow": 0.5,
+            "repeat": {
+              "count": 3,
+              "step": [
+                0.3,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              -0.55,
+              0.5,
+              0.1
+            ],
+            "size": [
+              0.06,
+              0.2,
+              0.06
+            ],
+            "color": "metal",
+            "rotate": [
+              0,
+              0,
+              1.5708
+            ]
+          }
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "dial",
+              "label": "Dial",
+              "type": "revolute",
+              "axis": "z",
+              "at": [
+                0,
+                0.8,
+                0.37
+              ],
+              "min": -150,
+              "max": 150,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "ring",
+                  "at": [
+                    0,
+                    0.8,
+                    0.37
+                  ],
+                  "size": [
+                    0.17,
+                    0.35,
+                    0.17
+                  ],
+                  "color": "teal",
+                  "rotate": [
+                    1.5708,
+                    0,
+                    0
+                  ],
+                  "glow": 0.5
+                },
+                {
+                  "mesh": "cone",
+                  "at": [
+                    0,
+                    0.97,
+                    0.37
+                  ],
+                  "size": [
+                    0.05,
+                    0.1,
+                    0.05
+                  ],
+                  "color": "teal",
+                  "rotate": [
+                    0,
+                    0,
+                    -1.5708
+                  ],
+                  "glow": 0.6
+                }
+              ]
+            },
+            {
+              "id": "fan",
+              "label": "Fan",
+              "type": "revolute",
+              "axis": "y",
+              "at": [
+                0.2,
+                1.54,
+                0
+              ],
+              "min": -360,
+              "max": 360,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    0.2,
+                    1.54,
+                    0
+                  ],
+                  "size": [
+                    0.14,
+                    0.03,
+                    0.14
+                  ],
+                  "color": "dark"
+                },
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.2,
+                    1.56,
+                    0
+                  ],
+                  "size": [
+                    0.22,
+                    0.01,
+                    0.03
+                  ],
+                  "color": "metal"
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Cycle",
+              "seconds": 1.2,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "dial": 0,
+                    "fan": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "dial": 60,
+                    "fan": 120
+                  }
+                },
+                {
+                  "at": 0.65,
+                  "joints": {
+                    "dial": -40,
+                    "fan": 240
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "dial": 0,
+                    "fan": 360
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Overload",
+              "seconds": 0.8,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "dial": 0,
+                    "fan": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "dial": 150,
+                    "fan": 60
+                  }
+                },
+                {
+                  "at": 0.5,
+                  "joints": {
+                    "dial": 135,
+                    "fan": 30
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "dial": 140,
+                    "fan": 30
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [],
+      "parameters": {
+        "state": "declared",
+        "items": [
+          {
+            "id": "cycle",
+            "label": "Control cycle",
+            "type": "number",
+            "unit": "ms"
+          }
+        ]
+      },
+      "edits": [
+        "pose-body",
+        "set-parameter"
+      ]
+    },
+    "fixture": {
+      "label": "Fixture",
+      "meaning": "Proposed kind: the fixture the part is seated in, on its table. A capability governs it.",
+      "standing": "proposed",
+      "object": {
+        "labelHeight": 1.3,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.5,
+              0
+            ],
+            "size": [
+              1.1,
+              0.08,
+              0.8
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.2
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.5,
+              0.4
+            ],
+            "size": [
+              1.1,
+              0.03,
+              0.02
+            ],
+            "color": "gold"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.5,
+              0.31,
+              -0.33
+            ],
+            "size": [
+              0.08,
+              0.36,
+              0.08
+            ],
+            "color": "dark",
+            "repeat": {
+              "count": 2,
+              "step": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.5,
+              0.31,
+              0.33
+            ],
+            "size": [
+              0.08,
+              0.36,
+              0.08
+            ],
+            "color": "dark",
+            "repeat": {
+              "count": 2,
+              "step": [
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.58,
+              0
+            ],
+            "size": [
+              0.7,
+              0.07,
+              0.5
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.7,
+              0
+            ],
+            "size": [
+              0.42,
+              0.16,
+              0.3
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.35
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.775,
+              0
+            ],
+            "size": [
+              0.3,
+              0.02,
+              0.2
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              -0.14,
+              0.8,
+              -0.07
+            ],
+            "size": [
+              0.025,
+              0.06,
+              0.025
+            ],
+            "color": "gold",
+            "glow": 0.3,
+            "repeat": {
+              "count": 2,
+              "step": [
+                0.28,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              0.45,
+              0.58,
+              0.26
+            ],
+            "size": [
+              0.03,
+              0.03,
+              0.03
+            ],
+            "color": "ok",
+            "glow": 0.5
+          }
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "clamp-left",
+              "label": "Left clamp",
+              "type": "prismatic",
+              "axis": "x",
+              "at": [
+                -0.33,
+                0.7,
+                0
+              ],
+              "min": 0,
+              "max": 0.08,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    -0.33,
+                    0.7,
+                    0
+                  ],
+                  "size": [
+                    0.08,
+                    0.2,
+                    0.1
+                  ],
+                  "color": "metal"
+                },
+                {
+                  "mesh": "box",
+                  "at": [
+                    -0.27,
+                    0.82,
+                    0
+                  ],
+                  "size": [
+                    0.2,
+                    0.04,
+                    0.06
+                  ],
+                  "color": {
+                    "mix": [
+                      "metal",
+                      "tint",
+                      0.4
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "clamp-right",
+              "label": "Right clamp",
+              "type": "prismatic",
+              "axis": "-x",
+              "at": [
+                0.33,
+                0.7,
+                0
+              ],
+              "min": 0,
+              "max": 0.08,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.33,
+                    0.7,
+                    0
+                  ],
+                  "size": [
+                    0.08,
+                    0.2,
+                    0.1
+                  ],
+                  "color": "metal"
+                },
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.27,
+                    0.82,
+                    0
+                  ],
+                  "size": [
+                    0.2,
+                    0.04,
+                    0.06
+                  ],
+                  "color": {
+                    "mix": [
+                      "metal",
+                      "tint",
+                      0.4
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Clamp",
+              "seconds": 1.1,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "clamp-left": 0,
+                    "clamp-right": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "clamp-left": 0.08,
+                    "clamp-right": 0.08
+                  }
+                },
+                {
+                  "at": 0.7,
+                  "joints": {
+                    "clamp-left": 0.08,
+                    "clamp-right": 0.08
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "clamp-left": 0,
+                    "clamp-right": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Jam",
+              "seconds": 0.8,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "clamp-left": 0,
+                    "clamp-right": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "clamp-left": 0.08,
+                    "clamp-right": 0.02
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "clamp-left": 0.06,
+                    "clamp-right": 0.02
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "clamp-left": 0.07,
+                    "clamp-right": 0.02
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [],
+      "parameters": {
+        "state": "declared",
+        "items": [
+          {
+            "id": "seat",
+            "label": "Seat pose",
+            "type": "pose",
+            "unit": "mm",
+            "framed": true
+          }
+        ]
+      },
+      "edits": [
+        "pose-body",
+        "set-parameter"
+      ]
+    },
+    "workpiece": {
+      "label": "Workpiece",
+      "meaning": "Proposed kind: the part being handled, such as a machined housing. A capability governs it.",
+      "standing": "proposed",
+      "object": {
+        "labelHeight": 1,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0
+            ],
+            "size": [
+              0.7,
+              0.06,
+              0.6
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0.3
+            ],
+            "size": [
+              0.7,
+              0.03,
+              0.02
+            ],
+            "color": "gold"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.27,
+              0
+            ],
+            "size": [
+              0.55,
+              0.2,
+              0.4
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.1
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.17,
+              0.44,
+              0
+            ],
+            "size": [
+              0.18,
+              0.14,
+              0.4
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.1
+              ]
+            }
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              0.2,
+              0.375,
+              -0.12
+            ],
+            "size": [
+              0.03,
+              0.01,
+              0.03
+            ],
+            "color": "dark",
+            "repeat": {
+              "count": 2,
+              "step": [
+                0,
+                0,
+                0.24
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.27,
+              0.205
+            ],
+            "size": [
+              0.2,
+              0.08,
+              0.01
+            ],
+            "color": {
+              "mix": [
+                "tint",
+                "white",
+                0.3
+              ]
+            },
+            "glow": 0.3
+          }
+        ],
+        "hold": [
+          -0.17,
+          0.44,
+          0
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "cap",
+              "label": "Cap",
+              "type": "revolute",
+              "axis": "y",
+              "at": [
+                0.12,
+                0.42,
+                0
+              ],
+              "min": -180,
+              "max": 180,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    0.12,
+                    0.42,
+                    0
+                  ],
+                  "size": [
+                    0.12,
+                    0.1,
+                    0.12
+                  ],
+                  "color": {
+                    "mix": [
+                      "metal",
+                      "tint",
+                      0.4
+                    ]
+                  }
+                },
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    0.12,
+                    0.475,
+                    0
+                  ],
+                  "size": [
+                    0.06,
+                    0.01,
+                    0.06
+                  ],
+                  "color": "dark"
+                },
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.12,
+                    0.485,
+                    0
+                  ],
+                  "size": [
+                    0.09,
+                    0.012,
+                    0.016
+                  ],
+                  "color": "metal"
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Tighten",
+              "seconds": 1,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "cap": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "cap": 90
+                  }
+                },
+                {
+                  "at": 0.7,
+                  "joints": {
+                    "cap": 120
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "cap": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Cross-thread",
+              "seconds": 0.7,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "cap": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "cap": 25
+                  }
+                },
+                {
+                  "at": 0.6,
+                  "joints": {
+                    "cap": 15
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "cap": 20
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [],
+      "parameters": {
+        "state": "declared",
+        "items": [
+          {
+            "id": "part-number",
+            "label": "Part number",
+            "type": "reference"
+          }
+        ]
+      },
+      "edits": [
+        "pose-body"
+      ]
+    },
+    "seat-probe": {
+      "label": "Seat probe",
+      "meaning": "Proposed kind: a touch probe that measures how deep the part is seated. A capability governs it.",
+      "standing": "proposed",
+      "object": {
+        "labelHeight": 1.1,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0
+            ],
+            "size": [
+              0.8,
+              0.06,
+              0.6
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0.3
+            ],
+            "size": [
+              0.8,
+              0.03,
+              0.02
+            ],
+            "color": "gold"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.2,
+              0.42,
+              0
+            ],
+            "size": [
+              0.1,
+              0.5,
+              0.1
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.2
+              ]
+            }
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.62,
+              0
+            ],
+            "size": [
+              0.4,
+              0.08,
+              0.12
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              0.15,
+              0.5,
+              0
+            ],
+            "size": [
+              0.06,
+              0.16,
+              0.06
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              0,
+              0.64,
+              0.075
+            ],
+            "size": [
+              0.09,
+              0.03,
+              0.09
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "white",
+                0.6
+              ]
+            },
+            "rotate": [
+              1.5708,
+              0,
+              0
+            ]
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              -0.2,
+              0.7,
+              0.06
+            ],
+            "size": [
+              0.03,
+              0.03,
+              0.03
+            ],
+            "color": "ok",
+            "glow": 0.5
+          }
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "plunger",
+              "label": "Plunger",
+              "type": "prismatic",
+              "axis": "-y",
+              "at": [
+                0.15,
+                0.4,
+                0
+              ],
+              "min": 0,
+              "max": 0.08,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    0.15,
+                    0.34,
+                    0
+                  ],
+                  "size": [
+                    0.02,
+                    0.2,
+                    0.02
+                  ],
+                  "color": "metal"
+                },
+                {
+                  "mesh": "sphere",
+                  "at": [
+                    0.15,
+                    0.23,
+                    0
+                  ],
+                  "size": [
+                    0.04,
+                    0.04,
+                    0.04
+                  ],
+                  "color": "gold",
+                  "glow": 0.5
+                }
+              ]
+            },
+            {
+              "id": "needle",
+              "label": "Needle",
+              "type": "revolute",
+              "axis": "z",
+              "at": [
+                0,
+                0.64,
+                0.095
+              ],
+              "min": -40,
+              "max": 40,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    0,
+                    0.65,
+                    0.095
+                  ],
+                  "size": [
+                    0.012,
+                    0.07,
+                    0.006
+                  ],
+                  "color": "dark",
+                  "rotate": [
+                    0,
+                    0,
+                    0.6
+                  ]
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Probe",
+              "seconds": 1.2,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "plunger": 0,
+                    "needle": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "plunger": 0.08,
+                    "needle": 0
+                  }
+                },
+                {
+                  "at": 0.65,
+                  "joints": {
+                    "plunger": 0.08,
+                    "needle": 30
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "plunger": 0,
+                    "needle": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Overtravel",
+              "seconds": 0.8,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "plunger": 0,
+                    "needle": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "plunger": 0.08,
+                    "needle": 0
+                  }
+                },
+                {
+                  "at": 0.5,
+                  "joints": {
+                    "plunger": 0.08,
+                    "needle": -40
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "plunger": 0.08,
+                    "needle": -38
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [],
+      "parameters": {
+        "state": "declared",
+        "items": [
+          {
+            "id": "tolerance",
+            "label": "Tolerance",
+            "type": "number",
+            "unit": "mm"
+          }
+        ]
+      },
+      "edits": [
+        "pose-body",
+        "set-parameter"
+      ]
+    },
+    "force-sensor": {
+      "label": "Force sensor",
+      "meaning": "Proposed kind: a load cell under the fixture that measures the force the part is seated with. A capability governs it.",
+      "standing": "proposed",
+      "object": {
+        "labelHeight": 1.1,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0
+            ],
+            "size": [
+              0.9,
+              0.06,
+              0.7
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0.35
+            ],
+            "size": [
+              0.9,
+              0.03,
+              0.02
+            ],
+            "color": "gold"
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              0,
+              0.36,
+              0
+            ],
+            "size": [
+              0.26,
+              0.3,
+              0.26
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.25
+              ]
+            }
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              0,
+              0.36,
+              0
+            ],
+            "size": [
+              0.275,
+              0.05,
+              0.275
+            ],
+            "color": "gold",
+            "glow": 0.2
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              -0.32,
+              0.28,
+              0
+            ],
+            "size": [
+              0.04,
+              0.3,
+              0.04
+            ],
+            "color": "dark",
+            "rotate": [
+              0,
+              0,
+              1.5708
+            ]
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.48,
+              0.28,
+              0
+            ],
+            "size": [
+              0.08,
+              0.1,
+              0.1
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              0.38,
+              0.2,
+              0.3
+            ],
+            "size": [
+              0.03,
+              0.03,
+              0.03
+            ],
+            "color": "ok",
+            "glow": 0.5
+          }
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "platen",
+              "label": "Platen",
+              "type": "prismatic",
+              "axis": "-y",
+              "at": [
+                0,
+                0.54,
+                0
+              ],
+              "min": 0,
+              "max": 0.05,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "hex",
+                  "at": [
+                    0,
+                    0.54,
+                    0
+                  ],
+                  "size": [
+                    0.4,
+                    0.04,
+                    0.4
+                  ],
+                  "color": "metal"
+                },
+                {
+                  "mesh": "cone",
+                  "at": [
+                    0,
+                    0.67,
+                    0
+                  ],
+                  "size": [
+                    0.07,
+                    0.12,
+                    0.07
+                  ],
+                  "color": "warn",
+                  "rotate": [
+                    3.1416,
+                    0,
+                    0
+                  ],
+                  "glow": 0.5
+                },
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    0,
+                    0.78,
+                    0
+                  ],
+                  "size": [
+                    0.02,
+                    0.1,
+                    0.02
+                  ],
+                  "color": "warn",
+                  "glow": 0.4
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Load",
+              "seconds": 1,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "platen": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "platen": 0.05
+                  }
+                },
+                {
+                  "at": 0.65,
+                  "joints": {
+                    "platen": 0.03
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "platen": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Overload",
+              "seconds": 0.7,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "platen": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "platen": 0.05
+                  }
+                },
+                {
+                  "at": 0.5,
+                  "joints": {
+                    "platen": 0.02
+                  }
+                },
+                {
+                  "at": 0.7,
+                  "joints": {
+                    "platen": 0.05
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "platen": 0.05
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [],
+      "parameters": {
+        "state": "none",
+        "items": []
+      },
+      "edits": [
+        "pose-body"
+      ]
+    },
+    "physical-observation-port": {
+      "label": "Physical observation port",
+      "meaning": "Proposed kind: the port through which a capability would take a sensor's observation, such as a camera frame, from equipment behind a qualified provider boundary.",
+      "standing": "proposed",
+      "object": {
+        "labelHeight": 1.4,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0
+            ],
+            "size": [
+              1,
+              0.06,
+              0.8
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0.4
+            ],
+            "size": [
+              1,
+              0.03,
+              0.02
+            ],
+            "color": "gold"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.2,
+              0.5,
+              0
+            ],
+            "size": [
+              0.6,
+              0.6,
+              0.56
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.3
+              ]
+            }
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              0.05,
+              0.78,
+              0.26
+            ],
+            "size": [
+              0.035,
+              0.035,
+              0.035
+            ],
+            "color": "ok",
+            "glow": 0.6
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              0.42,
+              0.62,
+              0.275
+            ],
+            "size": [
+              0.02,
+              0.6,
+              0.02
+            ],
+            "color": "metal"
+          }
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "lens",
+              "label": "Lens",
+              "type": "prismatic",
+              "axis": "z",
+              "at": [
+                -0.2,
+                0.52,
+                0.36
+              ],
+              "min": 0,
+              "max": 0.06,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    -0.2,
+                    0.52,
+                    0.36
+                  ],
+                  "size": [
+                    0.2,
+                    0.16,
+                    0.2
+                  ],
+                  "color": "dark",
+                  "rotate": [
+                    1.5708,
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    -0.2,
+                    0.52,
+                    0.45
+                  ],
+                  "size": [
+                    0.13,
+                    0.02,
+                    0.13
+                  ],
+                  "color": "teal",
+                  "rotate": [
+                    1.5708,
+                    0,
+                    0
+                  ],
+                  "glow": 0.6
+                }
+              ]
+            },
+            {
+              "id": "screen",
+              "label": "Screen",
+              "type": "revolute",
+              "axis": "y",
+              "at": [
+                0.42,
+                0.62,
+                0.275
+              ],
+              "min": 0,
+              "max": 70,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.42,
+                    0.62,
+                    0
+                  ],
+                  "size": [
+                    0.06,
+                    0.55,
+                    0.55
+                  ],
+                  "color": {
+                    "mix": [
+                      "metal",
+                      "white",
+                      0.5
+                    ]
+                  }
+                },
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.455,
+                    0.62,
+                    0
+                  ],
+                  "size": [
+                    0.02,
+                    0.4,
+                    0.4
+                  ],
+                  "color": "teal",
+                  "glow": 0.5
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Focus",
+              "seconds": 1.1,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "lens": 0,
+                    "screen": 0
+                  }
+                },
+                {
+                  "at": 0.35,
+                  "joints": {
+                    "lens": 0.06,
+                    "screen": 0
+                  }
+                },
+                {
+                  "at": 0.7,
+                  "joints": {
+                    "lens": 0.06,
+                    "screen": 35
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "lens": 0,
+                    "screen": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Blind",
+              "seconds": 0.7,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "lens": 0,
+                    "screen": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "lens": 0.03,
+                    "screen": 70
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "lens": 0.03,
+                    "screen": 70
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -0.66,
+            0.5,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            0.66,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "not-read",
+        "items": []
+      },
+      "edits": []
+    },
+    "physical-motion-port": {
+      "label": "Physical motion port",
+      "meaning": "Proposed kind: the port through which a capability would hand an authorized motion to a local controller behind a qualified provider boundary and take its acknowledgement.",
+      "standing": "proposed",
+      "object": {
+        "labelHeight": 1.3,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0
+            ],
+            "size": [
+              1,
+              0.06,
+              0.8
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0.4
+            ],
+            "size": [
+              1,
+              0.03,
+              0.02
+            ],
+            "color": "gold"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              -0.22,
+              0.45,
+              0
+            ],
+            "size": [
+              0.56,
+              0.5,
+              0.6
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.3
+              ]
+            }
+          },
+          {
+            "mesh": "hex",
+            "at": [
+              -0.22,
+              0.76,
+              0
+            ],
+            "size": [
+              0.2,
+              0.12,
+              0.2
+            ],
+            "color": "metal"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0.3,
+              0.28,
+              0.2
+            ],
+            "size": [
+              0.4,
+              0.04,
+              0.06
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              -0.4,
+              0.3,
+              0.31
+            ],
+            "size": [
+              0.035,
+              0.035,
+              0.035
+            ],
+            "color": "ok",
+            "glow": 0.6
+          }
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "actuator",
+              "label": "Actuator",
+              "type": "prismatic",
+              "axis": "x",
+              "at": [
+                0.3,
+                0.45,
+                0
+              ],
+              "min": 0,
+              "max": 0.12,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "cylinder",
+                  "at": [
+                    0.3,
+                    0.45,
+                    0
+                  ],
+                  "size": [
+                    0.1,
+                    0.4,
+                    0.1
+                  ],
+                  "color": "metal",
+                  "rotate": [
+                    0,
+                    0,
+                    1.5708
+                  ]
+                },
+                {
+                  "mesh": "cone",
+                  "at": [
+                    0.54,
+                    0.45,
+                    0
+                  ],
+                  "size": [
+                    0.14,
+                    0.14,
+                    0.14
+                  ],
+                  "color": "gold",
+                  "rotate": [
+                    0,
+                    0,
+                    -1.5708
+                  ],
+                  "taper": 0,
+                  "glow": 0.6
+                }
+              ]
+            },
+            {
+              "id": "beacon",
+              "label": "Beacon",
+              "type": "revolute",
+              "axis": "z",
+              "at": [
+                -0.22,
+                0.84,
+                0
+              ],
+              "min": -30,
+              "max": 30,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "ring",
+                  "at": [
+                    -0.22,
+                    0.84,
+                    0
+                  ],
+                  "size": [
+                    0.14,
+                    0.3,
+                    0.14
+                  ],
+                  "color": "teal",
+                  "glow": 0.5
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Extend",
+              "seconds": 1.1,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "actuator": 0,
+                    "beacon": 0
+                  }
+                },
+                {
+                  "at": 0.4,
+                  "joints": {
+                    "actuator": 0.12,
+                    "beacon": 15
+                  }
+                },
+                {
+                  "at": 0.7,
+                  "joints": {
+                    "actuator": 0.12,
+                    "beacon": -15
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "actuator": 0,
+                    "beacon": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Stall",
+              "seconds": 0.7,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "actuator": 0,
+                    "beacon": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "actuator": 0.06,
+                    "beacon": 25
+                  }
+                },
+                {
+                  "at": 0.5,
+                  "joints": {
+                    "actuator": 0.05,
+                    "beacon": -25
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "actuator": 0.05,
+                    "beacon": 25
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -0.66,
+            0.5,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            0.66,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "not-read",
+        "items": []
+      },
+      "edits": []
+    },
+    "physical-measurement-port": {
+      "label": "Physical measurement port",
+      "meaning": "Proposed kind: the port through which a capability would take an instrument's measurement, such as a probe depth or a force, from equipment behind a qualified provider boundary.",
+      "standing": "proposed",
+      "object": {
+        "labelHeight": 1.4,
+        "parts": [
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0
+            ],
+            "size": [
+              1,
+              0.06,
+              0.8
+            ],
+            "color": "dark"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.15,
+              0.4
+            ],
+            "size": [
+              1,
+              0.03,
+              0.02
+            ],
+            "color": "gold"
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.42,
+              0
+            ],
+            "size": [
+              0.7,
+              0.5,
+              0.5
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "tint",
+                0.25
+              ]
+            }
+          },
+          {
+            "mesh": "cylinder",
+            "at": [
+              0,
+              0.78,
+              0
+            ],
+            "size": [
+              0.38,
+              0.1,
+              0.38
+            ],
+            "color": {
+              "mix": [
+                "metal",
+                "white",
+                0.7
+              ]
+            },
+            "rotate": [
+              1.5708,
+              0,
+              0
+            ]
+          },
+          {
+            "mesh": "ring",
+            "at": [
+              0,
+              0.78,
+              0
+            ],
+            "size": [
+              0.4,
+              0.1,
+              0.4
+            ],
+            "color": "metal",
+            "rotate": [
+              1.5708,
+              0,
+              0
+            ]
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              0,
+              0.78,
+              0.07
+            ],
+            "size": [
+              0.06,
+              0.06,
+              0.04
+            ],
+            "color": "gold",
+            "glow": 0.5
+          },
+          {
+            "mesh": "box",
+            "at": [
+              0,
+              0.55,
+              0.255
+            ],
+            "size": [
+              0.4,
+              0.05,
+              0.01
+            ],
+            "color": "tint",
+            "glow": 0.6
+          },
+          {
+            "mesh": "sphere",
+            "at": [
+              0.28,
+              0.3,
+              0.28
+            ],
+            "size": [
+              0.035,
+              0.035,
+              0.035
+            ],
+            "color": "ok",
+            "glow": 0.6
+          }
+        ],
+        "rig": {
+          "joints": [
+            {
+              "id": "needle",
+              "label": "Needle",
+              "type": "revolute",
+              "axis": "z",
+              "at": [
+                0,
+                0.78,
+                0.07
+              ],
+              "min": -90,
+              "max": 90,
+              "home": 0,
+              "parts": [
+                {
+                  "mesh": "box",
+                  "at": [
+                    0.06,
+                    0.84,
+                    0.05
+                  ],
+                  "size": [
+                    0.04,
+                    0.3,
+                    0.015
+                  ],
+                  "color": "warn",
+                  "rotate": [
+                    0,
+                    0,
+                    -0.6
+                  ],
+                  "glow": 0.5
+                }
+              ]
+            }
+          ],
+          "actions": {
+            "run": {
+              "label": "Measure",
+              "seconds": 1.2,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "needle": 0
+                  }
+                },
+                {
+                  "at": 0.3,
+                  "joints": {
+                    "needle": -60
+                  }
+                },
+                {
+                  "at": 0.65,
+                  "joints": {
+                    "needle": 40
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "needle": 0
+                  }
+                }
+              ]
+            },
+            "fault": {
+              "label": "Pin",
+              "seconds": 0.6,
+              "keys": [
+                {
+                  "at": 0,
+                  "joints": {
+                    "needle": 0
+                  }
+                },
+                {
+                  "at": 0.35,
+                  "joints": {
+                    "needle": 85
+                  }
+                },
+                {
+                  "at": 0.55,
+                  "joints": {
+                    "needle": 78
+                  }
+                },
+                {
+                  "at": 1,
+                  "joints": {
+                    "needle": 85
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ports": [
+        {
+          "id": "input",
+          "role": "input",
+          "label": "Input",
+          "at": [
+            -0.66,
+            0.5,
+            0
+          ]
+        },
+        {
+          "id": "outcome",
+          "role": "outcome",
+          "label": "Outcome",
+          "at": [
+            0.66,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "parameters": {
+        "state": "not-read",
+        "items": []
+      },
+      "edits": []
+    }
+  }
+}

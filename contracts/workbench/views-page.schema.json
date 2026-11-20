@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/views-page/v17.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/views-page/v18.json",
   "title": "Outcome view editor page data",
   "description": "The Views index, editor preview, checks and history. Sample ids and preview data belong to the viewing editor's retained turns.",
   "$comment": "v2: every page's base is workbench/view v3's (the GCP integration's merge); nothing else changed. v4: references workbench/view v5 (CC9). v5 (docs/incident-operations-plan.md 4.5, V8): a preview sample may be a kept incident's record; references workbench/view v6 and the outcome contracts at v2. v7: the workbench view definitions it shares are workbench/view v8 (the consumer outcome continuity build, docs/consumer-stability-audit.md F03); nothing else changed. v9 (flight frontier-compose-orchestration-f1-20261115, docs/compose-orchestration-plan.md 7.1): its references at their next versions (workbench/view v10); nothing else changed.",
@@ -151,7 +151,7 @@
       ],
       "allOf": [
         {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/base"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/base"
         }
       ],
       "properties": {
@@ -212,7 +212,7 @@
           }
         },
         "tabs": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/networkTabs",
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/networkTabs",
           "$comment": "v5 (docs/incident-operations-plan.md 6.7, RI11): the network's tab bar as data, the tabs the viewer's roles open (policy/workbench surfaces)."
         }
       }
@@ -228,7 +228,7 @@
       ],
       "allOf": [
         {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/base"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/base"
         }
       ],
       "properties": {
@@ -314,7 +314,7 @@
           }
         },
         "tabs": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/networkTabs",
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/networkTabs",
           "$comment": "v5 (docs/incident-operations-plan.md 6.7, RI11): the network's tab bar as data, the tabs the viewer's roles open (policy/workbench surfaces)."
         }
       }
@@ -330,7 +330,7 @@
       ],
       "allOf": [
         {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/base"
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/base"
         }
       ],
       "properties": {
@@ -403,7 +403,7 @@
           }
         },
         "tabs": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/networkTabs",
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/networkTabs",
           "$comment": "v5 (docs/incident-operations-plan.md 6.7, RI11): the network's tab bar as data, the tabs the viewer's roles open (policy/workbench surfaces)."
         }
       }

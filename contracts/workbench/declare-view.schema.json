@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/declare-view/v3.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/declare-view/v4.json",
   "title": "Declare a capability: view data",
   "description": "The data the declare page's view receives (page-context v27: workbench-declare; docs/authoring-flight-foundation.md): whether the estate database is configured and its target, the source and MCP choice the form shows, and the one result of the post just made. Every value in a result is the estate database module's own answer (src/server/workbench/estate-database.js); the chrome's words are content/workbench-declare's.",
   "$comment": "No member says ready or admitted: a result is one of the estate database module's dispositions. The source is shown again as typed, never stored.",
@@ -16,13 +16,13 @@
   ],
   "properties": {
     "token": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/token"
+      "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/token"
     },
     "nav": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/nav"
+      "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/nav"
     },
     "network": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/view/v18.json#/$defs/networkState"
+      "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/networkState"
     },
     "estate": {
       "type": "object",

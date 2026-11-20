@@ -179,6 +179,7 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   policy: import('../../policy/workbench.js').WorkbenchPolicy,
  *   copy: any,
  *   composeCopy: any,
+ *   estateScene: {kinds: Record<string, any>, settings: any, pageCatalog: (kindIds: string[]) => any},
  *   authorCopy: any,
  *   declareCopy: {page: {title: string, description: string}},
  *   learningCopy: any,
@@ -325,6 +326,8 @@ export function createWorkbenchAdmin(deps) {
     notFound: (req, res, url) => renderer.notFound(req, res, url),
   });
   const composeAdmin = createComposeAdmin({ paths, compositions, declarations, reads: api.declarations, service, policy, copy, composeCopy, renderer, render, done, redirect: (res, path) => http.redirect(res, 303, path), services, logger, now, published: lifecycle.published,
+    // The Spatial view's kinds, settings and page catalog (policy/workbench-estate), from the composition root.
+    estate: deps.estateScene,
     // Promotion (./compose-promotion.js) writes the capability into the estate database with the consumer's own
     // authoring (./estate-authoring.js; the owner, 2026-11-17), assembled from one read of it. The finished run's output
     // read with the person's bearer serves the check's findings.

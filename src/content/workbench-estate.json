@@ -1,0 +1,62 @@
+{
+  "$schema": "../../contracts/editor/content/workbench-estate.schema.json",
+  "canvas": "The composition as an assembly you can turn. Drag to turn, scroll to zoom. The buttons over it name each part.",
+  "viewport": "The assembly. Shift and the arrow keys turn it. Plus and minus zoom. Zero fits it to the view.",
+  "noScene": "The assembly is drawn by a script. If you see this, it has not run here, or could not draw. The outline and the inspector name every part, and each card is a link to its inspector.",
+  "cardsList": "Cards",
+  "viewSwitch": "View",
+  "viewFlat": "Flat",
+  "viewSpatial": "Spatial",
+  "toolbar": "Tools",
+  "toolTitle": "{label} ({key})",
+  "views": "Camera views",
+  "legend": "Legend",
+  "legendWires": "Wires",
+  "legendLinks": "Calls",
+  "legendLights": "Lights",
+  "legendEmpty": "Nothing with a line or a light is drawn yet.",
+  "player": "Replay",
+  "play": "Play",
+  "pause": "Pause",
+  "restart": "Restart",
+  "stepOf": "Step {k} of {n}",
+  "circuitHead": "Its circuit",
+  "circuitSays": "Operations drawn: {n}. They stand in the order its declaration holds them, each small, as the machine of its port.",
+  "circuitNone": "Its circuit has not been read.",
+  "circuitUnread": "The run cannot be read now, so no circuit is drawn.",
+  "notRepresented": "A machine not yet represented. Its port: {port}.",
+  "callsWord": "calls",
+  "tools": {
+    "labels": "Labels",
+    "zoom-out": "Zoom out",
+    "zoom-in": "Zoom in",
+    "fit": "Fit"
+  },
+  "camera": {
+    "bench": "Bench",
+    "front": "Front",
+    "side": "Side"
+  },
+  "wires": {
+    "unchecked": "Unchecked",
+    "holds": "Holds",
+    "does-not-hold": "Does not hold",
+    "stale": "Stale",
+    "unavailable": "Unavailable",
+    "not-published": "Not published"
+  },
+  "links": {
+    "request-named": "Named at run time",
+    "scenario-child": "Declared child",
+    "port-mechanic": "Through a port",
+    "unmapped": "A call, its kind not read here"
+  },
+  "lights": {
+    "idle": "Not reached",
+    "running": "Running",
+    "success": "Returned a success variant",
+    "failure": "Returned a failure variant",
+    "uncertain": "Uncertain",
+    "refused": "Refused"
+  }
+}

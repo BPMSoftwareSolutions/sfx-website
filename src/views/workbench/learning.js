@@ -58,7 +58,7 @@ import { renderDiagram } from '../../lib/learning-diagram.js';
 import { learningCopy, learningCatalog, learningHints, learningReferences, learningCaseStudy, learningLabs, learningModules } from '../../content/workbench.js';
 import { learningSourcePolicy, sourceLanguage, fenceLanguage, languageById } from '../../policy/learning-source.js';
 import { diagramKit, learningDiagrams } from '../../policy/learning-diagram.js';
-import { spatialView, packView, pageCatalog, jsonAttribute, figurePrefix, spatialObjects, SPATIAL_SCRIPT, SPATIAL_STYLES } from '../../policy/learning-spatial.js';
+import { spatialView, packView, pageCatalog, jsonAttribute, figurePrefix, spatialObjects, SPATIAL_ENGINE, SPATIAL_SCRIPT, SPATIAL_STYLES } from '../../policy/learning-spatial.js';
 import { workbenchPage, crumb, pageTitle, paths } from './shell.js';
 import { studioEntries, interactiveCourse, referenceLabel } from './learning-nav.js';
 import { icon } from './icons.js';
@@ -378,7 +378,7 @@ function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, b
     title: `${title} · ${p.name} · ${ui.brand}`,
     where: { kind: 'project', id: p.id, entry, ...(inside ? { inside: true } : {}) },
     styles: ['/css/workbench-machinery.css', '/css/workbench-learning.css', ...(spatial ? [SPATIAL_STYLES] : [])],
-    ...(spatial ? { scripts: [SPATIAL_SCRIPT] } : {}),
+    ...(spatial ? { scripts: [SPATIAL_ENGINE, SPATIAL_SCRIPT] } : {}),
     top,
     body: html`<div class="${cx('wb-page wb-ls-page', (screen === 'source' || screen === 'analysis') && 'wb-ls-reader')}"${spatial ? raw(` data-sp-catalog='${jsonAttribute(pageCatalog(figures))}'`) : ''}>${body}${hints ? hints.panel() : ''}</div>`,
   });

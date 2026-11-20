@@ -50,6 +50,7 @@ import { estateDatabasePolicy } from './policy/estate-database.js';
 import { createEstateDatabase } from './server/workbench/estate-database.js';
 import { estateAuthoringPolicy } from './policy/estate-authoring.js';
 import { createEstateAuthoring } from './server/workbench/estate-authoring.js';
+import { estateKinds, estateSettings, pageCatalog as estatePageCatalog } from './policy/workbench-estate.js';
 import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy, machineryCopy, declareCopy, learningCopy, learningCatalog, learningSources, learningHints, learningReferences, learningCaseStudy, learningLabs, learningModules } from './content/workbench.js';
 import { learningSourcePolicy, sourceLanguage, fenceLanguage } from './policy/learning-source.js';
 // The studio's teaching diagrams: laid out, linted and checked against the catalog when the app loads; a violation stops the server (src/policy/learning-diagram.js).
@@ -429,6 +430,8 @@ export function createApp(opts) {
     policy: activeWorkbenchPolicy,
     copy: workbenchCopy,
     composeCopy,
+    // The Composer's Spatial view data (policy/workbench-estate): the kinds, the scene's settings and the page catalog.
+    estateScene: { kinds: estateKinds, settings: estateSettings, pageCatalog: estatePageCatalog },
     authorCopy,
     declareCopy,
     learningCopy,

@@ -527,7 +527,8 @@ function figureFacts(p, drawn) {
 
 /** The Spatial view's words (content/workbench-learning diagram.spatial). @type {any} */
 const SP = G.spatial;
-/** The script and the stylesheet a page that draws a figure loads, the script after the workbench's own. */
+/** The scripts and the stylesheet a page that draws a figure loads, the scripts after the workbench's own: the shared 3D engine, then the Spatial view's. */
+const SPATIAL_ENGINE = '/js/spatial-engine.js';
 const SPATIAL_SCRIPT = '/js/workbench-spatial.js';
 const SPATIAL_STYLES = '/css/workbench-spatial.css';
 /** Data a page carries in a single-quoted attribute has only its ampersands and apostrophes escaped. @param {string} s */
@@ -671,12 +672,13 @@ function catalogHolds(html, views) {
   const found = jsonAttributes(html, 'data-sp-catalog');
   const scripts = tagsOf(html, /<script[^>]*\ssrc="[^"]*"[^>]*>/g).map((s) => ({ src: s.attrs.src.split('?')[0], defer: 'defer' in s.attrs, at: s.at }));
   const sheets = hrefs(html).filter((x) => x.split('?')[0] === SPATIAL_STYLES);
-  const mine = scripts.filter((s) => s.src === SPATIAL_SCRIPT);
-  if (views.length === 0) return found.length === 0 && !html.includes('data-sp-catalog') && mine.length === 0 && sheets.length === 0;
+  const mine = scripts.filter((s) => s.src === SPATIAL_SCRIPT), engine = scripts.filter((s) => s.src === SPATIAL_ENGINE);
+  if (views.length === 0) return found.length === 0 && !html.includes('data-sp-catalog') && mine.length === 0 && engine.length === 0 && sheets.length === 0;
   const named = [...new Set(views.flatMap((v) => (v.nodes ?? []).map((/** @type {any} */ n) => n.object)))].sort();
   const base = scripts.find((s) => s.src === '/js/workbench.js');
   return found.length === 1 && typeof found[0].types === 'object' && same(Object.keys(found[0].types).sort(), named)
-    && mine.length === 1 && mine[0].defer && base !== undefined && mine[0].at > base.at && sheets.length === 1;
+    && mine.length === 1 && mine[0].defer && base !== undefined && mine[0].at > base.at && sheets.length === 1
+    && engine.length === 1 && engine[0].defer && engine[0].at > base.at && engine[0].at < mine[0].at;
 }
 
 /**
