@@ -45,7 +45,7 @@ Every check runs in seconds. None of them is a crawl, a browser run or a reviewe
 | the type check | the server and the loaders against their types |
 | `node scripts/contracts/compat.mjs` | every contract change is a new version; `node scripts/contracts/bump.mjs` moves a contract and every contract that refers to it |
 | the contract suite (936 tests) | every data file, editor bundle, registry claim and hooks file against its contract |
-| the data-driven tests | the rigs, the page budgets and the page catalogs, from the data alone |
+| the data-driven tests | the rigs, the page budgets, the page catalogs and the composer stage's markup in each state, from the data alone |
 | `node --test test/critical/*.test.js` | the app boots and every page answers |
 | `node scripts/spatial/check-rigs.mjs` | a rig author's answer, for one family or a draft |
 
@@ -84,6 +84,16 @@ Each was written into this repository the same day ([AGENTS.md](../AGENTS.md) ru
 - **A new control:** a policy tool and its word, its handler in the script, and its hooks declared.
 - **A new setting:** a policy member under its contract. The renderer reads it, never a literal.
 
-## Still open
+## What CI caught after the push
 
-- CI's whole-site observed crawl ran out of memory at 4 GB on this work when run locally. Whether it stays in CI is the owner's call.
+CI failed three pushes in a row (9ec3859, 433473f and e91fdb7) on the same assertion of the compose crawl, in the observed test and in G2. The page was the composer's Spatial view of a run whose calls were read but whose circuits were not, and the assertion was “one text step to each step of the flow” (0 of 54).
+
+- **The page was right; the check was stale.** Play changed when the player is drawn: from “the run called between the cards” to “a circuit was read”, because the dot now walks circuits. The crawl's helper restated that condition once for each of the player's four parts. Three moved with the server, and the list of calls did not. The owner's run keeps every circuit, so the local proof never showed the other state.
+- **Only the crawl ran the check.** Agents run no crawl. The one local run of the suite crashed with its heap full after five minutes. That hid the failure, and this record then called the crash an open question about memory. A crash is a red check ([testing.md](testing.md#1-what-runs)). CI never ran out of memory: it reached the assertion in under a minute every time.
+- **It stopped everything after it.** Since the Spatial view landed, CI had not run the rest of the composer's crawl, the operations, authoring and Learning Studio crawls, the comparison of each script with its hooks, or G2's check of the static files. The run after this fix is their first.
+
+What changed:
+
+- The helper draws every part of the player from the one condition the server uses.
+- `test/contracts/workbench-estate.test.js` draws the stage from `workbench/compose/spatial`'s example in each state the player depends on (a circuit read or not, calls between the cards or not) and checks it with the crawl's own helper. It takes half a second and needs no server and no crawl. Before the fix it failed exactly as CI did (0 of 2); after it, it passes.
+- A rule for every agent ([testing.md](testing.md#1-what-runs), [AGENTS.md](../AGENTS.md) rule 14): what a crawl holds about a view's markup is held without one too, by the view's data-driven unit test, so a change to what a view draws is checked before the push.

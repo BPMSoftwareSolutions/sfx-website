@@ -5,17 +5,22 @@
  * from the data (contracts/generated/estate-families, estate-kind-ids) and the shared scene's palette (learning-spatial-colors),
  * prove every name it uses resolves; this proves the rest, so the loader, the builder and the script trust the data and check nothing
  * (src/policy/workbench-estate.js). Every expectation is read from the data and the files; the rigs are held to the rules every
- * Spatial object's rig keeps (test/helpers/rigs.js).
+ * Spatial object's rig keeps (test/helpers/rigs.js); the stage's markup is held to its view data by the compose crawl's own helper
+ * (test/helpers/workbench-compose-spatial.js), here on the view contract's example, so it holds before a push without a crawl.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { estateCopy } from '../../src/content/workbench.js';
 import { estateSettings, estateFamilies, estateKinds, pageCatalog } from '../../src/policy/workbench-estate.js';
+import { spatialStage } from '../../src/views/workbench/compose/spatial.js';
 import { rigProblems } from '../helpers/rigs.js';
+import { assertSceneMarkup } from '../helpers/workbench-compose-spatial.js';
 
 const FOLDER = new URL('../../src/content/workbench-estate-kinds/', import.meta.url);
 const kinds = Object.values(estateKinds);
+/** A contract under contracts/, as authored. @param {string} rel */
+const contract = (rel) => JSON.parse(fs.readFileSync(new URL(`../../contracts/${rel}`, import.meta.url), 'utf8'));
 
 test('every family file is listed, named for its family, and a kind is in one family only', () => {
   const files = fs.readdirSync(FOLDER).filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -'.json'.length));
@@ -60,4 +65,28 @@ test('a page carries the scene and only the kinds it draws', () => {
   const some = ids.slice(0, 2);
   assert.deepEqual(Object.keys(pageCatalog([...some, 'a-port-no-kind-names.v1']).kinds).sort(), [...some].sort(), 'a port no kind names is not carried');
   assert.equal(pageCatalog(some), pageCatalog([...some].reverse()), 'the same kinds, the same catalog');
+});
+
+test('the stage draws what its view data names, whether a circuit was read and whether the run called between the cards', () => {
+  // The view contract's example, and what the builder makes of a run that kept less (src/lib/compose-spatial.js): a run that kept no
+  // graph reads no circuit, so no link leaves an operation; a scope that called no other card has no link, no flow and no operation
+  // calling a card. The player is drawn by the first fact and its text steps by both, so all four are drawn.
+  const [example] = contract('workbench/compose/spatial.schema.json').examples;
+  const [composition] = contract('workbench/compose-defs.schema.json').$defs.compositionId.examples;
+  /** @param {any} v */
+  const unkept = (v) => ({ ...v, cards: v.cards.map((/** @type {any} */ c) => ({ ...c, circuit: { state: 'not-read' } })), links: v.links.map((/** @type {any} */ l) => ({ ...l, from: { card: l.from.card } })) });
+  /** @param {any} v */
+  const alone = ({ flow, ...v }) => ({ ...v, links: [], cards: v.cards.map((/** @type {any} */ c) => (c.circuit.state === 'read'
+    ? { ...c, circuit: { ...c.circuit, scenarios: c.circuit.scenarios.map((/** @type {any} */ s) => ({ ...s, operations: s.operations.map((/** @type {any} */ { calls, ...op }) => op) })) } }
+    : c)) });
+  const states = {
+    'circuits read, calls between the cards': example,
+    'no circuit read, calls between the cards': unkept(example),
+    'circuits read, no call between the cards': alone(example),
+    'no circuit read, no call between the cards': alone(unkept(example)),
+  };
+  for (const [state, view] of Object.entries(states)) {
+    const page = String(spatialStage({ composition: { id: composition }, selection: {}, view: 'spatial', spatial: view, spatialCatalog: pageCatalog([]) }));
+    assertSceneMarkup(page, view, state);
+  }
 });
