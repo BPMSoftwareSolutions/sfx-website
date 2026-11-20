@@ -1,0 +1,22 @@
+{
+  "$schema": "./contracts/screen-facts.draft.schema.json",
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "facts": [
+    { "id": "rule-first", "screen": "module", "observable": "The governing rule is the first section of the module, before the question, the boundaries and every figure.", "gates": ["meaning"] },
+    { "id": "six-stages", "screen": "module", "observable": "The module shows the six stages, each with the question it answers, before the scenarios.", "gates": ["meaning"] },
+    { "id": "stages-in-order", "screen": "module", "observable": "Every scenario lesson takes the six stages in order, each once.", "gates": ["scenario-scope"] },
+    { "id": "mechanics-collapsed", "screen": "module", "observable": "Each scenario's mechanics sit in a closed disclosure at execution realization, after a place to explain the contract first.", "gates": ["meaning"] },
+    { "id": "authored-marked", "screen": "all", "observable": "Every piece of design copy in the module and the laboratory is marked as such where it is drawn, so the owner's words and the design's stay apart.", "gates": ["assurance"] },
+    { "id": "boundaries-table", "screen": "module", "observable": "The boundaries table lists the six boundaries in the circuit's order, each with its obligation and dispositions.", "gates": ["ownership", "failure-handling"] },
+    { "id": "edges-mean", "screen": "module", "observable": "Every line in every figure on the module page carries its declared meaning, and each figure's legend names every meaning it draws.", "gates": ["diagram-fidelity"] },
+    { "id": "flows-across-views", "screen": "module", "observable": "The contract view and the realization view offer the same scenario flows, by the same names, in the same order.", "gates": ["diagram-fidelity"] },
+    { "id": "convergence-steps", "screen": "module", "observable": "In the convergence figure every edge of a step sets out and arrives together, and the steps run in order: the dot splits at the fork and rejoins as one.", "gates": ["diagram-fidelity"] },
+    { "id": "both-views", "screen": "all", "observable": "Every figure on every screen has both views, Flat and Spatial, and its Spatial view moves by the same steps the diagram declares, a fork's branches together.", "gates": ["diagram-fidelity"] },
+    { "id": "motion-from-data", "screen": "all", "observable": "Every figure the design draws moves exactly as its data says: its steps from the diagram, every timing from the flow policy and the diagram theme, recomputed and matched; none is a literal in a renderer.", "gates": ["diagram-fidelity"] },
+    { "id": "lab-eight-conditions", "screen": "laboratory", "observable": "The laboratory offers the eight conditions as links, each opening its own panel.", "gates": ["failure-handling"] },
+    { "id": "lab-receipts", "screen": "laboratory", "observable": "Each condition's receipt shows the nine fields, each with its evidence category, and its observed disposition says it was not run.", "gates": ["assurance", "verification"] },
+    { "id": "lab-without-script", "screen": "laboratory", "observable": "A condition opens by its address alone: the laboratory adds no script of its own, and its stylesheet shows the condition the address names.", "gates": ["rule-6"] },
+    { "id": "course-block", "screen": "course", "observable": "On the course page, module I02 links to its module and laboratory, keeps the brief anchors other pages link to, and the counts name its scenario lessons.", "gates": ["rule-6"] },
+    { "id": "links-resolve", "screen": "all", "observable": "Every link and asset on every screen opens a file of the design or the app's public folder, and every anchor it names exists.", "gates": ["rule-6"] }
+  ]
+}

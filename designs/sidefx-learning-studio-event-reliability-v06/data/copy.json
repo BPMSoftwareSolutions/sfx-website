@@ -1,0 +1,87 @@
+{
+  "$schema": "../contracts/copy.draft.schema.json",
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "module": {
+    "kicker": "Module {id} · {course}",
+    "path": "Learning path",
+    "caseStudy": "Case study",
+    "principle": "Core principle",
+    "rule": "The governing rule",
+    "sequence": "How this module teaches",
+    "sequenceIntro": "The governing rule comes first. Then each scenario below is taught in these six stages, and its mechanics wait, collapsed, at execution realization.",
+    "onThisPage": "On this page",
+    "lessons": "The scenarios",
+    "lessonsIntro": "Each scenario takes one obligation through the six stages. Open one at a time.",
+    "stage": "Stage {n}",
+    "table": {
+      "boundary": "Boundary",
+      "obligation": "Contractual obligation",
+      "dispositions": "Possible governed dispositions"
+    },
+    "views": "The views of this module",
+    "viewsIntro": "The same boundaries, flows and identities, seen at three depths. Each scenario's flow keeps its name in every view.",
+    "realizes": "{node} realizes {boundary}",
+    "realization": "Descend to the realization: {view}",
+    "feature": "Feature",
+    "scenario": "Scenario",
+    "openLab": "Open the laboratory",
+    "labConditions": "The eight conditions",
+    "back": "Back to the course",
+    "evidence": "Evidence",
+    "reference": "References"
+  },
+  "lesson": {
+    "exercise": "Exercise",
+    "expected": "Expected result",
+    "reveal": "Show the expected result",
+    "predict": "Your prediction (not kept)",
+    "proof": "Proof obligations this scenario exercises",
+    "gate": "Before you open the mechanics",
+    "explain": "Your explanation (not kept)",
+    "mechanics": "Execution realization: {title}",
+    "satisfies": "Satisfies",
+    "worked": "Evidence that it worked",
+    "laboratory": "In the laboratory",
+    "authored": "Design copy, not from the owner's document"
+  },
+  "laboratory": {
+    "kicker": "Laboratory · Module {id}",
+    "circuit": "The canonical circuit",
+    "circuitIntro": "Six boundaries, in the order B-104 crosses them. A condition lights the boundary that decides it.",
+    "fixture": "Fixture",
+    "pick": "Inject a condition",
+    "prompt": "Before you open the receipt, say which boundary decides this condition and what the customer may be told.",
+    "receipt": "Show the receipt",
+    "observable": "What must become observable",
+    "proof": "Proof obligations",
+    "taught": "Taught in",
+    "convergence": "Fan-out and convergence",
+    "notRun": "Not run",
+    "noImplementation": "None pinned. This lesson names no implementation revision.",
+    "contract": "{file}, SHA-256 {digest}",
+    "scope": "What the {boundary} contract requires under this condition. Nothing was executed.",
+    "success": "A condition passes when",
+    "norun": "Nothing on this page was run. Each receipt shows what the contracts require, and its observed disposition stays empty until a run fills it.",
+    "categories": "Evidence categories",
+    "back": "Back to the module"
+  },
+  "diagram": {
+    "meanings": "What the lines mean",
+    "groups": "What the outlines mean",
+    "step": "{edges}, together"
+  },
+  "course": {
+    "lesson": "Lesson",
+    "lessonTitle": "A module lesson to the authoring standard: the governing rule, six stages per scenario and a laboratory",
+    "openModule": "Open the module",
+    "openLab": "Open the laboratory",
+    "counts": "{modules} modules · {briefs} lesson briefs · {lessons} scenario lessons",
+    "status": "{briefs} lesson briefs across {others} modules, and module {module}'s {lessons} scenario lessons, taught to the authoring standard with a laboratory."
+  },
+  "outside": {
+    "title": "Outside this design",
+    "text": "This design draws three screens. The page you followed a link to is the app's own, unchanged, and is not drawn here.",
+    "back": "Back to the module"
+  },
+  "pill": "Design preview"
+}

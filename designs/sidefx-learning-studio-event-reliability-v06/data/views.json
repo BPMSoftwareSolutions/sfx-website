@@ -1,0 +1,17 @@
+{
+  "$schema": "../contracts/views.draft.schema.json",
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "module": "I02",
+  "views": [
+    { "id": "contract", "word": "Contract and scenario", "explains": "Why the work exists, what must become true, and which evidence justifies the outcome.", "diagram": "i02-boundaries" },
+    { "id": "responsibility", "word": "Responsibility and interaction", "explains": "Which components own the work and how the obligation crosses their boundaries.", "diagram": "module-i02",
+      "app": {
+        "file": "src/content/workbench-learning-diagrams/module-i02.json",
+        "flows": { "i02-1": "I02.1 Which event matters?", "i02-2": "I02.2 Crash between commit and publish", "i02-3": "I02.3 Duplicate or reordered events" },
+        "edges": { "commit": "invocation", "record": "invocation", "relay": "return", "deliver": "event", "apply": "invocation", "read": "return" },
+        "groups": { "produce": "category", "consume": "category" },
+        "realizes": { "domain": "submission", "database": "submission", "outbox": "publication", "publisher": "publication", "consumer": "consumption", "status": "status", "customer": "customer" }
+      } },
+    { "id": "execution", "word": "Execution detail", "explains": "The methods, configuration, transactions, cancellation paths, and observations that realize the obligation.", "lessons": ["I02.1", "I02.2", "I02.3"] }
+  ]
+}

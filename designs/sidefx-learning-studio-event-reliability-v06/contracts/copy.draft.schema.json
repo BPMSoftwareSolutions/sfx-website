@@ -1,0 +1,497 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-event-reliability-v06/contracts/copy.draft.schema.json",
+  "title": "Interface copy (draft design contract, not admitted)",
+  "description": "data/copy.json: every word the pages say that is not lesson content: labels, intros, buttons. Every leaf is a string of at most 220 characters; {name} placeholders are allowed and filled by the renderer. scripts/render.mjs draws the pages from it; scripts/verify.mjs checks it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "designStatus",
+    "module",
+    "lesson",
+    "laboratory",
+    "diagram",
+    "course",
+    "outside",
+    "pill"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/copy.draft.schema.json"
+    },
+    "designStatus": {
+      "const": "DRAFT_NOT_ADMITTED"
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kicker",
+        "path",
+        "caseStudy",
+        "principle",
+        "rule",
+        "sequence",
+        "sequenceIntro",
+        "onThisPage",
+        "lessons",
+        "lessonsIntro",
+        "stage",
+        "table",
+        "views",
+        "viewsIntro",
+        "realizes",
+        "realization",
+        "feature",
+        "scenario",
+        "openLab",
+        "labConditions",
+        "back",
+        "evidence",
+        "reference"
+      ],
+      "properties": {
+        "kicker": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "caseStudy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "principle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "sequence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "sequenceIntro": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "onThisPage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "lessons": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "lessonsIntro": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "stage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "table": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "boundary",
+            "obligation",
+            "dispositions"
+          ],
+          "properties": {
+            "boundary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 220
+            },
+            "obligation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 220
+            },
+            "dispositions": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 220
+            }
+          }
+        },
+        "views": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "viewsIntro": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "realizes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "realization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "feature": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "scenario": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "openLab": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "labConditions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "back": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        }
+      }
+    },
+    "lesson": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exercise",
+        "expected",
+        "reveal",
+        "predict",
+        "proof",
+        "gate",
+        "explain",
+        "mechanics",
+        "satisfies",
+        "worked",
+        "laboratory",
+        "authored"
+      ],
+      "properties": {
+        "exercise": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "expected": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "reveal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "predict": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "proof": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "gate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "explain": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "mechanics": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "satisfies": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "worked": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "laboratory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "authored": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        }
+      }
+    },
+    "laboratory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kicker",
+        "circuit",
+        "circuitIntro",
+        "fixture",
+        "pick",
+        "prompt",
+        "receipt",
+        "observable",
+        "proof",
+        "taught",
+        "convergence",
+        "notRun",
+        "noImplementation",
+        "contract",
+        "scope",
+        "success",
+        "norun",
+        "categories",
+        "back"
+      ],
+      "properties": {
+        "kicker": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "circuit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "circuitIntro": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "fixture": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "pick": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "receipt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "observable": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "proof": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "taught": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "convergence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "notRun": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "noImplementation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "contract": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "success": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "norun": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "categories": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "back": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        }
+      }
+    },
+    "diagram": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "meanings",
+        "groups",
+        "step"
+      ],
+      "properties": {
+        "meanings": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "groups": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "step": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        }
+      }
+    },
+    "course": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lesson",
+        "lessonTitle",
+        "openModule",
+        "openLab",
+        "counts",
+        "status"
+      ],
+      "properties": {
+        "lesson": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "lessonTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "openModule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "openLab": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "counts": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        }
+      }
+    },
+    "outside": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "text",
+        "back"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "back": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        }
+      }
+    },
+    "pill": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 220
+    }
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-event-reliability-v06/contracts/laboratory.draft.schema.json",
+  "title": "Reliability laboratory (draft design contract, not admitted)",
+  "description": "data/laboratory.json: the laboratory page: the circuit of boundaries and the conditions injected into it. Plain strings are quoted from the owner's documents; {\"authored\": text} is design copy. scripts/render.mjs draws the pages from it; scripts/verify.mjs checks it. verify.mjs checks that boundary, proof, taught and reference ids exist elsewhere.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "designStatus",
+    "module",
+    "lesson",
+    "title",
+    "fixture",
+    "circuit",
+    "conditions",
+    "realization"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/laboratory.draft.schema.json"
+    },
+    "designStatus": {
+      "const": "DRAFT_NOT_ADMITTED"
+    },
+    "module": {
+      "type": "string",
+      "pattern": "^I[0-9]{2}$"
+    },
+    "lesson": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "title": {
+      "$ref": "#/$defs/sourced"
+    },
+    "fixture": {
+      "$ref": "#/$defs/sourced"
+    },
+    "circuit": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "condition",
+          "observable",
+          "boundary",
+          "disposition",
+          "proof",
+          "taught"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          "condition": {
+            "$ref": "#/$defs/sourced"
+          },
+          "observable": {
+            "$ref": "#/$defs/sourced"
+          },
+          "boundary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          "disposition": {
+            "$ref": "#/$defs/sourced"
+          },
+          "proof": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          },
+          "taught": {
+            "type": "string",
+            "pattern": "^(?:I02\\.[0-9]|convergence)$"
+          }
+        }
+      }
+    },
+    "realization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "paragraphs",
+        "references"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/copy"
+        },
+        "paragraphs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/copy"
+          }
+        },
+        "references": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sourced": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "description": "Quoted verbatim from the owner's documents; verify.mjs checks that. Bound 400 (data holds at most 326)."
+    },
+    "copy": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/sourced"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "authored"
+          ],
+          "properties": {
+            "authored": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            }
+          }
+        }
+      ],
+      "description": "Either a verbatim quotation (sourced) or design copy {\"authored\": text}. Bound 600."
+    }
+  }
+}

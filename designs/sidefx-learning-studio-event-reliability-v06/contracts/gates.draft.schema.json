@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-event-reliability-v06/contracts/gates.draft.schema.json",
+  "title": "Design gates (draft design contract, not admitted)",
+  "description": "data/gates.json: the gates the lesson is held to, each with the condition it states and whether it is a review gate or a structural (computed) one. scripts/render.mjs draws the pages from it; scripts/verify.mjs checks it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "designStatus",
+    "gates"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/gates.draft.schema.json"
+    },
+    "designStatus": {
+      "const": "DRAFT_NOT_ADMITTED"
+    },
+    "gates": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "condition",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "condition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "kind": {
+            "enum": [
+              "review",
+              "structural"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

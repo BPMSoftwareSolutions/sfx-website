@@ -1,0 +1,98 @@
+{
+  "$schema": "../contracts/laboratory.draft.schema.json",
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "module": "I02",
+  "lesson": "event-reliability-laboratory",
+  "title": "Interactive reliability laboratory",
+  "fixture": "A customer submits batch B-104 containing 100 payment instructions.",
+  "circuit": ["submission", "publication", "consumption", "settlement", "reconciliation", "status"],
+  "conditions": [
+    {
+      "id": "acceptance-only",
+      "condition": "Only batch acceptance exists",
+      "observable": "Accepted is reported; settlement is not asserted",
+      "boundary": "status",
+      "disposition": "Current known status",
+      "proof": ["evidence-sufficiency", "customer-truth"],
+      "taught": "I02.1"
+    },
+    {
+      "id": "crash-after-commit",
+      "condition": "Process crashes after commit",
+      "observable": "Publication remains owed and recoverable",
+      "boundary": "publication",
+      "disposition": "Owed",
+      "proof": ["publication-recovery"],
+      "taught": "I02.2"
+    },
+    {
+      "id": "response-missing",
+      "condition": "Provider response is missing",
+      "observable": "Uncertainty is recorded; no unsupported failure or success claim",
+      "boundary": "publication",
+      "disposition": "unconfirmed",
+      "proof": ["publication-recovery", "evidence-sufficiency"],
+      "taught": "I02.2"
+    },
+    {
+      "id": "duplicate-event",
+      "condition": "Identical event arrives twice",
+      "observable": "The protected business effect occurs no more than once",
+      "boundary": "consumption",
+      "disposition": "duplicate",
+      "proof": ["duplicate-safety"],
+      "taught": "I02.3"
+    },
+    {
+      "id": "late-snapshot",
+      "condition": "Older status snapshot arrives late",
+      "observable": "It cannot improperly replace a newer authoritative status",
+      "boundary": "consumption",
+      "disposition": "rejected",
+      "proof": ["ordering-correction"],
+      "taught": "I02.3"
+    },
+    {
+      "id": "missing-prerequisite",
+      "condition": "Incremental event has a missing prerequisite",
+      "observable": "The required work remains unresolved and recoverable",
+      "boundary": "consumption",
+      "disposition": "deferred",
+      "proof": ["ordering-correction", "contract-admission"],
+      "taught": "I02.3"
+    },
+    {
+      "id": "partial-success",
+      "condition": "98 payments succeed; two fail",
+      "observable": "Reconciliation and payment success are reported as different facts",
+      "boundary": "reconciliation",
+      "disposition": "reconciled with exceptions",
+      "proof": ["customer-truth", "evidence-sufficiency"],
+      "taught": "convergence"
+    },
+    {
+      "id": "correction",
+      "condition": "New authoritative correction arrives",
+      "observable": "The status may legitimately change, preserving its prior history",
+      "boundary": "status",
+      "disposition": "Current known status",
+      "proof": ["ordering-correction", "customer-truth"],
+      "taught": "I02.3"
+    }
+  ],
+  "realization": {
+    "title": {
+      "authored": "Injecting the conditions"
+    },
+    "paragraphs": [
+      "Controlled failures exercise the recovery scenarios.",
+      {
+        "authored": "In a database-and-broker realization, each condition is a fault you cause on purpose: stop the process after the commit, drop the broker's acknowledgment, deliver an event twice, or hold back an older snapshot. Then you watch which boundary decides it and what the customer is told."
+      },
+      {
+        "authored": "Chaos engineering calls this an experiment: a disruptive event you introduce to see how the system responds."
+      }
+    ],
+    "references": ["principles-of-chaos-engineering", "aws-fis-what-is"]
+  }
+}

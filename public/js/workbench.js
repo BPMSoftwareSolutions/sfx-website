@@ -728,19 +728,36 @@
     var figure = box.closest('.dg-figure');
     var svg = figure && figure.querySelector('svg.dg');
     if (!svg || !svg.pauseAnimations) return;
-    var disclosure = box.closest('[data-flow-reveal]');
     var preference = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     if (preference && preference.matches) box.checked = true;
+    // The Reveal flow is looked up each time: a shared figure moves between the Reveal flows beside a page's Reveal code.
     var sync = function () {
+      var disclosure = box.closest('[data-flow-reveal]');
       if (box.checked || (preference && preference.matches) || (disclosure && !disclosure.open)) svg.pauseAnimations();
       else svg.unpauseAnimations();
     };
     list(figure.querySelectorAll('.dg-pick-input')).forEach(function (pick) { pick.addEventListener('change', function () { svg.setCurrentTime(0); }); });
     box.addEventListener('change', sync);
-    if (disclosure) disclosure.addEventListener('toggle', sync);
+    doc.addEventListener('toggle', function (e) { if (e.target && e.target.contains && e.target.contains(figure)) sync(); }, true);
     if (preference) preference.addEventListener('change', sync);
     sync();
   });
+  // Every Reveal code has a Reveal flow beside it, and a page draws its diagram once (DIAGRAMS.md §6): the Reveal flow that
+  // opens takes the figure from wherever it is, so the diagram stands beside the code being read. Without a script each shared
+  // Reveal flow reads its path as text, and the first holds the figure.
+  doc.addEventListener('toggle', function (e) {
+    var reveal = e.target;
+    if (!reveal || !reveal.open || !reveal.matches || !reveal.matches('[data-dg-share]')) return;
+    var section = reveal.getAttribute('data-dg-share');
+    var figure = list(doc.querySelectorAll('.dg-figure')).filter(function (f) { return f.getAttribute('data-section') === section; })[0];
+    var body = reveal.querySelector('.dg-reveal-body');
+    if (!figure || !body || figure.parentElement === body) return;
+    body.insertBefore(figure, body.firstChild);
+    // Its motion runs again now that its Reveal flow is open, and the Spatial view measures its new place.
+    var stop = figure.querySelector('[data-dg-motion]');
+    if (stop) stop.dispatchEvent(new Event('change'));
+    window.dispatchEvent(new Event('resize'));
+  }, true);
 
   /* -------------------------------------------------------------- live runs */
   function duration(seconds) {

@@ -80,6 +80,8 @@
     { "selector": "svg.dg", "purpose": "The Learning Studio: the animated drawing whose clock the stop control, its closed Reveal flow and its flow picker drive" },
     { "selector": "[data-flow-reveal]", "purpose": "The Learning Studio: the Reveal flow around a diagram, whose animation pauses while it is closed" },
     { "selector": ".dg-pick-input", "purpose": "The Learning Studio: the flow picker's radios, each restarting the animation from its path's beginning" },
+    { "selector": "[data-dg-share]", "purpose": "The Learning Studio: a Reveal flow beside a Reveal code, naming the section whose one figure it shares; opening it moves that figure into it" },
+    { "selector": ".dg-reveal-body", "purpose": "The Learning Studio: the inside of a Reveal flow, where a shared figure is placed when it opens" },
     { "selector": "details.wb-ls-details", "purpose": "The Learning Studio: a module, a brief or a competency disclosure that a link to inside it opens, so the target is visible" },
     { "selector": ".wb-ls-page", "purpose": "The Learning Studio: a studio page, where a link into a disclosure opens the disclosure it lands in" }
   ],
@@ -128,6 +130,8 @@
     { "attribute": "data-wb-ls-term", "purpose": "The Learning Studio: which term a link opens (its card is wb-ls-term-<id>)" },
     { "attribute": "data-wb-ls-hint", "purpose": "The Learning Studio: the entry a code term references" },
     { "attribute": "data-wb-ls-hint-entry", "purpose": "The Learning Studio: the reference an entry answers to" },
+    { "attribute": "data-dg-share", "purpose": "The Learning Studio: the section whose one figure a Reveal flow beside a Reveal code shares" },
+    { "attribute": "data-section", "purpose": "The Learning Studio: the section a figure is placed for, matched to a Reveal flow's share" },
     { "attribute": "data-wb-ls-hint-open", "purpose": "The Learning Studio: whether the code tooltip is open" }
   ],
   "setAttributes": [

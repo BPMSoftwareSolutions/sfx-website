@@ -609,7 +609,7 @@
       "description": "The Learning Studio's own words (src/content/workbench.js learningCopy; designs/learning-studio): the project that hosts it, each page's title and description, the sidebar's and the palette's words, and each page's headings, labels, notes and buttons. The chrome's words only."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v6.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v7.json",
       "file": "src/content/workbench-learning-catalog.json",
       "description": "What the Learning Studio teaches (src/content/workbench.js learningCatalog; designs/learning-studio): the principal engineering path, the Spring Bootcamp course with every lesson's investigation and the files it reads (each bound to the pinned revision and its digest), its interactive lesson as a code review with the code behind its explanations, the incident clinic's cases with their sources and inputs, the modernization lab, the capstone review and the planned paths."
     },
@@ -634,27 +634,27 @@
       "description": "The shared retail settlement case study of the Learning Studio (src/content/workbench.js learningCaseStudy; designs/sidefx-learning-studio-enterprise-v04, data/case-study.json, specs/retail-settlement.feature): who depends on it, the eight invariants with the briefs that investigate each, the target-neutral topology, the candidate providers with their modules, six scenarios and the feature file’s text, declared once. The page draws it as declared; the loader checks every brief, module, lab and diagram it names exists."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v2.json",
       "file": "src/content/workbench-learning-labs/apigee-oauth-trust-boundary.json",
       "description": "A worked lab of the Learning Studio's enterprise courses (src/content/workbench.js learningLabs; designs/sidefx-learning-studio-enterprise-v04, data/labs): apigee-oauth-trust-boundary, a lesson of its owning course in the five activities. Repository excerpts name their lines and are read where the Spring course retains them; the loader checks the course, briefs, references, code, excerpts and diagram it names."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v2.json",
       "file": "src/content/workbench-learning-labs/spanner-memorystore-reconciliation.json",
       "description": "A worked lab of the Learning Studio's enterprise courses (src/content/workbench.js learningLabs; designs/sidefx-learning-studio-enterprise-v04, data/labs): spanner-memorystore-reconciliation, a lesson of its owning course in the five activities. Repository excerpts name their lines and are read where the Spring course retains them; the loader checks the course, briefs, references, code, excerpts and diagram it names."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v2.json",
       "file": "src/content/workbench-learning-labs/gke-helm-release-recovery.json",
       "description": "A worked lab of the Learning Studio's enterprise courses (src/content/workbench.js learningLabs; designs/sidefx-learning-studio-enterprise-v04, data/labs): gke-helm-release-recovery, a lesson of its owning course in the five activities. Repository excerpts name their lines and are read where the Spring course retains them; the loader checks the course, briefs, references, code, excerpts and diagram it names."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v2.json",
       "file": "src/content/workbench-learning-labs/jvm-slo-incident-diagnosis.json",
       "description": "A worked lab of the Learning Studio's enterprise courses (src/content/workbench.js learningLabs; designs/sidefx-learning-studio-enterprise-v04, data/labs): jvm-slo-incident-diagnosis, a lesson of its owning course in the five activities. Repository excerpts name their lines and are read where the Spring course retains them; the loader checks the course, briefs, references, code, excerpts and diagram it names."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v2.json",
       "file": "src/content/workbench-learning-labs/terraform-helm-ci-governance.json",
       "description": "A worked lab of the Learning Studio's enterprise courses (src/content/workbench.js learningLabs; designs/sidefx-learning-studio-enterprise-v04, data/labs): terraform-helm-ci-governance, a lesson of its owning course in the five activities. Repository excerpts name their lines and are read where the Spring course retains them; the loader checks the course, briefs, references, code, excerpts and diagram it names."
     },
@@ -1605,7 +1605,7 @@
       "description": "Consumer Stability C05/C09 target: actual program progression and assessment claims carry estate decision receipts; initially red. Structural provenance is necessary but does not itself prove estate origin."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v8.json",
+      "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v9.json",
       "description": "The Learning Studio's screen facts (designs/learning-studio): measured by the learning crawl (test/helpers/workbench-learning.js) through the rendered pages, links and GET forms only"
     },
     {
@@ -1625,7 +1625,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v36.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v37.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {

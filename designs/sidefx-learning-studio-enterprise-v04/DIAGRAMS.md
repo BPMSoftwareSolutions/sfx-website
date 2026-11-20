@@ -10,7 +10,7 @@ It never draws:
 
 - the learner's study steps (“Identify → Compare → Choose”). The brief already lists them as text.
 - a list of sentences in boxes.
-- a code excerpt again. An excerpt is explained by its note and its term cards. The lab's diagram shows the protocol the code implements, once.
+- a code excerpt again. The diagram shows the protocol the code implements, and every **Reveal code** opens it beside the code (§6).
 - a history the source doesn't state, such as the causes of a real incident.
 
 When a section has no system to show, it has no diagram. The placement record says why (§6).
@@ -34,9 +34,9 @@ It never answers the question its unit asks. A brief that asks which system deci
 | Part | Is | Never |
 | --- | --- | --- |
 | Node | A thing: an actor, service, store, artifact or boundary component. One to three words, at most two lines. | A verb phrase, a sentence or a step of study. |
-| Edge | Something crossing between two nodes, in the order the source teaches. | A dependency map, or arrows that cross cards. |
+| Edge | Something crossing between two nodes, in the order the source teaches, declaring what it means: constructor dependency, runtime invocation, returned information, cancellation, event delivery or evidence reference ([authoring standard §5](../learning-studio/AUTHORING.md#5-diagrams-keep-their-meaning-across-views)). | A dependency map, arrows that cross cards, or an arrow whose meaning the learner has to guess. |
 | Edge label | Only where the crossing itself is the lesson (“Authenticated API request”). Only on a drop between rows or the staircase. | A caption for every arrow. |
-| Group | A boundary or owner, labeled (“Authentication”, “Confirm and read”). At most four, each in one row. | Decoration. |
+| Group | A boundary or owner, labeled (“Authentication”, “Confirm and read”), declaring what it is: a teaching category, a process boundary, a transaction scope or an owner. At most four, each in one row. | Decoration, or a teaching category drawn as if it were a process boundary. |
 | Note | Hangs under the node where a check or guarantee lives (“meaning stays fixed”), or asks the question the learner has to settle there (“effect reversed?”). At most one per node and four per diagram, a few words each. | A paragraph, or the answer a unit asks for. |
 | Caption | One plain sentence from the source. | A second explanation of the lesson. |
 | Flow | One unit's path, named as the unit is (“Store operator”, “G03.1 The claim must commit first”). At most six. | A unit with no path. |
@@ -51,14 +51,18 @@ A diagram holds 3 to 9 nodes on a grid of at most three rows and four cards a ro
 - **Loop:** out along the top row, down, back along the bottom (the case's people).
 - **People over a system:** actors in a row above the parts they touch, each a straight drop.
 - **Comparison:** two rows with no edge between them, columns aligned.
+- **Fork and join:** one card's dot splits into several branches that rejoin at one card. More than two branches leave and enter at distinct points along waypoint routes ([fork-join.mjs](../sidefx-learning-studio-event-reliability-v06/scripts/fork-join.mjs) lays them out).
 
-Diagrams carry content and cells; only lab 01 pins geometry, to match its reference. They never carry their own colors, sizes or effects. Those come from one theme ([data/diagram-theme.json](data/diagram-theme.json)), measured from the reference image in [diagrams/reference/](diagrams/reference/). A dot travels the picked flow's edges in order; each node lights as the dot arrives, and its note lights with it. Reduced motion hides the motion, a checkbox stops it without a script, and a text version lists every flow's steps.
+Diagrams carry content and cells; only lab 01 pins geometry, to match its reference. They never carry their own colors, sizes or effects. Those come from one theme ([data/diagram-theme.json](data/diagram-theme.json)), measured from the reference image in [diagrams/reference/](diagrams/reference/). A dot travels the picked flow's steps in order; at a fork it splits into one dot per branch, the dots move in sync and rejoin as one (AGENTS.md rule 7). Parallelism and concurrency are data under contract, never literals in a renderer or a tool: which edges move together is the flow's steps, and how they move and route (each step's timing, how its branches keep together, how a fork's branches leave and enter a card) is declared policy, as [the I02 design's flow policy](../sidefx-learning-studio-event-reliability-v06/data/flow-policy.json) drafts it. The owner, 2026-11-20: “make sure parallelism and concurrency is data-driven by the contract as well so that we're not hard-coding stuff that is supposed to be configurable”. Each node lights as the dot arrives, and its note lights with it. Reduced motion hides the motion, a checkbox stops it without a script, and a text version lists every flow's steps.
+
+Every diagram has both views, Flat and Spatial, and neither is limited: no diagram is drawn in one view only, and no flow, motion or part exists in one view and not the other. A diagram the Spatial view cannot draw yet is a renderer gap, closed in the same piece of work. The owner, 2026-11-20: “Do not put any limitation on flat vs spatial on any of my diagrams.”
 
 ## 6. Placement is recorded, not sprinkled
 
 [data/diagram-placements.json](data/diagram-placements.json) lists every section a diagram could serve and what serves it: a diagram (with the flows it shows), or nothing and why.
 
-- A lab's diagram stands open in its Explore activity, its path figure as the text version. No other lab activity carries one.
+- A lab's diagram stands open in its Explore activity, its path figure as the text version.
+- Every **Reveal code**, anywhere in the studio, has a **Reveal flow** beside it: the section's one diagram from this placement record, opened at the section's path. The page draws the figure once; the first Reveal flow holds it, and opening any other moves it there. Without a script, each one reads its path as text. The owner, 2026-11-20: “there should be no where in the learning system where there is a "Reveal code" without an accompanied "Reveal flow".”
 - The case study has one for who depends on it, one for following a batch (open) and one for its scenarios.
 - A course module has one, in a closed **Reveal flow** under the module heading, with a flow for each brief that has a path. Spring Bootcamp's modules do the same for their investigations, in both previews, by reference.
 - A code excerpt, an assessment and a real incident never carry one.

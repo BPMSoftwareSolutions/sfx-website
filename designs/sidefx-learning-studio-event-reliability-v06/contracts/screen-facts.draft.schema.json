@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-event-reliability-v06/contracts/screen-facts.draft.schema.json",
+  "title": "Module I02 redesign: what the crawl measures on the rendered screens (draft design contract, not admitted)",
+  "description": "screen-facts.json: each fact the rendered screens must show, the screen it is measured on and the publication gates (designs/learning-studio/AUTHORING.md §6) or AGENTS.md rules it serves. scripts/verify.mjs runs one check per fact, by computation over the rendered HTML, and fails when a fact has no check or a check has no fact. Pinned with the design (AGENTS.md rule 7): an implementation that draws otherwise is red.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "designStatus", "facts"],
+  "properties": {
+    "$schema": { "const": "./contracts/screen-facts.draft.schema.json" },
+    "designStatus": { "const": "DRAFT_NOT_ADMITTED" },
+    "facts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "screen", "observable", "gates"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "maxLength": 40 },
+          "screen": { "enum": ["course", "module", "laboratory", "all"] },
+          "observable": { "type": "string", "minLength": 20, "maxLength": 240 },
+          "gates": { "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "enum": ["meaning", "scenario-scope", "composition", "ownership", "diagram-fidelity", "provenance", "verification", "assurance", "failure-handling", "evolution", "rule-6"] } }
+        }
+      }
+    }
+  }
+}

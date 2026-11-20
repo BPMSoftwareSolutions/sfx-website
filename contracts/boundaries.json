@@ -52,7 +52,7 @@
       "carries": "The Learning Studio's pages under its project: declared content, a lesson's tabs, GET-form feedback, course source drawn only when its bytes match its digest, investigations, code tooltips and teaching diagrams. Nothing kept or graded.",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v8.json",
+          "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v9.json",
           "enforcedBy": [
             "observed"
           ]
@@ -234,7 +234,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v36.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v37.json",
           "enforcedBy": [
             "observed"
           ]
@@ -1093,7 +1093,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v6.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v7.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
@@ -1135,7 +1135,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v1.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-lab/v2.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"

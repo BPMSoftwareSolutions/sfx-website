@@ -1,0 +1,18 @@
+{
+  "$schema": "../contracts/meanings.draft.schema.json",
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "edges": {
+    "dependency": { "word": "Constructor dependency", "dash": [2, 7] },
+    "invocation": { "word": "Runtime invocation", "dash": [] },
+    "return": { "word": "Returned information", "dash": [12, 7] },
+    "cancellation": { "word": "Cancellation", "dash": [3, 6, 12, 6] },
+    "event": { "word": "Event delivery", "dash": [22, 8] },
+    "evidence": { "word": "Evidence reference", "dash": [1, 6] }
+  },
+  "groups": {
+    "category": { "word": "Teaching category", "says": "A dashed outline groups cards for teaching. It is not a process, a transaction or an owner." },
+    "process": { "word": "Process boundary", "says": "Everything inside runs in one process." },
+    "transaction": { "word": "Transaction scope", "says": "Everything inside commits or rolls back together." },
+    "owner": { "word": "Owner", "says": "One team or system owns everything inside." }
+  }
+}

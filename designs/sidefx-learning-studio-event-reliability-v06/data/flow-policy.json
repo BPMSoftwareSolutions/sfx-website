@@ -1,0 +1,13 @@
+{
+  "$schema": "../contracts/flow-policy.draft.schema.json",
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "branches": "together",
+  "motion": {
+    "lead": 0.3,
+    "minStep": 0.55,
+    "pulse": { "lead": 0.15, "rise": 0.05, "peak": 0.12, "hold": 0.55, "noteDelay": 0.15, "noteHold": 0.2, "labelBefore": 0.2, "labelHold": 0.3 },
+    "trail": { "lag": 0.055, "shrink": 0.28, "opacity": 0.55, "fade": 0.18 },
+    "show": { "fadeIn": 0.06, "fadeOut": 0.04, "after": 0.02 }
+  },
+  "routes": { "margin": 26, "gap": 34, "minGap": 12, "snap": 0.5 }
+}

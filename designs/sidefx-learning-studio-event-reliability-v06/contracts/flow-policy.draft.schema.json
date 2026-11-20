@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-event-reliability-v06/contracts/flow-policy.draft.schema.json",
+  "title": "Module I02 redesign: how a flow's parallel branches move and route (draft design contract, not admitted)",
+  "description": "data/flow-policy.json: the policy for parallelism and concurrency in an animated flow. Which edges move together is the diagram's data (each flow's steps, contracts/diagram-extensions.draft.schema.json); this file declares how they move together and how a fork routes, so no renderer or tool holds these values as literals (AGENTS.md rule 3; the owner, 2026-11-20). The diagram theme (src/policy/learning-diagram-theme.json) keeps the speed, the dwell between steps, the rest at the end, the dot and the pulse's look. scripts/render.mjs draws every figure's motion from it (the Spatial view follows the same clock); scripts/fork-join.mjs lays out forks and joins from it; scripts/verify.mjs recomputes every figure's motion from the layout, the theme and this policy and compares it with the drawing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "designStatus",
+    "branches",
+    "motion",
+    "routes"
+  ],
+  "$defs": {
+    "seconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "units": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 200,
+      "$comment": "Diagram units, the layout's own."
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "../contracts/flow-policy.draft.schema.json"
+    },
+    "designStatus": {
+      "const": "DRAFT_NOT_ADMITTED"
+    },
+    "branches": {
+      "enum": [
+        "together"
+      ],
+      "description": "How the branches of one step move: together, every branch setting out at the step's start and arriving at its end, so the step lasts as long as its longest branch and the dot splits and rejoins in sync (AGENTS.md rule 7, the governed workflow invariant). A new way is a new value here and its drawing, never a literal in a renderer."
+    },
+    "motion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lead",
+        "minStep",
+        "pulse",
+        "trail",
+        "show"
+      ],
+      "properties": {
+        "lead": {
+          "$ref": "#/$defs/seconds",
+          "description": "Seconds before the first step sets out."
+        },
+        "minStep": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 2,
+          "description": "The shortest a step lasts, in seconds, however short its longest branch."
+        },
+        "pulse": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lead",
+            "rise",
+            "peak",
+            "hold",
+            "noteDelay",
+            "noteHold",
+            "labelBefore",
+            "labelHold"
+          ],
+          "properties": {
+            "lead": {
+              "$ref": "#/$defs/seconds",
+              "description": "How long before the first step a step's source cards pulse."
+            },
+            "rise": {
+              "$ref": "#/$defs/seconds",
+              "description": "How long before an arrival a pulse starts to rise."
+            },
+            "peak": {
+              "$ref": "#/$defs/seconds",
+              "description": "How long after an arrival a pulse is brightest."
+            },
+            "hold": {
+              "$ref": "#/$defs/seconds",
+              "description": "How long after the dwell a pulse has faded."
+            },
+            "noteDelay": {
+              "$ref": "#/$defs/seconds",
+              "description": "How long after its card a note pulses."
+            },
+            "noteHold": {
+              "$ref": "#/$defs/seconds",
+              "description": "How much longer a note's pulse lasts than its card's."
+            },
+            "labelBefore": {
+              "$ref": "#/$defs/seconds",
+              "description": "How long before the middle of its step an edge label pulses."
+            },
+            "labelHold": {
+              "$ref": "#/$defs/seconds",
+              "description": "How much longer an edge label's pulse lasts than a card's."
+            }
+          }
+        },
+        "trail": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lag",
+            "shrink",
+            "opacity",
+            "fade"
+          ],
+          "properties": {
+            "lag": {
+              "$ref": "#/$defs/seconds",
+              "description": "How far each trailing copy runs behind the one before it."
+            },
+            "shrink": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.5,
+              "description": "How much smaller each trailing copy is, as a share of the dot's radius."
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "The opacity the trail fades from: the k-th copy behind the dot is this, less k times fade."
+            },
+            "fade": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.5,
+              "description": "How much fainter each copy is than the one before it."
+            }
+          }
+        },
+        "show": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fadeIn",
+            "fadeOut",
+            "after"
+          ],
+          "properties": {
+            "fadeIn": {
+              "$ref": "#/$defs/seconds",
+              "description": "How long a dot takes to appear as its step sets out."
+            },
+            "fadeOut": {
+              "$ref": "#/$defs/seconds",
+              "description": "How long before its arrival a dot starts to fade."
+            },
+            "after": {
+              "$ref": "#/$defs/seconds",
+              "description": "How long after its arrival a dot is gone."
+            }
+          }
+        }
+      }
+    },
+    "routes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "margin",
+        "gap",
+        "minGap",
+        "snap"
+      ],
+      "description": "How scripts/fork-join.mjs routes a fork or a join of more than two branches: the branches leave or enter one card's side at distinct points, and the outer ones take the channel nearest that card.",
+      "properties": {
+        "margin": {
+          "$ref": "#/$defs/units",
+          "description": "How far from the card's corner the outermost point sits."
+        },
+        "gap": {
+          "$ref": "#/$defs/units",
+          "description": "How far apart the points of one side are, from the outside in."
+        },
+        "minGap": {
+          "$ref": "#/$defs/units",
+          "description": "The closest two points may sit; closer is a hold, never a squeeze."
+        },
+        "snap": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 4,
+          "description": "The grid every waypoint is rounded to."
+        }
+      }
+    }
+  }
+}

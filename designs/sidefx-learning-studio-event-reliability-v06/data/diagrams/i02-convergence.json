@@ -1,0 +1,214 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "i02-convergence",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": [
+      "convergence"
+    ]
+  },
+  "title": "What Reconciliation Needs",
+  "subtitle": [
+    "Fan out",
+    "Supply",
+    "Converge"
+  ],
+  "groups": [
+    {
+      "id": "batch",
+      "label": "Admitted batch",
+      "icon": "check-circle",
+      "nodes": [
+        "accepted"
+      ],
+      "means": "category"
+    },
+    {
+      "id": "supply",
+      "label": "Supplying scenarios",
+      "icon": "nodes",
+      "nodes": [
+        "records",
+        "identities",
+        "policy",
+        "exceptions"
+      ],
+      "means": "category"
+    },
+    {
+      "id": "converge",
+      "label": "Convergence",
+      "icon": "scale",
+      "nodes": [
+        "reconciliation",
+        "status"
+      ],
+      "means": "category"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "accepted",
+      "label": "B-104 accepted",
+      "icon": "check-circle",
+      "at": [0, 1]
+    },
+    {
+      "id": "records",
+      "label": "Settlement records",
+      "icon": "eye",
+      "at": [1, 0]
+    },
+    {
+      "id": "identities",
+      "label": "Instruction identities",
+      "icon": "key",
+      "at": [1, 1]
+    },
+    {
+      "id": "policy",
+      "label": "Policy results",
+      "icon": "shield-check",
+      "at": [1, 2]
+    },
+    {
+      "id": "exceptions",
+      "label": "Exception dispositions",
+      "icon": "alert",
+      "at": [1, 3]
+    },
+    {
+      "id": "reconciliation",
+      "label": "Reconciliation",
+      "icon": "scale",
+      "at": [2, 1]
+    },
+    {
+      "id": "status",
+      "label": "Customer status",
+      "icon": "document",
+      "at": [2, 2]
+    }
+  ],
+  "edges": [
+    {
+      "id": "to-records",
+      "from": "accepted",
+      "to": "records",
+      "means": "event",
+      "via": [
+        [448.5, 441],
+        [216, 441]
+      ]
+    },
+    {
+      "id": "to-identities",
+      "from": "accepted",
+      "to": "identities",
+      "means": "event",
+      "via": [
+        [581, 432]
+      ]
+    },
+    {
+      "id": "to-policy",
+      "from": "accepted",
+      "to": "policy",
+      "means": "event",
+      "via": [
+        [679.5, 432],
+        [934, 432]
+      ]
+    },
+    {
+      "id": "to-exceptions",
+      "from": "accepted",
+      "to": "exceptions",
+      "means": "event",
+      "via": [
+        [713.5, 422.5],
+        [1274.5, 422.5]
+      ]
+    },
+    {
+      "id": "from-records",
+      "from": "records",
+      "to": "reconciliation",
+      "means": "evidence",
+      "via": [
+        [216, 674],
+        [448.5, 674]
+      ]
+    },
+    {
+      "id": "from-identities",
+      "from": "identities",
+      "to": "reconciliation",
+      "means": "evidence",
+      "via": [
+        [581, 683.5]
+      ]
+    },
+    {
+      "id": "from-policy",
+      "from": "policy",
+      "to": "reconciliation",
+      "means": "evidence",
+      "via": [
+        [934, 683.5],
+        [679.5, 683.5]
+      ]
+    },
+    {
+      "id": "from-exceptions",
+      "from": "exceptions",
+      "to": "reconciliation",
+      "means": "evidence",
+      "via": [
+        [1274.5, 692.5],
+        [713.5, 692.5]
+      ]
+    },
+    {
+      "id": "conclude",
+      "from": "reconciliation",
+      "to": "status",
+      "means": "evidence"
+    }
+  ],
+  "flows": [
+    {
+      "id": "b104-reconcile",
+      "label": "B-104 converges on reconciliation",
+      "unit": "convergence",
+      "edges": [
+        "to-records",
+        "to-identities",
+        "to-policy",
+        "to-exceptions",
+        "from-records",
+        "from-identities",
+        "from-policy",
+        "from-exceptions",
+        "conclude"
+      ],
+      "steps": [
+        [
+          "to-records",
+          "to-identities",
+          "to-policy",
+          "to-exceptions"
+        ],
+        [
+          "from-records",
+          "from-identities",
+          "from-policy",
+          "from-exceptions"
+        ],
+        [
+          "conclude"
+        ]
+      ]
+    }
+  ]
+}

@@ -116,6 +116,20 @@ const whole = (html, open, tag) => {
   }
   return '';
 };
+/**
+ * Every step of a comparison, whole (a step holds the Reveal flow beside each lane's Reveal code, and that figure's lists are its own):
+ * as a match of the step's opening would give it, [its html, its class, its number, its inside]. @param {string} html
+ */
+const stepsOf = (html) => [...html.matchAll(/<li class="(wb-ls-step[^"]*)" id="wb-ls-step-(\d+)">/g)].map((m) => {
+  const li = whole(html.slice(/** @type {number} */ (m.index)), /<li\b/, 'li');
+  return [li, m[1], m[2], li.slice(m[0].length, li.length - '</li>'.length)];
+});
+/** A block of html without its Reveal flows (each a figure with controls of its own, measured by the diagram facts). @param {string} html */
+const withoutFlows = (html) => {
+  let out = html;
+  for (let at = out.indexOf('<details class="dg-reveal'); at >= 0; at = out.indexOf('<details class="dg-reveal', at)) out = out.slice(0, at) + out.slice(at + whole(out.slice(at), /<details\b/, 'details').length);
+  return out;
+};
 /** The rendered form posting (or getting) to this action, as a browser fills it. @param {string} html @param {string} action */
 const form = (html, action) => formFields(html, action);
 /** What a GET form sends: its action without the fragment, with its fields. @param {string} action @param {URLSearchParams} fields */
@@ -243,7 +257,7 @@ function labRevealHolds(reveal, { code = [], references = [] }) {
     && JSON.stringify(reveal.figures.map((f) => f.code ?? f.reference)) === JSON.stringify([...code, ...references]);
 }
 /** The part of a lab page the lab draws: from its page body to its way onward (the studio's own chrome has forms of its own). @param {string} html */
-const labBody = (html) => html.slice(html.indexOf('<div class="wb-page wb-ls-page">'), html.indexOf('<nav class="wb-row wb-ls-actions"'));
+const labBody = (html) => html.slice(html.search(/<div class="wb-page wb-ls-page"[ >]/), html.indexOf('<nav class="wb-row wb-ls-actions"'));
 
 /* ------------------------------------------------------------------ code tooltips */
 
@@ -376,14 +390,54 @@ function pageOf(at) {
   if (u.pathname === LESSON) { const tab = u.searchParams.get('tab') ?? ''; return TABS.includes(tab) ? tab : 'explore'; }
   if (u.pathname === paths.learningLab(P, K.lab.id)) return 'lab';
   const worked = LABS.find((l) => u.pathname === paths.learningLesson(P, l.course, l.id));
-  if (worked) return TABS.includes(u.searchParams.get('tab') ?? '') && u.searchParams.get('tab') !== 'explore' ? '' : `worked:${worked.id}`;
+  if (worked) { const tab = u.searchParams.get('tab') ?? ''; return TABS.includes(tab) && tab !== 'explore' ? `worked:${worked.id}:${tab}` : `worked:${worked.id}`; }
   if (u.pathname === CASE) return 'case';
+  if (u.pathname.endsWith('/analysis') && u.pathname.startsWith(paths.learningCourse(P, R.id))) return 'analysis';
   return '';
+}
+const [REVEAL_FOR_BEFORE, REVEAL_FOR_AFTER] = C.reveal.for.split('{context}');
+/**
+ * The Reveal code disclosures of a page, in order (a Reveal reference alone is not one): where each ends and what it is for, as the
+ * page writes it.
+ * @param {string} html @returns {{end: number, context: string}[]}
+ */
+function codeRevealsOf(html) {
+  return [...html.matchAll(/<details class="wb-ls-rationale wb-ls-reveal"( open)?><summary>[\s\S]*?<span>([^<]*)<span class="visually-hidden"> ([^<]*)<\/span><\/span><\/summary>[\s\S]*?<\/details>/g)]
+    .filter((m) => m[2].startsWith(C.reveal.label))
+    .map((m) => ({ end: /** @type {number} */ (m.index) + m[0].length, context: m[3].slice(REVEAL_FOR_BEFORE.length, m[3].length - REVEAL_FOR_AFTER.length) }));
+}
+/**
+ * The placement a page's Reveal code adds (DIAGRAMS.md §6; the owner, 2026-11-20: no Reveal code without a Reveal flow): the
+ * section's one diagram in the Reveal flow beside the first Reveal code, named for what that code is for; none on a page without one,
+ * and none on the case study, whose Reveal code stands beside the Scenarios diagram it already places.
+ * @param {string} at @param {string} html
+ */
+function pairedOn(at, html) {
+  const first = codeRevealsOf(html)[0];
+  const page = pageOf(at);
+  if (!first || page === 'case') return null;
+  if (page === 'analysis') return { section: 'reveal:analysis', diagram: L.diagram.id, flows: L.diagram.flows, context: first.context, page };
+  if (TABS.includes(page)) return { section: `reveal:lesson:${L.id}`, diagram: L.diagram.id, flows: L.diagram.flows, context: first.context, page };
+  const lab = LABS.find((l) => page.startsWith(`worked:${l.id}:`));
+  return lab ? { section: `reveal:lab:${lab.id}`, diagram: lab.diagram, flows: undefined, context: first.context, page } : null;
+}
+/**
+ * Whether every Reveal code of a page is followed directly by a Reveal flow; the Reveal flows that share a figure all name one section,
+ * the first holds the figure and every later one reads the section's path as text.
+ * @param {string} html
+ */
+function revealFlowsBesideCode(html) {
+  const beside = codeRevealsOf(html).every((r) => /^\s*<details class="dg-reveal[" ]/.test(html.slice(r.end)));
+  const shares = [...html.matchAll(/<details class="dg-reveal( dg-reveal-shared)?" data-flow-reveal( open)? data-section="([^"]*)" data-dg-share="([^"]*)">/g)];
+  const holders = shares.filter((m) => !m[1]);
+  const once = shares.length === 0 || (holders.length === 1 && shares[0] === holders[0] && shares.every((m) => m[3] === holders[0][3] && m[4] === holders[0][3]));
+  const read = shares.filter((m) => m[1]).every((m) => /^<summary>[\s\S]*?<\/summary><div class="dg-reveal-body"><div class="dg-flow-text">(?:<p class="dg-flow-name"><b>[^<]+<\/b><\/p>)?<ol class="dg-flow-steps"><li>/.test(html.slice(/** @type {number} */ (m.index) + m[0].length)));
+  return beside && once && read;
 }
 const REVEAL_END = '</figure></div></details>';
 /** Every Reveal flow a page draws: its section, whether it is open, and its html to the end of its figure. @param {string} html */
 function revealFlows(html) {
-  return [...html.matchAll(/<details class="dg-reveal" data-flow-reveal( open)? data-section="([^"]*)">/g)].map((m) => {
+  return [...html.matchAll(/<details class="dg-reveal" data-flow-reveal( open)? data-section="([^"]*)"[^>]*>/g)].map((m) => {
     const end = html.indexOf(REVEAL_END, m.index);
     return { section: decode(m[2]), open: Boolean(m[1]), html: end < 0 ? '' : html.slice(m.index, end + REVEAL_END.length) };
   });
@@ -1060,7 +1114,7 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   // Compare: every step with both paths and the code behind each lane; exactly the declared step marked; what must
   // hold, every profile and every schedule, each with its code.
   const cmp = tabPages.compare.text;
-  const steps = [...cmp.matchAll(/<li class="(wb-ls-step[^"]*)" id="wb-ls-step-(\d+)">([\s\S]*?)<\/li>/g)];
+  const steps = stepsOf(cmp);
   fact('divergenceDeclared', steps.length === L.compare.steps.length
     && steps.every((m) => (m[3].match(/<div class="wb-ls-track">/g) ?? []).length === 2)
     && steps.filter((m) => m[1].includes('wb-ls-step-diverges')).map((m) => Number(m[2])).join() === String(L.compare.divergesAt));
@@ -1119,7 +1173,7 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
       && decode((/<h1>([^<]*)<\/h1>/.exec(html) ?? [])[1] ?? '') === W.title.replace('{file}', name).replace('{symbol}', a.symbol)
       && said.includes(a.objective) && said.includes(R.source.revision.slice(0, 12)));
     /** @param {string} lens */
-    const view = (lens) => element(html, new RegExp(`<section id="wb-ls-${lens}" `), 'section');
+    const view = (lens) => whole(html, new RegExp(`<section id="wb-ls-${lens}" `), 'section');
     const explain = view('explain');
     const steps = articles(explain);
     fact('analysisDrawn', textOf(explain).includes(W.guarantee) && textOf(explain).includes(a.invariant) && steps.length === a.flow.length
@@ -1369,13 +1423,18 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
             && textOf(text.slice(text.lastIndexOf('</pre>'))).trim() === '' && JSON.stringify(drawn.map((l) => [l?.n, l?.text])) === JSON.stringify(sketch.lines.map((/** @type {string} */ t, /** @type {number} */ k) => [k + 1, t]))
           : !text.includes('<pre ')));
     } else fact('labDiagram', figuresOf(tabPage.explore).length === 0 && (!lab.explore.path || tabPage.explore.includes(`data-code="${lab.explore.path}"`)));
-    for (const t of TABS.filter((x) => x !== 'explore')) fact('labDiagram', figuresOf(tabPage[t] ?? '').length === 0);
+    // Every other activity draws the lab's diagram once, beside its first Reveal code, and none when it has no Reveal code.
+    for (const t of TABS.filter((x) => x !== 'explore')) {
+      const page = tabPage[t] ?? '';
+      const drawn = figuresOf(page);
+      fact('labDiagram', drawn.length === (codeRevealsOf(page).length ? 1 : 0) && drawn.every((x) => x.section === `reveal:lab:${lab.id}` && x.html.includes(`data-diagram="${lab.diagram}" data-section="reveal:lab:${lab.id}"`)));
+    }
 
     // Compare: both lanes on every row, each lane with its own code where it has any; a row's number selects the row; at most one row is
     // marked as where the lanes part. Failure drills give the decisions to make and empty boxes, and no answer.
     const cmp = labBody(tabPage.compare ?? '');
     const cx = lab.compare;
-    const steps = [...cmp.matchAll(/<li class="(wb-ls-step[^"]*)" id="wb-ls-step-(\d+)">([\s\S]*?)<\/li>/g)];
+    const steps = stepsOf(cmp);
     fact('labCompareLanes', steps.length === cx.rows.length && textOf(cmp).includes(plain(cx.question)) && textOf(cmp).includes(plain(cx.takeaway))
       && cx.lanes.every((/** @type {any} */ l) => textOf(element(cmp, /<div class="wb-ls-two wb-ls-key">/, 'div')).includes(l.title))
       && steps.filter((m) => m[1].includes('wb-ls-step-diverges')).length <= 1
@@ -1420,7 +1479,7 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
         && retain[i].includes('data-evidence-state="not-run"') === isResult(r.kind) && textOf(retain[i]).includes(X.noRun) === isResult(r.kind))
       && kx.notProven.every((/** @type {string} */ n) => textOf(chk).includes(plain(n))) && textOf(chk).includes(plain(kx.impact)) && textOf(chk).includes(X.reviewer)
       && standsAt >= 0 && JSON.stringify(ladder) === JSON.stringify(levels.map((/** @type {any} */ l, /** @type {number} */ i) => [l.id, i < standsAt ? 'reached' : i === standsAt ? 'here' : 'not']))
-      && levels.every((/** @type {any} */ l) => textOf(chk).includes(l.label) && textOf(chk).includes(l.text)) && !/<button\b/.test(chk)
+      && levels.every((/** @type {any} */ l) => textOf(chk).includes(l.label) && textOf(chk).includes(l.text)) && !/<button\b/.test(withoutFlows(chk))
       && labRevealHolds(labReveals(chk)[0], { code: kx.code ?? [] }) && labReveals(chk).length === ((kx.code ?? []).length ? 1 : 0));
 
     // The readers' way back: a source or a reference opened from a lab's tab returns to that tab (the file's lines land on the line linked).
@@ -1512,11 +1571,16 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   // code; lesson notes and terms that span tokens were drawn.
   fact('tooltipSurfaces', Object.values(surfaces).every((n) => n > 0));
 
-  // Teaching diagrams: every page walked draws exactly the diagrams the catalog places on it, each as the standard asks,
-  // and no Reveal code holds one; every declared diagram is drawn as often as it is placed.
+  // Teaching diagrams: every page walked draws exactly the diagrams the catalog places on it, and the one its Reveal code opens
+  // beside it, each as the standard asks, and no Reveal code holds one; every declared diagram is drawn as often as it is placed.
+  /** The sections where Reveal code opened each diagram, by diagram. @type {Map<string, Set<string>>} */
+  const paired = new Map();
   for (const [at, markup] of pages) {
     const drawn = figuresOf(markup);
-    const here = placements.filter((p) => p.page === pageOf(at));
+    const besideCode = pairedOn(at, markup);
+    if (besideCode) paired.set(besideCode.diagram, new Set([...(paired.get(besideCode.diagram) ?? []), besideCode.section]));
+    fact('revealFlowBesideCode', revealFlowsBesideCode(markup));
+    const here = [...placements.filter((p) => p.page === pageOf(at)), ...(besideCode ? [besideCode] : [])];
     fact('diagramsPlaced', drawn.length === here.length && (markup.match(/class="dg-figure"/g) ?? []).length === drawn.length && revealsOf(markup).every((r) => r.figures.every((x) => !x.includes('dg-figure'))));
     for (const p of here) {
       const x = drawn.find((y) => y.section === p.section);
@@ -1533,9 +1597,9 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   }
   for (const id of learningDiagrams.keys()) {
     const sections = new Set([...pages].flatMap(([, markup]) => figuresOf(markup)).filter((x) => x.html.includes(`data-diagram="${id}"`)).map((x) => x.section));
-    fact('diagramsPlaced', sections.size === placements.filter((p) => p.diagram === id).length);
+    fact('diagramsPlaced', sections.size === placements.filter((p) => p.diagram === id).length + (paired.get(id)?.size ?? 0));
   }
-  for (const k of ['diagramsPlaced', 'diagramsDescribed', 'diagramsFlows', 'diagramsMotion', 'diagramsText', 'diagramsFont', 'spatialSwitch', 'spatialParts', 'spatialView', 'spatialCatalog', 'spatialScene']) assert.ok(k in facts, `the walk measured ${k}`);
+  for (const k of ['diagramsPlaced', 'diagramsDescribed', 'diagramsFlows', 'diagramsMotion', 'diagramsText', 'diagramsFont', 'spatialSwitch', 'spatialParts', 'spatialView', 'spatialCatalog', 'spatialScene', 'revealFlowBesideCode']) assert.ok(k in facts, `the walk measured ${k}`);
 
   // Nothing the studio does admits a run or stores a conversation.
   fact('nothingKept', fake.admissions.length === admissionsBefore && (await app.content.list('workbench')).length === 0);

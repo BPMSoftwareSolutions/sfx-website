@@ -1,0 +1,779 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-event-reliability-v06/contracts/module-lesson.draft.schema.json",
+  "title": "Module I02 lesson content (draft design contract, not admitted)",
+  "description": "data/module-i02.json: the module page text, in the owner's words (plain strings, quoted verbatim) or design copy ({\"authored\": text}). Bounds: arrays a little above the data; strings at most 400 (sourced) or 600 (authored). scripts/render.mjs draws the pages from it; scripts/verify.mjs checks it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "designStatus",
+    "module",
+    "course",
+    "lesson",
+    "title",
+    "path",
+    "caseStudy",
+    "principle",
+    "rule",
+    "sequence",
+    "test",
+    "question",
+    "invariant",
+    "situation",
+    "boundaries",
+    "convergence",
+    "lessons",
+    "scenario",
+    "laboratory",
+    "proof",
+    "evolving",
+    "outcome"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/module-lesson.draft.schema.json"
+    },
+    "designStatus": {
+      "const": "DRAFT_NOT_ADMITTED"
+    },
+    "module": {
+      "type": "string",
+      "pattern": "^I[0-9]{2}$"
+    },
+    "course": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "lesson": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "title": {
+      "$ref": "#/$defs/sourced"
+    },
+    "path": {
+      "$ref": "#/$defs/sourced"
+    },
+    "caseStudy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "study",
+        "text"
+      ],
+      "properties": {
+        "study": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "text": {
+          "$ref": "#/$defs/sourced"
+        }
+      }
+    },
+    "principle": {
+      "$ref": "#/$defs/sourced"
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "scope"
+      ],
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/sourced"
+        },
+        "scope": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/sourced"
+          }
+        }
+      }
+    },
+    "sequence": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "question"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "promise",
+              "contract",
+              "composition",
+              "evidence",
+              "realization",
+              "evolution"
+            ]
+          },
+          "title": {
+            "$ref": "#/$defs/sourced"
+          },
+          "question": {
+            "$ref": "#/$defs/sourced"
+          }
+        }
+      }
+    },
+    "test": {
+      "$ref": "#/$defs/copy"
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "text",
+        "paragraphs"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/sourced"
+        },
+        "text": {
+          "$ref": "#/$defs/sourced"
+        },
+        "paragraphs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/sourced"
+          }
+        }
+      }
+    },
+    "invariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "terms",
+        "paragraphs"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/sourced"
+        },
+        "terms": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/sourced"
+          }
+        },
+        "paragraphs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/sourced"
+          }
+        }
+      }
+    },
+    "situation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "paragraphs",
+        "distinctions",
+        "closing"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/sourced"
+        },
+        "paragraphs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/sourced"
+          }
+        },
+        "distinctions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "term",
+              "text"
+            ],
+            "properties": {
+              "term": {
+                "$ref": "#/$defs/sourced"
+              },
+              "text": {
+                "$ref": "#/$defs/sourced"
+              }
+            }
+          }
+        },
+        "closing": {
+          "$ref": "#/$defs/sourced"
+        }
+      }
+    },
+    "boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "items",
+        "note",
+        "diagram"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/sourced"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "obligation",
+              "dispositions"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              },
+              "name": {
+                "$ref": "#/$defs/sourced"
+              },
+              "obligation": {
+                "$ref": "#/$defs/sourced"
+              },
+              "dispositions": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 6,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/sourced"
+                }
+              }
+            }
+          }
+        },
+        "note": {
+          "$ref": "#/$defs/sourced"
+        },
+        "diagram": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        }
+      }
+    },
+    "convergence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "paragraphs",
+        "diagram"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/sourced"
+        },
+        "paragraphs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/sourced"
+          }
+        },
+        "diagram": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        }
+      }
+    },
+    "lessons": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "stages"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^I02\\.[0-9]$"
+          },
+          "title": {
+            "$ref": "#/$defs/sourced"
+          },
+          "stages": {
+            "type": "array",
+            "minItems": 6,
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "stage",
+                "parts"
+              ],
+              "properties": {
+                "stage": {
+                  "enum": [
+                    "promise",
+                    "contract",
+                    "composition",
+                    "evidence",
+                    "realization",
+                    "evolution"
+                  ]
+                },
+                "parts": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "text"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "paragraph"
+                          },
+                          "text": {
+                            "$ref": "#/$defs/copy"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "label",
+                          "text"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "labeled"
+                          },
+                          "label": {
+                            "enum": [
+                              "Lesson question",
+                              "Scenario obligation",
+                              "What the learner must demonstrate"
+                            ]
+                          },
+                          "text": {
+                            "$ref": "#/$defs/sourced"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "prompt",
+                          "expected"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "exercise"
+                          },
+                          "name": {
+                            "$ref": "#/$defs/sourced"
+                          },
+                          "prompt": {
+                            "$ref": "#/$defs/sourced"
+                          },
+                          "expected": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "items": {
+                              "$ref": "#/$defs/sourced"
+                            }
+                          }
+                        },
+                        "description": "name is optional: only the I02.3 exercises carry one."
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "obligations"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "proof"
+                          },
+                          "obligations": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "uniqueItems": true,
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64,
+                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "title",
+                          "satisfies",
+                          "paragraphs",
+                          "evidence",
+                          "references"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "mechanics"
+                          },
+                          "title": {
+                            "$ref": "#/$defs/copy"
+                          },
+                          "satisfies": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 3,
+                            "uniqueItems": true,
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64,
+                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                            }
+                          },
+                          "paragraphs": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 4,
+                            "items": {
+                              "$ref": "#/$defs/copy"
+                            }
+                          },
+                          "evidence": {
+                            "$ref": "#/$defs/copy"
+                          },
+                          "references": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 5,
+                            "uniqueItems": true,
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64,
+                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "conditions"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "laboratory"
+                          },
+                          "conditions": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": 5,
+                            "uniqueItems": true,
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64,
+                              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "$comment": "Every scenario is taught in all six stages (designs/learning-studio/AUTHORING.md §2), each once, in sequence order. JSON Schema cannot check the order, nor the cross-references (ids that must exist elsewhere: proof obligations, laboratory conditions, references, diagram ids); scripts/verify.mjs checks both."
+          }
+        }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "feature",
+        "name",
+        "steps",
+        "paragraphs"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/sourced"
+        },
+        "feature": {
+          "$ref": "#/$defs/sourced"
+        },
+        "name": {
+          "$ref": "#/$defs/sourced"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "keyword",
+              "text"
+            ],
+            "properties": {
+              "keyword": {
+                "enum": [
+                  "Given",
+                  "When",
+                  "Then",
+                  "And",
+                  "But"
+                ]
+              },
+              "text": {
+                "$ref": "#/$defs/sourced"
+              }
+            }
+          }
+        },
+        "paragraphs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/sourced"
+          }
+        }
+      }
+    },
+    "laboratory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "lede",
+        "paragraphs"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/sourced"
+        },
+        "lede": {
+          "$ref": "#/$defs/sourced"
+        },
+        "paragraphs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/sourced"
+          }
+        }
+      }
+    },
+    "proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "intro",
+        "obligations",
+        "paragraphs"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/sourced"
+        },
+        "intro": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/sourced"
+          }
+        },
+        "obligations": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              },
+              "name": {
+                "$ref": "#/$defs/sourced"
+              },
+              "text": {
+                "$ref": "#/$defs/sourced"
+              }
+            }
+          }
+        },
+        "paragraphs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/sourced"
+          }
+        }
+      }
+    },
+    "evolving": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "paragraphs"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/sourced"
+        },
+        "paragraphs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 7,
+          "items": {
+            "$ref": "#/$defs/sourced"
+          }
+        }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "text",
+        "measure"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/sourced"
+        },
+        "text": {
+          "$ref": "#/$defs/sourced"
+        },
+        "measure": {
+          "$ref": "#/$defs/sourced"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sourced": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "description": "Quoted verbatim from the owner's documents; verify.mjs checks that. Bound 400 (data holds at most 326)."
+    },
+    "copy": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/sourced"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "authored"
+          ],
+          "properties": {
+            "authored": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            }
+          }
+        }
+      ],
+      "description": "Either a verbatim quotation (sourced) or design copy {\"authored\": text}. Bound 600."
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v6.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v7.json",
   "title": "Learning Studio catalog",
   "description": "What the Learning Studio teaches (src/content/workbench-learning-catalog.json; designs/learning-studio v0.9): the principal engineering path; the courses (Spring Bootcamp, with every lesson's investigation (its setup, task and evidence to bring) and the files it reads, each bound to the course's repository, pinned revision, path and qualified content digest; the one interactive lesson as a code review (its pull request, the source sections it quotes by line range, its terms, references, exercises, the two paths it compares with their connection profiles and failure schedules, the code behind each answer, lane and criterion, and the lesson notes its pinned terms carry on their lines); the five courses of lesson briefs (each module with its mechanisms, competencies, what teams gain, the references it uses and its briefs: a question, what to investigate, a counterexample and what to bring back); the investigations the course publishes for its files (Analyze code); the incident clinic's cases with their sources and exercise inputs; the modernization lab; the capstone review; and the planned paths. Declared content: drawn as it is, nothing computed from it but the feedback for an answer a person chose.",
   "$comment": "Nothing here is a learner record: no progress, score, grade or credential. Source text is never copied here: a section or a pinned excerpt names lines of a declared file, read from the retained object its digest names (content/workbench-learning-sources), checked before it is drawn. Digests are resolved from the exact bytes by scripts/learning/retain-sources.mjs. Cross-references (a lesson's sources and every pinned path are declared files, every code reference is declared, an excerpt's lines exist, a lesson note's term stands on its line, an investigation's file is declared and its code is the lesson's or its own) are checked once at startup (src/server/workbench/learning-admin.js). v3 (designs/learning-studio v0.8 and v0.9): course.analyses, the investigations Analyze code draws for a file, and lesson.context, the lesson notes the code tooltips show on the lesson file's lines. v4 (diagrams, designs/sidefx-learning-studio-enterprise-v04): a module, the lesson and the lab name the teaching diagram they place by id (and, for the lesson, the flows it offers); the loader checks each exists. v5 (designs/sidefx-learning-studio-enterprise-v04): course becomes courses, each with a maturity: the one interactive-lesson course (Spring Bootcamp, as before) and briefs courses, whose modules declare their briefs (an instructional obligation, never a lesson), the published references they use by id (content/workbench-learning-references) and the teaching diagram they place. A briefs course declares its worked labs (labs, sharedLabs) empty until the labs are written. Every course names its sidebar title and glyph. v6 (designs/sidefx-learning-studio-enterprise-v04, the worked labs): a briefs course's labs and sharedLabs may name up to four worked labs each.",
@@ -1244,7 +1244,8 @@
             "compare",
             "explain",
             "check",
-            "code"
+            "code",
+            "diagram"
           ],
           "properties": {
             "id": {
@@ -1743,7 +1744,7 @@
                   "$comment": "The diagram's flows the lesson offers, in order; the first is picked."
                 }
               },
-              "$comment": "The teaching diagram the lesson's Explore tab offers in a closed Reveal flow, and the flows of it the lesson offers (a module's diagram shows the flow of each of its lessons)."
+              "$comment": "The teaching diagram the lesson's Explore tab offers in a closed Reveal flow, and the flows of it the lesson offers (a module's diagram shows the flow of each of its lessons). Required: every Reveal code the lesson draws has a Reveal flow beside it that opens this diagram, at the first of its flows (the owner, 2026-11-20: no Reveal code without a Reveal flow)."
             }
           }
         },

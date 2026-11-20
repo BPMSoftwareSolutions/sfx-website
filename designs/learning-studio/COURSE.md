@@ -69,13 +69,13 @@ For experienced backend and platform engineers. Refresh your Java syntax as need
 
 ## Teaching format
 
-Start with a code-review claim, an operational constraint or a disputed observation. Give the learner pinned code, a realistic input and the mechanism that makes the outcome worth predicting. Ask for a trace, counterexample, test result or review decision that could be wrong. An explanation should say where the guarantee comes from, which assumption matters and what the cited evidence leaves unproven.
+Follow the [authoring standard](AUTHORING.md): open with the governing invariant and the business promise, then the scenarios and their evidence, then the code that realizes them. At execution realization, give the learner pinned code, a realistic input and the mechanism that makes the outcome worth predicting. Ask for a trace, counterexample, test result or review decision that could be wrong. An explanation should say where the guarantee comes from, which assumption matters and what the cited evidence leaves unproven.
 
 The [course](course.html) links all 36 investigations to their source and names the evidence to bring. Use the interactive cycle **Inspect → Predict → Compare/Test → Explain → Assess → Reinforce** for the worked lab. Definitions help the learner read the code. Assessment uses attributable attempts and a rubric.
 
 Course references open the pinned source in Learning Studio. The language profile determines token colors and indentation using the Workbench's monospace typography. Keep the original line numbers and whitespace, mark the cited line, and keep the path and revision visible. Documents use the Workbench's readable content layout. Editor highlighting describes syntax. A highlighted type name does not establish its runtime binding.
 
-Pair code-backed reasoning with a collapsed **Reveal code** control. Give each answer or comparison lane the lines that support its own claim, then name what to look for in the excerpt. Keep the learner on the page with their draft or answer in place. Use pinned line references for repository code and label proposed refactors or test fragments at the point of reading.
+Pair code-backed reasoning with a collapsed **Reveal code** control and, beside it, a **Reveal flow** that opens the section's diagram at its path. Give each answer or comparison lane the lines that support its own claim, then name what to look for in the excerpt. Keep the learner on the page with their draft or answer in place. Use pinned line references for repository code and label proposed refactors or test fragments at the point of reading.
 
 ## Full module and lesson map
 

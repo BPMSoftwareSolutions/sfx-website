@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-event-reliability-v06/contracts/review.draft.schema.json",
+  "title": "Module I02 redesign: the review page's words (draft design contract, not admitted)",
+  "description": "data/review.json: the words of the design review page (index.html), which scripts/review.mjs writes after scripts/verify.mjs passes: its title and lede, the screens to try and what to look at on each, what changed, the questions only the owner can settle, the note over the design copy and the cost. Every count, digest, gate and fact on the page comes from view.json and verify.mjs, never from here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "designStatus",
+    "title",
+    "lede",
+    "try",
+    "changed",
+    "questions",
+    "copyNote",
+    "cost"
+  ],
+  "$defs": {
+    "line": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 420
+    },
+    "titled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "items"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "../contracts/review.draft.schema.json"
+    },
+    "designStatus": {
+      "const": "DRAFT_NOT_ADMITTED"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "lede": {
+      "$ref": "#/$defs/line"
+    },
+    "try": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "screens"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "screens": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "file",
+              "look"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "file": {
+                "enum": [
+                  "course-enterprise-integration-security.html",
+                  "module-i02.html",
+                  "laboratory-i02.html"
+                ]
+              },
+              "hash": {
+                "type": "string",
+                "pattern": "^#[A-Za-z][A-Za-z0-9-]*$"
+              },
+              "look": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 6,
+                "items": {
+                  "$ref": "#/$defs/line"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "changed": {
+      "$ref": "#/$defs/titled"
+    },
+    "questions": {
+      "$ref": "#/$defs/titled"
+    },
+    "copyNote": {
+      "$ref": "#/$defs/line"
+    },
+    "cost": {
+      "$ref": "#/$defs/titled"
+    }
+  }
+}

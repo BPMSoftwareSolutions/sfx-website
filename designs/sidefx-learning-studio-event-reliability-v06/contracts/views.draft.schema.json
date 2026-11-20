@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-event-reliability-v06/contracts/views.draft.schema.json",
+  "title": "Module views (draft design contract, not admitted)",
+  "description": "data/views.json: the three depths at which the module is seen. The responsibility view maps the app's diagram (its flows, edges and groups) onto the module's boundaries; verify.mjs checks those ids exist in the app's diagram file and in meanings.json. scripts/render.mjs draws the pages from it; scripts/verify.mjs checks it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "designStatus",
+    "module",
+    "views"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/views.draft.schema.json"
+    },
+    "designStatus": {
+      "const": "DRAFT_NOT_ADMITTED"
+    },
+    "module": {
+      "type": "string",
+      "pattern": "^I[0-9]{2}$"
+    },
+    "views": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "word",
+              "explains",
+              "diagram"
+            ],
+            "properties": {
+              "id": {
+                "const": "contract"
+              },
+              "word": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "explains": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "diagram": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "word",
+              "explains",
+              "diagram",
+              "app"
+            ],
+            "properties": {
+              "id": {
+                "const": "responsibility"
+              },
+              "word": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "explains": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "diagram": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              },
+              "app": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "file",
+                  "flows",
+                  "edges",
+                  "groups",
+                  "realizes"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "pattern": "^src/content/[a-z0-9/-]+\\.json$"
+                  },
+                  "flows": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "maxProperties": 6,
+                    "propertyNames": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  },
+                  "edges": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "maxProperties": 12,
+                    "propertyNames": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                    },
+                    "additionalProperties": {
+                      "enum": [
+                        "dependency",
+                        "invocation",
+                        "return",
+                        "cancellation",
+                        "event",
+                        "evidence"
+                      ]
+                    }
+                  },
+                  "groups": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "maxProperties": 6,
+                    "propertyNames": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                    },
+                    "additionalProperties": {
+                      "enum": [
+                        "category",
+                        "process",
+                        "transaction",
+                        "owner"
+                      ]
+                    }
+                  },
+                  "realizes": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "maxProperties": 12,
+                    "propertyNames": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "word",
+              "explains",
+              "lessons"
+            ],
+            "properties": {
+              "id": {
+                "const": "execution"
+              },
+              "word": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "explains": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "lessons": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 6,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^I02\\.[0-9]$"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "../contracts/gates.draft.schema.json",
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "gates": [
+    { "id": "meaning", "word": "Meaning", "condition": "The opening establishes the invariant, business promise, and supported claim.", "kind": "review" },
+    { "id": "scenario-scope", "word": "Scenario scope", "condition": "Each scenario owns one obligation, produces one result, and has an attributable signal.", "kind": "review" },
+    { "id": "composition", "word": "Composition", "condition": "Dependencies and alternative dispositions are expressed outside individual scenario bodies.", "kind": "structural" },
+    { "id": "ownership", "word": "Ownership", "condition": "Every boundary identifies its owner, admitted input, evidence, and applicable policy.", "kind": "structural" },
+    { "id": "diagram-fidelity", "word": "Diagram fidelity", "condition": "The selected execution path includes its actual component relationships and labels their meanings.", "kind": "structural" },
+    { "id": "provenance", "word": "Provenance", "condition": "Source and policy references identify the revision used by the lesson.", "kind": "structural" },
+    { "id": "verification", "word": "Verification", "condition": "Acceptance criteria are observable at the boundary being claimed.", "kind": "structural" },
+    { "id": "assurance", "word": "Assurance", "condition": "Requirements, source findings, test results, formal results, and live observations remain distinguishable.", "kind": "structural" },
+    { "id": "failure-handling", "word": "Failure handling", "condition": "Ambiguous and unsuccessful conditions have governed, visible dispositions.", "kind": "structural" },
+    { "id": "evolution", "word": "Evolution", "condition": "Changes have an explicit qualification and release path.", "kind": "review" }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "../contracts/review.draft.schema.json",
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "title": "Module I02, rebuilt to the authoring standard",
+  "lede": "Design v06, a draft: nothing here is admitted or shipped. Module I02 of Integration & Security, taught governing rule first, scenarios second and mechanics third, as your two documents ask. These are the two pages first: the module lesson and its laboratory, with the course page they open from.",
+  "try": {
+    "title": "Try the two pages",
+    "screens": [
+      {
+        "name": "The module lesson",
+        "file": "module-i02.html",
+        "look": [
+          "The governing rule and the six stages come before anything technical.",
+          "Open I02.2: each stage in turn; the outbox waits, closed, at stage 5 behind a place to explain first.",
+          "Boundaries: the new diagram, each line drawn by what it means (Flat and Spatial).",
+          "Fan-out and convergence: the dot splits four ways and rejoins at reconciliation, in Flat and in Spatial.",
+          "The views: the same scenario flows in the realization view, the app's own diagram."
+        ]
+      },
+      {
+        "name": "The reliability laboratory",
+        "file": "laboratory-i02.html",
+        "look": [
+          "Pick any of the eight conditions; the boundary that decides it lights in the circuit.",
+          "Write a prediction, then open the receipt: nine fields, each with its evidence category.",
+          "Observed disposition says Not run: nothing here claims a run."
+        ]
+      },
+      {
+        "name": "The course page",
+        "file": "course-enterprise-integration-security.html",
+        "hash": "#module-I02",
+        "look": [
+          "The app's own page, with only module I02 changed.",
+          "Its three items are scenario lessons now, linking into the module; the old brief anchors still land.",
+          "The counts say 12 briefs and 3 scenario lessons."
+        ]
+      }
+    ]
+  },
+  "changed": {
+    "title": "What changed",
+    "items": [
+      "The module opens with the governing rule, then teaches each scenario through the six stages; implementation detail waits at execution realization.",
+      "Every sentence of your I02 document is on the page word for word, checked by verify.mjs; the design's own copy is marked and listed below.",
+      "I02.1 to I02.3 keep their ids, so the case study's links still land; they become scenario lessons with exercises whose expected results open in place.",
+      "The old diagram (From Commit to Consumer) is kept, unchanged, as the responsibility view; a new boundaries diagram is the contract view, and both share the scenario flows.",
+      "Every line declares what it means (runtime invocation, event delivery, returned information, evidence reference) and every outline says it is a teaching category.",
+      "A new convergence diagram moves the dot in steps, in both views: a fork sets every branch out together and a join takes them back as one, the governed workflow invariant. Every figure has Flat and Spatial; none is limited to one.",
+      "The laboratory runs the eight conditions as receipts with the standard's evidence categories, and says what passing means.",
+      "The authoring standard is recorded for every agent: designs/learning-studio/AUTHORING.md, with its line in AGENTS.md rule 7 and pointers from COURSE.md and DIAGRAMS.md."
+    ]
+  },
+  "questions": {
+    "title": "Questions only you can settle",
+    "items": [
+      "Voice: your document speaks about the learner in the third person in places (\"The learner identifies…\", \"the learner uses a transactional outbox\"). The writing standard asks for a teammate's voice. I kept your words. Second person instead?",
+      "Your document refers to the original detailed analysis (outbox transactions, inbox processing, acknowledgment ambiguity, snapshots versus incremental events, fault injection). It is not in the repository, so the mechanics are drafted from nine published sources. Send the original if it should be kept as written.",
+      "The document names the learning path Enterprise Integration & Reliability; the module's course is Enterprise Integration & Security. Rename the course, or keep the course's name on the module?",
+      "The Ownership gate is open: each boundary declares its obligation and dispositions but not its owner, admitted input, evidence or policy. Should I draft those for you to correct?",
+      "Each laboratory condition's disposition is my pick from your illustrative vocabulary (for example, an older snapshot arriving late is rejected at consumption). Do they read right?"
+    ]
+  },
+  "copyNote": "Text your documents do not say, written for this design and held as {\"authored\": ...} in the data. It is marked with a dotted underline on the screens.",
+  "cost": {
+    "title": "Cost",
+    "items": [
+      "Zero estate runs and no app change: the render reads the app's own page in-process with fixture data.",
+      "Building: one render (about 3 seconds) and verify.mjs, which is computation only (under a second). One look in Chrome, on these screens, for this design's new visuals.",
+      "Content grows with authored text only: the boundaries, conditions and references are referenced by id, never copied between pages."
+    ]
+  }
+}

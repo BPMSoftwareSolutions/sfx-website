@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "i02-boundaries",
+  "objects": {
+    "customer": "person",
+    "submission": "gate",
+    "publication": "queue",
+    "consumption": "check",
+    "provider": "partner",
+    "settlement": "record",
+    "reconciliation": "job",
+    "status": "dashboard"
+  }
+}

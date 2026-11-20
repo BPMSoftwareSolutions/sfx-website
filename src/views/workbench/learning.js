@@ -302,7 +302,8 @@ const editorPanel = (body) => html`<div class="wb-ls-panel wb-ls-code wb-ls-file
  * activity it came from); or code the lesson authors, labeled, never linked as source. Its terms carry the page's
  * tooltips, and a pinned excerpt of the lesson file its lesson notes.
  * @param {any} d the page's view data (its project and the files it draws) @param {string[]} ids @param {string} context what it is the code for
- * @param {{hints: PageHints, code: Record<string, any>, from?: string}} o the page's tooltips, the code its ids name, and the activity a reader link returns to
+ * @param {{hints: PageHints, code: Record<string, any>, from?: string, flow: (context: string) => unknown}} o the page's tooltips, the code its ids name,
+ *   the activity a reader link returns to, and the page's Reveal flows, one of which stands beside every Reveal code
  */
 function reveal(d, ids, context, o) {
   const R = S;
@@ -328,7 +329,7 @@ function reveal(d, ids, context, o) {
         : editor(fill(C.reveal.excerpt, { file: file.name, first: String(x.first), last: String(x.last) }), sourceLanguage(file.path), fileLines(/** @type {any} */ (file)).slice(x.first - 1, x.last), { first: x.first, notes: x.path === R.lesson.file, hints: o.hints }))}
     </figure>`;
   });
-  return html`<details class="wb-ls-rationale wb-ls-reveal"><summary>${icon('chev-right', 'wb-i-xs')}<span>${C.reveal.label}<span class="visually-hidden"> ${fill(C.reveal.for, { context })}</span></span></summary><div class="wb-ls-reveal-body">${figures}</div></details>`;
+  return html`<details class="wb-ls-rationale wb-ls-reveal"><summary>${icon('chev-right', 'wb-i-xs')}<span>${C.reveal.label}<span class="visually-hidden"> ${fill(C.reveal.for, { context })}</span></span></summary><div class="wb-ls-reveal-body">${figures}</div></details>${o.flow(context)}`;
 }
 
 /**
@@ -477,9 +478,35 @@ const spatialKeys = () => html`<details class="sp-keys"><summary>${SP.keys}</sum
  * A closed "Reveal flow" holding a diagram the catalog places: its figure, behind a disclosure named for what it is for.
  * @param {{diagram: string, flows?: string[]}} placed @param {string} section where it is placed (a stable name) @param {string} context what the disclosure is for, for a reader of the page by its headings
  */
-function flowReveal(placed, section, context) {
+function flowReveal(placed, section, context, share = false) {
   const figure = diagramFigure(placed, section);
-  return html`<details class="dg-reveal" data-flow-reveal data-section="${section}"><summary>${icon('chev-right', 'wb-i-xs')}<span>${G.reveal}<span class="visually-hidden"> ${fill(G.revealFor, { context })}</span></span></summary><div class="dg-reveal-body">${figure}</div></details>`;
+  return html`<details class="dg-reveal" data-flow-reveal data-section="${section}"${share ? html` data-dg-share="${section}"` : ''}><summary>${icon('chev-right', 'wb-i-xs')}<span>${G.reveal}<span class="visually-hidden"> ${fill(G.revealFor, { context })}</span></span></summary><div class="dg-reveal-body">${figure}</div></details>`;
+}
+
+/**
+ * A Reveal flow that shares its page's figure (designs/sidefx-learning-studio-enterprise-v04/DIAGRAMS.md §6): public/js/workbench.js
+ * moves the figure into it when it opens. Without a script it reads the section's path as text, step by step, in the diagram's words.
+ * @param {{diagram: string, flows?: string[]}} placed @param {string} section @param {string} context what the Reveal code beside it is for
+ */
+function sharedReveal(placed, section, context) {
+  const text = /** @type {import('../../policy/learning-diagram.js').LearningDiagram} */ (learningDiagrams.get(placed.diagram)).steps;
+  const flow = /** @type {any} */ (placed.flows ? text.flows.find((f) => f.id === placed.flows?.[0]) : text.flows[0]);
+  return html`<details class="dg-reveal dg-reveal-shared" data-flow-reveal data-section="${section}" data-dg-share="${section}"><summary>${icon('chev-right', 'wb-i-xs')}<span>${G.reveal}<span class="visually-hidden"> ${fill(G.revealFor, { context })}</span></span></summary><div class="dg-reveal-body"><div class="dg-flow-text">${text.flows.length > 1 ? html`<p class="dg-flow-name"><b>${flow.label}</b></p>` : ''}<ol class="dg-flow-steps">${flow.steps.map((/** @type {any} */ s) => html`<li>${fill(G.step, { from: s.from, to: s.to })}${s.label ? html` <span class="dg-muted">(${s.label})</span>` : ''}</li>`)}</ol></div></div></details>`;
+}
+
+/**
+ * The Reveal flow beside every Reveal code of a page (designs/sidefx-learning-studio-enterprise-v04/DIAGRAMS.md §6; the owner,
+ * 2026-11-20: no Reveal code without a Reveal flow): the section's one diagram, as the page's placement declares it, opened at its
+ * path. The first holds the figure, drawn once; every later one shares it.
+ * @param {{diagram: string, flows?: string[]}} placed @param {string} section @returns {(context: string) => unknown}
+ */
+function pairedFlows(placed, section) {
+  let drawn = false;
+  return (context) => {
+    if (drawn) return sharedReveal(placed, section, context);
+    drawn = true;
+    return flowReveal(placed, section, context, true);
+  };
 }
 
 /* ------------------------------------------------------------------ the catalog */
@@ -747,7 +774,9 @@ export function analysisPage(ctx) {
   const W = C.analysis;
   const hints = pageHints();
   /** @param {string[]} ids @param {string} context */
-  const code = (ids, context) => reveal(d, ids, context, { hints, code: { ...R.lesson.code, ...A.code } });
+  const code = (ids, context) => reveal(d, ids, context, { hints, code: { ...R.lesson.code, ...A.code }, flow });
+  // The investigation reads the lesson's file: every Reveal code beside its claims opens the lesson's diagram.
+  const flow = pairedFlows({ diagram: R.lesson.diagram.id, flows: R.lesson.diagram.flows }, 'reveal:analysis');
   /** @param {unknown} title @param {unknown} body @param {unknown} [status] */
   const panel = (title, body, status) => html`<article class="wb-ls-panel wb-ls-stack">${status ? html`<p class="wb-ls-meta">${status}</p>` : ''}<h3>${title}</h3>${body}</article>`;
   /** A claim, what it says and the code behind it. @param {{title: string, text: string, code: string[]}} x @param {unknown} [status] */
@@ -816,7 +845,9 @@ export function lessonPage(ctx) {
   const reader = (path, line) => `${paths.withQuery(paths.learningSource(p.id, R.id, nameOf(path)), { from: d.tab })}${line ? `#L${line}` : ''}`;
   const hints = pageHints();
   /** @param {string[]} ids @param {string} context */
-  const code = (ids, context) => reveal(d, ids, context, { hints, code: L.code, from: d.tab });
+  const code = (ids, context) => reveal(d, ids, context, { hints, code: L.code, from: d.tab, flow });
+  // Every Reveal code on a tab opens the lesson's diagram beside it, at the lesson's own path first.
+  const flow = pairedFlows({ diagram: L.diagram.id, flows: L.diagram.flows }, `reveal:lesson:${L.id}`);
   // The OV3 network's section tabs: a nav of links, the open one current, each a Tab stop with or without a script.
   const tabs = html`<nav class="wbm-tabs wb-ls-tabs" aria-label="${C.lesson.tabsLabel}" data-wb-ls-tabs>${TABS.map(([t, glyph]) => html`<a class="wbm-tab" href="${tabHref(t)}"${t === d.tab ? raw(' aria-current="page"') : ''}>${icon(glyph, 'wb-i-sm')}<span>${tabName(t)}</span></a>`)}</nav>`;
   const header = html`${head('learning', fill(C.kickers.lesson, { course: R.title, lesson: L.id }), L.title, L.lede)}${tabs}`;
@@ -1081,8 +1112,8 @@ export function caseStudyPage(ctx) {
     })}</span>`]))}</div>`, W.providersNote)}
     ${section(W.scenarios, html`<div class="wb-ls-panel wb-ls-stack"><p>${W.scenariosText}</p>
       <div class="wb-ls-stack">${Q.scenarios.map((/** @type {any} */ s, /** @type {number} */ i) => disclosure(s.title, html`<ul class="wb-ls-gherkin">${s.steps.map((/** @type {any} */ x) => html`<li><b>${x.keyword}</b> ${x.text}</li>`)}</ul><p class="wb-ls-meta"><code>@scenario:${s.tag}</code></p>`, { id: `scenario-${s.tag}`, group: 'scenario', open: i === 0 }))}</div>
-      ${flowReveal({ diagram: Q.diagrams.scenarios }, 'case:scenarios', W.scenarios)}
-      ${reveal}</div>`, W.scenariosNote)}
+      ${reveal}
+      ${flowReveal({ diagram: Q.diagrams.scenarios }, 'case:scenarios', W.scenarios)}</div>`, W.scenariosNote)}
     ${section(W.evidence, html`<div class="wb-ls-panel"><dl class="wb-ls-pairs wb-ls-legend">${Object.keys(EVIDENCE).map((kind) => html`<div><dt>${evidenceTag(kind)}</dt><dd>${EVIDENCE[kind].proves}</dd></div>`)}</dl></div>`, W.evidenceNote)}
     ${onward(button(paths.learning(p.id), W.back), '')}`;
   return frame(ctx, { screen: 'case-study', entry: 'catalog', inside: true, glyph: 'ledger', title: Q.title, body });
@@ -1212,8 +1243,10 @@ export function workedLabPage(ctx) {
   const reveals = ({ code = [], references: refs = [] }, context) => {
     if (!code.length && !refs.length) return '';
     const label = code.length && refs.length ? X.revealBoth : code.length ? X.revealCode : X.revealStandard;
-    return html`<details class="wb-ls-rationale wb-ls-reveal"><summary>${icon('chev-right', 'wb-i-xs')}<span>${label}<span class="visually-hidden"> ${fill(C.reveal.for, { context })}</span></span></summary><div class="wb-ls-reveal-body">${code.map(codeFigure)}${refs.map((r) => referenceFigure(r))}</div></details>`;
+    return html`<details class="wb-ls-rationale wb-ls-reveal"><summary>${icon('chev-right', 'wb-i-xs')}<span>${label}<span class="visually-hidden"> ${fill(C.reveal.for, { context })}</span></span></summary><div class="wb-ls-reveal-body">${code.map(codeFigure)}${refs.map((r) => referenceFigure(r))}</div></details>${code.length ? flow(context) : ''}`;
   };
+  /** Every Reveal code of the lab opens its diagram beside it. */
+  const flow = pairedFlows({ diagram: lab.diagram }, `reveal:lab:${lab.id}`);
 
   /** What an answer's feedback rests on, by evidence kind. @param {any} a */
   const restsOn = (a) => {

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designs/sidefx-learning-studio-event-reliability-v06/contracts/diagram-extensions.draft.schema.json",
+  "title": "Diagram extension members (draft design contract, not admitted)",
+  "description": "data/diagrams/i02-boundaries.json and i02-convergence.json: the app's diagram contract (contracts/content/workbench-learning-diagram.schema.json) plus three extension members. This schema validates ONLY those: groups[].means (a key of meanings.json groups), edges[].means (a key of meanings.json edges) and flows[].steps (1-12 steps, each 1-6 unique edge-id slugs drawn together). Every other member is left to the app's contract, so additionalProperties stays open here; the three members are stripped before the app's contract is applied. steps is optional per flow (a flow with no simultaneous edges omits it). verify.mjs checks that steps name the flow's own edges. scripts/render.mjs draws the pages from it; scripts/verify.mjs checks it.",
+  "type": "object",
+  "required": [
+    "groups",
+    "edges",
+    "flows"
+  ],
+  "properties": {
+    "groups": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "means"
+        ],
+        "properties": {
+          "means": {
+            "enum": [
+              "category",
+              "process",
+              "transaction",
+              "owner"
+            ]
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "required": [
+          "means"
+        ],
+        "properties": {
+          "means": {
+            "enum": [
+              "dependency",
+              "invocation",
+              "return",
+              "cancellation",
+              "event",
+              "evidence"
+            ]
+          }
+        }
+      }
+    },
+    "flows": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

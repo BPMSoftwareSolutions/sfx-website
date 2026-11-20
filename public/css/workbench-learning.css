@@ -261,6 +261,11 @@
 .dg-reveal[open] > summary .wb-i{transform:rotate(90deg)}
 .dg-reveal > summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .dg-reveal-body{margin-top:8px}
+/* A Reveal flow that shares its page's figure reads its path as text until the figure moves into it (public/js/workbench.js). */
+.dg-reveal-body:has(> .dg-figure) > .dg-flow-text{display:none}
+.dg-reveal-shared .dg-flow-text{display:grid;gap:6px;font-size:13.5px}
+.dg-reveal-shared .dg-flow-text p{margin:0}
+.dg-reveal-shared .dg-flow-steps{margin:0;padding-left:22px;display:grid;gap:3px}
 
 /* The figure: what it is, the flow picker, the drawing, the stop control and the text version. */
 .dg-figure{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;margin:0}

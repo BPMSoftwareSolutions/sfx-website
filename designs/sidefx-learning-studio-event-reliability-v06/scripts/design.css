@@ -1,0 +1,96 @@
+/* Module I02's redesign: the few pieces the Workbench's learning stylesheet has no class for (design draft, never shipped).
+   Only Workbench tokens (public/css/site.css) and the learning stylesheet's sizes. The edge meanings' dashes and the laboratory's
+   condition rules are data, written by scripts/render.mjs into screens/meanings.css and screens/laboratory.css. */
+
+/* Back to the design review, after the OV3 pill. */
+.v6-preview-link{flex:none}
+
+/* Copy this design wrote, as against the owner's words: marked so the review can find it. */
+.v6-authored{text-decoration:underline dotted color-mix(in srgb,var(--accent-2) 55%,transparent);text-underline-offset:3px}
+
+/* The governing rule, first. */
+.v6-rule{border-left:3px solid var(--accent-2)}
+.v6-rule-text{font-size:16px;line-height:1.55;font-weight:600;color:var(--text)}
+.v6-rule p + p{margin-top:8px}
+
+/* The six stages, numbered, in the order a scenario is taught. */
+.v6-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;padding:0;counter-reset:v6}
+.v6-stages li{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.v6-stages b{font-size:13.5px}
+.v6-stages small{color:var(--muted);font-size:12.5px}
+.v6-num{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:6px;border-radius:50%;border:1px solid var(--accent-2);font:600 11px/1 var(--mono);color:var(--accent-light)}
+
+/* On this page. */
+.v6-toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.v6-toc a{color:var(--muted)}
+.v6-toc a:hover{color:var(--text)}
+
+/* Input → Event → Outcome. */
+.v6-formula{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 10px;list-style:none;padding:0}
+.v6-formula li{padding:6px 12px;border:1px solid var(--line-2);border-radius:999px;font-weight:600;font-size:13.5px}
+.v6-formula li + li::before{content:"→";margin:0 10px 0 -2px;color:var(--muted);font-weight:400}
+
+/* The three claims the situation keeps apart. */
+.v6-distinctions{display:grid;gap:4px;list-style:none;padding:0}
+.v6-distinctions b{color:var(--text)}
+
+/* A scenario's stages: a numbered heading, its question, then its parts. */
+.v6-stage{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.v6-stage:first-child{border-top:0;padding-top:0}
+.v6-stage-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:14px}
+.v6-stage-h small{color:var(--muted);font-weight:400;font-size:12.5px}
+.v6-stage-body{display:grid;gap:8px;padding-left:28px}
+.v6-label{display:block;font-size:12.5px;font-weight:600;color:var(--muted)}
+.v6-exercise{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.v6-exercise textarea,.v6-gate textarea,.v6-condition textarea{width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--bg-2);color:var(--text);font:inherit;font-size:13.5px;resize:vertical}
+.v6-gate{display:grid;gap:8px;padding:12px;border:1px dashed var(--line-2);border-radius:10px}
+.v6-mechanics .wb-ls-detail{display:grid;gap:10px}
+.v6-proof{display:grid;gap:4px;list-style:none;padding:0;font-size:13.5px}
+.v6-proof b{color:var(--text)}
+.v6-links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px}
+
+/* A published reference, quoted where the reasoning uses it. */
+.v6-refs{display:grid;gap:8px}
+.v6-ref{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.v6-ref-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.v6-ref blockquote{margin:2px 0;padding:6px 10px;border-left:2px solid var(--accent-2);background:var(--panel-2);border-radius:0 8px 8px 0}
+
+/* What a figure's lines and outlines mean. */
+.v6-legend{display:grid;gap:6px;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.v6-legend ul{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0}
+.v6-legend li{display:flex;align-items:center;gap:6px}
+.v6-legend svg{flex:none;width:36px;height:8px}
+.v6-legend line{stroke:var(--muted);stroke-width:2}
+
+/* The views of the module. */
+.v6-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;padding:0}
+.v6-views li{display:grid;gap:4px;align-content:start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.v6-realizes{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;padding:0;font-size:12.5px;color:var(--muted)}
+
+/* The outcome, as the owner's measure of success. */
+.v6-measure{font-weight:600;color:var(--text)}
+
+/* The laboratory: the circuit, the conditions as links, one receipt at a time. */
+.v6-circuit{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;list-style:none;padding:0;counter-reset:v6c}
+.v6-circuit li{display:grid;gap:3px;align-content:start;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:12.5px;color:var(--muted);transition:border-color .2s,background .2s}
+.v6-circuit b{font-size:13px;color:var(--text)}
+.v6-picks{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0}
+.v6-picks a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted)}
+.v6-picks a:hover{color:var(--text);border-color:var(--line-2)}
+.v6-condition{display:none;gap:10px;padding:14px;border:1px solid var(--line-2);border-radius:12px;scroll-margin-top:72px}
+.v6-receipt-fields{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;gap:0}
+.v6-receipt-fields > div{display:contents}
+.v6-receipt-fields dt,.v6-receipt-fields dd{padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.v6-receipt-fields dt{color:var(--muted);font-weight:600}
+.v6-receipt-fields dd{padding-left:10px}
+.v6-receipt .v6-none{color:var(--muted);font-style:italic}
+.v6-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px;list-style:none;padding:0;font-size:12.5px;color:var(--muted)}
+.v6-categories b{display:block;color:var(--text);font-size:13px}
+
+@media (max-width:900px){
+  .v6-stages,.v6-views,.v6-categories{grid-template-columns:minmax(0,1fr)}
+  .v6-circuit{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .v6-stage-body{padding-left:0}
+  .v6-receipt-fields{grid-template-columns:minmax(0,1fr)}
+  .v6-receipt-fields dd{padding-left:0;border-top:0;padding-top:0}
+}

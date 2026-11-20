@@ -1,0 +1,24 @@
+{
+  "$schema": "../contracts/evidence.draft.schema.json",
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "categories": [
+    { "id": "declared-requirement", "word": "Declared requirement", "establishes": "What the governing contract requires." },
+    { "id": "inspected-source", "word": "Inspected source", "establishes": "What implementation and configuration exist at the identified revision." },
+    { "id": "test-definition", "word": "Test definition", "establishes": "What a test is designed to evaluate." },
+    { "id": "executed-test", "word": "Executed test", "establishes": "What occurred under the specified test conditions." },
+    { "id": "formal-result", "word": "Formal result", "establishes": "What a model establishes under explicit assumptions." },
+    { "id": "observed-execution", "word": "Observed execution", "establishes": "What the identified run recorded at its instrumented boundaries." }
+  ],
+  "receipt": [
+    { "id": "obligation", "word": "Obligation", "category": "declared-requirement" },
+    { "id": "contract", "word": "Contract revision", "category": "declared-requirement" },
+    { "id": "implementation", "word": "Implementation revision", "category": "inspected-source" },
+    { "id": "input", "word": "Input or fixture", "category": "declared-requirement" },
+    { "id": "condition", "word": "Injected condition", "category": "test-definition" },
+    { "id": "observation", "word": "Observation point", "category": "test-definition" },
+    { "id": "expected", "word": "Expected disposition", "category": "declared-requirement" },
+    { "id": "observed", "word": "Observed disposition", "category": "observed-execution" },
+    { "id": "scope", "word": "Scope of the conclusion", "category": "declared-requirement" }
+  ],
+  "success": "The scenario produced the disposition required by its contract under the injected condition, and the evidence supports that conclusion."
+}

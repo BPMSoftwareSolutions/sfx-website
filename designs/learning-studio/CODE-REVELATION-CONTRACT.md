@@ -237,6 +237,6 @@ Use the same renderer for published excerpts, full files, Markdown fences, compa
 
 ## 13. Reveal flow
 
-Diagrams meet [the diagram standard](../sidefx-learning-studio-enterprise-v04/DIAGRAMS.md). A code excerpt never carries one: the excerpt is explained by its note and its term cards.
+Diagrams meet [the diagram standard](../sidefx-learning-studio-enterprise-v04/DIAGRAMS.md). Every **Reveal code** has a **Reveal flow** beside it: the section's one orchestrated diagram, opened at that section's path, drawn once on the page however many reveals share it. The owner, 2026-11-20: “there should be no where in the learning system where there is a "Reveal code" without an accompanied "Reveal flow".”
 
 Each module has one orchestrated diagram of the system its investigations act on, in a closed **Reveal flow** under the module's outcome. Each investigation with a path through that system is a named flow; the learner picks one and the diagram dims what is off its path. Lesson 04.2 shows module 04's diagram with its own path picked first. Where a module's diagram sits, or why it has none, is recorded in [the placements](../sidefx-learning-studio-enterprise-v04/data/diagram-placements.json). The owner, 2026-11-19: “We need orchestration. Like this one should have been one orchestrated diagram.”
