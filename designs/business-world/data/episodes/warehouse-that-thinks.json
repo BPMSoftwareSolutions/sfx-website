@@ -667,7 +667,7 @@
         "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
       },
       "teaches": "contract",
-      "seconds": 19,
+      "seconds": 22,
       "clock": "Mon 08:05",
       "steps": {
         "at": 0.8,
@@ -743,7 +743,7 @@
         },
         {
           "speaker": "maya",
-          "at": 5.88,
+          "at": 6.9,
           "text": {
             "composed": "One hundred new orders. Floor is already moving — let's get them accepted and stocked.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -751,7 +751,7 @@
         },
         {
           "speaker": "priya",
-          "at": 12.48,
+          "at": 14.49,
           "text": {
             "composed": "Order feed is clean, Maya. All hundred are in the WMS.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -782,7 +782,7 @@
         "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
       },
       "teaches": "realization",
-      "seconds": 17,
+      "seconds": 20,
       "clock": "Mon 08:12",
       "steps": {
         "at": 0.8,
@@ -827,7 +827,7 @@
         },
         {
           "speaker": "priya",
-          "at": 7.78,
+          "at": 8.57,
           "text": {
             "composed": "Logging them in. Now I'll start the stock check.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -835,7 +835,7 @@
         },
         {
           "speaker": "maya",
-          "at": 12.1,
+          "at": 13.94,
           "text": {
             "composed": "I see them on my board. Good.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -866,7 +866,7 @@
         "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
       },
       "teaches": "invariant",
-      "seconds": 27,
+      "seconds": 33.5,
       "clock": "Mon 08:20",
       "steps": {
         "at": 0.8,
@@ -924,7 +924,7 @@
         },
         {
           "speaker": "priya",
-          "at": 3.98,
+          "at": 6.77,
           "text": {
             "composed": "Three lines come back out of stock. O-1045 is one of them. I'm routing all three to Maya's board.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -932,7 +932,7 @@
         },
         {
           "speaker": "priya",
-          "at": 12.1,
+          "at": 17.38,
           "text": {
             "composed": "That's the stock results and the exceptions on the control room screen.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -940,7 +940,7 @@
         },
         {
           "speaker": "maya",
-          "at": 17.56,
+          "at": 22.83,
           "text": {
             "composed": "I have them. The three out-of-stock orders go to backorder. I won't ship what isn't on the shelf.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -974,7 +974,7 @@
         "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
       },
       "teaches": "evidence",
-      "seconds": 22,
+      "seconds": 29.5,
       "clock": "Mon 08:28",
       "steps": {
         "at": 0.8,
@@ -1035,7 +1035,7 @@
         },
         {
           "speaker": "jorge",
-          "at": 7.02,
+          "at": 10.5,
           "text": {
             "composed": "Aisle 6, shelf two. Counting now. I count 42.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1043,7 +1043,7 @@
         },
         {
           "speaker": "priya",
-          "at": 11.34,
+          "at": 17.16,
           "text": {
             "composed": "Record matches. That shelf's accuracy goes green on the dashboard.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1051,7 +1051,7 @@
         },
         {
           "speaker": "jorge",
-          "at": 16.04,
+          "at": 23.78,
           "text": {
             "composed": "Forklift's bringing a pallet up for the low lines.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1082,7 +1082,7 @@
         "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
       },
       "teaches": "contract",
-      "seconds": 24.5,
+      "seconds": 28,
       "clock": "Mon 08:35",
       "steps": {
         "at": 0.8,
@@ -1157,7 +1157,7 @@
         },
         {
           "speaker": "maya",
-          "at": 6.64,
+          "at": 7.52,
           "text": {
             "composed": "Fleet screen's up here in the control room — I can see the board lighting up.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1165,7 +1165,7 @@
         },
         {
           "speaker": "priya",
-          "at": 13.62,
+          "at": 13.02,
           "text": {
             "composed": "Assignments sent. AMR-07, AMR-04 and AMR-12 are rolling to the shelves.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1173,7 +1173,7 @@
         },
         {
           "speaker": "jorge",
-          "at": 18.7,
+          "at": 22.52,
           "text": {
             "composed": "I'll take the exception tickets at the packing bench.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1204,7 +1204,7 @@
         "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
       },
       "teaches": "invariant",
-      "seconds": 19,
+      "seconds": 22.5,
       "clock": "Mon 09:30",
       "steps": {
         "at": 0.8,
@@ -1269,7 +1269,7 @@
         },
         {
           "speaker": "priya",
-          "at": 5.88,
+          "at": 7.22,
           "text": {
             "composed": "AMR-12 picked two lines. Its SKU wasn't allocated — it stopped and asked me.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1277,7 +1277,7 @@
         },
         {
           "speaker": "jorge",
-          "at": 12.1,
+          "at": 15.32,
           "text": {
             "composed": "That's the unallocated one. Hold it, don't let it go to packing.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1308,7 +1308,7 @@
         "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
       },
       "teaches": "invariant",
-      "seconds": 15.5,
+      "seconds": 21,
       "clock": "Mon 09:50",
       "steps": {
         "at": 0.8,
@@ -1366,7 +1366,7 @@
         },
         {
           "speaker": "priya",
-          "at": 7.02,
+          "at": 9.05,
           "text": {
             "composed": "Reservation made. That pick can move now.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1374,7 +1374,7 @@
         },
         {
           "speaker": "lena",
-          "at": 10.58,
+          "at": 14.34,
           "text": {
             "composed": "Both benches are clear. Ready to receive.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1408,7 +1408,7 @@
         "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
       },
       "teaches": "composition",
-      "seconds": 28.5,
+      "seconds": 33,
       "clock": "Mon 10:10",
       "steps": {
         "at": 0.8,
@@ -1484,7 +1484,7 @@
         },
         {
           "speaker": "lena",
-          "at": 6.26,
+          "at": 7.37,
           "text": {
             "composed": "Label 3 is out — it confirms back to the WMS.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1492,7 +1492,7 @@
         },
         {
           "speaker": "jorge",
-          "at": 11.34,
+          "at": 12.39,
           "text": {
             "composed": "Station A had a mismatched pick. I've logged it as an exception to the WMS.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1500,7 +1500,7 @@
         },
         {
           "speaker": "priya",
-          "at": 17.94,
+          "at": 19.96,
           "text": {
             "composed": "Exception's on Maya's board. I'll confirm the fix and close it.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1508,7 +1508,7 @@
         },
         {
           "speaker": "maya",
-          "at": 23.02,
+          "at": 26.26,
           "text": {
             "composed": "I see the exception and the resolution. Good.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1542,7 +1542,7 @@
         "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
       },
       "teaches": "evolution",
-      "seconds": 21.5,
+      "seconds": 27,
       "clock": "Mon 11:05",
       "steps": {
         "at": 0.8,
@@ -1613,7 +1613,7 @@
         },
         {
           "speaker": "maya",
-          "at": 7.02,
+          "at": 9.65,
           "text": {
             "composed": "Fleet screen shows it stopped. That one has a 14:00 deadline. Give me the alert on my board.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1621,7 +1621,7 @@
         },
         {
           "speaker": "narrator",
-          "at": 14.76,
+          "at": 18.56,
           "text": {
             "composed": "Order O-1043 is the first followed order to lose its robot.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1655,7 +1655,7 @@
         "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
       },
       "teaches": "composition",
-      "seconds": 21,
+      "seconds": 28.5,
       "clock": "Mon 12:40",
       "steps": {
         "at": 0.8,
@@ -1736,7 +1736,7 @@
         },
         {
           "speaker": "priya",
-          "at": 5.88,
+          "at": 7.89,
           "text": {
             "composed": "It collected O-1043 from AMR-07 and is rolling to packing A.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1744,7 +1744,7 @@
         },
         {
           "speaker": "maya",
-          "at": 10.96,
+          "at": 15.79,
           "text": {
             "composed": "AMR-04 and the forklift are still going, belt's still running. Keep AMR-07 out of service until maintenance signs it off.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1779,7 +1779,7 @@
         "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
       },
       "teaches": "composition",
-      "seconds": 21.5,
+      "seconds": 28.5,
       "clock": "Mon 12:55",
       "steps": {
         "at": 0.8,
@@ -1856,7 +1856,7 @@
         },
         {
           "speaker": "jorge",
-          "at": 6.64,
+          "at": 9.6,
           "text": {
             "composed": "I'm at aisle 4. I've got the bin off AMR-07 and I'm walking it to packing A.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1864,7 +1864,7 @@
         },
         {
           "speaker": "maya",
-          "at": 14,
+          "at": 18.16,
           "text": {
             "composed": "Thank you. AMR-04 and the belt keep running — hold AMR-07 where it is.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1899,7 +1899,7 @@
         "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
       },
       "teaches": "evidence",
-      "seconds": 18,
+      "seconds": 25,
       "clock": "Mon 14:00",
       "steps": {
         "at": 0.8,
@@ -1970,7 +1970,7 @@
         },
         {
           "speaker": "maya",
-          "at": 7.02,
+          "at": 12.44,
           "text": {
             "composed": "No reroute. Log it as delayed. Keep the rest of the floor moving.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -1978,7 +1978,7 @@
         },
         {
           "speaker": "priya",
-          "at": 12.86,
+          "at": 20.03,
           "text": {
             "composed": "Delayed count is up on the dashboard.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -2013,7 +2013,7 @@
         "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
       },
       "teaches": "evidence",
-      "seconds": 13,
+      "seconds": 18,
       "clock": "Mon 16:20",
       "steps": {
         "at": 0.8,
@@ -2074,7 +2074,7 @@
         },
         {
           "speaker": "maya",
-          "at": 6.26,
+          "at": 10.75,
           "text": {
             "composed": "That's the delayed close, then. Not fulfilled on time — late.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -2110,7 +2110,7 @@
         "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
       },
       "teaches": "realization",
-      "seconds": 27,
+      "seconds": 29.5,
       "clock": "Mon 12:20",
       "steps": {
         "at": 0.8,
@@ -2192,7 +2192,7 @@
         },
         {
           "speaker": "derek",
-          "at": 7.02,
+          "at": 7.22,
           "text": {
             "composed": "Door 3 handoff scanned. Carrier has it.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -2200,7 +2200,7 @@
         },
         {
           "speaker": "derek",
-          "at": 10.58,
+          "at": 12.04,
           "text": {
             "composed": "Door 2 handoff scanned. Truck 2 is loaded and pulling out.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -2208,7 +2208,7 @@
         },
         {
           "speaker": "derek",
-          "at": 15.66,
+          "at": 17.93,
           "text": {
             "composed": "Truck 1 is loaded and pulling out of door 3.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -2216,7 +2216,7 @@
         },
         {
           "speaker": "lena",
-          "at": 20.36,
+          "at": 22.21,
           "text": {
             "composed": "O-1043 is boxed and labelled — it's on the belt now.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -2251,7 +2251,7 @@
         "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
       },
       "teaches": "evidence",
-      "seconds": 41.5,
+      "seconds": 52.5,
       "clock": "Mon 16:30",
       "steps": {
         "at": 0.8,
@@ -2321,7 +2321,7 @@
         },
         {
           "speaker": "narrator",
-          "at": 10.82,
+          "at": 11.53,
           "text": {
             "composed": "Three orders are out of stock, including O-1045, which never got an allocation and stays unresolved. One — O-1043 — closes late at 16:20 on the delayed path. Two are still unresolved.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -2329,7 +2329,7 @@
         },
         {
           "speaker": "maya",
-          "at": 23.88,
+          "at": 29.59,
           "text": {
             "composed": "Let me take this in the control room. Ninety-four shipped with proof of handoff. The other six I will not count as fulfilled.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -2337,7 +2337,7 @@
         },
         {
           "speaker": "priya",
-          "at": 33.52,
+          "at": 40.16,
           "text": {
             "composed": "Inventory accuracy is 99.2. Processing time is 505 minutes. Unresolved count is on the board.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -2375,7 +2375,7 @@
         "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
       },
       "teaches": "evidence",
-      "seconds": 20,
+      "seconds": 23,
       "clock": "Mon 16:45",
       "steps": {
         "at": 0.8,
@@ -2424,7 +2424,7 @@
         },
         {
           "speaker": "priya",
-          "at": 6.64,
+          "at": 9.72,
           "text": {
             "composed": "Filed it against the exception list with the shelf count as evidence.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
@@ -2432,7 +2432,7 @@
         },
         {
           "speaker": "maya",
-          "at": 12.1,
+          "at": 14.89,
           "text": {
             "composed": "Then it ships when we restock. Hold it as out of stock, not fulfilled.",
             "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"

@@ -6,6 +6,7 @@
     "idPrefix": "learning-scene-builder.v1:",
     "format": "json",
     "maximumOutputTokens": 6000,
+    "wait": 240,
     "system": [
       "Compose a scene of a capability estate from the person's description, as one JSON object that conforms to the supplied schema.",
       "Name each capability as the description does, with a short lower-case id such as a, b or verify-order. Give each two to five operations in the order it runs them: a short label of at most 24 characters and what it does. Include every operation the description mentions, such as invoke, verify or publish, by that name.",
@@ -20,6 +21,7 @@
     "capability": "ask-system-one",
     "namespace": "sidefx:capabilities",
     "model": "jev-latest",
+    "wait": 150,
     "ask": {
       "call": "How does {consumer} call {provider}, the provider it depends on?",
       "stated": "Does the description say that {consumer} depends on {provider} or invokes it?",

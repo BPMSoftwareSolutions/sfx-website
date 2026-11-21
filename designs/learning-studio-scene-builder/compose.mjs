@@ -1,17 +1,24 @@
 // @ts-check
 // Usage: node designs/learning-studio-scene-builder/compose.mjs <scene-id> ["description"] [--from-record]
 //
-// A description becomes a scene in the 3D estate engineering grammar (estate.mjs): the estate's ask-model composes its plan, System One types
-// every structural fact of that plan, and the scene is assembled and drawn by the estate design's own renderer. Two estate runs, through the
-// installed sfx-api command and the session `sfx login` keeps (estate-cli.mjs): no password is asked for and the session is never shown.
-// What both answered is recorded in data/estate/<scene-id>.json (the description, each run's id, the plan and its digest, System One's
-// answers), and the scene's page is written from that record: estate/<scene-id>.html with estate/estate-data-<scene-id>.js, opened from the
-// files on disk. Without a description, the recorded one is composed again. With --from-record nothing is asked: the page is drawn again from
-// the record, as after a change to the words or to the estate design; a record whose answers were given to other questions is refused.
+// A description becomes a scene in the 3D estate engineering grammar (estate.mjs). The plan is made in an agent loop (agent-loop.mjs): the
+// estate's ask-model produces it, the harness holds it to contracts/estate-plan.schema.json and says in sentences, with the JSON path, every
+// way it breaks, and the model mends it in the same conversation until it holds. Then System One types every structural fact of the plan
+// (each run waited on type.wait seconds; a run that gives no answer is asked again as a new run, three in a row stop the work), the scene is
+// assembled and held to the estate design's contracts (estate-assembly, estate-screen) and to its names resolving; whatever fails goes back
+// to the plan's own conversation as findings, and the plan is typed, assembled and checked again, round after round, until the scene holds.
+// A round that changes nothing (the plan comes back the same, or the same findings three rounds running) stops the work. Every call goes
+// through the installed sfx-api command and the session `sfx login` keeps (estate-cli.mjs): no password is asked for and the session is
+// never shown. What was answered is recorded in data/estate/<scene-id>.json (the description, every ask-model turn and System One run by id,
+// the plan and its digest, the scene's rounds, System One's answers), and the page is written from that record: estate/<scene-id>.html with
+// estate/estate-data-<scene-id>.js, opened from the files on disk.
+// Flags: without a description, the recorded one is composed again. --from-record asks nothing: the page is drawn again from the record,
+// as after a change to the words or to the estate design; a record whose answers were given to other questions is refused.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
+import { agent, askModel } from './agent-loop.mjs';
 import { observe } from './estate-cli.mjs';
 import { LAST, Q, assembleEstate, digestOf, estateVocabulary, planRequest, typeRequest, unresolved } from './estate.mjs';
 
@@ -46,39 +53,90 @@ if (fromRecord) {
   const description = (given ?? (fs.existsSync(recordFile) ? readJson(recordFile).description : '')).replace(/\r\n?/g, '\n').trim();
   if (!description) stop(`No description: give one, or compose ${id} first.`);
 
-  // 1. ask-model composes the plan.
+  // 1. The plan, an agent loop: ask-model produces it, the harness holds it to the plan's contract, the model mends what is found.
   const C = vocab.questions.compose;
-  const composed = await observe(C.capability, C.namespace, planRequest(description, vocab));
-  const o = composed.outcome;
-  const plan = o?.normalizedResponse?.structuredValue;
-  if (composed.code !== 0 || !composed.run || o?.disposition !== 'MODEL_RESPONSE_OBTAINED' || !plan) {
-    stop(`ask-model did not compose a plan (exit ${composed.code}${composed.run ? `, run ${composed.run}` : ''}${o?.disposition ? `, ${o.disposition}` : ''}).\n${composed.err.slice(0, 1200)}`);
-  }
-  check('https://www.sidefx.io/designs/learning-studio-scene-builder/estate-plan.draft.schema.json', plan, `The plan of ask-model run ${composed.run}`);
-  console.log(`ask-model     run ${composed.run}, ${o.resolvedProvider}, ${composed.seconds}s, ${o.usage?.inputTokens} tokens in, ${o.usage?.outputTokens} out`);
-
-  // 2. System One types every structural fact of it.
   const T = vocab.questions.type;
-  const typing = typeRequest(description, plan, vocab);
-  const typed = await observe(T.capability, T.namespace, typing);
-  const t = typed.outcome;
-  if (typed.code !== 0 || !typed.run || t?.status !== 'ANSWERED') {
-    stop(`System One did not answer (exit ${typed.code}${typed.run ? `, run ${typed.run}` : ''}${t?.status ? `, ${t.status}` : ''}).\n${(t?.detail ? JSON.stringify(t.detail) : typed.err).slice(0, 1200)}`);
-  }
-  console.log(`System One    run ${typed.run}, ${t.model}, ${typed.seconds}s, ${Object.keys(typing.questions).length} questions, ${t.usage?.input_tokens} tokens in, ${t.usage?.output_tokens} out`);
+  const planCheck = /** @type {any} */ (ajv.getSchema('https://www.sidefx.io/designs/learning-studio-scene-builder/estate-plan.draft.schema.json'));
+  const shorten = (/** @type {string} */ f) => (f.length > 600 ? `${f.slice(0, 600)}…` : f);
+  const contractFindings = (/** @type {any} */ validate, /** @type {string} */ what) => validate.errors.slice(0, 16).map((/** @type {any} */ e) =>
+    `${what} breaks its contract at ${e.instancePath || '(root)'}: ${e.message}${e.params?.allowedValues ? ` (${e.params.allowedValues.join(', ')})` : ''}${e.params?.additionalProperty ? ` (${e.params.additionalProperty})` : ''}.`);
+  const validatePlan = (/** @type {any} */ v) => (planCheck(v) ? [] : contractFindings(planCheck, 'The plan'));
+  const asking = askModel(C.capability, C.namespace, { wait: C.wait });
+  /** @type {any} */
+  let lastTurn = null;
+  const ask = async (/** @type {any} */ request) => { const turn = await asking(request); if (!turn.timedOut) lastTurn = turn; return turn; };
+  const planner = agent({ name: 'plan', request: planRequest(description, vocab), validate: validatePlan, ask, log: (line) => console.log(`ask-model     ${line}`) });
+
+  /** System One types every structural fact; a run that gives no answer is asked again as a new run, three in a row stop the work. */
+  const systemOneRuns = /** @type {string[]} */ ([]);
+  const typePlan = async (/** @type {any} */ plan) => {
+    const typing = typeRequest(description, plan, vocab);
+    for (let tries = 1; ; tries++) {
+      const typed = await observe(T.capability, T.namespace, typing, { wait: T.wait });
+      if (typed.run) systemOneRuns.push(typed.run);
+      const t = typed.outcome;
+      if (typed.code === 0 && typed.run && t?.status === 'ANSWERED') {
+        console.log(`System One    run ${typed.run}, ${t.model}, ${typed.seconds}s, ${Object.keys(typing.questions).length} questions, ${t.usage?.input_tokens} tokens in, ${t.usage?.output_tokens} out`);
+        return { typing, typed, t };
+      }
+      const why = typed.timedOut ? `no answer in ${T.wait}s` : `no answer (exit ${typed.code}${t?.status ? `, ${t.status}` : ''})`;
+      if (tries >= 3) stop(`System One gave ${why} three times in a row${typed.run ? ` (last run ${typed.run})` : ''}.\n${(t?.detail ? JSON.stringify(t.detail) : typed.err).slice(0, 800)}`);
+      console.log(`System One    ${why}${typed.run ? ` (run ${typed.run})` : ''}; asking again`);
+    }
+  };
   /** @param {any} a */
   const kept = (a) => (a.type === 'noul' ? { type: 'noul', noul: a.noul } : {
     type: a.type, choice: a.choice, ...(a.confidence !== undefined ? { confidence: a.confidence } : {}),
     probabilities: Object.fromEntries(Object.entries(/** @type {Record<string, number>} */ (a.probabilities ?? { [a.choice]: 1 })).sort((x, y) => y[1] - x[1]).slice(0, 5)),
   });
+
+  const { makeAjv } = await import(pathToFileURL(path.join(root, 'designs/3d-estate-engineering/scripts/approval.mjs')).href);
+  const estateContracts = makeAjv();
+  /** What breaks in the finished scene, as sentences about the plan that made it. */
+  const sceneFindings = (/** @type {any} */ plan, /** @type {any} */ answers, /** @type {string} */ composeRun, /** @type {string} */ typeRun) => {
+    try {
+      const { assembly, screen } = assembleEstate({ id, plan, answers, runs: { compose: composeRun, type: typeRun } }, vocab);
+      const found = /** @type {string[]} */ ([]);
+      for (const [schema, value, what] of [['estate-assembly.draft.schema.json', assembly, 'The scene assembled from your plan'], ['estate-screen.draft.schema.json', screen, 'The screen drawn from your plan']]) {
+        const validate = estateContracts.validator(schema);
+        if (!validate(value)) found.push(...contractFindings(validate, what).map((f) => `${f} Change the plan so the scene holds.`));
+      }
+      found.push(...unresolved(assembly, screen, vocab).map((f) => `In the scene made from your plan: ${f}. Change the plan so every name resolves.`));
+      return found;
+    } catch (e) {
+      return [`The scene could not be assembled from your plan: ${/** @type {Error} */ (e).message}. Change the plan so it can.`];
+    }
+  };
+
+  let plan;
+  try { plan = await planner.run(); } catch (e) { stop(/** @type {Error} */ (e).message); }
+  /** @type {{round: number, found: string[]}[]} */
+  const rounds = [];
+  /** @type {any} */
+  let made;
+  for (let round = 1, same = 0, previous = ''; ; round++) {
+    const now = await typePlan(plan);
+    const answers = Object.fromEntries(Object.entries(now.t.answers).map(([q, a]) => [q, kept(a)]));
+    const composeRun = planner.runs.filter((r) => !r.unanswered).at(-1).run;
+    const found = sceneFindings(plan, answers, composeRun, now.typed.run);
+    rounds.push({ round, found: found.map(shorten) });
+    console.log(`scene         round ${round}: ${found.length ? `${found.length} found` : 'holds'}`);
+    for (const f of found.slice(0, 12)) console.log(`              ${shorten(f).slice(0, 220)}`);
+    if (!found.length) { made = { plan, now, answers, composeRun, turn: lastTurn }; break; }
+    same = JSON.stringify(found) === previous ? same + 1 : 0;
+    previous = JSON.stringify(found);
+    if (same >= 2) stop(`The scene broke the same ${found.length} way(s) three rounds running; the plan is not mending:\n  ${found.join('\n  ')}`);
+    try { plan = await planner.run(found); } catch (e) { stop(/** @type {Error} */ (e).message); }
+  }
   record = {
     $schema: '../../contracts/estate-record.schema.json',
     id,
     description,
-    compose: { run: composed.run, provider: o.resolvedProvider, model: o.resolvedModel, planDigest: digestOf(plan), usage: o.usage },
-    plan,
-    type: { run: typed.run, model: t.model, requestDigest: digestOf(typing), usage: t.usage },
-    answers: Object.fromEntries(Object.entries(t.answers).map(([q, a]) => [q, kept(a)])),
+    compose: { run: made.composeRun, provider: made.turn.provider.split('/')[0], model: made.turn.provider.split('/').slice(1).join('/'), planDigest: digestOf(made.plan), usage: made.turn.usage ?? {}, runs: planner.runs },
+    plan: made.plan,
+    type: { run: made.now.typed.run, model: made.now.t.model, requestDigest: digestOf(made.now.typing), usage: made.now.t.usage, runs: systemOneRuns },
+    scene: rounds,
+    answers: made.answers,
   };
   fs.mkdirSync(path.dirname(recordFile), { recursive: true });
   fs.writeFileSync(recordFile, `${JSON.stringify(record, null, 2)}\n`);

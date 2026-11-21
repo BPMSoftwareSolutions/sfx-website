@@ -21,6 +21,7 @@
 // conversation starts from the kept plan, with what today's rules find in it and what the last review left as its next findings, and the
 // reviews go on from there.
 // Then: BW_EPISODE=<id> node designs/business-world/scripts/check.mjs, film.mjs --voice, render.mjs.
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -121,11 +122,88 @@ async function retained(spec) {
   return { brief, plan, run: planRun, runs: named.map(([station, run]) => ({ station, run })), unresolved: last.gaps ?? [] };
 }
 
+/**
+ * The episode landed in the business world from a record: held to the record's contract and digests, assembled, and written there (its files,
+ * and the places, roles, characters and voices it adds; the description into design-discussion.md once). Returns the assembly.
+ * @param {any} record
+ */
+function land(record) {
+  const recordBad = errorsOf('https://www.sidefx.io/designs/learning-studio-scene-builder/world-record.draft.schema.json', record);
+  if (recordBad.length) stop(`data/world/${id}.json breaks its contract:\n  ${recordBad.join('\n  ')}`);
+  if (digestOf(record.plan) !== record.compose.planDigest) stop(`data/world/${id}.json's plan is not the plan ask-model composed.`);
+  if (digestOf(typeRequest(record.description, record.plan, vocab)) !== record.typeA.requestDigest) stop(`${id} was typed with other questions than today's words ask: compose it again.`);
+  if (digestOf(groundRequest(record.description, record.plan, record.answers[Q.exercise].choice, vocab)) !== record.typeB.requestDigest) stop(`${id} was grounded with other questions than today's words ask: compose it again.`);
+  const out = assembleWorld({ ...record, compose: { run: record.compose.run } }, vocab);
+  console.log(`floor         ${Object.keys(out.lay.cells).length} parts in ${out.lay.rows.length} rows (${out.lay.rows.join(', ')}), ${out.diagram.edges.length} links, ${out.diagram.flows.length} flows`);
+  const write = (/** @type {string} */ rel, /** @type {unknown} */ value) => { fs.mkdirSync(path.dirname(path.join(BW, rel)), { recursive: true }); fs.writeFileSync(path.join(BW, rel), `${JSON.stringify(value, null, 2)}\n`); };
+  write(`data/episodes/${id}.json`, out.episode);
+  write(`data/floors/${id}.json`, out.diagram);
+  write(`data/scenes/${id}.json`, out.scene);
+  write(`data/tabletop/${id}.json`, out.tabletop);
+  /** A list of objects, one to a line, as the business world's own files are laid out. @param {any} doc @param {string[]} lists */
+  const layOut = (doc, lists) => {
+    let text = `${JSON.stringify(doc, null, 2)}\n`;
+    for (const key of lists) {
+      const one = (/** @type {any} */ x) => JSON.stringify(x).replace(/^\{/, '{ ').replace(/\}$/, ' }').replace(/":/g, '": ').replace(/,"/g, ', "');
+      const items = doc[key];
+      const pretty = JSON.stringify(items, null, 2).split('\n').map((l, i) => (i ? `  ${l}` : l)).join('\n');
+      text = text.replace(`"${key}": ${pretty}`, `"${key}": [\n${items.map((/** @type {any} */ x) => `    ${one(x)}`).join(',\n')}\n  ]`);
+    }
+    return text;
+  };
+  const castFile = path.join(BW, 'data/cast.json'), filmFile = path.join(BW, 'data/film.json');
+  const cast = readJson(castFile), film = readJson(filmFile);
+  cast.places = cast.places.filter((/** @type {any} */ p) => !before.places.includes(p.id));
+  cast.roles = cast.roles.filter((/** @type {any} */ r) => !before.roles.includes(r.id));
+  cast.characters = cast.characters.filter((/** @type {any} */ x) => !before.characters.includes(x.id)).map((/** @type {any} */ x) => ({ ...x, episodes: x.episodes.filter((/** @type {string} */ e) => e !== id) }));
+  for (const v of before.voices) delete film.voices[v];
+  cast.places.push(...out.world.places);
+  cast.roles.push(...out.world.roles);
+  cast.characters.push(...out.world.characters);
+  for (const x of cast.characters) if (out.world.existing.includes(x.id) && !x.episodes.includes(id)) x.episodes.push(id);
+  Object.assign(film.voices, out.voices);
+  fs.writeFileSync(castFile, layOut(cast, ['roles', 'places', 'characters']));
+  const filmText = fs.readFileSync(filmFile, 'utf8');
+  const voicesBlock = `"voices": {\n${Object.entries(film.voices).map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v).replace(/^\{/, '{ ').replace(/\}$/, ' }').replace(/":/g, '": ').replace(/,"/g, ', "')}`).join(',\n')}\n  }`;
+  fs.writeFileSync(filmFile, filmText.replace(/"voices": \{[\s\S]*?\n {2}\}/, voicesBlock));
+  fs.writeFileSync(addedFile, `${JSON.stringify({ places: out.world.places.map((/** @type {any} */ p) => p.id), roles: out.world.roles.map((/** @type {any} */ r) => r.id), characters: out.world.characters.map((/** @type {any} */ x) => x.id), voices: Object.keys(out.voices) }, null, 2)}\n`);
+  const discussion = path.join(BW, 'design-discussion.md');
+  if (!fs.readFileSync(discussion, 'utf8').includes(record.description)) {
+    fs.appendFileSync(discussion, `\n---\n\nOn 2026-11-21, to the Scene Builder (designs/learning-studio-scene-builder): “A scene like this:”, with this description, from which the episode ${id} is composed:\n\n${record.description}\n`);
+  }
+  console.log(`wrote         designs/business-world/data/{episodes,floors,scenes,tabletop}/${id}.json; ${out.world.places.length} places, ${out.world.roles.length} roles, ${out.world.characters.length} characters and ${Object.keys(out.voices).length} voices added to the world`);
+  if (out.figuresNeeded.length) fs.writeFileSync(path.join(here, 'data/world', `${id}.figures.json`), `${JSON.stringify(out.figuresNeeded, null, 2)}\n`);
+  return out;
+}
+
+/** The business world's checks that a plan can change, run on the landed episode (and its retained run written): what each finds, as sentences. */
+const EPISODE_CHECKS = ['contracts-hold', 'words-resolve', 'ids-resolve', 'beats-play-the-flow', 'records-follow-simulation', 'decisions-hold-once', 'branches-hold', 'population-holds', 'diagram-lints'];
+function episodeChecks() {
+  const done = spawnSync(process.execPath, [path.join(BW, 'scripts/check.mjs'), '--write', '--only', EPISODE_CHECKS.join(',')], { env: { ...process.env, BW_EPISODE: id }, encoding: 'utf8' });
+  /** @type {string[]} */
+  const found = [];
+  let check = '';
+  for (const line of String(done.stdout).split(/\r?\n/)) {
+    const fail = /^FAIL (\S+)/.exec(line);
+    if (fail) { check = fail[1]; continue; }
+    if (/^ok /.test(line)) { check = ''; continue; }
+    // A figure the world has yet to author is the figures' step, not the plan's.
+    if (check && /^\s{3,}\S/.test(line) && !/\bno object\b|has no object/.test(line)) found.push(`${check}: ${line.trim()}`);
+  }
+  if (done.status !== 0 && !found.length && /Error|crashed/.test(String(done.stdout) + String(done.stderr))) found.push(`the checks crashed: ${String(done.stderr || done.stdout).slice(0, 400)}`);
+  return found;
+}
+
 /** @type {any} */
 let record;
+/** @type {any} */
+let out;
 if (fromRecord) {
   if (!fs.existsSync(recordFile)) stop(`No record for ${id}: compose it first.`);
   record = readJson(recordFile);
+  out = land(record);
+  const found = episodeChecks();
+  if (found.length) console.log(`checks        ${found.length} found in the landed episode:\n  ${found.join('\n  ')}`); else console.log('checks        the landed episode holds');
 } else {
   const description = (descFile ? fs.readFileSync(descFile, 'utf8') : fs.existsSync(recordFile) ? readJson(recordFile).description : '').replace(/\r\n?/g, '\n').trim();
   if (!description) stop(`No description: give one with --description-file, or compose ${id} first.`);
@@ -136,123 +214,80 @@ if (fromRecord) {
   if (fromRuns) kept = { description, ...(await retained(fromRuns)) };
   else if (typingOnly || carryOn) { if (!fs.existsSync(composedFile)) stop(`Nothing composed for ${id} yet: compose it first.`); kept = readJson(composedFile); }
   if (kept && !carryOn) fs.writeFileSync(composedFile, `${JSON.stringify(kept, null, 2)}\n`);
-  const conveyor = async (/** @type {any} */ from) => {
+
   // 1. The conveyor, each station an agent loop (agent-loop.mjs): the model produces JSON, the harness validates it, the model fixes what was
   // found, in one conversation, until it holds. The director's brief; then the plan, held to its contract and world.mjs's rules; then
-  // reviews of the plan against the description, whose gaps go back to the plan's own conversation as its next findings, round after round.
-  // Nothing caps the rounds: a loop stops only when a turn changes nothing, and the reviews when two in a row find no fewer gaps (what they
-  // still find is recorded).
+  // reviews of the plan against the description, whose gaps go back to the plan's own conversation, round after round; what the plan cannot
+  // hold it declines, with why, and the reviews see it. Nothing caps the rounds: a loop stops only when a turn changes nothing, and the
+  // reviews when two in a row find no fewer gaps (what they still find is recorded).
   const C = vocab.questions.compose;
-  const ask = askModel(C.capability, C.namespace);
+  const ask = askModel(C.capability, C.namespace, { wait: C.wait });
   const log = (/** @type {string} */ line) => console.log(`ask-model     ${line}`);
   const loop = async (/** @type {() => Promise<any>} */ go) => { try { return await go(); } catch (e) { return stop(/** @type {Error} */ (e).message); } };
-  const briefer = agent({ name: 'brief', request: briefRequest(description, vocab), validate: (v) => errorsOf(BRIEF, v), ask, log });
-  const brief = from ? from.brief : await loop(() => briefer.run());
   const validatePlan = (/** @type {any} */ v) => { normalize(v); const e = errorsOf(PLAN, v); return e.length ? e : planProblems(v, vocab); };
-  const planner = agent({ name: 'plan', request: planRequest(description, vocab, brief), validate: validatePlan, ask, log, ...(from ? { seed: JSON.stringify(from.plan) } : {}) });
-  let plan;
-  if (from) {
-    const found = [...validatePlan(structuredClone(from.plan)), ...(from.unresolved ?? [])];
-    console.log(`continuing from the kept plan: ${found.length} to mend`);
-    plan = found.length ? await loop(() => planner.run(found)) : from.plan;
-  } else plan = await loop(() => planner.run());
+  const briefer = agent({ name: 'brief', request: briefRequest(description, vocab), validate: (v) => errorsOf(BRIEF, v), ask, log });
+  const brief = kept ? kept.brief : await loop(() => briefer.run());
+  const planner = agent({ name: 'plan', request: planRequest(description, vocab, brief), validate: validatePlan, ask, log, ...(kept ? { seed: JSON.stringify(kept.plan) } : {}) });
+  /** @type {any} */
+  let plan = kept ? kept.plan : null;
+  /** @type {string[]} */
+  let unresolved = kept?.unresolved ?? [];
   /** @type {any[]} */
   const reviews = [];
-  /** @type {string[]} */
-  let unresolved = [];
-  for (let found = Infinity, stalled = 0; ;) {
-    const reviewer = agent({ name: 'review', request: reviewRequest(description, brief, plan, vocab), validate: (v) => errorsOf(REVIEW, v), ask, log });
-    const { gaps } = await loop(() => reviewer.run());
-    reviews.push(...reviewer.runs.map((r) => ({ ...r, gaps })));
-    if (!gaps.length) { console.log('the review finds nothing missing'); unresolved = []; break; }
-    console.log(`the review found ${gaps.length}:\n  ${gaps.map((g) => (g.length > 240 ? `${g.slice(0, 240)}…` : g)).join('\n  ')}`);
-    stalled = gaps.length >= found ? stalled + 1 : 0;
-    found = Math.min(found, gaps.length);
-    unresolved = gaps;
-    if (stalled >= 2) { console.log(`two reviews in a row found no fewer gaps; ${gaps.length} stay recorded`); break; }
-    plan = await loop(() => planner.run(gaps));
-  }
-  const made = { description, brief, plan, run: planner.runs.length ? planner.runs[planner.runs.length - 1].run : from.run, runs: [...(from ? from.runs : briefer.runs), ...planner.runs, ...reviews], unresolved };
-  fs.mkdirSync(path.dirname(composedFile), { recursive: true });
-  fs.writeFileSync(composedFile, `${JSON.stringify(made, null, 2)}\n`);
-  return made;
+  const review = async () => {
+    for (let found = Infinity, stalled = 0; ;) {
+      const reviewer = agent({ name: 'review', request: reviewRequest(description, brief, plan, vocab), validate: (v) => errorsOf(REVIEW, v), ask, log });
+      const { gaps } = await loop(() => reviewer.run());
+      reviews.push(...reviewer.runs.map((r) => ({ ...r, gaps })));
+      if (!gaps.length) { console.log('the review finds nothing missing'); unresolved = []; return; }
+      console.log(`the review found ${gaps.length}:\n  ${gaps.map((g) => (g.length > 240 ? `${g.slice(0, 240)}…` : g)).join('\n  ')}`);
+      stalled = gaps.length >= found ? stalled + 1 : 0;
+      found = Math.min(found, gaps.length);
+      unresolved = gaps;
+      if (stalled >= 2) { console.log(`two reviews in a row found no fewer gaps; ${gaps.length} stay recorded`); return; }
+      plan = await loop(() => planner.run(gaps));
+    }
   };
-  const { brief, plan, run: planRun, runs, unresolved } = carryOn ? await conveyor(kept) : kept ?? await conveyor();
-
-  // 2. System One types its structure (run A), then grounds each choice in the lesson the decision's exercise is in (run B).
-  const a = await typed(typeRequest(description, plan, vocab), 'the structure');
-  const b = await typed(groundRequest(description, plan, a.answers[Q.exercise].choice, vocab), 'the grounds');
-  record = {
-    $schema: '../../contracts/world-record.schema.json',
-    id,
-    description,
-    compose: { run: planRun, runs, briefDigest: digestOf(brief), planDigest: digestOf(plan), ...(unresolved.length ? { unresolved } : {}) },
-    brief,
-    plan,
-    typeA: { run: a.run, runs: a.runs, model: a.model, requestDigest: a.requestDigest },
-    typeB: { run: b.run, runs: b.runs, model: b.model, requestDigest: b.requestDigest },
-    answers: { ...a.answers, ...b.answers },
-  };
-  fs.mkdirSync(path.dirname(recordFile), { recursive: true });
-  fs.writeFileSync(recordFile, `${JSON.stringify(record, null, 2)}\n`);
-}
-
-// 3. The record holds: its contract, its plan, and answers given to the questions today's words ask.
-const recordBad = errorsOf('https://www.sidefx.io/designs/learning-studio-scene-builder/world-record.draft.schema.json', record);
-if (recordBad.length) stop(`data/world/${id}.json breaks its contract:\n  ${recordBad.join('\n  ')}`);
-if (digestOf(record.plan) !== record.compose.planDigest) stop(`data/world/${id}.json's plan is not the plan ask-model composed.`);
-if (digestOf(typeRequest(record.description, record.plan, vocab)) !== record.typeA.requestDigest) stop(`${id} was typed with other questions than today's words ask: compose it again.`);
-if (digestOf(groundRequest(record.description, record.plan, record.answers[Q.exercise].choice, vocab)) !== record.typeB.requestDigest) stop(`${id} was grounded with other questions than today's words ask: compose it again.`);
-
-// 4. The episode, assembled.
-const out = assembleWorld({ ...record, compose: { run: record.compose.run } }, vocab);
-console.log(`floor         ${Object.keys(out.lay.cells).length} parts in ${out.lay.rows.length} rows (${out.lay.rows.join(', ')}), ${out.diagram.edges.length} links, ${out.diagram.flows.length} flows`);
-
-// 5. The business world gains the episode's files, its places, roles, characters and voices, and the description as the owner's words.
-const write = (/** @type {string} */ rel, /** @type {unknown} */ value) => { fs.mkdirSync(path.dirname(path.join(BW, rel)), { recursive: true }); fs.writeFileSync(path.join(BW, rel), `${JSON.stringify(value, null, 2)}\n`); };
-write(`data/episodes/${id}.json`, out.episode);
-write(`data/floors/${id}.json`, out.diagram);
-write(`data/scenes/${id}.json`, out.scene);
-write(`data/tabletop/${id}.json`, out.tabletop);
-
-/** A list of objects, one to a line, as the business world's own files are laid out. @param {any} doc @param {string[]} lists */
-const layOut = (doc, lists) => {
-  const inner = JSON.stringify(doc, null, 2).split('\n');
-  let text = `${JSON.stringify(doc, null, 2)}\n`;
-  for (const key of lists) {
-    const one = (/** @type {any} */ x) => JSON.stringify(x).replace(/^\{/, '{ ').replace(/\}$/, ' }').replace(/":/g, '": ').replace(/,"/g, ', "');
-    const items = doc[key];
-    const pretty = JSON.stringify(items, null, 2).split('\n').map((l, i) => (i ? `  ${l}` : l)).join('\n');
-    text = text.replace(`"${key}": ${pretty}`, `"${key}": [\n${items.map((/** @type {any} */ x) => `    ${one(x)}`).join(',\n')}\n  ]`);
+  if (!kept) { plan = await loop(() => planner.run()); await review(); }
+  else if (carryOn) {
+    const found = [...validatePlan(structuredClone(kept.plan)), ...unresolved];
+    console.log(`continuing from the kept plan: ${found.length} to mend`);
+    if (found.length) plan = await loop(() => planner.run(found));
+    await review();
   }
-  void inner;
-  return text;
-};
-const castFile = path.join(BW, 'data/cast.json'), filmFile = path.join(BW, 'data/film.json');
-const cast = readJson(castFile), film = readJson(filmFile);
-cast.places = cast.places.filter((/** @type {any} */ p) => !before.places.includes(p.id));
-cast.roles = cast.roles.filter((/** @type {any} */ r) => !before.roles.includes(r.id));
-cast.characters = cast.characters.filter((/** @type {any} */ c) => !before.characters.includes(c.id)).map((/** @type {any} */ c) => ({ ...c, episodes: c.episodes.filter((/** @type {string} */ e) => e !== id) }));
-for (const v of before.voices) delete film.voices[v];
-cast.places.push(...out.world.places);
-cast.roles.push(...out.world.roles);
-cast.characters.push(...out.world.characters);
-for (const c of cast.characters) if (out.world.existing.includes(c.id) && !c.episodes.includes(id)) c.episodes.push(id);
-Object.assign(film.voices, out.voices);
-fs.writeFileSync(castFile, layOut(cast, ['roles', 'places', 'characters']));
-const filmText = fs.readFileSync(filmFile, 'utf8');
-const voicesBlock = `"voices": {\n${Object.entries(film.voices).map(([k, v]) => `    ${JSON.stringify(k)}: ${JSON.stringify(v).replace(/^\{/, '{ ').replace(/\}$/, ' }').replace(/":/g, '": ').replace(/,"/g, ', "')}`).join(',\n')}\n  }`;
-fs.writeFileSync(filmFile, filmText.replace(/"voices": \{[\s\S]*?\n {2}\}/, voicesBlock));
-fs.writeFileSync(addedFile, `${JSON.stringify({ places: out.world.places.map((/** @type {any} */ p) => p.id), roles: out.world.roles.map((/** @type {any} */ r) => r.id), characters: out.world.characters.map((/** @type {any} */ c) => c.id), voices: Object.keys(out.voices) }, null, 2)}\n`);
 
-const brief = path.join(BW, 'design-discussion.md');
-if (!fs.readFileSync(brief, 'utf8').includes(record.description)) {
-  fs.appendFileSync(brief, `\n---\n\nOn 2026-11-21, to the Scene Builder (designs/learning-studio-scene-builder): “A scene like this:”, with this description, from which the episode ${id} is composed:\n\n${record.description}\n`);
+  // 2. The episode, made and checked in the same loop: System One types the plan (run A) and grounds each choice in the lesson (run B), the
+  // episode is assembled and landed in the business world, and the business world's own checks run on it. What they find goes back to the
+  // plan's conversation, and the plan is typed, landed and checked again, until the episode holds. A round that changes nothing stops it.
+  for (let last = '', same = 0; ;) {
+    const made = { description, brief, plan, run: planner.runs.length ? planner.runs[planner.runs.length - 1].run : kept?.run, runs: [...(kept ? kept.runs : briefer.runs), ...planner.runs, ...reviews], unresolved };
+    fs.mkdirSync(path.dirname(composedFile), { recursive: true });
+    fs.writeFileSync(composedFile, `${JSON.stringify(made, null, 2)}\n`);
+    const a = await typed(typeRequest(description, plan, vocab), 'the structure');
+    const b = await typed(groundRequest(description, plan, a.answers[Q.exercise].choice, vocab), 'the grounds');
+    record = {
+      $schema: '../../contracts/world-record.schema.json',
+      id,
+      description,
+      compose: { run: made.run, runs: made.runs, briefDigest: digestOf(brief), planDigest: digestOf(plan), ...(unresolved.length ? { unresolved } : {}) },
+      brief,
+      plan,
+      typeA: { run: a.run, runs: a.runs, model: a.model, requestDigest: a.requestDigest },
+      typeB: { run: b.run, runs: b.runs, model: b.model, requestDigest: b.requestDigest },
+      answers: { ...a.answers, ...b.answers },
+    };
+    fs.mkdirSync(path.dirname(recordFile), { recursive: true });
+    fs.writeFileSync(recordFile, `${JSON.stringify(record, null, 2)}\n`);
+    out = land(record);
+    const found = episodeChecks();
+    if (!found.length) { console.log('checks        the episode holds'); break; }
+    console.log(`checks        ${found.length} found in the episode:\n  ${found.join('\n  ')}`);
+    same = JSON.stringify(found) === last ? same + 1 : 0;
+    last = JSON.stringify(found);
+    if (same >= 2) stop(`Three rounds found the same in the episode; the plan is not mending it:\n  ${found.join('\n  ')}`);
+    plan = await loop(() => planner.run(found.map((f) => `the finished episode: ${f}`)));
+  }
 }
 
-console.log(`wrote         designs/business-world/data/{episodes,diagrams,scenes,tabletop}/${id}.json; ${out.world.places.length} places, ${out.world.roles.length} roles, ${out.world.characters.length} characters and ${Object.keys(out.voices).length} voices added to the world`);
-if (out.figuresNeeded.length) {
-  fs.writeFileSync(path.join(here, 'data/world', `${id}.figures.json`), `${JSON.stringify(out.figuresNeeded, null, 2)}\n`);
-  stop(`The world has no figure yet for ${out.figuresNeeded.map((/** @type {any} */ f) => `${f.name}, the ${f.role} (${f.object})`).join('; ')}. Their briefs are in data/world/${id}.figures.json: author each in designs/business-world/data/objects/cast.json, then run compose-world.mjs ${id} --from-record.`, 3);
-}
-console.log(`next          BW_EPISODE=${id} node designs/business-world/scripts/check.mjs; FILMCRAFT_CLI=... BW_EPISODE=${id} node designs/business-world/scripts/film.mjs --voice; node designs/business-world/scripts/render.mjs`);
+if (out.figuresNeeded.length) stop(`The world has no figure yet for ${out.figuresNeeded.map((/** @type {any} */ f) => `${f.name}, the ${f.role} (${f.object})`).join('; ')}. Their briefs are in data/world/${id}.figures.json: author each as designs/business-world/data/objects/people/AUTHORING.md says, then run compose-world.mjs ${id} --from-record.`, 3);
+console.log(`next          FILMCRAFT_CLI=... BW_EPISODE=${id} node designs/business-world/scripts/film.mjs --voice; node designs/learning-studio-scene-builder/compose-world.mjs ${id} --from-record (timed from the voices); node designs/business-world/scripts/render.mjs`);

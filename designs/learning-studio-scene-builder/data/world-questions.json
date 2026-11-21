@@ -20,8 +20,10 @@
       "decision: what the main character must decide at that beat, every option the description gives, and for each the beats that follow when it is chosen (whole beats, with every field a beat has) and whether it delays the work. chosen is what the main character decides in the story. The beats after the branch go on from there for every option.",
       "elements: one sentence each on who the story follows, what they are trying to accomplish for someone, the complication, the decision and the evidence that settles it. card: the measure the story ends on, as a fraction: what counts on top, what counts on the bottom, and the policy. debrief: its title and what the next episode decides. draws: what the learner does in interactive training, and what the physical tabletop kit holds. baseline: what the simulation assumes when nothing goes wrong. tokens: the kinds of tabletop token with how many of each.",
       "Write every line as people at work say it: plain, short and specific. The narrator states what the evidence shows, never more.",
-      "Before this, a director wrote a brief of the episode from the description. Compose the plan from the description and keep to the brief."
-    ]
+      "Before this, a director wrote a brief of the episode from the description. Compose the plan from the description and keep to the brief.",
+      "declined: what a review or a check asks of the plan that its fields cannot hold, each with why; none at first."
+    ],
+    "wait": 240
   },
   "type": {
     "capability": "ask-system-one",
@@ -201,6 +203,7 @@
       "People, machines and parts act, and a part also plays when information reaches it; a robot that receives its tasks is a part that travels. Links join parts and carry information only: physical work (robots carrying goods, a forklift moving pallets, parcels riding a conveyor, a truck loaded and leaving) is never a link, it is people, machines and parts moving and acting. Everything the description names belongs in the plan.",
       "The stage already does these for every episode, so never ask the plan for them: clicking any part, person or machine shows what it is responsible for, the links in and out of it and what each means, and what it is doing now; a person or a machine can be followed and the floor walked; the story can be paused, a recovery chosen in training, resumed and replayed. The decision's chosen option is what the main character does in the story, and the learner chooses in training.",
       "Ask only for what the plan's own fields can say, and for nothing the description does not name or need: a person, place or system it does not name is no gap, and one the plan added without the description is a gap to remove.",
+      "The plan's declined list says what it could not hold and why: raise one of those again only when its reason is wrong.",
       "Say each gap so it tells how to mend it. When the plan holds everything, give no gaps."
     ]
   }

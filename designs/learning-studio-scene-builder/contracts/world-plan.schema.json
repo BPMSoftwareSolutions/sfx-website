@@ -23,7 +23,8 @@
     "debrief",
     "draws",
     "baseline",
-    "tokens"
+    "tokens",
+    "declined"
   ],
   "additionalProperties": false,
   "$defs": {
@@ -690,6 +691,26 @@
             "maximum": 40
           },
           "about": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "declined": {
+      "type": "array",
+      "description": "What a review or a check asked of the plan that its fields cannot hold, each with why: the reviews see it and raise one again only when its reason is wrong.",
+      "items": {
+        "type": "object",
+        "required": [
+          "gap",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "gap": {
+            "$ref": "#/$defs/text"
+          },
+          "why": {
             "$ref": "#/$defs/text"
           }
         }

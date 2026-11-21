@@ -54,11 +54,13 @@ export function parseAnswer(text) {
 
 /**
  * One model turn through the estate's ask-model: its run, what it answered (the text, and the value when the estate read it as JSON) and
- * what it cost. A turn the estate could not run at all throws.
- * @param {string} capability @param {string} namespace
+ * what it cost. A turn that gets no answer within the wait (seconds) says timedOut, and the agent asks again as a new run (the estate keeps
+ * the one that hung). A turn the estate could not run at all throws.
+ * @param {string} capability @param {string} namespace @param {{wait?: number}} [options]
  */
-export const askModel = (capability, namespace) => async (/** @type {any} */ request) => {
-  const r = await observe(capability, namespace, request);
+export const askModel = (capability, namespace, options = {}) => async (/** @type {any} */ request) => {
+  const r = await observe(capability, namespace, request, { wait: options.wait });
+  if (r.timedOut) return { timedOut: true, run: r.run, seconds: r.seconds };
   const o = r.outcome;
   const text = o?.normalizedResponse?.text ?? o?.response?.text;
   if (r.code !== 0 || !r.run || !o || (text == null && o?.normalizedResponse?.structuredValue == null)) {
@@ -93,8 +95,17 @@ export function agent({ name, request, validate, ask, log = console.log, seed })
       if (!turns.length) throw new Error(`${name}: nothing to continue`);
       turns[turns.length - 1].findings = more;
     }
-    for (let same = 0, k = 1; ; k++) {
-      const turn = await ask({ ...request, requestId: `${request.requestId}:${turns.length + 1}`, modelRequest: { ...request.modelRequest, interaction: { messages: conversation() } } });
+    for (let same = 0, idle = 0, k = 1; ; k++) {
+      const turn = await ask({ ...request, requestId: `${request.requestId}:${turns.length + 1}:${k}`, modelRequest: { ...request.modelRequest, interaction: { messages: conversation() } } });
+      // No answer within the wait: the same turn is asked again as a new run; three in a row is no progress.
+      if (turn.timedOut) {
+        idle += 1;
+        runs.push({ station: name, run: turn.run, unanswered: true });
+        log(`${name.padEnd(8)} turn ${turns.length + 1}: run ${turn.run ?? '(none)'} gave no answer in ${turn.seconds}s; asking again`);
+        if (idle >= 3) throw new Error(`${name}: three runs in a row gave no answer`);
+        continue;
+      }
+      idle = 0;
       const read = parseAnswer(turn.text);
       const findings = 'error' in read ? [read.error] : validate(read.value);
       runs.push({ station: name, run: turn.run, ...(findings.length ? { found: findings } : {}), ...('mended' in read ? { mended: read.mended } : {}) });
@@ -113,4 +124,4 @@ export function agent({ name, request, validate, ask, log = console.log, seed })
 }
 
 /** What the harness says back to the model about one answer. @param {string[]} findings */
-const findingsText = (findings) => `The harness checked that answer and found:\n- ${findings.join('\n- ')}\nMend every one and answer again with the whole JSON object, keeping everything that already holds.`;
+const findingsText = (findings) => `The harness checked that answer and found:\n- ${findings.join('\n- ')}\nMend every one you can and answer again with the whole JSON object, keeping everything that already holds. When the JSON has a declined list, a finding its fields cannot hold goes there, with why.`;

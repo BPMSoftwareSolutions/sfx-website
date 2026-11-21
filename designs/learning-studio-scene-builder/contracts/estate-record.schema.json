@@ -19,7 +19,23 @@
         "provider": { "type": "string", "minLength": 1, "maxLength": 100 },
         "model": { "type": "string", "minLength": 1, "maxLength": 100 },
         "planDigest": { "$ref": "#/$defs/digest" },
-        "usage": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+        "usage": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "runs": {
+          "type": "array",
+          "description": "Every ask-model turn of the plan agent, in order: its run, and what the harness found in its answer, or that it gave no answer.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["run"],
+            "properties": {
+              "station": { "type": "string", "maxLength": 40 },
+              "run": { "$ref": "#/$defs/run" },
+              "unanswered": { "const": true },
+              "mended": { "type": "string", "maxLength": 200 },
+              "found": { "type": "array", "items": { "type": "string", "maxLength": 1000 } }
+            }
+          }
+        }
       }
     },
     "plan": { "$ref": "https://www.sidefx.io/designs/learning-studio-scene-builder/estate-plan.draft.schema.json" },
@@ -31,8 +47,14 @@
         "run": { "$ref": "#/$defs/run" },
         "model": { "type": "string", "minLength": 1, "maxLength": 100 },
         "requestDigest": { "$ref": "#/$defs/digest" },
-        "usage": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+        "usage": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "runs": { "type": "array", "description": "Every System One run asked for this scene, in order, including those that gave no answer.", "items": { "$ref": "#/$defs/run" } }
       }
+    },
+    "scene": {
+      "type": "array",
+      "description": "What held the finished scene to the estate design's contracts, round by round: the findings sent back to the plan, empty in the round that held.",
+      "items": { "type": "object", "additionalProperties": false, "required": ["round", "found"], "properties": { "round": { "type": "integer", "minimum": 1 }, "found": { "type": "array", "items": { "type": "string", "maxLength": 1000 } } } }
     },
     "answers": {
       "type": "object",

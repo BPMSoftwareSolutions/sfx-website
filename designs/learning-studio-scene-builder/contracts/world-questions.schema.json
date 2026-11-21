@@ -25,7 +25,8 @@
         "idPrefix",
         "format",
         "maximumOutputTokens",
-        "system"
+        "system",
+        "wait"
       ],
       "additionalProperties": false,
       "properties": {
@@ -53,6 +54,12 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "wait": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 630,
+          "description": "Seconds the command waits for one ask-model turn before asking again."
         }
       }
     },
