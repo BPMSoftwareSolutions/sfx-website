@@ -41,12 +41,12 @@ export function worldEdition(B, { training: interactive = false, href, lessonHre
    * @param {string} id @param {string} glyph @param {string} label
    * @param {{pressed?: boolean, glyphOn?: string, labelOn?: string}} [toggle]
    */
-  const control = (id, glyph, label, { pressed, glyphOn, labelOn } = {}) => html`<button type="button" class="wb-icon-btn sp-tool bw-ctl" data-bw-ctl="${id}" aria-label="${label}" title="${label}"${pressed === undefined ? '' : html` aria-pressed="${pressed ? 'true' : 'false'}" data-bw-off="${label}" data-bw-on="${labelOn ?? label}"`}>${glyphOn ? html`${icon(glyph, 'wb-i-sm sp-when-off')}${icon(glyphOn, 'wb-i-sm sp-when-on')}` : icon(glyph, 'wb-i-sm')}</button>`;
+  const control = (id, glyph, label, { pressed, glyphOn, labelOn } = {}) => html`<button type="button" class="wb-icon-btn sp-tool" data-bw-ctl="${id}" aria-label="${label}" title="${label}"${pressed === undefined ? '' : html` aria-pressed="${pressed ? 'true' : 'false'}" data-bw-off="${label}" data-bw-on="${labelOn ?? label}"`}>${glyphOn ? html`${icon(glyph, 'wb-i-sm sp-when-off')}${icon(glyphOn, 'wb-i-sm sp-when-on')}` : icon(glyph, 'wb-i-sm')}</button>`;
 
   /** The walk pad: four buttons that walk the floor as the arrow keys and W, A, S, D do, so a walk needs no keyboard. */
   function walkPad() {
     const K = WORDS.walk;
-    const b = (id) => html`<button type="button" class="wb-icon-btn sp-tool bw-walk-btn" data-bw-stroll="${id}" aria-label="${K[id]}" title="${K[id]}">${icon(ICONS.walk[id], 'wb-i-sm')}</button>`;
+    const b = (id) => html`<button type="button" class="wb-icon-btn sp-tool" data-bw-stroll="${id}" aria-label="${K[id]}" title="${K[id]}">${icon(ICONS.walk[id], 'wb-i-sm')}</button>`;
     return html`<div class="bw-walk" role="group" aria-label="${K.pad}" data-bw-walk>${b('left')}${b('forward')}${b('right')}${b('back')}<span class="bw-walk-hint">${K.hint}</span></div>`;
   }
 
@@ -78,7 +78,7 @@ export function worldEdition(B, { training: interactive = false, href, lessonHre
       return `<g class="bw-badge" data-bw-badge="${c.character}"><circle r="${m.halo}"></circle><text text-anchor="middle" dominant-baseline="central">${html`${[...name][0]}`}</text></g>`;
     }).join('');
     const end = drawn.lastIndexOf('</svg>');
-    return `${drawn.slice(0, end)}<g class="bw-overlay" data-bw-overlay>${dots}${badges}</g>${drawn.slice(end)}`;
+    return `${drawn.slice(0, end)}<g data-bw-overlay>${dots}${badges}</g>${drawn.slice(end)}`;
   }
 
 
@@ -92,7 +92,7 @@ export function worldEdition(B, { training: interactive = false, href, lessonHre
     const flowLabel = spec.flows[flowIndex].label;
     return html`<figure class="${'dg-figure bw-figure'}" data-bw-figure data-bw-mode="flat" data-diagram="${spec.id}" data-flow="${String(flow.n)}">
       <figcaption class="dg-cap"><span class="dg-tag">${spec.title}</span><b>${flowLabel}</b><span class="dg-meta">${B.episode.title}</span><span class="sp-switch" role="group" aria-label="${SP.presentation}" data-bw-switch hidden><button type="button" class="sp-opt" data-sp-mode="flat" data-bw-mode-btn="flat" aria-pressed="true">${icon(ICONS.flat)}${SP.flat}</button><button type="button" class="sp-opt" data-sp-mode="spatial" data-bw-mode-btn="spatial" aria-pressed="false">${icon(ICONS.spatial)}${SP.spatial}</button></span></figcaption>
-      <fieldset class="dg-picks bw-picks" hidden><legend>${spec.title}</legend><label class="dg-pick"><input type="radio" class="dg-pick-input" name="${PREFIX}-flow" value="${String(flow.n)}" checked><span>${flowLabel}</span></label></fieldset>
+      <fieldset class="dg-picks" hidden><legend>${spec.title}</legend><label class="dg-pick"><input type="radio" class="dg-pick-input" name="${PREFIX}-flow" value="${String(flow.n)}" checked><span>${flowLabel}</span></label></fieldset>
       ${labels()}
       <div class="dg-frame bw-frame" tabindex="0" role="region" aria-label="${spec.title}" data-bw-frame><div class="sp-stage" data-bw-stage>${raw(flatDrawing(renderDiagram(spec, kit, { idPrefix: PREFIX, scale: kit.theme.page.scale })))}<canvas class="sp-canvas" data-bw-canvas role="img" aria-label="${SP.scene}"></canvas></div>${inspector()}${opsStrip()}${toolbar()}${walkPad()}<p class="bw-caption" data-bw-caption aria-live="polite"></p></div>
       <div class="bw-bar"><span class="bw-clock"><span class="bw-clock-k">${WORDS.player.storyTime}</span> <output data-bw-clock></output></span></div>
@@ -101,7 +101,7 @@ export function worldEdition(B, { training: interactive = false, href, lessonHre
 
   /** The people on stage: each with the role they play and, for a customer, the node they stand in for. */
   function onStage() {
-    return html`<section class="bw-onstage" aria-label="${WORDS.player.cast}"><h2 class="bw-h">${WORDS.player.cast}</h2><ul class="bw-cast-list" data-bw-cast-list>${B.episode.cast.map((c) => {
+    return html`<section aria-label="${WORDS.player.cast}"><h2 class="bw-h">${WORDS.player.cast}</h2><ul class="bw-cast-list" data-bw-cast-list>${B.episode.cast.map((c) => {
       const ch = characterOf(c.character);
       return html`<li data-bw-cast="${c.character}"><b>${ch.name}</b> <span class="wb-muted">${roleLabel(ch.role)}${c.plays ? html`, ${fill(WORDS.player.plays, { node: nodeLabel.get(c.plays) })}` : ''}</span><span class="bw-cast-about">${ch.about}</span></li>`;
     })}</ul></section>`;
@@ -121,7 +121,7 @@ export function worldEdition(B, { training: interactive = false, href, lessonHre
 
   /** The beats: each with its number, title, the stage of the lesson it teaches and where it starts. A button jumps to it. */
   function beatList() {
-    return html`<section class="bw-beats-panel" aria-label="${WORDS.player.beats}"><h2 class="bw-h">${WORDS.player.beats}</h2><ol class="bw-beats" data-bw-beats>${B.episode.beats.map((b, i) => {
+    return html`<section aria-label="${WORDS.player.beats}"><h2 class="bw-h">${WORDS.player.beats}</h2><ol class="bw-beats" data-bw-beats>${B.episode.beats.map((b, i) => {
       const t = B.timeline.beats[i];
       const branch = branchOf(b.id);
       return html`<li data-bw-beat="${b.id}"${branch ? html` data-bw-branch="${branch.decision.id}:${branch.option.id}"` : ''}${t.skipped ? raw(' data-bw-skipped') : ''}><button type="button" class="bw-beat-btn" data-bw-beat-go="${b.id}"${t.skipped ? raw(' disabled') : ''}><span class="bw-beat-n">${String(i + 1)}</span><span class="bw-beat-body"><b class="bw-beat-title">${b.title}</b><small class="bw-beat-teaches">${WORDS.player.teaches}: ${WORDS.teaches[b.teaches]}</small>${branch ? html`<small class="bw-beat-branch">${fill(WORDS.branch.plays, { option: branch.option.says })}</small>` : ''}</span><span class="bw-beat-time" data-bw-beat-time>${t.skipped ? WORDS.branch.skipped : clockOf(t.start)}</span></button></li>`;
@@ -175,7 +175,7 @@ export function worldEdition(B, { training: interactive = false, href, lessonHre
     return out;
   };
   /** A stage's count as the dashboard draws it: a meter of the population and the number. */
-  const stageRow = (st, n) => html`<li class="bw-ops-stage" data-bw-ops-stage="${st.id}" data-bw-kind="${st.kind}"><span class="bw-ops-label">${st.label}</span><meter class="bw-ops-meter" min="0" max="${String(B.episode.population.size)}" value="${String(n ?? 0)}" data-bw-ops-meter></meter><output class="bw-ops-n" data-bw-ops-n>${n == null ? '' : String(n)}</output></li>`;
+  const stageRow = (st, n) => html`<li class="bw-ops-stage" data-bw-ops-stage="${st.id}" data-bw-kind="${st.kind}"><span>${st.label}</span><meter class="bw-ops-meter" min="0" max="${String(B.episode.population.size)}" value="${String(n ?? 0)}" data-bw-ops-meter></meter><output class="bw-ops-n" data-bw-ops-n>${n == null ? '' : String(n)}</output></li>`;
 
   /** A measure's value in its unit's words, or empty before any beat gives one. */
   const measureWords = (m, v) => (v == null ? '' : fill(WORDS.ops[m.unit], { n: v }));
@@ -211,7 +211,7 @@ export function worldEdition(B, { training: interactive = false, href, lessonHre
       <p class="wb-muted">${O.asOf} <output data-bw-ops-asof>${clock}</output></p>
       <ol class="bw-ops-stages" data-bw-ops-stages>${P.stages.map((st) => stageRow(st, t?.[st.id]))}</ol>
       ${(P.measures ?? []).length ? html`<dl class="bw-ops-measures" data-bw-ops-measures>${P.measures.map((ms) => html`<dt>${ms.label}</dt><dd data-bw-ops-measure="${ms.id}" data-bw-unit="${ms.unit}"><output data-bw-ops-v>${measureWords(ms, measuredAt(0)[ms.id])}</output></dd>`)}</dl>` : ''}
-      <p class="bw-ops-none" data-bw-ops-none${t ? raw(' hidden') : ''}>${O.notYet}</p>
+      <p data-bw-ops-none${t ? raw(' hidden') : ''}>${O.notYet}</p>
       <p class="bw-ops-rule"><b>${O.rule}</b> ${B.episode.elements.obligation.says}</p>
       <h3>${O.evidence}</h3><p class="wb-muted">${O.followedSay}</p>
       <table class="bw-table bw-ops-evidence" data-bw-ops-evidence><thead><tr><th scope="col">${R.request}</th><th scope="col">${R.received}</th><th scope="col">${R.accepted}</th><th scope="col">${R.reconciled}</th><th scope="col">${R.deadline}</th><th scope="col">${R.disposition}</th></tr></thead><tbody>${rows.map((r) => html`<tr data-bw-ops-request="${r.id}"><th scope="row">${requestLabel(r.id)}</th><td data-bw-req="received">${r.received}</td><td data-bw-req="accepted">${r.admitted === 'refused' ? R.refused : r.received}</td><td data-bw-req="reconciled">${r.reconciled ?? R.none}</td><td data-bw-req="deadline">${r.deadline}</td><td data-bw-req="disposition" data-bw-state="${r.state}">${stateWord(r.state)}</td></tr>`)}</tbody></table>
@@ -221,13 +221,13 @@ export function worldEdition(B, { training: interactive = false, href, lessonHre
   /** Every line of the story in order, as text, so the page reads without scripts. */
   function transcript() {
     const lines = B.episode.beats.flatMap((b) => b.lines.map((l) => ({ beat: b.id, ...l })));
-    return html`<section class="bw-transcript-panel" aria-label="${WORDS.player.transcript}"><h2 class="bw-h">${WORDS.player.transcript}</h2><ol class="bw-transcript" data-bw-transcript>${lines.map((l) => html`<li data-bw-line data-bw-beat="${l.beat}" data-bw-speaker="${l.speaker}">${fillHtml(WORDS.player.speakerSays, { speaker: html`<b class="bw-who">${speakerName(l.speaker)}</b>`, text: l.text })}</li>`)}</ol></section>`;
+    return html`<section aria-label="${WORDS.player.transcript}"><h2 class="bw-h">${WORDS.player.transcript}</h2><ol class="bw-transcript" data-bw-transcript>${lines.map((l) => html`<li data-bw-line data-bw-beat="${l.beat}" data-bw-speaker="${l.speaker}">${fillHtml(WORDS.player.speakerSays, { speaker: html`<b class="bw-who">${speakerName(l.speaker)}</b>`, text: l.text })}</li>`)}</ol></section>`;
   }
 
   /** The six parts of the story, each with what it says and the lesson's own words it rests on. */
   function elementsPanel() {
     const keys = ['person', 'objective', 'obligation', 'complication', 'decision', 'evidence'];
-    return html`<section class="bw-elements" aria-labelledby="bw-elements-h" data-bw-elements><h2 class="bw-h" id="bw-elements-h">${WORDS.elements.heading}</h2><ol class="bw-element-list">${keys.map((k) => {
+    return html`<section aria-labelledby="bw-elements-h" data-bw-elements><h2 class="bw-h" id="bw-elements-h">${WORDS.elements.heading}</h2><ol class="bw-element-list">${keys.map((k) => {
       const [word, asks] = elementWords(k);
       const el = B.episode.elements[k];
       return html`<li class="bw-element" data-bw-element="${k}"><h3>${word}</h3><p class="bw-asks">${asks}</p><p class="bw-says">${el.says}</p><div class="bw-from"><b>${WORDS.elements.fromLesson}</b>${el.from.map((t) => html`<blockquote class="bw-quote">${t}</blockquote>`)}</div></li>`;
@@ -254,10 +254,10 @@ export function worldEdition(B, { training: interactive = false, href, lessonHre
 
   /** The lesson's declared conditions the episode names, each with the beats it is in force. */
   function conditionsPanel() {
-    return html`<section class="bw-conditions" aria-labelledby="bw-conditions-h" data-bw-conditions><h2 class="bw-h" id="bw-conditions-h">${WORDS.player.conditionInForce}</h2><ul class="bw-condition-list">${B.episode.conditions.shown.map((id) => {
+    return html`<section aria-labelledby="bw-conditions-h" data-bw-conditions><h2 class="bw-h" id="bw-conditions-h">${WORDS.player.conditionInForce}</h2><ul class="bw-condition-list">${B.episode.conditions.shown.map((id) => {
       const c = B.conditions[id];
       const inBeats = B.episode.beats.filter((b) => (b.conditions ?? []).includes(id));
-      return html`<li class="bw-condition" data-bw-condition="${id}" data-bw-in-beats="${inBeats.map((b) => b.id).join(' ')}"><b>${c.condition}</b><span>${c.observable}</span><small class="wb-muted">${WORDS.player.conditionInForce}: ${inBeats.map((b) => b.title).join(', ')}</small></li>`;
+      return html`<li data-bw-condition="${id}" data-bw-in-beats="${inBeats.map((b) => b.id).join(' ')}"><b>${c.condition}</b><span>${c.observable}</span><small class="wb-muted">${WORDS.player.conditionInForce}: ${inBeats.map((b) => b.title).join(', ')}</small></li>`;
     })}</ul></section>`;
   }
 
@@ -280,7 +280,7 @@ export function worldEdition(B, { training: interactive = false, href, lessonHre
     const T = WORDS.training;
     const beatsOf = (id) => B.episode.beats.filter((b) => (b.decisions ?? []).includes(id));
     return html`<section class="bw-training" aria-labelledby="bw-training-h" data-bw-training><h2 class="bw-h" id="bw-training-h">${T.role}</h2>
-      ${B.episode.decisions.map((d) => html`<fieldset class="bw-decision bw-fieldset" data-bw-decision="${d.id}" data-bw-stops-at="${beatsOf(d.id).map((b) => b.id).join(' ')}">
+      ${B.episode.decisions.map((d) => html`<fieldset class="bw-fieldset" data-bw-decision="${d.id}" data-bw-stops-at="${beatsOf(d.id).map((b) => b.id).join(' ')}">
         <legend>${d.asks}</legend>
         <p class="bw-exercise"><b>${T.exercise}</b> ${d.exercise}${d.prompt !== d.asks ? html`<span class="bw-prompt"> ${d.prompt}</span>` : ''}</p>
         ${d.options.map((o) => html`<div class="bw-option" data-bw-option="${o.id}" data-bw-holds="${o.holds ? 'true' : 'false'}">

@@ -104,7 +104,7 @@ export function renderBuilder(builder) {
   const href = paths.learningSceneBuilder(project.id);
   const ctx = {
     path: href, asset: (/** @type {string} */ asset) => asset, origin: 'http://127.0.0.1',
-    data: { project, nav: { pinned: [], projects: [], groups: [], archivedCount: 0 }, network: { state: 'available' }, builder: { href, ...builder } },
+    data: { project, nav: { pinned: [], projects: [], groups: [], archivedCount: 0 }, network: { state: /** @type {any} */ (contractValidator().getSchema(contractId('workbench/view.schema.json')))?.schema.$defs.networkState.properties.state.enum[0], capability: sceneBuilderPolicy.capabilityId, namespace: sceneBuilderPolicy.namespaceId }, builder: { href, ...builder } },
   };
   return String(renderSceneBuilder(/** @type {any} */ (ctx)));
 }
