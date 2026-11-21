@@ -24,6 +24,8 @@
     { "id": "diagram-lints", "scope": "every-render", "screens": ["episode.html"], "observable": "The proposed revision of R01's diagrams passes the Learning Studio's diagram lint, and its scene names an entity type for each node.", "check": "check.mjs" },
     { "id": "voices-made", "scope": "every-render", "screens": ["all"], "observable": "The episode's voices are made: a clip for every line of every beat, saying its words in the voice data/film.json casts for its speaker, each clip on disk, and the list under its contract.", "check": "check.mjs" },
     { "id": "lines-heard-and-read", "scope": "approved", "screens": ["episode.html", "broadcast.html", "training.html"], "observable": "Playing the story, every line is spoken in its character's voice and shown in the subtitle over the stage, each with its own on and off, remembered for the viewer.", "check": "owner" },
+    { "id": "film-made", "scope": "every-render", "screens": ["all"], "observable": "The episode's film is made with FilmCraft, from its rendered footage, its voices, its captions and its soundtrack, after the episode and its voices last changed, with its caption sidecar beside it.", "check": "check.mjs" },
+    { "id": "film-downloads", "scope": "approved", "screens": ["episode.html", "broadcast.html"], "observable": "Every stage's Download button saves the episode's film: the 3D scene, the voices, the subtitles and the soundtrack, as one MP4.", "check": "owner" },
     { "id": "scripts-hold-no-literals", "scope": "every-render", "screens": ["all"], "observable": "The design's browser scripts hold no colour, no external address and no HTML-building sink, so they could move into public/ as they are.", "check": "check.mjs" }
   ]
 }

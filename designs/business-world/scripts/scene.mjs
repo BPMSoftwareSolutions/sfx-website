@@ -63,6 +63,7 @@ ${people.map((c) => `        <span class="bw-pill bw-pill-cast" data-bw-label="c
         ${step('previous', 'step-back', SP.previous)}<button type="button" class="wb-icon-btn bw-tool" data-bw-step="play" aria-pressed="false" aria-label="${esc(SP.play)}" title="${esc(SP.play)}">${str(icon('play', 'wb-i-sm bw-when-off'))}${str(icon('pause', 'wb-i-sm bw-when-on'))}</button>${step('next', 'step-fwd', SP.next)}${step('restart', 'restart', words.player.restart)}
         <span class="bw-sep" aria-hidden="true"></span>
         ${toggle('captions', 'statement', words.player.captions, W.stage.captions.shown)}${toggle('voice', 'mic', words.player.voice, W.stage.voice.shown)}
+        <a class="wb-icon-btn bw-tool" data-bw-download-film href="${W.film.workdir}/${W.film.export.file}" download aria-label="${esc(words.broadcast.download)}" title="${esc(words.broadcast.download)}">${str(icon('download', 'wb-i-sm'))}</a>
       </div>
       <div class="bw-hud" aria-live="polite">
         <b data-bw-beat></b>

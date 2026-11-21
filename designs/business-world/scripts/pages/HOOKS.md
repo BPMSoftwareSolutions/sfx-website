@@ -39,6 +39,8 @@ The figure starts **Flat and unscripted**, exactly as the Learning Studio's does
 | `button[data-bw-ctl="restart"\|"previous"\|"next"]` | Restart, previous beat, next beat. |
 | `button[data-bw-ctl="captions"]` | Captions on (`aria-pressed="true"` by default). |
 | `button[data-bw-ctl="sound"]` | Sound (`aria-pressed="false"` by default; starting it needs a user gesture). |
+| `button[data-bw-ctl="voice"]` | Voice: the episode's spoken lines (`scripts/voice.js`), on as `stage.voice.shown` says until the viewer chooses. |
+| `a[data-bw-download-film]` | Download the episode: a plain link to the film FilmCraft made (`../film/<film.export.file>`), no script. |
 | `[data-bw-count]` | "Beat {k} of {n}"; `data-bw-count-of` is the pattern (fill `{k}`, `{n}`). Set `textContent`. |
 | `[data-bw-clock]` | The story clock `<output>` ("Tue 10:02"); empty until a beat with a clock plays. |
 | `[data-bw-caption]` | The subtitle (`p`, `aria-live`), inside `[data-bw-frame]` over the stage on every stage page, Flat and Spatial, as `scene.html` shows it. Its text is the line being said ("{speaker}: {text}"); empty hides it (`:empty`). `--bw-lines` (from `stage.captions.lines`) through `style.setProperty`. |

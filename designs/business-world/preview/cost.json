@@ -3,12 +3,12 @@
   "pages": {
     "episode.html": {
       "page": {
-        "raw": 176980,
-        "gzip": 27466
+        "raw": 177271,
+        "gzip": 27537
       },
       "data": {
-        "raw": 84165,
-        "gzip": 17870
+        "raw": 84190,
+        "gzip": 17873
       },
       "loads": {
         "public/css/site.css": {
@@ -68,8 +68,8 @@
           "gzip": 1156
         },
         "designs/business-world/screens/world-data-episode.js": {
-          "raw": 84165,
-          "gzip": 17870
+          "raw": 84190,
+          "gzip": 17873
         },
         "designs/business-world/scripts/story.js": {
           "raw": 5780,
@@ -85,18 +85,18 @@
         }
       },
       "total": {
-        "raw": 799905,
-        "gzip": 175298
+        "raw": 800221,
+        "gzip": 175372
       }
     },
     "live.html": {
       "page": {
-        "raw": 180018,
-        "gzip": 27936
+        "raw": 180309,
+        "gzip": 28004
       },
       "data": {
-        "raw": 84162,
-        "gzip": 17871
+        "raw": 84187,
+        "gzip": 17874
       },
       "loads": {
         "public/css/site.css": {
@@ -156,8 +156,8 @@
           "gzip": 1156
         },
         "designs/business-world/screens/world-data-live.js": {
-          "raw": 84162,
-          "gzip": 17871
+          "raw": 84187,
+          "gzip": 17874
         },
         "designs/business-world/scripts/story.js": {
           "raw": 5780,
@@ -173,18 +173,18 @@
         }
       },
       "total": {
-        "raw": 802940,
-        "gzip": 175769
+        "raw": 803256,
+        "gzip": 175840
       }
     },
     "playback.html": {
       "page": {
-        "raw": 181882,
-        "gzip": 28088
+        "raw": 182173,
+        "gzip": 28161
       },
       "data": {
-        "raw": 84166,
-        "gzip": 17876
+        "raw": 84191,
+        "gzip": 17879
       },
       "loads": {
         "public/css/site.css": {
@@ -244,8 +244,8 @@
           "gzip": 1156
         },
         "designs/business-world/screens/world-data-playback.js": {
-          "raw": 84166,
-          "gzip": 17876
+          "raw": 84191,
+          "gzip": 17879
         },
         "designs/business-world/scripts/story.js": {
           "raw": 5780,
@@ -261,18 +261,18 @@
         }
       },
       "total": {
-        "raw": 804808,
-        "gzip": 175926
+        "raw": 805124,
+        "gzip": 176002
       }
     },
     "simulation.html": {
       "page": {
-        "raw": 180686,
-        "gzip": 28191
+        "raw": 180977,
+        "gzip": 28262
       },
       "data": {
-        "raw": 84168,
-        "gzip": 17873
+        "raw": 84193,
+        "gzip": 17876
       },
       "loads": {
         "public/css/site.css": {
@@ -332,8 +332,8 @@
           "gzip": 1156
         },
         "designs/business-world/screens/world-data-simulation.js": {
-          "raw": 84168,
-          "gzip": 17873
+          "raw": 84193,
+          "gzip": 17876
         },
         "designs/business-world/scripts/story.js": {
           "raw": 5780,
@@ -349,18 +349,18 @@
         }
       },
       "total": {
-        "raw": 803614,
-        "gzip": 176026
+        "raw": 803930,
+        "gzip": 176100
       }
     },
     "training.html": {
       "page": {
-        "raw": 184973,
-        "gzip": 28687
+        "raw": 185264,
+        "gzip": 28756
       },
       "data": {
-        "raw": 84166,
-        "gzip": 17872
+        "raw": 84191,
+        "gzip": 17876
       },
       "loads": {
         "public/css/site.css": {
@@ -420,8 +420,8 @@
           "gzip": 1156
         },
         "designs/business-world/screens/world-data-training.js": {
-          "raw": 84166,
-          "gzip": 17872
+          "raw": 84191,
+          "gzip": 17876
         },
         "designs/business-world/scripts/story.js": {
           "raw": 5780,
@@ -437,18 +437,18 @@
         }
       },
       "total": {
-        "raw": 807899,
-        "gzip": 176521
+        "raw": 808215,
+        "gzip": 176594
       }
     },
     "broadcast.html": {
       "page": {
-        "raw": 180436,
-        "gzip": 28387
+        "raw": 181033,
+        "gzip": 28475
       },
       "data": {
-        "raw": 84167,
-        "gzip": 17873
+        "raw": 84192,
+        "gzip": 17876
       },
       "loads": {
         "public/css/site.css": {
@@ -508,8 +508,8 @@
           "gzip": 1156
         },
         "designs/business-world/screens/world-data-broadcast.js": {
-          "raw": 84167,
-          "gzip": 17873
+          "raw": 84192,
+          "gzip": 17876
         },
         "designs/business-world/scripts/story.js": {
           "raw": 5780,
@@ -525,8 +525,8 @@
         }
       },
       "total": {
-        "raw": 803363,
-        "gzip": 176222
+        "raw": 803985,
+        "gzip": 176313
       }
     },
     "tabletop.html": {
@@ -535,8 +535,8 @@
         "gzip": 19700
       },
       "data": {
-        "raw": 84166,
-        "gzip": 17876
+        "raw": 84191,
+        "gzip": 17879
       },
       "loads": {
         "public/css/site.css": {
@@ -596,8 +596,8 @@
           "gzip": 2389
         },
         "designs/business-world/screens/world-data-tabletop.js": {
-          "raw": 84166,
-          "gzip": 17876
+          "raw": 84191,
+          "gzip": 17879
         },
         "designs/business-world/scripts/kit.js": {
           "raw": 2693,
@@ -605,8 +605,8 @@
         }
       },
       "total": {
-        "raw": 708238,
-        "gzip": 156202
+        "raw": 708263,
+        "gzip": 156205
       }
     },
     "cast.html": {
@@ -615,8 +615,8 @@
         "gzip": 17231
       },
       "data": {
-        "raw": 84162,
-        "gzip": 17871
+        "raw": 84187,
+        "gzip": 17874
       },
       "loads": {
         "public/css/site.css": {
@@ -668,8 +668,8 @@
           "gzip": 9764
         },
         "designs/business-world/screens/world-data-cast.js": {
-          "raw": 84162,
-          "gzip": 17871
+          "raw": 84187,
+          "gzip": 17874
         },
         "designs/business-world/scripts/kit.js": {
           "raw": 2693,
@@ -677,8 +677,8 @@
         }
       },
       "total": {
-        "raw": 688500,
-        "gzip": 150313
+        "raw": 688525,
+        "gzip": 150316
       }
     },
     "course.html": {

@@ -20,7 +20,7 @@
 // burned in and kept as a sidecar for YouTube; the soundtrack under the dialogue; an end card; then the export preset, loudness and file
 // name of data/film.json. Everything is written into designs/business-world/<film.workdir>/.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { DESIGN, loadWorld, resolved, timeline } from './world.mjs';
 
@@ -128,7 +128,7 @@ function card(at, seconds, lines) {
   let clip;
   for (const l of lines) clip = text(at, seconds, l.words, { ...l, clip });
 }
-const imported = (path) => { const r = exec('file.import', { paths: [path] }); return r.items?.[0] ?? r.item; };
+const imported = (path, imageSequence = false) => { const r = exec('file.import', { paths: [path], ...(imageSequence ? { imageSequence: true } : {}) }); return r.items?.[0] ?? r.item; };
 
 // The title card.
 card(0, title, [
@@ -144,11 +144,14 @@ const clips = [];
 for (const [i, b] of E.beats.entries()) {
   const at = storyAt(T.beats[i].start);
   const name = W.broadcast.footage.file.replace('{n}', String(i + 1)).replace('{id}', b.id);
+  // A beat's footage is a recording (beat-<n>-<id>.mp4 or .webm, from the YouTube edition) or a folder of frames (beat-<n>-<id>/, from footage.mjs).
   const file = recorded.find((f) => f === `${name}.mp4` || f === `${name}.webm`);
-  if (file) {
-    const placed = exec('timeline.place', { item: imported(join(footage, file)), track: F.tracks.footage, seconds: at, duration: { seconds: b.seconds }, audio: false });
+  const frames = recorded.includes(name) && statSync(join(footage, name)).isDirectory() ? readdirSync(join(footage, name)).filter((f) => /\.(jpe?g|png)$/i.test(f)).sort() : [];
+  if (file || frames.length) {
+    const item = file ? imported(join(footage, file)) : imported(join(footage, name, frames[0]), true);
+    const placed = exec('timeline.place', { item, track: F.tracks.footage, seconds: at, duration: { seconds: b.seconds }, audio: false });
     clips.push(placed.clips[0]);
-    console.log(`  beat ${i + 1} ${b.id}: ${file}`);
+    console.log(`  beat ${i + 1} ${b.id}: ${file || `${frames.length} frames`}`);
   } else {
     const matte = exec('file.newColorMatte', { color: colour(F.slate.background), seconds: b.seconds });
     const placed = exec('timeline.place', { item: matte.item, track: F.tracks.footage, seconds: at, duration: { seconds: b.seconds } });
@@ -179,16 +182,18 @@ card(title + T.seconds, end, [
 // it has been said; its caption shows while it is said (at least as long as it takes to read).
 const R = F.captions.readingSeconds;
 let free = 0;
-const said = [];
+const said = [], dialogue = [];
 for (const [i, b] of E.beats.entries()) {
   for (const [k, l] of b.lines.entries()) {
     const clip = voices.lines.find((x) => x.beat === b.id && x.k === k);
     const start = Math.max(storyAt(T.beats[i].start + l.at), free);
-    exec('timeline.place', { item: imported(join(DESIGN, clip.file)), track: F.tracks.dialogue, seconds: start });
+    dialogue.push(...exec('timeline.place', { item: imported(join(DESIGN, clip.file)), track: F.tracks.dialogue, seconds: start }).clips);
     free = start + clip.seconds + F.dialogue.gapSeconds;
     said.push({ ...l, beat: b.id, start, seconds: clip.seconds, beatEnd: storyAt(T.beats[i].end), read: Math.min(R.max, Math.max(R.min, l.text.split(/\s+/).length * R.perWord)) });
   }
 }
+// The lines are dialogue, so the music can duck under them.
+exec('essentialSound.setType', { clips: dialogue, type: 'dialogue' }, { optional: true });
 const late = said.filter((l) => l.start + l.seconds > l.beatEnd + 0.01);
 console.log(`  ${said.length} lines placed (${voices.natural ? 'natural' : 'built-in'} voices); ${late.length} run past their beat`);
 for (const l of late) console.log(`    ${l.beat}: ${speakerName(l.speaker)} "${l.text.slice(0, 48)}…" ends ${(l.start + l.seconds - l.beatEnd).toFixed(1)} s after the beat`);
@@ -210,6 +215,7 @@ const wav = footage ? join(footage, W.broadcast.soundtrack.wav.file) : null;
 if (wav && existsSync(wav)) {
   const placed = exec('timeline.place', { item: imported(wav), track: F.tracks.music, seconds: 0, duration: { seconds: filmSeconds } });
   exec('clip.audioGain', { clips: placed.clips, mode: 'set', db: F.music.gainDb }, { optional: true });
+  exec('essentialSound.setType', { clips: placed.clips, type: 'music' }, { optional: true });
   if (F.music.duck) exec('essentialSound.generateDucking', { clips: placed.clips }, { optional: true });
   console.log('  soundtrack placed');
 } else console.log('  no soundtrack.wav in the footage folder: no music');

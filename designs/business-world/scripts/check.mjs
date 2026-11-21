@@ -8,7 +8,7 @@
 // every word against its source, every id against its declaration, the beats against the flow, the records against the simulation,
 // the rigs against the rig rules every Spatial object keeps (test/helpers/rigs.js), the proposed diagrams against the Learning Studio's
 // diagram lint, and the browser scripts against the rules a shipped script keeps. Node only; nothing here starts a server or a browser.
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import Ajv2020Import from 'ajv/dist/2020.js';
@@ -268,6 +268,15 @@ const checks = {
       if (!designHas(l.file)) out.push(`${l.file} is missing`);
     }
     if (list.lines.length !== want.length) out.push(`${list.lines.length} clips for ${want.length} lines`);
+    return out;
+  },
+
+  'film-made'() {
+    const dir = W.film.workdir, file = `${dir}/${W.film.export.file}`, srt = file.replace(/\.[^.]+$/, `.${W.film.export.captionSidecar}`);
+    if (!designHas(file)) return [`${file} is missing: node designs/business-world/scripts/footage.mjs, then node designs/business-world/scripts/film.mjs --footage designs/business-world/${dir}-footage`];
+    const out = [], made = statSync(join(DESIGN, file)).mtimeMs;
+    if (!designHas(srt)) out.push(`${srt} is missing`);
+    for (const input of [`data/episodes/${E.id}.json`, `${W.stage.voice.dir}/${E.id}.json`]) if (designHas(input) && statSync(join(DESIGN, input)).mtimeMs > made) out.push(`${input} changed after the film was made: make it again`);
     return out;
   },
 

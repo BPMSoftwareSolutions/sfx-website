@@ -129,6 +129,51 @@ doc.addEventListener('keydown', (e) => {
 	else if (k === 'Escape' && root.classList.contains('is-expanded')) expand(false);
 });
 
+/* ---------------------------------------------------------------- footage: the clean 3D stage frame by frame (scene.html?render, scripts/footage.mjs)
+ * The same story and the same shots as playing, with no clock: each frame poses everything at its own time, and the camera eases into each
+ * shot from where it stands when the shot begins, over stage.moveMs with the engine's own easing, as it does while the page plays. Labels,
+ * subtitle and controls stay off the frame (the film adds its captions); the page shows the stage alone. */
+if (/[?&]render(&|$)/.test(window.location.search)) {
+	doc.body.classList.add('is-render');
+	const moveSec = S.moveMs / 1000, keys = ['tilt', 'az', 'dist', 'px', 'py'];
+	const apply = (time) => {
+		const i = story.beatAt(time), flow = story.flowState(steps, time);
+		stage.state({ dots: flow.dots, nodes: flow.nodes, lit: flow.lit, current: flow.current, cast: story.castState(i, time - tb[i].start) });
+	};
+	const shotCam = (frame, view) => { const v = S.shots[view]; return frame === 'all' ? stage.wholeAt(v.tilt, v.azimuth) : stage.fitOn(stage.pointsOf(frame), v.tilt, v.azimuth); };
+	const ease = (a, b, k) => { const e = stage.ease(k), c = { target: a.target.map((v, j) => v + (b.target[j] - v) * e) }; for (const key of keys) c[key] = a[key] + (b[key] - a[key]) * e; return c; };
+	const camOf = (shot, time) => (moveSec ? ease(shot.from, shot.to, Math.min(1, Math.max(0, (time - shot.at) / moveSec))) : shot.to);
+	let shots = null;
+	const plan = () => {
+		stage.resize();
+		const list = [];
+		tb.forEach((b, i) => {
+			const own = beats[i].shot, starts = own.frame === 'step' && b.steps.length ? [b.start, ...b.steps.slice(1).map((s) => s.start)] : [b.start];
+			for (const at of starts) {
+				apply(at);
+				const to = shotCam(own.frame === 'step' ? story.stepFrame(b.steps, at) : own.frame, own.view), last = list[list.length - 1];
+				list.push({ at, from: last ? camOf(last, at) : to, to });
+			}
+		});
+		return list;
+	};
+	window.SFXRender = {
+		seconds: T.seconds,
+		beats: tb.map((b, i) => ({ id: beats[i].id, start: b.start, end: b.end })),
+		/* The frame at a story time, as a JPEG data URL at the given quality. */
+		frame(time, quality) {
+			shots = shots || plan();
+			let shot = shots[0];
+			for (const s of shots) if (s.at <= time + 1e-9) shot = s;
+			stage.stop();
+			apply(time);
+			stage.setCamera(camOf(shot, time));
+			stage.render();
+			return canvas.toDataURL('image/jpeg', quality);
+		},
+	};
+}
+
 pressToggles();
 render(true);
 setPlay();

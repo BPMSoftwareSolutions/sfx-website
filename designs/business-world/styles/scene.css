@@ -40,6 +40,13 @@
 .bw-caption[hidden] { display: none; }
 .bw-caption.bw-caption-top { top: 14px; bottom: auto; }
 
+/* Footage (scene.html?render): the stage alone, filling the frame; the film adds its own captions and cards. */
+.bw-scene-page.is-render .bw-scene { padding: 0; }
+.bw-scene-page.is-render .bw-head, .bw-scene-page.is-render .bw-labels, .bw-scene-page.is-render .bw-toolbar, .bw-scene-page.is-render .bw-hud,
+.bw-scene-page.is-render .bw-caption, .bw-scene-page.is-render .bw-hint { display: none; }
+.bw-scene-page.is-render .bw-figure { position: fixed; inset: 0; min-height: 0; }
+.bw-scene-page.is-render .bw-host { border: 0; border-radius: 0; min-height: 0; }
+
 @media (max-width: 640px) {
   .bw-scene { padding: 16px; }
   .bw-toolbar { top: auto; bottom: 10px; right: 50%; transform: translateX(50%); }

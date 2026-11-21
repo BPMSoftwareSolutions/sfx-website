@@ -44,7 +44,7 @@ const tokens = new Map(JSON.parse(readFileSync(join(ROOT, 'designs/tokens.json')
 let now = 0, frames = [];
 const heard = new Set();
 const window = {
-  document, devicePixelRatio: 1, performance: { now: () => now },
+  document, devicePixelRatio: 1, performance: { now: () => now }, location: { search: '' },
   getComputedStyle: () => ({ getPropertyValue: (k) => tokens.get(k) ?? '' }),
   matchMedia: () => ({ matches: false, addEventListener() {} }),
   // The voice's clips: each one made and played is counted, so a line that is never heard fails the run.
