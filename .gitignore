@@ -28,3 +28,5 @@ Thumbs.db
 
 # Claude Code agent worktrees
 /.claude/worktrees/
+*.mp4
+*.mp3
