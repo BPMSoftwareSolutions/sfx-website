@@ -1,0 +1,55 @@
+/* The tabletop kit page: sheets of cards, standees, boards, tokens and pieces, in millimetres (data/tabletop.json print: A4, cardMm 63 x 88,
+ * standeeMm 50 x 90, standeeBaseMm 18). Colours are the design tokens (designs/tokens.json) only. */
+@page { size: A4 portrait; margin: 8mm; }
+
+.tt-sheet {
+	box-sizing: border-box; width: 194mm; margin: 0 auto 8mm; padding: 4mm;
+	display: grid; grid-template-columns: repeat(3, 63mm); grid-auto-rows: 88mm; gap: 2mm; justify-content: center; align-content: start;
+	background: var(--bg-2); border: 1px solid var(--line); border-radius: 4px; color: var(--text);
+	-webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+
+.tt-card {
+	box-sizing: border-box; width: 63mm; height: 88mm; padding: 4mm; overflow: hidden; display: flex; flex-direction: column; gap: 2mm;
+	background: var(--bg); border: 0.3mm solid var(--line-2); border-radius: 3mm; color: var(--text); font-size: 3.2mm; line-height: 1.3;
+	break-inside: avoid; page-break-inside: avoid;
+}
+.tt-card-beat { border-top: 1.2mm solid var(--accent); }
+.tt-card-condition { border-top: 1.2mm solid var(--gold); }
+.tt-card-decision { border-top: 1.2mm solid var(--green); }
+.tt-card-record { border-top: 1.2mm solid var(--accent-2); background: var(--panel-2); }
+.tt-card h2, .tt-card h3 { margin: 0; font-size: 4mm; line-height: 1.2; }
+.tt-card p { margin: 0; color: var(--muted); }
+
+.tt-standee {
+	box-sizing: border-box; width: 50mm; height: calc(90mm + 18mm); padding-bottom: 18mm; display: block;
+	background: var(--bg); border: 0.3mm dashed var(--line-2); break-inside: avoid; page-break-inside: avoid;
+}
+.tt-standee canvas { display: block; width: 50mm; height: 90mm; }
+
+.tt-board {
+	box-sizing: border-box; width: 194mm; margin: 0 auto 8mm; padding: 4mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1mm;
+	background: var(--bg-2); border: 0.3mm solid var(--line-2); color: var(--text); break-inside: avoid; page-break-inside: avoid;
+}
+.tt-board-cell {
+	box-sizing: border-box; min-height: 40mm; padding: 2mm; background: var(--panel); border: 0.3mm solid var(--line); color: var(--muted);
+	font-size: 3mm; break-inside: avoid;
+}
+
+.tt-token {
+	box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 20mm; height: 20mm; margin: 1mm;
+	border: 0.4mm solid var(--accent-2); border-radius: 50%; background: var(--panel-2); color: var(--text); font-size: 2.6mm; text-align: center;
+	break-inside: avoid;
+}
+.tt-piece {
+	box-sizing: border-box; display: inline-block; vertical-align: top; width: 30mm; margin: 1mm; padding: 2mm;
+	background: var(--panel); border: 0.3mm solid var(--line-2); color: var(--text); font-size: 3mm; break-inside: avoid;
+}
+.tt-round { margin: 0 0 3mm; padding: 2mm 3mm; border-left: 1mm solid var(--accent); color: var(--text); break-inside: avoid; page-break-inside: avoid; }
+
+@media print {
+	header, nav, button, .bw-header, .bw-nav, .workbench-header { display: none !important; }
+	body { background: var(--bg); }
+	.tt-sheet, .tt-board { border: 0; margin-bottom: 0; break-after: page; page-break-after: always; }
+	.tt-sheet:last-child, .tt-board:last-child { break-after: auto; page-break-after: auto; }
+}

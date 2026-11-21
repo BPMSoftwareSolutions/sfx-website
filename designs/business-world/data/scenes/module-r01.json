@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "module-r01",
+  "objects": {
+    "customer": "person",
+    "pod": "pod",
+    "acceptance": "message",
+    "reconciliation": "job",
+    "sli": "gauge",
+    "slo": "gauge",
+    "budget": "gauge",
+    "release": "release"
+  }
+}

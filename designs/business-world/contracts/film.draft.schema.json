@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "film.draft.schema.json",
+  "title": "The business world: the film FilmCraft assembles",
+  "description": "How scripts/film.mjs turns an episode into the video a person downloads, with FilmCraft (github.com/storytold/filmcraft, a native editor driven by its own commands; the CLI's path comes from the environment variable cliEnv). The sequence's frame and rate; which track carries the footage, the cards, the spoken lines and the music; the transition between beats (a FilmCraft video transition and its length in frames); a voice for every speaker (a natural voice when FilmCraft's natural voices are installed, else its built-in one; pitch and pace as FilmCraft takes them); how captions look and how long each stays (from its words, within bounds); the cards' type and colours (design token names, resolved from designs/tokens.json, never typed); the slate a beat with no recorded footage shows; the music's level and whether it ducks under speech; and the export (a FilmCraft preset, captions burned in and a sidecar for YouTube, loudness in LUFS). DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "required": ["$schema", "v", "designStatus", "filmcraft", "sequence", "tracks", "transition", "dialogue", "voices", "captions", "cards", "slate", "music", "export", "workdir"],
+  "additionalProperties": false,
+  "$defs": {
+    "color": {
+      "type": "object",
+      "required": ["token"],
+      "additionalProperties": false,
+      "properties": { "token": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }, "alpha": { "$ref": "defs.draft.schema.json#/$defs/unit" } }
+    },
+    "track": { "type": "string", "pattern": "^[VA][1-9]$" }
+  },
+  "properties": {
+    "$schema": { "const": "../contracts/film.draft.schema.json" },
+    "v": { "const": 1 },
+    "designStatus": { "$ref": "defs.draft.schema.json#/$defs/status" },
+    "filmcraft": {
+      "type": "object",
+      "required": ["version", "cliEnv", "release", "license"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "cliEnv": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "release": { "type": "string", "pattern": "^https://github\\.com/storytold/filmcraft/releases/tag/v[0-9.]+$" },
+        "license": { "type": "string" }
+      }
+    },
+    "sequence": {
+      "type": "object",
+      "required": ["width", "height", "fps", "sampleRate"],
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "integer", "minimum": 320, "maximum": 3840 },
+        "height": { "type": "integer", "minimum": 180, "maximum": 2160 },
+        "fps": { "type": "number", "minimum": 12, "maximum": 60 },
+        "sampleRate": { "enum": [44100, 48000] }
+      }
+    },
+    "tracks": {
+      "type": "object",
+      "required": ["footage", "cards", "dialogue", "music"],
+      "additionalProperties": false,
+      "properties": {
+        "footage": { "$ref": "#/$defs/track" },
+        "cards": { "$ref": "#/$defs/track" },
+        "dialogue": { "$ref": "#/$defs/track" },
+        "music": { "$ref": "#/$defs/track" }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "required": ["effect", "frames"],
+      "additionalProperties": false,
+      "properties": { "effect": { "type": "string", "pattern": "^[a-z_]+$" }, "frames": { "type": "integer", "minimum": 0, "maximum": 120 } }
+    },
+    "dialogue": {
+      "type": "object",
+      "description": "Lines are spoken one after another: a line starts at its time in the episode or after the line before it and this gap, whichever is later.",
+      "required": ["gapSeconds"],
+      "additionalProperties": false,
+      "properties": { "gapSeconds": { "type": "number", "minimum": 0, "maximum": 5 } }
+    },
+    "voices": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "defs.draft.schema.json#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["natural", "basic", "pitch", "pace"],
+        "additionalProperties": false,
+        "properties": {
+          "natural": { "type": "string" },
+          "basic": { "type": "string" },
+          "pitch": { "enum": ["extraLow", "low", "default", "high", "extraHigh"] },
+          "pace": { "type": "number", "minimum": 0.5, "maximum": 2 }
+        }
+      }
+    },
+    "captions": {
+      "type": "object",
+      "required": ["font", "fontStyle", "size", "color", "background", "backgroundColor", "anchor", "margin", "speaker", "readingSeconds"],
+      "additionalProperties": false,
+      "properties": {
+        "font": { "type": "string" },
+        "fontStyle": { "type": "string" },
+        "size": { "type": "number", "minimum": 8, "maximum": 200 },
+        "color": { "$ref": "#/$defs/color" },
+        "background": { "type": "boolean" },
+        "backgroundColor": { "$ref": "#/$defs/color" },
+        "anchor": { "enum": ["top", "middle", "bottom"] },
+        "margin": { "type": "number", "minimum": 0, "maximum": 0.45 },
+        "speaker": { "type": "boolean", "description": "Start each caption with who says it." },
+        "readingSeconds": {
+          "type": "object",
+          "required": ["perWord", "min", "max"],
+          "additionalProperties": false,
+          "properties": { "perWord": { "type": "number", "exclusiveMinimum": 0, "maximum": 2 }, "min": { "type": "number", "minimum": 0.5, "maximum": 10 }, "max": { "type": "number", "minimum": 1, "maximum": 20 } }
+        }
+      }
+    },
+    "cards": {
+      "type": "object",
+      "required": ["font", "background", "ink", "muted", "accent", "title", "body", "small", "margin"],
+      "additionalProperties": false,
+      "properties": {
+        "font": { "type": "string" },
+        "background": { "$ref": "#/$defs/color" },
+        "ink": { "$ref": "#/$defs/color" },
+        "muted": { "$ref": "#/$defs/color" },
+        "accent": { "$ref": "#/$defs/color" },
+        "title": { "type": "number", "minimum": 8, "maximum": 300 },
+        "body": { "type": "number", "minimum": 8, "maximum": 200 },
+        "small": { "type": "number", "minimum": 8, "maximum": 200 },
+        "margin": { "type": "number", "minimum": 0, "maximum": 1000 }
+      }
+    },
+    "slate": {
+      "type": "object",
+      "required": ["background", "says"],
+      "additionalProperties": false,
+      "properties": { "background": { "$ref": "#/$defs/color" }, "says": { "$ref": "defs.draft.schema.json#/$defs/text" } }
+    },
+    "music": {
+      "type": "object",
+      "required": ["gainDb", "duck"],
+      "additionalProperties": false,
+      "properties": { "gainDb": { "type": "number", "minimum": -60, "maximum": 12 }, "duck": { "type": "boolean" } }
+    },
+    "export": {
+      "type": "object",
+      "required": ["preset", "burnCaptions", "captionSidecar", "loudnessLufs", "file"],
+      "additionalProperties": false,
+      "properties": {
+        "preset": { "type": "string" },
+        "burnCaptions": { "type": "boolean" },
+        "captionSidecar": { "enum": ["srt", "vtt"] },
+        "loudnessLufs": { "type": "number", "minimum": -40, "maximum": -5 },
+        "file": { "type": "string", "pattern": "^[a-z0-9-]+\\.mp4$" }
+      }
+    },
+    "workdir": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Where the film is made, inside the design folder; kept out of git." }
+  }
+}

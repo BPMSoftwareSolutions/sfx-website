@@ -1,0 +1,37 @@
+{
+  "$schema": "../contracts/tabletop.draft.schema.json",
+  "v": 1,
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "print": { "mmPerUnit": 40, "paper": "A4", "cardMm": [63, 88], "standeeMm": [50, 90], "standeeBaseMm": 18, "bleedMm": 3 },
+  "pieces": [
+    { "of": "cast", "id": "theo", "as": ["standee", "model"] },
+    { "of": "cast", "id": "rosa", "as": ["standee", "model"] },
+    { "of": "node", "id": "pod", "as": ["model"] },
+    { "of": "node", "id": "acceptance", "as": ["model"] },
+    { "of": "node", "id": "reconciliation", "as": ["model"] },
+    { "of": "node", "id": "sli", "as": ["model"] },
+    { "of": "node", "id": "slo", "as": ["model"] },
+    { "of": "node", "id": "budget", "as": ["model"] },
+    { "of": "node", "id": "release", "as": ["model"] }
+  ],
+  "boards": ["payroll-office", "settlement-service", "operations-room"],
+  "tokens": [
+    { "id": "request", "label": { "authored": "Request" }, "count": 5, "about": { "authored": "A customer's request. It moves along the path the dot takes." } },
+    { "id": "acknowledgment", "label": { "authored": "Acknowledgment" }, "count": 5, "about": { "authored": "Handed back the moment a request is accepted. It is a fact about acceptance." } },
+    { "id": "result", "label": { "authored": "Authoritative result" }, "count": 5, "about": { "authored": "Placed only when reconciliation establishes a request's result." } },
+    { "id": "clock", "label": { "authored": "Story clock" }, "count": 1, "about": { "authored": "Moves through the week. When it passes a deadline, the objective decides the request." } }
+  ],
+  "cards": ["beats", "conditions", "decisions", "records"],
+  "rounds": [
+    { "beat": "promise", "table": { "authored": "Rosa's player moves a request token from the payroll office to the Pod." } },
+    { "beat": "accepted", "table": { "authored": "Acceptance hands Rosa an acknowledgment token at once while the request token moves on to reconciliation. Move both together." } },
+    { "beat": "dashboards", "table": { "authored": "Theo's player reads out every signal on the table. Does any of them say the payroll is paid?" } },
+    { "beat": "complication", "table": { "authored": "Turn over the condition card. Rosa's player walks Rosa to the operations room." } },
+    { "beat": "evidence", "table": { "authored": "Fill in Rosa's record card: accepted, reconciled, deadline. Reconciled stays empty." } },
+    { "beat": "decision", "table": { "authored": "Each player chooses a decision card, then turns it over to read whether it holds and why." } },
+    { "beat": "deadline", "table": { "authored": "Move the story clock to Friday 09:00. With no result token on Rosa's record, the objective marks it missed." } },
+    { "beat": "write", "table": { "authored": "Write the SLI on the blank card: what counts on the bottom, what counts on top, and no number." } },
+    { "beat": "debrief", "table": { "authored": "Who owns Rosa's request now, and what can each of you truthfully say about it?" } }
+  ],
+  "note": { "authored": "Each piece is derived from its declared geometry and sized for printing. Its shapes overlap and are not joined into one solid, so check a piece in your slicer before you print it." }
+}

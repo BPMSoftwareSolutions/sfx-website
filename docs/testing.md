@@ -197,6 +197,8 @@ A landing plan’s steps follow the same table. The suite is not a step of a pla
 
    The owner, 2026-11-19: “The most expensive test should be the verification that one render is perfectly aligned with one contract. … an agent should not be spending the same verification effort on every render. That's wasteful. Once the agent verifies that the contract is completely driving the render, then the rest of the renders under that same contract schema can be verified mathematically with zero inference.” [designs/sidefx-learning-studio-spatial-v05](../designs/sidefx-learning-studio-spatial-v05/README.md) is verified this way.
 
+   **Pages that draw one scene are one render.** When several pages draw the same scene from the same data, the code behind the scene is written once, and one run of the scene is the check for every page. No page gets a check of its own. The owner, 2026-11-20, on a harness that checked the business world's eight pages one by one, written for a second copy of the scene's code: “are you not aware that they all are structured like the same scene?” ([the record](contract-driven-spatial.md#scaling-the-scene-out-one-scene-checked-eight-times))
+
 ---
 
 ## 3. Register

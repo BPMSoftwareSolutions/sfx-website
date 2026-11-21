@@ -1,0 +1,270 @@
+{
+  "$schema": "../../../../contracts/editor/content/workbench-learning-diagram.schema.json",
+  "id": "module-r01",
+  "kind": "teaching-example",
+  "derivedFrom": {
+    "units": [
+      "R01.1",
+      "R01.2",
+      "R01.3"
+    ]
+  },
+  "title": "Reliability Objectives",
+  "subtitle": [
+    "SLI",
+    "SLO",
+    "Error budget"
+  ],
+  "groups": [
+    {
+      "id": "request",
+      "label": "Customer request",
+      "icon": "user",
+      "nodes": [
+        "customer",
+        "pod",
+        "acceptance",
+        "reconciliation"
+      ],
+      "means": "category"
+    },
+    {
+      "id": "objective",
+      "label": "Reliability objective",
+      "icon": "gauge",
+      "nodes": [
+        "sli",
+        "slo",
+        "budget",
+        "release"
+      ],
+      "means": "category",
+      "caption": "Teams share service objectives grounded in customer experience rather than a dashboard of infrastructure counters."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "customer",
+      "label": "Customer",
+      "icon": "user",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "pod",
+      "label": "Pod",
+      "icon": "cube",
+      "at": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "acceptance",
+      "label": "Request acceptance",
+      "icon": "envelope",
+      "at": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "reconciliation",
+      "label": "Reconciliation",
+      "icon": "refresh",
+      "tone": "violet",
+      "at": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": "sli",
+      "label": "SLI",
+      "icon": "gauge",
+      "at": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": "slo",
+      "label": "SLO",
+      "icon": "check-circle",
+      "at": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "budget",
+      "label": "Error budget",
+      "icon": "scale",
+      "at": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "release",
+      "label": "Feature release",
+      "icon": "package",
+      "at": [
+        1,
+        0
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "request",
+      "from": "customer",
+      "to": "pod",
+      "means": "invocation"
+    },
+    {
+      "id": "accept",
+      "from": "pod",
+      "to": "acceptance",
+      "means": "invocation"
+    },
+    {
+      "id": "acknowledge",
+      "from": "acceptance",
+      "to": "customer",
+      "means": "return",
+      "via": [
+        [
+          868,
+          262
+        ],
+        [
+          208,
+          262
+        ]
+      ]
+    },
+    {
+      "id": "confirm",
+      "from": "acceptance",
+      "to": "reconciliation",
+      "means": "evidence"
+    },
+    {
+      "id": "measure",
+      "from": "reconciliation",
+      "to": "sli",
+      "label": {
+        "text": "Authoritative result",
+        "icon": "bolt"
+      },
+      "means": "evidence"
+    },
+    {
+      "id": "target",
+      "from": "sli",
+      "to": "slo",
+      "means": "dependency"
+    },
+    {
+      "id": "spend",
+      "from": "slo",
+      "to": "budget",
+      "means": "dependency"
+    },
+    {
+      "id": "gate",
+      "from": "budget",
+      "to": "release",
+      "means": "dependency"
+    }
+  ],
+  "notes": [
+    {
+      "node": "pod",
+      "label": "ready is not finished",
+      "icon": "alert"
+    },
+    {
+      "node": "acceptance",
+      "label": "not yet fulfilled",
+      "icon": "clock"
+    },
+    {
+      "node": "budget",
+      "label": "burn-rate review",
+      "icon": "gauge"
+    }
+  ],
+  "flows": [
+    {
+      "id": "r01-1",
+      "label": "R01.1 Ready is not finished",
+      "unit": "R01.1",
+      "edges": [
+        "request",
+        "accept",
+        "acknowledge",
+        "confirm"
+      ],
+      "steps": [
+        [
+          "request"
+        ],
+        [
+          "accept"
+        ],
+        [
+          "acknowledge",
+          "confirm"
+        ]
+      ]
+    },
+    {
+      "id": "r01-2",
+      "label": "R01.2 Choose an SLO customers care about",
+      "unit": "R01.2",
+      "edges": [
+        "request",
+        "accept",
+        "acknowledge",
+        "confirm",
+        "measure",
+        "target",
+        "spend"
+      ],
+      "steps": [
+        [
+          "request"
+        ],
+        [
+          "accept"
+        ],
+        [
+          "acknowledge",
+          "confirm"
+        ],
+        [
+          "measure"
+        ],
+        [
+          "target"
+        ],
+        [
+          "spend"
+        ]
+      ]
+    },
+    {
+      "id": "r01-3",
+      "label": "R01.3 A release against the error budget",
+      "unit": "R01.3",
+      "edges": [
+        "spend",
+        "gate"
+      ]
+    }
+  ]
+}

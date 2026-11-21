@@ -1,0 +1,306 @@
+// The business world's computed facts: every "every-render" fact of data/screen-facts.json, one check each, with no browser.
+//
+//   node designs/business-world/scripts/check.mjs                         every check, one line each; exit 1 on a failure
+//   node designs/business-world/scripts/check.mjs --only cast-rigs-hold   some checks, comma separated
+//   node designs/business-world/scripts/check.mjs --write                 also write data/retained/<episode>-simulated.json
+//
+// What it holds: the data against its draft contracts (and the character objects against the Learning Studio's own objects contract),
+// every word against its source, every id against its declaration, the beats against the flow, the records against the simulation,
+// the rigs against the rig rules every Spatial object keeps (test/helpers/rigs.js), the proposed diagrams against the Learning Studio's
+// diagram lint, and the browser scripts against the rules a shipped script keeps. Node only; nothing here starts a server or a browser.
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import Ajv2020Import from 'ajv/dist/2020.js';
+import { DESIGN, ROOT, designHas, flowSteps, loadWorld, readDesign, readRoot, textOf, textsIn, timeline } from './world.mjs';
+
+const Ajv = Ajv2020Import.default ?? Ajv2020Import;
+// The page's own simulation (a classic script that registers itself), so the checks and the pages judge alike.
+await import(pathToFileURL(join(DESIGN, 'scripts/simulate.js')).href);
+const S = globalThis.SFXSimulate;
+const args = process.argv.slice(2);
+const only = args.includes('--only') ? new Set(args[args.indexOf('--only') + 1].split(',')) : null;
+const write = args.includes('--write');
+
+const W = loadWorld();
+const E = W.episode;
+const T = timeline(E, W.stage);
+const objectTypes = W.objects?.types ?? {};
+const characterOf = new Map(W.cast.characters.map((c) => [c.id, c]));
+const onStage = new Map(E.cast.map((c) => [c.character, c]));
+const retainedFile = `data/retained/${E.id}-simulated.json`;
+
+/** An Ajv over this design's drafts. */
+function draftAjv() {
+  const ajv = new Ajv({ allErrors: true, strict: false });
+  for (const f of readdirSync(join(DESIGN, 'contracts')).filter((x) => x.endsWith('.draft.schema.json'))) ajv.addSchema(readDesign(`contracts/${f}`));
+  return ajv;
+}
+const errorsOf = (v) => (v.errors ?? []).map((e) => `${e.instancePath || '/'} ${e.message}${e.params?.allowedValues ? ` (${e.params.allowedValues.join(', ')})` : ''}${e.params?.additionalProperty ? ` (${e.params.additionalProperty})` : ''}`).slice(0, 6);
+/** A copy carrying the $schema an editor bundle expects, so a design's copy of a content file validates as the real one would. */
+const asContent = (bundle, data) => ({ ...data, $schema: bundle.properties?.$schema?.const ?? data.$schema });
+
+/** The actions each character must have: run (the Learning Studio's trigger), the walk, and every action the episode gives it. */
+function wantedOf(characterId) {
+  const wanted = new Set(Object.values(readRoot('src/policy/learning-spatial.json').triggers));
+  wanted.add(W.stage.walk.action);
+  for (const b of E.beats) for (const a of b.actions ?? []) if (a.who === characterId) wanted.add(a.action);
+  return [...wanted];
+}
+
+const checks = {
+  'contracts-hold'() {
+    const out = [];
+    const ajv = draftAjv();
+    for (const f of readdirSync(join(DESIGN, 'contracts')).filter((x) => x.endsWith('.draft.schema.json'))) {
+      const s = readDesign(`contracts/${f}`);
+      const v = ajv.getSchema(s.$id);
+      if (!v) { out.push(`${f} does not compile`); continue; }
+      for (const ex of s.examples ?? []) if (!v(ex)) out.push(`${f}: an example fails: ${errorsOf(v).join('; ')}`);
+    }
+    const files = [
+      ['data/cast.json', 'cast'], ['data/stage.json', 'stage'], ['data/editions.json', 'editions'], ['data/broadcast.json', 'broadcast'],
+      ['data/film.json', 'film'], ['data/tabletop.json', 'tabletop'], ['data/words.json', 'words'], ['data/screen-facts.json', 'screen-facts'],
+      ...readdirSync(join(DESIGN, 'data/episodes')).map((f) => [`data/episodes/${f}`, 'episode']),
+      ...(designHas('data/retained') ? readdirSync(join(DESIGN, 'data/retained')).map((f) => [`data/retained/${f}`, 'retained']) : []),
+    ];
+    for (const [file, contract] of files) {
+      const v = ajv.getSchema(`${contract}.draft.schema.json`);
+      if (!v(readDesign(file))) out.push(`${file}: ${errorsOf(v).join('; ')}`);
+    }
+    // The characters are Learning Studio entity types: the whole objects file, with them in it, passes its own contract.
+    if (!W.objects) out.push('data/objects/cast.json is missing: no character has an object yet');
+    else {
+      const bundle = readRoot('contracts/editor/content/workbench-learning-objects.schema.json');
+      const v = new Ajv({ allErrors: true, strict: false }).compile(bundle);
+      const merged = asContent(bundle, { ...W.appObjects, types: { ...W.appObjects.types, ...objectTypes } });
+      if (!v(merged)) out.push(`the Learning Studio's objects with the characters in them: ${errorsOf(v).join('; ')}`);
+      for (const id of Object.keys(objectTypes)) if (id in W.appObjects.types) out.push(`${id} is already a Learning Studio type`);
+    }
+    for (const [kind, bundleFile] of [['diagrams', 'workbench-learning-diagram'], ['scenes', 'workbench-learning-scene']]) {
+      const bundle = readRoot(`contracts/editor/content/${bundleFile}.schema.json`);
+      const v = new Ajv({ allErrors: true, strict: false }).compile(bundle);
+      for (const [id, data] of Object.entries(W[kind])) if (!v(asContent(bundle, data))) out.push(`data/${kind}/${id}.json: ${errorsOf(v).join('; ')}`);
+    }
+    if (!W.diagram) out.push(`data/diagrams/${E.scene.diagram}.json is missing: the episode's proposed scene`);
+    return out;
+  },
+
+  'words-resolve'() {
+    const out = [];
+    const all = [['cast', W.cast], ['stage', W.stage], ['editions', W.editions], ['broadcast', W.broadcast], ['film', W.film], ['tabletop', W.tabletop], ['words', W.words], ...W.episodes.map((e) => [`episode ${e.id}`, e])];
+    for (const [name, data] of all) for (const t of textsIn(data)) {
+      try { textOf(t); } catch (err) { out.push(`${name}${t.path}: ${err.message}`); }
+    }
+    return out;
+  },
+
+  'ids-resolve'() {
+    const out = [];
+    const say = (m) => out.push(m);
+    const roles = new Set(W.cast.roles.map((r) => r.id));
+    const places = new Set(W.cast.places.map((p) => p.id));
+    for (const c of W.cast.characters) {
+      if (!roles.has(c.role)) say(`character ${c.id}: no role ${c.role}`);
+      if (!places.has(c.place)) say(`character ${c.id}: no place ${c.place}`);
+      if (W.objects && !(c.object in objectTypes)) say(`character ${c.id}: no object ${c.object} in data/objects/cast.json`);
+      for (const e of c.episodes) if (!W.episodes.some((x) => x.id === e)) say(`character ${c.id}: no episode ${e}`);
+    }
+    for (const p of W.cast.planned) for (const c of p.cast) if (!characterOf.has(c)) say(`planned ${p.id}: no character ${c}`);
+    const nodes = new Set((W.diagram?.nodes ?? []).map((n) => n.id));
+    const edges = new Set((W.diagram?.edges ?? []).map((e) => e.id));
+    const marks = new Map(E.scene.marks.map((m) => [m.id, m]));
+    for (const m of E.scene.marks) if (W.diagram && !nodes.has(m.node)) say(`mark ${m.id}: no node ${m.node}`);
+    for (const p of E.scene.places) {
+      if (!places.has(p.place)) say(`scene place ${p.place} is no place of the cast`);
+      for (const n of p.nodes) if (W.diagram && !nodes.has(n)) say(`scene place ${p.place}: no node ${n}`);
+    }
+    for (const c of E.cast) {
+      if (!characterOf.has(c.character)) say(`cast ${c.character} is no character`);
+      if (!marks.has(c.home)) say(`cast ${c.character}: no mark ${c.home}`);
+      if (c.plays && W.diagram && !nodes.has(c.plays)) say(`cast ${c.character} plays ${c.plays}, no node`);
+      if (!characterOf.get(c.character)?.episodes.includes(E.id)) say(`cast ${c.character} does not list episode ${E.id}`);
+    }
+    const speakers = new Set([...E.cast.map((c) => c.character), ...Object.keys(W.stage.speakers)]);
+    const cues = new Set(Object.keys(W.broadcast.soundtrack.cues));
+    const decisions = new Set(E.decisions.map((d) => d.id));
+    const requests = new Set(E.simulation.requests.map((r) => r.id));
+    for (const b of E.beats) {
+      for (const [who, mark] of Object.entries(b.blocking ?? {})) {
+        if (!onStage.has(who)) say(`beat ${b.id}: ${who} is not on stage`);
+        if (!marks.has(mark)) say(`beat ${b.id}: no mark ${mark}`);
+      }
+      for (const a of b.actions ?? []) {
+        if (!onStage.has(a.who)) say(`beat ${b.id}: ${a.who} is not on stage`);
+        else if (W.objects) {
+          const rig = objectTypes[characterOf.get(a.who).object]?.rig;
+          if (!rig?.actions?.[a.action]) say(`beat ${b.id}: ${a.who}'s object declares no action ${a.action}`);
+        }
+      }
+      if (Array.isArray(b.shot.frame)) for (const id of b.shot.frame) if (!onStage.has(id) && W.diagram && !nodes.has(id)) say(`beat ${b.id}: the shot frames ${id}, no node or cast member`);
+      if (!(b.shot.view in W.stage.shots)) say(`beat ${b.id}: no shot ${b.shot.view}`);
+      for (const l of b.lines) if (!speakers.has(l.speaker)) say(`beat ${b.id}: no speaker ${l.speaker}`);
+      for (const c of b.sound.cues ?? []) if (!cues.has(c.cue)) say(`beat ${b.id}: no cue ${c.cue}`);
+      for (const c of b.conditions ?? []) if (!W.conditions.has(c)) say(`beat ${b.id}: no declared condition ${c}`);
+      for (const d of b.decisions ?? []) if (!decisions.has(d)) say(`beat ${b.id}: no decision ${d}`);
+      for (const step of b.steps?.edges ?? []) for (const e of step) if (W.diagram && !edges.has(e)) say(`beat ${b.id}: no edge ${e}`);
+    }
+    for (const c of [...E.conditions.shown, ...E.simulation.inject, ...E.simulation.observe]) if (!W.conditions.has(c)) say(`no declared condition ${c}`);
+    for (const [kind, list] of Object.entries(E.playback.kinds)) for (const step of list) for (const e of step) if (W.diagram && !edges.has(e)) say(`playback: a ${kind} event lights ${e}, no edge`);
+    if (!E.simulation.inject.includes(E.story.condition)) say(`the story's condition ${E.story.condition} is not one the simulation injects`);
+    if (!requests.has(E.story.request)) say(`the story's request ${E.story.request} is no simulated request`);
+    for (const s of speakers) if (!(s in W.film.voices)) say(`speaker ${s} has no voice in data/film.json`);
+    for (const p of W.tabletop.pieces) {
+      if (p.of === 'cast' && !onStage.has(p.id)) say(`tabletop piece ${p.id} is not on stage`);
+      if (p.of === 'node' && W.diagram && !nodes.has(p.id)) say(`tabletop piece ${p.id} is no node`);
+    }
+    const scenePlaces = new Set(E.scene.places.map((p) => p.place));
+    for (const b of W.tabletop.boards) if (!scenePlaces.has(b)) say(`tabletop board ${b} is no place of the scene`);
+    for (const r of W.tabletop.rounds) if (!E.beats.some((b) => b.id === r.beat)) say(`tabletop round ${r.beat} is no beat`);
+    const pages = [W.editions.home.page, ...W.editions.editions.map((e) => e.page)];
+    if (new Set(pages).size !== pages.length) say('two editions share a page');
+    for (const tok of Object.values(W.film.captions).concat(Object.values(W.film.cards), [W.film.slate.background]).filter((x) => x && typeof x === 'object' && 'token' in x)) {
+      if (!W.tokens.tokens?.some?.((t) => t.name === tok.token) && !Object.prototype.hasOwnProperty.call(W.tokens, tok.token)) say(`film colour ${tok.token} is no design token`);
+    }
+    return out;
+  },
+
+  'beats-play-the-flow'() {
+    if (!W.diagram) return [`no proposed diagram ${E.scene.diagram}`];
+    const want = flowSteps(W.diagram, E.scene.flow);
+    if (!want) return [`the proposed ${E.scene.diagram} has no flow ${E.scene.flow}`];
+    const got = E.beats.flatMap((b) => b.steps?.edges ?? []);
+    const out = [];
+    if (JSON.stringify(got.map((s) => [...s].sort())) !== JSON.stringify(want.map((s) => [...s].sort()))) out.push(`the beats play ${JSON.stringify(got)}; the flow is ${JSON.stringify(want)}`);
+    for (const b of T.beats) for (const s of b.steps) if (s.end > b.end + 1e-9) out.push(`beat ${b.id}: a step ends at ${s.end.toFixed(2)} s, after the beat (${b.end.toFixed(2)} s)`);
+    for (const b of E.beats) for (const l of b.lines) if (l.at >= b.seconds) out.push(`beat ${b.id}: a line starts after the beat`);
+    return out;
+  },
+
+  'records-follow-simulation'() {
+    const out = [];
+    const request = E.simulation.requests.find((r) => r.id === E.story.request);
+    let clock = null;
+    for (const b of E.beats) {
+      clock = b.clock ?? clock;
+      if (!b.record) continue;
+      if (!clock) { out.push(`beat ${b.id} has a record but no story time before it`); continue; }
+      const state = S.judge(request, E.story.condition, clock).state;
+      if (state !== b.record) out.push(`beat ${b.id}: the record says ${b.record}; at ${clock} the simulation judges ${state}`);
+    }
+    const events = S.retain(E.simulation, E.story.condition);
+    const retained = { $schema: '../../contracts/retained.draft.schema.json', v: 1, designStatus: 'DRAFT_NOT_ADMITTED', generatedBy: 'designs/business-world/scripts/check.mjs --write', episode: E.id, truth: 'simulated', condition: E.story.condition, events };
+    if (write) {
+      mkdirSync(join(DESIGN, 'data/retained'), { recursive: true });
+      writeFileSync(join(DESIGN, retainedFile), `${JSON.stringify(retained, null, 2)}\n`);
+    } else if (!designHas(retainedFile)) out.push(`${retainedFile} is missing: run with --write`);
+    else if (JSON.stringify(readDesign(retainedFile).events) !== JSON.stringify(events)) out.push(`${retainedFile} is not the simulation's run: run with --write`);
+    return out;
+  },
+
+  'decisions-hold-once'() {
+    const out = [];
+    for (const d of E.decisions) {
+      const holding = d.options.filter((o) => o.holds).length;
+      if (holding !== 1) out.push(`decision ${d.id} has ${holding} options that hold; exactly one must`);
+      if (new Set(d.options.map((o) => o.id)).size !== d.options.length) out.push(`decision ${d.id} repeats an option id`);
+    }
+    const asked = new Set(E.beats.flatMap((b) => b.decisions ?? []));
+    for (const d of E.decisions) if (!asked.has(d.id)) out.push(`decision ${d.id} is asked at no beat`);
+    return out;
+  },
+
+  async 'cast-rigs-hold'() {
+    if (!W.objects) return ['data/objects/cast.json is missing'];
+    const { rigProblems } = await import(pathToFileURL(join(ROOT, 'test/helpers/rigs.js')).href);
+    const out = [];
+    for (const c of W.cast.characters) {
+      const type = objectTypes[c.object];
+      if (!type) { out.push(`${c.object} has no object`); continue; }
+      out.push(...rigProblems(c.object, type.parts, type.rig, { wanted: wantedOf(c.id) }));
+    }
+    return out;
+  },
+
+  'cast-objects-distinct'() {
+    if (!W.objects) return ['data/objects/cast.json is missing'];
+    const shape = (t) => JSON.stringify([t.parts, t.rig ? t.rig.joints.map((j) => j.parts) : []]);
+    const seen = new Map(Object.entries(W.appObjects.types).map(([id, t]) => [shape(t), id]));
+    const out = [];
+    for (const [id, t] of Object.entries(objectTypes)) {
+      const s = shape(t);
+      if (seen.has(s)) out.push(`${id} draws the same object as ${seen.get(s)}`);
+      seen.set(s, id);
+    }
+    return out;
+  },
+
+  async 'diagram-lints'() {
+    if (!W.diagram) return [`data/diagrams/${E.scene.diagram}.json is missing`];
+    const { lintDiagram } = await import(pathToFileURL(join(ROOT, 'src/lib/learning-diagram.js')).href);
+    const { diagramKit } = await import(pathToFileURL(join(ROOT, 'src/policy/learning-diagram.js')).href);
+    const types = new Set(Object.keys(W.appObjects.types));
+    const out = [];
+    for (const [id, spec] of Object.entries(W.diagrams)) {
+      for (const issue of lintDiagram(spec, diagramKit)) out.push(`${id}: ${issue}`);
+      const scene = W.scenes[id];
+      if (!scene) { out.push(`${id} has no scene in data/scenes`); continue; }
+      const named = Object.keys(scene.objects).sort().join(',');
+      if (named !== spec.nodes.map((n) => n.id).sort().join(',')) out.push(`${id}'s scene names ${named}; the diagram's nodes are ${spec.nodes.map((n) => n.id).sort().join(',')}`);
+      for (const [node, type] of Object.entries(scene.objects)) if (!types.has(type)) out.push(`${id}'s scene draws ${node} as ${type}, no entity type`);
+    }
+    return out;
+  },
+
+  'voices-made'() {
+    const file = `${W.stage.voice.dir}/${E.id}.json`;
+    if (!designHas(file)) return [`${file} is missing: make the episode's voices with node designs/business-world/scripts/film.mjs --voice`];
+    const list = readDesign(file), out = [];
+    const v = draftAjv().getSchema('voice.draft.schema.json');
+    if (!v(list)) out.push(`${file}: ${errorsOf(v).join('; ')}`);
+    const want = E.beats.flatMap((b) => b.lines.map((l, k) => ({ beat: b.id, k, speaker: l.speaker, text: textOf(l.text).text })));
+    const got = new Map(list.lines.map((l) => [`${l.beat}|${l.k}`, l]));
+    for (const w of want) {
+      const l = got.get(`${w.beat}|${w.k}`), cast = W.film.voices[w.speaker];
+      if (!l) { out.push(`beat ${w.beat} line ${w.k + 1} has no clip`); continue; }
+      if (l.text !== w.text) out.push(`beat ${w.beat} line ${w.k + 1}: its clip says other words; speak it again`);
+      if (l.speaker !== w.speaker || ![cast.natural, cast.basic].includes(l.voice) || l.pitch !== cast.pitch || l.pace !== cast.pace) out.push(`beat ${w.beat} line ${w.k + 1}: its clip is not in ${w.speaker}'s voice; speak it again`);
+      if (!designHas(l.file)) out.push(`${l.file} is missing`);
+    }
+    if (list.lines.length !== want.length) out.push(`${list.lines.length} clips for ${want.length} lines`);
+    return out;
+  },
+
+  'scripts-hold-no-literals'() {
+    const out = [];
+    for (const f of readdirSync(join(DESIGN, 'scripts')).filter((x) => x.endsWith('.js'))) {
+      const src = readFileSync(join(DESIGN, 'scripts', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+      const rules = [
+        [/https?:\/\/|url\(\s*['"]?\/\//, 'an external address'],
+        [/\beval\(|new Function\(|\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML|document\.write/, 'an HTML or code sink'],
+        [/setAttribute\(\s*['"](?:style|on[a-z]+)['"]/, 'an inline style or handler attribute'],
+        [/\.style\.(?!setProperty|removeProperty)/, 'a style set other than through setProperty'],
+        [/['"`]#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?(?:[0-9a-fA-F]{2})?['"`]|rgba?\(\s*\d/, 'a colour'],
+      ];
+      for (const [re, what] of rules) if (re.test(src)) out.push(`scripts/${f} holds ${what}`);
+    }
+    return out;
+  },
+};
+
+const facts = W.facts.facts.filter((f) => f.check === 'check.mjs').map((f) => f.id);
+const failures = [];
+for (const id of facts.filter((x) => !(x in checks))) failures.push(`fact ${id} has no check`);
+for (const id of Object.keys(checks).filter((x) => !facts.includes(x))) failures.push(`check ${id} has no fact`);
+for (const id of facts.filter((x) => x in checks && (!only || only.has(x)))) {
+  let problems;
+  try { problems = await checks[id](); } catch (err) { problems = [`crashed: ${err.stack || err.message}`]; }
+  if (problems.length) {
+    failures.push(id);
+    console.log(`FAIL ${id}`);
+    for (const p of problems) console.log(`     ${p}`);
+  } else console.log(`ok   ${id}`);
+}
+for (const f of failures.filter((x) => x.startsWith('fact ') || x.startsWith('check '))) console.log(`FAIL ${f}`);
+console.log(`${E.id}: ${T.beats.length} beats, ${T.seconds} s`);
+process.exitCode = failures.length ? 1 : 0;

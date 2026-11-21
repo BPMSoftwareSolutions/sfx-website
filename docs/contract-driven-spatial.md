@@ -97,3 +97,26 @@ What changed:
 - The helper draws every part of the player from the one condition the server uses.
 - `test/contracts/workbench-estate.test.js` draws the stage from `workbench/compose/spatial`'s example in each state the player depends on (a circuit read or not, calls between the cards or not) and checks it with the crawl's own helper. It takes half a second and needs no server and no crawl. Before the fix it failed exactly as CI did (0 of 2); after it, it passes.
 - A rule for every agent ([testing.md](testing.md#1-what-runs), [AGENTS.md](../AGENTS.md) rule 14): what a crawl holds about a view's markup is held without one too, by the view's data-driven unit test, so a change to what a view draws is checked before the push.
+
+## Scaling the scene out: one scene, checked eight times
+
+The owner approved the business world's first 3D scene (`designs/business-world/scene.html`) and asked for it on the remaining pages. Doing that, the agent made two errors, and the owner caught them: “are you not aware that they all are structured like the same scene?”
+
+How it happened:
+
+- **The agent treated the pages as eight deliverables.** The build agents had made each edition its own page with its own markup. Instead of giving those pages the scene the owner had just approved, the agent wrote a new controller for that markup (`episode.js`) and copied the scene's story code into it. That made two copies of one story.
+- **The copy had never run, so it was checked page by page.** With no browser to look in, the agent wanted proof that each page worked. It wrote `smoke-pages.mjs`: an HTML parser, a selector engine and code to drive each page, about 200 lines of test code. Its first run took six minutes to check one scene eight times.
+- **The first error caused the second.** One story written once was already covered by the scene's own smoke run. The duplicate code is what created the need for duplicate checking.
+
+What it broke:
+
+- [testing.md rule 9](testing.md#2-rules-for-every-test): verify a render against its contract once, and compute the rest.
+- This page's own method: what every Spatial diagram shares is implemented once (one engine, one rig grammar, one set of rig rules).
+- [AGENTS.md](../AGENTS.md) rule 14: spend only what the change needs.
+
+What changed:
+
+- `designs/business-world/scripts/story.js` is the story written once. `scene.js` and `episode.js` only draw it.
+- `scripts/smoke-scene.mjs` is the one check, and `smoke-pages.mjs` is deleted.
+- The subtitle sits in the same frame on every page, as the scene shows it.
+- A rule for every agent ([testing.md rule 9](testing.md#2-rules-for-every-test), [AGENTS.md](../AGENTS.md) rule 14): pages that draw one scene are one render. The code behind the scene is written once, and one run of the scene checks every page.

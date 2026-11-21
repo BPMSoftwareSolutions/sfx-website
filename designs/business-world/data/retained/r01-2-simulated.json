@@ -1,0 +1,120 @@
+{
+  "$schema": "../../contracts/retained.draft.schema.json",
+  "v": 1,
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "generatedBy": "designs/business-world/scripts/check.mjs --write",
+  "episode": "r01-2",
+  "truth": "simulated",
+  "condition": "fast-ack-slow-result",
+  "events": [
+    {
+      "at": "Tue 10:02",
+      "request": "rosa-payroll",
+      "kind": "received"
+    },
+    {
+      "at": "Tue 10:02",
+      "request": "rosa-payroll",
+      "kind": "accepted"
+    },
+    {
+      "at": "Tue 10:02",
+      "request": "rosa-payroll",
+      "kind": "acknowledged"
+    },
+    {
+      "at": "Tue 11:40",
+      "request": "request-2",
+      "kind": "received"
+    },
+    {
+      "at": "Tue 11:40",
+      "request": "request-2",
+      "kind": "accepted"
+    },
+    {
+      "at": "Tue 11:40",
+      "request": "request-2",
+      "kind": "acknowledged"
+    },
+    {
+      "at": "Wed 09:15",
+      "request": "request-3",
+      "kind": "received"
+    },
+    {
+      "at": "Wed 09:15",
+      "request": "request-3",
+      "kind": "accepted"
+    },
+    {
+      "at": "Wed 09:15",
+      "request": "request-3",
+      "kind": "acknowledged"
+    },
+    {
+      "at": "Wed 10:00",
+      "request": "request-5",
+      "kind": "received"
+    },
+    {
+      "at": "Wed 10:00",
+      "request": "request-5",
+      "kind": "refused"
+    },
+    {
+      "at": "Thu 14:30",
+      "request": "request-4",
+      "kind": "received"
+    },
+    {
+      "at": "Thu 14:30",
+      "request": "request-4",
+      "kind": "accepted"
+    },
+    {
+      "at": "Thu 14:30",
+      "request": "request-4",
+      "kind": "acknowledged"
+    },
+    {
+      "at": "Thu 17:00",
+      "request": "request-2",
+      "kind": "judged",
+      "state": "missed"
+    },
+    {
+      "at": "Fri 09:00",
+      "request": "rosa-payroll",
+      "kind": "judged",
+      "state": "missed"
+    },
+    {
+      "at": "Fri 12:00",
+      "request": "request-3",
+      "kind": "judged",
+      "state": "missed"
+    },
+    {
+      "at": "Fri 14:30",
+      "request": "request-2",
+      "kind": "reconciled"
+    },
+    {
+      "at": "Sat 09:00",
+      "request": "request-4",
+      "kind": "judged",
+      "state": "missed"
+    },
+    {
+      "at": "Sat 10:20",
+      "request": "rosa-payroll",
+      "kind": "reconciled"
+    },
+    {
+      "at": "Sun 11:00",
+      "request": "request-3",
+      "kind": "reconciled"
+    }
+  ]
+}

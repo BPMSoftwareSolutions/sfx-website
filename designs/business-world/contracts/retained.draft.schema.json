@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "retained.draft.schema.json",
+  "title": "The business world: a retained run the Playback edition replays",
+  "description": "A run kept as events, in story-time order, with what kind of run it is. This design keeps one: a simulated run of the episode's requests under a declared condition, written by scripts/check.mjs from scripts/simulate.js. A run of the real service would be retained evidence read by its run id, never this file. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "required": ["$schema", "v", "designStatus", "generatedBy", "episode", "truth", "condition", "events"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "const": "../../contracts/retained.draft.schema.json" },
+    "v": { "const": 1 },
+    "designStatus": { "$ref": "defs.draft.schema.json#/$defs/status" },
+    "generatedBy": { "const": "designs/business-world/scripts/check.mjs --write" },
+    "episode": { "$ref": "defs.draft.schema.json#/$defs/id" },
+    "truth": { "const": "simulated" },
+    "condition": { "$ref": "defs.draft.schema.json#/$defs/id" },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "required": ["at", "request", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "at": { "$ref": "defs.draft.schema.json#/$defs/clock" },
+          "request": { "$ref": "defs.draft.schema.json#/$defs/id" },
+          "kind": { "enum": ["received", "refused", "accepted", "acknowledged", "reconciled", "judged"] },
+          "state": { "enum": ["met", "missed"] }
+        }
+      }
+    }
+  }
+}

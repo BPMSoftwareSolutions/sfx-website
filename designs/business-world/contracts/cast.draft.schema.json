@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cast.draft.schema.json",
+  "title": "The business world: its cast, roles and places",
+  "description": "One operational world every episode shares. A role is a business role from the owner's brief; a character is a person in one role, drawn by its own entity type (data/objects/cast.json, under the Learning Studio's objects contract) and working from one place. An episode names the characters it follows; a character in no episode yet is listed, never hidden. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "required": ["$schema", "v", "designStatus", "world", "roles", "places", "characters", "planned"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "const": "../contracts/cast.draft.schema.json" },
+    "v": { "const": 1 },
+    "designStatus": { "$ref": "defs.draft.schema.json#/$defs/status" },
+    "world": {
+      "type": "object",
+      "required": ["about"],
+      "additionalProperties": false,
+      "properties": { "about": { "$ref": "defs.draft.schema.json#/$defs/text" } }
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "additionalProperties": false,
+        "properties": { "id": { "$ref": "defs.draft.schema.json#/$defs/id" }, "label": { "$ref": "defs.draft.schema.json#/$defs/text" } }
+      }
+    },
+    "places": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "about"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "defs.draft.schema.json#/$defs/id" },
+          "name": { "$ref": "defs.draft.schema.json#/$defs/text" },
+          "about": { "$ref": "defs.draft.schema.json#/$defs/text" }
+        }
+      }
+    },
+    "characters": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "description": "A person in one role. object: the entity type that draws them (each character its own, told apart by what the role carries). place: where they work. episodes: the episodes that follow or include them.",
+        "required": ["id", "name", "role", "object", "place", "about", "episodes"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "defs.draft.schema.json#/$defs/id" },
+          "name": { "$ref": "defs.draft.schema.json#/$defs/text" },
+          "role": { "$ref": "defs.draft.schema.json#/$defs/id" },
+          "object": { "$ref": "defs.draft.schema.json#/$defs/id" },
+          "place": { "$ref": "defs.draft.schema.json#/$defs/id" },
+          "about": { "$ref": "defs.draft.schema.json#/$defs/text" },
+          "episodes": { "type": "array", "uniqueItems": true, "maxItems": 24, "items": { "$ref": "defs.draft.schema.json#/$defs/id" } }
+        }
+      }
+    },
+    "planned": {
+      "type": "array",
+      "description": "Episodes the owner has named that this design does not build yet, drawn as planned with what they still need.",
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "cast", "needs"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "defs.draft.schema.json#/$defs/id" },
+          "title": { "$ref": "defs.draft.schema.json#/$defs/text" },
+          "cast": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "defs.draft.schema.json#/$defs/id" } },
+          "needs": { "$ref": "defs.draft.schema.json#/$defs/text" }
+        }
+      }
+    }
+  }
+}

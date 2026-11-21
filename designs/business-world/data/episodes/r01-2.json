@@ -1,0 +1,1094 @@
+{
+  "$schema": "../../contracts/episode.draft.schema.json",
+  "v": 1,
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "id": "r01-2",
+  "title": {
+    "authored": "Accepted isn't paid"
+  },
+  "logline": {
+    "authored": "Rosa's payroll was accepted on Tuesday, and payday is Friday morning. Theo has to choose what the settlement service is measured by."
+  },
+  "label": {
+    "authored": "A teaching example. No money moves, and no service is connected."
+  },
+  "teaches": {
+    "course": "reliability-performance",
+    "module": "R01",
+    "lesson": "R01.2",
+    "brief": "R01-2",
+    "title": {
+      "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+      "pointer": "/sections/3/lessons/1/title"
+    },
+    "question": {
+      "from": "src/content/workbench-learning-catalog.json",
+      "pointer": "/courses/3/modules/0/briefs/1/learnerQuestion"
+    }
+  },
+  "scene": {
+    "diagram": "module-r01",
+    "flow": "r01-2",
+    "revision": "data/diagrams/module-r01.json",
+    "scenes": "data/scenes/module-r01.json",
+    "places": [
+      {
+        "place": "payroll-office",
+        "nodes": [
+          "customer"
+        ]
+      },
+      {
+        "place": "settlement-service",
+        "nodes": [
+          "pod",
+          "acceptance",
+          "reconciliation"
+        ]
+      },
+      {
+        "place": "operations-room",
+        "nodes": [
+          "sli",
+          "slo",
+          "budget",
+          "release"
+        ]
+      }
+    ],
+    "marks": [
+      {
+        "id": "rosa-desk",
+        "node": "customer",
+        "offset": [
+          0,
+          0
+        ],
+        "facing": 15
+      },
+      {
+        "id": "rosa-visit",
+        "node": "sli",
+        "offset": [
+          0.95,
+          0.9
+        ],
+        "facing": -135
+      },
+      {
+        "id": "theo-console",
+        "node": "sli",
+        "offset": [
+          0.95,
+          -0.05
+        ],
+        "facing": -70
+      },
+      {
+        "id": "theo-turned",
+        "node": "sli",
+        "offset": [
+          0.95,
+          -0.05
+        ],
+        "facing": 25
+      },
+      {
+        "id": "theo-slo",
+        "node": "slo",
+        "offset": [
+          0.15,
+          0.85
+        ],
+        "facing": -20
+      }
+    ]
+  },
+  "cast": [
+    {
+      "character": "theo",
+      "home": "theo-console"
+    },
+    {
+      "character": "rosa",
+      "plays": "customer",
+      "home": "rosa-desk"
+    }
+  ],
+  "story": {
+    "condition": "fast-ack-slow-result",
+    "request": "rosa-payroll"
+  },
+  "elements": {
+    "person": {
+      "says": {
+        "authored": "Theo, a devops engineer, runs the settlement service and is on the team that owns its objective."
+      },
+      "from": [
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/2/items/4/owner"
+        }
+      ]
+    },
+    "objective": {
+      "says": {
+        "authored": "Hold the settlement service to an objective that tells Rosa whether the payroll is really paid."
+      },
+      "from": [
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/principle"
+        }
+      ]
+    },
+    "obligation": {
+      "says": {
+        "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+        "pointer": "/sections/3/lessons/1/stages/2/parts/0/text"
+      },
+      "from": [
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/3/lessons/1/stages/1/parts/0/text"
+        }
+      ]
+    },
+    "complication": {
+      "says": {
+        "authored": "The service acknowledges at once, so Rosa sees Accepted on Tuesday. By Thursday the result still has not arrived."
+      },
+      "from": [
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/6/conditions/3/condition"
+        },
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/6/conditions/4/condition"
+        }
+      ]
+    },
+    "decision": {
+      "says": {
+        "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+        "pointer": "/sections/3/lessons/1/stages/0/parts/0/text"
+      },
+      "from": [
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/3/lessons/1/stages/0/parts/1/text"
+        }
+      ]
+    },
+    "evidence": {
+      "says": {
+        "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+        "pointer": "/sections/3/lessons/1/stages/4/parts/0/evidence"
+      },
+      "from": [
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/3/lessons/1/stages/4/parts/0/paragraphs/0"
+        }
+      ]
+    }
+  },
+  "dispositions": {
+    "met": {
+      "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+      "pointer": "/sections/2/items/4/dispositions/0"
+    },
+    "missed": {
+      "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+      "pointer": "/sections/2/items/4/dispositions/1"
+    },
+    "open": {
+      "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+      "pointer": "/sections/2/items/4/dispositions/2"
+    }
+  },
+  "conditions": {
+    "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+    "pointer": "/sections/6/conditions",
+    "shown": [
+      "accepted-not-fulfilled",
+      "fast-ack-slow-result",
+      "inside-deadline"
+    ]
+  },
+  "beats": [
+    {
+      "id": "principle",
+      "title": {
+        "authored": "What an objective is for"
+      },
+      "teaches": "invariant",
+      "seconds": 12,
+      "shot": {
+        "frame": "all",
+        "view": "wide"
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "at": 1,
+          "text": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/principle"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.12
+      }
+    },
+    {
+      "id": "promise",
+      "title": {
+        "authored": "Payroll goes in"
+      },
+      "teaches": "promise",
+      "seconds": 18,
+      "clock": "Tue 10:02",
+      "steps": {
+        "at": 5,
+        "edges": [
+          [
+            "request"
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "who": "rosa",
+          "action": "run",
+          "at": 1
+        }
+      ],
+      "shot": {
+        "frame": [
+          "rosa",
+          "pod"
+        ],
+        "view": "close"
+      },
+      "lines": [
+        {
+          "speaker": "rosa",
+          "at": 0.6,
+          "text": {
+            "authored": "Payroll is in. Everyone gets paid on Friday morning."
+          }
+        },
+        {
+          "speaker": "narrator",
+          "at": 6.5,
+          "text": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/1/stages/0/parts/1/text"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.2
+      }
+    },
+    {
+      "id": "accepted",
+      "title": {
+        "authored": "Accepted, at once"
+      },
+      "teaches": "contract",
+      "seconds": 20,
+      "clock": "Tue 10:02",
+      "steps": {
+        "at": 1,
+        "edges": [
+          [
+            "accept"
+          ],
+          [
+            "acknowledge",
+            "confirm"
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "who": "rosa",
+          "action": "point",
+          "at": 4.8
+        }
+      ],
+      "shot": {
+        "frame": "step",
+        "view": "tilted"
+      },
+      "lines": [
+        {
+          "speaker": "rosa",
+          "at": 5,
+          "text": {
+            "authored": "Accepted. Good."
+          }
+        },
+        {
+          "speaker": "narrator",
+          "at": 7,
+          "text": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/1/paragraphs/0"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.25,
+        "cues": [
+          {
+            "cue": "chime",
+            "at": 4.5
+          }
+        ]
+      },
+      "conditions": [
+        "accepted-not-fulfilled"
+      ],
+      "record": "open"
+    },
+    {
+      "id": "dashboards",
+      "title": {
+        "authored": "Every signal is green"
+      },
+      "teaches": "contract",
+      "seconds": 17,
+      "clock": "Wed 16:40",
+      "actions": [
+        {
+          "who": "theo",
+          "action": "run",
+          "at": 0.5
+        }
+      ],
+      "shot": {
+        "frame": [
+          "theo",
+          "sli",
+          "slo"
+        ],
+        "view": "close"
+      },
+      "lines": [
+        {
+          "speaker": "theo",
+          "at": 1,
+          "text": {
+            "authored": "Acknowledgments come back at once, and every Pod is Ready. Nothing is paging."
+          }
+        },
+        {
+          "speaker": "narrator",
+          "at": 7.3,
+          "text": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/1/stages/1/parts/2/text"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.35
+      },
+      "record": "open"
+    },
+    {
+      "id": "complication",
+      "title": {
+        "authored": "Thursday afternoon"
+      },
+      "teaches": "composition",
+      "seconds": 19,
+      "clock": "Thu 15:10",
+      "blocking": {
+        "rosa": "rosa-visit",
+        "theo": "theo-turned"
+      },
+      "walkAt": 0.5,
+      "actions": [
+        {
+          "who": "rosa",
+          "action": "react",
+          "at": 6
+        }
+      ],
+      "shot": {
+        "frame": [
+          "rosa",
+          "theo"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "rosa",
+          "at": 6.5,
+          "text": {
+            "authored": "It said Accepted on Tuesday. My team is asking whether they'll be paid tomorrow."
+          }
+        },
+        {
+          "speaker": "theo",
+          "at": 12.5,
+          "text": {
+            "authored": "Let's look at the record for your request, not at the acknowledgment."
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.5
+      },
+      "conditions": [
+        "fast-ack-slow-result"
+      ],
+      "record": "open"
+    },
+    {
+      "id": "evidence",
+      "title": {
+        "authored": "The record, not the signal"
+      },
+      "teaches": "evidence",
+      "seconds": 21,
+      "clock": "Thu 15:12",
+      "actions": [
+        {
+          "who": "theo",
+          "action": "point",
+          "at": 0.5
+        }
+      ],
+      "shot": {
+        "frame": [
+          "reconciliation",
+          "sli",
+          "theo"
+        ],
+        "view": "close"
+      },
+      "lines": [
+        {
+          "speaker": "theo",
+          "at": 1,
+          "text": {
+            "authored": "Accepted Tuesday at 10:02. No reconciled time. Deadline Friday at 09:00."
+          }
+        },
+        {
+          "speaker": "narrator",
+          "at": 9.6,
+          "text": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/1/stages/4/parts/0/paragraphs/1"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.55
+      },
+      "conditions": [
+        "fast-ack-slow-result",
+        "inside-deadline"
+      ],
+      "record": "open"
+    },
+    {
+      "id": "decision",
+      "title": {
+        "authored": "What to measure"
+      },
+      "teaches": "evidence",
+      "seconds": 26,
+      "clock": "Thu 15:15",
+      "actions": [
+        {
+          "who": "rosa",
+          "action": "react",
+          "at": 15
+        }
+      ],
+      "shot": {
+        "frame": [
+          "theo",
+          "rosa"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "at": 0.5,
+          "text": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/1/stages/0/parts/0/text"
+          }
+        },
+        {
+          "speaker": "theo",
+          "at": 6.2,
+          "text": {
+            "authored": "Nobody is waiting on our acknowledgment. Rosa is waiting on the result, so that's what we measure."
+          }
+        },
+        {
+          "speaker": "theo",
+          "at": 13.8,
+          "text": {
+            "authored": "Here's what I can say: it's accepted, it isn't settled, and it's decided when reconciliation confirms it or Friday at 09:00 passes."
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.62
+      },
+      "conditions": [
+        "fast-ack-slow-result",
+        "inside-deadline"
+      ],
+      "record": "open",
+      "decisions": [
+        "which-sli",
+        "what-to-tell-rosa"
+      ]
+    },
+    {
+      "id": "deadline",
+      "title": {
+        "authored": "Friday, 09:00"
+      },
+      "teaches": "realization",
+      "seconds": 17,
+      "clock": "Fri 09:00",
+      "steps": {
+        "at": 3,
+        "edges": [
+          [
+            "measure"
+          ],
+          [
+            "target"
+          ],
+          [
+            "spend"
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "who": "rosa",
+          "action": "react",
+          "at": 2.5
+        },
+        {
+          "who": "theo",
+          "action": "point",
+          "at": 9
+        }
+      ],
+      "shot": {
+        "frame": "step",
+        "view": "tilted"
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "at": 0.5,
+          "text": {
+            "authored": "Friday, 09:00. Reconciliation has not established the result of Rosa's payroll."
+          }
+        },
+        {
+          "speaker": "narrator",
+          "at": 9.5,
+          "text": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/6/conditions/3/observable"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.9,
+        "cues": [
+          {
+            "cue": "hit",
+            "at": 1.5
+          }
+        ]
+      },
+      "conditions": [
+        "fast-ack-slow-result"
+      ],
+      "record": "missed"
+    },
+    {
+      "id": "write",
+      "title": {
+        "authored": "Writing the SLI"
+      },
+      "teaches": "realization",
+      "seconds": 21,
+      "clock": "Fri 09:30",
+      "blocking": {
+        "theo": "theo-slo"
+      },
+      "walkAt": 0,
+      "actions": [
+        {
+          "who": "theo",
+          "action": "run",
+          "at": 3
+        }
+      ],
+      "shot": {
+        "frame": [
+          "theo",
+          "slo",
+          "budget"
+        ],
+        "view": "close"
+      },
+      "lines": [
+        {
+          "speaker": "theo",
+          "at": 3.5,
+          "text": {
+            "authored": "On the bottom, the eligible requests. On top, the ones whose result reconciliation established by their deadline."
+          }
+        },
+        {
+          "speaker": "theo",
+          "at": 12,
+          "text": {
+            "authored": "The policy says what spending the budget triggers. The service's own data sets its thresholds, not me."
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.4,
+        "cues": [
+          {
+            "cue": "resolve",
+            "at": 19.5
+          }
+        ]
+      },
+      "record": "missed",
+      "card": "sli",
+      "decisions": [
+        "write-the-sli"
+      ]
+    },
+    {
+      "id": "debrief",
+      "title": {
+        "authored": "The honest status"
+      },
+      "teaches": "evolution",
+      "seconds": 24,
+      "shot": {
+        "frame": "all",
+        "view": "wide"
+      },
+      "lines": [
+        {
+          "speaker": "theo",
+          "at": 0.5,
+          "text": {
+            "authored": "Your payroll is still pending with reconciliation, and it now counts as a miss against our objective. That's the honest status."
+          }
+        },
+        {
+          "speaker": "narrator",
+          "at": 10.3,
+          "text": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/1/stages/5/parts/1/text"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.25
+      },
+      "record": "missed",
+      "card": "debrief"
+    }
+  ],
+  "cards": {
+    "sli": {
+      "title": {
+        "authored": "The SLI Theo writes"
+      },
+      "top": {
+        "authored": "Eligible requests whose authoritative result reconciliation established by their deadline"
+      },
+      "bottom": {
+        "authored": "Eligible requests"
+      },
+      "policy": {
+        "authored": "Spending the budget pauses change until the cause is repaired. The service's own data sets the thresholds."
+      },
+      "from": [
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/3/lessons/1/stages/1/parts/0/text"
+        },
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/3/lessons/1/stages/3/parts/2/expected/0"
+        },
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/6/conditions/7/observable"
+        }
+      ]
+    },
+    "debrief": {
+      "title": {
+        "authored": "What you can now defend"
+      },
+      "demonstrate": {
+        "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+        "pointer": "/sections/3/lessons/1/stages/5/parts/1/text"
+      },
+      "proof": [
+        {
+          "name": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/7/obligations/2/name"
+          },
+          "text": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/7/obligations/2/text"
+          }
+        },
+        {
+          "name": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/7/obligations/1/name"
+          },
+          "text": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/7/obligations/1/text"
+          }
+        }
+      ],
+      "next": {
+        "lesson": "R01.3",
+        "title": {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/3/lessons/2/title"
+        },
+        "says": {
+          "authored": "The miss now spends error budget. The next episode decides whether a release can ship against it."
+        }
+      }
+    }
+  },
+  "decisions": [
+    {
+      "id": "which-sli",
+      "asks": {
+        "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+        "pointer": "/sections/3/lessons/1/stages/0/parts/0/text"
+      },
+      "exercise": {
+        "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+        "pointer": "/sections/3/lessons/1/stages/3/parts/0/name"
+      },
+      "prompt": {
+        "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+        "pointer": "/sections/3/lessons/1/stages/3/parts/0/prompt"
+      },
+      "options": [
+        {
+          "id": "latency",
+          "says": {
+            "authored": "Request latency, measured at acceptance"
+          },
+          "holds": false,
+          "because": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/1/stages/1/parts/2/text"
+          },
+          "shows": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/6/conditions/3/observable"
+          }
+        },
+        {
+          "id": "time-to-result",
+          "says": {
+            "authored": "Time to an authoritative result, established by reconciliation"
+          },
+          "holds": true,
+          "because": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/1/stages/3/parts/0/expected/0"
+          },
+          "shows": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/1/stages/4/parts/0/evidence"
+          }
+        }
+      ]
+    },
+    {
+      "id": "what-to-tell-rosa",
+      "asks": {
+        "authored": "Rosa asks on Thursday whether the payroll is done. What can Theo truthfully say?"
+      },
+      "exercise": {
+        "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+        "pointer": "/sections/3/lessons/1/stages/3/parts/1/name"
+      },
+      "prompt": {
+        "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+        "pointer": "/sections/3/lessons/1/stages/3/parts/1/prompt"
+      },
+      "options": [
+        {
+          "id": "done",
+          "says": {
+            "authored": "It's done. The service accepted it on Tuesday."
+          },
+          "holds": false,
+          "because": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/6/conditions/1/observable"
+          },
+          "shows": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/1/distinctions/2/text"
+          }
+        },
+        {
+          "id": "open",
+          "says": {
+            "authored": "It's accepted and not settled yet. It's decided when reconciliation confirms it or Friday at 09:00 passes."
+          },
+          "holds": true,
+          "because": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/1/stages/3/parts/1/expected/0"
+          },
+          "shows": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/6/conditions/4/observable"
+          }
+        },
+        {
+          "id": "failed",
+          "says": {
+            "authored": "It failed. There's still no result."
+          },
+          "holds": false,
+          "because": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/1/stages/4/parts/0/paragraphs/1"
+          },
+          "shows": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/6/conditions/4/observable"
+          }
+        }
+      ]
+    },
+    {
+      "id": "write-the-sli",
+      "asks": {
+        "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+        "pointer": "/sections/3/lessons/1/stages/3/parts/2/prompt"
+      },
+      "exercise": {
+        "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+        "pointer": "/sections/3/lessons/1/stages/3/parts/2/name"
+      },
+      "prompt": {
+        "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+        "pointer": "/sections/3/lessons/1/stages/3/parts/2/prompt"
+      },
+      "options": [
+        {
+          "id": "acknowledged",
+          "says": {
+            "authored": "Requests acknowledged at once, over every request received."
+          },
+          "holds": false,
+          "because": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/1/stages/1/parts/2/text"
+          },
+          "shows": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/7/obligations/1/text"
+          }
+        },
+        {
+          "id": "reconciled-by-deadline",
+          "says": {
+            "authored": "Eligible requests whose authoritative result reconciliation established by their deadline, over the eligible requests. The policy says what spending the budget triggers, and service data sets its thresholds."
+          },
+          "holds": true,
+          "because": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/1/stages/3/parts/2/expected/0"
+          },
+          "shows": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/7/obligations/2/text"
+          }
+        },
+        {
+          "id": "with-a-number",
+          "says": {
+            "authored": "Results established by the deadline, over the eligible requests, with a target of 99.9% chosen now."
+          },
+          "holds": false,
+          "because": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/7/obligations/3/text"
+          },
+          "shows": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/1/stages/3/parts/2/expected/0"
+          }
+        }
+      ]
+    }
+  ],
+  "simulation": {
+    "inject": [
+      "fast-ack-slow-result"
+    ],
+    "observe": [
+      "inside-deadline"
+    ],
+    "baseline": {
+      "authored": "With no condition injected, each result is established after acceptance and before its deadline. That is this simulation's assumption, not the lesson's."
+    },
+    "requests": [
+      {
+        "id": "rosa-payroll",
+        "label": {
+          "authored": "Rosa's payroll"
+        },
+        "admitted": "accepted",
+        "received": "Tue 10:02",
+        "deadline": "Fri 09:00",
+        "reconciled": {
+          "none": "Wed 08:10",
+          "fast-ack-slow-result": "Sat 10:20"
+        }
+      },
+      {
+        "id": "request-2",
+        "label": {
+          "authored": "Request 2"
+        },
+        "admitted": "accepted",
+        "received": "Tue 11:40",
+        "deadline": "Thu 17:00",
+        "reconciled": {
+          "none": "Wed 09:05",
+          "fast-ack-slow-result": "Fri 14:30"
+        }
+      },
+      {
+        "id": "request-3",
+        "label": {
+          "authored": "Request 3"
+        },
+        "admitted": "accepted",
+        "received": "Wed 09:15",
+        "deadline": "Fri 12:00",
+        "reconciled": {
+          "none": "Thu 10:00",
+          "fast-ack-slow-result": "Sun 11:00"
+        }
+      },
+      {
+        "id": "request-4",
+        "label": {
+          "authored": "Request 4"
+        },
+        "admitted": "accepted",
+        "received": "Thu 14:30",
+        "deadline": "Sat 09:00",
+        "reconciled": {
+          "none": "Fri 16:00",
+          "fast-ack-slow-result": null
+        }
+      },
+      {
+        "id": "request-5",
+        "label": {
+          "authored": "Request 5"
+        },
+        "admitted": "refused",
+        "received": "Wed 10:00",
+        "deadline": "Fri 10:00",
+        "reconciled": {
+          "none": null,
+          "fast-ack-slow-result": null
+        }
+      }
+    ],
+    "clock": [
+      "Tue 12:00",
+      "Wed 12:00",
+      "Thu 15:12",
+      "Fri 09:00",
+      "Sat 12:00",
+      "Sun 12:00"
+    ]
+  },
+  "playback": {
+    "kinds": {
+      "received": [
+        [
+          "request"
+        ]
+      ],
+      "accepted": [
+        [
+          "accept"
+        ]
+      ],
+      "acknowledged": [
+        [
+          "acknowledge"
+        ]
+      ],
+      "refused": [
+        [
+          "accept"
+        ]
+      ],
+      "reconciled": [
+        [
+          "confirm"
+        ],
+        [
+          "measure"
+        ]
+      ],
+      "judged": [
+        [
+          "target"
+        ],
+        [
+          "spend"
+        ]
+      ]
+    }
+  }
+}

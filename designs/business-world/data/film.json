@@ -1,0 +1,53 @@
+{
+  "$schema": "../contracts/film.draft.schema.json",
+  "v": 1,
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "filmcraft": {
+    "version": "0.20.1",
+    "cliEnv": "FILMCRAFT_CLI",
+    "release": "https://github.com/storytold/filmcraft/releases/tag/v0.20.1",
+    "license": "MIT OR Apache-2.0"
+  },
+  "sequence": { "width": 1920, "height": 1080, "fps": 30, "sampleRate": 48000 },
+  "tracks": { "footage": "V1", "cards": "V2", "dialogue": "A1", "music": "A2" },
+  "transition": { "effect": "cross_dissolve", "frames": 12 },
+  "dialogue": { "gapSeconds": 0.3 },
+  "voices": {
+    "narrator": { "natural": "kokoro-heart", "basic": "basic-female", "pitch": "default", "pace": 0.95 },
+    "theo": { "natural": "kokoro-michael", "basic": "basic-male", "pitch": "default", "pace": 1 },
+    "rosa": { "natural": "kokoro-bella", "basic": "basic-female", "pitch": "high", "pace": 1.02 }
+  },
+  "captions": {
+    "font": "Inter",
+    "fontStyle": "SemiBold",
+    "size": 44,
+    "color": { "token": "text" },
+    "background": true,
+    "backgroundColor": { "token": "bg", "alpha": 0.78 },
+    "anchor": "bottom",
+    "margin": 0.06,
+    "speaker": true,
+    "readingSeconds": { "perWord": 0.36, "min": 1.6, "max": 6 }
+  },
+  "cards": {
+    "font": "Inter",
+    "background": { "token": "bg" },
+    "ink": { "token": "text" },
+    "muted": { "token": "muted" },
+    "accent": { "token": "accent-2" },
+    "title": 96,
+    "body": 40,
+    "small": 28,
+    "margin": 160
+  },
+  "slate": { "background": { "token": "bg-2" }, "says": { "authored": "Footage for this beat is not recorded yet." } },
+  "music": { "gainDb": -12, "duck": true },
+  "export": {
+    "preset": "YouTube 1080p Full HD",
+    "burnCaptions": true,
+    "captionSidecar": "srt",
+    "loudnessLufs": -14,
+    "file": "r01-2-accepted-isnt-paid.mp4"
+  },
+  "workdir": "film"
+}

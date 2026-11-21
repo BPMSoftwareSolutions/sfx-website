@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "screen-facts.draft.schema.json",
+  "title": "The business world: what its screens must show",
+  "description": "Each fact is one plain sentence about what a page shows or what is computed from its data. approved: the owner's look, once, by using the pages. every-render: computed by scripts/check.mjs with no browser, one check per fact and one fact per check. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "required": ["$schema", "v", "designStatus", "facts"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "const": "../contracts/screen-facts.draft.schema.json" },
+    "v": { "const": 1 },
+    "designStatus": { "$ref": "defs.draft.schema.json#/$defs/status" },
+    "facts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "required": ["id", "scope", "screens", "observable", "check"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 48 },
+          "scope": { "enum": ["approved", "every-render"] },
+          "screens": { "type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": true, "items": { "type": "string", "pattern": "^(all|[a-z][a-z0-9-]*\\.html)$" } },
+          "observable": { "type": "string", "minLength": 20, "maxLength": 320 },
+          "check": { "enum": ["owner", "check.mjs"] }
+        },
+        "allOf": [
+          { "if": { "properties": { "scope": { "const": "approved" } } }, "then": { "properties": { "check": { "const": "owner" } } } },
+          { "if": { "properties": { "scope": { "const": "every-render" } } }, "then": { "properties": { "check": { "const": "check.mjs" } } } }
+        ]
+      }
+    }
+  }
+}

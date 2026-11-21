@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "defs.draft.schema.json",
+  "title": "The business world: shared definitions",
+  "description": "What every draft of the business-world design shares: ids, the three kinds of text a page may draw, the story clock and the draft marker. A text is authored (design copy for the owner to confirm), a pointer into a content file (the lesson's own words, never restated), or a quote from the owner's brief (verbatim, checked against design-discussion.md). DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 48 },
+    "status": { "const": "DRAFT_NOT_ADMITTED" },
+    "authored": {
+      "type": "object",
+      "description": "Copy this design writes. Listed on the review page for the owner to confirm; it states nothing the lesson does not.",
+      "required": ["authored"],
+      "additionalProperties": false,
+      "properties": { "authored": { "type": "string", "minLength": 1, "maxLength": 400 } }
+    },
+    "pointer": {
+      "type": "object",
+      "description": "Words that already exist in a content file, named by JSON pointer and drawn as they are. The pointer must reach a string.",
+      "required": ["from", "pointer"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "type": "string", "pattern": "^src/content/[a-z0-9/_-]+\\.json$" },
+        "pointer": { "type": "string", "pattern": "^(/[^/]+)+$" }
+      }
+    },
+    "quote": {
+      "type": "object",
+      "description": "The owner's own words, found verbatim in design-discussion.md.",
+      "required": ["from", "quote"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "const": "design-discussion.md" },
+        "quote": { "type": "string", "minLength": 1, "maxLength": 400 }
+      }
+    },
+    "text": { "oneOf": [{ "$ref": "#/$defs/authored" }, { "$ref": "#/$defs/pointer" }, { "$ref": "#/$defs/quote" }] },
+    "clock": {
+      "type": "string",
+      "description": "A time on the story's week, day then 24-hour time. Story time, never a measurement.",
+      "pattern": "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"
+    },
+    "vec2": { "type": "array", "items": { "type": "number", "minimum": -10, "maximum": 10 }, "minItems": 2, "maxItems": 2 },
+    "seconds": { "type": "number", "minimum": 0, "maximum": 600 },
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 }
+  }
+}

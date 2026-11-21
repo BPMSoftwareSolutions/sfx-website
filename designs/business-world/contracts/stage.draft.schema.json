@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stage.draft.schema.json",
+  "title": "The business world: how an episode is staged",
+  "description": "The settings every episode's stage plays by, on the shared Spatial engine: the camera's shots (tilt and azimuth in degrees; a shot frames what a beat names), how fast a character walks and which of its actions it plays while walking, how long the dot takes over one flow step and rests where it arrives, the action a scene object plays when the dot reaches it, how long a caption stays, how places dress their cells (palette names of the Learning Studio's Spatial policy), and what reduced motion holds still. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "required": ["$schema", "v", "designStatus", "shots", "moveMs", "walk", "dots", "arrive", "captions", "voice", "places", "cast", "speakers", "reducedMotion"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "const": "../contracts/stage.draft.schema.json" },
+    "v": { "const": 1 },
+    "designStatus": { "$ref": "defs.draft.schema.json#/$defs/status" },
+    "shots": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "defs.draft.schema.json#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["tilt", "azimuth"],
+        "additionalProperties": false,
+        "properties": { "tilt": { "type": "number", "minimum": 0, "maximum": 70 }, "azimuth": { "type": "number", "minimum": -180, "maximum": 180 } }
+      }
+    },
+    "moveMs": { "type": "integer", "minimum": 0, "maximum": 5000 },
+    "walk": {
+      "type": "object",
+      "required": ["speed", "action", "turnSeconds"],
+      "additionalProperties": false,
+      "properties": {
+        "speed": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "description": "World units a second." },
+        "action": { "$ref": "defs.draft.schema.json#/$defs/id" },
+        "turnSeconds": { "type": "number", "minimum": 0, "maximum": 5 }
+      }
+    },
+    "dots": {
+      "type": "object",
+      "required": ["stepSeconds", "dwell"],
+      "additionalProperties": false,
+      "properties": { "stepSeconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 }, "dwell": { "type": "number", "minimum": 0, "maximum": 5 } }
+    },
+    "arrive": { "$ref": "defs.draft.schema.json#/$defs/id" },
+    "captions": {
+      "type": "object",
+      "description": "The subtitle over the stage: whether it is on before the viewer chooses (each viewer's choice is kept), whether it starts with who speaks, how long a line stays after its time, how many lines it may wrap to, its type size in pixels, and whether it sits at the top or the bottom of the frame.",
+      "required": ["shown", "speaker", "lingerSeconds", "lines", "size", "position"],
+      "additionalProperties": false,
+      "properties": {
+        "shown": { "type": "boolean" },
+        "speaker": { "type": "boolean" },
+        "lingerSeconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 20 },
+        "lines": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "size": { "type": "number", "minimum": 10, "maximum": 40 },
+        "position": { "enum": ["top", "bottom"] }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "description": "The spoken lines: whether they are on before the viewer chooses (each viewer's choice is kept), how loud, and the folder (in the design) that holds each episode's clips and their list, made by scripts/film.mjs --voice with FilmCraft, the same clips the film uses.",
+      "required": ["shown", "volume", "dir"],
+      "additionalProperties": false,
+      "properties": {
+        "shown": { "type": "boolean" },
+        "volume": { "$ref": "defs.draft.schema.json#/$defs/unit" },
+        "dir": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+      }
+    },
+    "places": {
+      "type": "object",
+      "required": ["wallHeight", "wallThickness", "inset", "color", "signColor"],
+      "additionalProperties": false,
+      "properties": {
+        "wallHeight": { "type": "number", "minimum": 0, "maximum": 2 },
+        "wallThickness": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.5 },
+        "inset": { "type": "number", "minimum": 0, "maximum": 1 },
+        "color": { "type": "string", "description": "A palette name of src/policy/learning-spatial.json." },
+        "signColor": { "type": "string" }
+      }
+    },
+    "cast": {
+      "type": "object",
+      "required": ["scale", "offFlowDim"],
+      "additionalProperties": false,
+      "properties": { "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 3 }, "offFlowDim": { "$ref": "defs.draft.schema.json#/$defs/unit" } }
+    },
+    "speakers": {
+      "type": "object",
+      "description": "Who speaks besides the cast, and what each is called.",
+      "propertyNames": { "$ref": "defs.draft.schema.json#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["label"],
+        "additionalProperties": false,
+        "properties": { "label": { "$ref": "defs.draft.schema.json#/$defs/text" } }
+      }
+    },
+    "reducedMotion": {
+      "type": "object",
+      "required": ["holdCast", "cutCamera"],
+      "additionalProperties": false,
+      "properties": { "holdCast": { "type": "boolean" }, "cutCamera": { "type": "boolean" } }
+    }
+  }
+}

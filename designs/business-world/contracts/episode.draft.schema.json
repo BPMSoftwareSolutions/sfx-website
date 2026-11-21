@@ -1,0 +1,860 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "episode.draft.schema.json",
+  "title": "The business world: an episode",
+  "description": "One story that teaches one lesson, told by characters on the lesson's own orchestrated diagram. Its six elements (person, objective, obligation, complication, decision, evidence) each say what they are and name the lesson's words that ground them; its beats play the lesson's flow in order, once, with the camera, the cast, the lines, the sound and the evidence each beat shows; its decisions are the lesson's exercises, each option saying whether it holds, why and what shows it; its simulation injects only the lesson's declared conditions. What the lesson states is a pointer to its words, never a restatement; what the story adds is authored and listed for the owner. node and edge ids are the scene's diagram's; a mark stands relative to a node, x to the right and z toward the viewer, in world units; facing is degrees about the vertical, 0 facing the viewer. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "required": [
+    "$schema",
+    "v",
+    "designStatus",
+    "id",
+    "title",
+    "logline",
+    "label",
+    "teaches",
+    "scene",
+    "cast",
+    "story",
+    "elements",
+    "dispositions",
+    "conditions",
+    "beats",
+    "cards",
+    "decisions",
+    "simulation",
+    "playback"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "$ref": "defs.draft.schema.json#/$defs/id"
+    },
+    "text": {
+      "$ref": "defs.draft.schema.json#/$defs/text"
+    },
+    "texts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "$ref": "defs.draft.schema.json#/$defs/pointer"
+      }
+    },
+    "element": {
+      "type": "object",
+      "description": "says: what this element is in the story. from: the lesson's words it rests on, drawn beside it.",
+      "required": [
+        "says",
+        "from"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "says": {
+          "$ref": "#/$defs/text"
+        },
+        "from": {
+          "$ref": "#/$defs/texts"
+        }
+      }
+    },
+    "frame": {
+      "description": "What the shot frames: node and cast ids (a cast member where its mark puts it at the beat's end), every part of the scene, or the parts of the flow step the dot is on.",
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        {
+          "enum": [
+            "all",
+            "step"
+          ]
+        }
+      ]
+    },
+    "option": {
+      "type": "object",
+      "required": [
+        "id",
+        "says",
+        "holds",
+        "because",
+        "shows"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "says": {
+          "$ref": "#/$defs/text"
+        },
+        "holds": {
+          "type": "boolean"
+        },
+        "because": {
+          "$ref": "defs.draft.schema.json#/$defs/pointer"
+        },
+        "shows": {
+          "$ref": "defs.draft.schema.json#/$defs/pointer"
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/episode.draft.schema.json"
+    },
+    "v": {
+      "const": 1
+    },
+    "designStatus": {
+      "$ref": "defs.draft.schema.json#/$defs/status"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "title": {
+      "$ref": "#/$defs/text"
+    },
+    "logline": {
+      "$ref": "#/$defs/text"
+    },
+    "label": {
+      "$ref": "#/$defs/text"
+    },
+    "teaches": {
+      "type": "object",
+      "required": [
+        "course",
+        "module",
+        "lesson",
+        "brief",
+        "title",
+        "question"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "course": {
+          "$ref": "#/$defs/id"
+        },
+        "module": {
+          "type": "string",
+          "pattern": "^[A-Z][0-9]{2}$"
+        },
+        "lesson": {
+          "type": "string",
+          "pattern": "^[A-Z][0-9]{2}\\.[0-9]+$"
+        },
+        "brief": {
+          "type": "string",
+          "pattern": "^[A-Z][0-9]{2}-[0-9]+$",
+          "description": "The anchor the course page gives the brief (brief-<this>)."
+        },
+        "title": {
+          "$ref": "defs.draft.schema.json#/$defs/pointer"
+        },
+        "question": {
+          "$ref": "defs.draft.schema.json#/$defs/pointer"
+        }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "description": "The stage: the lesson's orchestrated diagram (as this design proposes to revise it) and the flow the story plays, the places that dress its cells and the marks the cast stands on.",
+      "required": [
+        "diagram",
+        "flow",
+        "revision",
+        "scenes",
+        "places",
+        "marks"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "diagram": {
+          "$ref": "#/$defs/id"
+        },
+        "flow": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^data/diagrams/[a-z0-9-]+\\.json$"
+        },
+        "scenes": {
+          "type": "string",
+          "pattern": "^data/scenes/[a-z0-9-]+\\.json$"
+        },
+        "places": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": [
+              "place",
+              "nodes"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "place": {
+                "$ref": "#/$defs/id"
+              },
+              "nodes": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 9,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          }
+        },
+        "marks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 24,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "node",
+              "offset",
+              "facing"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "node": {
+                "$ref": "#/$defs/id"
+              },
+              "offset": {
+                "$ref": "defs.draft.schema.json#/$defs/vec2"
+              },
+              "facing": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
+            }
+          }
+        }
+      }
+    },
+    "cast": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "description": "A character on stage. plays: the diagram node this character is (the node keeps its identity; the character is drawn in its place). home: the mark they start on.",
+        "required": [
+          "character",
+          "home"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "character": {
+            "$ref": "#/$defs/id"
+          },
+          "plays": {
+            "$ref": "#/$defs/id"
+          },
+          "home": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "story": {
+      "type": "object",
+      "description": "What the told story assumes: the declared condition in force (one of simulation.inject) and the request it follows. Every beat's record is what the simulation judges for that request at the beat's story time.",
+      "required": [
+        "condition",
+        "request"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "$ref": "#/$defs/id"
+        },
+        "request": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "elements": {
+      "type": "object",
+      "required": [
+        "person",
+        "objective",
+        "obligation",
+        "complication",
+        "decision",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "person": {
+          "$ref": "#/$defs/element"
+        },
+        "objective": {
+          "$ref": "#/$defs/element"
+        },
+        "obligation": {
+          "$ref": "#/$defs/element"
+        },
+        "complication": {
+          "$ref": "#/$defs/element"
+        },
+        "decision": {
+          "$ref": "#/$defs/element"
+        },
+        "evidence": {
+          "$ref": "#/$defs/element"
+        }
+      }
+    },
+    "dispositions": {
+      "type": "object",
+      "description": "The objective boundary's own words for a request's disposition.",
+      "required": [
+        "met",
+        "missed",
+        "open"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "met": {
+          "$ref": "defs.draft.schema.json#/$defs/pointer"
+        },
+        "missed": {
+          "$ref": "defs.draft.schema.json#/$defs/pointer"
+        },
+        "open": {
+          "$ref": "defs.draft.schema.json#/$defs/pointer"
+        }
+      }
+    },
+    "conditions": {
+      "type": "object",
+      "description": "Where the lesson declares its laboratory conditions (an array of {id, condition, observable, …}) and which of them this episode draws.",
+      "required": [
+        "from",
+        "pointer",
+        "shown"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^src/content/[a-z0-9/_-]+\\.json$"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^(/[^/]+)+$"
+        },
+        "shown": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "description": "One beat of the story, timed in seconds from its start. steps: the flow steps it plays, in order, starting at `at`, each a step of edges that set out together. blocking: the mark each cast member ends the beat on; a change is walked, starting at walkAt. actions: a cast member's own movement (an action of its rig) at a time. lines: what is said, and when. record: the followed request's disposition at the beat's end. card: the card the beat shows. decisions: the decisions the Interactive training edition stops for here.",
+        "required": [
+          "id",
+          "title",
+          "teaches",
+          "seconds",
+          "shot",
+          "lines",
+          "sound"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "title": {
+            "$ref": "#/$defs/text"
+          },
+          "teaches": {
+            "enum": [
+              "invariant",
+              "promise",
+              "contract",
+              "composition",
+              "evidence",
+              "realization",
+              "evolution"
+            ]
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 3,
+            "maximum": 60
+          },
+          "clock": {
+            "$ref": "defs.draft.schema.json#/$defs/clock"
+          },
+          "steps": {
+            "type": "object",
+            "required": [
+              "at",
+              "edges"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "$ref": "defs.draft.schema.json#/$defs/seconds"
+              },
+              "edges": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 6,
+                "items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  }
+                }
+              }
+            }
+          },
+          "blocking": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "$ref": "#/$defs/id"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "walkAt": {
+            "$ref": "defs.draft.schema.json#/$defs/seconds"
+          },
+          "actions": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "required": [
+                "who",
+                "action",
+                "at"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "who": {
+                  "$ref": "#/$defs/id"
+                },
+                "action": {
+                  "$ref": "#/$defs/id"
+                },
+                "at": {
+                  "$ref": "defs.draft.schema.json#/$defs/seconds"
+                }
+              }
+            }
+          },
+          "shot": {
+            "type": "object",
+            "required": [
+              "frame",
+              "view"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "frame": {
+                "$ref": "#/$defs/frame"
+              },
+              "view": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          },
+          "lines": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "required": [
+                "speaker",
+                "at",
+                "text"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "speaker": {
+                  "$ref": "#/$defs/id"
+                },
+                "at": {
+                  "$ref": "defs.draft.schema.json#/$defs/seconds"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          },
+          "sound": {
+            "type": "object",
+            "required": [
+              "intensity"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "intensity": {
+                "$ref": "defs.draft.schema.json#/$defs/unit"
+              },
+              "cues": {
+                "type": "array",
+                "maxItems": 6,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "cue",
+                    "at"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "cue": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "at": {
+                      "$ref": "defs.draft.schema.json#/$defs/seconds"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "conditions": {
+            "type": "array",
+            "maxItems": 6,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "record": {
+            "enum": [
+              "open",
+              "met",
+              "missed"
+            ]
+          },
+          "card": {
+            "enum": [
+              "sli",
+              "debrief"
+            ]
+          },
+          "decisions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      }
+    },
+    "cards": {
+      "type": "object",
+      "required": [
+        "sli",
+        "debrief"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sli": {
+          "type": "object",
+          "required": [
+            "title",
+            "top",
+            "bottom",
+            "policy",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "top": {
+              "$ref": "#/$defs/text"
+            },
+            "bottom": {
+              "$ref": "#/$defs/text"
+            },
+            "policy": {
+              "$ref": "#/$defs/text"
+            },
+            "from": {
+              "$ref": "#/$defs/texts"
+            }
+          }
+        },
+        "debrief": {
+          "type": "object",
+          "required": [
+            "title",
+            "demonstrate",
+            "proof",
+            "next"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "demonstrate": {
+              "$ref": "defs.draft.schema.json#/$defs/pointer"
+            },
+            "proof": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "text"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "$ref": "defs.draft.schema.json#/$defs/pointer"
+                  },
+                  "text": {
+                    "$ref": "defs.draft.schema.json#/$defs/pointer"
+                  }
+                }
+              }
+            },
+            "next": {
+              "type": "object",
+              "required": [
+                "lesson",
+                "title",
+                "says"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "lesson": {
+                  "type": "string",
+                  "pattern": "^[A-Z][0-9]{2}\\.[0-9]+$"
+                },
+                "title": {
+                  "$ref": "defs.draft.schema.json#/$defs/pointer"
+                },
+                "says": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "description": "A decision the character can legitimately make, from one of the lesson's exercises. Exactly one option holds.",
+        "required": [
+          "id",
+          "asks",
+          "exercise",
+          "prompt",
+          "options"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "asks": {
+            "$ref": "#/$defs/text"
+          },
+          "exercise": {
+            "$ref": "defs.draft.schema.json#/$defs/pointer"
+          },
+          "prompt": {
+            "$ref": "defs.draft.schema.json#/$defs/pointer"
+          },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": {
+              "$ref": "#/$defs/option"
+            }
+          }
+        }
+      }
+    },
+    "simulation": {
+      "type": "object",
+      "description": "What the Simulation edition can inject and observe, every one a condition the lesson declares, and the synthetic requests it judges (scripts/simulate.js). reconciled: when reconciliation establishes each request's result without an injected condition (none) and with each one; null when it does not within the simulated week. Every value here is simulated.",
+      "required": [
+        "inject",
+        "observe",
+        "baseline",
+        "requests",
+        "clock"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "inject": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "observe": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "baseline": {
+          "$ref": "#/$defs/text"
+        },
+        "requests": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "admitted",
+              "received",
+              "deadline",
+              "reconciled"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "$ref": "#/$defs/text"
+              },
+              "admitted": {
+                "enum": [
+                  "accepted",
+                  "refused"
+                ]
+              },
+              "received": {
+                "$ref": "defs.draft.schema.json#/$defs/clock"
+              },
+              "deadline": {
+                "$ref": "defs.draft.schema.json#/$defs/clock"
+              },
+              "reconciled": {
+                "type": "object",
+                "required": [
+                  "none"
+                ],
+                "propertyNames": {
+                  "$ref": "#/$defs/id"
+                },
+                "additionalProperties": {
+                  "oneOf": [
+                    {
+                      "$ref": "defs.draft.schema.json#/$defs/clock"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "clock": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "items": {
+            "$ref": "defs.draft.schema.json#/$defs/clock"
+          }
+        }
+      }
+    },
+    "playback": {
+      "type": "object",
+      "description": "What each kind of retained event lights on the flow when the Playback edition replays a run: the steps of edges it plays, in order.",
+      "required": [
+        "kinds"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kinds": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "received",
+              "refused",
+              "accepted",
+              "acknowledged",
+              "reconciled",
+              "judged"
+            ]
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

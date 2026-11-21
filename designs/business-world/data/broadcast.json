@@ -1,0 +1,34 @@
+{
+  "$schema": "../contracts/broadcast.draft.schema.json",
+  "v": 1,
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "frame": { "width": 1920, "height": 1080 },
+  "titleCard": { "seconds": 5 },
+  "debriefCard": { "seconds": 12 },
+  "captions": { "size": 0.038, "bottom": 0.07, "maxWidth": 0.72 },
+  "soundtrack": {
+    "bpm": [68, 128],
+    "rootHz": 110,
+    "scale": [0, 3, 5, 7, 10],
+    "master": 0.55,
+    "rampSeconds": 2,
+    "layers": [
+      { "id": "pad", "from": 0, "gain": 0.16, "wave": "sine", "octave": 0 },
+      { "id": "pulse", "from": 0.3, "gain": 0.1, "wave": "triangle", "octave": 1 },
+      { "id": "bass", "from": 0.45, "gain": 0.14, "wave": "sawtooth", "octave": -1, "filterHz": 600 },
+      { "id": "tick", "from": 0.6, "gain": 0.06, "wave": "square", "octave": 2, "filterHz": 3000 }
+    ],
+    "cues": {
+      "chime": { "notes": [0, 7, 12], "gain": 0.18, "seconds": 1.2 },
+      "hit": { "notes": [0, -12], "gain": 0.28, "seconds": 2.4 },
+      "resolve": { "notes": [0, 5, 9], "gain": 0.16, "seconds": 2 }
+    },
+    "wav": { "sampleRate": 48000, "file": "soundtrack.wav" }
+  },
+  "footage": {
+    "fps": 30,
+    "mimeTypes": ["video/mp4;codecs=avc1.640028", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"],
+    "bitsPerSecond": 16000000,
+    "file": "beat-{n}-{id}"
+  }
+}
