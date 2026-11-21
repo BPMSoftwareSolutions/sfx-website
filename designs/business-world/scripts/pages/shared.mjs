@@ -40,13 +40,14 @@ export const ICONS = {
   expand: 'expand', collapse: 'collapse', flat: 'figure', spatial: 'cube',
   play: 'play', pause: 'pause', restart: 'restart', previous: 'step-back', next: 'step-fwd', captions: 'statement', voice: 'mic', sound: 'signal', download: 'download',
   crumbs: { learning: 'catalog', module: 'layers', brief: 'checklist', episode: 'play' },
+  close: 'x', follow: 'target', walk: { forward: 'arrow-up', back: 'arrow-up', left: 'undo', right: 'redo' },
 };
 
 /* ------------------------------------------------------------------ the world, once */
 
 export const W = loadWorld();
 export const E = W.episode;
-if (!W.diagram || !W.scene) throw new Error(`data/diagrams/${E.scene.diagram}.json and data/scenes/${E.scene.diagram}.json are the episode's proposed scene; one is missing`);
+if (!W.diagram || !W.scene) throw new Error(`data/${W.onFloor ? 'floors' : 'diagrams'}/${E.scene.diagram}.json and data/scenes/${E.scene.diagram}.json are the episode's scene; one is missing`);
 
 const sceneTypes = W.scene.objects;
 const spec = W.diagram;
@@ -61,13 +62,18 @@ const packRig = ({ joints, actions, ...rest }) => ({
 });
 const packType = ([id, { family: _family, rig, ...t }]) => [id, { ...t, parts: t.parts.map(pack), ...(rig ? { rig: packRig(rig) } : {}) }];
 
-/** The scene's entity types, and the characters' types beside them (data/objects/cast.json; none until it exists). */
-const used = new Set(Object.values(sceneTypes));
+/** The scene's entity types, and the characters' types beside them (data/objects/cast.json; none until it exists). A machine's type is used too. */
+const used = new Set([...Object.values(sceneTypes), ...(E.machines ?? []).map((m) => m.object)]);
 const characterTypes = W.objects?.types ?? {};
+/** The world's machines the scene stands on its nodes (data/objects/world/), packed beside the Studio's own types. */
+const worldTypes = Object.entries(W.world.types).filter(([id]) => used.has(id));
+/** The words of every action the scene's types declare, by type then action: what the inspector says a part is playing. */
+const actionWords = Object.fromEntries([...Object.entries(spatialObjects.types).filter(([id]) => used.has(id)), ...worldTypes, ...Object.entries(characterTypes)]
+  .map(([id, t]) => [id, Object.fromEntries(Object.entries(t.rig?.actions ?? {}).map(([a, x]) => [a, x.label]))]));
 const catalog = {
   palette: resolvePalette(spatialPolicy.palette),
   ...Object.fromEntries(['tints', 'world', 'base', 'selected', 'current', 'dim', 'lighting', 'plates', 'floor', 'edges', 'dot', 'camera', 'controls', 'triggers'].map((k) => [k, spatialPolicy[k]])),
-  types: Object.fromEntries([...Object.entries(spatialObjects.types).filter(([id]) => used.has(id)), ...Object.entries(characterTypes)].map(packType)),
+  types: Object.fromEntries([...Object.entries(spatialObjects.types).filter(([id]) => used.has(id)), ...worldTypes, ...Object.entries(characterTypes)].map(packType)),
 };
 
 /** A box as the layout gives it, rounded outward to whole units. */
@@ -101,42 +107,50 @@ function spatialViewOf(diagram, scene, prefix) {
 /** The prefix the flat drawing's ids carry: its routes are #bw-route-<edge>, its edges #bw-edge-<edge>. */
 export const PREFIX = 'bw';
 const view = spatialViewOf(spec, sceneTypes, PREFIX);
-const flowIndex = spec.flows.findIndex((f) => f.id === E.scene.flow);
-if (flowIndex < 0) throw new Error(`the proposed ${spec.id} has no flow ${E.scene.flow}`);
-const flow = { id: E.scene.flow, n: flowIndex + 1, steps: flowSteps(spec, E.scene.flow) };
+// The flows the story plays, one after another (one, unless the story moves more than a flow holds); the figure names the first.
+const flowIds = [].concat(E.scene.flow);
+for (const id of flowIds) if (!spec.flows.some((f) => f.id === id)) throw new Error(`the proposed ${spec.id} has no flow ${id}`);
+const flowIndex = spec.flows.findIndex((f) => f.id === flowIds[0]);
+const flow = { id: flowIds[0], n: flowIndex + 1, steps: flowIds.flatMap((id) => flowSteps(spec, id)) };
 
-const filmFile = W.film.export.file;
+const filmFile = W.filmFile;
 const srtFile = filmFile.replace(/\.[^.]+$/, `.${W.film.export.captionSidecar}`);
 const film = {
   file: filmFile,
   made: existsSync(join(DESIGN, W.film.workdir, filmFile)),
   srt: existsSync(join(DESIGN, W.film.workdir, srtFile)) ? srtFile : null,
-  command: 'node designs/business-world/scripts/film.mjs --footage <folder>',
+  command: `node designs/business-world/scripts/film.mjs --footage designs/business-world/${W.footage}`,
 };
 
 // The episode's spoken lines: made with FilmCraft by scripts/film.mjs --voice, and the same clips the film is assembled from. An episode has its voices.
 const voiceFile = `${W.stage.voice.dir}/${E.id}.json`;
-if (!existsSync(join(DESIGN, voiceFile))) throw new Error(`${voiceFile} is missing: make the episode's voices with node designs/business-world/scripts/film.mjs --voice`);
+// Until they are made the episode plays with its captions and no voices (voice.js takes no list as no clips); the check voices-made says so.
 
 const conditionIds = [...new Set([...E.conditions.shown, ...E.simulation.inject, ...E.simulation.observe, ...E.beats.flatMap((b) => b.conditions ?? [])])];
 const retainedFile = `data/retained/${E.id}-simulated.json`;
 
+/** The world's words with the episode's own in their place (episode.words: its role in training, what it calls a request). */
+const wordsOf = (world, own) => Object.fromEntries(Object.entries(world).map(([group, keys]) => [group, { ...keys, ...(own?.[group] ?? {}) }]));
+/** The editions, each drawing what the episode says it draws when it says so (episode.draws). */
+const editionsOf = (editions, own) => ({ ...editions, editions: editions.editions.map((e) => (own?.[e.id] ? { ...e, draws: own[e.id] } : e)) });
+
 export const B = {
-  words: resolved(W.words.words),
+  words: resolved(wordsOf(W.words.words, E.words)),
   cast: resolved(W.cast),
   episode: resolved(E),
   timeline: timeline(E, W.stage),
   stage: resolved(W.stage),
-  editions: resolved(W.editions),
+  editions: resolved(editionsOf(W.editions, E.draws)),
   broadcast: W.broadcast,
   tabletop: resolved(W.tabletop),
   film,
   retained: existsSync(join(DESIGN, retainedFile)) ? readDesign(retainedFile) : null,
   conditions: Object.fromEntries(conditionIds.map((id) => [id, W.conditions.get(id)])),
   catalog,
+  actionWords,
   view,
   flow,
-  voice: readDesign(voiceFile),
+  voice: existsSync(join(DESIGN, voiceFile)) ? readDesign(voiceFile) : null,
 };
 export const DIAGRAM_TITLE = spec.title;
 export { view };
@@ -274,20 +288,27 @@ const tool = (name, glyph, label, toggle) => html`<button type="button" class="w
 /** An episode control: an icon button after the standard tools. A toggle shows its pressed icon and says its other word through data-bw-on and data-bw-off. */
 const control = (id, glyph, label, { pressed, glyphOn, labelOn } = {}) => html`<button type="button" class="wb-icon-btn sp-tool bw-ctl" data-bw-ctl="${id}" aria-label="${label}" title="${label}"${pressed === undefined ? '' : raw(` aria-pressed="${pressed ? 'true' : 'false'}" data-bw-off="${label}" data-bw-on="${labelOn ?? label}"`)}>${glyphOn ? html`${icon(glyph, 'wb-i-sm sp-when-off')}${icon(glyphOn, 'wb-i-sm sp-when-on')}` : icon(glyph, 'wb-i-sm')}</button>`;
 
+/** The walk pad: four buttons that walk the floor as the arrow keys and W, A, S, D do, so a walk needs no keyboard. */
+function walkPad() {
+  const K = WORDS.walk;
+  const b = (id) => html`<button type="button" class="wb-icon-btn sp-tool bw-walk-btn" data-bw-stroll="${id}" aria-label="${K[id]}" title="${K[id]}">${icon(ICONS.walk[id], 'wb-i-sm')}</button>`;
+  return html`<div class="bw-walk" role="group" aria-label="${K.pad}" data-bw-walk>${b('left')}${b('forward')}${b('right')}${b('back')}<span class="bw-walk-hint">${K.hint}</span></div>`;
+}
+
 /** The camera's toolbar and the episode's controls after it, and the hint under them. */
 function toolbar() {
   const SP = WORDS.spatial;
   const P = WORDS.player;
-  return html`<div class="sp-tools" role="toolbar" aria-label="${SP.camera}" data-bw-toolbar>${tool('top', ICONS.tools[0][1], SP.top, true)}${tool('tilted', ICONS.tools[1][1], SP.tilted, true)}${tool('zoom-out', ICONS.tools[2][1], SP.zoomOut)}${tool('zoom-in', ICONS.tools[3][1], SP.zoomIn)}${tool('fit', ICONS.tools[4][1], SP.fit)}<button type="button" class="wb-icon-btn sp-tool" data-sp-tool="expand" aria-label="${SP.expand}" title="${SP.expand}" aria-pressed="false" data-sp-on="${SP.collapse}" data-sp-off="${SP.expand}">${icon(ICONS.expand, 'wb-i-sm sp-when-off')}${icon(ICONS.collapse, 'wb-i-sm sp-when-on')}</button><span class="bw-tool-sep" aria-hidden="true"></span><span class="bw-controls" role="group" aria-label="${P.controls}" data-bw-controls>${control('play', ICONS.play, SP.play, { pressed: false, glyphOn: ICONS.pause, labelOn: SP.pause })}${control('restart', ICONS.restart, P.restart)}${control('previous', ICONS.previous, SP.previous)}${control('next', ICONS.next, SP.next)}${control('captions', ICONS.captions, P.captions, { pressed: W.stage.captions.shown })}${control('voice', ICONS.voice, P.voice, { pressed: W.stage.voice.shown })}${control('sound', ICONS.sound, P.sound, { pressed: false })}<a class="wb-icon-btn sp-tool bw-ctl" data-bw-download-film href="../${W.film.workdir}/${B.film.file}" download aria-label="${WORDS.broadcast.download}" title="${WORDS.broadcast.download}">${icon(ICONS.download, 'wb-i-sm')}</a><span class="sp-step-count bw-count" data-bw-count data-bw-count-of="${P.beatOf}">${fill(P.beatOf, { k: 1, n: B.episode.beats.length })}</span></span></div><p class="sp-hint"><span class="sp-hint-fine">${SP.hint}</span><span class="sp-hint-coarse">${SP.hintTouch}</span></p>`;
+  return html`<div class="sp-tools" role="toolbar" aria-label="${SP.camera}" data-bw-toolbar>${tool('top', ICONS.tools[0][1], SP.top, true)}${tool('tilted', ICONS.tools[1][1], SP.tilted, true)}${tool('zoom-out', ICONS.tools[2][1], SP.zoomOut)}${tool('zoom-in', ICONS.tools[3][1], SP.zoomIn)}${tool('fit', ICONS.tools[4][1], SP.fit)}<button type="button" class="wb-icon-btn sp-tool" data-sp-tool="expand" aria-label="${SP.expand}" title="${SP.expand}" aria-pressed="false" data-sp-on="${SP.collapse}" data-sp-off="${SP.expand}">${icon(ICONS.expand, 'wb-i-sm sp-when-off')}${icon(ICONS.collapse, 'wb-i-sm sp-when-on')}</button><span class="bw-tool-sep" aria-hidden="true"></span><span class="bw-controls" role="group" aria-label="${P.controls}" data-bw-controls>${control('play', ICONS.play, SP.play, { pressed: false, glyphOn: ICONS.pause, labelOn: SP.pause })}${control('restart', ICONS.restart, P.restart)}${control('previous', ICONS.previous, SP.previous)}${control('next', ICONS.next, SP.next)}${control('captions', ICONS.captions, P.captions, { pressed: W.stage.captions.shown })}${control('voice', ICONS.voice, P.voice, { pressed: W.stage.voice.shown })}${control('sound', ICONS.sound, P.sound, { pressed: false })}<a class="wb-icon-btn sp-tool bw-ctl" data-bw-download-film href="../${W.film.workdir}/${B.film.file}" download aria-label="${WORDS.broadcast.download}" title="${WORDS.broadcast.download}">${icon(ICONS.download, 'wb-i-sm')}</a><span class="sp-step-count bw-count" data-bw-count data-bw-count-of="${P.beatOf}">${fill(P.beatOf, { k: 1, n: B.timeline.beats.filter((b) => !b.skipped).length })}</span></span></div><p class="sp-hint"><span class="sp-hint-fine">${SP.hint}</span><span class="sp-hint-coarse">${SP.hintTouch}</span></p>`;
 }
 
-/** The words over the scene: a plate label for each place, a pill for each node, a pill for each cast member. The stage places them by data-bw-label. */
+/** The words over the scene: a plate label for each place, a pill for each node, a pill for each cast member and each machine. The stage places them by data-bw-label. */
 function labels() {
   const cast = B.episode.cast.map((c) => {
     const ch = characterOf(c.character);
     return html`<button type="button" class="sp-pill bw-cast-pill" data-bw-label="cast:${c.character}" aria-pressed="false" title="${ch.name}"><span class="sp-pill-name">${ch.name}</span><small class="sp-pill-kind">${roleLabel(ch.role)}</small></button>`;
-  });
-  return html`<div class="sp-labels" data-bw-labels>${B.episode.scene.places.map((p) => html`<span class="sp-plate-label" data-bw-label="place:${p.place}">${placeOf(p.place).name}</span>`)}${view.nodes.map((n) => html`<button type="button" class="sp-pill" data-bw-label="node:${n.id}" aria-pressed="false" title="${n.label}"><span class="sp-pill-name">${n.label}</span><small class="sp-pill-kind">${typeLabel(n.object)}</small></button>`)}${cast}</div>`;
+  }).concat((B.episode.machines ?? []).map((m) => html`<button type="button" class="sp-pill bw-machine-pill" data-bw-label="cast:${m.id}" aria-pressed="false" title="${m.name}"><span class="sp-pill-name">${m.name}</span><small class="sp-pill-kind">${typeLabel(m.object)}</small></button>`));
+  return html`<div class="sp-labels" data-bw-labels>${B.episode.scene.places.map((p) => html`<button type="button" class="sp-plate-label bw-place-go" data-bw-label="place:${p.place}" data-bw-place-go="${p.place}" title="${fill(WORDS.inspect.goTo, { place: placeOf(p.place).name })}">${placeOf(p.place).name}</button>`)}${view.nodes.map((n) => html`<button type="button" class="sp-pill" data-bw-label="node:${n.id}" aria-pressed="false" title="${n.label}"><span class="sp-pill-name">${n.label}</span><small class="sp-pill-kind">${typeLabel(n.object)}</small></button>`)}${cast}</div>`;
 }
 
 /**
@@ -318,7 +339,7 @@ export function figure({ wide = false, layers = '' } = {}) {
   return html`<figure class="${cx('dg-figure', 'bw-figure', wide && 'bw-figure-wide')}" data-bw-figure data-bw-root="../" data-bw-mode="flat" data-diagram="${spec.id}" data-flow="${String(flow.n)}">
     <figcaption class="dg-cap"><span class="dg-tag">${spec.title}</span><b>${flowLabel}</b><span class="dg-meta">${B.episode.title}</span><span class="sp-switch" role="group" aria-label="${SP.presentation}" data-bw-switch hidden><button type="button" class="sp-opt" data-sp-mode="flat" data-bw-mode-btn="flat" aria-pressed="true">${icon(ICONS.flat)}${SP.flat}</button><button type="button" class="sp-opt" data-sp-mode="spatial" data-bw-mode-btn="spatial" aria-pressed="false">${icon(ICONS.spatial)}${SP.spatial}</button></span></figcaption>
     <fieldset class="dg-picks bw-picks" hidden><legend>${spec.title}</legend><label class="dg-pick"><input type="radio" class="dg-pick-input" name="${PREFIX}-flow" value="${String(flow.n)}" checked><span>${flowLabel}</span></label></fieldset>
-    <div class="dg-frame bw-frame" tabindex="0" role="region" aria-label="${spec.title}" data-bw-frame><div class="sp-stage" data-bw-stage>${raw(flatSvg)}<canvas class="sp-canvas" data-bw-canvas role="img" aria-label="${SP.scene}"></canvas>${labels()}</div>${raw(layers)}${toolbar()}<p class="bw-caption" data-bw-caption aria-live="polite"></p></div>
+    <div class="dg-frame bw-frame" tabindex="0" role="region" aria-label="${spec.title}" data-bw-frame><div class="sp-stage" data-bw-stage>${raw(flatSvg)}<canvas class="sp-canvas" data-bw-canvas role="img" aria-label="${SP.scene}"></canvas>${labels()}</div>${inspector()}${opsStrip()}${raw(layers)}${toolbar()}${walkPad()}<p class="bw-caption" data-bw-caption aria-live="polite"></p></div>
     <div class="bw-bar"><span class="bw-clock"><span class="bw-clock-k">${WORDS.player.storyTime}</span> <output data-bw-clock></output></span></div>
   </figure>`;
 }
@@ -335,8 +356,99 @@ export function onStage() {
 export function beatList() {
   return html`<section class="bw-beats-panel" aria-label="${WORDS.player.beats}"><h2 class="bw-h">${WORDS.player.beats}</h2><ol class="bw-beats" data-bw-beats>${B.episode.beats.map((b, i) => {
     const t = B.timeline.beats[i];
-    return html`<li data-bw-beat="${b.id}"><button type="button" class="bw-beat-btn" data-bw-beat-go="${b.id}"><span class="bw-beat-n">${String(i + 1)}</span><span class="bw-beat-body"><b class="bw-beat-title">${b.title}</b><small class="bw-beat-teaches">${WORDS.player.teaches}: ${WORDS.teaches[b.teaches]}</small></span><span class="bw-beat-time">${clockOf(t.start)}</span></button></li>`;
+    const branch = branchOf(b.id);
+    return html`<li data-bw-beat="${b.id}"${branch ? raw(` data-bw-branch="${branch.decision.id}:${branch.option.id}"`) : ''}${t.skipped ? raw(' data-bw-skipped') : ''}><button type="button" class="bw-beat-btn" data-bw-beat-go="${b.id}"${t.skipped ? raw(' disabled') : ''}><span class="bw-beat-n">${String(i + 1)}</span><span class="bw-beat-body"><b class="bw-beat-title">${b.title}</b><small class="bw-beat-teaches">${WORDS.player.teaches}: ${WORDS.teaches[b.teaches]}</small>${branch ? html`<small class="bw-beat-branch">${fill(WORDS.branch.plays, { option: branch.option.says })}</small>` : ''}</span><span class="bw-beat-time" data-bw-beat-time>${t.skipped ? WORDS.branch.skipped : clockOf(t.start)}</span></button></li>`;
   })}</ol></section>`;
+}
+
+/** The decision and option whose beats a beat is, when it is one of a branch's. */
+export function branchOf(beatId) {
+  for (const decision of B.episode.decisions) for (const option of decision.options) if ((option.plays ?? []).includes(beatId)) return { decision, option };
+  return null;
+}
+
+/* ------------------------------------------------------------------ the inspector */
+
+/** The scene place a node stands in, or the diagram group it belongs to. */
+const nodePlace = (id) => {
+  const p = B.episode.scene.places.find((x) => x.nodes.includes(id));
+  return p ? placeOf(p.place).name : view.groups.find((g) => g.id === view.nodes.find((n) => n.id === id).group)?.label ?? '';
+};
+const meansOf = new Map(spec.edges.map((e) => [e.id, e.means]));
+/** One port of a node: the part on the other end, what the edge carries and what it means. */
+const port = (e, other) => html`<li data-bw-port="${e.id}">${e.label ? fill(WORDS.inspect.edge, { other: nodeLabel.get(other), label: e.label }) : nodeLabel.get(other)}${meansOf.get(e.id) ? html` <small class="wb-muted">${WORDS.inspect[meansOf.get(e.id)]}</small>` : ''}</li>`;
+const ports = (list, end) => (list.length ? html`<ul class="bw-ports">${list.map((e) => port(e, e[end]))}</ul>` : html`<span class="wb-muted">${WORDS.inspect.nothing}</span>`);
+
+/**
+ * A card for every part the scene draws, each hidden until its pill is picked: what it is, what it is responsible for, where it is, what
+ * flows in and out of it (a node's ports, by what each edge means), and what it is doing now (filled as the story plays). A person or a
+ * machine that travels can be followed.
+ */
+function inspector() {
+  const I = WORDS.inspect;
+  const row = (k, v) => html`<dt>${k}</dt><dd>${v}</dd>`;
+  const now = row(I.now, html`<output data-bw-now>${I.idle}</output>`);
+  const follow = (id) => html`<p class="bw-part-actions"><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm" data-bw-follow="${id}" aria-pressed="false" data-bw-on="${I.following}" data-bw-off="${I.follow}">${icon(ICONS.follow, 'wb-i-sm')}<span data-bw-follow-word>${I.follow}</span></button></p>`;
+  const does = B.episode.scene.does ?? {};
+  const nodes = view.nodes.map((n) => html`<section class="bw-part" data-bw-part="node:${n.id}" hidden><p class="bw-part-kind">${typeLabel(n.object)}</p><h3 class="bw-part-name">${n.label}</h3><dl class="bw-pairs">${does[n.id] ? row(I.does, does[n.id]) : ''}${row(I.place, nodePlace(n.id))}${row(I.takesIn, ports(view.edges.filter((e) => e.to === n.id), 'from'))}${row(I.sendsOut, ports(view.edges.filter((e) => e.from === n.id), 'to'))}${now}</dl></section>`);
+  const people = B.episode.cast.map((c) => {
+    const ch = characterOf(c.character);
+    return html`<section class="bw-part" data-bw-part="cast:${c.character}" hidden><p class="bw-part-kind">${roleLabel(ch.role)}</p><h3 class="bw-part-name">${ch.name}</h3><dl class="bw-pairs">${row(I.does, ch.about)}${row(I.place, placeOf(ch.place).name)}${now}</dl>${follow(c.character)}</section>`;
+  });
+  const machines = (B.episode.machines ?? []).map((m) => html`<section class="bw-part" data-bw-part="cast:${m.id}" hidden><p class="bw-part-kind">${typeLabel(m.object)}</p><h3 class="bw-part-name">${m.name}</h3><dl class="bw-pairs">${m.does ? row(I.does, m.does) : ''}${now}</dl>${follow(m.id)}</section>`);
+  return html`<aside class="bw-inspect" data-bw-inspect hidden aria-label="${I.title}"><button type="button" class="wb-icon-btn bw-inspect-close" data-bw-inspect-close aria-label="${I.close}" title="${I.close}">${icon(ICONS.close, 'wb-i-sm')}</button>${nodes}${people}${machines}</aside>`;
+}
+
+/* ------------------------------------------------------------------ the operations dashboard */
+
+/** The population's tally as of a beat on the story's path: the last tally of the beats played up to it. */
+const tallyAt = (i) => {
+  let out = null;
+  for (let k = 0; k <= i; k++) if (!B.timeline.beats[k].skipped && B.episode.beats[k].tally) out = B.episode.beats[k].tally;
+  return out;
+};
+/** A stage's count as the dashboard draws it: a meter of the population and the number. */
+const stageRow = (st, n) => html`<li class="bw-ops-stage" data-bw-ops-stage="${st.id}" data-bw-kind="${st.kind}"><span class="bw-ops-label">${st.label}</span><meter class="bw-ops-meter" min="0" max="${String(B.episode.population.size)}" value="${String(n ?? 0)}" data-bw-ops-meter></meter><output class="bw-ops-n" data-bw-ops-n>${n == null ? '' : String(n)}</output></li>`;
+
+/** A measure's value in its unit's words, or empty before any beat gives one. */
+const measureWords = (m, v) => (v == null ? '' : fill(WORDS.ops[m.unit], { n: v }));
+/** The population's measures as of a beat on the story's path: each one's last value of the beats played up to it. */
+const measuredAt = (i) => {
+  const out = {};
+  for (let k = 0; k <= i; k++) if (!B.timeline.beats[k].skipped && B.episode.beats[k].measured) Object.assign(out, B.episode.beats[k].measured);
+  return out;
+};
+
+/** The compact tally in the frame, so the numbers stay with the scene when it is expanded. */
+function opsStrip() {
+  const P = B.episode.population;
+  if (!P) return '';
+  const t = tallyAt(0) ?? {};
+  const m = measuredAt(0);
+  return html`<div class="bw-ops-strip" data-bw-ops-strip aria-hidden="true">${P.stages.map((st) => html`<span class="bw-ops-chip" data-bw-ops-stage="${st.id}" data-bw-kind="${st.kind}"><b data-bw-ops-n>${t[st.id] == null ? '–' : String(t[st.id])}</b> ${st.label}</span>`)}${(P.measures ?? []).map((ms) => html`<span class="bw-ops-chip" data-bw-ops-measure="${ms.id}" data-bw-unit="${ms.unit}"><b data-bw-ops-v>${measureWords(ms, m[ms.id]) || '–'}</b> ${ms.label}</span>`)}</div>`;
+}
+
+/**
+ * The operations dashboard: the population's tally at each stage as of the beat playing, the governing rule it is held to, and the evidence
+ * for each request the story follows, judged from its own record as of the story time. Drawn when the episode declares a population.
+ */
+export function opsPanel() {
+  const P = B.episode.population;
+  if (!P) return '';
+  const O = WORDS.ops;
+  const R = WORDS.record;
+  const t = tallyAt(0);
+  const clock = B.episode.beats.find((b) => b.clock)?.clock ?? B.episode.simulation.clock[0];
+  const rows = S.evaluate(B.episode.simulation, B.episode.story.condition, clock).rows;
+  return html`<section class="bw-ops" aria-labelledby="bw-ops-h" data-bw-ops><h2 class="bw-h" id="bw-ops-h">${O.title} · ${P.label}</h2>
+    <p class="wb-muted">${O.asOf} <output data-bw-ops-asof>${clock}</output></p>
+    <ol class="bw-ops-stages" data-bw-ops-stages>${P.stages.map((st) => stageRow(st, t?.[st.id]))}</ol>
+    ${(P.measures ?? []).length ? html`<dl class="bw-ops-measures" data-bw-ops-measures>${P.measures.map((ms) => html`<dt>${ms.label}</dt><dd data-bw-ops-measure="${ms.id}" data-bw-unit="${ms.unit}"><output data-bw-ops-v>${measureWords(ms, measuredAt(0)[ms.id])}</output></dd>`)}</dl>` : ''}
+    <p class="bw-ops-none" data-bw-ops-none${t ? raw(' hidden') : ''}>${O.notYet}</p>
+    <p class="bw-ops-rule"><b>${O.rule}</b> ${B.episode.elements.obligation.says}</p>
+    <h3>${O.evidence}</h3><p class="wb-muted">${O.followedSay}</p>
+    <table class="bw-table bw-ops-evidence" data-bw-ops-evidence><thead><tr><th scope="col">${R.request}</th><th scope="col">${R.received}</th><th scope="col">${R.accepted}</th><th scope="col">${R.reconciled}</th><th scope="col">${R.deadline}</th><th scope="col">${R.disposition}</th></tr></thead><tbody>${rows.map((r) => html`<tr data-bw-ops-request="${r.id}"><th scope="row">${requestLabel(r.id)}</th><td data-bw-req="received">${r.received}</td><td data-bw-req="accepted">${r.admitted === 'refused' ? R.refused : r.received}</td><td data-bw-req="reconciled">${r.reconciled ?? R.none}</td><td data-bw-req="deadline">${r.deadline}</td><td data-bw-req="disposition" data-bw-state="${r.state}">${stateWord(r.state)}</td></tr>`)}</tbody></table>
+  </section>`;
 }
 
 /** Every line of the story in order, as text, so the page reads without scripts. */

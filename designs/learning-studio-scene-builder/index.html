@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scene Builder design · SideFX Learning Studio</title>
+  <link rel="icon" href="../../public/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="builder.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../learning-studio/index.html"><span class="brand-mark" aria-hidden="true">S</span> SideFX</a>
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../learning-studio/index.html">Learning Studio</a>
+      <span aria-hidden="true">/</span><span aria-current="page">Scene Builder design</span>
+    </nav>
+    <div class="top-actions">
+      <a class="button quiet" href="../sign-in-experience/index.html">Sign in</a>
+      <a class="button primary" href="prototype.html">Open prototype <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="review-shell">
+    <div class="review-header">
+      <p class="eyebrow">Learning Studio · Design review</p>
+      <h1>Build a scene from a description</h1>
+      <p class="muted">A learner describes a behavior and approves one run of the estate’s System One model. System One answers typed questions about the description, and the Studio builds the scene from those answers, so every scene meets the Studio’s diagram contract and linter by construction. The screens below replay System One’s real answers about five descriptions, recorded from the estate with <code>ask.mjs</code>.</p>
+    </div>
+
+    <section aria-labelledby="try-heading" class="review-section review-first">
+      <h2 id="try-heading">Try the design</h2>
+      <div class="review-grid">
+        <article class="review-card">
+          <h3><a href="prototype.html?start=empty">Build your first scene</a></h3>
+          <p>Choose a description, review the request, and approve it. Press Play in Spatial and watch the reviewer and the manager reach the same conditional write, then open What System One chose.</p>
+        </article>
+        <article class="review-card">
+          <h3><a href="prototype.html?example=outbox-retry">Follow an outbox retry</a></h3>
+          <p>Switch between Flat and Spatial, then inspect the sequence after an acknowledgment goes missing.</p>
+        </article>
+        <article class="review-card">
+          <h3><a href="prototype.html?example=outbox-retry&amp;result=invalid#description">Keep the last draft</a></h3>
+          <p>Approve the retry request to see how the Studio keeps the last draft open when System One’s answers can’t be used. <a href="prototype.html?result=unavailable#description">Try System One unavailable</a>.</p>
+        </article>
+      </div>
+      <div class="review-preview">
+        <iframe src="prototype.html?mode=flat" title="Interactive Scene Builder preview" loading="lazy"></iframe>
+      </div>
+    </section>
+
+    <section class="review-section" aria-labelledby="estate-heading">
+      <h2 id="estate-heading">A description as a capability estate</h2>
+      <div class="review-grid">
+        <article class="review-card">
+          <h3><a href="estate/capability-estate.html?state=together">Four capabilities, one held</a></h3>
+          <p>Your description, in the estate’s own 3D grammar. <code>ask-model</code> composed the scene: four capabilities with their operations, the estate, the bindings and two stories. System One typed every structural fact. B fails verification and is held, so A’s dependent path stops, while C invokes D over a valid binding, verifies and publishes into the estate. Play <em>Both at once</em>: the camera follows each step.</p>
+        </article>
+        <article class="review-card">
+          <h3>Compose another</h3>
+          <p><code>node designs/learning-studio-scene-builder/compose.mjs &lt;id&gt; "your description"</code> asks <code>ask-model</code> for the plan (<a href="contracts/estate-plan.schema.json">its contract</a>) and System One for every typed fact (<a href="data/estate-questions.json">the questions</a>), then writes <code>estate/&lt;id&gt;.html</code>. Two estate runs, about 10 seconds each.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="review-section" aria-labelledby="world-heading">
+      <h2 id="world-heading">A description as a living business</h2>
+      <div class="review-grid">
+        <article class="review-card">
+          <h3><a href="../business-world/screens-warehouse-that-thinks/episode.html">The Warehouse That Thinks</a></h3>
+          <p>Your description, as an episode of the business world: people, robots, forklifts, conveyors, a truck and the systems between them on a floor of their own; a robot breaks down and Maya decides; 100 orders counted on the dashboard with each followed order's evidence. Pick anything to inspect it, follow a robot, walk the floor with the arrow keys, or go into a place. <a href="../business-world/screens-warehouse-that-thinks/training.html">Take Maya's place</a>: the story stops at the breakdown, and what you choose is what plays next.</p>
+        </article>
+        <article class="review-card">
+          <h3>How it was composed</h3>
+          <p><code>compose-any.mjs</code> asks System One which kind of scene a description calls for (<a href="data/grammars.json">the grammars</a>). For a living business, <code>compose-world.mjs</code> runs a conveyor of agent loops (<code>agent-loop.mjs</code>): ask-model writes a director's brief, composes the plan from it, and mends it until it holds every rule; reviews against your description send their gaps back to the same conversation. Then System One types the structure and grounds every choice in the lesson. Every run is kept in <code>data/world/warehouse-that-thinks.json</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="review-section" aria-labelledby="flow-heading">
+      <h2 id="flow-heading">From description to scene</h2>
+      <ol class="review-list">
+        <li><strong>Review.</strong> The learner sees the exact description and the capability, <code>ask-system-one</code>, before approving. Opening the builder, editing a description, and revisiting a draft each admit zero runs.</li>
+        <li><strong>Ask.</strong> One approval admits one <code>ask-system-one</code> run, about 6 to 10 seconds. System One only chooses among options it is given: the scene shape among the Studio’s <a href="data/patterns/">patterns</a>; for each part, which of the description’s own phrases names it, or none; and which of the Studio’s object kinds it is. It writes no text.</li>
+        <li><strong>Assemble.</strong> The Studio fills the chosen pattern with those answers. A part the description doesn’t name, or whose phrase is too wide for its card, keeps the pattern’s own words. Every pattern lints clean on its own words, so every scene does. Every word drawn is the learner’s or the pattern’s, and What System One chose shows which, with each answer’s probability.</li>
+        <li><strong>Explore.</strong> Flat and Spatial draw the same graph. The Spatial camera follows playback and yields to a learner who moves it.</li>
+        <li><strong>Refine.</strong> Assumptions and run evidence stay available beside the scene. A changed description forms a new request with its own approval. If System One is unavailable, or its answers were given to other questions than the Studio asks today, the last scene stays open.</li>
+      </ol>
+    </section>
+
+    <section class="review-section" aria-labelledby="contracts-heading">
+      <h2 id="contracts-heading">Draft contracts</h2>
+      <div class="review-grid">
+        <article class="review-card">
+          <h3><a href="contracts/scene-candidate.schema.json">Scene candidate</a></h3>
+          <p>Typed nodes, labeled relationships, ordered flow steps, assumptions and a question the learner can use to distinguish outcomes. The existing catalog supplies each object's geometry and movement.</p>
+        </article>
+        <article class="review-card">
+          <h3><a href="contracts/roles.schema.json">Roles and questions</a></h3>
+          <p>Every part a pattern can place, how System One is asked to name it and which object kinds it may be. <a href="data/roles.json">The roles</a>.</p>
+        </article>
+        <article class="review-card">
+          <h3><a href="contracts/pattern.schema.json">Pattern</a></h3>
+          <p>A scene shape: its diagram with a card per part, the six-stage lesson around it, and each part’s own words. Five today: race, retry, request and reply, pipeline, fan-out. <code>check-patterns.mjs</code> lints each one.</p>
+        </article>
+        <article class="review-card">
+          <h3><a href="contracts/answers.schema.json">Recorded answers</a></h3>
+          <p>What System One answered for each example, by run id and digest, as <code>ask.mjs</code> recorded it. <code>build.mjs</code> refuses an answer given to other questions than today’s.</p>
+        </article>
+        <article class="review-card">
+          <h3><a href="contracts/view.schema.json">Builder view</a></h3>
+          <p>Review, running, ready and recovery states, and how What System One chose reads.</p>
+        </article>
+        <article class="review-card">
+          <h3><a href="data/screen-facts.json">Screen facts</a></h3>
+          <p>Both views, the common camera toolbar, the Studio’s six teaching stages, and the number of edges played together in each example. <a href="contracts/screen-facts.schema.json">Screen facts contract</a>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="review-section" aria-labelledby="reuse-heading">
+      <h2 id="reuse-heading">Estate and Studio boundaries</h2>
+      <ul class="review-list">
+        <li><strong>Run and evidence.</strong> The app opens an approved run through the existing admission and reads its output by run identity and digest. Each approved generation or refinement admits one <code>ask-system-one</code> run. The page reads at most two finished outputs when it needs the active result and the previous draft. Camera, view, and playback actions stay local. <a href="../../docs/sfx-api-foundation-boundary.md">Host boundary</a> · <a href="../../docs/authoring-flight-foundation.md#5-inference-providers-are-explicit-participants">Estate inference</a></li>
+        <li><strong>Scene data.</strong> The Studio assembles the candidate from the run’s typed answers and its own patterns: graph nodes, edges, steps and object type IDs. The geometry, controls and rigs resolve from the Studio’s shared contracts. Only the types used by a scene need to travel with its view. <a href="../../docs/contract-driven-spatial.md">Spatial contract model</a></li>
+        <li><strong>Learning evidence.</strong> An illustrative scene states its governing rule and gives the learner an evidence question. A source-backed draft would link its claims to the supplied sources. Drafts are personal learning material and course publication continues through the Studio’s publication gate. <a href="../learning-studio/AUTHORING.md">Learning Studio authoring standard</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

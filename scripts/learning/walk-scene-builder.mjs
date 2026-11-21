@@ -1,0 +1,265 @@
+// @ts-check
+/**
+ * The Scene Builder walked as a person walks it, in headless Chrome: this working tree against the real estate, so a change to the
+ * Scene Builder is seen working before it is handed back (docs/sdlc.md). The app starts as the local proof does (scripts/proof/env.mjs:
+ * the SideFX API .env.proof names; Azure storage and a SQL login off) on a free loopback port, with a data folder of its own that is
+ * removed at the end, so the owner's proof and its documents are untouched. It is signed in with a live SideFX session handed to it
+ * on stdin (the owner's `sfx login` session, for one), sealed into the site's session cookie in memory: no password is asked for,
+ * and the session is never written, logged, shown or ended. Then each step is screenshotted:
+ *
+ *   1. the Scene Builder, empty;
+ *   2. the input contract's longest example description typed into the box, its line breaks typed as a person types them;
+ *   3. Review request: the request waiting for approval;
+ *   4. Approve and generate: one run of the capability policy/learning-scene-builder declares, admitted under that session's
+ *      principal and followed by the page's own poll (Check progress after a quiet half minute, as a person would);
+ *   5. the landed scene in Flat, then in Spatial (WebGL drawn on the CPU), with the camera tools it offers.
+ *
+ * A step's state is the page's status heading, named from the copy (src/content/workbench-learning-scene-builder.json). Every script
+ * and console error a page raises is printed, and the app's warnings and errors at the end. It exits 1 unless the scene lands with
+ * no script error.
+ *
+ *   <session JSON> | node --experimental-websocket scripts/learning/walk-scene-builder.mjs [--out <dir>] [--wait <seconds>]
+ *
+ *   stdin    {"token", "sessionId", "principalId", "expiresAt"} of a live session at the SideFX API .env.proof names
+ *   --out    where the screenshots and the app's log go; default: a new folder in the system's temporary folder
+ *   --wait   how long the approved run may take to land, in seconds; default 600
+ *
+ * On Node 22 and later --experimental-websocket is not needed.
+ */
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { validate as validateSession } from '../../src/generated/validators/identity-session.js';
+import { loadData } from '../../src/lib/data.js';
+import { createSealer } from '../../src/lib/seal.js';
+import { workbenchPaths } from '../../src/lib/workbench-paths.js';
+import { endpoints } from '../../src/policy/endpoints.js';
+import { ROOT, proofEnv } from '../proof/env.mjs';
+import { devtools, launchChrome } from './chrome.mjs';
+
+/** What the walk stops when it ends, in reverse. @type {(() => unknown)[]} */
+const cleanups = [];
+const after = (/** @type {() => unknown} */ fn) => { cleanups.push(fn); };
+/** @param {number} ms */
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** @type {any} */
+const copy = loadData('content/workbench-learning-scene-builder.json');
+/** @type {any} */
+const sessionPolicy = /** @type {any} */ (loadData('policy/sfx-api.json')).session;
+/** The state a status heading names, or the heading itself when it names none (a bare error page's). @param {string} heading */
+const stateOf = (heading) => Object.entries(copy.states).find(([, s]) => /** @type {any} */ (s).title === heading)?.[0] ?? heading;
+/** The states the walk waits through once the run is approved. */
+const WAITING = new Set(['running', 'uncertain']);
+
+/** The value after a flag, or a default. @param {string[]} args @param {string} flag @param {string} fallback */
+const option = (args, flag, fallback) => {
+  const at = args.indexOf(flag);
+  return at < 0 ? fallback : String(args[at + 1]);
+};
+
+/** What the walk found, printed at the end whatever happened. */
+const found = { /** @type {string[]} */ errors: [], /** @type {string[]} */ consoleErrors: [], log: '' };
+
+/** The session on stdin, as the site seals one at sign-in (contracts/identity/session.schema.json). Nothing of it is printed. */
+async function sessionIn() {
+  if (process.stdin.isTTY) throw new Error('Pipe a live SideFX session to stdin: {"token", "sessionId", "principalId", "expiresAt"}.');
+  let raw = '';
+  for await (const chunk of process.stdin) raw += chunk;
+  /** @type {any} */
+  let given;
+  try { given = JSON.parse(raw); } catch { throw new Error('The session on stdin is not JSON.'); }
+  const now = Date.now();
+  const ends = Date.parse(given?.expiresAt);
+  if (!(ends > now)) throw new Error('The session on stdin has no expiry ahead: sign in again.');
+  const payload = {
+    v: 1, kind: 'identity', token: given.token, sessionId: given.sessionId, principalId: given.principalId,
+    // As a sign-in seals it: the API's expiry, or the policy's maxAgeSeconds from now, whichever is sooner.
+    expiresAt: new Date(Math.min(ends, now + sessionPolicy.maxAgeSeconds * 1000)).toISOString(),
+    verifiedAt: new Date(now).toISOString(),
+  };
+  if (!validateSession(payload)) throw new Error('The session on stdin is not a SideFX identity session (contracts/identity/session.schema.json).');
+  return payload;
+}
+
+/** A free loopback port. @returns {Promise<string>} */
+const freePort = () => new Promise((resolve, reject) => {
+  const probe = net.createServer();
+  probe.on('error', reject);
+  probe.listen(0, '127.0.0.1', () => {
+    const { port } = /** @type {import('node:net').AddressInfo} */ (probe.address());
+    probe.close(() => resolve(String(port)));
+  });
+});
+
+/**
+ * This working tree as the proof starts it, on its own port and data folder, its log in `out`.
+ * @param {string} out @returns {Promise<{origin: string, sessionKey: string}>}
+ */
+async function startApp(out) {
+  const port = await freePort();
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-walk-data-'));
+  const env = proofEnv({ port, dataDir });
+  found.log = path.join(out, 'app.log');
+  const fd = fs.openSync(found.log, 'w');
+  const child = spawn(process.execPath, ['server.js'], { cwd: ROOT, env, stdio: ['ignore', fd, fd], windowsHide: true });
+  const exited = new Promise((resolve) => child.on('exit', resolve));
+  after(async () => {
+    if (child.exitCode === null) child.kill();
+    await exited;
+    fs.closeSync(fd);
+    fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 });
+  });
+  const origin = `http://localhost:${port}`;
+  for (let i = 0; i < 120; i++) {
+    if (child.exitCode !== null) throw new Error(`The app exited (${child.exitCode}); its log: ${found.log}`);
+    try {
+      if ((await fetch(`${origin}${endpoints.health}`)).ok) return { origin, sessionKey: /** @type {string} */ (env.SESSION_KEY) };
+    } catch { /* not listening yet */ }
+    await pause(500);
+  }
+  throw new Error(`The app did not answer at ${origin}; its log: ${found.log}`);
+}
+
+/** @param {string} out @param {number} wait @returns {Promise<boolean>} whether the scene landed and drew */
+async function walk(out, wait) {
+  const session = await sessionIn();
+  // The longest description the input contract's examples declare, as a person types it: a line break is one key.
+  const contract = JSON.parse(fs.readFileSync(path.join(ROOT, 'contracts/workbench/input/learning-scene.schema.json'), 'utf8'));
+  const description = contract.examples.map((/** @type {any} */ e) => String(e.description)).sort((/** @type {string} */ a, /** @type {string} */ b) => b.length - a.length)[0].replace(/\r\n/g, '\n');
+  const { origin, sessionKey } = await startApp(out);
+  const entry = workbenchPaths(endpoints.adminWorkbench).learningSceneBuilder(/** @type {any} */ (loadData('content/workbench-learning.json')).project);
+
+  const browser = await devtools(await launchChrome(after, { webgl: true }), after);
+  found.errors = browser.errors;
+  found.consoleErrors = browser.consoleErrors;
+  const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
+  for (const domain of ['Page', 'Runtime', 'Log', 'Network']) await browser.send(`${domain}.enable`, {}, sessionId);
+  await browser.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1200, deviceScaleFactor: 1, mobile: false }, sessionId);
+  // Signed in as a sign-in leaves the browser: the site's session cookie, with the policy's attributes.
+  const { cookie } = sessionPolicy;
+  const set = await browser.send('Network.setCookie', {
+    name: cookie.name, value: createSealer({ keys: [sessionKey] }).seal(session), url: `${origin}/`,
+    path: cookie.path, secure: cookie.secure, httpOnly: cookie.httpOnly, sameSite: cookie.sameSite,
+  }, sessionId);
+  if (!set.success) throw new Error('Chrome refused the session cookie.');
+
+  /** @param {string} expression @returns {Promise<any>} */
+  const evaluate = async (expression) => {
+    const answer = await browser.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, sessionId);
+    if (answer.exceptionDetails) throw new Error(answer.exceptionDetails.exception?.description ?? answer.exceptionDetails.text);
+    return answer.result.value;
+  };
+  /** Whatever `act` does, then the page it loads, its fonts ready. @param {() => Promise<unknown>} act */
+  const load = async (act) => {
+    const loaded = browser.next('Page.loadEventFired', sessionId, 60_000);
+    loaded.catch(() => {}); // awaited below; an act that fails must not leave it unhandled
+    try {
+      await act();
+    } catch (e) {
+      // A click that navigates can take its page's context with it before the answer comes back.
+      if (!/context|navigat/i.test(String(/** @type {Error} */ (e).message))) throw e;
+    }
+    await loaded;
+    await evaluate('document.fonts.ready.then(() => new Promise((done) => setTimeout(done, 300)))');
+  };
+  const state = async () => stateOf(await evaluate(`(document.querySelector('#wb-ls-builder-status') ?? document.querySelector('h1'))?.textContent.trim() ?? ''`));
+  /** @param {string} intent the form's intent */
+  const submit = (intent) => evaluate(`document.querySelector('input[name="intent"][value=${JSON.stringify(intent)}]').form.querySelector('[type="submit"]').click()`);
+  let shots = 0;
+  /** @param {string} name @param {string} [top] a selector scrolled to the top first */
+  const screenshot = async (name, top) => {
+    if (top) await evaluate(`document.querySelector(${JSON.stringify(top)})?.scrollIntoView({ block: 'start' })`);
+    const { data } = await browser.send('Page.captureScreenshot', { format: 'png' }, sessionId);
+    const file = path.join(out, `${String(++shots)}-${name}.png`);
+    fs.writeFileSync(file, Buffer.from(data, 'base64'));
+    return file;
+  };
+  /** @param {string} step @param {string} what @param {string} [file] */
+  const say = (step, what, file) => console.log(`${step.padEnd(11)}${what}${file ? `\n${''.padEnd(11)}${file}` : ''}`);
+
+  // 1. The Scene Builder, empty.
+  await load(() => browser.send('Page.navigate', { url: `${origin}${entry}` }, sessionId));
+  let now = await state();
+  say('1 open', `${now} at ${entry}`, await screenshot('open'));
+  if (now !== 'empty') throw new Error(`The Scene Builder opened as "${now}", not empty: was the session accepted?`);
+
+  // 2. The description typed into the box, as a person types it.
+  await evaluate(`document.querySelector('textarea[name="description"]').focus()`);
+  await browser.send('Input.insertText', { text: description }, sessionId);
+  const box = await evaluate(`(() => { const t = document.querySelector('textarea[name="description"]'); return { length: t.value.length, breaks: (t.value.match(/\\n/g) ?? []).length, limit: t.maxLength, whole: t.value === ${JSON.stringify(description)} }; })()`);
+  say('2 type', `${box.length} of ${box.limit} characters in the box, ${box.breaks} line breaks${box.whole ? '' : ': the box kept less than was typed'}`, await screenshot('typed'));
+
+  // 3. Review request.
+  await load(() => submit('learning-scene'));
+  now = await state();
+  say('3 review', `${now} at ${await evaluate('location.pathname')}`, await screenshot('review'));
+  if (now !== 'ready') throw new Error(`Review request answered "${now}", not ready.`);
+
+  // 4. Approve and generate, followed by the page's own poll.
+  await load(() => submit('approve'));
+  now = await state();
+  const run = await evaluate(`document.querySelector('a[href*="/network/runs/"]')?.getAttribute('href').split('/').pop() ?? ''`);
+  say('4 approve', `${now}${run ? `: run ${run}` : ''}`, await screenshot('approve'));
+  const started = Date.now();
+  let quiet = Date.now();
+  while (WAITING.has(now) && Date.now() - started < wait * 1000) {
+    await pause(5000);
+    if (Date.now() - quiet > 30_000) {
+      // Check progress, as a person does after a quiet while.
+      await load(() => browser.send('Page.reload', {}, sessionId)).catch(() => {});
+      quiet = Date.now();
+    }
+    let next;
+    try { next = await state(); } catch { continue; } // the poll is reloading the page
+    if (next !== now) {
+      now = next;
+      quiet = Date.now();
+      say('', `${now} after ${Math.round((Date.now() - started) / 1000)}s`);
+    }
+  }
+  if (now !== 'landed') {
+    say('5 landed', `no: ${now}${WAITING.has(now) ? ` after ${wait}s` : ''}`, await screenshot('not-landed'));
+    return false;
+  }
+
+  // 5. The scene, in Flat and then in Spatial.
+  const evidence = await evaluate(`[...document.querySelectorAll('.wb-ls-builder-evidence dt')].map((dt) => dt.textContent.trim() + ' ' + (dt.nextElementSibling?.textContent.trim() ?? '')).join(' | ')`);
+  const scene = await evaluate(`(() => { const f = document.querySelector('.dg-figure'); return { title: f?.querySelector('.dg-cap b')?.textContent.trim() ?? '', objects: f?.querySelectorAll('[data-sp-pill]').length ?? 0, stages: document.querySelectorAll('.wb-ls-builder-stages > li').length }; })()`);
+  say('5 landed', `${evidence}`);
+  say('', `Flat: "${scene.title}", ${scene.objects} objects, ${scene.stages} stages`, await screenshot('flat', '.dg-figure'));
+  const turned = await evaluate(`(() => { const b = document.querySelector('.dg-figure [data-sp-mode="spatial"]'); if (!b || b.closest('[hidden]')) return false; b.click(); return true; })()`);
+  if (!turned) {
+    say('', 'Spatial: not offered, so the page could not draw the scene');
+    return false;
+  }
+  await pause(5000); // the scene builds and the camera frames it
+  const tools = await evaluate(`[...document.querySelectorAll('.dg-figure .sp-tools [data-sp-tool]')].map((b) => b.getAttribute('aria-label')).join(', ')`);
+  const canvas = await evaluate(`(() => { const c = document.querySelector('.dg-figure .sp-canvas'); return c ? { width: c.width, height: c.height, shown: c.offsetParent !== null } : null; })()`);
+  say('', `Spatial: ${canvas ? `${canvas.width}x${canvas.height} canvas${canvas.shown ? '' : ', hidden'}` : 'no canvas'}; camera tools: ${tools}`, await screenshot('spatial', '.dg-figure'));
+  return Boolean(canvas?.shown);
+}
+
+const args = process.argv.slice(2);
+const out = path.resolve(option(args, '--out', '') || fs.mkdtempSync(path.join(os.tmpdir(), 'scene-walk-')));
+fs.mkdirSync(out, { recursive: true });
+let landed = false;
+try {
+  landed = await walk(out, Number(option(args, '--wait', '600')));
+} catch (e) {
+  console.log(`stopped:   ${/** @type {Error} */ (e).message}`);
+} finally {
+  for (const fn of cleanups.reverse()) await fn();
+}
+for (const e of found.errors) console.log(`script error: ${e}`);
+for (const e of found.consoleErrors) console.log(`console error: ${e}`);
+if (found.log && fs.existsSync(found.log)) {
+  // The app's warnings and errors (it never logs a bearer or a session: H5), and anything it printed that is not a log line.
+  const lines = fs.readFileSync(found.log, 'utf8').split('\n').filter((line) => line && !/"level":"(info|debug)"/.test(line) && !/^Restarting|^Completed running/.test(line));
+  for (const line of lines.slice(0, 40)) console.log(`app: ${line}`);
+  console.log(`app log:   ${found.log}`);
+}
+process.exit(landed && !found.errors.length ? 0 : 1);

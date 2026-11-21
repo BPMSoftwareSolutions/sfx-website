@@ -1,0 +1,26 @@
+[
+  {
+    "object": "warehouse-picker",
+    "name": "Jorge",
+    "role": "warehouse picker",
+    "looks": "Stocky, buzz cut, hi-vis vest over a dark T-shirt, work gloves clipped to his belt.",
+    "about": "Walks the aisles, verifies items at the packing stations and retrieves orders by hand when a robot cannot.",
+    "character": "jorge"
+  },
+  {
+    "object": "packing-operator",
+    "name": "Lena",
+    "role": "packing operator",
+    "looks": "Braided hair, safety glasses, grey apron with a tape gun in the pocket.",
+    "about": "Checks items against orders, packs boxes and runs the label printers at both packing stations.",
+    "character": "lena"
+  },
+  {
+    "object": "dock-loader",
+    "name": "Derek",
+    "role": "dock loader",
+    "looks": "Bearded, orange vest, steel-toe boots, scanner strapped to his wrist.",
+    "about": "Loads delivery trucks at dock doors 2 and 3 and confirms each carrier handoff.",
+    "character": "derek"
+  }
+]

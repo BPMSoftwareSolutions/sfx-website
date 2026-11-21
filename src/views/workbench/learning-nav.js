@@ -8,6 +8,7 @@
  */
 import { html, raw } from '../../lib/html.js';
 import { learningCopy, learningCatalog, learningReferences, learningCaseStudy, learningLabs } from '../../content/workbench.js';
+import { loadData } from '../../lib/data.js';
 import { icon } from './icons.js';
 import { paths } from './menus.js';
 import { fill } from './copy.js';
@@ -16,6 +17,8 @@ import { fill } from './copy.js';
 const C = learningCopy;
 /** @type {any} */
 const K = learningCatalog;
+/** The contracted Scene Builder copy used throughout the Studio. @type {any} */
+export const sceneBuilderCopy = loadData('content/workbench-learning-scene-builder.json');
 
 /**
  * A reference's name wherever it is listed (content/workbench-learning-references): its title, after its product when the
@@ -33,7 +36,7 @@ export const learningProject = C.project;
 /**
  * An entry's key: the page's own (a course of lesson briefs is course:<id>); course is the interactive course, the
  * location of its lesson, its source reader and Analyze code.
- * @typedef {'catalog'|'path'|'course'|`course:${string}`|'cases'|'lab'|'review'} Entry
+ * @typedef {'catalog'|'path'|'course'|`course:${string}`|'cases'|'lab'|'review'|'scene-builder'} Entry
  */
 
 /** The one interactive-lesson course (its lesson is in the palette; its entry is the course's location pages'). @type {any} */
@@ -53,6 +56,7 @@ export const studioEntries = (id) => [
   { entry: 'cases', title: K.clinic.title, full: K.clinic.title, icon: 'advisory', href: paths.learningCases(id), inCatalog: false },
   { entry: 'lab', title: K.lab.title, full: K.lab.title, icon: 'release', href: paths.learningLab(id, K.lab.id), inCatalog: false },
   { entry: 'review', title: K.review.title, full: K.review.title, icon: 'checklist', href: paths.learningReview(id, K.review.id), inCatalog: false },
+  { entry: 'scene-builder', title: sceneBuilderCopy.title, full: sceneBuilderCopy.title, icon: 'cube', href: paths.learningSceneBuilder(id), inCatalog: false },
 ];
 
 /** The hosting project's fold says what it holds. @param {string} name */

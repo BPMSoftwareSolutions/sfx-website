@@ -233,7 +233,7 @@ function applyProposal(which) {
 function dismissProposal() { S.prop.dismissed = true; push(); ui(); }
 
 /* ---------------------------------------------------------------- tools and keys */
-const manual = () => { S.auto = null; };
+const manual = () => { S.auto = null; PL.follow = false; };
 const refit = () => { S.auto = () => (S.entered ? r.fitTo(S.entered) : r.preset(S.view)); r.animateTo(S.auto(), ms(E.camera.enterMs)); };
 function useTool(id) {
 	if (id === 'select' || id === 'move' || id === 'connect' || id === 'open' || id === 'enter') {
@@ -381,7 +381,7 @@ function activate(ref) {
 }
 
 /* ---------------------------------------------------------------- simulate: one dot, in the order of the flow */
-const PL = { plan: null, total: 0, t: 0, playing: false, last: 0, raf: 0, litKey: '', stepEl: null, motions: [], starts: new Map(), triggers: [], setJ: new Set(), setC: new Set() };
+const PL = { plan: null, total: 0, t: 0, playing: false, follow: false, followStep: -1, last: 0, raf: 0, litKey: '', stepEl: null, motions: [], starts: new Map(), triggers: [], setJ: new Set(), setC: new Set() };
 /* Moving parts. A kind's rig, an action it declares, a motion an outcome kept and a pose a state sets are data; the renderer composes
  * them. What the player sets on the renderer is remembered, so choosing another outcome, leaving Simulate or applying another state
  * puts every part back. What a person tries in the inspector, and what a state's pose sets, is remembered the same way. */
@@ -506,6 +506,12 @@ function frame() {
 	let i = -1; steps.forEach((s, n) => { if (s.start <= t + 1e-6) i = n; });
 	if (i < 0 || (t >= PL.total - 1e-6 && !PL.playing && calm)) r.setDots([]);
 	else { const s = steps[i], f = clamp((t - s.start) / Math.max(1e-6, s.end - s.start), 0, 1); r.setDots(t >= PL.total - 1e-6 ? [] : s.items.map((it) => ({ ref: it.ref, t: f }))); }
+	// The camera follows the execution (AGENTS.md rule 6): it frames the parts of the step the dot is on and glides to the next, until the
+	// person moves it.
+	if (PL.playing && PL.follow && i >= 0 && i !== PL.followStep) {
+		PL.followStep = i;
+		r.animateTo(r.fitTo([...new Set(steps[i].items.flatMap((it) => [it.from, it.to]))]), ms(E.camera.followMs));
+	}
 	moveParts(t); syncJoints();
 	const lit = litAt(t), key = JSON.stringify(lit);
 	if (key !== PL.litKey) { PL.litKey = key; S.lights = lit; push(); }
@@ -514,7 +520,13 @@ function frame() {
 function tick(now) {
 	if (!PL.playing) return;
 	PL.t += (now - PL.last) / 1000; PL.last = now;
-	if (PL.t >= PL.total) { PL.t = PL.total; PL.playing = false; frame(); renderPlayer(); return; }
+	if (PL.t >= PL.total) {
+		PL.t = PL.total; PL.playing = false; frame(); renderPlayer();
+		// The flow is done: the camera glides back to the whole scene, unless the person has taken it.
+		if (PL.follow && S.auto) r.animateTo(S.auto(), ms(E.camera.followMs));
+		PL.follow = false;
+		return;
+	}
 	frame(); PL.raf = window.requestAnimationFrame(tick);
 }
 function play() {
@@ -522,6 +534,7 @@ function play() {
 	if (PL.t >= PL.total - 1e-6) PL.t = 0;
 	cancelAction(); endEvent();
 	if (calm) { PL.t = PL.total; frame(); renderPlayer(); return; }
+	PL.follow = true; PL.followStep = -1;
 	PL.playing = true; PL.last = performance.now(); PL.raf = window.requestAnimationFrame(tick); renderPlayer();
 }
 function pause() { PL.playing = false; window.cancelAnimationFrame(PL.raf); renderPlayer(); }

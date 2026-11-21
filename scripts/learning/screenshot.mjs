@@ -26,7 +26,6 @@
  * the browser's requests and Chrome's DevTools all listen on loopback only; Chrome runs with a throwaway profile; everything
  * started is stopped at the end, and nothing in the repository is written.
  */
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -35,11 +34,7 @@ import { defaultViewLoader } from '../../src/app.js';
 import { PUBLIC_DIR } from '../../test/helpers/real-app.js';
 import { bootIdentity, signIn } from '../../test/helpers/identity.js';
 import { startApp } from '../../test/helpers/server-harness.js';
-
-const CHROME = process.env.CHROME ?? {
-  darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  win32: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-}[/** @type {string} */ (process.platform)] ?? 'google-chrome';
+import { devtools, launchChrome } from './chrome.mjs';
 
 /** What the run cleans up when it ends, in reverse. @type {(() => unknown)[]} */
 const cleanups = [];
@@ -50,71 +45,6 @@ const option = (args, flag, fallback) => {
   const at = args.indexOf(flag);
   return at < 0 ? fallback : String(args[at + 1]);
 };
-
-/** Headless Chrome with a throwaway profile, stopped and removed at the end. @returns {Promise<string>} its DevTools address */
-function launchChrome() {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ls-chrome-'));
-  const child = spawn(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
-    '--disable-extensions', `--user-data-dir=${profile}`, '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0', 'about:blank'],
-  { stdio: ['ignore', 'ignore', 'pipe'] });
-  const exited = new Promise((resolve) => child.on('exit', resolve));
-  cleanups.push(async () => {
-    child.kill();
-    await exited;
-    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 });
-  });
-  return new Promise((resolve, reject) => {
-    let said = '';
-    child.stderr.on('data', (chunk) => {
-      said += chunk;
-      const listening = /DevTools listening on (ws:\/\/\S+)/.exec(said);
-      if (listening) resolve(listening[1]);
-    });
-    child.on('error', reject);
-    exited.then((code) => reject(new Error(`Chrome exited (${code}) before its DevTools listened`)));
-  });
-}
-
-/** A DevTools protocol connection: commands, and the next event of a kind. @param {string} address */
-function devtools(address) {
-  const socket = new WebSocket(address);
-  let last = 0;
-  /** @type {Map<number, {resolve: (v: any) => void, reject: (e: Error) => void}>} */
-  const pending = new Map();
-  /** @type {{method: string, sessionId: string, resolve: (v: any) => void}[]} */
-  const waiting = [];
-  /** @type {string[]} */
-  const errors = [];
-  socket.addEventListener('message', (event) => {
-    const m = JSON.parse(String(event.data));
-    if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails?.exception?.description ?? m.params.exceptionDetails?.text ?? 'a script error');
-    const call = m.id ? pending.get(m.id) : undefined;
-    if (call) {
-      pending.delete(m.id);
-      if (m.error) call.reject(new Error(m.error.message));
-      else call.resolve(m.result);
-      return;
-    }
-    const at = waiting.findIndex((w) => w.method === m.method && w.sessionId === m.sessionId);
-    if (at >= 0) waiting.splice(at, 1)[0].resolve(m.params);
-  });
-  const api = {
-    errors,
-    /** @param {string} method @param {Record<string, unknown>} [params] @param {string} [sessionId] @returns {Promise<any>} */
-    send: (method, params = {}, sessionId) => new Promise((resolve, reject) => {
-      last += 1;
-      pending.set(last, { resolve, reject });
-      socket.send(JSON.stringify({ id: last, method, params, ...(sessionId ? { sessionId } : {}) }));
-    }),
-    /** @param {string} method @param {string} sessionId @returns {Promise<any>} */
-    next: (method, sessionId) => new Promise((resolve) => { waiting.push({ method, sessionId, resolve }); }),
-  };
-  cleanups.push(() => socket.close());
-  return new Promise((resolve, reject) => {
-    socket.addEventListener('open', () => resolve(api));
-    socket.addEventListener('error', () => reject(new Error(`No DevTools connection at ${address}`)));
-  });
-}
 
 async function main() {
   const args = process.argv.slice(2);
@@ -142,7 +72,7 @@ async function main() {
   cleanups.push(() => new Promise((resolve) => { relay.closeAllConnections(); relay.close(() => resolve(undefined)); }));
   const url = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (relay.address()).port}${route}`;
 
-  const browser = await devtools(await launchChrome());
+  const browser = await devtools(await launchChrome(context.after), context.after);
   const name = decodeURIComponent(route.split('#')[0].split('?')[0].split('/').filter(Boolean).pop() ?? 'page').replace(/[^A-Za-z0-9._-]/g, '_');
   fs.mkdirSync(out, { recursive: true });
   for (const width of widths) {

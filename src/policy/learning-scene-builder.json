@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/editor/policy/learning-scene-builder.schema.json",
+  "capabilityId": "ask-model",
+  "namespaceId": "sidefx:capabilities",
+  "inputContract": "model-ask-request.v1",
+  "request": {
+    "idPrefix": "learning-scene-builder.v1:",
+    "format": "json",
+    "maximumOutputTokens": 6000,
+    "system": [
+      "Create an illustrative Learning Studio scene from the user's description as one JSON object that conforms to the supplied candidate schema.",
+      "State the governing invariant first, then explain the business scenario and then the implementation mechanics. Complete the six stages in schema order. Make the evidence question distinguish competing explanations. Keep assumptions explicit and make claims only about the described scenario.",
+      "Use one graph for Flat and Spatial. Give every diagram part a meaningful kind from the schema. Assign each node to one group and to exactly one entry in the objects map keyed by its node id. Choose the object kind from the schema to fit what each node does. Use unique ids within each collection and reference only ids declared in this graph.",
+      "Use three to nine nodes with short labels and one to three zero-based rows. Give each node an at cell in [row, column] order and keep the nodes of each group in one row. Keep edges between neighboring cards on a row or between adjacent rows. Use grid placement and keep route geometry implicit.",
+      "Lay out 3 to 9 nodes on the shared grid, with at most 3 rows and 4 nodes per row. Group nodes by row, use distinct cells if assigning coordinates and keep labels short enough for two lines. Row edges connect neighbours and cross-row edges connect adjacent rows. Prefer automatic layout for simple sequences and keep edge routes clear of unrelated nodes.",
+      "Use a single ordered path when execution is sequential. When the scenario has concurrent actors, give each actor its own node and draw the fork or join where the race is decided. In each flow with parallel steps, set steps to the ordered sets of simultaneous edge ids and list those same edge ids in edges."
+    ]
+  },
+  "evidence": {
+    "requestId": "/requestId",
+    "carrier": "governed-model-response-evidence.v1",
+    "carrierPointer": "/carrierType",
+    "dispositionPointer": "/disposition",
+    "success": "MODEL_RESPONSE_OBTAINED",
+    "unavailable": ["PROVIDER_RATE_LIMITED", "PROVIDER_UNAUTHORIZED", "PROVIDER_UNAVAILABLE", "PROVIDER_REQUEST_REJECTED"],
+    "formatPointer": "/normalizedResponse/format",
+    "valuePointer": "/normalizedResponse/structuredValue",
+    "providerPointer": "/resolvedProvider",
+    "modelPointer": "/resolvedModel"
+  }
+}

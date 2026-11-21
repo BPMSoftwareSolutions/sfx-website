@@ -3,21 +3,80 @@
   "v": 1,
   "designStatus": "DRAFT_NOT_ADMITTED",
   "shots": {
-    "wide": { "tilt": 52, "azimuth": 10 },
-    "tilted": { "tilt": 56, "azimuth": 8 },
-    "close": { "tilt": 36, "azimuth": 16 },
-    "two": { "tilt": 30, "azimuth": -14 }
+    "wide": {
+      "tilt": 52,
+      "azimuth": 10
+    },
+    "tilted": {
+      "tilt": 56,
+      "azimuth": 8
+    },
+    "close": {
+      "tilt": 36,
+      "azimuth": 16
+    },
+    "two": {
+      "tilt": 30,
+      "azimuth": -14
+    }
   },
   "moveMs": 1100,
-  "walk": { "speed": 1.1, "action": "walk", "turnSeconds": 0.4 },
-  "dots": { "stepSeconds": 1.6, "dwell": 0.3 },
-  "arrive": "run",
-  "captions": { "shown": true, "speaker": true, "lingerSeconds": 4, "lines": 2, "size": 16, "position": "bottom" },
-  "voice": { "shown": true, "volume": 0.9, "dir": "voice" },
-  "places": { "wallHeight": 0.3, "wallThickness": 0.05, "inset": 0.06, "color": "slate", "signColor": "white" },
-  "cast": { "scale": 1, "offFlowDim": 0.55 },
-  "speakers": {
-    "narrator": { "label": { "authored": "Narrator" } }
+  "walk": {
+    "speed": 1.1,
+    "action": "walk",
+    "turnSeconds": 0.4
   },
-  "reducedMotion": { "holdCast": true, "cutCamera": true }
+  "dots": {
+    "stepSeconds": 1.6,
+    "dwell": 0.3
+  },
+  "arrive": "run",
+  "captions": {
+    "shown": true,
+    "speaker": true,
+    "lingerSeconds": 4,
+    "lines": 2,
+    "size": 16,
+    "position": "bottom"
+  },
+  "voice": {
+    "shown": true,
+    "volume": 0.9,
+    "dir": "voice"
+  },
+  "places": {
+    "wallHeight": 0.3,
+    "wallThickness": 0.05,
+    "inset": 0.06,
+    "color": "slate",
+    "signColor": "white"
+  },
+  "cast": {
+    "scale": 1,
+    "offFlowDim": 0.55
+  },
+  "speakers": {
+    "narrator": {
+      "label": {
+        "authored": "Narrator"
+      }
+    }
+  },
+  "reducedMotion": {
+    "holdCast": true,
+    "cutCamera": true
+  },
+  "move": {
+    "speed": 1.6,
+    "action": "move",
+    "turnSeconds": 0.5
+  },
+  "stroll": {
+    "step": 0.9,
+    "turn": 15,
+    "tilt": 16,
+    "distance": 7,
+    "ms": 240,
+    "margin": 1.5
+  }
 }

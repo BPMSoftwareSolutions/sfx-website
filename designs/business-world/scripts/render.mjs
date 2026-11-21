@@ -1,9 +1,10 @@
 // Renders the pages of the business world design: the app's own workbench shell (src/views/workbench/shell.js) around the Learning Studio's
 // Spatial figure with the episode's characters in it, every value from the design's data under its contracts. A design never ships.
 //
-//   node designs/business-world/scripts/render.mjs
+//   node designs/business-world/scripts/render.mjs                    every episode: the first into screens/, each other into screens-<episode>/
+//   BW_EPISODE=<id> node designs/business-world/scripts/render.mjs    that episode only (the review page comes with the first)
 //
-// What it writes (and removes anything else in screens/):
+// What it writes for an episode (and removes anything else in its folder; screens/ for the first episode):
 //   screens/world-data-<page>.js   window.SFXBusinessWorld for the page: words, cast, episode, timeline, stage, editions, broadcast, tabletop,
 //                                  film, retained, conditions, catalog (the scene's entity types and the five characters, packed as the
 //                                  Learning Studio's pageCatalog packs), view (the proposed R01 diagram's Spatial view) and flow
@@ -12,11 +13,12 @@
 //   preview/cost.json              bytes of each page, its data and what it loads, raw and gzip
 // It boots nothing: the shell is the app's own module, called with a fixture context and a fake identity. The page modules are in
 // scripts/pages/ (shared, stage, kit, course, review); the markup hooks the browser scripts use are listed in scripts/pages/HOOKS.md.
+import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { DESIGN, ROOT } from './world.mjs';
-import { B, GENERATED, PAGES, STAGE_PAGES, KIT_PAGES, finish, pageData, shellPage } from './pages/shared.mjs';
+import { B, GENERATED, PAGES, STAGE_PAGES, KIT_PAGES, W, finish, pageData, shellPage } from './pages/shared.mjs';
 import { stagePage } from './pages/stage.mjs';
 import { kitPage } from './pages/kit.mjs';
 import { coursePageHtml } from './pages/course.mjs';
@@ -29,7 +31,9 @@ const size = (text) => ({ raw: Buffer.byteLength(text), gzip: gz(text) });
 // The broadcast frame is 16:9: the page's frame is, and so must the data say.
 if (B.broadcast.frame.width * 9 !== B.broadcast.frame.height * 16) stop(`data/broadcast.json frame ${B.broadcast.frame.width} x ${B.broadcast.frame.height} is not 16:9`);
 
-const screens = join(DESIGN, 'screens');
+// Each episode's pages are a folder of their own at the same depth (W.screens), so every relative path holds.
+const first = W.episode === W.episodes[0];
+const screens = join(DESIGN, W.screens);
 mkdirSync(screens, { recursive: true });
 const written = new Map();
 const write = (name, text) => { writeFileSync(join(screens, name), text); written.set(name, text); };
@@ -68,8 +72,17 @@ for (const page of PAGES) {
   console.log(`${`${page}.html`.padEnd(16)} page ${String(x.page.raw).padStart(7)} B (${x.page.gzip} gz), data ${String(x.data.raw).padStart(7)} B (${x.data.gzip} gz), ${present.length} of ${Object.keys(loads).length} loaded files read${absent ? ` (${absent} not written yet)` : ''}, ${x.total.raw} B raw / ${x.total.gzip} B gz in all`);
 }
 mkdirSync(join(DESIGN, 'preview'), { recursive: true });
-writeFileSync(join(DESIGN, 'preview/cost.json'), `${JSON.stringify(cost, null, 2)}\n`);
+const costFile = first ? 'preview/cost.json' : `preview/cost-${W.episode.id}.json`;
+writeFileSync(join(DESIGN, costFile), `${JSON.stringify(cost, null, 2)}\n`);
 
-/* ---------------------------------------------------------------- the review page */
-writeFileSync(join(DESIGN, 'index.html'), reviewPage({ cost }));
-console.log(`wrote ${written.size} files to screens/, index.html and preview/cost.json`);
+/* ---------------------------------------------------------------- the review page, with the first episode */
+if (first) writeFileSync(join(DESIGN, 'index.html'), reviewPage({ cost }));
+console.log(`wrote ${written.size} files to ${W.screens}/${first ? ', index.html' : ''} and ${costFile}`);
+
+/* ---------------------------------------------------------------- every other episode, each in its own process (the page modules hold one) */
+if (!process.env.BW_EPISODE) {
+  for (const e of W.episodes.slice(1)) {
+    console.log(`\n${e.id}:`);
+    execFileSync(process.execPath, [process.argv[1]], { stdio: 'inherit', env: { ...process.env, BW_EPISODE: e.id } });
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/learning-studio-scene-builder/view.draft.schema.json",
+  "title": "Scene Builder prototype view and state copy",
+  "type": "object",
+  "required": ["defaultScene", "descriptionLimit", "runDelayMs", "capability", "states", "typed"],
+  "additionalProperties": false,
+  "properties": {
+    "defaultScene": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "descriptionLimit": { "type": "integer", "minimum": 1, "maximum": 600 },
+    "runDelayMs": { "type": "integer", "minimum": 1, "maximum": 1500 },
+    "capability": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "typed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["heading", "shape", "fromDescription", "notNamed", "refit", "drawnAs"],
+      "description": "How the scene shows what System One chose: the pattern, and for each card where its words came from and what it is drawn as. {pattern}, {p} (a probability) and {kind} are filled in.",
+      "properties": {
+        "heading": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "shape": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\{pattern\\}" },
+        "fromDescription": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\{p\\}" },
+        "notNamed": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "refit": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "drawnAs": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\{kind\\}" }
+      }
+    },
+    "states": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["review", "running", "ready", "invalid", "unavailable", "fixture-only"],
+      "properties": {
+        "review": { "$ref": "#/$defs/state" },
+        "running": { "$ref": "#/$defs/state" },
+        "ready": { "$ref": "#/$defs/state" },
+        "invalid": { "$ref": "#/$defs/state" },
+        "unavailable": { "$ref": "#/$defs/state" },
+        "fixture-only": { "$ref": "#/$defs/state" }
+      }
+    }
+  },
+  "$defs": {
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "message", "tone"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "tone": { "enum": ["neutral", "success", "warning"] }
+      }
+    }
+  }
+}

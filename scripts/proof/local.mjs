@@ -16,35 +16,12 @@
  * check is local.
  */
 import { execFile, spawn } from 'node:child_process';
-import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { parseDotEnv } from '../../src/lib/dotenv.js';
 import { endpoints } from '../../src/policy/endpoints.js';
+import { ROOT, proof, proofEnv } from './env.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const proof = parseDotEnv(fs.readFileSync(path.join(ROOT, '.env.proof'), 'utf8'));
-/** Never part of a proof: Azure storage (production's documents), a SQL login, an old session key. */
-const OFF = [
-  'AZURE_STORAGE_BLOB_ENDPOINT',
-  'AZURE_STORAGE_TABLE_ENDPOINT',
-  'AZURE_STORAGE_CONNECTION_STRING',
-  'ESTATE_DATABASE_USER',
-  'ESTATE_DATABASE_PASSWORD',
-  'SESSION_KEY_PREVIOUS',
-];
-const port = process.env.PORT?.trim() || '3000';
-/** @type {NodeJS.ProcessEnv} */
-const env = {
-  ...process.env,
-  ...proof,
-  ...Object.fromEntries(OFF.map((name) => [name, ''])),
-  PORT: port,
-  LOG_LEVEL: process.env.LOG_LEVEL?.trim() || 'info',
-  SESSION_KEY: crypto.randomBytes(32).toString('base64'),
-  FORM_SECRET: crypto.randomBytes(32).toString('hex'),
-};
+// What is switched off and which setting wins: ./env.mjs, shared with the walks that start this app the same way.
+const env = proofEnv();
+const port = /** @type {string} */ (env.PORT);
 const address = `http://localhost:${port}`;
 
 /** Whether the Azure CLI holds a sign-in: declaring in the estate database needs it. Local; reads nothing remote. */

@@ -88,6 +88,14 @@
           ]
         },
         {
+          "schema": "https://www.sidefx.io/contracts/policy/learning-scene-builder/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
           "schema": "https://www.sidefx.io/contracts/policy/learning-spatial/v3.json",
           "enforcedBy": [
             "runtime-data",
@@ -105,6 +113,20 @@
           "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json",
           "enforcedBy": [
             "observed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "learning-scene-candidate",
+      "from": "sfx-api",
+      "to": "server",
+      "carries": "A qualified run's illustrative scene proposal: its learning graph, node object assignments, invariant, teaching stages, assumptions and evidence question.",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/learning-scene-candidate/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
           ]
         }
       ]
@@ -284,7 +306,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v42.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v43.json",
           "enforcedBy": [
             "observed"
           ]
@@ -1143,6 +1165,13 @@
           ]
         },
         {
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene-builder/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
           "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v8.json",
           "enforcedBy": [
             "runtime-data",
@@ -1591,6 +1620,12 @@
           "enforcedBy": [
             "runtime-validator",
             "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/learning-scene/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
           ]
         },
         {

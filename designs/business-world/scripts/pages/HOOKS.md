@@ -10,7 +10,7 @@ Every page loads, in this order, before `</head>` with `defer` (so the DOM is re
 
 Stylesheets after the shell's own (`workbench-machinery.css`, `workbench-learning.css`, `workbench-spatial.css`): `../styles/episode.css`, and `../styles/tabletop.css` on the tabletop.
 
-`window.SFXBusinessWorld` (`screens/world-data-<page>.js`): `page`, `words`, `cast`, `episode`, `timeline`, `stage`, `editions`, `broadcast`, `tabletop`, `film`, `retained`, `conditions`, `catalog`, `view`, `flow`, as the task states them (every text a string; `catalog.types` holds the scene's six entity types and the five characters, packed as the Learning Studio's page catalog packs). The course page's carries only `page`, `words`, `cast`, `episode`, `editions`. `film.srt` is the caption file's name when it exists, else `null`.
+`window.SFXBusinessWorld` (`screens/world-data-<page>.js`): `page`, `words`, `cast`, `episode`, `timeline`, `stage`, `editions`, `broadcast`, `tabletop`, `film`, `retained`, `conditions`, `catalog`, `actionWords` (each scene type's action words, by type then action), `view`, `flow`, as the task states them (every text a string; `catalog.types` holds the scene's six entity types and the five characters, packed as the Learning Studio's page catalog packs). The course page's carries only `page`, `words`, `cast`, `episode`, `editions`. `film.srt` is the caption file's name when it exists, else `null`.
 
 ## The figure (all stage pages)
 
@@ -31,8 +31,13 @@ The figure starts **Flat and unscripted**, exactly as the Learning Studio's does
 | `canvas[data-bw-canvas]` | The Spatial canvas (`.sp-canvas`). |
 | `[data-bw-labels]` | The labels layer (`.sp-labels`). |
 | `[data-bw-label="node:<nodeId>"]` | A node's pill (`button.sp-pill`, name and the type's word). |
-| `[data-bw-label="cast:<castId>"]` | A cast member's pill (`button.sp-pill.bw-cast-pill`, name and role). |
-| `[data-bw-label="place:<placeId>"]` | A place's plate label (`span.sp-plate-label`). |
+| `[data-bw-label="cast:<castId>"]` | A cast member's pill (`button.sp-pill.bw-cast-pill`, name and role), or a machine's (`button.sp-pill.bw-machine-pill`, name and its type's word). Picking a pill opens its card in the inspector; `aria-pressed` says which is open. |
+| `[data-bw-label="place:<placeId>"]` | A place's plate label (`button.sp-plate-label.bw-place-go`, `data-bw-place-go="<placeId>"`): it takes the camera into the place, and the person keeps the camera until Play. |
+| `[data-bw-inspect]` | The inspector over the scene (`aside`, `hidden` until a pill is picked). `button[data-bw-inspect-close]` closes it, as Escape does. |
+| `[data-bw-part="node:<id>"]`, `[data-bw-part="cast:<id>"]` | One part's card, `hidden` unless it is the one picked: what it is, what it is responsible for, where, its ports (`li[data-bw-port="<edgeId>"]`, a node's only) and `output[data-bw-now]`, what it is doing now (set `textContent`). |
+| `button[data-bw-follow="<castId>"]` | Follow a cast member or a machine: the camera frames it and the place it stands in (`stage.followFrame`). `aria-pressed`; `[data-bw-follow-word]` takes `data-bw-on` or `data-bw-off`. Moving the camera stops it. |
+| `button[data-bw-stroll="forward"]` (`back`, `left`, `right`) | The walk pad (`[data-bw-walk]`): a step or a turn through the floor (`stage.stroll`), as the arrow keys and W, A, S, D are. The person has the camera until Play. |
+| `[data-bw-ops-strip]` | The population's tally over the scene (only when the episode declares one): `[data-bw-ops-stage="<stageId>"]` chips, each with `[data-bw-ops-n]`. |
 | `[data-bw-toolbar]` | The `.sp-tools` toolbar: `button[data-sp-tool="top"\|"tilted"\|"zoom-out"\|"zoom-in"\|"fit"\|"expand"]` in that order with the Learning Studio's icons (top and tilted carry `aria-pressed`; expand has `data-sp-on`/`data-sp-off` labels), then a separator, then `[data-bw-controls]`. In Flat, CSS hides the camera tools and shows the controls in a row under the drawing. |
 | `[data-bw-controls]` | The episode's controls (`role="group"`). |
 | `button[data-bw-ctl="play"]` | Play / Pause. `aria-pressed` true while playing; `data-bw-off` is its word when off (Play), `data-bw-on` when on (Pause): set `aria-label` and `title` from them. |
@@ -54,6 +59,9 @@ The figure starts **Flat and unscripted**, exactly as the Learning Studio's does
 | `[data-bw-cast-list]` | The people on stage; `li[data-bw-cast="<castId>"]`. `aria-current="true"` marks the speaker. |
 | `[data-bw-elements]` | The six parts; `li[data-bw-element="person"\|"objective"\|"obligation"\|"complication"\|"decision"\|"evidence"]`. Static. |
 | `[data-bw-record-panel]` | The SLI record of the followed request. `[data-bw-record-asof]` is the as-of `<output>`. |
+| `[data-bw-ops]` | The operations dashboard (only when the episode declares a population): `[data-bw-ops-stage="<stageId>"]` rows, each with `meter[data-bw-ops-meter]` and `output[data-bw-ops-n]`; `[data-bw-ops-asof]`; `dd[data-bw-ops-measure="<measureId>"]` each with `output[data-bw-ops-v]` (a measure in its unit's words, `data-bw-unit`; the strip's chips carry the same); `[data-bw-ops-none]` (shown before the first tally); `table[data-bw-ops-evidence]` with a `tr[data-bw-ops-request="<id>"]` per followed request and its `td[data-bw-req="reconciled"]` and `td[data-bw-req="disposition"]` (`data-bw-state`). |
+| `li[data-bw-beat="<id>"][data-bw-branch="<decision>:<option>"]` | A beat that plays only for that option. `data-bw-skipped` marks a beat off the path being played; its button is disabled and its `[data-bw-beat-time]` says so. |
+| `[data-bw-then]` | In an option's feedback: the beats that option plays next. |
 | `table[data-bw-record]` | Its table: `td[data-bw-rec="request"\|"received"\|"accepted"\|"reconciled"\|"deadline"\|"disposition"]`. The disposition cell carries `data-bw-state` (`met`\|`missed`\|`open`\|`refused`\|`not-received`); write the words from `episode.dispositions` and `words.record`. |
 | `[data-bw-conditions]` | The lesson's conditions the episode names; `li[data-bw-condition="<id>"]` carries `data-bw-in-beats` (space separated beat ids). Set `data-bw-active="true"` (and `aria-current`) on those in force at the current beat. |
 | `[data-bw-editions]` | The edition bar; `a[data-bw-edition="home"\|"live"\|"playback"\|"simulation"\|"training"\|"youtube"\|"tabletop"\|"cast"]` with `data-bw-truth`; the current one has `aria-current="page"`. |

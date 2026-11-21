@@ -218,6 +218,58 @@ td[data-bw-state], .bw-event-state { font-weight: 600; }
 .bw-course-logline { margin: 0; font-size: 13.5px; }
 .bw-course-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 0; }
 
+/* A place's label is a button: it takes the camera into the place. A machine that travels wears a dashed pill. */
+.bw-place-go { pointer-events: auto; cursor: pointer; border-top: 0; border-right: 0; border-bottom: 0; }
+.bw-place-go:hover, .bw-place-go:focus-visible { color: var(--text); }
+.bw-machine-pill { border-style: dashed; }
+.bw-machine-pill .sp-pill-kind { display: block; }
+
+/* The inspector: one part's card over the scene, under the camera's tools; in Flat it sits under the drawing. */
+.bw-inspect { position: absolute; top: 64px; right: 12px; z-index: 5; width: min(320px, calc(100% - 24px)); max-height: calc(100% - 120px); overflow: auto; padding: 12px 14px;
+  border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg-2); box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
+.bw-inspect[hidden], .bw-part[hidden] { display: none; }
+.bw-figure:not(.sp-on) .bw-inspect { position: static; width: auto; max-height: none; margin: 8px; box-shadow: none; }
+.bw-inspect-close { position: absolute; top: 6px; right: 6px; }
+.bw-part-kind { margin: 0; font-size: 12px; color: var(--muted); }
+.bw-part-name { margin: 2px 28px 8px 0; font-size: 15px; }
+.bw-part .bw-pairs { font-size: 13px; }
+.bw-ports { margin: 0; padding-left: 16px; }
+.bw-part-actions { margin: 10px 0 0; }
+.bw-part [data-bw-now] { color: var(--accent-light); font-weight: 600; }
+
+/* The dashboard's strip: the tally over the scene's top left, so the numbers stay with the scene when it is expanded. */
+.bw-ops-strip { position: absolute; left: 12px; top: 12px; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 380px); pointer-events: none; }
+.bw-figure:not(.sp-on) .bw-ops-strip { display: none; }
+.bw-ops-chip { padding: 3px 9px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--bg-2); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.bw-ops-chip b { color: var(--text); font-variant-numeric: tabular-nums; }
+.bw-ops-chip[data-bw-kind="fulfilled"] b, .bw-ops-stage[data-bw-kind="fulfilled"] .bw-ops-n { color: var(--green); }
+.bw-ops-chip[data-bw-kind="exception"] b, .bw-ops-stage[data-bw-kind="exception"] .bw-ops-n { color: var(--danger); }
+.bw-ops-chip[data-bw-kind="accepted"] b, .bw-ops-stage[data-bw-kind="accepted"] .bw-ops-n { color: var(--gold); }
+
+/* The dashboard: each stage's count as a meter of the population, the governing rule, and the evidence request by request. */
+.bw-ops { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.bw-ops > * { margin: 0; }
+.bw-ops-stages { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.bw-ops-stage { display: grid; grid-template-columns: minmax(8em, 14em) minmax(0, 1fr) 4em; align-items: center; gap: 10px; font-size: 13.5px; }
+.bw-ops-meter { width: 100%; height: 10px; }
+.bw-ops-n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bw-ops-measures { display: grid; grid-template-columns: repeat(auto-fill, minmax(10em, 1fr)); gap: 6px 16px; margin: 0; }
+.bw-ops-measures dt { font-size: 12.5px; color: var(--muted); }
+.bw-ops-measures dd { margin: 0; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bw-ops-rule { padding: 10px 12px; border-left: 3px solid var(--accent); border-radius: 8px; background: var(--bg-2); }
+.bw-ops-evidence { width: 100%; }
+
+/* The walk pad: bottom left of the scene, in Spatial only; back is the forward arrow turned round. */
+.bw-walk { display: none; }
+.sp-on .bw-walk { display: grid; position: absolute; left: 12px; bottom: 34px; z-index: 3; grid-template-columns: repeat(3, auto); gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--raise); }
+.bw-walk [data-bw-stroll="back"] { grid-column: 2; }
+.bw-walk [data-bw-stroll="back"] svg { transform: rotate(180deg); }
+.bw-walk-hint { grid-column: 1 / -1; max-width: 12em; font-size: 11px; color: var(--muted); }
+@media (pointer: coarse) { .bw-walk-hint { display: none; } }
+/* A branch's beats say which choice plays them; the ones off the path being played are quiet. */
+.bw-beat-branch { display: block; color: var(--accent-light); }
+li[data-bw-skipped] .bw-beat-btn { opacity: .5; }
+
 @media (max-width: 900px) {
   .bw-grid, .bw-slis { grid-template-columns: minmax(0, 1fr); }
 }
@@ -229,6 +281,10 @@ td[data-bw-state], .bw-event-state { font-weight: 600; }
   .bw-figure-wide.sp-on:not(.sp-expanded) .bw-frame { height: auto; }
   .bw-sim, .bw-training, .bw-playback, .bw-live, .bw-broadcast { padding: 12px; }
   .bw-solo { height: 200px; }
+  .bw-ops-strip { max-width: calc(100% - 24px); top: auto; bottom: 64px; }
+  .bw-inspect { top: auto; bottom: 12px; max-height: 60%; }
+  .bw-ops-stage { grid-template-columns: minmax(0, 1fr) 3.5em; }
+  .bw-ops-meter { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bw-edition, .bw-beat-btn { transition: none; }

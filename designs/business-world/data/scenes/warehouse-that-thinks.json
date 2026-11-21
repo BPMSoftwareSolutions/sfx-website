@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../contracts/editor/content/workbench-learning-scene.schema.json",
+  "diagram": "warehouse-that-thinks",
+  "objects": {
+    "ordering-system": "service",
+    "wms": "service",
+    "inventory-db": "database",
+    "fleet-controller": "service",
+    "shipping-provider": "partner",
+    "ops-dashboard": "dashboard",
+    "shelves": "shelf-rack",
+    "packing-a": "packing-station",
+    "packing-b": "packing-station",
+    "conveyors": "conveyor",
+    "loading-docks": "loading-dock",
+    "printer-3": "label-printer"
+  }
+}

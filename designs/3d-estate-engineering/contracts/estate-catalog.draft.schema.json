@@ -93,7 +93,8 @@
         "start",
         "presets",
         "limits",
-        "enterMs"
+        "enterMs",
+        "followMs"
       ],
       "properties": {
         "fov": {
@@ -179,6 +180,12 @@
           "minimum": 0,
           "maximum": 3000,
           "description": "How long the camera takes to close in on an assembly that is entered."
+        },
+        "followMs": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3000,
+          "description": "How long the camera takes to glide to the parts a playing flow reaches next. A scene that plays an execution follows it: the camera frames the parts the dot is on and glides to the next, and the person moving the camera takes over (AGENTS.md rule 6)."
         }
       }
     },
@@ -338,7 +345,8 @@
             "sequence",
             "return",
             "selection",
-            "governs"
+            "governs",
+            "publishes"
           ],
           "properties": {
             "request-named": {
@@ -364,9 +372,12 @@
             },
             "governs": {
               "$ref": "#/$defs/line"
+            },
+            "publishes": {
+              "$ref": "#/$defs/line"
             }
           },
-          "description": "What a link means. The first four are the kinds of call a run kept (policy/workbench compose.callKinds: REQUEST_NAMED, SCENARIO_CHILD, PORT_MECHANIC, and a platform it does not map). The next three are the edges of an execution graph (sequence, return, selection). governs joins a capability to the equipment behind its provider boundary (proposed)."
+          "description": "What a link means. The first four are the kinds of call a run kept (policy/workbench compose.callKinds: REQUEST_NAMED, SCENARIO_CHILD, PORT_MECHANIC, and a platform it does not map). The next three are the edges of an execution graph (sequence, return, selection). governs joins a capability to the equipment behind its provider boundary (proposed). publishes carries a capability that passed verification into the estate that holds it."
         }
       },
       "description": "A relation that is not a binding: something that happened or is declared, never something the person drew."
@@ -405,7 +416,9 @@
             "success",
             "failure",
             "uncertain",
-            "refused"
+            "refused",
+            "held",
+            "blocked"
           ],
           "properties": {
             "idle": {
@@ -425,9 +438,15 @@
             },
             "refused": {
               "$ref": "#/$defs/light"
+            },
+            "held": {
+              "$ref": "#/$defs/light"
+            },
+            "blocked": {
+              "$ref": "#/$defs/light"
             }
           },
-          "description": "What a part's ring says of its invocation in the run or exercise being shown. success and failure are the classification of the outcome variant it returned (workbench/authoring-defs variant classification); uncertain and refused are the run's own phases. The page takes each from the evidence and computes none."
+          "description": "What a part's ring says of its invocation in the run or exercise being shown. success and failure are the classification of the outcome variant it returned (workbench/authoring-defs variant classification); uncertain and refused are the run's own phases. The page takes each from the evidence and computes none. held is a part that failed verification and is kept out of use; blocked is a part that cannot go on because a provider it depends on is held. A blocked part has no trigger of its own: it is never asked to move for it."
         },
         "exchange": {
           "enum": [
@@ -854,6 +873,10 @@
         "refused": {
           "$ref": "spatial-objects.draft.schema.json#/$defs/name",
           "description": "The flow reaches it and its light says it was refused."
+        },
+        "held": {
+          "$ref": "spatial-objects.draft.schema.json#/$defs/name",
+          "description": "The flow reaches it and its light says it failed verification and is held."
         }
       },
       "description": "What makes a part move: each event names the action a part plays when it happens to it, an action its kind declares by that name (data/kinds rig actions). A light's event takes the place of arrive when the outcome lights the part. The page triggers nothing else, and a trigger moves the drawing only."

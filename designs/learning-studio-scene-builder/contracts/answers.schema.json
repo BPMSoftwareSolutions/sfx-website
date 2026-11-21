@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/learning-studio-scene-builder/answers.draft.schema.json",
+  "title": "What System One answered about one example description",
+  "description": "Recorded by ask.mjs from one ask-system-one run: the description as typed, the run by its id, the digests of the request scene.mjs composed (so build.mjs knows the answers were given to today's questions) and of the outcome as it came back, and each typed answer's choice with its five most likely options. The full answers stay retained with the run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "description", "requestDigest", "run", "outcomeDigest", "status", "model", "usage", "answers"],
+  "properties": {
+    "$schema": { "const": "../../contracts/answers.schema.json" },
+    "id": { "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/$defs/slug" },
+    "description": { "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/$defs/text" },
+    "requestDigest": { "$ref": "#/$defs/digest" },
+    "run": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "outcomeDigest": { "$ref": "#/$defs/digest" },
+    "status": { "const": "ANSWERED" },
+    "model": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "usage": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+    "answers": {
+      "type": "object",
+      "required": ["pattern"],
+      "propertyNames": { "pattern": "^(?:pattern|(?:name|kind)-[a-z0-9]+(?:-[a-z0-9]+)*)$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "choice", "probabilities"],
+        "properties": {
+          "type": { "const": "choice" },
+          "choice": { "type": "string", "minLength": 1 },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "probabilities": { "type": "object", "minProperties": 1, "maxProperties": 5, "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  }
+}

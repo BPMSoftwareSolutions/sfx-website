@@ -32,6 +32,25 @@
 .wb-ls-panel > h3 + p,.wb-ls-panel > h4 + p,.wb-ls-panel > h2 + p{margin-top:5px}
 .wb-ls-panel textarea{width:100%;min-height:96px;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--text);font-size:14px;line-height:1.5;resize:vertical}
 .wb-ls-panel textarea:focus{outline:none;border-color:rgba(var(--accent-2-rgb),.6);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.2)}
+
+.wb-ls-builder-heading p{margin-top:4px}
+.wb-ls-builder-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,300px);gap:16px;align-items:start;margin:16px 0}
+.wb-ls-builder-bar{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 12px;margin-bottom:12px}
+.wb-ls-builder-bar a{margin-left:auto}
+.wb-ls-builder-empty{display:grid;align-content:center;justify-items:center;gap:5px;min-height:250px;padding:16px;border:1px dashed var(--line-2);border-radius:var(--radius);text-align:center}
+.wb-ls-builder-form,.wb-ls-builder-status,.wb-ls-builder-review,.wb-ls-builder-lesson{display:grid;gap:8px;justify-items:start}
+.wb-ls-builder-form{margin-top:12px}
+.wb-ls-builder-form textarea{align-self:stretch}
+.wb-ls-builder-status{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.wb-ls-builder-review blockquote{margin:0;padding-left:10px;border-left:2px solid var(--line-2);overflow-wrap:anywhere;white-space:pre-wrap}
+.wb-ls-builder-evidence{margin-top:12px;overflow-wrap:anywhere}
+.wb-ls-builder-evidence dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 12px;margin:8px 0 0}
+.wb-ls-builder-evidence dd{margin:0}
+.wb-ls-builder-stages{display:grid;gap:8px;padding-left:24px}
+@media(max-width:900px){
+  .wb-ls-builder-grid{grid-template-columns:minmax(0,1fr)}
+  .wb-ls-builder-empty{min-height:150px}
+}
 .wb-ls-question{font-weight:600}
 .wb-ls-field-label{font-size:12.5px;font-weight:600;color:var(--muted)}
 .wb-ls-stack{display:grid;align-content:start;gap:8px}

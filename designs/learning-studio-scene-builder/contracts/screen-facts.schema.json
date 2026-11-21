@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/learning-studio-scene-builder/screen-facts.draft.schema.json",
+  "title": "Observable Scene Builder prototype facts",
+  "description": "The render exposes both views and the camera controls in order. Each draft's player reflects the scenario's declared concurrency. A future rendered check also observes approval and preservation of the last draft.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["draftBadge", "cameraTools", "viewModes", "stageOrder", "scenes", "reviewRequiresApproval", "rejectedResultPreservesScene"],
+  "properties": {
+    "draftBadge": { "const": "Illustrative simulation" },
+    "cameraTools": { "const": ["top", "tilted", "zoom-out", "zoom-in", "fit", "expand"] },
+    "viewModes": { "const": ["flat", "spatial"] },
+    "stageOrder": { "const": ["Business promise", "Boundary contract", "Scenario composition", "Evidence and verification", "Execution realization", "Observation and evolution"] },
+    "scenes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approval-race", "outbox-retry", "checkout-request", "invoice-pipeline", "quote-fan-out"],
+      "properties": {
+        "approval-race": { "const": { "simultaneousEdges": [2, 2, 1] } },
+        "outbox-retry": { "const": { "simultaneousEdges": [1, 1, 1, 1] } },
+        "checkout-request": { "const": { "simultaneousEdges": [1, 1, 1] } },
+        "invoice-pipeline": { "const": { "simultaneousEdges": [1, 1, 1, 1] } },
+        "quote-fan-out": { "const": { "simultaneousEdges": [2, 2] } }
+      }
+    },
+    "reviewRequiresApproval": { "const": true },
+    "rejectedResultPreservesScene": { "const": true }
+  }
+}

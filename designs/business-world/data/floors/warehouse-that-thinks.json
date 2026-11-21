@@ -1,0 +1,798 @@
+{
+  "$schema": "../../contracts/floor.draft.schema.json",
+  "id": "warehouse-that-thinks",
+  "kind": "floor",
+  "derivedFrom": {
+    "units": [
+      "R01.1"
+    ]
+  },
+  "title": "The Warehouse That Thinks — Fulfill 100 Customer Orders",
+  "groups": [
+    {
+      "id": "control-room",
+      "label": "Control room",
+      "icon": "gauge",
+      "nodes": [
+        "ops-dashboard"
+      ],
+      "means": "category"
+    },
+    {
+      "id": "floor",
+      "label": "Warehouse floor",
+      "icon": "database",
+      "nodes": [
+        "shelves",
+        "packing-a",
+        "packing-b",
+        "conveyors",
+        "printer-3"
+      ],
+      "means": "category"
+    },
+    {
+      "id": "data-center",
+      "label": "Data center",
+      "icon": "server",
+      "nodes": [
+        "ordering-system",
+        "wms",
+        "inventory-db",
+        "fleet-controller",
+        "shipping-provider"
+      ],
+      "means": "category"
+    },
+    {
+      "id": "dock",
+      "label": "Loading docks",
+      "icon": "route",
+      "nodes": [
+        "loading-docks"
+      ],
+      "means": "category"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ordering-system",
+      "label": "Customer ordering system",
+      "icon": "server",
+      "at": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "wms",
+      "label": "Warehouse management system",
+      "icon": "server",
+      "at": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "inventory-db",
+      "label": "Inventory database",
+      "icon": "database",
+      "at": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "fleet-controller",
+      "label": "Robot fleet controller",
+      "icon": "server",
+      "at": [
+        0,
+        3
+      ]
+    },
+    {
+      "id": "shipping-provider",
+      "label": "Shipping provider",
+      "icon": "globe",
+      "at": [
+        0,
+        4
+      ]
+    },
+    {
+      "id": "ops-dashboard",
+      "label": "Operations dashboard",
+      "icon": "gauge",
+      "at": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "shelves",
+      "label": "Inventory shelves",
+      "icon": "database",
+      "at": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "packing-a",
+      "label": "Packing station A",
+      "icon": "server",
+      "at": [
+        2,
+        1
+      ]
+    },
+    {
+      "id": "packing-b",
+      "label": "Packing station B",
+      "icon": "server",
+      "at": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "conveyors",
+      "label": "Conveyor belts",
+      "icon": "package",
+      "at": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "loading-docks",
+      "label": "Loading docks",
+      "icon": "route",
+      "at": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": "printer-3",
+      "label": "Label printer 3",
+      "icon": "document",
+      "at": [
+        2,
+        0
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "order-feed",
+      "from": "ordering-system",
+      "to": "wms",
+      "means": "event"
+    },
+    {
+      "id": "order-count",
+      "from": "wms",
+      "to": "ops-dashboard",
+      "means": "event"
+    },
+    {
+      "id": "stock-check",
+      "from": "wms",
+      "to": "inventory-db",
+      "means": "invocation"
+    },
+    {
+      "id": "reservation",
+      "from": "inventory-db",
+      "to": "wms",
+      "means": "return"
+    },
+    {
+      "id": "stock-confirm",
+      "from": "inventory-db",
+      "to": "ops-dashboard",
+      "means": "return"
+    },
+    {
+      "id": "fleet-status",
+      "from": "fleet-controller",
+      "to": "ops-dashboard",
+      "means": "event"
+    },
+    {
+      "id": "pick-task",
+      "from": "wms",
+      "to": "fleet-controller",
+      "means": "invocation"
+    },
+    {
+      "id": "pick-report",
+      "from": "fleet-controller",
+      "to": "wms",
+      "means": "return"
+    },
+    {
+      "id": "label-report",
+      "from": "printer-3",
+      "to": "wms",
+      "means": "event"
+    },
+    {
+      "id": "pack-report",
+      "from": "packing-a",
+      "to": "wms",
+      "means": "event"
+    },
+    {
+      "id": "pack-report-b",
+      "from": "packing-b",
+      "to": "wms",
+      "means": "event"
+    },
+    {
+      "id": "reroute-order",
+      "from": "ops-dashboard",
+      "to": "wms",
+      "means": "invocation"
+    },
+    {
+      "id": "handoff-confirm",
+      "from": "loading-docks",
+      "to": "wms",
+      "means": "evidence"
+    },
+    {
+      "id": "ship-notice",
+      "from": "wms",
+      "to": "shipping-provider",
+      "means": "event"
+    },
+    {
+      "id": "provider-confirm",
+      "from": "shipping-provider",
+      "to": "wms",
+      "means": "return"
+    },
+    {
+      "id": "final-results",
+      "from": "shipping-provider",
+      "to": "ops-dashboard",
+      "means": "evidence"
+    }
+  ],
+  "flows": [
+    {
+      "id": "story",
+      "label": "The story",
+      "unit": "R01.1",
+      "edges": [
+        "order-feed",
+        "order-count",
+        "order-feed",
+        "order-count",
+        "stock-check",
+        "reservation",
+        "order-count",
+        "stock-confirm",
+        "reservation",
+        "stock-confirm",
+        "pick-task",
+        "fleet-status",
+        "pick-report",
+        "stock-check",
+        "reservation",
+        "pick-report",
+        "label-report",
+        "pack-report",
+        "order-count",
+        "pack-report",
+        "pack-report-b",
+        "fleet-status",
+        "fleet-status",
+        "reroute-order",
+        "pick-task",
+        "fleet-status",
+        "pick-report",
+        "pack-report",
+        "label-report",
+        "pack-report",
+        "handoff-confirm",
+        "ship-notice",
+        "provider-confirm",
+        "order-count",
+        "provider-confirm",
+        "final-results",
+        "order-count",
+        "stock-confirm",
+        "order-count",
+        "stock-check",
+        "order-count",
+        "order-count"
+      ],
+      "steps": [
+        [
+          "order-feed"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "order-feed"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "stock-check"
+        ],
+        [
+          "reservation"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "stock-confirm"
+        ],
+        [
+          "reservation"
+        ],
+        [
+          "stock-confirm"
+        ],
+        [
+          "pick-task"
+        ],
+        [
+          "fleet-status"
+        ],
+        [
+          "pick-report"
+        ],
+        [
+          "stock-check"
+        ],
+        [
+          "reservation"
+        ],
+        [
+          "pick-report"
+        ],
+        [
+          "label-report"
+        ],
+        [
+          "pack-report"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "pack-report"
+        ],
+        [
+          "pack-report-b"
+        ],
+        [
+          "fleet-status"
+        ],
+        [
+          "fleet-status"
+        ],
+        [
+          "reroute-order"
+        ],
+        [
+          "pick-task"
+        ],
+        [
+          "fleet-status"
+        ],
+        [
+          "pick-report"
+        ],
+        [
+          "pack-report"
+        ],
+        [
+          "label-report"
+        ],
+        [
+          "pack-report"
+        ],
+        [
+          "handoff-confirm"
+        ],
+        [
+          "ship-notice"
+        ],
+        [
+          "provider-confirm"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "provider-confirm"
+        ],
+        [
+          "final-results"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "stock-confirm"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "stock-check"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "order-count"
+        ]
+      ]
+    },
+    {
+      "id": "choice-2",
+      "label": "Choice 2",
+      "unit": "R01.1",
+      "edges": [
+        "order-feed",
+        "order-count",
+        "order-feed",
+        "order-count",
+        "stock-check",
+        "reservation",
+        "order-count",
+        "stock-confirm",
+        "reservation",
+        "stock-confirm",
+        "pick-task",
+        "fleet-status",
+        "pick-report",
+        "stock-check",
+        "reservation",
+        "pick-report",
+        "label-report",
+        "pack-report",
+        "order-count",
+        "pack-report",
+        "pack-report-b",
+        "fleet-status",
+        "fleet-status",
+        "reroute-order",
+        "pick-task",
+        "fleet-status",
+        "pack-report",
+        "label-report",
+        "pack-report",
+        "handoff-confirm",
+        "ship-notice",
+        "provider-confirm",
+        "order-count",
+        "provider-confirm",
+        "final-results",
+        "order-count",
+        "stock-confirm",
+        "order-count",
+        "stock-check",
+        "order-count",
+        "order-count"
+      ],
+      "steps": [
+        [
+          "order-feed"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "order-feed"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "stock-check"
+        ],
+        [
+          "reservation"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "stock-confirm"
+        ],
+        [
+          "reservation"
+        ],
+        [
+          "stock-confirm"
+        ],
+        [
+          "pick-task"
+        ],
+        [
+          "fleet-status"
+        ],
+        [
+          "pick-report"
+        ],
+        [
+          "stock-check"
+        ],
+        [
+          "reservation"
+        ],
+        [
+          "pick-report"
+        ],
+        [
+          "label-report"
+        ],
+        [
+          "pack-report"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "pack-report"
+        ],
+        [
+          "pack-report-b"
+        ],
+        [
+          "fleet-status"
+        ],
+        [
+          "fleet-status"
+        ],
+        [
+          "reroute-order"
+        ],
+        [
+          "pick-task"
+        ],
+        [
+          "fleet-status"
+        ],
+        [
+          "pack-report"
+        ],
+        [
+          "label-report"
+        ],
+        [
+          "pack-report"
+        ],
+        [
+          "handoff-confirm"
+        ],
+        [
+          "ship-notice"
+        ],
+        [
+          "provider-confirm"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "provider-confirm"
+        ],
+        [
+          "final-results"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "stock-confirm"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "stock-check"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "order-count"
+        ]
+      ]
+    },
+    {
+      "id": "choice-3",
+      "label": "Choice 3",
+      "unit": "R01.1",
+      "edges": [
+        "order-feed",
+        "order-count",
+        "order-feed",
+        "order-count",
+        "stock-check",
+        "reservation",
+        "order-count",
+        "stock-confirm",
+        "reservation",
+        "stock-confirm",
+        "pick-task",
+        "fleet-status",
+        "pick-report",
+        "stock-check",
+        "reservation",
+        "pick-report",
+        "label-report",
+        "pack-report",
+        "order-count",
+        "pack-report",
+        "pack-report-b",
+        "fleet-status",
+        "fleet-status",
+        "fleet-status",
+        "order-count",
+        "pick-report",
+        "pack-report",
+        "handoff-confirm",
+        "order-count",
+        "label-report",
+        "pack-report",
+        "handoff-confirm",
+        "ship-notice",
+        "provider-confirm",
+        "order-count",
+        "provider-confirm",
+        "final-results",
+        "order-count",
+        "stock-confirm",
+        "order-count",
+        "stock-check",
+        "order-count",
+        "order-count"
+      ],
+      "steps": [
+        [
+          "order-feed"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "order-feed"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "stock-check"
+        ],
+        [
+          "reservation"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "stock-confirm"
+        ],
+        [
+          "reservation"
+        ],
+        [
+          "stock-confirm"
+        ],
+        [
+          "pick-task"
+        ],
+        [
+          "fleet-status"
+        ],
+        [
+          "pick-report"
+        ],
+        [
+          "stock-check"
+        ],
+        [
+          "reservation"
+        ],
+        [
+          "pick-report"
+        ],
+        [
+          "label-report"
+        ],
+        [
+          "pack-report"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "pack-report"
+        ],
+        [
+          "pack-report-b"
+        ],
+        [
+          "fleet-status"
+        ],
+        [
+          "fleet-status"
+        ],
+        [
+          "fleet-status"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "pick-report"
+        ],
+        [
+          "pack-report"
+        ],
+        [
+          "handoff-confirm"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "label-report"
+        ],
+        [
+          "pack-report"
+        ],
+        [
+          "handoff-confirm"
+        ],
+        [
+          "ship-notice"
+        ],
+        [
+          "provider-confirm"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "provider-confirm"
+        ],
+        [
+          "final-results"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "stock-confirm"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "stock-check"
+        ],
+        [
+          "order-count"
+        ],
+        [
+          "order-count"
+        ]
+      ]
+    }
+  ]
+}

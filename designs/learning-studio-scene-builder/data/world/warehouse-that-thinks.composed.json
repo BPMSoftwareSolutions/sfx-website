@@ -1,0 +1,2005 @@
+{
+  "description": "Create an interactive 3D simulation titled **\"The Warehouse That Thinks — Fulfill 100 Customer Orders.\"**\n\nBuild a realistic, bustling fulfillment center with warehouse workers, autonomous mobile robots, forklifts, conveyor belts, inventory shelves, packing stations, loading docks, and delivery trucks.\n\n**Business objective:** Fulfill 100 customer orders accurately, on time, and without shipping unavailable inventory.\n\nA warehouse manager is the main character. She receives 100 new customer orders on her operations dashboard and must coordinate the warehouse to fulfill them.\n\nAnimate the complete business process:\n\n1. **Orders arrive:** Customer orders appear on the dashboard. Watch order data travel into the warehouse management system.\n2. **Inventory reservation:** The inventory system checks stock levels and reserves available products. Show successful reservations and out-of-stock exceptions.\n3. **Robot dispatch:** Autonomous robots receive picking assignments. Watch robots travel between shelves, collect products, and deliver them to packing stations.\n4. **Human collaboration:** Warehouse employees verify items, pack boxes, print shipping labels, and resolve exceptions.\n5. **Unexpected disruption:** A robot breaks down in an aisle while carrying an urgent order. The manager receives an alert and must decide whether to assign another robot, send a human worker, or delay the order.\n6. **Recovery:** Animate the chosen response. Show how affected orders are rerouted while independent warehouse operations continue.\n7. **Shipping:** Completed packages move along conveyors to loading docks. Workers load delivery trucks and confirm carrier handoffs.\n8. **Business outcome:** Display orders fulfilled, delayed orders, inventory accuracy, processing time, and actual shipping confirmations.\n\n**Make the entire environment interactive.**\n\nAllow the user to walk through the warehouse, orbit the camera, follow individual robots, select employees, inspect inventory shelves, and enter the control room.\n\nClicking any machine, robot, workstation, or software system should reveal its operating responsibility, input/output ports, provider bindings, current execution state, and observable results.\n\nLet the user pause execution, inspect the failure, select a recovery option, resume operations, and replay what happened.\n\nShow information flowing between the customer ordering system, warehouse management system, robot fleet controller, inventory database, and shipping provider as animated connections.\n\n**Governing rule:** An accepted order is not a fulfilled order. Fulfillment requires verified inventory allocation, successful picking and packing, and confirmed carrier handoff.\n\nEnd with a live operations dashboard showing which orders were genuinely fulfilled, which remain unresolved, and the evidence supporting each result.\n\nMake this feel like a living business with people, machines, decisions, movement, consequences, and measurable outcomes—not a static architecture diagram.",
+  "brief": {
+    "story": "The Warehouse That Thinks — Fulfill 100 Customer Orders. A warehouse manager receives 100 new customer orders on her operations dashboard and coordinates the fulfillment center to get them out accurately, on time, and without shipping inventory that isn't there. Order data flows from the customer ordering system into the warehouse management system, the inventory system reserves stock and flags out-of-stock exceptions, and autonomous mobile robots carry picking assignments between shelves and packing stations while warehouse employees verify items, pack boxes, print labels, and resolve exceptions. Mid-run a robot breaks down in an aisle carrying an urgent order, and the manager must decide how to recover. Packages then ride conveyors to the loading docks, workers load delivery trucks and confirm carrier handoffs, and a live operations dashboard closes the episode with fulfilled orders, unresolved orders, inventory accuracy, processing time, and actual shipping confirmations, each backed by evidence.",
+    "cast": [
+      {
+        "name": "Maya",
+        "role": "warehouse coordinator",
+        "does": "Warehouse manager and main character. Watches the 100 orders arrive on her operations dashboard, coordinates robot dispatch and human labor, receives the breakdown alert, makes the recovery decision, and ends on the live operations dashboard."
+      },
+      {
+        "name": "Priya",
+        "role": "data center operator",
+        "does": "Operates the data center systems behind the warehouse: watches order data arrive in the warehouse management system, tracks inventory reservation results and exceptions, monitors the robot fleet controller, and routes the broken robot's alert to the manager."
+      }
+    ],
+    "systems": [
+      "customer ordering system",
+      "warehouse management system",
+      "inventory database",
+      "robot fleet controller",
+      "shipping provider",
+      "operations dashboard"
+    ],
+    "stations": [
+      "operations dashboard",
+      "inventory shelves",
+      "packing stations",
+      "conveyor belts",
+      "loading docks",
+      "control room"
+    ],
+    "machines": [
+      "autonomous mobile robots",
+      "forklifts",
+      "conveyor belts",
+      "delivery trucks",
+      "label printers"
+    ],
+    "stages": [
+      {
+        "name": "Orders arrive",
+        "happens": "The warehouse manager receives 100 new customer orders on her operations dashboard. The order data travels from the customer ordering system into the warehouse management system.",
+        "information": "Order data passes from the customer ordering system to the warehouse management system, and the order count surfaces on the operations dashboard.",
+        "physical": "The manager is at the operations dashboard reading the incoming orders. The warehouse floor is already bustling with workers, autonomous mobile robots, forklifts, and moving conveyor belts."
+      },
+      {
+        "name": "Inventory reservation",
+        "happens": "The inventory system checks stock levels and reserves available products, showing successful reservations and out-of-stock exceptions.",
+        "information": "The warehouse management system queries the inventory database; reservations and out-of-stock exceptions come back to the warehouse management system and the operations dashboard.",
+        "physical": "Inventory shelves and their stock are inspected; the reservations and exceptions appear for the manager and the control room to see."
+      },
+      {
+        "name": "Robot dispatch",
+        "happens": "Autonomous robots receive picking assignments. Robots travel between shelves, collect products, and deliver them to packing stations.",
+        "information": "The warehouse management system sends picking assignments through the robot fleet controller to each robot, and robots report back as picks complete.",
+        "physical": "Autonomous mobile robots move between the inventory shelves, collect products, and deliver them to the packing stations while forklifts and conveyor belts keep working around them."
+      },
+      {
+        "name": "Human collaboration",
+        "happens": "Warehouse employees verify items, pack boxes, print shipping labels, and resolve exceptions.",
+        "information": "Packing and label data flow from the packing stations back to the warehouse management system; exceptions are raised for resolution.",
+        "physical": "Workers at the packing stations check items against orders, pack boxes, run label printers, and handle exceptions by hand."
+      },
+      {
+        "name": "Unexpected disruption",
+        "happens": "A robot breaks down in an aisle while carrying an urgent order. The manager receives an alert and must decide whether to assign another robot, send a human worker, or delay the order.",
+        "information": "The robot fleet controller reports the fault, and the alert reaches the manager on the operations dashboard.",
+        "physical": "The broken robot sits stopped in the aisle with the urgent order on it; the manager at the operations dashboard sees the alert while the rest of the floor keeps moving."
+      },
+      {
+        "name": "Recovery",
+        "happens": "The chosen response is carried out. Affected orders are rerouted while independent warehouse operations continue.",
+        "information": "The reroute instruction goes from the operations dashboard through the warehouse management system and robot fleet controller to whichever resource takes over the urgent order.",
+        "physical": "Either another autonomous mobile robot or a human worker goes to the stopped robot's aisle, takes the urgent order, and carries it on; the remaining robots, forklifts, and conveyor belts keep running unaffected."
+      },
+      {
+        "name": "Shipping",
+        "happens": "Completed packages move along conveyors to loading docks. Workers load delivery trucks and confirm carrier handoffs.",
+        "information": "Handoff confirmations pass from the loading docks through the warehouse management system to the shipping provider.",
+        "physical": "Packages ride the conveyor belts to the loading docks, workers load them onto delivery trucks, and the carrier handoffs are confirmed."
+      },
+      {
+        "name": "Business outcome",
+        "happens": "The live operations dashboard displays orders fulfilled, delayed orders, inventory accuracy, processing time, and actual shipping confirmations, with which orders were genuinely fulfilled, which remain unresolved, and the evidence supporting each result.",
+        "information": "The operations dashboard consolidates results from the warehouse management system, inventory database, and shipping provider.",
+        "physical": "The manager reviews the live operations dashboard in the control room; the warehouse floor shows the run's final state."
+      }
+    ],
+    "decision": {
+      "asks": "A robot has broken down in an aisle while carrying an urgent order. What should the warehouse manager do?",
+      "options": [
+        {
+          "says": "Assign another robot",
+          "then": "The robot fleet controller dispatches a second autonomous mobile robot to the broken robot's aisle to take over the urgent order; the affected order is rerouted and independent warehouse operations continue."
+        },
+        {
+          "says": "Send a human worker",
+          "then": "A warehouse employee is sent to the broken robot's aisle to retrieve the urgent order by hand and carry it on; the affected order is rerouted and independent warehouse operations continue."
+        },
+        {
+          "says": "Delay the order",
+          "then": "The urgent order waits behind the broken robot; it is not rerouted, and it will appear among the delayed orders while other operations continue."
+        }
+      ],
+      "chosen": "Assign another robot"
+    },
+    "measures": [
+      "orders fulfilled",
+      "delayed orders",
+      "inventory accuracy",
+      "processing time",
+      "actual shipping confirmations"
+    ],
+    "rule": "An accepted order is not a fulfilled order. Fulfillment requires verified inventory allocation, successful picking and packing, and confirmed carrier handoff."
+  },
+  "plan": {
+    "title": "The Warehouse That Thinks — Fulfill 100 Customer Orders",
+    "logline": "Maya, the warehouse coordinator, must get 100 customer orders out accurately, on time, and without shipping inventory that is not on the shelf — and when a robot breaks down with an urgent order on board, she has to decide who finishes the job.",
+    "rule": "An accepted order is not a fulfilled order. Fulfillment requires verified inventory allocation, successful picking and packing, and confirmed carrier handoff.",
+    "question": "Which orders were genuinely fulfilled, which remain unresolved, and what evidence supports each result?",
+    "places": [
+      {
+        "id": "control-room",
+        "name": "Control room",
+        "about": "The glassed-off room above the floor where the operations dashboard and fleet screens sit."
+      },
+      {
+        "id": "floor",
+        "name": "Warehouse floor",
+        "about": "The aisles of shelves, packing stations, conveyor lines and the dock doors."
+      },
+      {
+        "id": "data-center",
+        "name": "Data center",
+        "about": "The racks behind the warehouse where the ordering, warehouse, inventory and fleet systems run."
+      },
+      {
+        "id": "dock",
+        "name": "Loading docks",
+        "about": "The two dock doors, 2 and 3, where trucks back in and packages leave the building."
+      }
+    ],
+    "parts": [
+      {
+        "id": "ordering-system",
+        "label": "Customer ordering system",
+        "place": "data-center",
+        "is": "The storefront system that takes customer orders.",
+        "does": "Receives customer orders and sends them to the warehouse management system."
+      },
+      {
+        "id": "wms",
+        "label": "Warehouse management system",
+        "place": "data-center",
+        "is": "The system that owns every order's state from acceptance to handoff.",
+        "does": "Accepts orders, requests inventory, issues picking assignments, records packing, labels, handoffs and exceptions, and publishes counts."
+      },
+      {
+        "id": "inventory-db",
+        "label": "Inventory database",
+        "place": "data-center",
+        "is": "The stock-of-record for every SKU on the shelves.",
+        "does": "Checks stock levels, reserves products, and returns reservations or out-of-stock exceptions."
+      },
+      {
+        "id": "fleet-controller",
+        "label": "Robot fleet controller",
+        "place": "data-center",
+        "is": "The system that assigns and tracks the autonomous mobile robots.",
+        "does": "Sends pick tasks to robots, tracks positions and picks, raises fault alerts and acknowledges reroutes."
+      },
+      {
+        "id": "shipping-provider",
+        "label": "Shipping provider",
+        "place": "data-center",
+        "is": "The carrier's system that takes handoffs and tracking.",
+        "does": "Receives handoff confirmations and tracking numbers and confirms what actually shipped."
+      },
+      {
+        "id": "ops-dashboard",
+        "label": "Operations dashboard",
+        "place": "control-room",
+        "is": "The live board the manager reads in the control room.",
+        "does": "Shows order counts, reservation exceptions, fleet alerts, reroute acks, unresolved counts and closing results."
+      },
+      {
+        "id": "shelves",
+        "label": "Inventory shelves",
+        "place": "floor",
+        "is": "The racking that holds stock by SKU.",
+        "does": "Holds products until a robot or a worker takes them for a pick."
+      },
+      {
+        "id": "packing-a",
+        "label": "Packing station A",
+        "place": "floor",
+        "is": "A bench where picked items are checked and boxed.",
+        "does": "Verifies items, packs boxes and reports completion to the warehouse management system."
+      },
+      {
+        "id": "packing-b",
+        "label": "Packing station B",
+        "place": "floor",
+        "is": "A second bench for overflow orders.",
+        "does": "Verifies items, packs boxes and reports completion to the warehouse management system."
+      },
+      {
+        "id": "conveyors",
+        "label": "Conveyor belts",
+        "place": "floor",
+        "is": "The belt lines that carry finished parcels from the packing area to the loading docks.",
+        "does": "Moves packed parcels from packing stations to the two dock doors."
+      },
+      {
+        "id": "loading-docks",
+        "label": "Loading docks",
+        "place": "dock",
+        "is": "Dock doors 2 and 3.",
+        "does": "Loads parcels onto trucks and sends handoff confirmations to the warehouse management system."
+      },
+      {
+        "id": "printer-3",
+        "label": "Label printer 3",
+        "place": "floor",
+        "is": "A thermal label printer on packing station A.",
+        "does": "Prints shipping labels and reports each printed label to the warehouse management system."
+      }
+    ],
+    "links": [
+      {
+        "id": "order-feed",
+        "from": "ordering-system",
+        "to": "wms",
+        "carries": "New customer orders"
+      },
+      {
+        "id": "order-count",
+        "from": "wms",
+        "to": "ops-dashboard",
+        "carries": "Accepted order count; Reservation exceptions; Exception raised and resolved; Unresolved and exception count; Delayed counts and processing time"
+      },
+      {
+        "id": "stock-check",
+        "from": "wms",
+        "to": "inventory-db",
+        "carries": "Stock check for each order line"
+      },
+      {
+        "id": "reservation",
+        "from": "inventory-db",
+        "to": "wms",
+        "carries": "Reservations and out-of-stock exceptions"
+      },
+      {
+        "id": "stock-confirm",
+        "from": "inventory-db",
+        "to": "ops-dashboard",
+        "carries": "Reservation results routed by Priya"
+      },
+      {
+        "id": "fleet-status",
+        "from": "fleet-controller",
+        "to": "ops-dashboard",
+        "carries": "Fleet status to the control room screens; Robot fault alert; Reroute acknowledged"
+      },
+      {
+        "id": "pick-task",
+        "from": "wms",
+        "to": "fleet-controller",
+        "carries": "Picking assignments; Who takes the urgent order"
+      },
+      {
+        "id": "pick-report",
+        "from": "fleet-controller",
+        "to": "wms",
+        "carries": "Picks confirmed"
+      },
+      {
+        "id": "label-report",
+        "from": "printer-3",
+        "to": "wms",
+        "carries": "Label printed"
+      },
+      {
+        "id": "pack-report",
+        "from": "packing-a",
+        "to": "wms",
+        "carries": "Packed and labelled; Raised item exception"
+      },
+      {
+        "id": "pack-report-b",
+        "from": "packing-b",
+        "to": "wms",
+        "carries": "Packed and labelled"
+      },
+      {
+        "id": "reroute-order",
+        "from": "ops-dashboard",
+        "to": "wms",
+        "carries": "Reroute instruction"
+      },
+      {
+        "id": "handoff-confirm",
+        "from": "loading-docks",
+        "to": "wms",
+        "carries": "Carrier handoff confirmation"
+      },
+      {
+        "id": "ship-notice",
+        "from": "wms",
+        "to": "shipping-provider",
+        "carries": "Shipped order notice"
+      },
+      {
+        "id": "provider-confirm",
+        "from": "shipping-provider",
+        "to": "wms",
+        "carries": "Provider confirms what shipped"
+      },
+      {
+        "id": "final-results",
+        "from": "shipping-provider",
+        "to": "ops-dashboard",
+        "carries": "Actual shipping confirmations"
+      }
+    ],
+    "people": [
+      {
+        "id": "maya",
+        "name": "Maya",
+        "role": "warehouse coordinator",
+        "place": "control-room",
+        "about": "Runs the shift from the operations dashboard. Owns the recovery decision.",
+        "looks": "Tall, dark hair tied back, navy vest over a grey shirt, tablet in hand.",
+        "voice": "female"
+      },
+      {
+        "id": "priya",
+        "name": "Priya",
+        "role": "data center operator",
+        "place": "data-center",
+        "about": "Keeps the ordering, warehouse, inventory and fleet systems running and watches the reservation and alert feeds.",
+        "looks": "Small, short black hair, blue data-center jacket with a badge lanyard.",
+        "voice": "female"
+      },
+      {
+        "id": "jorge",
+        "name": "Jorge",
+        "role": "warehouse picker",
+        "place": "floor",
+        "about": "Walks the aisles, verifies items at the packing stations and retrieves orders by hand when a robot cannot.",
+        "looks": "Stocky, buzz cut, hi-vis vest over a dark T-shirt, work gloves clipped to his belt.",
+        "voice": "male"
+      },
+      {
+        "id": "lena",
+        "name": "Lena",
+        "role": "packing operator",
+        "place": "floor",
+        "about": "Checks items against orders, packs boxes and runs the label printers at both packing stations.",
+        "looks": "Braided hair, safety glasses, grey apron with a tape gun in the pocket.",
+        "voice": "female"
+      },
+      {
+        "id": "derek",
+        "name": "Derek",
+        "role": "dock loader",
+        "place": "dock",
+        "about": "Loads delivery trucks at dock doors 2 and 3 and confirms each carrier handoff.",
+        "looks": "Bearded, orange vest, steel-toe boots, scanner strapped to his wrist.",
+        "voice": "male"
+      }
+    ],
+    "machines": [
+      {
+        "id": "robot-7",
+        "name": "Robot AMR-07",
+        "is": "An autonomous mobile robot with a product bin on top.",
+        "near": "shelves",
+        "does": "Carries picking assignments between the shelves and the packing stations."
+      },
+      {
+        "id": "robot-12",
+        "name": "Robot AMR-12",
+        "is": "A second autonomous mobile robot with a product bin.",
+        "near": "shelves",
+        "does": "Runs the aisle assignments until it is sent to take over the urgent order."
+      },
+      {
+        "id": "robot-4",
+        "name": "Robot AMR-04",
+        "is": "A third autonomous mobile robot.",
+        "near": "shelves",
+        "does": "Keeps running the aisles alongside the other robots."
+      },
+      {
+        "id": "forklift-2",
+        "name": "Forklift 2",
+        "is": "A counterbalance forklift with a pallet on the forks.",
+        "near": "shelves",
+        "does": "Replenishes shelf stock from the back reserve."
+      },
+      {
+        "id": "conveyor-line-a",
+        "name": "Conveyor Line A",
+        "is": "A powered parcel belt running from the packing area to dock doors 2 and 3.",
+        "near": "conveyors",
+        "does": "Carries packed parcels to the loading docks."
+      },
+      {
+        "id": "truck-1",
+        "name": "Delivery truck 1",
+        "is": "A box truck backed into dock door 3.",
+        "near": "loading-docks",
+        "does": "Takes loaded parcels out for the carrier."
+      },
+      {
+        "id": "truck-2",
+        "name": "Delivery truck 2",
+        "is": "A second box truck backed into dock door 2.",
+        "near": "loading-docks",
+        "does": "Takes a second load out for the carrier."
+      },
+      {
+        "id": "urgent-parcel",
+        "name": "Urgent order parcel",
+        "is": "The picked bin for order O-1043.",
+        "near": "shelves",
+        "does": "Rides the broken robot and is handed off during recovery."
+      },
+      {
+        "id": "packed-parcel",
+        "name": "Packed parcel",
+        "is": "A sealed carton with its shipping label on.",
+        "near": "packing-a",
+        "does": "Rides the conveyor from packing to the loading dock."
+      }
+    ],
+    "population": {
+      "size": 100,
+      "label": "customer orders",
+      "one": "Order",
+      "stages": [
+        {
+          "id": "accepted",
+          "label": "Accepted",
+          "kind": "accepted"
+        },
+        {
+          "id": "reserved",
+          "label": "Inventory reserved",
+          "kind": "progress"
+        },
+        {
+          "id": "picked",
+          "label": "Picked by robot",
+          "kind": "progress"
+        },
+        {
+          "id": "packed",
+          "label": "Packed and labelled",
+          "kind": "progress"
+        },
+        {
+          "id": "fulfilled",
+          "label": "Fulfilled with handoff confirmed",
+          "kind": "fulfilled"
+        },
+        {
+          "id": "backordered",
+          "label": "Out of stock",
+          "kind": "exception"
+        },
+        {
+          "id": "delayed",
+          "label": "Delayed",
+          "kind": "exception"
+        }
+      ],
+      "measures": [
+        {
+          "id": "orders-fulfilled",
+          "label": "Orders fulfilled",
+          "unit": "count"
+        },
+        {
+          "id": "delayed-orders",
+          "label": "Delayed orders",
+          "unit": "count"
+        },
+        {
+          "id": "inventory-accuracy",
+          "label": "Inventory accuracy",
+          "unit": "percent"
+        },
+        {
+          "id": "processing-time",
+          "label": "Processing time",
+          "unit": "minutes"
+        },
+        {
+          "id": "shipping-confirmations",
+          "label": "Actual shipping confirmations",
+          "unit": "count"
+        }
+      ]
+    },
+    "followed": [
+      {
+        "id": "o-1043",
+        "label": "Order O-1043",
+        "received": "Mon 08:05",
+        "deadline": "Mon 14:00",
+        "result": "Mon 12:40",
+        "resultIfDelayed": "Mon 16:20",
+        "refused": false
+      },
+      {
+        "id": "o-1044",
+        "label": "Order O-1044",
+        "received": "Mon 08:06",
+        "deadline": "Mon 14:00",
+        "result": "Mon 12:15",
+        "resultIfDelayed": "Mon 12:15",
+        "refused": false
+      },
+      {
+        "id": "o-1045",
+        "label": "Order O-1045",
+        "received": "Mon 08:06",
+        "deadline": "Mon 14:00",
+        "result": null,
+        "resultIfDelayed": null,
+        "refused": false
+      }
+    ],
+    "beats": [
+      {
+        "id": "orders-arrive",
+        "title": "100 orders land on the dashboard",
+        "clock": "Mon 08:05",
+        "lines": [
+          {
+            "speaker": "narrator",
+            "text": "At 08:05, 100 new customer orders arrive from the ordering system."
+          },
+          {
+            "speaker": "maya",
+            "text": "One hundred new orders. Floor is already moving — let's get them accepted and stocked."
+          },
+          {
+            "speaker": "priya",
+            "text": "Order feed is clean, Maya. All hundred are in the WMS."
+          }
+        ],
+        "moves": [
+          {
+            "who": "lena",
+            "to": "packing-a"
+          },
+          {
+            "who": "lena",
+            "to": "packing-b"
+          },
+          {
+            "who": "derek",
+            "to": "loading-docks"
+          },
+          {
+            "who": "conveyor-line-a",
+            "to": "conveyors"
+          }
+        ],
+        "acts": [
+          {
+            "who": "maya",
+            "does": "works"
+          },
+          {
+            "who": "priya",
+            "does": "works"
+          },
+          {
+            "who": "robot-7",
+            "does": "works"
+          },
+          {
+            "who": "robot-4",
+            "does": "works"
+          },
+          {
+            "who": "forklift-2",
+            "does": "works"
+          },
+          {
+            "who": "lena",
+            "does": "works"
+          },
+          {
+            "who": "derek",
+            "does": "works"
+          },
+          {
+            "who": "conveyor-line-a",
+            "does": "works"
+          }
+        ],
+        "flow": [
+          [
+            "order-feed"
+          ],
+          [
+            "order-count"
+          ]
+        ],
+        "focus": [
+          "maya",
+          "ops-dashboard",
+          "ordering-system",
+          "wms",
+          "conveyor-line-a",
+          "lena",
+          "derek"
+        ],
+        "tally": {
+          "accepted": 100,
+          "reserved": 0,
+          "picked": 0,
+          "packed": 0,
+          "fulfilled": 0,
+          "backordered": 0,
+          "delayed": 0
+        },
+        "table": "Players place 100 order tokens on the accepted track and watch the order feed card travel from the ordering system to the warehouse management system."
+      },
+      {
+        "id": "order-feed-lands",
+        "title": "Priya watches the orders land in the WMS",
+        "clock": "Mon 08:12",
+        "lines": [
+          {
+            "speaker": "priya",
+            "text": "The order feed is landing in the WMS one by one. Hundred of a hundred received."
+          },
+          {
+            "speaker": "priya",
+            "text": "Logging them in. Now I'll start the stock check."
+          },
+          {
+            "speaker": "maya",
+            "text": "I see them on my board. Good."
+          }
+        ],
+        "moves": [],
+        "acts": [
+          {
+            "who": "priya",
+            "does": "works"
+          },
+          {
+            "who": "maya",
+            "does": "points"
+          }
+        ],
+        "flow": [
+          [
+            "order-feed"
+          ],
+          [
+            "order-count"
+          ]
+        ],
+        "focus": [
+          "priya",
+          "wms",
+          "ordering-system",
+          "ops-dashboard"
+        ],
+        "tally": {
+          "accepted": 100,
+          "reserved": 0,
+          "picked": 0,
+          "packed": 0,
+          "fulfilled": 0,
+          "backordered": 0,
+          "delayed": 0
+        },
+        "table": "Players trace the order feed card into the WMS and mark 100 total on the ledger."
+      },
+      {
+        "id": "reserve-stock",
+        "title": "Inventory checks and reservations",
+        "clock": "Mon 08:20",
+        "lines": [
+          {
+            "speaker": "priya",
+            "text": "Inventory is answering. Ninety-seven reserve clean."
+          },
+          {
+            "speaker": "priya",
+            "text": "Three lines come back out of stock. O-1045 is one of them. I'm routing all three to Maya's board."
+          },
+          {
+            "speaker": "priya",
+            "text": "That's the stock results and the exceptions on the control room screen."
+          },
+          {
+            "speaker": "maya",
+            "text": "I have them. The three out-of-stock orders go to backorder. I won't ship what isn't on the shelf."
+          }
+        ],
+        "moves": [],
+        "acts": [
+          {
+            "who": "priya",
+            "does": "works"
+          },
+          {
+            "who": "maya",
+            "does": "points"
+          },
+          {
+            "who": "jorge",
+            "does": "works"
+          }
+        ],
+        "flow": [
+          [
+            "stock-check"
+          ],
+          [
+            "reservation"
+          ],
+          [
+            "order-count"
+          ],
+          [
+            "stock-confirm"
+          ]
+        ],
+        "focus": [
+          "inventory-db",
+          "wms",
+          "ops-dashboard",
+          "shelves",
+          "priya",
+          "maya"
+        ],
+        "tally": {
+          "accepted": 100,
+          "reserved": 97,
+          "picked": 0,
+          "packed": 0,
+          "fulfilled": 0,
+          "backordered": 3,
+          "delayed": 0
+        },
+        "measured": {
+          "inventory-accuracy": 99.2
+        },
+        "table": "Players sort reservation results: 97 order tokens move to reserved, 3 move to the out-of-stock track."
+      },
+      {
+        "id": "check-shelves",
+        "title": "Priya and Jorge inspect the shelves",
+        "clock": "Mon 08:28",
+        "lines": [
+          {
+            "speaker": "priya",
+            "text": "I'm pulling SKU 4812's record up against the shelf count. The database says 42."
+          },
+          {
+            "speaker": "jorge",
+            "text": "Aisle 6, shelf two. Counting now. I count 42."
+          },
+          {
+            "speaker": "priya",
+            "text": "Record matches. That shelf's accuracy goes green on the dashboard."
+          },
+          {
+            "speaker": "jorge",
+            "text": "Forklift's bringing a pallet up for the low lines."
+          }
+        ],
+        "moves": [
+          {
+            "who": "jorge",
+            "to": "shelves"
+          },
+          {
+            "who": "forklift-2",
+            "to": "shelves"
+          }
+        ],
+        "acts": [
+          {
+            "who": "jorge",
+            "does": "works"
+          },
+          {
+            "who": "priya",
+            "does": "works"
+          },
+          {
+            "who": "forklift-2",
+            "does": "works"
+          },
+          {
+            "who": "maya",
+            "does": "points"
+          }
+        ],
+        "flow": [
+          [
+            "reservation"
+          ],
+          [
+            "stock-confirm"
+          ]
+        ],
+        "focus": [
+          "shelves",
+          "jorge",
+          "priya",
+          "inventory-db",
+          "forklift-2"
+        ],
+        "tally": {
+          "accepted": 100,
+          "reserved": 97,
+          "picked": 0,
+          "packed": 0,
+          "fulfilled": 0,
+          "backordered": 3,
+          "delayed": 0
+        },
+        "measured": {
+          "inventory-accuracy": 99.2
+        },
+        "table": "Players count shelf tokens against the inventory-db card, then move the forklift token to shelving for replenishment."
+      },
+      {
+        "id": "dispatch-robots",
+        "title": "Robots take their pick tasks",
+        "clock": "Mon 08:35",
+        "lines": [
+          {
+            "speaker": "maya",
+            "text": "Fleet control, release the pick tasks. Keep the aisles clear for the forklift."
+          },
+          {
+            "speaker": "maya",
+            "text": "Fleet screen's up here in the control room — I can see the board lighting up."
+          },
+          {
+            "speaker": "priya",
+            "text": "Assignments sent. AMR-07, AMR-04 and AMR-12 are rolling to the shelves."
+          },
+          {
+            "speaker": "jorge",
+            "text": "I'll take the exception tickets at the packing bench."
+          }
+        ],
+        "moves": [
+          {
+            "who": "robot-7",
+            "to": "shelves"
+          },
+          {
+            "who": "robot-4",
+            "to": "shelves"
+          },
+          {
+            "who": "robot-12",
+            "to": "shelves"
+          },
+          {
+            "who": "jorge",
+            "to": "packing-a"
+          }
+        ],
+        "acts": [
+          {
+            "who": "robot-7",
+            "does": "works"
+          },
+          {
+            "who": "robot-4",
+            "does": "works"
+          },
+          {
+            "who": "robot-12",
+            "does": "works"
+          },
+          {
+            "who": "jorge",
+            "does": "works"
+          },
+          {
+            "who": "forklift-2",
+            "does": "works"
+          },
+          {
+            "who": "lena",
+            "does": "works"
+          }
+        ],
+        "flow": [
+          [
+            "pick-task"
+          ],
+          [
+            "fleet-status"
+          ]
+        ],
+        "focus": [
+          "fleet-controller",
+          "ops-dashboard",
+          "maya",
+          "shelves",
+          "robot-7",
+          "robot-12",
+          "packing-a"
+        ],
+        "tally": {
+          "accepted": 100,
+          "reserved": 97,
+          "picked": 0,
+          "packed": 0,
+          "fulfilled": 0,
+          "backordered": 3,
+          "delayed": 0
+        },
+        "table": "Players move the robot tokens to the shelf cards when fleet control issues each assignment."
+      },
+      {
+        "id": "robots-carry-picks",
+        "title": "Robots collect and carry to packing",
+        "clock": "Mon 09:30",
+        "lines": [
+          {
+            "speaker": "priya",
+            "text": "AMR-07 reports a completed pick and is rolling to packing A."
+          },
+          {
+            "speaker": "priya",
+            "text": "AMR-12 picked two lines. Its SKU wasn't allocated — it stopped and asked me."
+          },
+          {
+            "speaker": "jorge",
+            "text": "That's the unallocated one. Hold it, don't let it go to packing."
+          }
+        ],
+        "moves": [
+          {
+            "who": "robot-7",
+            "to": "packing-a"
+          },
+          {
+            "who": "robot-4",
+            "to": "packing-b"
+          }
+        ],
+        "acts": [
+          {
+            "who": "robot-7",
+            "does": "works"
+          },
+          {
+            "who": "robot-4",
+            "does": "works"
+          },
+          {
+            "who": "robot-12",
+            "does": "works"
+          },
+          {
+            "who": "jorge",
+            "does": "works"
+          },
+          {
+            "who": "lena",
+            "does": "works"
+          }
+        ],
+        "flow": [
+          [
+            "pick-report"
+          ]
+        ],
+        "focus": [
+          "robot-7",
+          "robot-4",
+          "robot-12",
+          "shelves",
+          "packing-a",
+          "packing-b",
+          "fleet-controller"
+        ],
+        "tally": {
+          "accepted": 100,
+          "reserved": 97,
+          "picked": 58,
+          "packed": 0,
+          "fulfilled": 0,
+          "backordered": 3,
+          "delayed": 0
+        },
+        "table": "Players walk the robot tokens from shelf cards to packing cards, turning their bins face-down for any unallocated stop."
+      },
+      {
+        "id": "pick-allocated",
+        "title": "Only allocated picks go through",
+        "clock": "Mon 09:50",
+        "lines": [
+          {
+            "speaker": "jorge",
+            "text": "Unallocated order is going back to inventory for a reservation. Not shipping without one."
+          },
+          {
+            "speaker": "priya",
+            "text": "Reservation made. That pick can move now."
+          },
+          {
+            "speaker": "lena",
+            "text": "Both benches are clear. Ready to receive."
+          }
+        ],
+        "moves": [
+          {
+            "who": "robot-12",
+            "to": "packing-a"
+          }
+        ],
+        "acts": [
+          {
+            "who": "jorge",
+            "does": "works"
+          },
+          {
+            "who": "priya",
+            "does": "works"
+          },
+          {
+            "who": "lena",
+            "does": "works"
+          }
+        ],
+        "flow": [
+          [
+            "stock-check"
+          ],
+          [
+            "reservation"
+          ],
+          [
+            "pick-report"
+          ]
+        ],
+        "focus": [
+          "packing-a",
+          "packing-b",
+          "lena",
+          "jorge",
+          "inventory-db"
+        ],
+        "tally": {
+          "accepted": 100,
+          "reserved": 97,
+          "picked": 66,
+          "packed": 0,
+          "fulfilled": 0,
+          "backordered": 3,
+          "delayed": 0
+        },
+        "measured": {
+          "inventory-accuracy": 99.2
+        },
+        "table": "Players re-flip the unallocated token once its reservation card is drawn."
+      },
+      {
+        "id": "pack-and-label",
+        "title": "People verify, pack and label",
+        "clock": "Mon 10:10",
+        "lines": [
+          {
+            "speaker": "lena",
+            "text": "Station A: items match on this one. Packing and printing the label."
+          },
+          {
+            "speaker": "lena",
+            "text": "Label 3 is out — it confirms back to the WMS."
+          },
+          {
+            "speaker": "jorge",
+            "text": "Station A had a mismatched pick. I've logged it as an exception to the WMS."
+          },
+          {
+            "speaker": "priya",
+            "text": "Exception's on Maya's board. I'll confirm the fix and close it."
+          },
+          {
+            "speaker": "maya",
+            "text": "I see the exception and the resolution. Good."
+          }
+        ],
+        "moves": [
+          {
+            "who": "lena",
+            "to": "packing-a"
+          },
+          {
+            "who": "lena",
+            "to": "packing-b"
+          }
+        ],
+        "acts": [
+          {
+            "who": "lena",
+            "does": "works"
+          },
+          {
+            "who": "jorge",
+            "does": "works"
+          },
+          {
+            "who": "printer-3",
+            "does": "works"
+          },
+          {
+            "who": "robot-7",
+            "does": "works"
+          },
+          {
+            "who": "robot-4",
+            "does": "works"
+          }
+        ],
+        "flow": [
+          [
+            "label-report"
+          ],
+          [
+            "pack-report"
+          ],
+          [
+            "order-count"
+          ],
+          [
+            "pack-report"
+          ],
+          [
+            "pack-report-b"
+          ]
+        ],
+        "focus": [
+          "packing-a",
+          "packing-b",
+          "lena",
+          "jorge",
+          "printer-3",
+          "wms",
+          "ops-dashboard"
+        ],
+        "tally": {
+          "accepted": 100,
+          "reserved": 97,
+          "picked": 88,
+          "packed": 64,
+          "fulfilled": 0,
+          "backordered": 3,
+          "delayed": 0
+        },
+        "measured": {
+          "inventory-accuracy": 99.2
+        },
+        "table": "Players run both packing station cards, checking each order token against its pick card, then place an exception card and its resolution card on the board."
+      },
+      {
+        "id": "robot-breaks-down",
+        "title": "AMR-07 stops in aisle 4",
+        "clock": "Mon 11:05",
+        "lines": [
+          {
+            "speaker": "priya",
+            "text": "Fault on AMR-07. It's stopped in aisle 4 with order O-1043 still on it."
+          },
+          {
+            "speaker": "maya",
+            "text": "Fleet screen shows it stopped. That one has a 14:00 deadline. Give me the alert on my board."
+          },
+          {
+            "speaker": "narrator",
+            "text": "Order O-1043 is the first followed order to lose its robot."
+          }
+        ],
+        "moves": [],
+        "acts": [
+          {
+            "who": "robot-7",
+            "does": "fails"
+          },
+          {
+            "who": "priya",
+            "does": "worries"
+          },
+          {
+            "who": "maya",
+            "does": "points"
+          },
+          {
+            "who": "robot-4",
+            "does": "works"
+          },
+          {
+            "who": "robot-12",
+            "does": "works"
+          },
+          {
+            "who": "forklift-2",
+            "does": "works"
+          },
+          {
+            "who": "conveyor-line-a",
+            "does": "works"
+          }
+        ],
+        "flow": [
+          [
+            "fleet-status"
+          ],
+          [
+            "fleet-status"
+          ]
+        ],
+        "focus": [
+          "robot-7",
+          "urgent-parcel",
+          "ops-dashboard",
+          "maya",
+          "fleet-controller"
+        ],
+        "tally": {
+          "accepted": 100,
+          "reserved": 97,
+          "picked": 88,
+          "packed": 64,
+          "fulfilled": 0,
+          "backordered": 3,
+          "delayed": 0
+        },
+        "asks": true,
+        "table": "Players pause the run, place the fault token on aisle 4 and read the alert card with the manager."
+      },
+      {
+        "id": "ship-and-confirm",
+        "title": "Parcels ride the belt to the dock",
+        "clock": "Mon 12:20",
+        "lines": [
+          {
+            "speaker": "derek",
+            "text": "Truck 1 at door 3, Truck 2 at door 2. Both open, loading both."
+          },
+          {
+            "speaker": "derek",
+            "text": "Door 3 handoff scanned. Carrier has it."
+          },
+          {
+            "speaker": "derek",
+            "text": "Door 2 handoff scanned. Truck 2 is loaded and pulling out."
+          },
+          {
+            "speaker": "derek",
+            "text": "Truck 1 is loaded and pulling out of door 3."
+          },
+          {
+            "speaker": "lena",
+            "text": "O-1043 is boxed and labelled — it's on the belt now."
+          }
+        ],
+        "moves": [
+          {
+            "who": "packed-parcel",
+            "to": "conveyors"
+          },
+          {
+            "who": "packed-parcel",
+            "to": "loading-docks"
+          },
+          {
+            "who": "derek",
+            "to": "loading-docks"
+          },
+          {
+            "who": "derek",
+            "to": "loading-docks"
+          },
+          {
+            "who": "truck-1",
+            "to": "loading-docks"
+          },
+          {
+            "who": "truck-2",
+            "to": "loading-docks"
+          }
+        ],
+        "acts": [
+          {
+            "who": "derek",
+            "does": "works"
+          },
+          {
+            "who": "conveyor-line-a",
+            "does": "works"
+          },
+          {
+            "who": "truck-1",
+            "does": "works"
+          },
+          {
+            "who": "truck-2",
+            "does": "works"
+          },
+          {
+            "who": "lena",
+            "does": "works"
+          }
+        ],
+        "flow": [
+          [
+            "label-report"
+          ],
+          [
+            "pack-report"
+          ],
+          [
+            "handoff-confirm"
+          ],
+          [
+            "ship-notice"
+          ],
+          [
+            "provider-confirm"
+          ],
+          [
+            "order-count"
+          ]
+        ],
+        "focus": [
+          "packing-a",
+          "packing-b",
+          "conveyors",
+          "loading-docks",
+          "truck-1",
+          "truck-2",
+          "shipping-provider"
+        ],
+        "tally": {
+          "accepted": 100,
+          "reserved": 97,
+          "picked": 94,
+          "packed": 90,
+          "fulfilled": 72,
+          "backordered": 3,
+          "delayed": 1
+        },
+        "measured": {
+          "orders-fulfilled": 72,
+          "processing-time": 214,
+          "shipping-confirmations": 72
+        },
+        "table": "Players run the conveyor tokens from packing to the dock, flip handoff cards at doors 2 and 3, then turn both truck tokens to face out."
+      },
+      {
+        "id": "final-dashboard",
+        "title": "The live operations dashboard",
+        "clock": "Mon 16:30",
+        "lines": [
+          {
+            "speaker": "narrator",
+            "text": "By the close, 94 orders have a confirmed handoff — the 72 from the 12:20 truck load plus 22 more confirmed through the afternoon."
+          },
+          {
+            "speaker": "narrator",
+            "text": "Three orders are out of stock, including O-1045, which never got an allocation and stays unresolved. One — O-1043 — closes late at 16:20 on the delayed path. Two are still unresolved."
+          },
+          {
+            "speaker": "maya",
+            "text": "Let me take this in the control room. Ninety-four shipped with proof of handoff. The other six I will not count as fulfilled."
+          },
+          {
+            "speaker": "priya",
+            "text": "Inventory accuracy is 99.2. Processing time is 505 minutes. Unresolved count is on the board."
+          }
+        ],
+        "moves": [
+          {
+            "who": "maya",
+            "to": "ops-dashboard"
+          }
+        ],
+        "acts": [
+          {
+            "who": "maya",
+            "does": "works"
+          },
+          {
+            "who": "priya",
+            "does": "works"
+          },
+          {
+            "who": "derek",
+            "does": "works"
+          },
+          {
+            "who": "lena",
+            "does": "works"
+          }
+        ],
+        "flow": [
+          [
+            "provider-confirm"
+          ],
+          [
+            "final-results"
+          ],
+          [
+            "order-count"
+          ],
+          [
+            "stock-confirm"
+          ],
+          [
+            "order-count"
+          ]
+        ],
+        "focus": [
+          "maya",
+          "ops-dashboard",
+          "shipping-provider",
+          "wms",
+          "inventory-db",
+          "control-room"
+        ],
+        "tally": {
+          "accepted": 100,
+          "reserved": 97,
+          "picked": 96,
+          "packed": 94,
+          "fulfilled": 94,
+          "backordered": 3,
+          "delayed": 1
+        },
+        "measured": {
+          "orders-fulfilled": 94,
+          "delayed-orders": 1,
+          "inventory-accuracy": 99.2,
+          "processing-time": 505,
+          "shipping-confirmations": 94
+        },
+        "table": "Players total the fulfilled, backordered and delayed tracks and check every fulfilled token against its handoff card; O-1045 stays on the out-of-stock track with no handoff card."
+      },
+      {
+        "id": "o-1045-closes",
+        "title": "O-1045 is filed out of stock",
+        "clock": "Mon 16:45",
+        "lines": [
+          {
+            "speaker": "priya",
+            "text": "O-1045 never got an allocation. It's an out-of-stock order, not a shipping one."
+          },
+          {
+            "speaker": "priya",
+            "text": "Filed it against the exception list with the shelf count as evidence."
+          },
+          {
+            "speaker": "maya",
+            "text": "Then it ships when we restock. Hold it as out of stock, not fulfilled."
+          }
+        ],
+        "moves": [],
+        "acts": [
+          {
+            "who": "priya",
+            "does": "works"
+          },
+          {
+            "who": "maya",
+            "does": "works"
+          }
+        ],
+        "flow": [
+          [
+            "stock-check"
+          ],
+          [
+            "order-count"
+          ],
+          [
+            "order-count"
+          ]
+        ],
+        "focus": [
+          "priya",
+          "wms",
+          "inventory-db",
+          "ops-dashboard",
+          "maya"
+        ],
+        "tally": {
+          "accepted": 100,
+          "reserved": 97,
+          "picked": 96,
+          "packed": 94,
+          "fulfilled": 94,
+          "backordered": 3,
+          "delayed": 1
+        },
+        "measured": {
+          "orders-fulfilled": 94,
+          "delayed-orders": 1,
+          "inventory-accuracy": 99.2,
+          "processing-time": 505,
+          "shipping-confirmations": 94
+        },
+        "table": "Players place O-1045's token on the out-of-stock track and write the shelf count on its card."
+      }
+    ],
+    "decision": {
+      "id": "recover-robot",
+      "asks": "A robot has broken down in an aisle while carrying an urgent order. What should the warehouse manager do?",
+      "options": [
+        {
+          "id": "use-another-robot",
+          "says": "Assign another robot",
+          "delays": false,
+          "beats": [
+            {
+              "id": "another-robot-fixes",
+              "title": "AMR-12 brings the urgent order in",
+              "clock": "Mon 12:40",
+              "lines": [
+                {
+                  "speaker": "priya",
+                  "text": "Reroute acknowledged by fleet control. AMR-12 is going to aisle 4."
+                },
+                {
+                  "speaker": "priya",
+                  "text": "It collected O-1043 from AMR-07 and is rolling to packing A."
+                },
+                {
+                  "speaker": "maya",
+                  "text": "AMR-04 and the forklift are still going, belt's still running. Keep AMR-07 out of service until maintenance signs it off."
+                }
+              ],
+              "moves": [
+                {
+                  "who": "robot-12",
+                  "to": "shelves"
+                },
+                {
+                  "who": "robot-12",
+                  "to": "packing-a"
+                }
+              ],
+              "acts": [
+                {
+                  "who": "robot-12",
+                  "does": "works"
+                },
+                {
+                  "who": "jorge",
+                  "does": "works"
+                },
+                {
+                  "who": "robot-7",
+                  "does": "fails"
+                },
+                {
+                  "who": "robot-4",
+                  "does": "works"
+                },
+                {
+                  "who": "forklift-2",
+                  "does": "works"
+                },
+                {
+                  "who": "conveyor-line-a",
+                  "does": "works"
+                }
+              ],
+              "flow": [
+                [
+                  "reroute-order"
+                ],
+                [
+                  "pick-task"
+                ],
+                [
+                  "fleet-status"
+                ],
+                [
+                  "pick-report"
+                ],
+                [
+                  "pack-report"
+                ]
+              ],
+              "focus": [
+                "robot-12",
+                "shelves",
+                "packing-a",
+                "robot-7",
+                "robot-4",
+                "forklift-2",
+                "conveyor-line-a"
+              ],
+              "tally": {
+                "accepted": 100,
+                "reserved": 97,
+                "picked": 95,
+                "packed": 92,
+                "fulfilled": 80,
+                "backordered": 3,
+                "delayed": 0
+              },
+              "measured": {
+                "orders-fulfilled": 80,
+                "shipping-confirmations": 80
+              },
+              "table": "Players move AMR-12 to aisle 4, transfer the urgent order token, then walk it to packing A and leave the broken-robot token in place."
+            }
+          ]
+        },
+        {
+          "id": "send-a-person",
+          "says": "Send a human worker",
+          "delays": false,
+          "beats": [
+            {
+              "id": "human-retrieves",
+              "title": "Jorge carries the urgent order out by hand",
+              "clock": "Mon 12:55",
+              "lines": [
+                {
+                  "speaker": "priya",
+                  "text": "Reroute acknowledged. Fleet control has released AMR-07's bin to Jorge at aisle 4."
+                },
+                {
+                  "speaker": "jorge",
+                  "text": "I'm at aisle 4. I've got the bin off AMR-07 and I'm walking it to packing A."
+                },
+                {
+                  "speaker": "maya",
+                  "text": "Thank you. AMR-04 and the belt keep running — hold AMR-07 where it is."
+                }
+              ],
+              "moves": [
+                {
+                  "who": "jorge",
+                  "to": "shelves"
+                },
+                {
+                  "who": "jorge",
+                  "to": "packing-a"
+                }
+              ],
+              "acts": [
+                {
+                  "who": "jorge",
+                  "does": "works"
+                },
+                {
+                  "who": "robot-7",
+                  "does": "fails"
+                },
+                {
+                  "who": "robot-12",
+                  "does": "works"
+                },
+                {
+                  "who": "robot-4",
+                  "does": "works"
+                },
+                {
+                  "who": "forklift-2",
+                  "does": "works"
+                },
+                {
+                  "who": "conveyor-line-a",
+                  "does": "works"
+                }
+              ],
+              "flow": [
+                [
+                  "reroute-order"
+                ],
+                [
+                  "pick-task"
+                ],
+                [
+                  "fleet-status"
+                ],
+                [
+                  "pack-report"
+                ]
+              ],
+              "focus": [
+                "jorge",
+                "shelves",
+                "robot-7",
+                "packing-a",
+                "robot-4",
+                "forklift-2"
+              ],
+              "tally": {
+                "accepted": 100,
+                "reserved": 97,
+                "picked": 94,
+                "packed": 92,
+                "fulfilled": 78,
+                "backordered": 3,
+                "delayed": 0
+              },
+              "measured": {
+                "orders-fulfilled": 78,
+                "processing-time": 300
+              },
+              "table": "Players send Jorge to aisle 4, remove the urgent order token from the broken robot and carry it to packing A."
+            }
+          ]
+        },
+        {
+          "id": "delay-the-order",
+          "says": "Delay the order",
+          "delays": true,
+          "beats": [
+            {
+              "id": "order-waits",
+              "title": "O-1043 waits past its deadline behind the broken robot",
+              "clock": "Mon 14:00",
+              "lines": [
+                {
+                  "speaker": "priya",
+                  "text": "14:00. O-1043 is still sitting on AMR-07 in aisle 4. It's missed its deadline."
+                },
+                {
+                  "speaker": "maya",
+                  "text": "No reroute. Log it as delayed. Keep the rest of the floor moving."
+                },
+                {
+                  "speaker": "priya",
+                  "text": "Delayed count is up on the dashboard."
+                }
+              ],
+              "moves": [],
+              "acts": [
+                {
+                  "who": "robot-7",
+                  "does": "fails"
+                },
+                {
+                  "who": "urgent-parcel",
+                  "does": "works"
+                },
+                {
+                  "who": "maya",
+                  "does": "worries"
+                },
+                {
+                  "who": "robot-12",
+                  "does": "works"
+                },
+                {
+                  "who": "robot-4",
+                  "does": "works"
+                },
+                {
+                  "who": "forklift-2",
+                  "does": "works"
+                },
+                {
+                  "who": "conveyor-line-a",
+                  "does": "works"
+                }
+              ],
+              "flow": [
+                [
+                  "fleet-status"
+                ],
+                [
+                  "order-count"
+                ]
+              ],
+              "focus": [
+                "robot-7",
+                "urgent-parcel",
+                "ops-dashboard",
+                "shelves",
+                "maya"
+              ],
+              "tally": {
+                "accepted": 100,
+                "reserved": 97,
+                "picked": 92,
+                "packed": 90,
+                "fulfilled": 70,
+                "backordered": 3,
+                "delayed": 1
+              },
+              "measured": {
+                "orders-fulfilled": 70,
+                "delayed-orders": 1
+              },
+              "table": "Players leave the urgent order token on the broken robot and flip O-1043 to the delayed track."
+            },
+            {
+              "id": "aisle-cleared",
+              "title": "A later robot clears the aisle",
+              "clock": "Mon 16:20",
+              "lines": [
+                {
+                  "speaker": "priya",
+                  "text": "AMR-04 cleared aisle 4 and picked up O-1043. Handoff confirmed at 16:20."
+                },
+                {
+                  "speaker": "maya",
+                  "text": "That's the delayed close, then. Not fulfilled on time — late."
+                }
+              ],
+              "moves": [
+                {
+                  "who": "robot-4",
+                  "to": "shelves"
+                },
+                {
+                  "who": "robot-4",
+                  "to": "packing-a"
+                }
+              ],
+              "acts": [
+                {
+                  "who": "robot-4",
+                  "does": "works"
+                },
+                {
+                  "who": "jorge",
+                  "does": "works"
+                },
+                {
+                  "who": "robot-7",
+                  "does": "fails"
+                }
+              ],
+              "flow": [
+                [
+                  "pick-report"
+                ],
+                [
+                  "pack-report"
+                ],
+                [
+                  "handoff-confirm"
+                ],
+                [
+                  "order-count"
+                ]
+              ],
+              "focus": [
+                "robot-4",
+                "shelves",
+                "packing-a",
+                "robot-7",
+                "ops-dashboard"
+              ],
+              "tally": {
+                "accepted": 100,
+                "reserved": 97,
+                "picked": 94,
+                "packed": 92,
+                "fulfilled": 71,
+                "backordered": 3,
+                "delayed": 1
+              },
+              "measured": {
+                "orders-fulfilled": 71,
+                "delayed-orders": 1,
+                "shipping-confirmations": 71
+              },
+              "table": "Players move AMR-04 to aisle 4, lift the urgent order token off the broken robot and carry it to packing and the dock."
+            }
+          ]
+        }
+      ],
+      "chosen": "use-another-robot"
+    },
+    "elements": {
+      "person": "Maya, the warehouse coordinator, runs the shift from the control room.",
+      "objective": "She has to get 100 customer orders to customers accurately, on time, and without shipping inventory that is not there.",
+      "complication": "A robot breaks down in an aisle carrying an urgent order with a 14:00 deadline, and the whole rest of the floor is still moving.",
+      "decision": "Maya must choose between assigning another robot, sending a human worker, or delaying the urgent order.",
+      "evidence": "The closing dashboard shows which orders have a confirmed carrier handoff, which are out of stock, and which are delayed — and only the first count as fulfilled."
+    },
+    "card": {
+      "title": "Genuinely fulfilled orders",
+      "top": "Orders with verified allocation, successful pick and pack, and confirmed carrier handoff",
+      "bottom": "All 100 accepted customer orders",
+      "policy": "An accepted order is not a fulfilled order until the carrier handoff is confirmed."
+    },
+    "debrief": {
+      "title": "What the dashboard proved",
+      "next": "Next episode decides whether the three out-of-stock orders, O-1045 among them, get restocked and released or cancelled."
+    },
+    "draws": {
+      "training": "The learner walks the floor, orbits the camera, clicks machines and systems to see their state, pauses at the breakdown, picks a recovery and replays the run.",
+      "tabletop": "A floor mat with shelf, both packing station, conveyor and both dock door cards; robot, forklift and two truck tokens; order tokens on the accepted, reserved, picked, packed, fulfilled, backordered and delayed tracks; a fault card."
+    },
+    "baseline": "With no breakdown, all 97 stocked orders are picked, packed and confirmed by the carrier inside their deadlines.",
+    "tokens": [
+      {
+        "id": "order-tokens",
+        "label": "Order tokens",
+        "count": 40,
+        "about": "One per five orders, placed on the population tracks."
+      },
+      {
+        "id": "robot-tokens",
+        "label": "Robot tokens",
+        "count": 6,
+        "about": "Autonomous mobile robots moving between shelves and packing."
+      },
+      {
+        "id": "worker-tokens",
+        "label": "Worker tokens",
+        "count": 4,
+        "about": "Picker, packer, dock loader and data-center operator."
+      },
+      {
+        "id": "machine-tokens",
+        "label": "Forklift and truck tokens",
+        "count": 3,
+        "about": "One forklift and two delivery trucks."
+      },
+      {
+        "id": "parcel-tokens",
+        "label": "Parcel tokens",
+        "count": 8,
+        "about": "Packed cartons riding the conveyor to the dock."
+      },
+      {
+        "id": "fault-token",
+        "label": "Fault token",
+        "count": 1,
+        "about": "Placed on the aisle where a robot breaks down."
+      },
+      {
+        "id": "handoff-cards",
+        "label": "Handoff cards",
+        "count": 10,
+        "about": "Confirmed carrier handoffs, flipped at the dock."
+      }
+    ]
+  },
+  "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94",
+  "runs": [
+    {
+      "station": "brief",
+      "run": "7e079e91-83bf-437c-5806-9812de206864"
+    },
+    {
+      "station": "plan",
+      "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+    },
+    {
+      "station": "review",
+      "run": "323e4055-9971-cf4f-5b13-a86691382f46"
+    },
+    {
+      "station": "review",
+      "run": "6a8d45e0-8149-642f-02b1-ac6ae8899bfc"
+    },
+    {
+      "station": "review",
+      "run": "fe9f2e57-4c4b-fe19-901b-5876779bac6b"
+    }
+  ],
+  "unresolved": [
+    "The 'Orders arrive' stage says the board is already bustling with autonomous mobile robots and forklifts, but no beat before or during 'orders-arrive' moves robots or the forklift onto the floor or shows them working — add them working on the floor in that opening beat.",
+    "The description's inventory set includes 'inventory shelves and their stock are inspected' by the control room and manager, but only Priya and Jorge inspect a shelf; give Maya at the dashboard a beat or line where she reads shelf counts from the inventory database so the control room's view of stock is played.",
+    "The shipping provider is named as a system that receives information, but no beat has a person or machine at the shipping provider; the provider only appears as a link endpoint — add Priya (or the provider's desk) as the part that receives the handoff and shipping confirmation.",
+    "The description says packages move along the conveyors 'to the loading docks' plural, yet only the packed-parcel token rides the belt; add a second parcel token or a conveyor beat showing multiple parcels arriving at both dock doors 2 and 3 so the belt's flow is played.",
+    "The description says workers load delivery trucks; only Derek does the loading, and no beat shows a second worker or the loading action as physical work with the parcels going onto the trucks — give Derek a loading act on a truck in 'ship-and-confirm' where parcels are placed inside the trailer.",
+    "The 'Business outcome' stage requires 'delayed orders' on the dashboard even on the chosen recovery path, but 'ship-and-confirm' and 'final-dashboard' show delayed-orders as 1 when the chosen 'assign another robot' path has zero delayed orders — correct the delayed count in the chosen path so the measure reflects the recovery actually played.",
+    "The 'Recovery' stage names the 'warehouse management system' as a relay for the reroute instruction, and the beaten link 'reroute-order' goes ops-dashboard to wms, but 'pick-task' carries 'Who takes the urgent order' from wms to fleet-controller; no beat shows Maya or Priya choosing which robot (AMR-12) at the dashboard — add a line at the decision beat where Maya names AMR-12 so the instruction's content is played.",
+    "The 'Human collaboration' stage says employees print shipping labels, but the label printers run only at packing station A (printer-3) and no machine exists at packing B; add a label printer part at packing station B or a line showing Lena printing at B, so both stations the description names actually print.",
+    "The description's 'Robot dispatch' information says robots report back as picks complete, and the fleet-controller link 'pick-report' exists, but nothing shows the fleet controller receiving the report and updating Maya's board before the pack beats — add a beat or line where Maya or Priya sees the completed-pick count on the fleet screen.",
+    "The description names 'delivery trucks' being loaded, but no beat has a parcel enter truck-1 or truck-2 before the truck leaves; add a move of a parcel token into the truck in 'ship-and-confirm' so loading is shown as physical work.",
+    "The 'Unexpected disruption' beat has Maya 'points' at the alert, but the description says the drone of the decision comes to her on the dashboard; add a line where Maya states the three options she is choosing between so the decision itself is played at the beat.",
+    "The population has a 'reserved' stage, but the tallies jump from 100 accepted and 3 backordered to 97 reserved without any beat showing the reservation count rising on the dashboard — add a tally step or line where Maya sees 'ninety-seven reserved' on her board.",
+    "Priya is a data center operator whose described duty includes monitoring the robot fleet controller, yet in the chosen recovery and shipping beats the fleet status is only noted by Maya; give Priya a line in 'ship-and-confirm' or 'final-dashboard' watching the fleet controller so her monitoring role is carried to the end.",
+    "The 'Shipping' stage says workers confirm carrier handoffs to the shipping provider, and only Derek scans; add Priya receiving the shipping provider's confirmation at the data center in the final beat so the handoff confirmation's return path back from the carrier is played.",
+    "The 'order-count' link from the WMS to the operations dashboard carries 'Delayed counts' but no beat before the decision has any delayed order; add Maya watching the delayed count on the board after the disruption so the measure's source is visible."
+  ]
+}

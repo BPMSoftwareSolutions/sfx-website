@@ -1,0 +1,316 @@
+{
+  "$schema": "../../contracts/answers.schema.json",
+  "id": "invoice-pipeline",
+  "description": "The billing service publishes each new invoice to a Kafka topic. A ledger worker takes it from the topic, posts the entries and stores the result in the ledger database. Follow one invoice through the stages.",
+  "requestDigest": "sha256:9a915f42deaa0d15e29b515a40f528e2a472d0781a9f5b164e976c8df194819e",
+  "run": "b8f54f0c-d0b9-2d17-8941-9c4f432d5337",
+  "outcomeDigest": "sha256:2e993ebea5a75f67955c76763514ec800729b558aee9a731e66bfc2417cbe4a7",
+  "status": "ANSWERED",
+  "model": "jev-1.14.0",
+  "usage": {
+    "input_tokens": 6814,
+    "output_tokens": 4006
+  },
+  "answers": {
+    "pattern": {
+      "type": "choice",
+      "choice": "pipeline",
+      "confidence": 1,
+      "probabilities": {
+        "pipeline": 1,
+        "fan-out": 0,
+        "race": 0,
+        "request-reply": 0,
+        "retry": 0
+      }
+    },
+    "name-actor": {
+      "type": "choice",
+      "choice": "billing service",
+      "confidence": 0.95,
+      "probabilities": {
+        "billing service": 0.95,
+        "ledger worker": 0.02,
+        "billing": 0.01,
+        "invoice": 0.01,
+        "none": 0.01
+      }
+    },
+    "kind-actor": {
+      "type": "choice",
+      "choice": "service",
+      "confidence": 0.96,
+      "probabilities": {
+        "service": 0.96,
+        "client": 0.02,
+        "person": 0.01,
+        "worker": 0.01,
+        "team": 0
+      }
+    },
+    "name-second": {
+      "type": "choice",
+      "choice": "ledger worker",
+      "confidence": 0.56,
+      "probabilities": {
+        "ledger worker": 0.57,
+        "none": 0.18,
+        "ledger database": 0.07,
+        "Kafka topic": 0.06,
+        "Kafka": 0.04
+      }
+    },
+    "kind-second": {
+      "type": "choice",
+      "choice": "worker",
+      "confidence": 0.57,
+      "probabilities": {
+        "worker": 0.61,
+        "service": 0.29,
+        "partner": 0.08,
+        "client": 0.01,
+        "job": 0.01
+      }
+    },
+    "name-subject": {
+      "type": "choice",
+      "choice": "invoice",
+      "confidence": 0.89,
+      "probabilities": {
+        "invoice": 0.89,
+        "new invoice": 0.1,
+        "follow one invoice": 0.01,
+        "billing": 0,
+        "billing service": 0
+      }
+    },
+    "kind-subject": {
+      "type": "choice",
+      "choice": "message",
+      "confidence": 0.64,
+      "probabilities": {
+        "message": 0.68,
+        "record": 0.32,
+        "report": 0,
+        "contract": 0,
+        "value": 0
+      }
+    },
+    "name-guard": {
+      "type": "choice",
+      "choice": "none",
+      "confidence": 0.95,
+      "probabilities": {
+        "none": 0.95,
+        "ledger database": 0.04,
+        "Kafka topic": 0.01,
+        "billing": 0,
+        "billing service": 0
+      }
+    },
+    "kind-guard": {
+      "type": "choice",
+      "choice": "check",
+      "confidence": 0.63,
+      "probabilities": {
+        "check": 0.69,
+        "gate": 0.25,
+        "transaction": 0.06,
+        "key": 0,
+        "database": 0
+      }
+    },
+    "name-service": {
+      "type": "choice",
+      "choice": "ledger worker",
+      "confidence": 0.81,
+      "probabilities": {
+        "ledger worker": 0.82,
+        "ledger database": 0.05,
+        "none": 0.04,
+        "billing service": 0.03,
+        "Kafka topic": 0.03
+      }
+    },
+    "kind-service": {
+      "type": "choice",
+      "choice": "service",
+      "confidence": 0.95,
+      "probabilities": {
+        "service": 0.96,
+        "component": 0.03,
+        "adapter": 0.01,
+        "gateway": 0,
+        "runtime": 0
+      }
+    },
+    "name-store": {
+      "type": "choice",
+      "choice": "ledger database",
+      "confidence": 0.96,
+      "probabilities": {
+        "ledger database": 0.96,
+        "Kafka topic": 0.02,
+        "topic": 0.01,
+        "ledger": 0.01,
+        "billing": 0
+      }
+    },
+    "kind-store": {
+      "type": "choice",
+      "choice": "database",
+      "confidence": 0.99,
+      "probabilities": {
+        "database": 0.99,
+        "stream": 0.01,
+        "cache": 0,
+        "bucket": 0,
+        "memory": 0
+      }
+    },
+    "name-channel": {
+      "type": "choice",
+      "choice": "Kafka topic",
+      "confidence": 0.5,
+      "probabilities": {
+        "Kafka topic": 0.52,
+        "topic": 0.47,
+        "Kafka": 0.01,
+        "billing": 0,
+        "billing service": 0
+      }
+    },
+    "kind-channel": {
+      "type": "choice",
+      "choice": "queue",
+      "confidence": 0.56,
+      "probabilities": {
+        "queue": 0.63,
+        "stream": 0.36,
+        "message": 0.01,
+        "pipeline": 0,
+        "connector": 0
+      }
+    },
+    "name-worker": {
+      "type": "choice",
+      "choice": "ledger worker",
+      "confidence": 0.97,
+      "probabilities": {
+        "ledger worker": 0.97,
+        "worker": 0.03,
+        "billing": 0,
+        "billing service": 0,
+        "service": 0
+      }
+    },
+    "kind-worker": {
+      "type": "choice",
+      "choice": "worker",
+      "confidence": 1,
+      "probabilities": {
+        "worker": 1,
+        "service": 0,
+        "job": 0,
+        "scheduler": 0,
+        "runtime": 0
+      }
+    },
+    "name-helper-a": {
+      "type": "choice",
+      "choice": "ledger worker",
+      "confidence": 0.54,
+      "probabilities": {
+        "ledger worker": 0.55,
+        "billing service": 0.21,
+        "Kafka topic": 0.07,
+        "topic": 0.04,
+        "ledger database": 0.03
+      }
+    },
+    "kind-helper-a": {
+      "type": "choice",
+      "choice": "worker",
+      "confidence": 0.8,
+      "probabilities": {
+        "worker": 0.83,
+        "job": 0.11,
+        "service": 0.04,
+        "component": 0.01,
+        "database": 0.01
+      }
+    },
+    "name-helper-b": {
+      "type": "choice",
+      "choice": "ledger worker",
+      "confidence": 0.72,
+      "probabilities": {
+        "ledger worker": 0.73,
+        "ledger database": 0.1,
+        "Kafka topic": 0.07,
+        "none": 0.04,
+        "ledger": 0.02
+      }
+    },
+    "kind-helper-b": {
+      "type": "choice",
+      "choice": "worker",
+      "confidence": 0.84,
+      "probabilities": {
+        "worker": 0.86,
+        "database": 0.06,
+        "service": 0.04,
+        "job": 0.02,
+        "partner": 0.01
+      }
+    },
+    "name-outcome": {
+      "type": "choice",
+      "choice": "result",
+      "confidence": 0.48,
+      "probabilities": {
+        "result": 0.5,
+        "ledger database": 0.33,
+        "ledger": 0.11,
+        "entries": 0.05,
+        "none": 0.01
+      }
+    },
+    "kind-outcome": {
+      "type": "choice",
+      "choice": "record",
+      "confidence": 0.99,
+      "probabilities": {
+        "record": 0.99,
+        "value": 0.01,
+        "report": 0,
+        "dashboard": 0,
+        "message": 0
+      }
+    },
+    "name-failure": {
+      "type": "choice",
+      "choice": "none",
+      "confidence": 1,
+      "probabilities": {
+        "none": 1,
+        "billing": 0,
+        "billing service": 0,
+        "service": 0,
+        "service publishes": 0
+      }
+    },
+    "kind-failure": {
+      "type": "choice",
+      "choice": "message",
+      "confidence": 0.93,
+      "probabilities": {
+        "message": 0.94,
+        "signal": 0.02,
+        "record": 0.02,
+        "report": 0.01,
+        "check": 0.01
+      }
+    }
+  }
+}

@@ -244,6 +244,13 @@ export async function buildGenerated() {
     files.set(target.out, `${JSON.stringify(bundleSchema(target.schemaId, byId), null, 2)}\n`);
   }
 
+  // The estate prompt receives this one self-contained response contract. The response is still
+  // checked by the compiled candidate validator before the website projects it.
+  const sceneCandidateId = `${ID_BASE}workbench/learning-scene-candidate/v1.json`;
+  const { $comment: _editorNote, ...responseSchema } = bundleSchema(sceneCandidateId, byId);
+  files.set(path.join(ROOT, 'src/generated/learning-scene-response-schema.js'),
+    `// ${GENERATED_BANNER}\n// Source schema: ${sceneCandidateId}\nexport const responseSchema = ${JSON.stringify(responseSchema, null, 2)};\n`);
+
   // Published contracts (manifest `published`): a self-contained bundle served from public/ at the contract's
   // own $id URL, so anyone can validate their own data against it, e.g. the Observational Lens record format.
   for (const id of manifest.published ?? []) {

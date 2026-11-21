@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contracts/pattern.schema.json",
+  "id": "pipeline",
+  "criterion": "Work moves through stages in order: something produces an item, a channel carries it, a worker processes it, and the result is kept.",
+  "roles": {
+    "actor": { "default": "producer", "kind": "service" },
+    "subject": { "default": "order", "kind": "message" },
+    "channel": { "default": "work queue", "kind": "queue" },
+    "worker": { "default": "processing worker", "kind": "worker" },
+    "store": { "default": "results database", "kind": "database" }
+  },
+  "graph": {
+    "title": "The {subject} moves through its stages",
+    "groups": [
+      { "id": "intake", "label": "Intake", "icon": "envelope", "nodes": ["actor", "subject", "channel"], "means": "process" },
+      { "id": "processing", "label": "Processing", "icon": "gear", "nodes": ["store", "worker"], "means": "process" }
+    ],
+    "nodes": [
+      { "id": "actor", "icon": "server", "at": [0, 0] },
+      { "id": "subject", "icon": "envelope", "at": [0, 1] },
+      { "id": "channel", "icon": "queue", "at": [0, 2], "tone": "violet" },
+      { "id": "worker", "icon": "gear", "at": [1, 2] },
+      { "id": "store", "icon": "database", "at": [1, 1], "tone": "violet" }
+    ],
+    "edges": [
+      { "id": "produce", "from": "actor", "to": "subject", "means": "event" },
+      { "id": "enqueue", "from": "subject", "to": "channel", "means": "event" },
+      { "id": "take", "from": "channel", "to": "worker", "means": "invocation" },
+      { "id": "keep-result", "from": "worker", "to": "store", "means": "evidence" }
+    ],
+    "flows": [
+      {
+        "id": "walkthrough",
+        "label": "Follow the item from producer to stored result",
+        "edges": ["produce", "enqueue", "take", "keep-result"],
+        "steps": [["produce"], ["enqueue"], ["take"], ["keep-result"]]
+      }
+    ]
+  },
+  "lesson": {
+    "invariant": "Every {subject} passes through the stages in order, and its result is kept once the {worker} has finished.",
+    "stages": [
+      "Whoever hands over a {subject} can count on it being processed and its result kept.",
+      "The {channel} holds each {subject} until the {worker} takes it. The {store} receives only a finished result.",
+      "The {actor} produces the {subject}, the {channel} carries it, the {worker} processes it and the {store} keeps the result, one stage after another.",
+      "Compare each {subject} the {actor} produced with the results the {store} holds, stage by stage.",
+      "In this simulation each stage hands the {subject} to the next only when it is done with it. The {worker} writes to the {store} last.",
+      "If a {subject} left the {actor} but no result reached the {store}, look at the stage where the count drops."
+    ],
+    "assumptions": [
+      "The {channel} delivers each {subject} to the {worker} in the order it arrived.",
+      "The {worker} writes to the {store} only after it has processed the {subject}."
+    ],
+    "evidenceQuestion": "Which counts at each stage would tell a {subject} that is still waiting in the {channel} apart from one the {worker} dropped?"
+  }
+}

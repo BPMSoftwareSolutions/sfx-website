@@ -1,0 +1,45 @@
+{"types":{"label-printer":{
+"family":"records","label":"Label printer",
+"meaning":"A thermal shipping-label printer that prints a label and feeds it out of its front slot to be torn off.",
+"labelHeight":1.0,
+"parts":[
+{"mesh":"box","at":[0,0.27,0],"size":[0.8,0.3,0.6],"color":{"mix":["slate","tint",0.25]}},
+{"mesh":"box","at":[-0.37,0.5,0],"size":[0.06,0.16,0.6],"color":{"mix":["slate","tint",0.25]},"repeat":{"count":2,"step":[0.74,0,0]}},
+{"mesh":"box","at":[0,0.5,-0.27],"size":[0.68,0.16,0.06],"color":{"mix":["slate","tint",0.25]}},
+{"mesh":"box","at":[0,0.36,0.301],"size":[0.52,0.04,0.02],"color":"dark"},
+{"mesh":"box","at":[0,0.335,0.5],"size":[0.62,0.02,0.4],"color":"metal"},
+{"mesh":"box","at":[-0.25,0.385,0.32],"size":[0.04,0.03,0.04],"color":"white","repeat":{"count":6,"step":[0.1,0,0]}},
+{"mesh":"cylinder","at":[0,0.5,-0.05],"size":[0.14,0.5,0.14],"color":"white","rotate":[0,0,1.5708]},
+{"mesh":"cylinder","at":[0,0.5,-0.05],"size":[0.05,0.56,0.05],"color":"dark","rotate":[0,0,1.5708]},
+{"mesh":"cylinder","at":[-0.3,0.15,-0.2],"size":[0.05,0.06,0.05],"color":"dark","repeat":{"count":2,"step":[0.6,0,0.4]}},
+{"mesh":"sphere","at":[0.3,0.3,0.305],"size":[0.035,0.035,0.02],"color":"ok","glow":0.8},
+{"mesh":"cylinder","at":[0.3,0.2,0.305],"size":[0.04,0.02,0.04],"color":"metal","rotate":[1.5708,0,0]},
+{"mesh":"box","at":[-0.3,0.2,0.302],"size":[0.1,0.02,0.01],"color":"accent"},
+{"mesh":"box","at":[0,0.22,0.302],"size":[0.4,0.01,0.01],"color":"dark","repeat":{"count":2,"step":[0,-0.04,0]}}
+],
+"rig":{
+"joints":[
+{"id":"label","label":"Label","type":"prismatic","axis":"z","at":[0,0.36,0.15],"min":0,"max":0.35,"home":0,"parts":[
+{"mesh":"box","at":[0,0.362,0.15],"size":[0.44,0.012,0.4],"color":"white"},
+{"mesh":"box","at":[-0.15,0.37,0.22],"size":[0.02,0.006,0.12],"color":"dark","repeat":{"count":4,"step":[0.1,0,0]}},
+{"mesh":"box","at":[0,0.37,0.08],"size":[0.3,0.006,0.04],"color":"accent"}]},
+{"id":"lid","label":"Lid","type":"revolute","axis":"-x","at":[0,0.64,-0.3],"min":0,"max":70,"home":0,"parts":[
+{"mesh":"box","at":[0,0.665,0],"size":[0.8,0.05,0.62],"color":{"mix":["metal","tint",0.3]}},
+{"mesh":"box","at":[0,0.64,0.3],"size":[0.5,0.05,0.03],"color":"dark"},
+{"mesh":"box","at":[0,0.695,0.05],"size":[0.4,0.01,0.3],"color":"ice","glow":0.3},
+{"mesh":"cylinder","at":[0,0.64,-0.3],"size":[0.03,0.7,0.03],"color":"dark","rotate":[0,0,1.5708]}]}
+],
+"actions":{
+"run":{"label":"Print and tear","seconds":2.4,"keys":[
+{"at":0,"joints":{"label":0,"lid":0}},
+{"at":0.5,"joints":{"label":0.35,"lid":0}},
+{"at":0.62,"joints":{"label":0.35,"lid":0}},
+{"at":0.7,"joints":{"label":0.3,"lid":0}},
+{"at":0.78,"joints":{"label":0,"lid":0}},
+{"at":1,"joints":{"label":0,"lid":0}}]},
+"fault":{"label":"Label jam","seconds":2,"keys":[
+{"at":0,"joints":{"label":0,"lid":0}},
+{"at":0.4,"joints":{"label":0.18,"lid":0}},
+{"at":0.55,"joints":{"label":0.14,"lid":10}},
+{"at":0.7,"joints":{"label":0.18,"lid":50}},
+{"at":1,"joints":{"label":0.17,"lid":60}}]}}}}}}

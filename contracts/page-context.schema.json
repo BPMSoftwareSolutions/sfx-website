@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v42.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v43.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the test suite crawls the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -1441,6 +1441,7 @@
                         "workbench-author",
                         "workbench-declare",
                         "workbench-learning",
+                        "workbench-learning-scene-builder",
                         "workbench-learning-path",
                         "workbench-learning-course",
                         "workbench-learning-lesson",
@@ -1706,6 +1707,28 @@
           "data": {
             "$ref": "https://www.sidefx.io/contracts/workbench/declare-view/v4.json"
           }
+        }
+      }
+    },
+    {
+      "$comment": "The Learning Studio Scene Builder receives its own view data.",
+      "if": {
+        "type": "object",
+        "required": ["page"],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": ["key"],
+            "properties": {
+              "key": { "const": "workbench-learning-scene-builder" }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": ["data"],
+        "properties": {
+          "data": { "$ref": "https://www.sidefx.io/contracts/workbench/learning-scene-builder-view/v1.json" }
         }
       }
     },
@@ -2739,6 +2762,7 @@
             "workbench-author",
             "workbench-declare",
             "workbench-learning",
+            "workbench-learning-scene-builder",
             "workbench-learning-path",
             "workbench-learning-course",
             "workbench-learning-lesson",

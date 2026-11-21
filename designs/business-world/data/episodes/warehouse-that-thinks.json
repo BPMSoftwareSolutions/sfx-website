@@ -1,0 +1,2884 @@
+{
+  "$schema": "../../contracts/episode.draft.schema.json",
+  "v": 1,
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "id": "warehouse-that-thinks",
+  "title": {
+    "from": "design-discussion.md",
+    "quote": "The Warehouse That Thinks — Fulfill 100 Customer Orders"
+  },
+  "logline": {
+    "composed": "Maya, the warehouse coordinator, must get 100 customer orders out accurately, on time, and without shipping inventory that is not on the shelf — and when a robot breaks down with an urgent order on board, she has to decide who finishes the job.",
+    "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+  },
+  "label": {
+    "authored": "A teaching example. Nothing ships, and no system is connected."
+  },
+  "teaches": {
+    "course": "reliability-performance",
+    "module": "R01",
+    "lesson": "R01.1",
+    "brief": "R01-1",
+    "title": {
+      "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+      "pointer": "/sections/3/lessons/0/title"
+    },
+    "question": {
+      "from": "src/content/workbench-learning-catalog.json",
+      "pointer": "/courses/3/modules/0/briefs/0/learnerQuestion"
+    }
+  },
+  "scene": {
+    "diagram": "warehouse-that-thinks",
+    "flow": [
+      "story"
+    ],
+    "revision": "data/floors/warehouse-that-thinks.json",
+    "scenes": "data/scenes/warehouse-that-thinks.json",
+    "places": [
+      {
+        "place": "control-room",
+        "nodes": [
+          "ops-dashboard"
+        ]
+      },
+      {
+        "place": "floor",
+        "nodes": [
+          "shelves",
+          "packing-a",
+          "packing-b",
+          "conveyors",
+          "printer-3"
+        ]
+      },
+      {
+        "place": "data-center",
+        "nodes": [
+          "ordering-system",
+          "wms",
+          "inventory-db",
+          "fleet-controller",
+          "shipping-provider"
+        ]
+      },
+      {
+        "place": "dock",
+        "nodes": [
+          "loading-docks"
+        ]
+      }
+    ],
+    "marks": [
+      {
+        "id": "maya-at-ops-dashboard",
+        "node": "ops-dashboard",
+        "offset": [
+          0.92,
+          0.92
+        ],
+        "facing": -135
+      },
+      {
+        "id": "priya-at-ordering-system",
+        "node": "ordering-system",
+        "offset": [
+          0.95,
+          0.95
+        ],
+        "facing": -135
+      },
+      {
+        "id": "jorge-at-shelves",
+        "node": "shelves",
+        "offset": [
+          0.84,
+          0.84
+        ],
+        "facing": -135
+      },
+      {
+        "id": "lena-at-shelves",
+        "node": "shelves",
+        "offset": [
+          -0.84,
+          0.84
+        ],
+        "facing": 135
+      },
+      {
+        "id": "derek-at-loading-docks",
+        "node": "loading-docks",
+        "offset": [
+          1.03,
+          1.03
+        ],
+        "facing": -135
+      },
+      {
+        "id": "robot-7-at-shelves",
+        "node": "shelves",
+        "offset": [
+          1.38,
+          0
+        ],
+        "facing": -90
+      },
+      {
+        "id": "robot-12-at-shelves",
+        "node": "shelves",
+        "offset": [
+          -1.38,
+          0
+        ],
+        "facing": 90
+      },
+      {
+        "id": "robot-4-at-shelves",
+        "node": "shelves",
+        "offset": [
+          0.98,
+          -0.98
+        ],
+        "facing": -45
+      },
+      {
+        "id": "forklift-2-at-shelves",
+        "node": "shelves",
+        "offset": [
+          -0.92,
+          -0.92
+        ],
+        "facing": 45
+      },
+      {
+        "id": "conveyor-line-a-at-conveyors",
+        "node": "conveyors",
+        "offset": [
+          1.61,
+          1.61
+        ],
+        "facing": -135
+      },
+      {
+        "id": "truck-1-at-loading-docks",
+        "node": "loading-docks",
+        "offset": [
+          -1.44,
+          1.44
+        ],
+        "facing": 135
+      },
+      {
+        "id": "truck-2-at-loading-docks",
+        "node": "loading-docks",
+        "offset": [
+          2.03,
+          0
+        ],
+        "facing": -90
+      },
+      {
+        "id": "urgent-parcel-at-shelves",
+        "node": "shelves",
+        "offset": [
+          0,
+          1.26
+        ],
+        "facing": -180
+      },
+      {
+        "id": "packed-parcel-at-packing-a",
+        "node": "packing-a",
+        "offset": [
+          0.99,
+          0.99
+        ],
+        "facing": -135
+      },
+      {
+        "id": "lena-at-packing-a",
+        "node": "packing-a",
+        "offset": [
+          -0.95,
+          0.95
+        ],
+        "facing": 135
+      },
+      {
+        "id": "lena-at-packing-b",
+        "node": "packing-b",
+        "offset": [
+          0.95,
+          0.95
+        ],
+        "facing": -135
+      },
+      {
+        "id": "jorge-at-packing-a",
+        "node": "packing-a",
+        "offset": [
+          1.34,
+          0
+        ],
+        "facing": -90
+      },
+      {
+        "id": "robot-7-at-packing-a",
+        "node": "packing-a",
+        "offset": [
+          -1.53,
+          0
+        ],
+        "facing": 90
+      },
+      {
+        "id": "robot-4-at-packing-b",
+        "node": "packing-b",
+        "offset": [
+          -1.08,
+          1.08
+        ],
+        "facing": 135
+      },
+      {
+        "id": "robot-12-at-packing-a",
+        "node": "packing-a",
+        "offset": [
+          1.08,
+          -1.08
+        ],
+        "facing": -45
+      },
+      {
+        "id": "printer-3-own",
+        "node": "printer-3",
+        "offset": [
+          0,
+          0
+        ],
+        "facing": 0
+      },
+      {
+        "id": "packed-parcel-at-conveyors",
+        "node": "conveyors",
+        "offset": [
+          -1.24,
+          1.24
+        ],
+        "facing": 135
+      },
+      {
+        "id": "packed-parcel-at-loading-docks",
+        "node": "loading-docks",
+        "offset": [
+          -1.53,
+          0
+        ],
+        "facing": 90
+      },
+      {
+        "id": "robot-4-at-packing-a",
+        "node": "packing-a",
+        "offset": [
+          -1.08,
+          -1.08
+        ],
+        "facing": 45
+      }
+    ],
+    "does": {
+      "ordering-system": {
+        "composed": "Receives customer orders and sends them to the warehouse management system.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "wms": {
+        "composed": "Accepts orders, requests inventory, issues picking assignments, records packing, labels, handoffs and exceptions, and publishes counts.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "inventory-db": {
+        "composed": "Checks stock levels, reserves products, and returns reservations or out-of-stock exceptions.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "fleet-controller": {
+        "composed": "Sends pick tasks to robots, tracks positions and picks, raises fault alerts and acknowledges reroutes.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "shipping-provider": {
+        "composed": "Receives handoff confirmations and tracking numbers and confirms what actually shipped.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "ops-dashboard": {
+        "composed": "Shows order counts, reservation exceptions, fleet alerts, reroute acks, unresolved counts and closing results.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "shelves": {
+        "composed": "Holds products until a robot or a worker takes them for a pick.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "packing-a": {
+        "composed": "Verifies items, packs boxes and reports completion to the warehouse management system.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "packing-b": {
+        "composed": "Verifies items, packs boxes and reports completion to the warehouse management system.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "conveyors": {
+        "composed": "Moves packed parcels from packing stations to the two dock doors.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "loading-docks": {
+        "composed": "Loads parcels onto trucks and sends handoff confirmations to the warehouse management system.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "printer-3": {
+        "composed": "Prints shipping labels and reports each printed label to the warehouse management system.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    "carries": {
+      "order-feed": {
+        "composed": "New customer orders",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "order-count": {
+        "composed": "Accepted order count; Reservation exceptions; Exception raised and resolved; Unresolved and exception count; Delayed counts and processing time",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "stock-check": {
+        "composed": "Stock check for each order line",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "reservation": {
+        "composed": "Reservations and out-of-stock exceptions",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "stock-confirm": {
+        "composed": "Reservation results routed by Priya",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "fleet-status": {
+        "composed": "Fleet status to the control room screens; Robot fault alert; Reroute acknowledged",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "pick-task": {
+        "composed": "Picking assignments; Who takes the urgent order",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "pick-report": {
+        "composed": "Picks confirmed",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "label-report": {
+        "composed": "Label printed",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "pack-report": {
+        "composed": "Packed and labelled; Raised item exception",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "pack-report-b": {
+        "composed": "Packed and labelled",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "reroute-order": {
+        "composed": "Reroute instruction",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "handoff-confirm": {
+        "composed": "Carrier handoff confirmation",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "ship-notice": {
+        "composed": "Shipped order notice",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "provider-confirm": {
+        "composed": "Provider confirms what shipped",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "final-results": {
+        "composed": "Actual shipping confirmations",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    }
+  },
+  "cast": [
+    {
+      "character": "maya",
+      "home": "maya-at-ops-dashboard"
+    },
+    {
+      "character": "priya",
+      "home": "priya-at-ordering-system"
+    },
+    {
+      "character": "jorge",
+      "home": "jorge-at-shelves"
+    },
+    {
+      "character": "lena",
+      "home": "lena-at-shelves"
+    },
+    {
+      "character": "derek",
+      "home": "derek-at-loading-docks"
+    }
+  ],
+  "machines": [
+    {
+      "id": "robot-7",
+      "object": "mobile-robot",
+      "name": {
+        "composed": "Robot AMR-07",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "home": "robot-7-at-shelves",
+      "does": {
+        "composed": "Carries picking assignments between the shelves and the packing stations.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "robot-12",
+      "object": "mobile-robot",
+      "name": {
+        "composed": "Robot AMR-12",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "home": "robot-12-at-shelves",
+      "does": {
+        "composed": "Runs the aisle assignments until it is sent to take over the urgent order.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "robot-4",
+      "object": "mobile-robot",
+      "name": {
+        "composed": "Robot AMR-04",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "home": "robot-4-at-shelves",
+      "does": {
+        "composed": "Keeps running the aisles alongside the other robots.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "forklift-2",
+      "object": "forklift",
+      "name": {
+        "composed": "Forklift 2",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "home": "forklift-2-at-shelves",
+      "does": {
+        "composed": "Replenishes shelf stock from the back reserve.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "conveyor-line-a",
+      "object": "conveyor",
+      "name": {
+        "composed": "Conveyor Line A",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "home": "conveyor-line-a-at-conveyors",
+      "does": {
+        "composed": "Carries packed parcels to the loading docks.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "truck-1",
+      "object": "delivery-truck",
+      "name": {
+        "composed": "Delivery truck 1",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "home": "truck-1-at-loading-docks",
+      "does": {
+        "composed": "Takes loaded parcels out for the carrier.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "truck-2",
+      "object": "delivery-truck",
+      "name": {
+        "composed": "Delivery truck 2",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "home": "truck-2-at-loading-docks",
+      "does": {
+        "composed": "Takes a second load out for the carrier.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "urgent-parcel",
+      "object": "parcel",
+      "name": {
+        "composed": "Urgent order parcel",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "home": "urgent-parcel-at-shelves",
+      "does": {
+        "composed": "Rides the broken robot and is handed off during recovery.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "packed-parcel",
+      "object": "parcel",
+      "name": {
+        "composed": "Packed parcel",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "home": "packed-parcel-at-packing-a",
+      "does": {
+        "composed": "Rides the conveyor from packing to the loading dock.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    }
+  ],
+  "story": {
+    "condition": "inside-deadline",
+    "request": "o-1043"
+  },
+  "elements": {
+    "person": {
+      "says": {
+        "composed": "Maya, the warehouse coordinator, runs the shift from the control room.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "from": [
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/2/items/4/owner"
+        }
+      ]
+    },
+    "objective": {
+      "says": {
+        "composed": "She has to get 100 customer orders to customers accurately, on time, and without shipping inventory that is not there.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "from": [
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/principle"
+        }
+      ]
+    },
+    "obligation": {
+      "says": {
+        "from": "design-discussion.md",
+        "quote": "An accepted order is not a fulfilled order. Fulfillment requires verified inventory allocation, successful picking and packing, and confirmed carrier handoff."
+      },
+      "from": [
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/3/lessons/0/stages/2/parts/0/text"
+        }
+      ]
+    },
+    "complication": {
+      "says": {
+        "composed": "A robot breaks down in an aisle carrying an urgent order with a 14:00 deadline, and the whole rest of the floor is still moving.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "from": [
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/6/conditions/1/condition"
+        },
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/6/conditions/0/condition"
+        },
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/6/conditions/4/condition"
+        },
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/6/conditions/3/condition"
+        }
+      ]
+    },
+    "decision": {
+      "says": {
+        "composed": "Maya must choose between assigning another robot, sending a human worker, or delaying the urgent order.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "from": [
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/3/lessons/0/stages/0/parts/1/text"
+        }
+      ]
+    },
+    "evidence": {
+      "says": {
+        "composed": "The closing dashboard shows which orders have a confirmed carrier handoff, which are out of stock, and which are delayed — and only the first count as fulfilled.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "from": [
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/3/lessons/0/stages/4/parts/0/evidence"
+        }
+      ]
+    }
+  },
+  "dispositions": {
+    "met": {
+      "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+      "pointer": "/sections/2/items/4/dispositions/0"
+    },
+    "missed": {
+      "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+      "pointer": "/sections/2/items/4/dispositions/1"
+    },
+    "open": {
+      "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+      "pointer": "/sections/2/items/4/dispositions/2"
+    }
+  },
+  "conditions": {
+    "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+    "pointer": "/sections/6/conditions",
+    "shown": [
+      "accepted-not-fulfilled",
+      "alive-dependency-down",
+      "inside-deadline",
+      "fast-ack-slow-result"
+    ]
+  },
+  "beats": [
+    {
+      "id": "orders-arrive",
+      "title": {
+        "composed": "100 orders land on the dashboard",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "teaches": "contract",
+      "seconds": 19,
+      "clock": "Mon 08:05",
+      "steps": {
+        "at": 0.8,
+        "edges": [
+          [
+            "order-feed"
+          ],
+          [
+            "order-count"
+          ]
+        ]
+      },
+      "blocking": {
+        "lena": "lena-at-packing-b",
+        "derek": "derek-at-loading-docks",
+        "conveyor-line-a": "conveyor-line-a-at-conveyors"
+      },
+      "walkAt": 0.4,
+      "actions": [
+        {
+          "who": "maya",
+          "action": "run",
+          "at": 1
+        },
+        {
+          "who": "priya",
+          "action": "run",
+          "at": 1.3
+        },
+        {
+          "who": "robot-7",
+          "action": "run",
+          "at": 1.6
+        },
+        {
+          "who": "robot-4",
+          "action": "run",
+          "at": 1.9
+        },
+        {
+          "who": "forklift-2",
+          "action": "run",
+          "at": 2.2
+        },
+        {
+          "who": "lena",
+          "action": "run",
+          "at": 3.6
+        },
+        {
+          "who": "derek",
+          "action": "run",
+          "at": 2.8
+        },
+        {
+          "who": "conveyor-line-a",
+          "action": "run",
+          "at": 3.2
+        }
+      ],
+      "shot": {
+        "frame": "all",
+        "view": "wide"
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "at": 0.8,
+          "text": {
+            "composed": "At 08:05, 100 new customer orders arrive from the ordering system.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "maya",
+          "at": 5.88,
+          "text": {
+            "composed": "One hundred new orders. Floor is already moving — let's get them accepted and stocked.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "priya",
+          "at": 12.48,
+          "text": {
+            "composed": "Order feed is clean, Maya. All hundred are in the WMS.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.45
+      },
+      "conditions": [
+        "accepted-not-fulfilled"
+      ],
+      "record": "open",
+      "tally": {
+        "accepted": 100,
+        "reserved": 0,
+        "picked": 0,
+        "packed": 0,
+        "fulfilled": 0,
+        "backordered": 0,
+        "delayed": 0
+      }
+    },
+    {
+      "id": "order-feed-lands",
+      "title": {
+        "composed": "Priya watches the orders land in the WMS",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "teaches": "realization",
+      "seconds": 17,
+      "clock": "Mon 08:12",
+      "steps": {
+        "at": 0.8,
+        "edges": [
+          [
+            "order-feed"
+          ],
+          [
+            "order-count"
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "who": "priya",
+          "action": "run",
+          "at": 1
+        },
+        {
+          "who": "maya",
+          "action": "point",
+          "at": 1.3
+        }
+      ],
+      "shot": {
+        "frame": [
+          "priya",
+          "wms",
+          "ordering-system",
+          "ops-dashboard"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "priya",
+          "at": 0.8,
+          "text": {
+            "composed": "The order feed is landing in the WMS one by one. Hundred of a hundred received.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "priya",
+          "at": 7.78,
+          "text": {
+            "composed": "Logging them in. Now I'll start the stock check.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "maya",
+          "at": 12.1,
+          "text": {
+            "composed": "I see them on my board. Good.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.45
+      },
+      "conditions": [
+        "accepted-not-fulfilled"
+      ],
+      "record": "open",
+      "tally": {
+        "accepted": 100,
+        "reserved": 0,
+        "picked": 0,
+        "packed": 0,
+        "fulfilled": 0,
+        "backordered": 0,
+        "delayed": 0
+      }
+    },
+    {
+      "id": "reserve-stock",
+      "title": {
+        "composed": "Inventory checks and reservations",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "teaches": "invariant",
+      "seconds": 27,
+      "clock": "Mon 08:20",
+      "steps": {
+        "at": 0.8,
+        "edges": [
+          [
+            "stock-check"
+          ],
+          [
+            "reservation"
+          ],
+          [
+            "order-count"
+          ],
+          [
+            "stock-confirm"
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "who": "priya",
+          "action": "run",
+          "at": 1
+        },
+        {
+          "who": "maya",
+          "action": "point",
+          "at": 1.3
+        },
+        {
+          "who": "jorge",
+          "action": "run",
+          "at": 1.6
+        }
+      ],
+      "shot": {
+        "frame": [
+          "inventory-db",
+          "wms",
+          "ops-dashboard",
+          "shelves",
+          "priya",
+          "maya"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "priya",
+          "at": 0.8,
+          "text": {
+            "composed": "Inventory is answering. Ninety-seven reserve clean.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "priya",
+          "at": 3.98,
+          "text": {
+            "composed": "Three lines come back out of stock. O-1045 is one of them. I'm routing all three to Maya's board.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "priya",
+          "at": 12.1,
+          "text": {
+            "composed": "That's the stock results and the exceptions on the control room screen.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "maya",
+          "at": 17.56,
+          "text": {
+            "composed": "I have them. The three out-of-stock orders go to backorder. I won't ship what isn't on the shelf.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.45
+      },
+      "conditions": [
+        "accepted-not-fulfilled"
+      ],
+      "record": "open",
+      "tally": {
+        "accepted": 100,
+        "reserved": 97,
+        "picked": 0,
+        "packed": 0,
+        "fulfilled": 0,
+        "backordered": 3,
+        "delayed": 0
+      },
+      "measured": {
+        "inventory-accuracy": 99.2
+      }
+    },
+    {
+      "id": "check-shelves",
+      "title": {
+        "composed": "Priya and Jorge inspect the shelves",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "teaches": "evidence",
+      "seconds": 22,
+      "clock": "Mon 08:28",
+      "steps": {
+        "at": 0.8,
+        "edges": [
+          [
+            "reservation"
+          ],
+          [
+            "stock-confirm"
+          ]
+        ]
+      },
+      "blocking": {
+        "jorge": "jorge-at-shelves",
+        "forklift-2": "forklift-2-at-shelves"
+      },
+      "walkAt": 0.4,
+      "actions": [
+        {
+          "who": "jorge",
+          "action": "run",
+          "at": 1
+        },
+        {
+          "who": "priya",
+          "action": "run",
+          "at": 1.3
+        },
+        {
+          "who": "forklift-2",
+          "action": "run",
+          "at": 1.7
+        },
+        {
+          "who": "maya",
+          "action": "point",
+          "at": 1.9
+        }
+      ],
+      "shot": {
+        "frame": [
+          "shelves",
+          "jorge",
+          "priya",
+          "inventory-db",
+          "forklift-2"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "priya",
+          "at": 0.8,
+          "text": {
+            "composed": "I'm pulling SKU 4812's record up against the shelf count. The database says 42.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "jorge",
+          "at": 7.02,
+          "text": {
+            "composed": "Aisle 6, shelf two. Counting now. I count 42.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "priya",
+          "at": 11.34,
+          "text": {
+            "composed": "Record matches. That shelf's accuracy goes green on the dashboard.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "jorge",
+          "at": 16.04,
+          "text": {
+            "composed": "Forklift's bringing a pallet up for the low lines.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.45
+      },
+      "record": "open",
+      "tally": {
+        "accepted": 100,
+        "reserved": 97,
+        "picked": 0,
+        "packed": 0,
+        "fulfilled": 0,
+        "backordered": 3,
+        "delayed": 0
+      },
+      "measured": {
+        "inventory-accuracy": 99.2
+      }
+    },
+    {
+      "id": "dispatch-robots",
+      "title": {
+        "composed": "Robots take their pick tasks",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "teaches": "contract",
+      "seconds": 24.5,
+      "clock": "Mon 08:35",
+      "steps": {
+        "at": 0.8,
+        "edges": [
+          [
+            "pick-task"
+          ],
+          [
+            "fleet-status"
+          ]
+        ]
+      },
+      "blocking": {
+        "robot-7": "robot-7-at-shelves",
+        "robot-4": "robot-4-at-shelves",
+        "robot-12": "robot-12-at-shelves",
+        "jorge": "jorge-at-packing-a"
+      },
+      "walkAt": 0.4,
+      "actions": [
+        {
+          "who": "robot-7",
+          "action": "run",
+          "at": 1.1
+        },
+        {
+          "who": "robot-4",
+          "action": "run",
+          "at": 1.4
+        },
+        {
+          "who": "robot-12",
+          "action": "run",
+          "at": 1.7
+        },
+        {
+          "who": "jorge",
+          "action": "run",
+          "at": 7.2
+        },
+        {
+          "who": "forklift-2",
+          "action": "run",
+          "at": 2.2
+        },
+        {
+          "who": "lena",
+          "action": "run",
+          "at": 2.5
+        }
+      ],
+      "shot": {
+        "frame": [
+          "fleet-controller",
+          "ops-dashboard",
+          "maya",
+          "shelves",
+          "robot-7",
+          "robot-12",
+          "packing-a"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "maya",
+          "at": 0.8,
+          "text": {
+            "composed": "Fleet control, release the pick tasks. Keep the aisles clear for the forklift.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "maya",
+          "at": 6.64,
+          "text": {
+            "composed": "Fleet screen's up here in the control room — I can see the board lighting up.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "priya",
+          "at": 13.62,
+          "text": {
+            "composed": "Assignments sent. AMR-07, AMR-04 and AMR-12 are rolling to the shelves.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "jorge",
+          "at": 18.7,
+          "text": {
+            "composed": "I'll take the exception tickets at the packing bench.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.45
+      },
+      "conditions": [
+        "accepted-not-fulfilled"
+      ],
+      "record": "open",
+      "tally": {
+        "accepted": 100,
+        "reserved": 97,
+        "picked": 0,
+        "packed": 0,
+        "fulfilled": 0,
+        "backordered": 3,
+        "delayed": 0
+      }
+    },
+    {
+      "id": "robots-carry-picks",
+      "title": {
+        "composed": "Robots collect and carry to packing",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "teaches": "invariant",
+      "seconds": 19,
+      "clock": "Mon 09:30",
+      "steps": {
+        "at": 0.8,
+        "edges": [
+          [
+            "pick-report"
+          ]
+        ]
+      },
+      "blocking": {
+        "robot-7": "robot-7-at-packing-a",
+        "robot-4": "robot-4-at-packing-b"
+      },
+      "walkAt": 0.4,
+      "actions": [
+        {
+          "who": "robot-7",
+          "action": "run",
+          "at": 6.83
+        },
+        {
+          "who": "robot-4",
+          "action": "run",
+          "at": 4.81
+        },
+        {
+          "who": "robot-12",
+          "action": "run",
+          "at": 1.6
+        },
+        {
+          "who": "jorge",
+          "action": "run",
+          "at": 1.9
+        },
+        {
+          "who": "lena",
+          "action": "run",
+          "at": 2.2
+        }
+      ],
+      "shot": {
+        "frame": [
+          "robot-7",
+          "robot-4",
+          "robot-12",
+          "shelves",
+          "packing-a",
+          "packing-b",
+          "fleet-controller"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "priya",
+          "at": 0.8,
+          "text": {
+            "composed": "AMR-07 reports a completed pick and is rolling to packing A.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "priya",
+          "at": 5.88,
+          "text": {
+            "composed": "AMR-12 picked two lines. Its SKU wasn't allocated — it stopped and asked me.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "jorge",
+          "at": 12.1,
+          "text": {
+            "composed": "That's the unallocated one. Hold it, don't let it go to packing.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.45
+      },
+      "conditions": [
+        "alive-dependency-down"
+      ],
+      "record": "open",
+      "tally": {
+        "accepted": 100,
+        "reserved": 97,
+        "picked": 58,
+        "packed": 0,
+        "fulfilled": 0,
+        "backordered": 3,
+        "delayed": 0
+      }
+    },
+    {
+      "id": "pick-allocated",
+      "title": {
+        "composed": "Only allocated picks go through",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "teaches": "invariant",
+      "seconds": 15.5,
+      "clock": "Mon 09:50",
+      "steps": {
+        "at": 0.8,
+        "edges": [
+          [
+            "stock-check"
+          ],
+          [
+            "reservation"
+          ],
+          [
+            "pick-report"
+          ]
+        ]
+      },
+      "blocking": {
+        "robot-12": "robot-12-at-packing-a"
+      },
+      "walkAt": 0.4,
+      "actions": [
+        {
+          "who": "jorge",
+          "action": "run",
+          "at": 1
+        },
+        {
+          "who": "priya",
+          "action": "run",
+          "at": 1.3
+        },
+        {
+          "who": "lena",
+          "action": "run",
+          "at": 1.6
+        }
+      ],
+      "shot": {
+        "frame": [
+          "packing-a",
+          "packing-b",
+          "lena",
+          "jorge",
+          "inventory-db"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "jorge",
+          "at": 0.8,
+          "text": {
+            "composed": "Unallocated order is going back to inventory for a reservation. Not shipping without one.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "priya",
+          "at": 7.02,
+          "text": {
+            "composed": "Reservation made. That pick can move now.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "lena",
+          "at": 10.58,
+          "text": {
+            "composed": "Both benches are clear. Ready to receive.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.45
+      },
+      "conditions": [
+        "accepted-not-fulfilled"
+      ],
+      "record": "open",
+      "tally": {
+        "accepted": 100,
+        "reserved": 97,
+        "picked": 66,
+        "packed": 0,
+        "fulfilled": 0,
+        "backordered": 3,
+        "delayed": 0
+      },
+      "measured": {
+        "inventory-accuracy": 99.2
+      }
+    },
+    {
+      "id": "pack-and-label",
+      "title": {
+        "composed": "People verify, pack and label",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "teaches": "composition",
+      "seconds": 28.5,
+      "clock": "Mon 10:10",
+      "steps": {
+        "at": 0.8,
+        "edges": [
+          [
+            "label-report"
+          ],
+          [
+            "pack-report"
+          ],
+          [
+            "order-count"
+          ],
+          [
+            "pack-report"
+          ],
+          [
+            "pack-report-b"
+          ]
+        ]
+      },
+      "blocking": {
+        "lena": "lena-at-packing-b"
+      },
+      "walkAt": 0.4,
+      "actions": [
+        {
+          "who": "lena",
+          "action": "run",
+          "at": 1
+        },
+        {
+          "who": "jorge",
+          "action": "run",
+          "at": 1.3
+        },
+        {
+          "who": "printer-3",
+          "action": "run",
+          "at": 1.6
+        },
+        {
+          "who": "robot-7",
+          "action": "run",
+          "at": 1.9
+        },
+        {
+          "who": "robot-4",
+          "action": "run",
+          "at": 2.2
+        }
+      ],
+      "shot": {
+        "frame": [
+          "packing-a",
+          "packing-b",
+          "lena",
+          "jorge",
+          "printer-3",
+          "wms",
+          "ops-dashboard"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "lena",
+          "at": 0.8,
+          "text": {
+            "composed": "Station A: items match on this one. Packing and printing the label.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "lena",
+          "at": 6.26,
+          "text": {
+            "composed": "Label 3 is out — it confirms back to the WMS.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "jorge",
+          "at": 11.34,
+          "text": {
+            "composed": "Station A had a mismatched pick. I've logged it as an exception to the WMS.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "priya",
+          "at": 17.94,
+          "text": {
+            "composed": "Exception's on Maya's board. I'll confirm the fix and close it.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "maya",
+          "at": 23.02,
+          "text": {
+            "composed": "I see the exception and the resolution. Good.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.45
+      },
+      "conditions": [
+        "accepted-not-fulfilled"
+      ],
+      "record": "open",
+      "tally": {
+        "accepted": 100,
+        "reserved": 97,
+        "picked": 88,
+        "packed": 64,
+        "fulfilled": 0,
+        "backordered": 3,
+        "delayed": 0
+      },
+      "measured": {
+        "inventory-accuracy": 99.2
+      }
+    },
+    {
+      "id": "robot-breaks-down",
+      "title": {
+        "composed": "AMR-07 stops in aisle 4",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "teaches": "evolution",
+      "seconds": 21.5,
+      "clock": "Mon 11:05",
+      "steps": {
+        "at": 0.8,
+        "edges": [
+          [
+            "fleet-status"
+          ],
+          [
+            "fleet-status"
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "who": "robot-7",
+          "action": "fault",
+          "at": 1
+        },
+        {
+          "who": "priya",
+          "action": "react",
+          "at": 1.3
+        },
+        {
+          "who": "maya",
+          "action": "point",
+          "at": 1.6
+        },
+        {
+          "who": "robot-4",
+          "action": "run",
+          "at": 1.9
+        },
+        {
+          "who": "robot-12",
+          "action": "run",
+          "at": 2.2
+        },
+        {
+          "who": "forklift-2",
+          "action": "run",
+          "at": 2.5
+        },
+        {
+          "who": "conveyor-line-a",
+          "action": "run",
+          "at": 2.8
+        }
+      ],
+      "shot": {
+        "frame": [
+          "robot-7",
+          "urgent-parcel",
+          "ops-dashboard",
+          "maya",
+          "fleet-controller"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "priya",
+          "at": 0.8,
+          "text": {
+            "composed": "Fault on AMR-07. It's stopped in aisle 4 with order O-1043 still on it.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "maya",
+          "at": 7.02,
+          "text": {
+            "composed": "Fleet screen shows it stopped. That one has a 14:00 deadline. Give me the alert on my board.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "narrator",
+          "at": 14.76,
+          "text": {
+            "composed": "Order O-1043 is the first followed order to lose its robot.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.7
+      },
+      "conditions": [
+        "inside-deadline"
+      ],
+      "record": "open",
+      "tally": {
+        "accepted": 100,
+        "reserved": 97,
+        "picked": 88,
+        "packed": 64,
+        "fulfilled": 0,
+        "backordered": 3,
+        "delayed": 0
+      },
+      "decisions": [
+        "recover-robot"
+      ]
+    },
+    {
+      "id": "another-robot-fixes",
+      "title": {
+        "composed": "AMR-12 brings the urgent order in",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "teaches": "composition",
+      "seconds": 21,
+      "clock": "Mon 12:40",
+      "steps": {
+        "at": 0.8,
+        "edges": [
+          [
+            "reroute-order"
+          ],
+          [
+            "pick-task"
+          ],
+          [
+            "fleet-status"
+          ],
+          [
+            "pick-report"
+          ],
+          [
+            "pack-report"
+          ]
+        ]
+      },
+      "blocking": {
+        "robot-12": "robot-12-at-packing-a"
+      },
+      "walkAt": 0.4,
+      "actions": [
+        {
+          "who": "robot-12",
+          "action": "run",
+          "at": 1.1
+        },
+        {
+          "who": "jorge",
+          "action": "run",
+          "at": 1.3
+        },
+        {
+          "who": "robot-7",
+          "action": "fault",
+          "at": 1.6
+        },
+        {
+          "who": "robot-4",
+          "action": "run",
+          "at": 1.9
+        },
+        {
+          "who": "forklift-2",
+          "action": "run",
+          "at": 2.2
+        },
+        {
+          "who": "conveyor-line-a",
+          "action": "run",
+          "at": 2.5
+        }
+      ],
+      "shot": {
+        "frame": [
+          "robot-12",
+          "shelves",
+          "packing-a",
+          "robot-7",
+          "robot-4",
+          "forklift-2",
+          "conveyor-line-a"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "priya",
+          "at": 0.8,
+          "text": {
+            "composed": "Reroute acknowledged by fleet control. AMR-12 is going to aisle 4.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "priya",
+          "at": 5.88,
+          "text": {
+            "composed": "It collected O-1043 from AMR-07 and is rolling to packing A.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "maya",
+          "at": 10.96,
+          "text": {
+            "composed": "AMR-04 and the forklift are still going, belt's still running. Keep AMR-07 out of service until maintenance signs it off.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.7
+      },
+      "conditions": [
+        "inside-deadline"
+      ],
+      "record": "met",
+      "tally": {
+        "accepted": 100,
+        "reserved": 97,
+        "picked": 95,
+        "packed": 92,
+        "fulfilled": 80,
+        "backordered": 3,
+        "delayed": 0
+      },
+      "measured": {
+        "orders-fulfilled": 80,
+        "shipping-confirmations": 80
+      }
+    },
+    {
+      "id": "human-retrieves",
+      "title": {
+        "composed": "Jorge carries the urgent order out by hand",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "teaches": "composition",
+      "seconds": 21.5,
+      "clock": "Mon 12:55",
+      "steps": {
+        "at": 0.8,
+        "edges": [
+          [
+            "reroute-order"
+          ],
+          [
+            "pick-task"
+          ],
+          [
+            "fleet-status"
+          ],
+          [
+            "pack-report"
+          ]
+        ]
+      },
+      "blocking": {
+        "jorge": "jorge-at-packing-a"
+      },
+      "walkAt": 0.4,
+      "actions": [
+        {
+          "who": "jorge",
+          "action": "run",
+          "at": 1
+        },
+        {
+          "who": "robot-7",
+          "action": "fault",
+          "at": 1.3
+        },
+        {
+          "who": "robot-12",
+          "action": "run",
+          "at": 1.6
+        },
+        {
+          "who": "robot-4",
+          "action": "run",
+          "at": 1.9
+        },
+        {
+          "who": "forklift-2",
+          "action": "run",
+          "at": 2.2
+        },
+        {
+          "who": "conveyor-line-a",
+          "action": "run",
+          "at": 2.5
+        }
+      ],
+      "shot": {
+        "frame": [
+          "jorge",
+          "shelves",
+          "robot-7",
+          "packing-a",
+          "robot-4",
+          "forklift-2"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "priya",
+          "at": 0.8,
+          "text": {
+            "composed": "Reroute acknowledged. Fleet control has released AMR-07's bin to Jorge at aisle 4.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "jorge",
+          "at": 6.64,
+          "text": {
+            "composed": "I'm at aisle 4. I've got the bin off AMR-07 and I'm walking it to packing A.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "maya",
+          "at": 14,
+          "text": {
+            "composed": "Thank you. AMR-04 and the belt keep running — hold AMR-07 where it is.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.7
+      },
+      "conditions": [
+        "inside-deadline"
+      ],
+      "record": "met",
+      "tally": {
+        "accepted": 100,
+        "reserved": 97,
+        "picked": 94,
+        "packed": 92,
+        "fulfilled": 78,
+        "backordered": 3,
+        "delayed": 0
+      },
+      "measured": {
+        "orders-fulfilled": 78,
+        "processing-time": 300
+      }
+    },
+    {
+      "id": "order-waits",
+      "title": {
+        "composed": "O-1043 waits past its deadline behind the broken robot",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "teaches": "evidence",
+      "seconds": 18,
+      "clock": "Mon 14:00",
+      "steps": {
+        "at": 0.8,
+        "edges": [
+          [
+            "fleet-status"
+          ],
+          [
+            "order-count"
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "who": "robot-7",
+          "action": "fault",
+          "at": 1
+        },
+        {
+          "who": "urgent-parcel",
+          "action": "run",
+          "at": 1.3
+        },
+        {
+          "who": "maya",
+          "action": "react",
+          "at": 1.6
+        },
+        {
+          "who": "robot-12",
+          "action": "run",
+          "at": 1.9
+        },
+        {
+          "who": "robot-4",
+          "action": "run",
+          "at": 2.2
+        },
+        {
+          "who": "forklift-2",
+          "action": "run",
+          "at": 2.5
+        },
+        {
+          "who": "conveyor-line-a",
+          "action": "run",
+          "at": 2.8
+        }
+      ],
+      "shot": {
+        "frame": [
+          "robot-7",
+          "urgent-parcel",
+          "ops-dashboard",
+          "shelves",
+          "maya"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "priya",
+          "at": 0.8,
+          "text": {
+            "composed": "14:00. O-1043 is still sitting on AMR-07 in aisle 4. It's missed its deadline.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "maya",
+          "at": 7.02,
+          "text": {
+            "composed": "No reroute. Log it as delayed. Keep the rest of the floor moving.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "priya",
+          "at": 12.86,
+          "text": {
+            "composed": "Delayed count is up on the dashboard.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.7
+      },
+      "conditions": [
+        "accepted-not-fulfilled"
+      ],
+      "record": "missed",
+      "tally": {
+        "accepted": 100,
+        "reserved": 97,
+        "picked": 92,
+        "packed": 90,
+        "fulfilled": 70,
+        "backordered": 3,
+        "delayed": 1
+      },
+      "measured": {
+        "orders-fulfilled": 70,
+        "delayed-orders": 1
+      }
+    },
+    {
+      "id": "aisle-cleared",
+      "title": {
+        "composed": "A later robot clears the aisle",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "teaches": "evidence",
+      "seconds": 13,
+      "clock": "Mon 16:20",
+      "steps": {
+        "at": 0.8,
+        "edges": [
+          [
+            "pick-report"
+          ],
+          [
+            "pack-report"
+          ],
+          [
+            "handoff-confirm"
+          ],
+          [
+            "order-count"
+          ]
+        ]
+      },
+      "blocking": {
+        "robot-4": "robot-4-at-packing-a"
+      },
+      "walkAt": 0.4,
+      "actions": [
+        {
+          "who": "robot-4",
+          "action": "run",
+          "at": 3.55
+        },
+        {
+          "who": "jorge",
+          "action": "run",
+          "at": 1.3
+        },
+        {
+          "who": "robot-7",
+          "action": "fault",
+          "at": 1.6
+        }
+      ],
+      "shot": {
+        "frame": [
+          "robot-4",
+          "shelves",
+          "packing-a",
+          "robot-7",
+          "ops-dashboard"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "priya",
+          "at": 0.8,
+          "text": {
+            "composed": "AMR-04 cleared aisle 4 and picked up O-1043. Handoff confirmed at 16:20.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "maya",
+          "at": 6.26,
+          "text": {
+            "composed": "That's the delayed close, then. Not fulfilled on time — late.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.7
+      },
+      "conditions": [
+        "accepted-not-fulfilled"
+      ],
+      "record": "missed",
+      "tally": {
+        "accepted": 100,
+        "reserved": 97,
+        "picked": 94,
+        "packed": 92,
+        "fulfilled": 71,
+        "backordered": 3,
+        "delayed": 1
+      },
+      "measured": {
+        "orders-fulfilled": 71,
+        "delayed-orders": 1,
+        "shipping-confirmations": 71
+      }
+    },
+    {
+      "id": "ship-and-confirm",
+      "title": {
+        "composed": "Parcels ride the belt to the dock",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "teaches": "realization",
+      "seconds": 27,
+      "clock": "Mon 12:20",
+      "steps": {
+        "at": 0.8,
+        "edges": [
+          [
+            "label-report"
+          ],
+          [
+            "pack-report"
+          ],
+          [
+            "handoff-confirm"
+          ],
+          [
+            "ship-notice"
+          ],
+          [
+            "provider-confirm"
+          ],
+          [
+            "order-count"
+          ]
+        ]
+      },
+      "blocking": {
+        "packed-parcel": "packed-parcel-at-loading-docks",
+        "derek": "derek-at-loading-docks",
+        "truck-1": "truck-1-at-loading-docks",
+        "truck-2": "truck-2-at-loading-docks"
+      },
+      "walkAt": 0.4,
+      "actions": [
+        {
+          "who": "derek",
+          "action": "run",
+          "at": 1
+        },
+        {
+          "who": "conveyor-line-a",
+          "action": "run",
+          "at": 1.3
+        },
+        {
+          "who": "truck-1",
+          "action": "run",
+          "at": 1.7
+        },
+        {
+          "who": "truck-2",
+          "action": "run",
+          "at": 2
+        },
+        {
+          "who": "lena",
+          "action": "run",
+          "at": 2.2
+        }
+      ],
+      "shot": {
+        "frame": [
+          "packing-a",
+          "packing-b",
+          "conveyors",
+          "loading-docks",
+          "truck-1",
+          "truck-2",
+          "shipping-provider"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "derek",
+          "at": 0.8,
+          "text": {
+            "composed": "Truck 1 at door 3, Truck 2 at door 2. Both open, loading both.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "derek",
+          "at": 7.02,
+          "text": {
+            "composed": "Door 3 handoff scanned. Carrier has it.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "derek",
+          "at": 10.58,
+          "text": {
+            "composed": "Door 2 handoff scanned. Truck 2 is loaded and pulling out.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "derek",
+          "at": 15.66,
+          "text": {
+            "composed": "Truck 1 is loaded and pulling out of door 3.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "lena",
+          "at": 20.36,
+          "text": {
+            "composed": "O-1043 is boxed and labelled — it's on the belt now.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.45
+      },
+      "conditions": [
+        "accepted-not-fulfilled"
+      ],
+      "tally": {
+        "accepted": 100,
+        "reserved": 97,
+        "picked": 94,
+        "packed": 90,
+        "fulfilled": 72,
+        "backordered": 3,
+        "delayed": 1
+      },
+      "measured": {
+        "orders-fulfilled": 72,
+        "processing-time": 214,
+        "shipping-confirmations": 72
+      }
+    },
+    {
+      "id": "final-dashboard",
+      "title": {
+        "composed": "The live operations dashboard",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "teaches": "evidence",
+      "seconds": 41.5,
+      "clock": "Mon 16:30",
+      "steps": {
+        "at": 0.8,
+        "edges": [
+          [
+            "provider-confirm"
+          ],
+          [
+            "final-results"
+          ],
+          [
+            "order-count"
+          ],
+          [
+            "stock-confirm"
+          ],
+          [
+            "order-count"
+          ]
+        ]
+      },
+      "blocking": {
+        "maya": "maya-at-ops-dashboard"
+      },
+      "walkAt": 0.4,
+      "actions": [
+        {
+          "who": "maya",
+          "action": "run",
+          "at": 1
+        },
+        {
+          "who": "priya",
+          "action": "run",
+          "at": 1.3
+        },
+        {
+          "who": "derek",
+          "action": "run",
+          "at": 1.6
+        },
+        {
+          "who": "lena",
+          "action": "run",
+          "at": 1.9
+        }
+      ],
+      "shot": {
+        "frame": [
+          "maya",
+          "ops-dashboard",
+          "shipping-provider",
+          "wms",
+          "inventory-db",
+          "control-room"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "at": 0.8,
+          "text": {
+            "composed": "By the close, 94 orders have a confirmed handoff — the 72 from the 12:20 truck load plus 22 more confirmed through the afternoon.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "narrator",
+          "at": 10.82,
+          "text": {
+            "composed": "Three orders are out of stock, including O-1045, which never got an allocation and stays unresolved. One — O-1043 — closes late at 16:20 on the delayed path. Two are still unresolved.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "maya",
+          "at": 23.88,
+          "text": {
+            "composed": "Let me take this in the control room. Ninety-four shipped with proof of handoff. The other six I will not count as fulfilled.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "priya",
+          "at": 33.52,
+          "text": {
+            "composed": "Inventory accuracy is 99.2. Processing time is 505 minutes. Unresolved count is on the board.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.45
+      },
+      "conditions": [
+        "accepted-not-fulfilled"
+      ],
+      "tally": {
+        "accepted": 100,
+        "reserved": 97,
+        "picked": 96,
+        "packed": 94,
+        "fulfilled": 94,
+        "backordered": 3,
+        "delayed": 1
+      },
+      "measured": {
+        "orders-fulfilled": 94,
+        "delayed-orders": 1,
+        "inventory-accuracy": 99.2,
+        "processing-time": 505,
+        "shipping-confirmations": 94
+      },
+      "card": "sli"
+    },
+    {
+      "id": "o-1045-closes",
+      "title": {
+        "composed": "O-1045 is filed out of stock",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "teaches": "evidence",
+      "seconds": 20,
+      "clock": "Mon 16:45",
+      "steps": {
+        "at": 0.8,
+        "edges": [
+          [
+            "stock-check"
+          ],
+          [
+            "order-count"
+          ],
+          [
+            "order-count"
+          ]
+        ]
+      },
+      "actions": [
+        {
+          "who": "priya",
+          "action": "run",
+          "at": 1
+        },
+        {
+          "who": "maya",
+          "action": "run",
+          "at": 1.3
+        }
+      ],
+      "shot": {
+        "frame": [
+          "priya",
+          "wms",
+          "inventory-db",
+          "ops-dashboard",
+          "maya"
+        ],
+        "view": "two"
+      },
+      "lines": [
+        {
+          "speaker": "priya",
+          "at": 0.8,
+          "text": {
+            "composed": "O-1045 never got an allocation. It's an out-of-stock order, not a shipping one.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "priya",
+          "at": 6.64,
+          "text": {
+            "composed": "Filed it against the exception list with the shelf count as evidence.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        },
+        {
+          "speaker": "maya",
+          "at": 12.1,
+          "text": {
+            "composed": "Then it ships when we restock. Hold it as out of stock, not fulfilled.",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          }
+        }
+      ],
+      "sound": {
+        "intensity": 0.45
+      },
+      "conditions": [
+        "accepted-not-fulfilled"
+      ],
+      "tally": {
+        "accepted": 100,
+        "reserved": 97,
+        "picked": 96,
+        "packed": 94,
+        "fulfilled": 94,
+        "backordered": 3,
+        "delayed": 1
+      },
+      "measured": {
+        "orders-fulfilled": 94,
+        "delayed-orders": 1,
+        "inventory-accuracy": 99.2,
+        "processing-time": 505,
+        "shipping-confirmations": 94
+      },
+      "card": "debrief"
+    }
+  ],
+  "cards": {
+    "sli": {
+      "title": {
+        "composed": "Genuinely fulfilled orders",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "top": {
+        "composed": "Orders with verified allocation, successful pick and pack, and confirmed carrier handoff",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "bottom": {
+        "composed": "All 100 accepted customer orders",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "policy": {
+        "composed": "An accepted order is not a fulfilled order until the carrier handoff is confirmed.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "from": [
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/3/lessons/0/stages/1/parts/0/text"
+        },
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/3/lessons/0/stages/3/parts/2/expected/0"
+        },
+        {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/6/conditions/4/observable"
+        }
+      ]
+    },
+    "debrief": {
+      "title": {
+        "composed": "What the dashboard proved",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "demonstrate": {
+        "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+        "pointer": "/sections/3/lessons/0/stages/5/parts/1/text"
+      },
+      "proof": [
+        {
+          "name": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/7/obligations/0/name"
+          },
+          "text": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/7/obligations/0/text"
+          }
+        },
+        {
+          "name": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/7/obligations/1/name"
+          },
+          "text": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/7/obligations/1/text"
+          }
+        },
+        {
+          "name": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/7/obligations/2/name"
+          },
+          "text": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/7/obligations/2/text"
+          }
+        }
+      ],
+      "next": {
+        "lesson": "R01.2",
+        "title": {
+          "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+          "pointer": "/sections/3/lessons/1/title"
+        },
+        "says": {
+          "composed": "Next episode decides whether the three out-of-stock orders, O-1045 among them, get restocked and released or cancelled.",
+          "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+        }
+      }
+    }
+  },
+  "decisions": [
+    {
+      "id": "recover-robot",
+      "asks": {
+        "composed": "A robot has broken down in an aisle while carrying an urgent order. What should the warehouse manager do?",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "exercise": {
+        "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+        "pointer": "/sections/3/lessons/0/stages/3/parts/2/name"
+      },
+      "prompt": {
+        "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+        "pointer": "/sections/3/lessons/0/stages/3/parts/2/prompt"
+      },
+      "chosen": "use-another-robot",
+      "options": [
+        {
+          "id": "use-another-robot",
+          "says": {
+            "composed": "Assign another robot",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          },
+          "holds": true,
+          "because": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/0/stages/1/parts/0/text"
+          },
+          "shows": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/0/stages/4/parts/0/evidence"
+          },
+          "plays": [
+            "another-robot-fixes"
+          ],
+          "flow": [
+            "story"
+          ],
+          "condition": "inside-deadline"
+        },
+        {
+          "id": "send-a-person",
+          "says": {
+            "composed": "Send a human worker",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          },
+          "holds": false,
+          "because": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/0/stages/1/parts/0/text"
+          },
+          "shows": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/0/stages/4/parts/0/evidence"
+          },
+          "plays": [
+            "human-retrieves"
+          ],
+          "flow": [
+            "choice-2"
+          ],
+          "condition": "inside-deadline"
+        },
+        {
+          "id": "delay-the-order",
+          "says": {
+            "composed": "Delay the order",
+            "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+          },
+          "holds": false,
+          "because": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/3/lessons/0/stages/1/parts/0/text"
+          },
+          "shows": {
+            "from": "src/content/workbench-learning-modules/reliability-performance-r01.json",
+            "pointer": "/sections/6/conditions/3/observable"
+          },
+          "plays": [
+            "order-waits",
+            "aisle-cleared"
+          ],
+          "flow": [
+            "choice-3"
+          ],
+          "condition": "fast-ack-slow-result"
+        }
+      ]
+    }
+  ],
+  "simulation": {
+    "inject": [
+      "inside-deadline",
+      "fast-ack-slow-result"
+    ],
+    "observe": [],
+    "baseline": {
+      "composed": "With no breakdown, all 97 stocked orders are picked, packed and confirmed by the carrier inside their deadlines.",
+      "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+    },
+    "requests": [
+      {
+        "id": "o-1043",
+        "label": {
+          "composed": "Order O-1043",
+          "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+        },
+        "admitted": "accepted",
+        "received": "Mon 08:05",
+        "deadline": "Mon 14:00",
+        "reconciled": {
+          "none": "Mon 12:40",
+          "inside-deadline": "Mon 12:40",
+          "fast-ack-slow-result": "Mon 16:20"
+        }
+      },
+      {
+        "id": "o-1044",
+        "label": {
+          "composed": "Order O-1044",
+          "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+        },
+        "admitted": "accepted",
+        "received": "Mon 08:06",
+        "deadline": "Mon 14:00",
+        "reconciled": {
+          "none": "Mon 12:15",
+          "inside-deadline": "Mon 12:15",
+          "fast-ack-slow-result": "Mon 12:15"
+        }
+      },
+      {
+        "id": "o-1045",
+        "label": {
+          "composed": "Order O-1045",
+          "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+        },
+        "admitted": "accepted",
+        "received": "Mon 08:06",
+        "deadline": "Mon 14:00",
+        "reconciled": {
+          "none": null,
+          "inside-deadline": null,
+          "fast-ack-slow-result": null
+        }
+      }
+    ],
+    "clock": [
+      "Mon 08:05",
+      "Mon 08:12",
+      "Mon 08:28",
+      "Mon 08:35",
+      "Mon 09:30",
+      "Mon 10:10",
+      "Mon 11:05",
+      "Mon 12:40",
+      "Mon 12:55",
+      "Mon 14:00",
+      "Mon 16:30",
+      "Mon 16:45"
+    ]
+  },
+  "playback": {
+    "kinds": {
+      "received": [
+        [
+          "order-feed"
+        ]
+      ],
+      "accepted": [
+        [
+          "order-count"
+        ]
+      ],
+      "acknowledged": [
+        [
+          "handoff-confirm"
+        ]
+      ],
+      "refused": [
+        [
+          "order-feed"
+        ]
+      ],
+      "reconciled": [
+        [
+          "final-results"
+        ]
+      ],
+      "judged": [
+        [
+          "order-count"
+        ]
+      ]
+    }
+  },
+  "population": {
+    "size": 100,
+    "label": {
+      "from": "design-discussion.md",
+      "quote": "customer orders"
+    },
+    "measures": [
+      {
+        "id": "orders-fulfilled",
+        "label": {
+          "composed": "Orders fulfilled",
+          "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+        },
+        "unit": "count"
+      },
+      {
+        "id": "delayed-orders",
+        "label": {
+          "composed": "Delayed orders",
+          "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+        },
+        "unit": "count"
+      },
+      {
+        "id": "inventory-accuracy",
+        "label": {
+          "composed": "Inventory accuracy",
+          "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+        },
+        "unit": "percent"
+      },
+      {
+        "id": "processing-time",
+        "label": {
+          "composed": "Processing time",
+          "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+        },
+        "unit": "minutes"
+      },
+      {
+        "id": "shipping-confirmations",
+        "label": {
+          "composed": "Actual shipping confirmations",
+          "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+        },
+        "unit": "count"
+      }
+    ],
+    "stages": [
+      {
+        "id": "accepted",
+        "label": {
+          "composed": "Accepted",
+          "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+        },
+        "kind": "accepted"
+      },
+      {
+        "id": "reserved",
+        "label": {
+          "composed": "Inventory reserved",
+          "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+        },
+        "kind": "progress"
+      },
+      {
+        "id": "picked",
+        "label": {
+          "composed": "Picked by robot",
+          "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+        },
+        "kind": "progress"
+      },
+      {
+        "id": "packed",
+        "label": {
+          "composed": "Packed and labelled",
+          "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+        },
+        "kind": "progress"
+      },
+      {
+        "id": "fulfilled",
+        "label": {
+          "composed": "Fulfilled with handoff confirmed",
+          "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+        },
+        "kind": "fulfilled"
+      },
+      {
+        "id": "backordered",
+        "label": {
+          "composed": "Out of stock",
+          "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+        },
+        "kind": "exception"
+      },
+      {
+        "id": "delayed",
+        "label": {
+          "composed": "Delayed",
+          "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+        },
+        "kind": "exception"
+      }
+    ]
+  },
+  "words": {
+    "training": {
+      "role": {
+        "composed": "You are Maya",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    "record": {
+      "request": {
+        "composed": "Order",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    }
+  },
+  "draws": {
+    "training": {
+      "composed": "The learner walks the floor, orbits the camera, clicks machines and systems to see their state, pauses at the breakdown, picks a recovery and replays the run.",
+      "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+    },
+    "tabletop": {
+      "composed": "A floor mat with shelf, both packing station, conveyor and both dock door cards; robot, forklift and two truck tokens; order tokens on the accepted, reserved, picked, packed, fulfilled, backordered and delayed tracks; a fault card.",
+      "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+    }
+  },
+  "film": {
+    "file": "warehouse-that-thinks.mp4"
+  }
+}

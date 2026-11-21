@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-scene-candidate/v1.json",
+  "$comment": "The runtime validates graph references, checks the node-to-object bijection, lints the layout and applies the Spatial view byte budget before rendering.",
+  "title": "Learning Studio scene candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "graph",
+    "objects",
+    "invariant",
+    "stages",
+    "assumptions",
+    "evidenceQuestion"
+  ],
+  "properties": {
+    "graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "groups",
+        "nodes",
+        "edges",
+        "flows"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/properties/id"
+        },
+        "title": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/properties/title"
+        },
+        "subtitle": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/properties/subtitle"
+        },
+        "description": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/properties/description"
+        },
+        "groups": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/properties/groups"
+        },
+        "nodes": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/properties/nodes"
+        },
+        "edges": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/properties/edges"
+        },
+        "notes": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/properties/notes"
+        },
+        "flows": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/properties/flows"
+        }
+      }
+    },
+    "objects": {
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json#/properties/objects"
+    },
+    "invariant": {
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/$defs/text"
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "prefixItems": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "text"
+          ],
+          "properties": {
+            "label": {
+              "const": "Business promise"
+            },
+            "text": {
+              "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/$defs/text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "text"
+          ],
+          "properties": {
+            "label": {
+              "const": "Boundary contract"
+            },
+            "text": {
+              "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/$defs/text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "text"
+          ],
+          "properties": {
+            "label": {
+              "const": "Scenario composition"
+            },
+            "text": {
+              "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/$defs/text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "text"
+          ],
+          "properties": {
+            "label": {
+              "const": "Evidence and verification"
+            },
+            "text": {
+              "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/$defs/text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "text"
+          ],
+          "properties": {
+            "label": {
+              "const": "Execution realization"
+            },
+            "text": {
+              "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/$defs/text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "text"
+          ],
+          "properties": {
+            "label": {
+              "const": "Observation and evolution"
+            },
+            "text": {
+              "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/$defs/text"
+            }
+          }
+        }
+      ]
+    },
+    "assumptions": {
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/$defs/text"
+      }
+    },
+    "evidenceQuestion": {
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/$defs/text"
+    }
+  },
+  "description": "An illustrative Learning Studio scene proposed by a qualified run. The submitted objective and retained run supply provenance. The graph and its typed objects draw the same scene in Flat and Spatial."
+}

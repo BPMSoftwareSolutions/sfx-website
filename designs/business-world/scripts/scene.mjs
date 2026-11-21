@@ -1,4 +1,5 @@
-// One scene of the business world in 3D: writes designs/business-world/scene.html from the design's data.
+// One scene of the business world in 3D: writes designs/business-world/scene.html from the design's data (the first episode's; another
+// episode's is scene-<episode>.html, with BW_EPISODE=<episode>).
 //
 //   node designs/business-world/scripts/scene.mjs
 //
@@ -63,7 +64,7 @@ ${people.map((c) => `        <span class="bw-pill bw-pill-cast" data-bw-label="c
         ${step('previous', 'step-back', SP.previous)}<button type="button" class="wb-icon-btn bw-tool" data-bw-step="play" aria-pressed="false" aria-label="${esc(SP.play)}" title="${esc(SP.play)}">${str(icon('play', 'wb-i-sm bw-when-off'))}${str(icon('pause', 'wb-i-sm bw-when-on'))}</button>${step('next', 'step-fwd', SP.next)}${step('restart', 'restart', words.player.restart)}
         <span class="bw-sep" aria-hidden="true"></span>
         ${toggle('captions', 'statement', words.player.captions, W.stage.captions.shown)}${toggle('voice', 'mic', words.player.voice, W.stage.voice.shown)}
-        <a class="wb-icon-btn bw-tool" data-bw-download-film href="${W.film.workdir}/${W.film.export.file}" download aria-label="${esc(words.broadcast.download)}" title="${esc(words.broadcast.download)}">${str(icon('download', 'wb-i-sm'))}</a>
+        <a class="wb-icon-btn bw-tool" data-bw-download-film href="${W.film.workdir}/${W.filmFile}" download aria-label="${esc(words.broadcast.download)}" title="${esc(words.broadcast.download)}">${str(icon('download', 'wb-i-sm'))}</a>
       </div>
       <div class="bw-hud" aria-live="polite">
         <b data-bw-beat></b>
@@ -79,12 +80,13 @@ ${people.map((c) => `        <span class="bw-pill bw-pill-cast" data-bw-label="c
 </main>
 <script src="../../public/js/spatial-engine.js"></script>
 <script src="scripts/stage.js"></script>
-<script src="screens/world-data-episode.js"></script>
+<script src="${W.screens}/world-data-episode.js"></script>
 <script src="scripts/story.js"></script>
 <script src="scripts/voice.js"></script>
 <script src="scripts/scene.js"></script>
 </body>
 </html>
 `;
-writeFileSync(join(DESIGN, 'scene.html'), page);
-console.log(`wrote designs/business-world/scene.html: ${nodes.length} node labels, ${people.length} cast, ${E.scene.places.length} places`);
+const file = W.episode === W.episodes[0] ? 'scene.html' : `scene-${W.episode.id}.html`;
+writeFileSync(join(DESIGN, file), page);
+console.log(`wrote designs/business-world/${file}: ${nodes.length} node labels, ${people.length} cast, ${E.scene.places.length} places`);

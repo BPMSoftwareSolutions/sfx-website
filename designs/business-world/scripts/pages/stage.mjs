@@ -7,7 +7,7 @@
 // Every word comes from the world (shared.mjs B): data/words.json, the episode, the editions, the cast. Every control a script uses has a
 // data-bw-* attribute, listed in HOOKS.md. Each page reads without scripts: the beats, the transcript, the six parts, the record and the
 // conditions are text; a decision's feedback is a <details>.
-import { B, S, WORDS, beatList, conditionsPanel, crumbs, decidedClock, editionBar, editionOf, elementsPanel, figure, fill, html, icon, learningCopy, nodeLabel, onStage, pageHead, raw, recordPanel, requestLabel, stateWord, transcript, truthStrip, view } from './shared.mjs';
+import { B, S, WORDS, beatList, beatOf, conditionsPanel, crumbs, decidedClock, editionBar, editionOf, elementsPanel, figure, fill, html, icon, learningCopy, nodeLabel, onStage, opsPanel, pageHead, raw, recordPanel, requestLabel, stateWord, transcript, truthStrip, view } from './shared.mjs';
 
 export const STAGE_PAGES = ['episode', 'live', 'playback', 'simulation', 'training', 'broadcast'];
 
@@ -48,7 +48,7 @@ function training() {
       <p class="bw-exercise"><b>${T.exercise}</b> ${d.exercise}${d.prompt !== d.asks ? html`<span class="bw-prompt"> ${d.prompt}</span>` : ''}</p>
       ${d.options.map((o) => html`<div class="bw-option" data-bw-option="${o.id}" data-bw-holds="${o.holds ? 'true' : 'false'}">
         <label class="bw-choice"><input type="radio" name="${d.id}" value="${o.id}" data-bw-choose><span>${o.says}</span></label>
-        <details class="bw-feedback" data-bw-feedback><summary>${T.because}</summary><p class="bw-verdict" data-bw-verdict="${o.holds ? 'holds' : 'does-not-hold'}">${o.holds ? T.holds : T.doesNotHold}</p><dl class="bw-pairs"><dt>${T.because}</dt><dd>${o.because}</dd><dt>${T.shows}</dt><dd>${o.shows}</dd></dl></details>
+        <details class="bw-feedback" data-bw-feedback><summary>${T.because}</summary><p class="bw-verdict" data-bw-verdict="${o.holds ? 'holds' : 'does-not-hold'}">${o.holds ? T.holds : T.doesNotHold}</p><dl class="bw-pairs"><dt>${T.because}</dt><dd>${o.because}</dd><dt>${T.shows}</dt><dd>${o.shows}</dd>${o.plays ? html`<dt>${WORDS.branch.then}</dt><dd data-bw-then>${o.plays.map((id) => beatOf(id).title).join(' · ')}</dd>` : ''}</dl></details>
       </div>`)}
     </fieldset>`)}
     <p class="bw-actions"><button type="button" class="wb-btn wb-btn-primary" data-bw-continue>${T.continue}</button><button type="button" class="wb-btn wb-btn-ghost" data-bw-retry>${T.tryAgain}</button></p>
@@ -133,6 +133,7 @@ export function stagePage(page) {
     ${editionBar(page)}
     ${truthStrip(page)}
     ${main}
+    ${opsPanel()}
     ${extra}
     <div class="bw-grid">${beatList()}${onStage()}</div>
     <div class="bw-grid">${recordPanel(asOf)}${conditionsPanel()}</div>

@@ -172,7 +172,8 @@
     "circuitHead": "Its circuit",
     "circuitSays": "{n} operations, in the order its declaration holds them. Its board draws each one small, as the machine of its port.",
     "circuitNone": "Its circuit has not been read.",
-    "callsWord": "calls"
+    "callsWord": "calls",
+    "triggerHeld": "When it is held"
   },
   "world": {
     "metre": 2.4
@@ -215,7 +216,8 @@
       "zoomMin": 0.3,
       "zoomMax": 8
     },
-    "enterMs": 700
+    "enterMs": 700,
+    "followMs": 900
   },
   "nest": {
     "step": 0.3,
@@ -476,6 +478,13 @@
           0.1,
           0.1
         ]
+      },
+      "publishes": {
+        "label": "Publishes into the estate",
+        "color": "ok",
+        "width": 2,
+        "opacity": 0.85,
+        "dash": null
       }
     }
   },
@@ -522,6 +531,16 @@
         "label": "Refused",
         "color": "slate",
         "glow": 0.25
+      },
+      "held": {
+        "label": "Held after failed verification",
+        "color": "orchid",
+        "glow": 0.85
+      },
+      "blocked": {
+        "label": "Blocked by a held provider",
+        "color": "blue",
+        "glow": 0.4
       }
     },
     "exchange": "running"
@@ -768,7 +787,8 @@
     "connect": "run",
     "failure": "fault",
     "uncertain": "fault",
-    "refused": "fault"
+    "refused": "fault",
+    "held": "fault"
   },
   "cascade": {
     "stagger": 0.12

@@ -1,0 +1,613 @@
+{
+  "$schema": "../../contracts/estate-record.schema.json",
+  "id": "capability-estate",
+  "description": "Show a 3D capability estate with four capabilities connected through visible input/output ports, binding slots, and execution paths.\n\nCapability A depends on Capability B through an authorized provider binding. Capability B fails verification and enters a HELD state. Animate how this prevents Capability A's dependent path from progressing.\n\nMeanwhile, Capability C invokes Capability D through an independent, valid binding. Animate their execution operations, data flowing through connected ports, successful verification, and publication into the main estate.\n\nShow the 3D physical objects, glowi",
+  "compose": {
+    "run": "540ae0f7-3182-13b7-f7f1-f61e3b19718d",
+    "provider": "deepseek/deepseek-flash",
+    "model": "deepseek-flash",
+    "planDigest": "sha256:ce77e6a63a422b1f193d8c76368d2c072f9857040fcf3b40812c8cbdb312c7ef",
+    "usage": {
+      "inputTokens": 1329,
+      "outputTokens": 938,
+      "cachedInputTokens": 0
+    }
+  },
+  "plan": {
+    "title": "A 3D estate of four bound capabilities",
+    "about": "Capability A waits on Capability B, which is held at verification; Capability C and Capability D run independently, verify and publish into the estate.",
+    "estate": {
+      "name": "Main Estate",
+      "operations": [
+        {
+          "id": "admit",
+          "label": "Admit",
+          "does": "Admits a capability into the estate"
+        },
+        {
+          "id": "record",
+          "label": "Record",
+          "does": "Records the outcome of a capability run"
+        },
+        {
+          "id": "publish",
+          "label": "Publish",
+          "does": "Publishes a verified capability into the estate"
+        }
+      ]
+    },
+    "capabilities": [
+      {
+        "id": "a",
+        "name": "Capability A",
+        "does": "Consumes an authorized provider outcome and runs its dependent path onward.",
+        "operations": [
+          {
+            "id": "receive",
+            "label": "Receive input",
+            "does": "Receives the authorized provider outcome through its input port"
+          },
+          {
+            "id": "execute",
+            "label": "Execute",
+            "does": "Runs the dependent path on the received outcome"
+          },
+          {
+            "id": "emit",
+            "label": "Emit output",
+            "does": "Emits the result of the dependent path"
+          }
+        ],
+        "answers": [
+          "COMPLETED",
+          "BLOCKED"
+        ]
+      },
+      {
+        "id": "b",
+        "name": "Capability B",
+        "does": "Provides an outcome to Capability A and must pass verification before it is released.",
+        "operations": [
+          {
+            "id": "invoke",
+            "label": "Invoke",
+            "does": "Invokes the verification step on its computed outcome"
+          },
+          {
+            "id": "verify",
+            "label": "Verify",
+            "does": "Verifies the outcome against the expected result"
+          },
+          {
+            "id": "release",
+            "label": "Release",
+            "does": "Releases the verified outcome to the authorized binding"
+          }
+        ],
+        "answers": [
+          "VERIFIED",
+          "NOT_VERIFIED",
+          "HELD"
+        ]
+      },
+      {
+        "id": "c",
+        "name": "Capability C",
+        "does": "Invokes Capability D over an independent binding and publishes the verified result.",
+        "operations": [
+          {
+            "id": "invoke",
+            "label": "Invoke D",
+            "does": "Invokes Capability D through the binding"
+          },
+          {
+            "id": "receive",
+            "label": "Receive data",
+            "does": "Receives data flowing back through the connected ports"
+          },
+          {
+            "id": "verify",
+            "label": "Verify",
+            "does": "Verifies the returned data before publication"
+          },
+          {
+            "id": "publish",
+            "label": "Publish",
+            "does": "Publishes the verified capability into the estate"
+          }
+        ],
+        "answers": [
+          "PUBLISHED",
+          "HELD"
+        ]
+      },
+      {
+        "id": "d",
+        "name": "Capability D",
+        "does": "Executes on request from Capability C and returns its data through the binding.",
+        "operations": [
+          {
+            "id": "execute",
+            "label": "Execute",
+            "does": "Executes its operation on the invoked request"
+          },
+          {
+            "id": "emit",
+            "label": "Emit data",
+            "does": "Emits data through its output port to Capability C"
+          }
+        ],
+        "answers": [
+          "COMPLETED",
+          "FAILED"
+        ]
+      }
+    ],
+    "bindings": [
+      {
+        "id": "b-to-a",
+        "provider": "b",
+        "consumer": "a",
+        "label": "authorized provider binding"
+      },
+      {
+        "id": "d-to-c",
+        "provider": "d",
+        "consumer": "c",
+        "label": "independent valid binding"
+      }
+    ],
+    "stories": [
+      {
+        "id": "held-path",
+        "label": "Capability A waits on held Capability B",
+        "steps": [
+          {
+            "at": "estate",
+            "says": "The estate admits Capability A and Capability B with their ports and binding slot."
+          },
+          {
+            "at": "b:invoke",
+            "says": "Capability B is invoked and computes an outcome for verification."
+          },
+          {
+            "at": "b:verify",
+            "says": "Capability B fails verification and enters a HELD state."
+          },
+          {
+            "at": "a:receive",
+            "says": "Through the authorized provider binding, Capability A cannot progress because B is HELD, and the story ends."
+          }
+        ]
+      },
+      {
+        "id": "independent-path",
+        "label": "Capability C invokes, verifies and publishes D",
+        "steps": [
+          {
+            "at": "estate",
+            "says": "The estate admits Capability C and Capability D as an independent line of work."
+          },
+          {
+            "at": "c:invoke",
+            "says": "Capability C invokes Capability D over the valid binding."
+          },
+          {
+            "at": "d:execute",
+            "says": "Capability D executes its operation on the invoked request."
+          },
+          {
+            "at": "d:emit",
+            "says": "Capability D emits data through its connected output port."
+          },
+          {
+            "at": "c:receive",
+            "says": "Data flows through the connected ports back into Capability C."
+          },
+          {
+            "at": "c:verify",
+            "says": "Capability C verifies the returned data successfully."
+          },
+          {
+            "at": "c:publish",
+            "says": "Capability C publishes the verified capability."
+          },
+          {
+            "at": "estate",
+            "says": "The published capability lands in the main estate."
+          }
+        ]
+      }
+    ]
+  },
+  "type": {
+    "run": "de657ce0-ceb7-fb74-8518-f6635a180a4f",
+    "model": "jev-1.14.0",
+    "requestDigest": "sha256:4f3f17cd63d0150319e7049608e01a301ebce2d431f0103489614b5608f9d504",
+    "usage": {
+      "input_tokens": 23020,
+      "output_tokens": 8575
+    }
+  },
+  "answers": {
+    "stated:b-to-a": {
+      "type": "noul",
+      "noul": 0.97
+    },
+    "wire:b-to-a": {
+      "type": "choice",
+      "choice": "holds",
+      "confidence": 0.8,
+      "probabilities": {
+        "holds": 0.85,
+        "not-published": 0.1,
+        "does-not-hold": 0.04,
+        "unchecked": 0.01
+      }
+    },
+    "call:b-to-a": {
+      "type": "choice",
+      "choice": "scenario-child",
+      "confidence": 0.4,
+      "probabilities": {
+        "scenario-child": 0.6,
+        "port-mechanic": 0.39,
+        "request-named": 0.01
+      }
+    },
+    "stated:d-to-c": {
+      "type": "noul",
+      "noul": 0.98
+    },
+    "wire:d-to-c": {
+      "type": "choice",
+      "choice": "holds",
+      "confidence": 0.97,
+      "probabilities": {
+        "holds": 0.98,
+        "not-published": 0.02,
+        "does-not-hold": 0,
+        "unchecked": 0
+      }
+    },
+    "call:d-to-c": {
+      "type": "choice",
+      "choice": "scenario-child",
+      "confidence": 0.77,
+      "probabilities": {
+        "scenario-child": 0.85,
+        "request-named": 0.08,
+        "port-mechanic": 0.07
+      }
+    },
+    "ends:a": {
+      "type": "choice",
+      "choice": "blocked",
+      "confidence": 1,
+      "probabilities": {
+        "blocked": 1,
+        "success": 0,
+        "failure": 0,
+        "held": 0,
+        "refused": 0
+      }
+    },
+    "stops:a": {
+      "type": "choice",
+      "choice": "receive",
+      "confidence": 0.97,
+      "probabilities": {
+        "receive": 0.98,
+        "execute": 0.01,
+        "LAST": 0.01,
+        "emit": 0
+      }
+    },
+    "returns:a": {
+      "type": "choice",
+      "choice": "BLOCKED",
+      "confidence": 1,
+      "probabilities": {
+        "BLOCKED": 1,
+        "COMPLETED": 0
+      }
+    },
+    "publish:a": {
+      "type": "noul",
+      "noul": 0.04
+    },
+    "machine:a:receive": {
+      "type": "choice",
+      "choice": "sda-node-consumer-runtime.v1",
+      "confidence": 0.32,
+      "probabilities": {
+        "sda-node-consumer-runtime.v1": 0.35,
+        "sda-governed-external-root-consumer-projection-port.v1": 0.15,
+        "sda-projected-capability-invocation-port.v2": 0.09,
+        "sfx-estate-run-statement-port.v1": 0.09,
+        "sda-governed-tooling-binding-transaction-port.v1": 0.09
+      }
+    },
+    "machine:a:execute": {
+      "type": "choice",
+      "choice": "sda-node-consumer-runtime.v1",
+      "confidence": 0.56,
+      "probabilities": {
+        "sda-node-consumer-runtime.v1": 0.58,
+        "sfx-estate-run-statement-port.v1": 0.1,
+        "sda-governed-external-root-projected-application-execution-port.v1": 0.08,
+        "generic-capability-invocation.v1": 0.07,
+        "sfx-sqlserver-execute-port.v1": 0.06
+      }
+    },
+    "machine:a:emit": {
+      "type": "choice",
+      "choice": "sda-node-consumer-runtime.v1",
+      "confidence": 0.4,
+      "probabilities": {
+        "sda-node-consumer-runtime.v1": 0.42,
+        "sfx-estate-run-statement-port.v1": 0.17,
+        "sda-projected-capability-invocation-port.v2": 0.09,
+        "generic-capability-invocation.v1": 0.07,
+        "sda-governed-external-root-consumer-projection-port.v1": 0.05
+      }
+    },
+    "ends:b": {
+      "type": "choice",
+      "choice": "held",
+      "confidence": 1,
+      "probabilities": {
+        "held": 1,
+        "success": 0,
+        "failure": 0,
+        "blocked": 0,
+        "refused": 0
+      }
+    },
+    "stops:b": {
+      "type": "choice",
+      "choice": "verify",
+      "confidence": 0.95,
+      "probabilities": {
+        "verify": 0.96,
+        "release": 0.02,
+        "LAST": 0.02,
+        "invoke": 0
+      }
+    },
+    "returns:b": {
+      "type": "choice",
+      "choice": "HELD",
+      "confidence": 0.96,
+      "probabilities": {
+        "HELD": 0.97,
+        "NOT_VERIFIED": 0.03,
+        "VERIFIED": 0
+      }
+    },
+    "publish:b": {
+      "type": "noul",
+      "noul": 0.02
+    },
+    "machine:b:invoke": {
+      "type": "choice",
+      "choice": "generic-capability-invocation.v1",
+      "confidence": 0.58,
+      "probabilities": {
+        "generic-capability-invocation.v1": 0.6,
+        "sfx-estate-run-statement-port.v1": 0.12,
+        "sda-projected-capability-invocation-port.v2": 0.11,
+        "sda-node-consumer-runtime.v1": 0.07,
+        "sda-fixture-contract-validator.v1": 0.03
+      }
+    },
+    "machine:b:verify": {
+      "type": "choice",
+      "choice": "sda-fixture-contract-validator.v1",
+      "confidence": 0.2,
+      "probabilities": {
+        "sda-fixture-contract-validator.v1": 0.23,
+        "generic-capability-invocation.v1": 0.15,
+        "sfx-estate-run-statement-port.v1": 0.13,
+        "sda-scenario-semantic-carrier-evaluation-port.v1": 0.11,
+        "sda-proof-binding-evaluation-port.v1": 0.09
+      }
+    },
+    "machine:b:release": {
+      "type": "choice",
+      "choice": "sda-governed-tooling-binding-transaction-port.v1",
+      "confidence": 0.24,
+      "probabilities": {
+        "sda-governed-tooling-binding-transaction-port.v1": 0.27,
+        "sfx-estate-run-statement-port.v1": 0.22,
+        "sda-proof-binding-evaluation-port.v1": 0.1,
+        "generic-capability-invocation.v1": 0.08,
+        "sda-node-consumer-runtime.v1": 0.06
+      }
+    },
+    "ends:c": {
+      "type": "choice",
+      "choice": "success",
+      "confidence": 1,
+      "probabilities": {
+        "success": 1,
+        "failure": 0,
+        "held": 0,
+        "blocked": 0,
+        "refused": 0
+      }
+    },
+    "stops:c": {
+      "type": "choice",
+      "choice": "publish",
+      "confidence": 0.52,
+      "probabilities": {
+        "publish": 0.62,
+        "LAST": 0.37,
+        "verify": 0.01,
+        "invoke": 0,
+        "receive": 0
+      }
+    },
+    "returns:c": {
+      "type": "choice",
+      "choice": "PUBLISHED",
+      "confidence": 1,
+      "probabilities": {
+        "PUBLISHED": 1,
+        "HELD": 0
+      }
+    },
+    "publish:c": {
+      "type": "noul",
+      "noul": 0.97
+    },
+    "machine:c:invoke": {
+      "type": "choice",
+      "choice": "generic-capability-invocation.v1",
+      "confidence": 0.41,
+      "probabilities": {
+        "generic-capability-invocation.v1": 0.43,
+        "sda-projected-capability-invocation-port.v2": 0.39,
+        "sda-node-consumer-runtime.v1": 0.12,
+        "sda-governed-tooling-binding-transaction-port.v1": 0.04,
+        "sfx-estate-run-statement-port.v1": 0.02
+      }
+    },
+    "machine:c:receive": {
+      "type": "choice",
+      "choice": "sda-node-consumer-runtime.v1",
+      "confidence": 0.28,
+      "probabilities": {
+        "sda-node-consumer-runtime.v1": 0.31,
+        "sda-projected-capability-invocation-port.v2": 0.23,
+        "generic-capability-invocation.v1": 0.09,
+        "sda-governed-tooling-binding-transaction-port.v1": 0.09,
+        "sda-governed-external-root-consumer-projection-port.v1": 0.07
+      }
+    },
+    "machine:c:verify": {
+      "type": "choice",
+      "choice": "sda-node-consumer-runtime.v1",
+      "confidence": 0.25,
+      "probabilities": {
+        "sda-node-consumer-runtime.v1": 0.28,
+        "sda-scenario-semantic-carrier-validation-port.v1": 0.17,
+        "sda-fixture-contract-validator.v1": 0.13,
+        "sda-scenario-semantic-carrier-evaluation-port.v1": 0.11,
+        "sfx-estate-run-statement-port.v1": 0.08
+      }
+    },
+    "machine:c:publish": {
+      "type": "choice",
+      "choice": "sfx-estate-run-statement-port.v1",
+      "confidence": 0.71,
+      "probabilities": {
+        "sfx-estate-run-statement-port.v1": 0.72,
+        "sda-node-consumer-runtime.v1": 0.15,
+        "generic-capability-invocation.v1": 0.03,
+        "sda-projected-capability-invocation-port.v2": 0.02,
+        "sfx-estate-credential-port.v1": 0.02
+      }
+    },
+    "ends:d": {
+      "type": "choice",
+      "choice": "success",
+      "confidence": 1,
+      "probabilities": {
+        "success": 1,
+        "failure": 0,
+        "held": 0,
+        "blocked": 0,
+        "refused": 0
+      }
+    },
+    "stops:d": {
+      "type": "choice",
+      "choice": "emit",
+      "confidence": 0.44,
+      "probabilities": {
+        "emit": 0.63,
+        "LAST": 0.36,
+        "execute": 0.01
+      }
+    },
+    "returns:d": {
+      "type": "choice",
+      "choice": "COMPLETED",
+      "confidence": 1,
+      "probabilities": {
+        "COMPLETED": 1,
+        "FAILED": 0
+      }
+    },
+    "publish:d": {
+      "type": "noul",
+      "noul": 0.24
+    },
+    "machine:d:execute": {
+      "type": "choice",
+      "choice": "generic-capability-invocation.v1",
+      "confidence": 0.29,
+      "probabilities": {
+        "generic-capability-invocation.v1": 0.32,
+        "sfx-sqlserver-execute-port.v1": 0.21,
+        "sda-projected-capability-invocation-port.v2": 0.14,
+        "sda-governed-external-root-projected-application-execution-port.v1": 0.12,
+        "sda-node-consumer-runtime.v1": 0.09
+      }
+    },
+    "machine:d:emit": {
+      "type": "choice",
+      "choice": "sda-projected-capability-invocation-port.v2",
+      "confidence": 0.26,
+      "probabilities": {
+        "sda-projected-capability-invocation-port.v2": 0.29,
+        "sfx-estate-run-statement-port.v1": 0.14,
+        "generic-capability-invocation.v1": 0.13,
+        "sda-node-consumer-runtime.v1": 0.12,
+        "sda-governed-tooling-binding-transaction-port.v1": 0.09
+      }
+    },
+    "machine:estate:admit": {
+      "type": "choice",
+      "choice": "sfx-estate-run-statement-port.v1",
+      "confidence": 1,
+      "probabilities": {
+        "sfx-estate-run-statement-port.v1": 1,
+        "generic-capability-invocation.v1": 0,
+        "sda-node-consumer-runtime.v1": 0,
+        "sda-projected-capability-invocation-port.v2": 0,
+        "sfx-api-ingress-compose-port.v1": 0
+      }
+    },
+    "machine:estate:record": {
+      "type": "choice",
+      "choice": "sfx-estate-run-statement-port.v1",
+      "confidence": 0.89,
+      "probabilities": {
+        "sfx-estate-run-statement-port.v1": 0.89,
+        "sda-node-consumer-runtime.v1": 0.04,
+        "sfx-estate-credential-port.v1": 0.02,
+        "generic-capability-invocation.v1": 0.01,
+        "sfx-sqlserver-execute-port.v1": 0.01
+      }
+    },
+    "machine:estate:publish": {
+      "type": "choice",
+      "choice": "sfx-estate-run-statement-port.v1",
+      "confidence": 0.93,
+      "probabilities": {
+        "sfx-estate-run-statement-port.v1": 0.93,
+        "sda-node-consumer-runtime.v1": 0.03,
+        "generic-capability-invocation.v1": 0.02,
+        "sfx-estate-credential-port.v1": 0.01,
+        "sda-scenario-semantic-carrier-extraction-port.v1": 0.01
+      }
+    },
+    "together:held-path:independent-path": {
+      "type": "noul",
+      "noul": 0.83
+    }
+  }
+}

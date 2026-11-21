@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contracts/pattern.schema.json",
+  "id": "retry",
+  "criterion": "A delivery or step can fail or go unanswered, so it is tried again, and the system must not apply its effect twice.",
+  "roles": {
+    "store": { "default": "outbox record", "kind": "record" },
+    "subject": { "default": "event", "kind": "message" },
+    "failure": { "default": "ack timeout", "kind": "probe" },
+    "actor": { "default": "publisher", "kind": "service" },
+    "guard": { "default": "deduplication key", "kind": "key" }
+  },
+  "graph": {
+    "title": "Retry after a missing acknowledgement",
+    "groups": [
+      { "id": "initial", "label": "First delivery", "icon": "envelope", "nodes": ["store", "subject", "failure"], "means": "process" },
+      { "id": "replay", "label": "Second delivery", "icon": "refresh", "nodes": ["actor", "guard"], "means": "process" }
+    ],
+    "nodes": [
+      { "id": "store", "icon": "file", "at": [0, 0], "tone": "violet" },
+      { "id": "subject", "icon": "envelope", "at": [0, 1] },
+      { "id": "failure", "icon": "clock", "at": [0, 2] },
+      { "id": "actor", "icon": "refresh", "at": [1, 2] },
+      { "id": "guard", "icon": "key", "at": [1, 1], "tone": "violet" }
+    ],
+    "edges": [
+      { "id": "publish", "from": "store", "to": "subject", "means": "event" },
+      { "id": "observe-timeout", "from": "subject", "to": "failure", "means": "evidence" },
+      { "id": "redeliver", "from": "failure", "to": "actor", "means": "invocation" },
+      { "id": "check-id", "from": "actor", "to": "guard", "means": "event" }
+    ],
+    "flows": [
+      {
+        "id": "walkthrough",
+        "label": "Follow the delivery through a retry",
+        "edges": ["publish", "observe-timeout", "redeliver", "check-id"],
+        "steps": [["publish"], ["observe-timeout"], ["redeliver"], ["check-id"]]
+      }
+    ]
+  },
+  "lesson": {
+    "invariant": "A retried {subject} keeps its identity, so its effect is applied at most once.",
+    "stages": [
+      "A lost acknowledgement leaves the {subject} eligible for another delivery without repeating its effect.",
+      "The {actor} sends the same {subject} again with the same ID. The {guard} is committed together with the effect.",
+      "The {subject} leaves the {store}, the {failure} is observed, and the {actor} sends it again with the same ID.",
+      "Compare the delivery attempts for the {subject}'s ID with the effects committed for that ID.",
+      "In this simulation the first delivery commits the effect. On the retry, the {guard} finds the ID already recorded.",
+      "If two attempts share an ID but two effects were committed, inspect where the {guard} is written."
+    ],
+    "assumptions": [
+      "The first delivery commits its effect before the acknowledgement is lost.",
+      "The {actor} repeats the {subject}'s ID, and the {guard} keeps it across retries."
+    ],
+    "evidenceQuestion": "What evidence would tell a retry whose first delivery committed apart from a retry whose first delivery never arrived?"
+  }
+}

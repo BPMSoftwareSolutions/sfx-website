@@ -11,6 +11,8 @@ import { isViewContractId } from './outcome.js';
 
 /** A conversation id (contracts/workbench/defs.schema.json conversationId). */
 export const CONVERSATION_ID = /^c[0-9a-z]{12}$/;
+/** A turn id (contracts/workbench/defs.schema.json turnId). */
+const TURN_ID = /^t[0-9a-z]{10}$/;
 /** A capability draft id (contracts/workbench/authoring-defs.schema.json draftId). */
 export const DRAFT_ID = /^a[0-9a-z]{12}$/;
 /** A composition id (contracts/workbench/compose-defs.schema.json compositionId). */
@@ -48,6 +50,7 @@ export const SOURCE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/;
  *   | {kind: 'project', id: string}
  *   | {kind: 'project-after', id: string}
  *   | {kind: 'learning', id: string}
+ *   | {kind: 'learning-scene-builder', id: string, conversation?: string, scene?: string}
  *   | {kind: 'learning-path', id: string, path: string}
  *   | {kind: 'learning-course', id: string, course: string}
  *   | {kind: 'learning-lesson', id: string, course: string, lesson: string}
@@ -105,6 +108,8 @@ export function workbenchPaths(base) {
     projectAfter: (id) => `${base}/p/${id}/after`,
     /** The Learning Studio's catalog, under the project that hosts it (designs/learning-studio). @param {string} id */
     learning: (id) => `${base}/p/${id}/learning`,
+    /** @param {string} id @param {string} [conversation] @param {string} [scene] */
+    learningSceneBuilder: (id, conversation, scene) => `${base}/p/${id}/learning/scene-builder${conversation ? `/${conversation}${scene ? `/${scene}` : ''}` : ''}`,
     /** A learning path. @param {string} id @param {string} path */
     learningPath: (id, path) => `${base}/p/${id}/learning/paths/${path}`,
     /** A course. @param {string} id @param {string} course */
@@ -267,6 +272,13 @@ export function workbenchPaths(base) {
 function learningRoute(id, rest) {
   const [what, slug, sub, lesson, view] = rest;
   if (rest.length === 0) return { kind: 'learning', id };
+  if (what === 'scene-builder') {
+    if (rest.length === 1) return { kind: 'learning-scene-builder', id };
+    if (!CONVERSATION_ID.test(slug)) return null;
+    if (rest.length === 2) return { kind: 'learning-scene-builder', id, conversation: slug };
+    if (rest.length === 3 && TURN_ID.test(sub)) return { kind: 'learning-scene-builder', id, conversation: slug, scene: sub };
+    return null;
+  }
   if (rest.length === 1) return what === 'cases' ? { kind: 'learning-cases', id } : null;
   if (!LEARNING_ID.test(slug)) return null;
   if (rest.length === 2) {

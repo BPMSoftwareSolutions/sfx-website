@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/learning-studio-scene-builder/world-questions.draft.schema.json",
+  "title": "The business-world grammar's questions and settings",
+  "description": "What the Scene Builder asks ask-model (brief: the director's brief; compose: the capability, the request's settings and the brief's lines; review: what a review of the plan against the description looks for) and System One (type: the capability, the model, each question's words and the options' meanings), and the settings the deterministic assembly uses (assemble: timing, rings, print, icons, the lesson it binds to). Every word and number world.mjs uses comes from here. DRAFT: registered nowhere until the owner approves the design.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "compose",
+    "type",
+    "assemble",
+    "brief",
+    "review"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "const": "../contracts/world-questions.schema.json"
+    },
+    "compose": {
+      "type": "object",
+      "required": [
+        "capability",
+        "namespace",
+        "idPrefix",
+        "format",
+        "maximumOutputTokens",
+        "system"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "capability": {
+          "const": "ask-model"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "idPrefix": {
+          "type": "string"
+        },
+        "format": {
+          "const": "json"
+        },
+        "maximumOutputTokens": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 32000
+        },
+        "system": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "type": {
+      "type": "object",
+      "required": [
+        "capability",
+        "namespace",
+        "model",
+        "ask",
+        "newPerson",
+        "none",
+        "means",
+        "events",
+        "teaching",
+        "voices",
+        "batch",
+        "wait"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "capability": {
+          "const": "ask-system-one"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "ask": {
+          "type": "object",
+          "required": [
+            "part",
+            "machine",
+            "means",
+            "who",
+            "voice",
+            "exercise",
+            "holds",
+            "condition",
+            "teaches",
+            "inforce",
+            "lights",
+            "person",
+            "because",
+            "shows"
+          ],
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "newPerson": {
+          "type": "string"
+        },
+        "none": {
+          "type": "string"
+        },
+        "means": {
+          "type": "object",
+          "required": [
+            "invocation",
+            "event",
+            "return",
+            "evidence",
+            "dependency",
+            "cancellation"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "events": {
+          "type": "object",
+          "required": [
+            "received",
+            "accepted",
+            "acknowledged",
+            "refused",
+            "reconciled",
+            "judged"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "teaching": {
+          "type": "object",
+          "required": [
+            "invariant",
+            "promise",
+            "contract",
+            "composition",
+            "evidence",
+            "realization",
+            "evolution"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "voices": {
+          "type": "object",
+          "minProperties": 2,
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "says",
+              "basic"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "says": {
+                "type": "string"
+              },
+              "basic": {
+                "enum": [
+                  "basic-female",
+                  "basic-male"
+                ]
+              }
+            }
+          }
+        },
+        "batch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "description": "How many questions one System One run answers."
+        },
+        "wait": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 630,
+          "description": "Seconds the command waits for one System One run before asking again."
+        }
+      }
+    },
+    "assemble": {
+      "type": "object",
+      "required": [
+        "verbs",
+        "secondsPerWord",
+        "lineLead",
+        "lineGap",
+        "stepsAt",
+        "walkAt",
+        "beatTail",
+        "beatMinimum",
+        "beatMaximum",
+        "personRing",
+        "machineRing",
+        "slots",
+        "print",
+        "note",
+        "intensity",
+        "course",
+        "module",
+        "content",
+        "catalog",
+        "storyFlow",
+        "icons",
+        "label",
+        "role",
+        "governing",
+        "observe",
+        "clocks"
+      ]
+    },
+    "brief": {
+      "type": "object",
+      "required": [
+        "maximumOutputTokens",
+        "system"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "maximumOutputTokens": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 32000
+        },
+        "system": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "required": [
+        "maximumOutputTokens",
+        "system"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "maximumOutputTokens": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 32000
+        },
+        "system": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

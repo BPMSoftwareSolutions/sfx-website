@@ -1,0 +1,22 @@
+{
+  "$schema": "../contracts/grammars.schema.json",
+  "capability": "ask-system-one",
+  "namespace": "sidefx:capabilities",
+  "model": "jev-latest",
+  "ask": "Which kind of scene does this description ask for?",
+  "grammars": {
+    "pattern": {
+      "says": "A teaching diagram of one behavior between a few parts: a race, a retry, a request and its reply, a pipeline or a fan-out, drawn in Flat and Spatial.",
+      "run": ["ask.mjs", "{id}", "{description}"],
+      "then": ["build.mjs"]
+    },
+    "estate": {
+      "says": "A capability estate: capabilities with operations, ports and bindings, verification, held or blocked dependencies and publication into the estate.",
+      "run": ["compose.mjs", "{id}", "{description}"]
+    },
+    "world": {
+      "says": "A living business: people, machines and systems in places, a story with movement, a disruption and a decision with consequences, and measurable outcomes on a dashboard.",
+      "run": ["compose-world.mjs", "{id}", "--description-file", "{file}"]
+    }
+  }
+}

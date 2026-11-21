@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/learning-studio-scene-builder/roles.draft.schema.json",
+  "title": "Scene Builder roles and the typed questions System One answers",
+  "description": "Every role a pattern can place, how System One is asked about it, and the object kinds it may be drawn as. One request asks about every role, so a role is asked the same way whatever pattern is chosen. System One only chooses among the options it is given, so every answer is one of these values.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "capability", "namespace", "model", "phrases", "instructions", "roles"],
+  "properties": {
+    "$schema": { "const": "../contracts/roles.schema.json" },
+    "capability": { "const": "ask-system-one" },
+    "namespace": { "const": "sidefx:capabilities" },
+    "model": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "phrases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxWords", "maxChars", "maxOptions", "none", "noneMeans", "stopwords"],
+      "description": "The description's own phrases offered as names for a role: runs of words within a sentence that neither start nor end with a stopword, short enough for one card line.",
+      "properties": {
+        "maxWords": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "maxChars": { "type": "integer", "minimum": 1, "maximum": 24, "$comment": "A card line (content/workbench-learning-diagram v5 nodes lines maxLength)." },
+        "maxOptions": { "type": "integer", "minimum": 2, "maximum": 254, "$comment": "System One takes up to 255 options; one more is none." },
+        "none": { "type": "string", "pattern": "^[a-z][a-z-]*$" },
+        "noneMeans": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "stopwords": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z']+$" } }
+      }
+    },
+    "instructions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pattern", "name", "kind"],
+      "properties": {
+        "pattern": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\{asks\\}" },
+        "kind": { "type": "string", "minLength": 1, "maxLength": 300, "pattern": "\\{asks\\}" }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "minProperties": 3,
+      "maxProperties": 16,
+      "propertyNames": { "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/$defs/slug" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["asks", "kinds"],
+        "properties": {
+          "asks": { "type": "string", "minLength": 1, "maxLength": 160, "description": "What the role is, as a noun phrase the questions put in place of {asks}." },
+          "kinds": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "https://www.sidefx.io/contracts/generated/learning-object-types.json" } }
+        }
+      }
+    }
+  }
+}

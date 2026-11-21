@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-learning-scene-builder/v1.json",
+  "title": "Learning Studio Scene Builder copy",
+  "description": "The Scene Builder page, assistant form, evidence labels and messages for each run state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "page",
+    "title",
+    "lede",
+    "card",
+    "assistant",
+    "description",
+    "placeholder",
+    "descriptionLimit",
+    "review",
+    "approve",
+    "edit",
+    "preview",
+    "emptyTitle",
+    "emptyMessage",
+    "refine",
+    "progress",
+    "run",
+    "evidence",
+    "provider",
+    "model",
+    "digest",
+    "lesson",
+    "invariant",
+    "assumptions",
+    "question",
+    "capability",
+    "illustrative",
+    "signIn",
+    "states"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/editor/content/workbench-learning-scene-builder.schema.json"
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "description"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/words"
+        },
+        "description": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    },
+    "title": {
+      "$ref": "#/$defs/words"
+    },
+    "lede": {
+      "$ref": "#/$defs/words"
+    },
+    "card": {
+      "$ref": "#/$defs/words"
+    },
+    "assistant": {
+      "$ref": "#/$defs/words"
+    },
+    "description": {
+      "$ref": "#/$defs/words"
+    },
+    "placeholder": {
+      "$ref": "#/$defs/words"
+    },
+    "descriptionLimit": {
+      "const": 600
+    },
+    "review": {
+      "$ref": "#/$defs/words"
+    },
+    "approve": {
+      "$ref": "#/$defs/words"
+    },
+    "edit": {
+      "$ref": "#/$defs/words"
+    },
+    "preview": {
+      "$ref": "#/$defs/words"
+    },
+    "emptyTitle": {
+      "$ref": "#/$defs/words"
+    },
+    "emptyMessage": {
+      "$ref": "#/$defs/words"
+    },
+    "refine": {
+      "$ref": "#/$defs/words"
+    },
+    "progress": {
+      "$ref": "#/$defs/words"
+    },
+    "run": {
+      "$ref": "#/$defs/words"
+    },
+    "evidence": {
+      "$ref": "#/$defs/words"
+    },
+    "provider": {
+      "$ref": "#/$defs/words"
+    },
+    "model": {
+      "$ref": "#/$defs/words"
+    },
+    "digest": {
+      "$ref": "#/$defs/words"
+    },
+    "lesson": {
+      "$ref": "#/$defs/words"
+    },
+    "invariant": {
+      "$ref": "#/$defs/words"
+    },
+    "assumptions": {
+      "$ref": "#/$defs/words"
+    },
+    "question": {
+      "$ref": "#/$defs/words"
+    },
+    "capability": {
+      "$ref": "#/$defs/words"
+    },
+    "illustrative": {
+      "$ref": "#/$defs/words"
+    },
+    "signIn": {
+      "$ref": "#/$defs/words"
+    },
+    "states": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "empty",
+        "empty-description",
+        "ready",
+        "running",
+        "landed",
+        "invalid",
+        "not-declared",
+        "unavailable",
+        "failed",
+        "uncertain",
+        "busy",
+        "expired",
+        "sign-in"
+      ],
+      "properties": {
+        "empty": {
+          "$ref": "#/$defs/status"
+        },
+        "empty-description": {
+          "$ref": "#/$defs/status"
+        },
+        "ready": {
+          "$ref": "#/$defs/status"
+        },
+        "running": {
+          "$ref": "#/$defs/status"
+        },
+        "landed": {
+          "$ref": "#/$defs/status"
+        },
+        "invalid": {
+          "$ref": "#/$defs/status"
+        },
+        "not-declared": {
+          "$ref": "#/$defs/status"
+        },
+        "unavailable": {
+          "$ref": "#/$defs/status"
+        },
+        "failed": {
+          "$ref": "#/$defs/status"
+        },
+        "uncertain": {
+          "$ref": "#/$defs/status"
+        },
+        "busy": {
+          "$ref": "#/$defs/status"
+        },
+        "expired": {
+          "$ref": "#/$defs/status"
+        },
+        "sign-in": {
+          "$ref": "#/$defs/status"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "words": {
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning/v9.json#/$defs/words"
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "message"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/words"
+        },
+        "message": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    }
+  }
+}

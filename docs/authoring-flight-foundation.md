@@ -138,7 +138,18 @@ These descriptions come from the test estate's inspected declarations on 2026-11
 
 Model responses may vary. Determinism means fixed control semantics over retained, validated inputs and outcomes, not a promise that repeated inference produces identical text. Downstream steps consume the accepted proposal's exact revision/digest. A new proposal or semantic repair creates a new candidate revision and invalidates affected evidence; it cannot alter earlier records or silently rewrite an approved flight.
 
-Refusal, overload, timeout, malformed output or provider unavailability stops the flight with the step's actual state retained. There is no fallback provider: a different provider binding is a successor plan revision, qualified and pinned like the first. No silent provider substitution or automatic confidence-threshold reduction is allowed. A typed answer and a high confidence score are evidence, not admission, proof or permission.
+Output that breaks its contract is mended in the step's agent loop (5.1). Refusal, overload, timeout or provider unavailability stops the flight with the step's actual state retained. There is no fallback provider: a different provider binding is a successor plan revision, qualified and pinned like the first. No silent provider substitution or automatic confidence-threshold reduction is allowed. A typed answer and a high confidence score are evidence, not admission, proof or permission.
+
+### 5.1 Model output that must hold a contract is made in an agent loop
+
+The owner, 2026-11-21: “If a model produces JSON, it should be able to validate that it's JSON is valid. Agent loop solves that: produce JSON, validate it, fix it, validate and move on. We have the ability to build the harness.” Before that: “create a conveyor of models that refine the outputs (briefs, etc.) until high-fidelity is achieved”, and “Do not put superficial constraints in the conveyor.”
+
+- **Produce, validate, fix, move on.** A model's answer is read by the harness (also when the provider could not read it as JSON), held to its contract and its rules, and what was found goes back to the same model in the same conversation, until the answer holds. The conversation keeps every answer and finding, so the model sees what it already fixed.
+- **A conveyor of such loops.** A brief, then the work composed from it, then reviews against the request, whose gaps go back to the conversation that made the work. Each station is its own loop.
+- **No superficial constraints.** No cap on rounds and no limit the work's own contract does not have. A loop stops only when a turn changes nothing (the same answer back, the same findings again); what a review still finds is recorded, never hidden.
+- **Mechanical clashes are settled by the harness**, the one way they can be (a repeated id renamed, two identical links merged), so the model's turns go to what needs judgment.
+
+The harness in the design surface is `designs/learning-studio-scene-builder/agent-loop.mjs`; `compose-world.mjs` runs its conveyor.
 
 Existing database-access and inference capabilities own their credential resolution inside their circuits. Callers supply published business inputs. They do not duplicate credential access or pass vault reference names to capabilities that already resolve them. Creating a genuinely new credential-owning capability is a separate declared concern.
 

@@ -420,7 +420,8 @@
             "sequence",
             "return",
             "selection",
-            "governs"
+            "governs",
+            "publishes"
           ]
         },
         "from": {
@@ -863,7 +864,9 @@
               "success",
               "failure",
               "uncertain",
-              "refused"
+              "refused",
+              "held",
+              "blocked"
             ]
           },
           "description": "What each part's ring shows once the flow has passed it."

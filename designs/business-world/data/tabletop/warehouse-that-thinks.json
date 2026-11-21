@@ -1,0 +1,360 @@
+{
+  "$schema": "../../contracts/tabletop.draft.schema.json",
+  "v": 1,
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "print": {
+    "mmPerUnit": 40,
+    "paper": "A4",
+    "cardMm": [
+      63,
+      88
+    ],
+    "standeeMm": [
+      50,
+      90
+    ],
+    "standeeBaseMm": 18,
+    "bleedMm": 3
+  },
+  "pieces": [
+    {
+      "of": "cast",
+      "id": "maya",
+      "as": [
+        "standee",
+        "model"
+      ]
+    },
+    {
+      "of": "cast",
+      "id": "priya",
+      "as": [
+        "standee",
+        "model"
+      ]
+    },
+    {
+      "of": "cast",
+      "id": "jorge",
+      "as": [
+        "standee",
+        "model"
+      ]
+    },
+    {
+      "of": "cast",
+      "id": "lena",
+      "as": [
+        "standee",
+        "model"
+      ]
+    },
+    {
+      "of": "cast",
+      "id": "derek",
+      "as": [
+        "standee",
+        "model"
+      ]
+    },
+    {
+      "of": "node",
+      "id": "ordering-system",
+      "as": [
+        "model"
+      ]
+    },
+    {
+      "of": "node",
+      "id": "wms",
+      "as": [
+        "model"
+      ]
+    },
+    {
+      "of": "node",
+      "id": "inventory-db",
+      "as": [
+        "model"
+      ]
+    },
+    {
+      "of": "node",
+      "id": "fleet-controller",
+      "as": [
+        "model"
+      ]
+    },
+    {
+      "of": "node",
+      "id": "shipping-provider",
+      "as": [
+        "model"
+      ]
+    },
+    {
+      "of": "node",
+      "id": "ops-dashboard",
+      "as": [
+        "model"
+      ]
+    },
+    {
+      "of": "node",
+      "id": "shelves",
+      "as": [
+        "model"
+      ]
+    },
+    {
+      "of": "node",
+      "id": "packing-a",
+      "as": [
+        "model"
+      ]
+    },
+    {
+      "of": "node",
+      "id": "packing-b",
+      "as": [
+        "model"
+      ]
+    },
+    {
+      "of": "node",
+      "id": "conveyors",
+      "as": [
+        "model"
+      ]
+    },
+    {
+      "of": "node",
+      "id": "loading-docks",
+      "as": [
+        "model"
+      ]
+    },
+    {
+      "of": "node",
+      "id": "printer-3",
+      "as": [
+        "model"
+      ]
+    }
+  ],
+  "boards": [
+    "control-room",
+    "floor",
+    "data-center",
+    "dock"
+  ],
+  "tokens": [
+    {
+      "id": "order-tokens",
+      "label": {
+        "composed": "Order tokens",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "count": 40,
+      "about": {
+        "composed": "One per five orders, placed on the population tracks.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "robot-tokens",
+      "label": {
+        "composed": "Robot tokens",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "count": 6,
+      "about": {
+        "composed": "Autonomous mobile robots moving between shelves and packing.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "worker-tokens",
+      "label": {
+        "composed": "Worker tokens",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "count": 4,
+      "about": {
+        "composed": "Picker, packer, dock loader and data-center operator.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "machine-tokens",
+      "label": {
+        "composed": "Forklift and truck tokens",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "count": 3,
+      "about": {
+        "composed": "One forklift and two delivery trucks.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "parcel-tokens",
+      "label": {
+        "composed": "Parcel tokens",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "count": 8,
+      "about": {
+        "composed": "Packed cartons riding the conveyor to the dock.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "fault-token",
+      "label": {
+        "composed": "Fault token",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "count": 1,
+      "about": {
+        "composed": "Placed on the aisle where a robot breaks down.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "handoff-cards",
+      "label": {
+        "composed": "Handoff cards",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "count": 10,
+      "about": {
+        "composed": "Confirmed carrier handoffs, flipped at the dock.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    }
+  ],
+  "cards": [
+    "beats",
+    "conditions",
+    "decisions",
+    "records"
+  ],
+  "rounds": [
+    {
+      "beat": "orders-arrive",
+      "table": {
+        "composed": "Players place 100 order tokens on the accepted track and watch the order feed card travel from the ordering system to the warehouse management system.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "beat": "order-feed-lands",
+      "table": {
+        "composed": "Players trace the order feed card into the WMS and mark 100 total on the ledger.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "beat": "reserve-stock",
+      "table": {
+        "composed": "Players sort reservation results: 97 order tokens move to reserved, 3 move to the out-of-stock track.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "beat": "check-shelves",
+      "table": {
+        "composed": "Players count shelf tokens against the inventory-db card, then move the forklift token to shelving for replenishment.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "beat": "dispatch-robots",
+      "table": {
+        "composed": "Players move the robot tokens to the shelf cards when fleet control issues each assignment.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "beat": "robots-carry-picks",
+      "table": {
+        "composed": "Players walk the robot tokens from shelf cards to packing cards, turning their bins face-down for any unallocated stop.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "beat": "pick-allocated",
+      "table": {
+        "composed": "Players re-flip the unallocated token once its reservation card is drawn.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "beat": "pack-and-label",
+      "table": {
+        "composed": "Players run both packing station cards, checking each order token against its pick card, then place an exception card and its resolution card on the board.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "beat": "robot-breaks-down",
+      "table": {
+        "composed": "Players pause the run, place the fault token on aisle 4 and read the alert card with the manager.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "beat": "another-robot-fixes",
+      "table": {
+        "composed": "Players move AMR-12 to aisle 4, transfer the urgent order token, then walk it to packing A and leave the broken-robot token in place.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "beat": "human-retrieves",
+      "table": {
+        "composed": "Players send Jorge to aisle 4, remove the urgent order token from the broken robot and carry it to packing A.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "beat": "order-waits",
+      "table": {
+        "composed": "Players leave the urgent order token on the broken robot and flip O-1043 to the delayed track.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "beat": "aisle-cleared",
+      "table": {
+        "composed": "Players move AMR-04 to aisle 4, lift the urgent order token off the broken robot and carry it to packing and the dock.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "beat": "ship-and-confirm",
+      "table": {
+        "composed": "Players run the conveyor tokens from packing to the dock, flip handoff cards at doors 2 and 3, then turn both truck tokens to face out.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "beat": "final-dashboard",
+      "table": {
+        "composed": "Players total the fulfilled, backordered and delayed tracks and check every fulfilled token against its handoff card; O-1045 stays on the out-of-stock track with no handoff card.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "beat": "o-1045-closes",
+      "table": {
+        "composed": "Players place O-1045's token on the out-of-stock track and write the shelf count on its card.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    }
+  ],
+  "note": {
+    "authored": "Each piece is derived from its declared geometry and sized for printing. Its shapes overlap and are not joined into one solid, so check a piece in your slicer before you print it."
+  }
+}

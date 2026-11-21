@@ -1,0 +1,361 @@
+[
+  {
+    "id": "approval-race",
+    "prompt": "Show what happens when two people try to approve the same pending record at the same time. Where does the system decide who wins?",
+    "graph": {
+      "id": "approval-race",
+      "title": "Two approvers, one decision",
+      "groups": [
+        {
+          "id": "pending",
+          "label": "Request",
+          "icon": "file",
+          "nodes": [
+            "pending"
+          ],
+          "means": "category"
+        },
+        {
+          "id": "actors",
+          "label": "Approvers",
+          "icon": "users",
+          "nodes": [
+            "approver-a",
+            "approver-b"
+          ],
+          "means": "owner"
+        },
+        {
+          "id": "decision",
+          "label": "Decision",
+          "icon": "lock",
+          "nodes": [
+            "commit",
+            "outcome"
+          ],
+          "means": "transaction"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "pending",
+          "label": "Pending record",
+          "icon": "file",
+          "at": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "approver-a",
+          "label": "Approver A",
+          "icon": "user",
+          "at": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "approver-b",
+          "label": "Approver B",
+          "icon": "user",
+          "at": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "commit",
+          "label": "Conditional commit",
+          "icon": "lock",
+          "at": [
+            2,
+            1
+          ],
+          "tone": "violet"
+        },
+        {
+          "id": "outcome",
+          "label": "Recorded outcome",
+          "icon": "check-circle",
+          "at": [
+            2,
+            2
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "show-a",
+          "from": "pending",
+          "to": "approver-a",
+          "means": "event"
+        },
+        {
+          "id": "show-b",
+          "from": "pending",
+          "to": "approver-b",
+          "means": "event"
+        },
+        {
+          "id": "submit-a",
+          "from": "approver-a",
+          "to": "commit",
+          "means": "invocation"
+        },
+        {
+          "id": "submit-b",
+          "from": "approver-b",
+          "to": "commit",
+          "means": "invocation"
+        },
+        {
+          "id": "record-decision",
+          "from": "commit",
+          "to": "outcome",
+          "means": "evidence"
+        }
+      ],
+      "flows": [
+        {
+          "id": "walkthrough",
+          "label": "Race to approve one record",
+          "edges": [
+            "show-a",
+            "show-b",
+            "submit-a",
+            "submit-b",
+            "record-decision"
+          ],
+          "steps": [
+            [
+              "show-a",
+              "show-b"
+            ],
+            [
+              "submit-a",
+              "submit-b"
+            ],
+            [
+              "record-decision"
+            ]
+          ]
+        }
+      ]
+    },
+    "objects": {
+      "pending": "record",
+      "approver-a": "person",
+      "approver-b": "person",
+      "commit": "transaction",
+      "outcome": "dashboard"
+    },
+    "invariant": "An approval advances only if its transaction changes the same record from pending to approved.",
+    "stages": [
+      {
+        "label": "Business promise",
+        "text": "The reviewer sees one accepted approval for the record."
+      },
+      {
+        "label": "Boundary contract",
+        "text": "The transaction may commit an approval only while the record is pending."
+      },
+      {
+        "label": "Scenario composition",
+        "text": "A and B submit separate requests. Their attempts converge at the conditional commit."
+      },
+      {
+        "label": "Evidence and verification",
+        "text": "Inspect the committed state change and each request’s disposition using the same record ID."
+      },
+      {
+        "label": "Execution realization",
+        "text": "An atomic update checks the pending state. One request changes the row. The other finds it already approved."
+      },
+      {
+        "label": "Observation and evolution",
+        "text": "If a request reports success without a matching commit, review how the approval response is produced."
+      }
+    ],
+    "assumptions": [
+      "Both requests target the same record and both approvers have permission.",
+      "The update checks and changes the state in one transaction."
+    ],
+    "evidenceQuestion": "Which two observations would distinguish one committed approval and one refusal from two reported approvals?",
+    "source": "Original Learning Studio design scenario",
+    "fidelity": "Illustrative simulation"
+  },
+  {
+    "id": "outbox-retry",
+    "prompt": "Show an outbox publisher that sends an event, misses its acknowledgement, and retries. How can the consumer avoid applying it twice?",
+    "graph": {
+      "id": "outbox-retry",
+      "title": "Retry after a missing acknowledgement",
+      "groups": [
+        {
+          "id": "initial",
+          "label": "First delivery",
+          "icon": "envelope",
+          "nodes": [
+            "outbox",
+            "delivery",
+            "missing-ack"
+          ],
+          "means": "process"
+        },
+        {
+          "id": "replay",
+          "label": "Second delivery",
+          "icon": "refresh",
+          "nodes": [
+            "retry",
+            "deduplicate"
+          ],
+          "means": "process"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "outbox",
+          "label": "Outbox record",
+          "icon": "file",
+          "at": [
+            0,
+            0
+          ],
+          "tone": "violet"
+        },
+        {
+          "id": "delivery",
+          "label": "First delivery",
+          "icon": "envelope",
+          "at": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "missing-ack",
+          "label": "Ack timeout",
+          "icon": "clock",
+          "at": [
+            0,
+            2
+          ]
+        },
+        {
+          "id": "retry",
+          "label": "Retry same event",
+          "icon": "refresh",
+          "at": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "deduplicate",
+          "label": "Consumer deduplicates",
+          "icon": "key",
+          "at": [
+            1,
+            1
+          ],
+          "tone": "violet"
+        }
+      ],
+      "edges": [
+        {
+          "id": "publish",
+          "from": "outbox",
+          "to": "delivery",
+          "means": "event"
+        },
+        {
+          "id": "observe-timeout",
+          "from": "delivery",
+          "to": "missing-ack",
+          "means": "evidence"
+        },
+        {
+          "id": "redeliver",
+          "from": "missing-ack",
+          "to": "retry",
+          "means": "invocation"
+        },
+        {
+          "id": "check-id",
+          "from": "retry",
+          "to": "deduplicate",
+          "means": "event"
+        }
+      ],
+      "flows": [
+        {
+          "id": "walkthrough",
+          "label": "Follow the event through retry",
+          "edges": [
+            "publish",
+            "observe-timeout",
+            "redeliver",
+            "check-id"
+          ],
+          "steps": [
+            [
+              "publish"
+            ],
+            [
+              "observe-timeout"
+            ],
+            [
+              "redeliver"
+            ],
+            [
+              "check-id"
+            ]
+          ]
+        }
+      ]
+    },
+    "objects": {
+      "outbox": "record",
+      "delivery": "message",
+      "missing-ack": "probe",
+      "retry": "worker",
+      "deduplicate": "key"
+    },
+    "invariant": "A retried event keeps its identity. The consumer applies the business effect at most once for that identity.",
+    "stages": [
+      {
+        "label": "Business promise",
+        "text": "A missing acknowledgement leaves the event eligible for delivery without repeating its business effect."
+      },
+      {
+        "label": "Boundary contract",
+        "text": "The publisher retries the same event ID. The consumer commits its deduplication record with the business effect."
+      },
+      {
+        "label": "Scenario composition",
+        "text": "The publisher sends the event, observes a timeout, then sends it again with the same ID."
+      },
+      {
+        "label": "Evidence and verification",
+        "text": "Compare delivery attempts for the event ID with the committed effects for that ID."
+      },
+      {
+        "label": "Execution realization",
+        "text": "The first delivery commits the effect in this simulation. On retry, the consumer finds the same ID already recorded."
+      },
+      {
+        "label": "Observation and evolution",
+        "text": "If attempts share an ID but two effects committed, inspect the consumer transaction and deduplication key."
+      }
+    ],
+    "assumptions": [
+      "The first delivery commits its business effect before the acknowledgement is lost.",
+      "The publisher repeats the event ID and the consumer retains it across retries."
+    ],
+    "evidenceQuestion": "What evidence would distinguish a retry whose first delivery committed from a retry whose first delivery never arrived?",
+    "source": "Original Learning Studio design scenario",
+    "fidelity": "Illustrative simulation"
+  }
+]

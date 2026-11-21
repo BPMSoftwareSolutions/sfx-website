@@ -619,6 +619,11 @@
       "description": "The Learning Studio's own words (src/content/workbench.js learningCopy; designs/learning-studio): the project that hosts it, each page's title and description, the sidebar's and the palette's words, and each page's headings, labels, notes and buttons. The chrome's words only."
     },
     {
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene-builder/v1.json",
+      "file": "src/content/workbench-learning-scene-builder.json",
+      "description": "The Scene Builder's page, form and run-state copy, validated at load."
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/content/workbench-learning-catalog/v8.json",
       "file": "src/content/workbench-learning-catalog.json",
       "description": "What the Learning Studio teaches (src/content/workbench.js learningCatalog; designs/learning-studio): the principal engineering path, the Spring Bootcamp course with every lesson's investigation and the files it reads (each bound to the pinned revision and its digest), its interactive lesson as a code review with the code behind its explanations, the incident clinic's cases with their sources and inputs, the modernization lab, the capstone review and the planned paths."
@@ -1247,6 +1252,11 @@
       "dir": "test/fixtures/flight-missions",
       "description": "Flight foundation cases (missions and expected dispositions) driven by the shared observation suite.",
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/learning-scene-builder/v1.json",
+      "file": "src/policy/learning-scene-builder.json",
+      "description": "The Scene Builder's qualified inference binding, request policy and evidence pointers."
     },
     {
       "schema": "https://www.sidefx.io/contracts/policy/learning-spatial/v3.json",
@@ -2181,6 +2191,11 @@
       "description": "Every retained structured outcome (collection retained-outcomes, create-only, one per person and run: the final capability's outcome a finished turn keeps whole, Consumer Stability C09) is validated before the workbench writes it and after any store reads it (src/store/content/documents.js)"
     },
     {
+      "schema": "https://www.sidefx.io/contracts/workbench/learning-scene-candidate/v1.json",
+      "out": "src/generated/validators/workbench-learning-scene-candidate.js",
+      "description": "The qualified run's structured scene candidate is validated before the Learning Studio projects its Flat and Spatial views (src/lib/learning-scene-candidate.js)."
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json",
       "out": "src/generated/validators/workbench-authoring-verification.js",
       "description": "The consumer verification minimum: every verification record is built from a check's kept evidence and held to it before the evidence keeps it (src/server/workbench/authoring-evidence.js); a record it refuses is the minimum violated, never kept"
@@ -2253,7 +2268,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v42.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v43.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {

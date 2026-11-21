@@ -3,21 +3,21 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate884;
-const schema1140 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/estate-authoring-result/v1.json","title":"An authoring's answer","description":"v1: what the consumer's deterministic authoring answers (src/server/workbench/estate-authoring.js author), validated before it is returned, and what its mirror in the estate answers for the same request (author-capability-in-estate-database, src/lib/authoring-mirror.js): the capability declared, read back and verified digest for digest; or the step that refused it, or could not reach the estate database, with the database's own code and message.","$comment":"The owner, 2026-11-18: “mirroring the consumer's deterministic estate-authoring as a declared capability in the estate. Use estate-authoring to declare itself in the database.” This contract is the mirror's output contract, as the request contract is its input.","oneOf":[{"$ref":"#/$defs/declared"},{"$ref":"#/$defs/notDeclared"}],"$defs":{"capabilityId":{"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*$","minLength":1,"maxLength":120},"pk":{"type":"integer","minimum":1},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"declared":{"type":"object","additionalProperties":false,"required":["disposition","capabilityId","capabilityPk","capabilityVersionPk","documentDigest","providers","operations","ports"],"properties":{"disposition":{"const":"declared"},"capabilityId":{"$ref":"#/$defs/capabilityId"},"capabilityPk":{"$ref":"#/$defs/pk"},"capabilityVersionPk":{"$ref":"#/$defs/pk"},"documentDigest":{"$ref":"#/$defs/digest","$comment":"The capability authority document's digest, as the ledger records it."},"providers":{"type":"array","minItems":1,"maxItems":40,"items":{"$ref":"#/$defs/capabilityId"}},"operations":{"type":"array","minItems":1,"maxItems":81,"items":{"type":"object","additionalProperties":false,"required":["op","operationPk","portVersionPk","ordinal"],"properties":{"op":{"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*$","minLength":1,"maxLength":80},"providerId":{"$ref":"#/$defs/capabilityId"},"operationPk":{"$ref":"#/$defs/pk"},"portVersionPk":{"$ref":"#/$defs/pk"},"ordinal":{"type":"integer","minimum":0,"maximum":80}}}},"ports":{"type":"array","minItems":1,"maxItems":81,"$comment":"The ports as the estate database reads them back: each operation of the newest authority invoking its port at the version whose stored bytes hash to the digest written, and that version selected.","items":{"type":"object","additionalProperties":false,"required":["ordinal","operationId","portId","digest","selected"],"properties":{"ordinal":{"type":"integer","minimum":0,"maximum":80},"operationId":{"type":"string","minLength":1,"maxLength":400},"portId":{"type":"string","minLength":1,"maxLength":400},"digest":{"$ref":"#/$defs/digest"},"selected":{"const":true}}}}}},"notDeclared":{"type":"object","additionalProperties":false,"required":["disposition","step"],"properties":{"disposition":{"enum":["refused","unavailable","not-configured"],"$comment":"refused: the request or the estate database refused a step (nothing more is written; the mirror writes nothing at all). unavailable: the database could not be reached or signed in to. not-configured: no estate database is configured (the consumer only)."},"step":{"type":"string","minLength":1,"maxLength":100,"$comment":"The step that refused or could not be reached, as the authoring names it (request, providers, feature, shell, contract, port, read-back, ...)."},"code":{"type":"string","minLength":1,"maxLength":100,"$comment":"The database's error number, or the authoring's own code (AUTHORING_REQUEST_INVALID, AUTHORING_PROVIDER_DIVERGENT, AUTHORING_PORTS_DIVERGENT)."},"message":{"type":"string","maxLength":2000}}}},"examples":[{"disposition":"declared","capabilityId":"generate-executive-financial-report-v17","capabilityPk":111897,"capabilityVersionPk":5273251,"documentDigest":"sha256:11cda95d69005608c34b1329d606f8627be856e2d085eb03366806830787079e","providers":["request-capability-from-objective-v3"],"operations":[{"op":"c1-request","operationPk":1,"portVersionPk":1,"ordinal":0},{"op":"c1","providerId":"request-capability-from-objective-v3","operationPk":2,"portVersionPk":2,"ordinal":1},{"op":"answer","operationPk":3,"portVersionPk":3,"ordinal":2}],"ports":[{"ordinal":0,"operationId":"generate-executive-financial-report-v17.operation.1","portId":"generate-executive-financial-report-v17-c1-request-port","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000001","selected":true},{"ordinal":1,"operationId":"generate-executive-financial-report-v17.operation.2","portId":"generate-executive-financial-report-v17-c1-port","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000002","selected":true},{"ordinal":2,"operationId":"generate-executive-financial-report-v17.operation.3","portId":"generate-executive-financial-report-v17-answer-port","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000003","selected":true}]},{"disposition":"refused","step":"providers","code":"AUTHORING_PROVIDER_DIVERGENT","message":"the estate does not declare provider sfx-estate-database-run-statement with definition sha256:… and a display label"}]};
-const schema1151 = {"type":"object","additionalProperties":false,"required":["disposition","step"],"properties":{"disposition":{"enum":["refused","unavailable","not-configured"],"$comment":"refused: the request or the estate database refused a step (nothing more is written; the mirror writes nothing at all). unavailable: the database could not be reached or signed in to. not-configured: no estate database is configured (the consumer only)."},"step":{"type":"string","minLength":1,"maxLength":100,"$comment":"The step that refused or could not be reached, as the authoring names it (request, providers, feature, shell, contract, port, read-back, ...)."},"code":{"type":"string","minLength":1,"maxLength":100,"$comment":"The database's error number, or the authoring's own code (AUTHORING_REQUEST_INVALID, AUTHORING_PROVIDER_DIVERGENT, AUTHORING_PORTS_DIVERGENT)."},"message":{"type":"string","maxLength":2000}}};
-const schema1141 = {"type":"object","additionalProperties":false,"required":["disposition","capabilityId","capabilityPk","capabilityVersionPk","documentDigest","providers","operations","ports"],"properties":{"disposition":{"const":"declared"},"capabilityId":{"$ref":"#/$defs/capabilityId"},"capabilityPk":{"$ref":"#/$defs/pk"},"capabilityVersionPk":{"$ref":"#/$defs/pk"},"documentDigest":{"$ref":"#/$defs/digest","$comment":"The capability authority document's digest, as the ledger records it."},"providers":{"type":"array","minItems":1,"maxItems":40,"items":{"$ref":"#/$defs/capabilityId"}},"operations":{"type":"array","minItems":1,"maxItems":81,"items":{"type":"object","additionalProperties":false,"required":["op","operationPk","portVersionPk","ordinal"],"properties":{"op":{"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*$","minLength":1,"maxLength":80},"providerId":{"$ref":"#/$defs/capabilityId"},"operationPk":{"$ref":"#/$defs/pk"},"portVersionPk":{"$ref":"#/$defs/pk"},"ordinal":{"type":"integer","minimum":0,"maximum":80}}}},"ports":{"type":"array","minItems":1,"maxItems":81,"$comment":"The ports as the estate database reads them back: each operation of the newest authority invoking its port at the version whose stored bytes hash to the digest written, and that version selected.","items":{"type":"object","additionalProperties":false,"required":["ordinal","operationId","portId","digest","selected"],"properties":{"ordinal":{"type":"integer","minimum":0,"maximum":80},"operationId":{"type":"string","minLength":1,"maxLength":400},"portId":{"type":"string","minLength":1,"maxLength":400},"digest":{"$ref":"#/$defs/digest"},"selected":{"const":true}}}}}};
-const schema1142 = {"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*$","minLength":1,"maxLength":120};
-const schema1143 = {"type":"integer","minimum":1};
-const schema1145 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"};
+export const validate = validate900;
+const schema1223 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/estate-authoring-result/v1.json","title":"An authoring's answer","description":"v1: what the consumer's deterministic authoring answers (src/server/workbench/estate-authoring.js author), validated before it is returned, and what its mirror in the estate answers for the same request (author-capability-in-estate-database, src/lib/authoring-mirror.js): the capability declared, read back and verified digest for digest; or the step that refused it, or could not reach the estate database, with the database's own code and message.","$comment":"The owner, 2026-11-18: “mirroring the consumer's deterministic estate-authoring as a declared capability in the estate. Use estate-authoring to declare itself in the database.” This contract is the mirror's output contract, as the request contract is its input.","oneOf":[{"$ref":"#/$defs/declared"},{"$ref":"#/$defs/notDeclared"}],"$defs":{"capabilityId":{"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*$","minLength":1,"maxLength":120},"pk":{"type":"integer","minimum":1},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"declared":{"type":"object","additionalProperties":false,"required":["disposition","capabilityId","capabilityPk","capabilityVersionPk","documentDigest","providers","operations","ports"],"properties":{"disposition":{"const":"declared"},"capabilityId":{"$ref":"#/$defs/capabilityId"},"capabilityPk":{"$ref":"#/$defs/pk"},"capabilityVersionPk":{"$ref":"#/$defs/pk"},"documentDigest":{"$ref":"#/$defs/digest","$comment":"The capability authority document's digest, as the ledger records it."},"providers":{"type":"array","minItems":1,"maxItems":40,"items":{"$ref":"#/$defs/capabilityId"}},"operations":{"type":"array","minItems":1,"maxItems":81,"items":{"type":"object","additionalProperties":false,"required":["op","operationPk","portVersionPk","ordinal"],"properties":{"op":{"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*$","minLength":1,"maxLength":80},"providerId":{"$ref":"#/$defs/capabilityId"},"operationPk":{"$ref":"#/$defs/pk"},"portVersionPk":{"$ref":"#/$defs/pk"},"ordinal":{"type":"integer","minimum":0,"maximum":80}}}},"ports":{"type":"array","minItems":1,"maxItems":81,"$comment":"The ports as the estate database reads them back: each operation of the newest authority invoking its port at the version whose stored bytes hash to the digest written, and that version selected.","items":{"type":"object","additionalProperties":false,"required":["ordinal","operationId","portId","digest","selected"],"properties":{"ordinal":{"type":"integer","minimum":0,"maximum":80},"operationId":{"type":"string","minLength":1,"maxLength":400},"portId":{"type":"string","minLength":1,"maxLength":400},"digest":{"$ref":"#/$defs/digest"},"selected":{"const":true}}}}}},"notDeclared":{"type":"object","additionalProperties":false,"required":["disposition","step"],"properties":{"disposition":{"enum":["refused","unavailable","not-configured"],"$comment":"refused: the request or the estate database refused a step (nothing more is written; the mirror writes nothing at all). unavailable: the database could not be reached or signed in to. not-configured: no estate database is configured (the consumer only)."},"step":{"type":"string","minLength":1,"maxLength":100,"$comment":"The step that refused or could not be reached, as the authoring names it (request, providers, feature, shell, contract, port, read-back, ...)."},"code":{"type":"string","minLength":1,"maxLength":100,"$comment":"The database's error number, or the authoring's own code (AUTHORING_REQUEST_INVALID, AUTHORING_PROVIDER_DIVERGENT, AUTHORING_PORTS_DIVERGENT)."},"message":{"type":"string","maxLength":2000}}}},"examples":[{"disposition":"declared","capabilityId":"generate-executive-financial-report-v17","capabilityPk":111897,"capabilityVersionPk":5273251,"documentDigest":"sha256:11cda95d69005608c34b1329d606f8627be856e2d085eb03366806830787079e","providers":["request-capability-from-objective-v3"],"operations":[{"op":"c1-request","operationPk":1,"portVersionPk":1,"ordinal":0},{"op":"c1","providerId":"request-capability-from-objective-v3","operationPk":2,"portVersionPk":2,"ordinal":1},{"op":"answer","operationPk":3,"portVersionPk":3,"ordinal":2}],"ports":[{"ordinal":0,"operationId":"generate-executive-financial-report-v17.operation.1","portId":"generate-executive-financial-report-v17-c1-request-port","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000001","selected":true},{"ordinal":1,"operationId":"generate-executive-financial-report-v17.operation.2","portId":"generate-executive-financial-report-v17-c1-port","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000002","selected":true},{"ordinal":2,"operationId":"generate-executive-financial-report-v17.operation.3","portId":"generate-executive-financial-report-v17-answer-port","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000003","selected":true}]},{"disposition":"refused","step":"providers","code":"AUTHORING_PROVIDER_DIVERGENT","message":"the estate does not declare provider sfx-estate-database-run-statement with definition sha256:… and a display label"}]};
+const schema1234 = {"type":"object","additionalProperties":false,"required":["disposition","step"],"properties":{"disposition":{"enum":["refused","unavailable","not-configured"],"$comment":"refused: the request or the estate database refused a step (nothing more is written; the mirror writes nothing at all). unavailable: the database could not be reached or signed in to. not-configured: no estate database is configured (the consumer only)."},"step":{"type":"string","minLength":1,"maxLength":100,"$comment":"The step that refused or could not be reached, as the authoring names it (request, providers, feature, shell, contract, port, read-back, ...)."},"code":{"type":"string","minLength":1,"maxLength":100,"$comment":"The database's error number, or the authoring's own code (AUTHORING_REQUEST_INVALID, AUTHORING_PROVIDER_DIVERGENT, AUTHORING_PORTS_DIVERGENT)."},"message":{"type":"string","maxLength":2000}}};
+const schema1224 = {"type":"object","additionalProperties":false,"required":["disposition","capabilityId","capabilityPk","capabilityVersionPk","documentDigest","providers","operations","ports"],"properties":{"disposition":{"const":"declared"},"capabilityId":{"$ref":"#/$defs/capabilityId"},"capabilityPk":{"$ref":"#/$defs/pk"},"capabilityVersionPk":{"$ref":"#/$defs/pk"},"documentDigest":{"$ref":"#/$defs/digest","$comment":"The capability authority document's digest, as the ledger records it."},"providers":{"type":"array","minItems":1,"maxItems":40,"items":{"$ref":"#/$defs/capabilityId"}},"operations":{"type":"array","minItems":1,"maxItems":81,"items":{"type":"object","additionalProperties":false,"required":["op","operationPk","portVersionPk","ordinal"],"properties":{"op":{"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*$","minLength":1,"maxLength":80},"providerId":{"$ref":"#/$defs/capabilityId"},"operationPk":{"$ref":"#/$defs/pk"},"portVersionPk":{"$ref":"#/$defs/pk"},"ordinal":{"type":"integer","minimum":0,"maximum":80}}}},"ports":{"type":"array","minItems":1,"maxItems":81,"$comment":"The ports as the estate database reads them back: each operation of the newest authority invoking its port at the version whose stored bytes hash to the digest written, and that version selected.","items":{"type":"object","additionalProperties":false,"required":["ordinal","operationId","portId","digest","selected"],"properties":{"ordinal":{"type":"integer","minimum":0,"maximum":80},"operationId":{"type":"string","minLength":1,"maxLength":400},"portId":{"type":"string","minLength":1,"maxLength":400},"digest":{"$ref":"#/$defs/digest"},"selected":{"const":true}}}}}};
+const schema1225 = {"type":"string","pattern":"^[a-z0-9]+(-[a-z0-9]+)*$","minLength":1,"maxLength":120};
+const schema1226 = {"type":"integer","minimum":1};
+const schema1228 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern669 = new RegExp("^[a-z0-9]+(-[a-z0-9]+)*$", "u");
+const pattern713 = new RegExp("^[a-z0-9]+(-[a-z0-9]+)*$", "u");
 const pattern50 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
 
-function validate885(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate901(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate885.evaluated;
+const evaluated0 = validate901.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -152,7 +152,7 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(!pattern669.test(data1)){
+if(!pattern713.test(data1)){
 const err12 = {instancePath:instancePath+"/capabilityId",schemaPath:"#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -296,7 +296,7 @@ vErrors.push(err23);
 }
 errors++;
 }
-if(!pattern669.test(data6)){
+if(!pattern713.test(data6)){
 const err24 = {instancePath:instancePath+"/providers/" + i0,schemaPath:"#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -432,7 +432,7 @@ vErrors.push(err35);
 }
 errors++;
 }
-if(!pattern669.test(data9)){
+if(!pattern713.test(data9)){
 const err36 = {instancePath:instancePath+"/operations/" + i1+"/op",schemaPath:"#/properties/operations/items/properties/op/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err36];
@@ -477,7 +477,7 @@ vErrors.push(err39);
 }
 errors++;
 }
-if(!pattern669.test(data10)){
+if(!pattern713.test(data10)){
 const err40 = {instancePath:instancePath+"/operations/" + i1+"/providerId",schemaPath:"#/$defs/capabilityId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(-[a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -874,17 +874,17 @@ vErrors.push(err73);
 }
 errors++;
 }
-validate885.errors = vErrors;
+validate901.errors = vErrors;
 return errors === 0;
 }
-validate885.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate901.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate884(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate900(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/estate-authoring-result/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate884.evaluated;
+const evaluated0 = validate900.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -895,8 +895,8 @@ const _errs1 = errors;
 let valid0 = false;
 let passing0 = null;
 const _errs2 = errors;
-if(!(validate885(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate885.errors : vErrors.concat(validate885.errors);
+if(!(validate901(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate901.errors : vErrors.concat(validate901.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs2 === errors;
@@ -942,7 +942,7 @@ errors++;
 if(data.disposition !== undefined){
 let data0 = data.disposition;
 if(!(((data0 === "refused") || (data0 === "unavailable")) || (data0 === "not-configured"))){
-const err3 = {instancePath:instancePath+"/disposition",schemaPath:"#/$defs/notDeclared/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema1151.properties.disposition.enum},message:"must be equal to one of the allowed values"};
+const err3 = {instancePath:instancePath+"/disposition",schemaPath:"#/$defs/notDeclared/properties/disposition/enum",keyword:"enum",params:{allowedValues: schema1234.properties.disposition.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -1093,8 +1093,8 @@ vErrors = null;
 }
 }
 }
-validate884.errors = vErrors;
+validate900.errors = vErrors;
 evaluated0.props = props0;
 return errors === 0;
 }
-validate884.evaluated = {"dynamicProps":true,"dynamicItems":false};
+validate900.evaluated = {"dynamicProps":true,"dynamicItems":false};

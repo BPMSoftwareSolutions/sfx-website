@@ -85,7 +85,12 @@ function tryPages() {
     { page: 'cast.html', name: WORDS.cast.title, line: B.cast.world.about },
     { page: 'course.html', name: `${learningCopy.course.brief} ${B.episode.teaches.brief}`, line: B.episode.teaches.question },
   ];
-  return html`<ul class="cards">${rows.map((r) => html`<li><a class="card link" href="screens/${r.page}"><b>${r.name}</b><span>${r.line}</span>${r.truth ? html`<span class="src">${B.editions.truths[r.truth].label}</span>` : ''}</a></li>`)}</ul>`;
+  // Every other episode of the world plays in the same editions, its pages in a folder of its own (render.mjs).
+  const others = W.episodes.filter((e) => e !== W.episode);
+  const pages = [home.page, ...B.editions.editions.map((e) => e.page)];
+  const names = [home.name, ...B.editions.editions.map((e) => e.name)];
+  return html`<ul class="cards">${rows.map((r) => html`<li><a class="card link" href="screens/${r.page}"><b>${r.name}</b><span>${r.line}</span>${r.truth ? html`<span class="src">${B.editions.truths[r.truth].label}</span>` : ''}</a></li>`)}</ul>
+    ${others.map((e) => html`<h3>${textOf(e.title).text}</h3><p>${textOf(e.logline).text}</p><ul class="cards">${pages.map((p, i) => html`<li><a class="card link" href="screens-${e.id}/${p}"><b>${names[i]}</b></a></li>`)}<li><a class="card link" href="screens-${e.id}/cast.html"><b>${WORDS.cast.title}</b></a></li></ul>`)}`;
 }
 
 function elements() {
@@ -179,15 +184,15 @@ function diagramChanges() {
     const none = !d.added.length && !d.removed.length && !d.changed.length;
     return [name, d.added.join(', ') || '', d.removed.join(', ') || '', none ? html`<span class="muted">unchanged</span>` : d.changed.map((c) => html`<div>${code(c.id)} ${c.fields.map((f) => html`<span class="src">${f}: ${short(was[name].find((x) => x[key] === c.id)[f])} → ${short(now[name].find((x) => x[key] === c.id)[f])}</span>`)}</div>`)];
   });
-  const flow = now.flows.find((f) => f.id === E.scene.flow);
+  const flow = now.flows.find((f) => f.id === [].concat(E.scene.flow)[0]);
   const steps = flow.steps ?? flow.edges.map((e) => [e]);
   const edge = (id) => view.edges.find((e) => e.id === id);
   const forks = steps.filter((s) => s.length > 1);
-  const wasFlow = was.flows.find((f) => f.id === E.scene.flow);
+  const wasFlow = was.flows.find((f) => f.id === [].concat(E.scene.flow)[0]);
   const wasSteps = wasFlow.steps ?? wasFlow.edges.map((e) => [e]);
   return html`<p>The scene this episode needs differs from the course's own R01 diagram in what the table lists. The proposed diagram is ${code(`designs/business-world/data/diagrams/${E.scene.diagram}.json`)}; the course's is ${code(`src/content/workbench-learning-diagrams/${E.scene.diagram}.json`)}, which this design leaves as it is.</p>
     ${table(['List', 'Added', 'Removed', 'Changed'], rows)}
-    <h3>The flow ${code(E.scene.flow)}, step by step</h3>
+    <h3>The flow ${code([].concat(E.scene.flow).join(' then '))}, step by step</h3>
     <div class="grid2"><div class="card"><b>In the course now</b><ol>${wasSteps.map((s) => html`<li>${s.join(' + ')}</li>`)}</ol></div><div class="card"><b>Proposed</b><ol>${steps.map((s) => html`<li>${s.join(' + ')}</li>`)}</ol></div></div>
     <p>${forks.length ? `${forks.length === 1 ? 'The step that forks' : 'The steps that fork'}: ${forks.map((s) => s.map((id) => `${nodeLabel.get(edge(id).from)} to ${nodeLabel.get(edge(id).to)} (${id})`).join(' and ')).join('; ')}. The dot splits there into dots that move in sync and rejoin as one.` : 'No step of the flow forks.'}</p>`;
 }
@@ -211,7 +216,7 @@ function facts() {
 function authored() {
   const files = [
     ['data/cast.json', W.cast], ['data/stage.json', W.stage], ['data/editions.json', W.editions], ['data/broadcast.json', W.broadcast], ['data/film.json', W.film],
-    ['data/tabletop.json', W.tabletop], ['data/words.json', W.words], ...W.episodes.map((e) => [`data/episodes/${e.id}.json`, e]),
+    [`data/tabletop/${W.episode.id}.json`, W.tabletop], ['data/words.json', W.words], ...W.episodes.map((e) => [`data/episodes/${e.id}.json`, e]),
   ].map(([file, data]) => [file, textsIn(data).filter((t) => 'authored' in t)]);
   const total = files.reduce((n, [, t]) => n + t.length, 0);
   return html`<p>${total} texts are this design's own copy, not the lesson's words and not the owner's. Each is listed with where it sits. Say which to change.</p>${files.filter(([, t]) => t.length).map(([file, t]) => html`<details><summary>${code(file)} · ${t.length}</summary><div class="inside">${table(['Where', 'Text'], t.map((x) => [code(x.path), x.authored]))}</div></details>`)}`;

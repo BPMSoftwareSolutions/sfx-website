@@ -19,7 +19,7 @@ const args = process.argv.slice(2);
 const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
 const W = loadWorld();
 const B = W.broadcast;
-const out = resolve(opt('--out') ?? join(DESIGN, `${W.film.workdir}-footage`));
+const out = resolve(opt('--out') ?? join(DESIGN, W.footage));
 const only = opt('--beats') ? new Set(opt('--beats').split(',').map(Number)) : null;
 const quality = Number(opt('--quality') ?? 0.9);
 const fps = B.footage.fps;
@@ -27,7 +27,7 @@ const fps = B.footage.fps;
 const browser = await launch({ webgl: true });
 try {
   const page = await browser.page({ width: B.frame.width, height: B.frame.height });
-  await page.goto(`${pathToFileURL(join(DESIGN, 'scene.html')).href}?render`);
+  await page.goto(`${pathToFileURL(join(DESIGN, W.episode === W.episodes[0] ? 'scene.html' : `scene-${W.episode.id}.html`)).href}?render`);
   const beats = await page.until('window.SFXRender && window.SFXRender.beats', 60000);
   if (!beats) throw new Error(`scene.html?render never became ready: ${page.errors.join(' | ') || 'no error reported'}`);
   mkdirSync(out, { recursive: true });

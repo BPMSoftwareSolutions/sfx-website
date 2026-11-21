@@ -1,0 +1,95 @@
+{
+  "$schema": "../contracts/estate-questions.schema.json",
+  "compose": {
+    "capability": "ask-model",
+    "namespace": "sidefx:capabilities",
+    "idPrefix": "learning-scene-builder.v1:",
+    "format": "json",
+    "maximumOutputTokens": 6000,
+    "system": [
+      "Compose a scene of a capability estate from the person's description, as one JSON object that conforms to the supplied schema.",
+      "Name each capability as the description does, with a short lower-case id such as a, b or verify-order. Give each two to five operations in the order it runs them: a short label of at most 24 characters and what it does. Include every operation the description mentions, such as invoke, verify or publish, by that name.",
+      "Give each capability the outcome variants it can return, in capital letters, such as VERIFIED, NOT_VERIFIED, HELD or PUBLISHED.",
+      "List each binding the description states: the provider whose outcome the consumer takes, the consumer that depends on it, and a short label such as authorized provider binding. Bind no capabilities the description does not relate.",
+      "The estate is where the capabilities stand and where a published capability goes. Give it a name and two to four operations of its own, such as admit, record and publish.",
+      "Tell each independent line of work as its own story, in order. A step names where the work is (estate, a capability's id, or capability:operation) and says what happens there in one plain sentence. Start each story at the estate. When a capability depends on a provider, its story goes to the provider through their binding. When a story publishes, its last step is estate.",
+      "Keep to what the description says: when it says a capability fails, is held or cannot progress, say so at that step and end the story there."
+    ]
+  },
+  "type": {
+    "capability": "ask-system-one",
+    "namespace": "sidefx:capabilities",
+    "model": "jev-latest",
+    "ask": {
+      "call": "How does {consumer} call {provider}, the provider it depends on?",
+      "stated": "Does the description say that {consumer} depends on {provider} or invokes it?",
+      "wire": "What does the estate find of the binding that carries the outcome of {provider} to {consumer}?",
+      "ends": "How does {name} end in this scenario?",
+      "stops": "At which of the operations of {name} does its work stop or end?",
+      "machine": "Which of these machines runs the operation {label} of {name}, which {does}?",
+      "publish": "Is {name} published into {estate}?",
+      "together": "Do these two lines of work happen at the same time: {first}; and {second}?",
+      "returns": "Which outcome does {name} return in this scenario?"
+    },
+    "ends": {
+      "success": "It runs and returns a success.",
+      "failure": "It runs and returns a failure.",
+      "held": "It fails verification and is held out of use.",
+      "blocked": "It cannot go on because a provider it depends on is held or fails.",
+      "refused": "It is refused before it runs.",
+      "uncertain": "Its outcome is uncertain.",
+      "idle": "It is never reached."
+    },
+    "wires": {
+      "holds": "The binding holds: it is authorized and valid.",
+      "does-not-hold": "The binding does not hold: it is not valid.",
+      "unchecked": "Nothing has checked the binding yet.",
+      "not-published": "The estate publishes no check for it."
+    },
+    "calls": {
+      "scenario-child": "A call the consumer declares, to a provider named in its declaration.",
+      "port-mechanic": "A call through a platform port of the estate.",
+      "request-named": "A call to a provider named only when it runs."
+    },
+    "last": "Its last operation: it finishes everything it does.",
+    "machineFamilies": [
+      "invocation",
+      "shaping",
+      "stores",
+      "binding",
+      "meaning",
+      "checking"
+    ],
+    "yes": 0.5
+  },
+  "words": {
+    "journey": "From a description to an estate scene",
+    "sampleExercise": "This scene was composed by the estate's ask-model and typed by its System One from a description. Nothing in the estate declares these capabilities, bindings or findings: every revision, digest and finding here is a sample.",
+    "source": "Composed by ask-model run {compose} and typed by System One run {type} from a description. Nothing in the estate declares it.",
+    "estateTitle": "The estate",
+    "together": "Both at once",
+    "togetherNote": "The stories run at the same time: one dot sets out on each, they move in step, and each story stops where its own work stops.",
+    "storyNote": "{says}",
+    "starts": "Starts",
+    "publishes": "Publishes into {estate}",
+    "calls": "{label}",
+    "returned": "Returned",
+    "step": "Step {n}",
+    "flatNote": "The same scene as a list: every capability, binding and path, with what happened to each."
+  },
+  "page": {
+    "tools": [
+      "select",
+      "move",
+      "connect",
+      "explode",
+      "arrange",
+      "zoom-out",
+      "zoom-in",
+      "fit",
+      "undo",
+      "redo"
+    ],
+    "camera": "bench"
+  }
+}

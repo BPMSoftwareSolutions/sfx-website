@@ -1,0 +1,46 @@
+{
+  "defaultScene": "approval-race",
+  "descriptionLimit": 600,
+  "runDelayMs": 900,
+  "capability": "ask-system-one",
+  "typed": {
+    "heading": "What System One chose",
+    "shape": "The {pattern} scene shape, with probability {p}.",
+    "fromDescription": "your words, with probability {p}",
+    "notNamed": "the scene's own words: your description does not name it",
+    "refit": "the scene's own words: your phrase is too wide for its card",
+    "drawnAs": "drawn as {kind}, with probability {p}"
+  },
+  "states": {
+    "review": {
+      "title": "Review your request",
+      "message": "System One answers typed questions about the description below: which scene shape fits, which of your phrases names each part, and what kind of object each part is. Every word drawn is yours or the scene's.",
+      "tone": "neutral"
+    },
+    "running": {
+      "title": "System One is answering",
+      "message": "The estate run has started. The current scene stays open until the new one is assembled from the answers.",
+      "tone": "neutral"
+    },
+    "ready": {
+      "title": "Draft scene ready",
+      "message": "Press Play in Spatial to follow the scenario, or pick an object to inspect its role.",
+      "tone": "success"
+    },
+    "invalid": {
+      "title": "The answers could not be used",
+      "message": "System One answered other questions than the Scene Builder asks today. The last draft is still available. Review the request again to ask once more.",
+      "tone": "warning"
+    },
+    "unavailable": {
+      "title": "System One is unavailable",
+      "message": "Your description is still here. Review it again when the estate's System One is available.",
+      "tone": "warning"
+    },
+    "fixture-only": {
+      "title": "Try an example",
+      "message": "This prototype plays back what System One answered for five examples. Choose an example below to walk through the request and the scene.",
+      "tone": "neutral"
+    }
+  }
+}

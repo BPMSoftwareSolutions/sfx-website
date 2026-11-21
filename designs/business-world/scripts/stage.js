@@ -1,18 +1,22 @@
 /* The Business World's 3D stage (designs/business-world/scripts/stage.js), window.SFXEpisodeStage: the lesson's own Spatial scene, drawn as the
  * Learning Studio's Spatial figure draws it (public/js/workbench-spatial.js: tinted terraced plates, an object on each node, an arc for each edge,
  * the flow's dots), with the characters of a story standing in it. It subclasses the shared engine (public/js/spatial-engine.js, loaded first) and
- * draws only what its data declares: world.catalog (the scene's system, every entity type and its rig, the five character types), world.view (the
- * module's Spatial view), world.flow, world.stage (shots, walk, places, cast) and world.episode (cast, places, marks). It holds no colour, no word
- * and no setting of its own, builds no markup, and sets the labels it is given only through custom properties and `hidden`.
+ * draws only what its data declares: world.catalog (the scene's system, every entity type and its rig, the character types, the world's machines),
+ * world.view (the module's Spatial view), world.flow, world.stage (shots, walk, move, places, cast) and world.episode (cast, machines, places,
+ * marks). It holds no colour, no word and no setting of its own, builds no markup, and sets the labels it is given only through custom
+ * properties and `hidden`.
  *
  *   const stage = new SFXEpisodeStage(canvas, host, world, { labels: Map<'node:<id>'|'cast:<id>'|'place:<id>', HTMLElement>, onManual: () => {} });
  *   stage.state({ dots: [{ edge, u }], cast: { [castId]: { at: [x, z], facing, action, elapsed } }, nodes: { [nodeId]: { action, elapsed } }, lit: [...], current: [...] })
  *       dots: one sphere for each, at fraction u of its edge's arc. cast: where each character stands (world units), the way it faces (degrees, 0 faces +z)
- *       and the action of its type's rig it plays (the stage's walk action loops, the others play once and hold their last key). A cast member left out
- *       stands at its home mark. nodes: the action a node's object plays. current: nodes that wear the figure's "current" ring. lit: nodes the story has
+ *       and the action of its type's rig it plays (the stage's walk action loops, the others play once and hold their last key). A machine of
+ *       the world (a robot, a truck, a shelf rack) is given the same way under its own id, drawn at its type's own size; its move action loops.
+ *       One left out stands at its home mark. nodes: the action a node's object plays. current: nodes that wear the figure's "current" ring. lit: nodes the story has
  *       reached: they keep their colour when off the flow, wear the figure's quieter ring, and edges between two lit nodes are drawn as reached.
  *       A node a cast member plays keeps its base but not its object: the character stands there instead.
  *   stage.markAt(id) -> { at: [x, z], facing }    stage.castAt(id) -> [x, y, z]    stage.nodeAt(id) -> [x, y, z]
+ *   stage.followFrame(id) -> the frame that follows a cast member or a machine: it and the place it stands in
+ *   stage.stroll(forward, turn) a walk through the floor: steps (forward < 0 back) and turns (left > 0) as world.stage.stroll says; the person's camera
  *   stage.shot(frame, name, ms) -> Promise        frame is ids of nodes, cast members or places (bare or 'node:' / 'cast:' / 'place:'), or 'all'
  *   stage.tool(id) 'top' | 'tilted' | 'zoom-out' | 'zoom-in' | 'fit'       stage.following (true until a hand moves the camera)
  *   SFXEpisodeStage.solo(canvas, host, catalog, typeId, { onManual }) -> a turntable of one object on a small plate: .play(action) -> Promise, .stop()
@@ -146,11 +150,15 @@ class SFXEpisodeStage extends GL {
 		// What is on the flow: the nodes its edges touch. Everything else is dimmed, as the figure dims a node off the picked flow.
 		const onEdges = new Set(world.flow.steps.flat());
 		this.onFlow = new Set(view.edges.filter((e) => onEdges.has(e.id)).flatMap((e) => [e.from, e.to]));
-		// The cast: each character's type, tint and home; the nodes they play.
+		// The cast: each character's type, tint and home; the nodes they play. Then the machines: each its world type, at its own size.
 		const chars = world.cast.characters;
-		this.cast = ep.cast.map((c) => { const ch = chars.find((x) => x.id === c.character), at = chars.indexOf(ch); return { id: c.character, kind: ch.object, type: C.types[ch.object], tint: at, plays: c.plays || null, home: c.home }; });
+		this.cast = ep.cast.map((c) => { const ch = chars.find((x) => x.id === c.character), at = chars.indexOf(ch); return { id: c.character, kind: ch.object, type: C.types[ch.object], tint: at, plays: c.plays || null, home: c.home, scale: S.cast.scale, loop: S.walk.action }; })
+			.concat((ep.machines || []).map((m, i) => ({ id: m.id, kind: m.object, type: C.types[m.object], tint: i, plays: null, home: m.home, scale: 1, loop: S.move.action })));
 		this.played = new Set(this.cast.filter((c) => c.plays).map((c) => c.plays));
 		this.marks = new Map(ep.scene.marks.map((m) => [m.id, m]));
+		// The parts the story moves or acts with: each keeps its own place to come back to; the story's state says where it is now.
+		this.actors = new Set(ep.beats.flatMap((b) => [...Object.keys(b.blocking || {}), ...(b.actions || []).map((a) => a.who)]).filter((id) => byId.has(id)));
+		for (const id of this.actors) { const o = byId.get(id); o.home = o.pos.slice(); o.facing = 0; o.acting = null; }
 		// The places: a low wall behind and beside the cells of a place's nodes, a cell being a node's box, at least as wide as the object's base.
 		const half = C.base.disc.size[0] / 2, wall = S.places;
 		this.places = ep.scene.places.map((pl) => {
@@ -165,7 +173,7 @@ class SFXEpisodeStage extends GL {
 			return { id: pl.place, x1, x2, z1, z2, lo, hi, top: hi + wall.wallHeight, sign: [(x1 + x2) / 2, hi + wall.wallHeight + wall.wallHeight / 2, z1] };
 		});
 		// The camera frames the plates, the tops of the objects with room for their labels, the walls and signs, and where the cast may stand.
-		const K = C.camera, pts = [], { low, high } = this.bounds, tall = Math.max(...this.cast.map((c) => c.type.labelHeight * S.cast.scale));
+		const K = C.camera, pts = [], { low, high } = this.bounds, tall = Math.max(...this.cast.map((c) => c.type.labelHeight * c.scale));
 		for (const p of plates) for (const x of [p.x1, p.x2]) for (const z of [p.z1, p.z2]) pts.push([x, p.level, z]);
 		for (const o of objs) pts.push([o.pos[0], o.pos[1], o.pos[2]], [o.pos[0], o.pos[1] + C.types[o.kind].labelHeight + K.fit.headroom, o.pos[2]]);
 		for (const pl of this.places) for (const x of [pl.x1, pl.x2]) for (const z of [pl.z1, pl.z2]) pts.push([x, pl.lo, z], [x, pl.sign[1] + wall.wallHeight, z]);
@@ -193,12 +201,37 @@ class SFXEpisodeStage extends GL {
 		return given ? { at: given.at, facing: given.facing, action: given.action, elapsed: given.elapsed } : { at: home.at, facing: home.facing, action: null, elapsed: 0 };
 	}
 	castAt(id) {
+		if (this.actors.has(id)) return this.byId.get(id).pos.slice();
 		const c = this.cast.find((x) => x.id === id), at = this.standing(c).at;
 		return [at[0], this.groundAt(at[0], at[1]), at[1]];
 	}
 	nodeAt(id) { return this.byId.get(id).pos.slice(); }
+	/* A walk through the floor: the point the camera looks at steps along the ground the way the camera faces, the camera turns about it, and
+	 * the first step brings it down to the stroll's tilt and distance. A walk stays within the floor's edge and its margin. As with a drag, the
+	 * person has the camera now. */
+	stroll(forward, turn) {
+		const W = this.S.stroll, cam = this.cam, { low, high } = this.bounds;
+		this.stop(); this.following = false; this.auto = null; this.told();
+		const az = cam.az + turn * W.turn, yaw = az * RAD, t = this.target.slice();
+		t[0] = clamp(t[0] - Math.sin(yaw) * forward * W.step, low[0] - W.margin, high[0] + W.margin);
+		t[2] = clamp(t[2] - Math.cos(yaw) * forward * W.step, low[2] - W.margin, high[2] + W.margin);
+		t[1] = this.groundAt(t[0], t[2]);
+		this.animateTo({ tilt: Math.min(cam.tilt, W.tilt), az, dist: Math.min(cam.dist, W.distance), px: 0, py: 0, target: t }, this.ms(W.ms));
+	}
+	/* What a camera that follows a cast member or a machine frames: it and the place it stands in (the nearest place when it is between two). */
+	followFrame(id) {
+		const p = this.castAt(id);
+		let best = null, bd = Infinity;
+		for (const pl of this.places) { const d = Math.hypot(Math.max(pl.x1 - p[0], 0, p[0] - pl.x2), Math.max(pl.z1 - p[2], 0, p[2] - pl.z2)); if (d < bd) { bd = d; best = pl; } }
+		return best ? ['cast:' + id, 'place:' + best.id] : ['cast:' + id];
+	}
 	state(next) {
 		this.s = { dots: next.dots || [], cast: next.cast || {}, nodes: next.nodes || {}, lit: new Set(next.lit || []), current: new Set(next.current || []) };
+		for (const id of this.actors) {
+			const o = this.byId.get(id), here = this.s.cast[id];
+			if (here) { o.pos = [here.at[0], this.groundAt(here.at[0], here.at[1]), here.at[1]]; o.facing = here.facing; o.acting = here.action ? { action: here.action, elapsed: here.elapsed } : null; }
+			else { o.pos = o.home.slice(); o.facing = 0; o.acting = null; }
+		}
 		this.request();
 	}
 
@@ -209,7 +242,7 @@ class SFXEpisodeStage extends GL {
 		const out = [], bare = (id) => id.replace(/^(node|cast|place):/, '');
 		for (const raw of frame) {
 			const id = bare(raw), c = raw.indexOf('place:') !== 0 && raw.indexOf('node:') !== 0 && this.cast.find((x) => x.id === id), pl = !c && this.places.find((x) => x.id === id);
-			if (c) { const p = this.castAt(id); out.push(p, add(p, [0, c.type.labelHeight * this.S.cast.scale, 0])); }
+			if (c) { const p = this.castAt(id); out.push(p, add(p, [0, c.type.labelHeight * c.scale, 0])); }
 			else if (pl) out.push([pl.x1, pl.lo, pl.z1], [pl.x2, pl.lo, pl.z2], [pl.x1, pl.sign[1], pl.z1], [pl.x2, pl.sign[1], pl.z1]);
 			else { const o = this.byId.get(id); out.push(o.pos, add(o.pos, [0, this.C.types[o.kind].labelHeight, 0])); }
 		}
@@ -284,18 +317,19 @@ class SFXEpisodeStage extends GL {
 			if (now) K.paintParts(K.parts('current', C.current, o.tint, amount), o.pos, false);
 			else if (lit) K.paintParts(K.parts('lit', [C.selected[1]], o.tint, amount), o.pos, false);
 			if (this.played.has(o.id)) continue;
-			const given = this.s.nodes[o.id], type = C.types[o.kind];
-			K.paintType(o.kind, type, o.tint, amount, o.pos, dim, held || !given ? null : poseOf(this, type, given.action, given.elapsed, false));
+			const given = o.acting || this.s.nodes[o.id], type = C.types[o.kind], turn = o.facing ? model([0, 0, 0], [1, 1, 1], [0, o.facing * RAD, 0]) : null;
+			K.paintType(o.kind, type, o.tint, amount, o.pos, dim, held || !given ? null : poseOf(this, type, given.action, given.elapsed, given.action === this.S.move.action), turn);
 		}
 	}
 	castPaint() {
-		const C = this.C, S = this.S, K = this.kit, held = calm() && S.reducedMotion.holdCast, sc = S.cast.scale, amount = S.cast.offFlowDim;
+		const S = this.S, K = this.kit, held = calm() && S.reducedMotion.holdCast, amount = S.cast.offFlowDim;
 		for (const c of this.cast) {
+			const sc = c.scale;
 			const here = this.standing(c), foot = [here.at[0], this.groundAt(here.at[0], here.at[1]), here.at[1]];
 			let near = null, bd = Infinity;
 			for (const o of this.objs) { const d = Math.hypot(o.pos[0] - here.at[0], o.pos[2] - here.at[1]); if (d < bd) { bd = d; near = o; } }
 			const turn = model([0, 0, 0], [sc, sc, sc], [0, here.facing * RAD, 0]);
-			K.paintType('cast:' + c.kind, c.type, c.tint, amount, foot, this.onFlow.size > 0 && !this.onFlow.has(near.id), held ? null : poseOf(this, c.type, here.action, here.elapsed, here.action === S.walk.action), turn);
+			K.paintType('cast:' + c.kind, c.type, c.tint, amount, foot, this.onFlow.size > 0 && !this.onFlow.has(near.id), held ? null : poseOf(this, c.type, here.action, here.elapsed, here.action === c.loop), turn);
 		}
 	}
 	/* One dot for each {edge, u}: a fork shows several, each at its own fraction of its own arc. */
@@ -310,7 +344,7 @@ class SFXEpisodeStage extends GL {
 
 	/* ---- labels over the canvas, placed through --sp-x, --sp-y and --sp-z; a part behind the camera or off the canvas hides its label */
 	placeLabels() {
-		const W = this.width, H = this.height, C = this.C, sc = this.S.cast.scale, taken = [];
+		const W = this.width, H = this.height, C = this.C, taken = [];
 		const show = (e, on) => { if (e.hidden === on) e.hidden = !on; };
 		const put = (e, x, y, z) => { e.style.setProperty('--sp-x', x.toFixed(1)); e.style.setProperty('--sp-y', y.toFixed(1)); e.style.setProperty('--sp-z', String(z)); };
 		const layer = (q) => Math.max(3, Math.round(90 - q.depth));
@@ -340,7 +374,7 @@ class SFXEpisodeStage extends GL {
 			taken.push(best.box);
 			put(e, best.x, best.y, layer(q));
 		};
-		for (const c of this.cast) { const e = this.labels.get('cast:' + c.id); if (e) pill(e, this.project(add(this.castAt(c.id), [0, c.type.labelHeight * sc, 0]))); }
+		for (const c of this.cast) { const e = this.labels.get('cast:' + c.id); if (e) pill(e, this.project(add(this.castAt(c.id), [0, c.type.labelHeight * c.scale, 0]))); }
 		for (const o of this.objs) { const e = this.labels.get('node:' + o.id); if (e) pill(e, this.project(add(o.pos, [0, C.types[o.kind].labelHeight, 0]))); }
 	}
 }

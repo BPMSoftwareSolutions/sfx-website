@@ -1,0 +1,24 @@
+{
+  "places": [
+    "control-room",
+    "floor",
+    "dock"
+  ],
+  "roles": [
+    "warehouse-picker",
+    "packing-operator",
+    "dock-loader"
+  ],
+  "characters": [
+    "jorge",
+    "lena",
+    "derek"
+  ],
+  "voices": [
+    "maya",
+    "priya",
+    "jorge",
+    "lena",
+    "derek"
+  ]
+}

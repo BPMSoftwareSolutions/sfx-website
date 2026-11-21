@@ -170,6 +170,60 @@
     "course": {
       "episode": { "authored": "Episode" },
       "open": { "authored": "Open the episode" }
+    },
+    "inspect": {
+      "title": { "authored": "Inspect" },
+      "close": { "authored": "Close" },
+      "pick": { "authored": "Pick anything in the scene to see what it does, what flows in and out of it, and what it is doing now." },
+      "does": { "authored": "Responsible for" },
+      "place": { "authored": "Where" },
+      "takesIn": { "authored": "Takes in" },
+      "sendsOut": { "authored": "Sends out" },
+      "nothing": { "authored": "nothing in this scene" },
+      "now": { "authored": "Now" },
+      "idle": { "authored": "waiting" },
+      "moving": { "authored": "on the move" },
+      "reached": { "authored": "the flow has reached it" },
+      "flowHere": { "authored": "a payload is moving through it" },
+      "playing": { "authored": "playing {action}" },
+      "follow": { "authored": "Follow" },
+      "following": { "authored": "Following" },
+      "goTo": { "authored": "Go to {place}" },
+      "edge": { "authored": "{other}: {label}" },
+      "invocation": { "authored": "a call" },
+      "event": { "authored": "an event" },
+      "return": { "authored": "an answer" },
+      "evidence": { "authored": "evidence" },
+      "dependency": { "authored": "a dependency" },
+      "cancellation": { "authored": "a cancellation" }
+    },
+    "ops": {
+      "title": { "authored": "Operations" },
+      "asOf": { "authored": "As of" },
+      "rule": { "authored": "The governing rule" },
+      "ofSize": { "authored": "{n} of {size}" },
+      "notYet": { "authored": "Nothing has been counted yet." },
+      "evidence": { "authored": "The evidence for each one the story follows" },
+      "followedSay": { "authored": "Each is judged from its own record as of the story time, never from the count above." },
+      "measures": { "authored": "Measured" },
+      "percent": { "authored": "{n}%" },
+      "minutes": { "authored": "{n} min" },
+      "hours": { "authored": "{n} h" },
+      "count": { "authored": "{n}" }
+    },
+    "walk": {
+      "pad": { "authored": "Walk the floor" },
+      "forward": { "authored": "Step forward" },
+      "back": { "authored": "Step back" },
+      "left": { "authored": "Turn left" },
+      "right": { "authored": "Turn right" },
+      "hint": { "authored": "Arrow keys or W, A, S, D walk the floor." }
+    },
+    "branch": {
+      "plays": { "authored": "Plays if the choice is: {option}" },
+      "skipped": { "authored": "Not on this path" },
+      "then": { "authored": "What happens next" },
+      "story": { "authored": "What the story chose" }
     }
   }
 }

@@ -1,0 +1,1229 @@
+{
+ "types": {
+  "packing-operator": {
+   "family": "people",
+   "label": "Packing operator",
+   "meaning": "A packing operator: the person who checks items against orders, packs the boxes and runs the label printers at both packing stations.",
+   "labelHeight": 1.9,
+   "parts": [
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.14,
+      0
+     ],
+     "size": [
+      0.34,
+      0.05,
+      0.28
+     ],
+     "color": "metal"
+    },
+    {
+     "mesh": "ring",
+     "at": [
+      0,
+      0.17,
+      0
+     ],
+     "size": [
+      0.36,
+      0.3,
+      0.3
+     ],
+     "color": "tint",
+     "glow": 0.3
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.8,
+      0
+     ],
+     "size": [
+      0.34,
+      0.16,
+      0.22
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.6
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.87,
+      0
+     ],
+     "size": [
+      0.36,
+      0.04,
+      0.24
+     ],
+     "color": {
+      "mix": [
+       "metal",
+       "dark",
+       0.5
+      ]
+     }
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "torso",
+      "label": "Torso lean",
+      "type": "revolute",
+      "axis": "-x",
+      "at": [
+       0,
+       0.8200000000000001,
+       0
+      ],
+      "min": -20,
+      "max": 30,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.07,
+         0
+        ],
+        "size": [
+         0.38,
+         0.5,
+         0.25
+        ],
+        "color": {
+         "mix": [
+          "ok",
+          "white",
+          0.35
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.0,
+         0.14
+        ],
+        "size": [
+         0.34,
+         0.36,
+         0.04
+        ],
+        "color": {
+         "mix": [
+          "metal",
+          "dark",
+          0.2
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.22,
+         0.12
+        ],
+        "size": [
+         0.1,
+         0.1,
+         0.03
+        ],
+        "color": {
+         "mix": [
+          "metal",
+          "dark",
+          0.2
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.27,
+         0.0
+        ],
+        "size": [
+         0.4,
+         0.06,
+         0.27
+        ],
+        "color": {
+         "mix": [
+          "ok",
+          "white",
+          0.35
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.1,
+         0.93,
+         0.17
+        ],
+        "size": [
+         0.1,
+         0.1,
+         0.03
+        ],
+        "color": {
+         "mix": [
+          "metal",
+          "dark",
+          0.4
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.1,
+         1.0,
+         0.18
+        ],
+        "size": [
+         0.09,
+         0.06,
+         0.07
+        ],
+        "color": "warn"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.1,
+         1.03,
+         0.23
+        ],
+        "size": [
+         0.03,
+         0.03,
+         0.07
+        ],
+        "color": "metal"
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         0,
+         1.35,
+         0
+        ],
+        "size": [
+         0.06,
+         0.1,
+         0.06
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "white",
+          0.5
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "head",
+      "label": "Head nod",
+      "type": "revolute",
+      "axis": "-x",
+      "parent": "torso",
+      "at": [
+       0,
+       1.35,
+       0
+      ],
+      "min": -25,
+      "max": 35,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         1.52,
+         0
+        ],
+        "size": [
+         0.15,
+         0.17,
+         0.15
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "white",
+          0.5
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.5,
+         0.145
+        ],
+        "size": [
+         0.03,
+         0.04,
+         0.03
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "white",
+          0.5
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.555,
+         0.135
+        ],
+        "size": [
+         0.19,
+         0.05,
+         0.03
+        ],
+        "color": "ice",
+        "glow": 0.25
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         -0.05,
+         1.555,
+         0.14
+        ],
+        "size": [
+         0.02,
+         0.02,
+         0.02
+        ],
+        "color": "dark"
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0.05,
+         1.555,
+         0.14
+        ],
+        "size": [
+         0.02,
+         0.02,
+         0.02
+        ],
+        "color": "dark"
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         1.585,
+         -0.02
+        ],
+        "size": [
+         0.16,
+         0.11,
+         0.155
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "dark",
+          0.55
+         ]
+        }
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         1.47,
+         -0.17
+        ],
+        "size": [
+         0.05,
+         0.05,
+         0.05
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "dark",
+          0.55
+         ]
+        }
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         1.38,
+         -0.19
+        ],
+        "size": [
+         0.05,
+         0.05,
+         0.05
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "dark",
+          0.55
+         ]
+        }
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         1.29,
+         -0.19
+        ],
+        "size": [
+         0.05,
+         0.05,
+         0.05
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "dark",
+          0.55
+         ]
+        }
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         1.2,
+         -0.19
+        ],
+        "size": [
+         0.045,
+         0.045,
+         0.045
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "dark",
+          0.55
+         ]
+        }
+       },
+       {
+        "mesh": "cone",
+        "at": [
+         0,
+         1.13,
+         -0.19
+        ],
+        "size": [
+         0.04,
+         0.1,
+         0.04
+        ],
+        "color": "warn",
+        "rotate": [
+         3.14159,
+         0,
+         0
+        ],
+        "taper": 0.2
+       }
+      ]
+     },
+     {
+      "id": "arm-r",
+      "label": "Right arm",
+      "type": "revolute",
+      "axis": "-x",
+      "parent": "torso",
+      "at": [
+       -0.23,
+       1.26,
+       0
+      ],
+      "min": -70,
+      "max": 170,
+      "home": 40,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         -0.23,
+         1.26,
+         0
+        ],
+        "size": [
+         0.066,
+         0.066,
+         0.066
+        ],
+        "color": {
+         "mix": [
+          "ok",
+          "white",
+          0.35
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.23,
+         1.145,
+         0.096
+        ],
+        "size": [
+         0.0968,
+         0.264,
+         0.1056
+        ],
+        "color": {
+         "mix": [
+          "ok",
+          "white",
+          0.35
+         ]
+        },
+        "rotate": [
+         -0.698,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         -0.23,
+         1.03,
+         0.193
+        ],
+        "size": [
+         0.0528,
+         0.0528,
+         0.0528
+        ],
+        "color": {
+         "mix": [
+          "ok",
+          "white",
+          0.35
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "fore-r",
+      "label": "Right forearm",
+      "type": "revolute",
+      "axis": "-x",
+      "parent": "arm-r",
+      "at": [
+       -0.23,
+       1.03,
+       0.193
+      ],
+      "min": 0,
+      "max": 150,
+      "home": 50,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.23,
+         1.03,
+         0.333
+        ],
+        "size": [
+         0.0836,
+         0.2464,
+         0.088
+        ],
+        "color": {
+         "mix": [
+          "ok",
+          "white",
+          0.35
+         ]
+        },
+        "rotate": [
+         -1.571,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         -0.2,
+         1.03,
+         0.473
+        ],
+        "size": [
+         0.0484,
+         0.0484,
+         0.0484
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "white",
+          0.5
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.23,
+         1.04,
+         0.52
+        ],
+        "size": [
+         0.07,
+         0.1,
+         0.14
+        ],
+        "color": "warn"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.23,
+         0.97,
+         0.48
+        ],
+        "size": [
+         0.05,
+         0.12,
+         0.05
+        ],
+        "color": "dark"
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         -0.23,
+         1.04,
+         0.6
+        ],
+        "size": [
+         0.07,
+         0.03,
+         0.07
+        ],
+        "color": "metal",
+        "rotate": [
+         0,
+         0,
+         1.571
+        ]
+       }
+      ]
+     },
+     {
+      "id": "arm-l",
+      "label": "Left arm",
+      "type": "revolute",
+      "axis": "-x",
+      "parent": "torso",
+      "at": [
+       0.23,
+       1.26,
+       0
+      ],
+      "min": -70,
+      "max": 170,
+      "home": 40,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         0.23,
+         1.26,
+         0
+        ],
+        "size": [
+         0.066,
+         0.066,
+         0.066
+        ],
+        "color": {
+         "mix": [
+          "ok",
+          "white",
+          0.35
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.23,
+         1.145,
+         0.096
+        ],
+        "size": [
+         0.0968,
+         0.264,
+         0.1056
+        ],
+        "color": {
+         "mix": [
+          "ok",
+          "white",
+          0.35
+         ]
+        },
+        "rotate": [
+         -0.698,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0.23,
+         1.03,
+         0.193
+        ],
+        "size": [
+         0.0528,
+         0.0528,
+         0.0528
+        ],
+        "color": {
+         "mix": [
+          "ok",
+          "white",
+          0.35
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "fore-l",
+      "label": "Left forearm",
+      "type": "revolute",
+      "axis": "-x",
+      "parent": "arm-l",
+      "at": [
+       0.23,
+       1.03,
+       0.193
+      ],
+      "min": 0,
+      "max": 150,
+      "home": 50,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0.23,
+         1.03,
+         0.333
+        ],
+        "size": [
+         0.0836,
+         0.2464,
+         0.088
+        ],
+        "color": {
+         "mix": [
+          "ok",
+          "white",
+          0.35
+         ]
+        },
+        "rotate": [
+         -1.571,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0.2,
+         1.03,
+         0.473
+        ],
+        "size": [
+         0.0484,
+         0.0484,
+         0.0484
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "white",
+          0.5
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "leg-r",
+      "label": "Right leg",
+      "type": "revolute",
+      "axis": "-x",
+      "at": [
+       -0.09000000000000001,
+       0.8,
+       0
+      ],
+      "min": -50,
+      "max": 50,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.09,
+         0.51,
+         0
+        ],
+        "size": [
+         0.13,
+         0.6,
+         0.15
+        ],
+        "color": {
+         "mix": [
+          "slate",
+          "dark",
+          0.6
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.09,
+         0.2,
+         0.05
+        ],
+        "size": [
+         0.14,
+         0.07,
+         0.26
+        ],
+        "color": "white"
+       }
+      ]
+     },
+     {
+      "id": "leg-l",
+      "label": "Left leg",
+      "type": "revolute",
+      "axis": "-x",
+      "at": [
+       0.09000000000000001,
+       0.8,
+       0
+      ],
+      "min": -50,
+      "max": 50,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0.09,
+         0.51,
+         0
+        ],
+        "size": [
+         0.13,
+         0.6,
+         0.15
+        ],
+        "color": {
+         "mix": [
+          "slate",
+          "dark",
+          0.6
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.09,
+         0.2,
+         0.05
+        ],
+        "size": [
+         0.14,
+         0.07,
+         0.26
+        ],
+        "color": "white"
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Tape a box shut",
+      "seconds": 2.8,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "torso": 0,
+         "head": 0,
+         "arm-r": 40,
+         "fore-r": 50,
+         "arm-l": 40,
+         "fore-l": 50,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 0.15,
+        "joints": {
+         "torso": 14,
+         "head": 14,
+         "arm-r": 75,
+         "fore-r": 40,
+         "arm-l": 75,
+         "fore-l": 40,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 0.3,
+        "joints": {
+         "torso": 22,
+         "head": 22,
+         "arm-r": 95,
+         "fore-r": 20,
+         "arm-l": 80,
+         "fore-l": 45,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 0.5,
+        "joints": {
+         "torso": 24,
+         "head": 22,
+         "arm-r": 95,
+         "fore-r": 60,
+         "arm-l": 80,
+         "fore-l": 45,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 0.7,
+        "joints": {
+         "torso": 24,
+         "head": 22,
+         "arm-r": 95,
+         "fore-r": 15,
+         "arm-l": 80,
+         "fore-l": 45,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 0.85,
+        "joints": {
+         "torso": 12,
+         "head": 10,
+         "arm-r": 70,
+         "fore-r": 40,
+         "arm-l": 60,
+         "fore-l": 45,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "torso": 0,
+         "head": 0,
+         "arm-r": 40,
+         "fore-r": 50,
+         "arm-l": 40,
+         "fore-l": 50,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       }
+      ]
+     },
+     "walk": {
+      "label": "Walk in place",
+      "seconds": 1.2,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "torso": 2,
+         "head": 2,
+         "arm-r": 34,
+         "fore-r": 50,
+         "arm-l": 62,
+         "fore-l": 50,
+         "leg-r": 24,
+         "leg-l": -24
+        }
+       },
+       {
+        "at": 0.25,
+        "joints": {
+         "torso": 4,
+         "head": 0,
+         "arm-r": 40,
+         "fore-r": 50,
+         "arm-l": 40,
+         "fore-l": 50,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 0.5,
+        "joints": {
+         "torso": 2,
+         "head": 2,
+         "arm-r": 46,
+         "fore-r": 50,
+         "arm-l": 18,
+         "fore-l": 50,
+         "leg-r": -24,
+         "leg-l": 24
+        }
+       },
+       {
+        "at": 0.75,
+        "joints": {
+         "torso": 4,
+         "head": 0,
+         "arm-r": 40,
+         "fore-r": 50,
+         "arm-l": 40,
+         "fore-l": 50,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "torso": 2,
+         "head": 2,
+         "arm-r": 34,
+         "fore-r": 50,
+         "arm-l": 62,
+         "fore-l": 50,
+         "leg-r": 24,
+         "leg-l": -24
+        }
+       }
+      ]
+     },
+     "point": {
+      "label": "Point forward and hold",
+      "seconds": 2,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "torso": 0,
+         "head": 0,
+         "arm-r": 40,
+         "fore-r": 50,
+         "arm-l": 40,
+         "fore-l": 50,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 0.25,
+        "joints": {
+         "torso": 5,
+         "head": 8,
+         "arm-r": 95,
+         "fore-r": 15,
+         "arm-l": 40,
+         "fore-l": 50,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 0.75,
+        "joints": {
+         "torso": 5,
+         "head": 8,
+         "arm-r": 95,
+         "fore-r": 15,
+         "arm-l": 40,
+         "fore-l": 50,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "torso": 0,
+         "head": 0,
+         "arm-r": 40,
+         "fore-r": 50,
+         "arm-l": 40,
+         "fore-l": 50,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       }
+      ]
+     },
+     "react": {
+      "label": "Worry",
+      "seconds": 2.4,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "torso": 0,
+         "head": 0,
+         "arm-r": 40,
+         "fore-r": 50,
+         "arm-l": 40,
+         "fore-l": 50,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 0.2,
+        "joints": {
+         "torso": -8,
+         "head": 18,
+         "arm-r": 70,
+         "fore-r": 115,
+         "arm-l": 70,
+         "fore-l": 115,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 0.4,
+        "joints": {
+         "torso": -8,
+         "head": -8,
+         "arm-r": 72,
+         "fore-r": 118,
+         "arm-l": 72,
+         "fore-l": 118,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 0.55,
+        "joints": {
+         "torso": -8,
+         "head": 18,
+         "arm-r": 70,
+         "fore-r": 115,
+         "arm-l": 70,
+         "fore-l": 115,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 0.7,
+        "joints": {
+         "torso": -8,
+         "head": -6,
+         "arm-r": 72,
+         "fore-r": 118,
+         "arm-l": 72,
+         "fore-l": 118,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 0.85,
+        "joints": {
+         "torso": -4,
+         "head": 8,
+         "arm-r": 60,
+         "fore-r": 90,
+         "arm-l": 60,
+         "fore-l": 90,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "torso": 0,
+         "head": 0,
+         "arm-r": 40,
+         "fore-r": 50,
+         "arm-l": 40,
+         "fore-l": 50,
+         "leg-r": 0,
+         "leg-l": 0
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ }
+}

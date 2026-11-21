@@ -1,5 +1,5 @@
 {
-  "$schema": "../contracts/tabletop.draft.schema.json",
+  "$schema": "../../contracts/tabletop.draft.schema.json",
   "v": 1,
   "designStatus": "DRAFT_NOT_ADMITTED",
   "print": { "mmPerUnit": 40, "paper": "A4", "cardMm": [63, 88], "standeeMm": [50, 90], "standeeBaseMm": 18, "bleedMm": 3 },

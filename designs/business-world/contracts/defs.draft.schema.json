@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "defs.draft.schema.json",
   "title": "The business world: shared definitions",
-  "description": "What every draft of the business-world design shares: ids, the three kinds of text a page may draw, the story clock and the draft marker. A text is authored (design copy for the owner to confirm), a pointer into a content file (the lesson's own words, never restated), or a quote from the owner's brief (verbatim, checked against design-discussion.md). DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "description": "What every draft of the business-world design shares: ids, the four kinds of text a page may draw, the story clock and the draft marker. A text is authored (design copy for the owner to confirm), a pointer into a content file (the lesson's own words, never restated), a quote from the owner's brief (verbatim, checked against design-discussion.md), or composed by the estate's ask-model in a recorded run. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 48 },
     "status": { "const": "DRAFT_NOT_ADMITTED" },
@@ -33,7 +33,17 @@
         "quote": { "type": "string", "minLength": 1, "maxLength": 400 }
       }
     },
-    "text": { "oneOf": [{ "$ref": "#/$defs/authored" }, { "$ref": "#/$defs/pointer" }, { "$ref": "#/$defs/quote" }] },
+    "composed": {
+      "type": "object",
+      "description": "Words the estate's ask-model composed for this design in the run named, drawn as composed. The Scene Builder keeps that run's record (designs/learning-studio-scene-builder/world/), so every composed word traces to the run that wrote it. Listed on the review page for the owner to confirm, as authored copy is.",
+      "required": ["composed", "run"],
+      "additionalProperties": false,
+      "properties": {
+        "composed": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "run": { "type": "string", "pattern": "^[0-9a-f][0-9a-f-]{7,63}$" }
+      }
+    },
+    "text": { "oneOf": [{ "$ref": "#/$defs/authored" }, { "$ref": "#/$defs/pointer" }, { "$ref": "#/$defs/quote" }, { "$ref": "#/$defs/composed" }] },
     "clock": {
       "type": "string",
       "description": "A time on the story's week, day then 24-hour time. Story time, never a measurement.",

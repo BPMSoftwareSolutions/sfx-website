@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-scene-builder-view/v1.json",
+  "title": "Learning Studio Scene Builder view",
+  "description": "The Scene Builder's shell, exact submitted description, run state and provenance, and the accepted scene with the same packed Spatial view used by the Learning Studio.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["token", "nav", "network", "project", "builder"],
+  "properties": {
+    "token": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/token" },
+    "nav": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/nav" },
+    "network": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/networkState" },
+    "project": { "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v10.json#/$defs/project" },
+    "builder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "description", "href"],
+      "properties": {
+        "state": { "$ref": "#/$defs/state" },
+        "description": { "type": "string", "maxLength": 600 },
+        "href": { "type": "string", "pattern": "^/admin/workbench/p/[a-z0-9-]+/learning/scene-builder(?:/c[0-9a-z]{12}(?:/t[0-9a-z]{10})?)?(?:\\?[^#\\s]*)?$", "maxLength": 512 },
+        "turn": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId" },
+        "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId" },
+        "poll": { "$ref": "https://www.sidefx.io/contracts/workbench/state/v3.json" },
+        "scene": { "$ref": "#/$defs/scene" }
+      },
+      "allOf": [
+        { "if": { "properties": { "state": { "const": "ready" } } }, "then": { "required": ["turn"] } },
+        { "if": { "properties": { "state": { "const": "landed" } } }, "then": { "required": ["scene"] } },
+        { "if": { "properties": { "state": { "const": "running" } } }, "then": { "required": ["poll"] } }
+      ]
+    }
+  },
+  "$defs": {
+    "state": { "enum": ["empty", "empty-description", "ready", "running", "landed", "invalid", "not-declared", "unavailable", "failed", "uncertain", "busy", "expired", "sign-in"] },
+    "provenanceLabel": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate", "view", "runId", "digest"],
+      "properties": {
+        "candidate": { "$ref": "https://www.sidefx.io/contracts/workbench/learning-scene-candidate/v1.json" },
+        "view": { "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v2.json" },
+        "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId" },
+        "digest": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest" },
+        "provider": { "$ref": "#/$defs/provenanceLabel" },
+        "model": { "$ref": "#/$defs/provenanceLabel" }
+      }
+    }
+  }
+}

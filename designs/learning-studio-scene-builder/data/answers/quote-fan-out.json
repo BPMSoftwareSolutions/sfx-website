@@ -1,0 +1,316 @@
+{
+  "$schema": "../../contracts/answers.schema.json",
+  "id": "quote-fan-out",
+  "description": "A quote service asks the shipping service and the tax service for their parts of a price at the same time, then combines both answers into one quote for the customer.",
+  "requestDigest": "sha256:a75204756e7872d6cf778237a67d2aca5be6a6018f32d2227e94be2eed892ad2",
+  "run": "64d6ded7-782f-5891-4157-52bf06554026",
+  "outcomeDigest": "sha256:242aa4c94cbdc275a76bd59a999b532f78dd6b6acd9dd558dce84d9dbaba5128",
+  "status": "ANSWERED",
+  "model": "jev-1.14.0",
+  "usage": {
+    "input_tokens": 5751,
+    "output_tokens": 2803
+  },
+  "answers": {
+    "pattern": {
+      "type": "choice",
+      "choice": "fan-out",
+      "confidence": 1,
+      "probabilities": {
+        "fan-out": 1,
+        "pipeline": 0,
+        "race": 0,
+        "request-reply": 0,
+        "retry": 0
+      }
+    },
+    "name-actor": {
+      "type": "choice",
+      "choice": "quote service",
+      "confidence": 1,
+      "probabilities": {
+        "quote service": 1,
+        "quote": 0,
+        "quote service asks": 0,
+        "service": 0,
+        "service asks": 0
+      }
+    },
+    "kind-actor": {
+      "type": "choice",
+      "choice": "service",
+      "confidence": 0.83,
+      "probabilities": {
+        "service": 0.85,
+        "client": 0.12,
+        "person": 0.02,
+        "worker": 0.01,
+        "team": 0
+      }
+    },
+    "name-second": {
+      "type": "choice",
+      "choice": "tax service",
+      "confidence": 0.72,
+      "probabilities": {
+        "tax service": 0.73,
+        "shipping service": 0.23,
+        "shipping": 0.02,
+        "tax": 0.01,
+        "none": 0.01
+      }
+    },
+    "kind-second": {
+      "type": "choice",
+      "choice": "service",
+      "confidence": 0.83,
+      "probabilities": {
+        "service": 0.85,
+        "partner": 0.11,
+        "worker": 0.04,
+        "person": 0,
+        "team": 0
+      }
+    },
+    "name-subject": {
+      "type": "choice",
+      "choice": "quote",
+      "confidence": 0.93,
+      "probabilities": {
+        "quote": 0.93,
+        "price": 0.03,
+        "quote service": 0.02,
+        "parts": 0.01,
+        "none": 0.01
+      }
+    },
+    "kind-subject": {
+      "type": "choice",
+      "choice": "message",
+      "confidence": 0.44,
+      "probabilities": {
+        "message": 0.5,
+        "value": 0.34,
+        "report": 0.11,
+        "record": 0.04,
+        "contract": 0.01
+      }
+    },
+    "name-guard": {
+      "type": "choice",
+      "choice": "none",
+      "confidence": 0.96,
+      "probabilities": {
+        "none": 0.96,
+        "time": 0.02,
+        "quote": 0.01,
+        "quote service": 0.01,
+        "quote service asks": 0
+      }
+    },
+    "kind-guard": {
+      "type": "choice",
+      "choice": "check",
+      "confidence": 0.41,
+      "probabilities": {
+        "check": 0.51,
+        "gate": 0.35,
+        "transaction": 0.12,
+        "service": 0.02,
+        "key": 0
+      }
+    },
+    "name-service": {
+      "type": "choice",
+      "choice": "quote service",
+      "confidence": 0.96,
+      "probabilities": {
+        "quote service": 0.96,
+        "none": 0.02,
+        "quote": 0.01,
+        "shipping service": 0.01,
+        "quote service asks": 0
+      }
+    },
+    "kind-service": {
+      "type": "choice",
+      "choice": "service",
+      "confidence": 0.96,
+      "probabilities": {
+        "service": 0.97,
+        "component": 0.01,
+        "gateway": 0.01,
+        "adapter": 0.01,
+        "runtime": 0
+      }
+    },
+    "name-store": {
+      "type": "choice",
+      "choice": "none",
+      "confidence": 0.62,
+      "probabilities": {
+        "none": 0.64,
+        "shipping service": 0.13,
+        "quote service": 0.06,
+        "tax service": 0.05,
+        "answers": 0.05
+      }
+    },
+    "kind-store": {
+      "type": "choice",
+      "choice": "memory",
+      "confidence": 0.8,
+      "probabilities": {
+        "memory": 0.83,
+        "database": 0.09,
+        "record": 0.07,
+        "cache": 0.01,
+        "bucket": 0
+      }
+    },
+    "name-channel": {
+      "type": "choice",
+      "choice": "none",
+      "confidence": 0.99,
+      "probabilities": {
+        "none": 0.99,
+        "answers": 0.01,
+        "quote": 0,
+        "quote service": 0,
+        "quote service asks": 0
+      }
+    },
+    "kind-channel": {
+      "type": "choice",
+      "choice": "queue",
+      "confidence": 0.72,
+      "probabilities": {
+        "queue": 0.77,
+        "message": 0.17,
+        "stream": 0.03,
+        "connector": 0.02,
+        "router": 0.01
+      }
+    },
+    "name-worker": {
+      "type": "choice",
+      "choice": "quote service",
+      "confidence": 0.65,
+      "probabilities": {
+        "quote service": 0.67,
+        "shipping service": 0.13,
+        "none": 0.11,
+        "service": 0.03,
+        "quote": 0.02
+      }
+    },
+    "kind-worker": {
+      "type": "choice",
+      "choice": "worker",
+      "confidence": 0.38,
+      "probabilities": {
+        "worker": 0.47,
+        "service": 0.45,
+        "job": 0.07,
+        "runtime": 0.01,
+        "scheduler": 0
+      }
+    },
+    "name-helper-a": {
+      "type": "choice",
+      "choice": "shipping service",
+      "confidence": 0.54,
+      "probabilities": {
+        "shipping service": 0.56,
+        "tax service": 0.31,
+        "shipping": 0.04,
+        "parts": 0.04,
+        "tax": 0.02
+      }
+    },
+    "kind-helper-a": {
+      "type": "choice",
+      "choice": "service",
+      "confidence": 0.99,
+      "probabilities": {
+        "service": 0.99,
+        "partner": 0.01,
+        "worker": 0,
+        "job": 0,
+        "component": 0
+      }
+    },
+    "name-helper-b": {
+      "type": "choice",
+      "choice": "tax service",
+      "confidence": 0.96,
+      "probabilities": {
+        "tax service": 0.96,
+        "shipping service": 0.03,
+        "tax": 0.01,
+        "quote": 0,
+        "quote service": 0
+      }
+    },
+    "kind-helper-b": {
+      "type": "choice",
+      "choice": "service",
+      "confidence": 0.96,
+      "probabilities": {
+        "service": 0.97,
+        "partner": 0.03,
+        "worker": 0,
+        "job": 0,
+        "component": 0
+      }
+    },
+    "name-outcome": {
+      "type": "choice",
+      "choice": "quote",
+      "confidence": 0.99,
+      "probabilities": {
+        "quote": 0.99,
+        "price": 0.01,
+        "quote service": 0,
+        "quote service asks": 0,
+        "service": 0
+      }
+    },
+    "kind-outcome": {
+      "type": "choice",
+      "choice": "value",
+      "confidence": 0.73,
+      "probabilities": {
+        "value": 0.77,
+        "report": 0.16,
+        "record": 0.03,
+        "message": 0.03,
+        "dashboard": 0.01
+      }
+    },
+    "name-failure": {
+      "type": "choice",
+      "choice": "none",
+      "confidence": 1,
+      "probabilities": {
+        "none": 1,
+        "quote": 0,
+        "quote service": 0,
+        "quote service asks": 0,
+        "service": 0
+      }
+    },
+    "kind-failure": {
+      "type": "choice",
+      "choice": "message",
+      "confidence": 0.92,
+      "probabilities": {
+        "message": 0.93,
+        "signal": 0.03,
+        "report": 0.02,
+        "record": 0.01,
+        "check": 0.01
+      }
+    }
+  }
+}

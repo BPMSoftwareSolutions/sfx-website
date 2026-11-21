@@ -1,0 +1,316 @@
+{
+  "$schema": "../../contracts/answers.schema.json",
+  "id": "checkout-request",
+  "description": "A shopper submits a checkout request to the order service, which reserves stock in the inventory database. Show what the shopper sees when the reservation succeeds and when it is refused because the item is out of stock.",
+  "requestDigest": "sha256:e3817292fc7672131751e13d2a978ed6090c8733e5d6a2fc52d84ffab9a8d9f6",
+  "run": "9d81dda6-183d-ab72-b2b8-2047b1d63b3e",
+  "outcomeDigest": "sha256:4fbe3de3906e289cc038f251ed2a2a46ba386c430b945fa06083398c3b67300b",
+  "status": "ANSWERED",
+  "model": "jev-1.14.0",
+  "usage": {
+    "input_tokens": 6275,
+    "output_tokens": 3383
+  },
+  "answers": {
+    "pattern": {
+      "type": "choice",
+      "choice": "request-reply",
+      "confidence": 1,
+      "probabilities": {
+        "request-reply": 1,
+        "fan-out": 0,
+        "pipeline": 0,
+        "race": 0,
+        "retry": 0
+      }
+    },
+    "name-actor": {
+      "type": "choice",
+      "choice": "shopper",
+      "confidence": 0.99,
+      "probabilities": {
+        "shopper": 0.99,
+        "shopper submits": 0.01,
+        "submits": 0,
+        "submits a checkout": 0,
+        "checkout": 0
+      }
+    },
+    "kind-actor": {
+      "type": "choice",
+      "choice": "person",
+      "confidence": 0.8,
+      "probabilities": {
+        "person": 0.82,
+        "client": 0.13,
+        "service": 0.03,
+        "browser": 0.02,
+        "team": 0
+      }
+    },
+    "name-second": {
+      "type": "choice",
+      "choice": "order service",
+      "confidence": 0.41,
+      "probabilities": {
+        "order service": 0.43,
+        "inventory database": 0.31,
+        "none": 0.15,
+        "inventory": 0.03,
+        "order": 0.02
+      }
+    },
+    "kind-second": {
+      "type": "choice",
+      "choice": "service",
+      "confidence": 0.68,
+      "probabilities": {
+        "service": 0.71,
+        "person": 0.1,
+        "partner": 0.07,
+        "worker": 0.06,
+        "client": 0.05
+      }
+    },
+    "name-subject": {
+      "type": "choice",
+      "choice": "checkout request",
+      "confidence": 0.62,
+      "probabilities": {
+        "checkout request": 0.64,
+        "reservation": 0.3,
+        "checkout": 0.02,
+        "request": 0.02,
+        "order": 0.01
+      }
+    },
+    "kind-subject": {
+      "type": "choice",
+      "choice": "message",
+      "confidence": 0.8,
+      "probabilities": {
+        "message": 0.82,
+        "record": 0.08,
+        "report": 0.07,
+        "contract": 0.02,
+        "value": 0.01
+      }
+    },
+    "name-guard": {
+      "type": "choice",
+      "choice": "none",
+      "confidence": 0.33,
+      "probabilities": {
+        "none": 0.36,
+        "reservation": 0.28,
+        "inventory database": 0.07,
+        "stock": 0.04,
+        "item": 0.04
+      }
+    },
+    "kind-guard": {
+      "type": "choice",
+      "choice": "check",
+      "confidence": 0.74,
+      "probabilities": {
+        "check": 0.78,
+        "gate": 0.2,
+        "transaction": 0.02,
+        "key": 0,
+        "database": 0
+      }
+    },
+    "name-service": {
+      "type": "choice",
+      "choice": "order service",
+      "confidence": 0.99,
+      "probabilities": {
+        "order service": 0.99,
+        "inventory database": 0.01,
+        "shopper": 0,
+        "shopper submits": 0,
+        "submits": 0
+      }
+    },
+    "kind-service": {
+      "type": "choice",
+      "choice": "service",
+      "confidence": 1,
+      "probabilities": {
+        "service": 1,
+        "component": 0,
+        "gateway": 0,
+        "adapter": 0,
+        "runtime": 0
+      }
+    },
+    "name-store": {
+      "type": "choice",
+      "choice": "inventory database",
+      "confidence": 0.91,
+      "probabilities": {
+        "inventory database": 0.91,
+        "database": 0.08,
+        "inventory": 0.01,
+        "shopper": 0,
+        "shopper submits": 0
+      }
+    },
+    "kind-store": {
+      "type": "choice",
+      "choice": "database",
+      "confidence": 1,
+      "probabilities": {
+        "database": 1,
+        "cache": 0,
+        "bucket": 0,
+        "stream": 0,
+        "memory": 0
+      }
+    },
+    "name-channel": {
+      "type": "choice",
+      "choice": "none",
+      "confidence": 0.91,
+      "probabilities": {
+        "none": 0.91,
+        "checkout request": 0.07,
+        "request": 0.02,
+        "shopper": 0,
+        "shopper submits": 0
+      }
+    },
+    "kind-channel": {
+      "type": "choice",
+      "choice": "queue",
+      "confidence": 0.89,
+      "probabilities": {
+        "queue": 0.91,
+        "message": 0.07,
+        "stream": 0.02,
+        "pipeline": 0,
+        "connector": 0
+      }
+    },
+    "name-worker": {
+      "type": "choice",
+      "choice": "order service",
+      "confidence": 0.91,
+      "probabilities": {
+        "order service": 0.91,
+        "none": 0.04,
+        "service": 0.02,
+        "inventory database": 0.02,
+        "order": 0.01
+      }
+    },
+    "kind-worker": {
+      "type": "choice",
+      "choice": "service",
+      "confidence": 0.51,
+      "probabilities": {
+        "service": 0.58,
+        "worker": 0.39,
+        "job": 0.03,
+        "scheduler": 0,
+        "runtime": 0
+      }
+    },
+    "name-helper-a": {
+      "type": "choice",
+      "choice": "order service",
+      "confidence": 0.5,
+      "probabilities": {
+        "order service": 0.52,
+        "inventory database": 0.21,
+        "none": 0.06,
+        "shopper": 0.04,
+        "checkout request": 0.03
+      }
+    },
+    "kind-helper-a": {
+      "type": "choice",
+      "choice": "service",
+      "confidence": 0.59,
+      "probabilities": {
+        "service": 0.65,
+        "database": 0.18,
+        "worker": 0.09,
+        "job": 0.04,
+        "component": 0.03
+      }
+    },
+    "name-helper-b": {
+      "type": "choice",
+      "choice": "inventory database",
+      "confidence": 0.73,
+      "probabilities": {
+        "inventory database": 0.74,
+        "order service": 0.14,
+        "inventory": 0.05,
+        "none": 0.03,
+        "database": 0.02
+      }
+    },
+    "kind-helper-b": {
+      "type": "choice",
+      "choice": "database",
+      "confidence": 0.8,
+      "probabilities": {
+        "database": 0.83,
+        "service": 0.14,
+        "worker": 0.01,
+        "partner": 0.01,
+        "component": 0.01
+      }
+    },
+    "name-outcome": {
+      "type": "choice",
+      "choice": "reservation",
+      "confidence": 0.78,
+      "probabilities": {
+        "reservation": 0.79,
+        "stock": 0.07,
+        "shopper sees": 0.05,
+        "item": 0.03,
+        "none": 0.03
+      }
+    },
+    "kind-outcome": {
+      "type": "choice",
+      "choice": "message",
+      "confidence": 0.63,
+      "probabilities": {
+        "message": 0.68,
+        "record": 0.14,
+        "dashboard": 0.12,
+        "value": 0.04,
+        "report": 0.02
+      }
+    },
+    "name-failure": {
+      "type": "choice",
+      "choice": "none",
+      "confidence": 0.45,
+      "probabilities": {
+        "none": 0.47,
+        "refused": 0.46,
+        "reservation": 0.03,
+        "checkout request": 0.02,
+        "request": 0.01
+      }
+    },
+    "kind-failure": {
+      "type": "choice",
+      "choice": "message",
+      "confidence": 0.95,
+      "probabilities": {
+        "message": 0.96,
+        "signal": 0.01,
+        "record": 0.01,
+        "report": 0.01,
+        "check": 0.01
+      }
+    }
+  }
+}

@@ -77,6 +77,10 @@ Each was written into this repository the same day ([AGENTS.md](../AGENTS.md) ru
 - “there's supposed to be these same controls on every spatial diagram where I can expand it, change to top or tillted view, etc.”
 - “every mechanic and diagram component is to have a movement defined. No limitations are to be imposed on this.”
 
+## A new kind of scene gets its own contract, not borrowed limits
+
+The owner, 2026-11-21, on a warehouse floor drawn under the Learning Studio's teaching-diagram limits: “I'm not sure why we would have these limits during our exploration phase: 24 edges and six flows per diagram, with 40-character node labels.” Those limits keep a lesson's diagram readable (three to nine cards, three rows of four); the Studio's layout and renderer have none. A floor the story moves through is another kind of scene, so it has its own draft contract (`designs/business-world/contracts/floor.draft.schema.json`) with no borrowed limit, drawn by the same engine. The teaching diagram keeps its lint.
+
 ## How to extend it
 
 - **A new mechanic or entity type:** add its parts and rig to its family's JSON, then run `node scripts/spatial/check-rigs.mjs estate <family>` or `learning <family>`. The data tests hold the rest, and no code changes.

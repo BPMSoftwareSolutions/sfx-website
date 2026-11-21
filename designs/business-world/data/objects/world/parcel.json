@@ -1,0 +1,44 @@
+{"types":{"parcel":{
+"family":"delivery","label":"Parcel","meaning":"One shipment in its cardboard box, taped and labeled, with its top flaps that fold shut.","labelHeight":0.85,
+"parts":[
+{"mesh":"box","at":[0,0.25,0],"size":[0.8,0.5,0.6],"color":{"mix":["gold","shadow",0.45]}},
+{"mesh":"box","at":[0,0.02,0],"size":[0.82,0.04,0.62],"color":{"mix":["gold","shadow",0.7]}},
+{"mesh":"box","at":[0,0.5,0],"size":[0.76,0.012,0.56],"color":"shadow"},
+{"mesh":"box","at":[0,0.25,0.303],"size":[0.1,0.5,0.008],"color":{"mix":["gold","white",0.35]}},
+{"mesh":"box","at":[0,0.25,-0.303],"size":[0.1,0.5,0.008],"color":{"mix":["gold","white",0.35]}},
+{"mesh":"box","at":[0.2,0.27,0.306],"size":[0.26,0.2,0.008],"color":"white"},
+{"mesh":"box","at":[0.2,0.225,0.311],"size":[0.2,0.05,0.006],"color":"dark"},
+{"mesh":"box","at":[0.2,0.32,0.311],"size":[0.2,0.012,0.006],"color":"slate","repeat":{"count":2,"step":[0,0.03,0]}},
+{"mesh":"box","at":[-0.2,0.38,0.306],"size":[0.12,0.08,0.008],"color":"warn"},
+{"mesh":"box","at":[-0.2,0.2,0.306],"size":[0.1,0.14,0.008],"color":"accent"},
+{"mesh":"box","at":[-0.2,0.2,0.311],"size":[0.025,0.1,0.006],"color":"white"},
+{"mesh":"box","at":[0.405,0.25,0.12],"size":[0.008,0.012,0.22],"color":"dark","repeat":{"count":3,"step":[0,0.08,0]}},
+{"mesh":"box","at":[-0.405,0.25,0.12],"size":[0.008,0.012,0.22],"color":"dark","repeat":{"count":3,"step":[0,0.08,0]}},
+{"mesh":"box","at":[0.39,0.25,0.29],"size":[0.02,0.5,0.02],"color":{"mix":["gold","shadow",0.7]},"repeat":{"count":2,"step":[-0.78,0,0]}},
+{"mesh":"box","at":[0.39,0.25,-0.29],"size":[0.02,0.5,0.02],"color":{"mix":["gold","shadow",0.7]},"repeat":{"count":2,"step":[-0.78,0,0]}}
+],
+"rig":{
+"joints":[
+{"id":"flap-left","label":"Left flap","type":"revolute","axis":"z","at":[-0.4,0.5,0],"min":0,"max":110,"home":0,
+"parts":[
+{"mesh":"box","at":[-0.2,0.512,0],"size":[0.4,0.024,0.6],"color":{"mix":["gold","shadow",0.3]}},
+{"mesh":"box","at":[-0.05,0.526,0],"size":[0.1,0.004,0.6],"color":{"mix":["gold","white",0.35]}}
+]},
+{"id":"flap-right","label":"Right flap","type":"revolute","axis":"z","at":[0.4,0.5,0],"min":-110,"max":0,"home":0,
+"parts":[
+{"mesh":"box","at":[0.2,0.512,0],"size":[0.4,0.024,0.6],"color":{"mix":["gold","shadow",0.3]}},
+{"mesh":"box","at":[0.05,0.526,0],"size":[0.1,0.004,0.6],"color":{"mix":["gold","white",0.35]}}
+]}
+],
+"actions":{
+"run":{"label":"Close flaps","seconds":1.4,"keys":[
+{"at":0,"joints":{"flap-left":100,"flap-right":-100}},
+{"at":0.6,"joints":{"flap-left":25,"flap-right":-25}},
+{"at":1,"joints":{"flap-left":0,"flap-right":0}}]},
+"fault":{"label":"Flap pops open","seconds":0.9,"keys":[
+{"at":0,"joints":{"flap-left":0,"flap-right":0}},
+{"at":0.4,"joints":{"flap-left":0,"flap-right":-20}},
+{"at":0.7,"joints":{"flap-left":0,"flap-right":-85}},
+{"at":1,"joints":{"flap-left":0,"flap-right":-70}}]}
+}}
+}}}

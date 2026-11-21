@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/learning-studio-scene-builder/estate-record.draft.schema.json",
+  "title": "What ask-model and System One answered about one description",
+  "description": "Recorded by compose.mjs from two estate runs: the description as typed; ask-model's run, by id, with the plan it composed (contracts/estate-plan.schema.json) and its digest; System One's run, by id, with the digest of the request estate.mjs composed from that plan (so a page is drawn only from answers to today's questions) and each typed answer, a choice with its five most likely options or a probability that a statement is true. The full answers stay retained with the runs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "description", "compose", "plan", "type", "answers"],
+  "properties": {
+    "$schema": { "const": "../../contracts/estate-record.schema.json" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 48 },
+    "description": { "type": "string", "minLength": 1, "maxLength": 4000 },
+    "compose": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run", "provider", "model", "planDigest", "usage"],
+      "properties": {
+        "run": { "$ref": "#/$defs/run" },
+        "provider": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "planDigest": { "$ref": "#/$defs/digest" },
+        "usage": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+      }
+    },
+    "plan": { "$ref": "https://www.sidefx.io/designs/learning-studio-scene-builder/estate-plan.draft.schema.json" },
+    "type": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run", "model", "requestDigest", "usage"],
+      "properties": {
+        "run": { "$ref": "#/$defs/run" },
+        "model": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "requestDigest": { "$ref": "#/$defs/digest" },
+        "usage": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+      }
+    },
+    "answers": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^(?:stated|wire|call|ends|stops|returns|publish|machine|together):[a-z0-9:-]+$" },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "choice", "probabilities"],
+            "properties": {
+              "type": { "const": "choice" },
+              "choice": { "type": "string", "minLength": 1 },
+              "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+              "probabilities": { "type": "object", "minProperties": 1, "maxProperties": 5, "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "noul"],
+            "properties": {
+              "type": { "const": "noul" },
+              "noul": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "run": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  }
+}

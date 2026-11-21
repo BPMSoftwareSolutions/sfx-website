@@ -1,0 +1,57 @@
+{"types":{"mobile-robot":{
+"family":"compute","label":"Mobile robot",
+"meaning":"An autonomous robot that drives itself across the floor and lifts shelves and totes, such as a warehouse drive unit.",
+"labelHeight":1.45,
+"parts":[
+{"mesh":"box","at":[0,0.33,0],"size":[0.8,0.16,0.84],"color":{"mix":["tint","metal",0.3]}},
+{"mesh":"box","at":[0,0.42,0],"size":[0.74,0.03,0.9],"color":"metal"},
+{"mesh":"cylinder","at":[-0.32,0.33,0.42],"size":[0.1,0.16,0.1],"color":{"mix":["tint","metal",0.3]},"repeat":{"count":2,"step":[0.64,0,0]}},
+{"mesh":"cylinder","at":[-0.32,0.33,-0.42],"size":[0.1,0.16,0.1],"color":{"mix":["tint","metal",0.3]},"repeat":{"count":2,"step":[0.64,0,0]}},
+{"mesh":"box","at":[0,0.34,0.53],"size":[0.64,0.07,0.04],"color":"warn"},
+{"mesh":"box","at":[0,0.34,-0.53],"size":[0.64,0.07,0.04],"color":"warn"},
+{"mesh":"box","at":[-0.43,0.37,0],"size":[0.04,0.06,0.64],"color":"warn","repeat":{"count":2,"step":[0.86,0,0]}},
+{"mesh":"box","at":[0,0.37,0.455],"size":[0.4,0.025,0.02],"color":"dark"},
+{"mesh":"box","at":[0,0.45,0.47],"size":[0.24,0.025,0.05],"color":"ok","glow":0.7},
+{"mesh":"box","at":[0,0.48,-0.46],"size":[0.16,0.1,0.14],"color":"slate"},
+{"mesh":"cylinder","at":[0,0.72,-0.46],"size":[0.035,0.52,0.035],"color":"metal"},
+{"mesh":"cylinder","at":[0,0.98,-0.46],"size":[0.06,0.03,0.06],"color":"dark"}
+],
+"rig":{"joints":[
+{"id":"front-axle","label":"Front wheels","type":"revolute","axis":"x","at":[0,0.22,0.3],"min":-360,"max":360,"home":0,"parts":[
+{"mesh":"cylinder","at":[0,0.22,0.3],"size":[0.03,0.9,0.03],"color":"metal","rotate":[0,0,1.5708]},
+{"mesh":"cylinder","at":[-0.44,0.22,0.3],"size":[0.1,0.08,0.1],"color":"dark","rotate":[0,0,1.5708],"repeat":{"count":2,"step":[0.88,0,0]}},
+{"mesh":"box","at":[-0.485,0.22,0.3],"size":[0.01,0.15,0.03],"color":"ice","repeat":{"count":2,"step":[0.97,0,0]}}]},
+{"id":"rear-axle","label":"Rear wheels","type":"revolute","axis":"x","at":[0,0.22,-0.3],"min":-360,"max":360,"home":0,"parts":[
+{"mesh":"cylinder","at":[0,0.22,-0.3],"size":[0.03,0.9,0.03],"color":"metal","rotate":[0,0,1.5708]},
+{"mesh":"cylinder","at":[-0.44,0.22,-0.3],"size":[0.1,0.08,0.1],"color":"dark","rotate":[0,0,1.5708],"repeat":{"count":2,"step":[0.88,0,0]}},
+{"mesh":"box","at":[-0.485,0.22,-0.3],"size":[0.01,0.15,0.03],"color":"ice","repeat":{"count":2,"step":[0.97,0,0]}}]},
+{"id":"deck","label":"Lift","type":"prismatic","axis":"y","at":[0,0.44,0],"min":0,"max":0.3,"home":0,"parts":[
+{"mesh":"box","at":[0,0.44,0],"size":[0.5,0.08,0.3],"color":"slate"},
+{"mesh":"cylinder","at":[-0.22,0.47,0],"size":[0.05,0.1,0.05],"color":"metal","repeat":{"count":2,"step":[0.44,0,0]}},
+{"mesh":"box","at":[0,0.49,0.4],"size":[0.3,0.1,0.1],"color":"slate"}]},
+{"id":"tilt","label":"Deck tilt","parent":"deck","type":"revolute","axis":"z","at":[0,0.5,0],"min":-14,"max":14,"home":0,"parts":[
+{"mesh":"box","at":[0,0.5,0],"size":[0.7,0.04,0.7],"color":"metal"},
+{"mesh":"box","at":[-0.335,0.54,0],"size":[0.03,0.05,0.7],"color":"warn","repeat":{"count":2,"step":[0.67,0,0]}},
+{"mesh":"box","at":[0,0.63,0],"size":[0.5,0.2,0.4],"color":{"mix":["tint","white",0.2]}},
+{"mesh":"box","at":[0,0.74,0],"size":[0.54,0.03,0.44],"color":{"mix":["tint","slate",0.4]}},
+{"mesh":"box","at":[0,0.65,0.205],"size":[0.2,0.04,0.01],"color":"dark"}]},
+{"id":"beacon","label":"Status light","parent":"deck","type":"prismatic","axis":"z","at":[0,0.49,0.4],"min":0,"max":0.12,"home":0,"parts":[
+{"mesh":"box","at":[0,0.49,0.37],"size":[0.16,0.05,0.04],"color":"stop","glow":0.85}]},
+{"id":"lidar","label":"Lidar","type":"revolute","axis":"y","at":[0,1.03,-0.46],"min":-360,"max":360,"home":0,"parts":[
+{"mesh":"cylinder","at":[0,1.03,-0.46],"size":[0.1,0.07,0.1],"color":"dark"},
+{"mesh":"ring","at":[0,1.03,-0.46],"size":[0.1,0.1,0.1],"color":"accent","glow":0.6,"rotate":[1.5708,0,0]},
+{"mesh":"box","at":[0.09,1.03,-0.46],"size":[0.03,0.04,0.04],"color":"ice","glow":0.8}]}
+],
+"actions":{
+"run":{"label":"Lift and carry","seconds":2.4,"keys":[
+{"at":0,"joints":{"deck":0}},{"at":0.3,"joints":{"deck":0.3}},{"at":0.7,"joints":{"deck":0.3}},{"at":1,"joints":{"deck":0}}]},
+"fault":{"label":"Drop the load","seconds":2.2,"keys":[
+{"at":0,"joints":{"deck":0,"tilt":0,"beacon":0}},
+{"at":0.3,"joints":{"deck":0.3,"tilt":0,"beacon":0}},
+{"at":0.5,"joints":{"deck":0.3,"tilt":0,"beacon":0.12}},
+{"at":0.75,"joints":{"deck":0.12,"tilt":14,"beacon":0.12}},
+{"at":1,"joints":{"deck":0.1,"tilt":14,"beacon":0.12}}]},
+"move":{"label":"Drive","seconds":1.6,"keys":[
+{"at":0,"joints":{"front-axle":0,"rear-axle":0,"lidar":0}},
+{"at":0.5,"joints":{"front-axle":180,"rear-axle":180,"lidar":180}},
+{"at":1,"joints":{"front-axle":360,"rear-axle":360,"lidar":360}}]}}}}}}

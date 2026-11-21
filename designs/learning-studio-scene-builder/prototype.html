@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scene Builder · SideFX Learning Studio</title>
+  <link rel="icon" href="../../public/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../public/css/site.css">
+  <link rel="stylesheet" href="../../public/css/workbench.css">
+  <link rel="stylesheet" href="../../public/css/workbench-learning.css">
+  <link rel="stylesheet" href="../../public/css/workbench-spatial.css">
+  <link rel="stylesheet" href="builder.css">
+  <script defer src="fixtures.js"></script>
+  <script defer src="builder.js"></script>
+  <script defer src="../../public/js/workbench.js"></script>
+  <script defer src="../../public/js/spatial-engine.js"></script>
+  <script defer src="../../public/js/workbench-spatial.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to Scene Builder</a>
+  <div id="icon-sprite"></div>
+  <header class="topbar">
+    <a class="brand" href="../learning-studio/index.html">
+      <span class="brand-mark" aria-hidden="true">S</span> SideFX
+    </a>
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../learning-studio/index.html">Learning Studio</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Scene Builder</span>
+    </nav>
+    <div class="top-actions">
+      <a class="button quiet" href="index.html">Design review</a>
+      <button class="icon-button" id="commands" type="button" aria-label="Open command palette" aria-keyshortcuts="Control+k Meta+k"><kbd>Ctrl+K</kbd></button>
+      <a class="button quiet" href="../sign-in-experience/index.html">Sign in</a>
+    </div>
+  </header>
+  <main id="workspace" class="workspace">
+    <div class="intro">
+      <p class="eyebrow">Learning Studio</p>
+      <h1>Scene Builder</h1>
+      <p class="muted">Describe a system or behavior you want to understand. Build a scene, follow the execution, and inspect what supports the outcome.</p>
+    </div>
+    <div class="lab-grid">
+      <div class="scene-column">
+        <section class="scene-panel" aria-labelledby="scene-title">
+          <div class="scene-heading">
+            <h2 id="scene-title" tabindex="-1">Scene preview</h2>
+            <span id="scene-fidelity" class="chip status-chip" hidden></span>
+          </div>
+          <p class="scene-rule" id="scene-rule" hidden><strong>Governing rule</strong> <span></span></p>
+          <div id="scene-mount">
+            <div id="scene-empty" class="scene-empty">
+              <svg class="wb-i wb-i-lg" aria-hidden="true"><use href="#i-cube"></use></svg>
+              <h3>Your scene will appear here</h3>
+              <p>Describe a scenario or choose an example. Then review the request before building the draft.</p>
+            </div>
+          </div>
+          <div class="scene-footer" id="scene-footer" hidden>
+            <a href="#lesson">Explore the scenario ↓</a>
+            <button type="button" class="text-button" id="refine">Refine description</button>
+          </div>
+        </section>
+      </div>
+      <aside class="assistant" aria-labelledby="assistant-title">
+        <div class="assistant-heading">
+          <p class="eyebrow">Scene assistant</p>
+          <h2 id="assistant-title">What do you want to see?</h2>
+          <p>Name the behavior you want to explore and the outcome you want to understand.</p>
+        </div>
+        <form id="prompt-form" class="prompt-form">
+          <label for="description">Describe a scenario</label>
+          <textarea id="description" name="description" rows="5" required placeholder="Show how an event is retried after the acknowledgment goes missing."></textarea>
+          <div class="examples" id="examples" aria-label="Example descriptions"></div>
+          <button class="button primary" id="review-request" type="submit">Review scene request <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="run-state" id="run-state" hidden>
+          <div id="run-announcement" role="status" aria-atomic="true" tabindex="-1">
+            <strong id="run-title"></strong>
+            <p id="run-message"></p>
+          </div>
+          <div id="approval" hidden>
+            <p class="source-line">Estate capability <code id="capability"></code></p>
+            <blockquote id="approved-description"></blockquote>
+            <div class="approval-actions">
+              <button class="button primary" type="button" id="approve">Approve &amp; build</button>
+              <button class="button quiet" type="button" id="edit-request">Edit</button>
+            </div>
+          </div>
+        </div>
+        <div class="inspector" id="inspector" hidden>
+          <details id="typed" open>
+            <summary id="typed-heading"></summary>
+            <p id="typed-shape"></p>
+            <ul class="typed-roles" id="typed-roles"></ul>
+          </details>
+          <details>
+            <summary>Assumptions</summary>
+            <ul id="assumptions"></ul>
+          </details>
+          <details id="provenance">
+            <summary>Source and run evidence</summary>
+            <dl>
+              <dt>Source</dt><dd id="source"></dd>
+              <dt>Run</dt><dd><code id="run"></code></dd>
+              <dt>Model</dt><dd id="model"></dd>
+              <dt>Answers digest</dt><dd><code id="answers-digest"></code></dd>
+              <dt>Scene fingerprint</dt><dd><code id="digest"></code></dd>
+            </dl>
+          </details>
+        </div>
+        <p class="source-line">Prototype playing back System One's recorded answers</p>
+      </aside>
+    </div>
+    <section class="lesson" id="lesson" aria-labelledby="lesson-title" hidden>
+      <h2 id="lesson-title">Explore the scenario</h2>
+      <p class="notice" id="evidence-question"></p>
+      <ol class="stage-grid" id="stages"></ol>
+    </section>
+  </main>
+  <dialog id="palette" aria-labelledby="palette-title">
+    <h2 id="palette-title">Scene Builder commands</h2>
+    <ul class="palette-actions">
+      <li><button type="button" class="button quiet" data-action="description">Describe a scenario</button></li>
+      <li><button type="button" class="button quiet" data-action="scene-title">Go to scene</button></li>
+      <li><a class="button quiet" href="index.html">Open design review</a></li>
+    </ul>
+    <form method="dialog"><button class="button quiet">Close</button></form>
+  </dialog>
+  <noscript><p class="notice">Enable JavaScript to try the prototype. <a href="index.html">Open the design review</a>.</p></noscript>
+</body>
+</html>

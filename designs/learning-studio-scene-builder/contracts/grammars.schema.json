@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/learning-studio-scene-builder/grammars.draft.schema.json",
+  "title": "The Scene Builder's grammars",
+  "description": "The kinds of scene the Scene Builder composes, each with what it is (the option System One chooses by) and the composer that makes it (a command of this design, with {id}, {description} and {file} filled; then, when it has one, the step after). compose-any.mjs asks System One which one a description calls for and runs it. DRAFT: registered nowhere until the owner approves the design.",
+  "type": "object",
+  "required": ["$schema", "capability", "namespace", "model", "ask", "grammars"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "const": "../contracts/grammars.schema.json" },
+    "capability": { "const": "ask-system-one" },
+    "namespace": { "type": "string" },
+    "model": { "type": "string" },
+    "ask": { "type": "string", "minLength": 1 },
+    "grammars": {
+      "type": "object",
+      "minProperties": 2,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["says", "run"],
+        "additionalProperties": false,
+        "properties": {
+          "says": { "type": "string", "minLength": 1 },
+          "run": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "then": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

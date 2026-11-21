@@ -221,7 +221,7 @@ if (wav && existsSync(wav)) {
 } else console.log('  no soundtrack.wav in the footage folder: no music');
 
 // The film.
-const out = join(work, F.export.file);
+const out = join(work, W.filmFile);
 const X = F.export;
 exec('file.exportMedia', { path: out, preset: X.preset, burnCaptions: X.burnCaptions, captionSidecar: X.captionSidecar, loudnessLufs: X.loudnessLufs, wait: true });
 console.log(`made ${out}`);

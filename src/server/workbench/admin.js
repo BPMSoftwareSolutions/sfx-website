@@ -72,6 +72,7 @@ import { createInvocations } from './invocations.js';
 import { AUTHOR_INTENTS, AUTHOR_TYPED, createAuthorAdmin, isAuthorRoute } from './authoring-admin.js';
 import { DECLARE_INTENTS, DECLARE_TYPED, createDeclareAdmin, isDeclareRoute } from './declare-admin.js';
 import { createLearningAdmin, isLearningRoute } from './learning-admin.js';
+import { createSceneBuilder } from './scene-builder.js';
 import { validate as validateIncidentState } from '../../generated/validators/workbench-incident-state.js';
 import { createConditions } from './conditions.js';
 import { createRehearsals } from './rehearsals.js';
@@ -85,7 +86,7 @@ import { createCaptures } from './captures.js';
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/workbench-paths.js').WorkbenchRoute} WorkbenchRoute */
 /** @typedef {import('../../content/workbench.js').WorkbenchProject} WorkbenchProject */
-/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'compose-promote'|'compose-derive'|'propose'|'continue'|'retrieve'|'author-new'|'author-import'|'author-rename'|'author-delete'|'author-feature'|'author-contracts'|'author-mechanic'|'author-case'|'author-case-remove'|'author-restore'|'author-copy'|'author-check'|'author-forms'|'declare'|'program-decision'} Intent */
+/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'compose-promote'|'compose-derive'|'propose'|'continue'|'retrieve'|'author-new'|'author-import'|'author-rename'|'author-delete'|'author-feature'|'author-contracts'|'author-mechanic'|'author-case'|'author-case-remove'|'author-restore'|'author-copy'|'author-check'|'author-forms'|'declare'|'program-decision'|'learning-scene'} Intent */
 /** @typedef {'empty'|'too-long'|'limit-conversations'|'limit-turns'|'busy'|'input'|'not-declared'} ComposerError */
 /** @typedef {{objective?: string, error?: ComposerError, service?: string, input?: string, unit?: string}} ComposerState */
 /**
@@ -118,13 +119,14 @@ import { createCaptures } from './captures.js';
  */
 /** A file name a download may carry: the run's id. */
 const PAGE_FILE = (/** @type {string} */ runId) => `review-${runId}.html`;
-/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'|'compose-list'|'compose'|'compose-simulate'|'compose-review'|'compose-assembly'|'network-incidents'|'network-incident'|'network-signal'|'network-rehearsals'|'network-rehearsal'|'network-runs'|'network-run'|'author-list'|'author'|'declare'|import('./learning-admin.js').LearningKind} PageKind */
+/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'|'compose-list'|'compose'|'compose-simulate'|'compose-review'|'compose-assembly'|'network-incidents'|'network-incident'|'network-signal'|'network-rehearsals'|'network-rehearsal'|'network-runs'|'network-run'|'author-list'|'author'|'declare'|'learning-scene-builder'|import('./learning-admin.js').LearningKind} PageKind */
 
 /** The intents each route accepts (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md 6.3; docs/outcome-views-plan.md 4.7). @type {Partial<Record<WorkbenchRoute['kind'], Intent[]>>} */
 const INTENTS = {
   home: ['objective', 'service'],
   // Track PA (audit F02): a program's board asks the estate for its decision (a proposed turn; it admits nothing, W1).
   project: ['objective', 'service', 'program-decision'],
+  'learning-scene-builder': ['learning-scene', 'approve'],
   // The review's Page tab posts retrieve to its conversation (U8): it proposes one retrieval turn and admits nothing.
   conversation: ['objective', 'service', 'approve', 'action', 'cancel', 'restore', 'rename', 'move', 'pin', 'archive', 'delete', 'retrieve'],
   'network-providers': ['inspect'],
@@ -323,6 +325,12 @@ export function createWorkbenchAdmin(deps) {
     diagrams: deps.learningDiagrams,
     fenceLanguage: deps.learningFenceLanguage,
     renderPage: (req, res, url, viewer, kind, page, data) => render(req, res, url, viewer, kind, data, { page }),
+    notFound: (req, res, url) => renderer.notFound(req, res, url),
+  });
+  const sceneBuilder = createSceneBuilder({
+    paths, service, invocations, runs, pollSeconds: policy.pollSeconds,
+    redirect: (res, path) => http.redirect(res, 303, path),
+    renderPage: (req, res, url, viewer, page, data, status) => render(req, res, url, viewer, 'learning-scene-builder', data, { page, status }),
     notFound: (req, res, url) => renderer.notFound(req, res, url),
   });
   const composeAdmin = createComposeAdmin({ paths, compositions, declarations, reads: api.declarations, service, policy, copy, composeCopy, renderer, render, done, redirect: (res, path) => http.redirect(res, 303, path), services, logger, now, published: lifecycle.published,
@@ -846,7 +854,7 @@ export function createWorkbenchAdmin(deps) {
    * Why the composer can't take a post its contract refused only for what was typed: a blank or too long
    * objective, or a service input outside that service's rule. Anything else (a control character in an
    * objective, a missing field, an unknown service) is a bad request.
-   * @param {Intent} intent @param {Record<string, string>} input @param {Array<{instancePath: string}> | null | undefined} errors
+   * @param {Intent} intent @param {Record<string, string>} input @param {Array<{instancePath: string, keyword?: string}> | null | undefined} errors
    * @returns {ComposerError | undefined}
    */
   function composerErrorOf(intent, input, errors) {
@@ -861,6 +869,8 @@ export function createWorkbenchAdmin(deps) {
       const instruction = normalizeObjective(input.instruction);
       return !instruction ? 'empty' : 'too-long';
     }
+    if (intent === 'learning-scene' && typeof input.description === 'string' && !normalizeObjective(input.description) &&
+        errors.every((e) => e.instancePath === '/description' && ['minLength', 'not'].includes(e.keyword))) return 'empty';
     if (intent !== 'objective' || typeof input.objective !== 'string' || !errors.every((e) => e.instancePath === '/objective')) return undefined;
     const objective = normalizeObjective(input.objective);
     if (!objective) return 'empty';
@@ -1201,6 +1211,15 @@ export function createWorkbenchAdmin(deps) {
         const docs = await docsOf(viewer);
         const principal = principalOf(viewer);
         return composeAdmin({ req, res, url, viewer, route, query, post: posted, base: await baseOf(viewer, docs, noticeOf(query, viewer)), run: runOf(viewer), principal, token: principal ? bearer(req) : null });
+      }
+      if (route.kind === 'learning-scene-builder') {
+        const project = projectFor(route.id, viewer);
+        if (!project || project.id !== deps.learningCopy.project) return renderer.notFound(req, res, url);
+        const post = req.method === 'POST' ? await readPost(req, res, viewer, INTENTS[route.kind] ?? [], policy.formBodyBytes) : undefined;
+        if (post === null) return;
+        const principal = principalOf(viewer);
+        const base = await baseOf(viewer, await docsOf(viewer), undefined);
+        return sceneBuilder({ req, res, url, viewer, route, project: { id: project.id, name: project.name, color: project.color }, base, principal, token: principal ? bearer(req) : null, post });
       }
       if (isLearningRoute(route)) {
         // GET and HEAD only (no intents). A project this viewer can't see answers 404, as its own page does (GD15).

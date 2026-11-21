@@ -1,0 +1,11 @@
+{
+  "id": "capability-estate",
+  "description": "Show a 3D capability estate with four capabilities connected through visible input/output ports, binding slots, and execution paths.\n\nCapability A depends on Capability B through an authorized provider binding. Capability B fails verification and enters a HELD state. Animate how this prevents Capability A's dependent path from progressing.\n\nMeanwhile, Capability C invokes Capability D through an independent, valid binding. Animate their execution operations, data flowing through connected ports, successful verification, and publication into the main estate.\n\nShow the 3D physical objects, glowi",
+  "run": "4c36d829-ecd2-e057-1f36-7f8b39fd6f91",
+  "choice": "estate",
+  "probabilities": {
+    "pattern": 0,
+    "estate": 1,
+    "world": 0
+  }
+}

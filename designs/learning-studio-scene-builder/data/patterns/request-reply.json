@@ -1,0 +1,62 @@
+{
+  "$schema": "../../contracts/pattern.schema.json",
+  "id": "request-reply",
+  "criterion": "A caller asks a service for something and waits for an answer, which is either a success or a failure that goes back to the caller.",
+  "roles": {
+    "actor": { "default": "caller", "kind": "client" },
+    "service": { "default": "order service", "kind": "service" },
+    "store": { "default": "order database", "kind": "database" },
+    "outcome": { "default": "confirmation", "kind": "message" },
+    "failure": { "default": "error response", "kind": "message" }
+  },
+  "graph": {
+    "title": "One request, one answer from the {service}",
+    "groups": [
+      { "id": "ask", "label": "Request", "icon": "envelope", "nodes": ["actor", "service", "store"], "means": "process" },
+      { "id": "answer", "label": "Answer", "icon": "check-circle", "nodes": ["outcome", "failure"], "means": "process" }
+    ],
+    "nodes": [
+      { "id": "actor", "icon": "user", "at": [0, 0] },
+      { "id": "service", "icon": "server", "at": [0, 1] },
+      { "id": "store", "icon": "file", "at": [0, 2], "tone": "violet" },
+      { "id": "outcome", "icon": "check-circle", "at": [1, 0] },
+      { "id": "failure", "icon": "clock", "at": [1, 1] }
+    ],
+    "edges": [
+      { "id": "send", "from": "actor", "to": "service", "means": "invocation" },
+      { "id": "access", "from": "service", "to": "store", "means": "event" },
+      { "id": "succeed", "from": "store", "to": "outcome", "means": "evidence" },
+      { "id": "refuse", "from": "service", "to": "failure", "means": "evidence" }
+    ],
+    "flows": [
+      {
+        "id": "success",
+        "label": "The request succeeds and the caller is told",
+        "edges": ["send", "access", "succeed"],
+        "steps": [["send"], ["access"], ["succeed"]]
+      },
+      {
+        "id": "failure",
+        "label": "The request fails and the caller is told",
+        "edges": ["send", "refuse"],
+        "steps": [["send"], ["refuse"]]
+      }
+    ]
+  },
+  "lesson": {
+    "invariant": "Every request to the {service} gets exactly one answer, and the {actor} can tell success from failure.",
+    "stages": [
+      "The {actor} never waits without an answer: each request ends with the {outcome} or the {failure}, never in silence.",
+      "The {service} answers each request with one result. A success carries the {outcome}; a failure carries the {failure} and says why.",
+      "The {actor} sends a request to the {service}. On success the {service} uses the {store} and returns the {outcome}. On failure it returns the {failure} instead.",
+      "Compare each request with the answer sent back, and with whether the {store} changed.",
+      "In this simulation the {service} either completes its work in the {store} and sends the {outcome}, or sends the {failure} and leaves the {store} as it was.",
+      "If a request got the {outcome} but the {store} holds no change, or got the {failure} but the {store} changed, look at where the {service} decides the answer."
+    ],
+    "assumptions": [
+      "Each request from the {actor} gets one answer from the {service}.",
+      "The {service} sends the {failure} only when it did not change the {store}."
+    ],
+    "evidenceQuestion": "Which observations would tell a request that failed before the {store} was touched apart from one that changed the {store} but lost its {outcome}?"
+  }
+}

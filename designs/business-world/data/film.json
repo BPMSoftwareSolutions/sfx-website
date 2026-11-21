@@ -15,7 +15,12 @@
   "voices": {
     "narrator": { "natural": "kokoro-heart", "basic": "basic-female", "pitch": "default", "pace": 0.95 },
     "theo": { "natural": "kokoro-michael", "basic": "basic-male", "pitch": "default", "pace": 1 },
-    "rosa": { "natural": "kokoro-bella", "basic": "basic-female", "pitch": "high", "pace": 1.02 }
+    "rosa": { "natural": "kokoro-bella", "basic": "basic-female", "pitch": "high", "pace": 1.02 },
+    "maya": { "natural": "kokoro-sarah", "basic": "basic-female", "pitch": "default", "pace": 1 },
+    "priya": { "natural": "kokoro-sarah", "basic": "basic-female", "pitch": "default", "pace": 1 },
+    "jorge": { "natural": "kokoro-michael", "basic": "basic-male", "pitch": "default", "pace": 1 },
+    "lena": { "natural": "kokoro-sarah", "basic": "basic-female", "pitch": "default", "pace": 1 },
+    "derek": { "natural": "kokoro-michael", "basic": "basic-male", "pitch": "default", "pace": 1 }
   },
   "captions": {
     "font": "Inter",

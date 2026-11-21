@@ -72,7 +72,7 @@ const plain = (t) => t.replaceAll('`', '');
 const entryHrefs = {
   catalog: paths.learning(P),
   inside: [paths.learningPath(P, K.path.id), ...K.courses.map((/** @type {any} */ c) => paths.learningCourse(P, c.id))],
-  practice: [paths.learningCases(P), paths.learningLab(P, K.lab.id), paths.learningReview(P, K.review.id)],
+  practice: [paths.learningCases(P), paths.learningLab(P, K.lab.id), paths.learningReview(P, K.review.id), paths.learningSceneBuilder(P)],
 };
 const LESSON = paths.learningLesson(P, R.id, L.id);
 /** The case study's address, and the briefs course each brief and module it names belongs to. */

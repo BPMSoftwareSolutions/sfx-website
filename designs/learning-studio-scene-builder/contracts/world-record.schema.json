@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/learning-studio-scene-builder/world-record.draft.schema.json",
+  "title": "What the estate answered for one business-world description",
+  "description": "The description as given; every ask-model run of the conveyor (the brief, the plan, each mending and each review), the brief and the plan it ended with (each by digest); and System One's two runs (each by the digest of the request it answered) with every answer: the choice and its five likeliest options. compose-world.mjs writes it and assembles the episode from it; an answer given to other questions than today's words ask is refused.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "id",
+    "description",
+    "compose",
+    "brief",
+    "plan",
+    "typeA",
+    "typeB",
+    "answers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/world-record.schema.json"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 48
+    },
+    "description": {
+      "type": "string",
+      "minLength": 20
+    },
+    "compose": {
+      "type": "object",
+      "required": [
+        "run",
+        "runs",
+        "briefDigest",
+        "planDigest"
+      ],
+      "description": "Every ask-model run of the conveyor in order (the brief, the plan, each mending with what it was asked to mend, each review with what it found), the run that composed the recorded plan, and the digests of the brief and the plan.",
+      "properties": {
+        "run": {
+          "type": "string"
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "station",
+              "run"
+            ],
+            "properties": {
+              "station": {
+                "enum": [
+                  "brief",
+                  "plan",
+                  "mend",
+                  "review"
+                ]
+              },
+              "run": {
+                "type": "string"
+              },
+              "mends": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "gaps": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "briefDigest": {
+          "type": "string"
+        },
+        "planDigest": {
+          "type": "string"
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What the last review still found when two reviews in a row found no fewer gaps."
+        }
+      }
+    },
+    "plan": {
+      "type": "object"
+    },
+    "typeA": {
+      "type": "object",
+      "required": [
+        "run",
+        "requestDigest"
+      ],
+      "properties": {
+        "run": {
+          "type": "string"
+        },
+        "requestDigest": {
+          "type": "string"
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Every run, one for each batch of questions."
+        }
+      }
+    },
+    "typeB": {
+      "type": "object",
+      "required": [
+        "run",
+        "requestDigest"
+      ],
+      "properties": {
+        "run": {
+          "type": "string"
+        },
+        "requestDigest": {
+          "type": "string"
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Every run, one for each batch of questions."
+        }
+      }
+    },
+    "answers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "choice"
+        ],
+        "properties": {
+          "choice": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number"
+          },
+          "probabilities": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "brief": {
+      "type": "object",
+      "description": "The director's brief the conveyor's first station wrote."
+    }
+  }
+}

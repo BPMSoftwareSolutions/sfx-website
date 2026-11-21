@@ -1,0 +1,316 @@
+{
+  "$schema": "../../contracts/answers.schema.json",
+  "id": "approval-race",
+  "description": "Show what happens when two people try to approve the same pending record at the same time.\n\nA reviewer and a manager both open expense report 4471 while it waits for approval. Each sees it as pending and selects Approve within the same second.\n\nThe service must record exactly one approval. The first conditional write wins and the second is refused as a conflict, so the report is never approved twice.\n\nDraw both people racing to the shared record, where the race is decided, and the evidence that proves only one approval was kept. Explain what the person who lost sees and why a second try fails.",
+  "requestDigest": "sha256:99bf204b025b5bd19877a66e0e1cb66077bb8439871d2de6043d7b24c9461546",
+  "run": "00e691ab-bce1-df9f-c52c-0007f741dd51",
+  "outcomeDigest": "sha256:1e9055b421e8ab761c9e924b5b4cc3422969314cac02513616a6e4e28c6bdf35",
+  "status": "ANSWERED",
+  "model": "jev-1.14.0",
+  "usage": {
+    "input_tokens": 9167,
+    "output_tokens": 6581
+  },
+  "answers": {
+    "pattern": {
+      "type": "choice",
+      "choice": "race",
+      "confidence": 1,
+      "probabilities": {
+        "race": 1,
+        "fan-out": 0,
+        "pipeline": 0,
+        "request-reply": 0,
+        "retry": 0
+      }
+    },
+    "name-actor": {
+      "type": "choice",
+      "choice": "reviewer",
+      "confidence": 0.77,
+      "probabilities": {
+        "reviewer": 0.77,
+        "none": 0.16,
+        "expense report": 0.03,
+        "manager": 0.01,
+        "expense report 4471": 0.01
+      }
+    },
+    "kind-actor": {
+      "type": "choice",
+      "choice": "person",
+      "confidence": 0.78,
+      "probabilities": {
+        "person": 0.8,
+        "client": 0.08,
+        "service": 0.06,
+        "browser": 0.04,
+        "team": 0.01
+      }
+    },
+    "name-second": {
+      "type": "choice",
+      "choice": "manager",
+      "confidence": 0.89,
+      "probabilities": {
+        "manager": 0.89,
+        "reviewer": 0.04,
+        "service": 0.04,
+        "none": 0.02,
+        "people racing": 0.01
+      }
+    },
+    "kind-second": {
+      "type": "choice",
+      "choice": "person",
+      "confidence": 0.8,
+      "probabilities": {
+        "person": 0.82,
+        "service": 0.08,
+        "worker": 0.05,
+        "client": 0.03,
+        "browser": 0.02
+      }
+    },
+    "name-subject": {
+      "type": "choice",
+      "choice": "expense report 4471",
+      "confidence": 0.62,
+      "probabilities": {
+        "expense report 4471": 0.63,
+        "expense report": 0.13,
+        "pending record": 0.11,
+        "record": 0.04,
+        "report 4471": 0.04
+      }
+    },
+    "kind-subject": {
+      "type": "choice",
+      "choice": "report",
+      "confidence": 0.62,
+      "probabilities": {
+        "report": 0.66,
+        "record": 0.34,
+        "message": 0,
+        "contract": 0,
+        "value": 0
+      }
+    },
+    "name-guard": {
+      "type": "choice",
+      "choice": "conditional write",
+      "confidence": 0.9,
+      "probabilities": {
+        "conditional write": 0.9,
+        "conflict": 0.04,
+        "conditional": 0.02,
+        "shared record": 0.02,
+        "write": 0.01
+      }
+    },
+    "kind-guard": {
+      "type": "choice",
+      "choice": "check",
+      "confidence": 0.78,
+      "probabilities": {
+        "check": 0.82,
+        "gate": 0.13,
+        "transaction": 0.03,
+        "database": 0.01,
+        "service": 0.01
+      }
+    },
+    "name-service": {
+      "type": "choice",
+      "choice": "service",
+      "confidence": 0.99,
+      "probabilities": {
+        "service": 0.99,
+        "service must record": 0.01,
+        "people": 0,
+        "approve": 0,
+        "pending": 0
+      }
+    },
+    "kind-service": {
+      "type": "choice",
+      "choice": "service",
+      "confidence": 1,
+      "probabilities": {
+        "service": 1,
+        "component": 0,
+        "gateway": 0,
+        "adapter": 0,
+        "runtime": 0
+      }
+    },
+    "name-store": {
+      "type": "choice",
+      "choice": "shared record",
+      "confidence": 0.79,
+      "probabilities": {
+        "shared record": 0.79,
+        "expense report 4471": 0.05,
+        "none": 0.04,
+        "report": 0.02,
+        "report 4471": 0.02
+      }
+    },
+    "kind-store": {
+      "type": "choice",
+      "choice": "database",
+      "confidence": 0.72,
+      "probabilities": {
+        "database": 0.76,
+        "record": 0.22,
+        "bucket": 0.01,
+        "memory": 0.01,
+        "cache": 0
+      }
+    },
+    "name-channel": {
+      "type": "choice",
+      "choice": "none",
+      "confidence": 0.94,
+      "probabilities": {
+        "none": 0.94,
+        "shared record": 0.04,
+        "expense report": 0.01,
+        "expense report 4471": 0.01,
+        "people": 0
+      }
+    },
+    "kind-channel": {
+      "type": "choice",
+      "choice": "queue",
+      "confidence": 0.88,
+      "probabilities": {
+        "queue": 0.9,
+        "message": 0.06,
+        "stream": 0.04,
+        "pipeline": 0,
+        "connector": 0
+      }
+    },
+    "name-worker": {
+      "type": "choice",
+      "choice": "service",
+      "confidence": 0.92,
+      "probabilities": {
+        "service": 0.92,
+        "none": 0.04,
+        "conditional write": 0.03,
+        "service must record": 0.01,
+        "people": 0
+      }
+    },
+    "kind-worker": {
+      "type": "choice",
+      "choice": "service",
+      "confidence": 0.52,
+      "probabilities": {
+        "service": 0.59,
+        "worker": 0.38,
+        "job": 0.02,
+        "pod": 0.01,
+        "scheduler": 0
+      }
+    },
+    "name-helper-a": {
+      "type": "choice",
+      "choice": "reviewer",
+      "confidence": 0.22,
+      "probabilities": {
+        "reviewer": 0.23,
+        "shared record": 0.12,
+        "service": 0.11,
+        "none": 0.1,
+        "manager": 0.08
+      }
+    },
+    "kind-helper-a": {
+      "type": "choice",
+      "choice": "service",
+      "confidence": 0.25,
+      "probabilities": {
+        "service": 0.36,
+        "database": 0.31,
+        "worker": 0.22,
+        "job": 0.08,
+        "component": 0.02
+      }
+    },
+    "name-helper-b": {
+      "type": "choice",
+      "choice": "manager",
+      "confidence": 0.61,
+      "probabilities": {
+        "manager": 0.62,
+        "none": 0.12,
+        "reviewer": 0.04,
+        "service": 0.04,
+        "person who lost": 0.04
+      }
+    },
+    "kind-helper-b": {
+      "type": "choice",
+      "choice": "database",
+      "confidence": 0.32,
+      "probabilities": {
+        "database": 0.42,
+        "service": 0.4,
+        "worker": 0.12,
+        "job": 0.03,
+        "partner": 0.01
+      }
+    },
+    "name-outcome": {
+      "type": "choice",
+      "choice": "exactly one approval",
+      "confidence": 0.51,
+      "probabilities": {
+        "exactly one approval": 0.52,
+        "approval": 0.18,
+        "evidence": 0.16,
+        "approval was kept": 0.05,
+        "expense report 4471": 0.03
+      }
+    },
+    "kind-outcome": {
+      "type": "choice",
+      "choice": "record",
+      "confidence": 0.73,
+      "probabilities": {
+        "record": 0.77,
+        "report": 0.22,
+        "snapshot": 0.01,
+        "dashboard": 0,
+        "value": 0
+      }
+    },
+    "name-failure": {
+      "type": "choice",
+      "choice": "conflict",
+      "confidence": 0.86,
+      "probabilities": {
+        "conflict": 0.86,
+        "none": 0.08,
+        "refused": 0.06,
+        "people": 0,
+        "approve": 0
+      }
+    },
+    "kind-failure": {
+      "type": "choice",
+      "choice": "message",
+      "confidence": 0.93,
+      "probabilities": {
+        "message": 0.94,
+        "signal": 0.02,
+        "record": 0.02,
+        "report": 0.01,
+        "check": 0.01
+      }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "$schema": "../../contracts/retained.draft.schema.json",
+  "v": 1,
+  "designStatus": "DRAFT_NOT_ADMITTED",
+  "generatedBy": "designs/business-world/scripts/check.mjs --write",
+  "episode": "warehouse-that-thinks",
+  "truth": "simulated",
+  "condition": "inside-deadline",
+  "events": [
+    {
+      "at": "Mon 08:05",
+      "request": "o-1043",
+      "kind": "received"
+    },
+    {
+      "at": "Mon 08:05",
+      "request": "o-1043",
+      "kind": "accepted"
+    },
+    {
+      "at": "Mon 08:05",
+      "request": "o-1043",
+      "kind": "acknowledged"
+    },
+    {
+      "at": "Mon 08:06",
+      "request": "o-1044",
+      "kind": "received"
+    },
+    {
+      "at": "Mon 08:06",
+      "request": "o-1045",
+      "kind": "received"
+    },
+    {
+      "at": "Mon 08:06",
+      "request": "o-1044",
+      "kind": "accepted"
+    },
+    {
+      "at": "Mon 08:06",
+      "request": "o-1045",
+      "kind": "accepted"
+    },
+    {
+      "at": "Mon 08:06",
+      "request": "o-1044",
+      "kind": "acknowledged"
+    },
+    {
+      "at": "Mon 08:06",
+      "request": "o-1045",
+      "kind": "acknowledged"
+    },
+    {
+      "at": "Mon 12:15",
+      "request": "o-1044",
+      "kind": "reconciled"
+    },
+    {
+      "at": "Mon 12:15",
+      "request": "o-1044",
+      "kind": "judged",
+      "state": "met"
+    },
+    {
+      "at": "Mon 12:40",
+      "request": "o-1043",
+      "kind": "reconciled"
+    },
+    {
+      "at": "Mon 12:40",
+      "request": "o-1043",
+      "kind": "judged",
+      "state": "met"
+    },
+    {
+      "at": "Mon 14:00",
+      "request": "o-1045",
+      "kind": "judged",
+      "state": "missed"
+    }
+  ]
+}

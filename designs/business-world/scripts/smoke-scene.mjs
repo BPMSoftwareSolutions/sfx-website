@@ -10,9 +10,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { DESIGN, ROOT } from './world.mjs';
+import { DESIGN, ROOT, loadWorld } from './world.mjs';
 
-const html = readFileSync(join(DESIGN, 'scene.html'), 'utf8');
+const W0 = loadWorld();
+const html = readFileSync(join(DESIGN, W0.episode === W0.episodes[0] ? 'scene.html' : `scene-${W0.episode.id}.html`), 'utf8');
 const listeners = (el) => (el.on ??= new Map());
 function element(tag, attrs) {
   const el = {

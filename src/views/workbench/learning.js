@@ -60,7 +60,7 @@ import { learningSourcePolicy, sourceLanguage, fenceLanguage, languageById } fro
 import { diagramKit, learningDiagrams } from '../../policy/learning-diagram.js';
 import { spatialView, packView, pageCatalog, jsonAttribute, figurePrefix, spatialObjects, SPATIAL_ENGINE, SPATIAL_SCRIPT, SPATIAL_STYLES } from '../../policy/learning-spatial.js';
 import { workbenchPage, crumb, pageTitle, paths } from './shell.js';
-import { studioEntries, interactiveCourse, referenceLabel } from './learning-nav.js';
+import { studioEntries, interactiveCourse, referenceLabel, sceneBuilderCopy } from './learning-nav.js';
 import { icon } from './icons.js';
 import { ui, fill, fillHtml } from './copy.js';
 
@@ -76,7 +76,7 @@ const Q = learningCaseStudy;
 const courseById = new Map(K.courses.map((/** @type {any} */ c) => [c.id, c]));
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
-/** @typedef {'catalog'|'path'|'course'|'lesson'|'worked-lab'|'module'|'laboratory'|'source'|'analysis'|'cases'|'lab'|'review'|'reference'|'case-study'} Screen */
+/** @typedef {'catalog'|'path'|'course'|'lesson'|'worked-lab'|'module'|'laboratory'|'source'|'analysis'|'cases'|'lab'|'review'|'reference'|'case-study'|'scene-builder'} Screen */
 /** @typedef {import('../../lib/source-syntax.js').SyntaxToken} SyntaxToken */
 /** @typedef {import('../../policy/learning-source.js').SourceLanguage} SourceLanguage */
 /** @typedef {{name: string, path: string, digest: string, state: 'ok'|'held'|'missing', text?: string}} DrawnFile */
@@ -361,10 +361,10 @@ function exercise({ id, action, fields, exercise: x, chosen, code }) {
  * A studio page in the workbench: the breadcrumb follows the route (Projects, the project, its catalog, the course)
  * and ends at the page; a lesson's tabs, the course's source and Analyze code share the course's breadcrumb. A page
  * whose code carries tooltips draws them once, after its content.
- * @param {PageContext} ctx @param {{screen: Screen, entry: string, inside?: boolean, glyph: string, title: string, crumbTitle?: string, course?: any, body: unknown, hints?: PageHints}} o
+ * @param {PageContext} ctx @param {{screen: Screen, entry: string, inside?: boolean, glyph: string, title: string, crumbTitle?: string, course?: any, body: unknown, hints?: PageHints, spatialCatalog?: ReturnType<typeof pageCatalog>}} o
  *   course: a course of lesson briefs the page sits inside (a worked lab), named in the breadcrumb as the sidebar names it
  */
-function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, body, hints }) {
+function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, body, hints, spatialCatalog }) {
   const d = /** @type {any} */ (ctx.data);
   const p = d.project;
   const catalogEntry = studioEntries(p.id)[0];
@@ -372,16 +372,22 @@ function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, b
   const top = html`${crumb(paths.projects(), 'folders', ui.side.projects)}${crumb(paths.project(p.id), 'folder', p.name, `wb-pc-${p.color}`)}${screen === 'catalog' ? '' : crumb(catalogEntry.href, catalogEntry.icon, catalogEntry.title)}${inCourse ? crumb(paths.learningCourse(p.id, S.id), S.icon, S.title) : ''}${course ? crumb(paths.learningCourse(p.id, course.id), course.icon, course.navTitle) : ''}${pageTitle(glyph, crumbTitle ?? title)}`;
   // A page that draws figures carries the Spatial view's catalog of the types they draw (contracts/workbench/learning-spatial-catalog),
   // read from its own figures as they were drawn, and loads the layer's script and stylesheet; a page without one loads neither.
-  const figures = [...String(body).matchAll(/<figure class="dg-figure" data-evidence="teaching-example" data-diagram="([^"]+)"/g)].map((m) => /** @type {string} */ (m[1]));
-  const spatial = figures.length > 0;
+  const figures = spatialCatalog ? [] : [...String(body).matchAll(/<figure class="dg-figure" data-evidence="teaching-example" data-diagram="([^"]+)"/g)].map((m) => /** @type {string} */ (m[1]));
+  const catalog = spatialCatalog ?? (figures.length ? pageCatalog(figures) : undefined);
+  const spatial = catalog !== undefined;
   return workbenchPage(ctx, {
     title: `${title} · ${p.name} · ${ui.brand}`,
     where: { kind: 'project', id: p.id, entry, ...(inside ? { inside: true } : {}) },
     styles: ['/css/workbench-machinery.css', '/css/workbench-learning.css', ...(spatial ? [SPATIAL_STYLES] : [])],
     ...(spatial ? { scripts: [SPATIAL_ENGINE, SPATIAL_SCRIPT] } : {}),
     top,
-    body: html`<div class="${cx('wb-page wb-ls-page', (screen === 'source' || screen === 'analysis') && 'wb-ls-reader')}"${spatial ? raw(` data-sp-catalog='${jsonAttribute(pageCatalog(figures))}'`) : ''}>${body}${hints ? hints.panel() : ''}</div>`,
+    body: html`<div class="${cx('wb-page wb-ls-page', (screen === 'source' || screen === 'analysis') && 'wb-ls-reader')}"${spatial ? raw(` data-sp-catalog='${jsonAttribute(catalog)}'`) : ''}>${body}${hints ? hints.panel() : ''}</div>`,
   });
+}
+
+/** @param {PageContext} ctx @param {{title: string, body: unknown, spatialCatalog?: ReturnType<typeof pageCatalog>}} o */
+export function sceneBuilderFrame(ctx, { title, body, spatialCatalog }) {
+  return frame(ctx, { screen: 'scene-builder', entry: 'scene-builder', glyph: 'cube', title, body, spatialCatalog });
 }
 
 /* ------------------------------------------------------------------ teaching diagrams */
@@ -434,17 +440,41 @@ const meaningsLegend = (spec) => {
  */
 function diagramFigure(placed, section, extra, note) {
   const diagram = /** @type {import('../../policy/learning-diagram.js').LearningDiagram} */ (learningDiagrams.get(placed.diagram));
+  const prefix = figurePrefix(section);
+  return renderDiagramFigure(diagram, section, spatialView(diagram.id, prefix), drawing(diagram.id, prefix), placed.flows, extra, note);
+}
+
+/**
+ * Draw a validated declaration through the same Studio figure as published diagrams.
+ * @param {import('../../policy/learning-diagram.js').LearningDiagram} diagram
+ * @param {string} section
+ * @param {ReturnType<typeof spatialView>} view
+ */
+export function declaredDiagramFigure(diagram, section, view) {
+  const svg = renderDiagram(diagram.spec, diagramKit, { idPrefix: view.prefix, scale: diagramKit.theme.page.scale });
+  return renderDiagramFigure(diagram, section, view, svg);
+}
+
+/**
+ * @param {import('../../policy/learning-diagram.js').LearningDiagram} diagram
+ * @param {string} section
+ * @param {ReturnType<typeof spatialView>} view
+ * @param {string} svg
+ * @param {string[]} [flows]
+ * @param {unknown} [extra]
+ * @param {unknown} [note]
+ */
+function renderDiagramFigure(diagram, section, view, svg, flows, extra, note) {
   const text = diagram.steps;
   const all = text.flows.map((flow, i) => ({ ...flow, n: i + 1 }));
-  const shown = placed.flows ? placed.flows.map((id) => all.find((flow) => flow.id === id)).filter((flow) => flow !== undefined) : all;
+  const shown = flows ? flows.map((id) => all.find((flow) => flow.id === id)).filter((flow) => flow !== undefined) : all;
   const several = all.length > 1;
-  const prefix = figurePrefix(section);
-  const view = spatialView(diagram.id, prefix);
+  const prefix = view.prefix;
   const figure = html`<figure class="dg-figure" data-evidence="teaching-example" data-diagram="${diagram.id}" data-section="${section}">
     <figcaption class="dg-cap"><span class="dg-tag">${G.tag}</span><b>${diagram.title}</b><span class="dg-meta">${G.animated}</span>${spatialSwitch()}</figcaption>
     ${note ? html`<p class="dg-note">${note}</p>` : ''}
     ${several ? html`<fieldset class="dg-picks"><legend>${G.trace}</legend>${shown.map((flow, i) => html`<label class="dg-pick"><input type="radio" class="dg-pick-input" name="${prefix}-flow" value="${String(flow.n)}"${i === 0 ? raw(' checked') : ''}><span>${flow.label}</span></label>`)}</fieldset>` : ''}
-    <div class="dg-frame" tabindex="0" role="region" aria-label="${diagram.title}"><div class="sp-stage" data-sp-view=${raw(`'${jsonAttribute(packView(view))}'`)}>${raw(drawing(diagram.id, prefix))}${spatialScene(view)}</div>${spatialTools()}</div>
+    <div class="dg-frame" tabindex="0" role="region" aria-label="${diagram.title}"><div class="sp-stage" data-sp-view=${raw(`'${jsonAttribute(packView(view))}'`)}>${raw(svg)}${spatialScene(view)}</div>${spatialTools()}</div>
     ${spatialSteps()}
     ${spatialSide(view, several ? shown : [])}
     <div class="dg-tools"><label class="dg-stop"><input type="checkbox" class="dg-stop-input" data-dg-motion> ${G.stop}</label><span class="dg-hint">${G.motionNote}</span>${spatialKeys()}</div>
@@ -600,6 +630,7 @@ export function catalogPage(ctx) {
     ${section(C.catalog.courses, html`<div class="wb-proj-cards wb-ls-course-cards">${K.courses.map((/** @type {any} */ c) => courseCard(p.id, c, color))}</div>`, fill(C.catalog.coursesNote, { courses: String(K.courses.length), briefs: String(briefTotal), labs: String(learningLabs.length) }))}
     ${section(C.catalog.caseStudy, html`<div class="wb-proj-cards">${caseCard(p.id, color)}</div>`, C.catalog.caseStudyNote)}
     ${section(C.catalog.practice, html`<div class="wb-proj-cards">
+      ${card(paths.learningSceneBuilder(p.id), 'cube', sceneBuilderCopy.title, sceneBuilderCopy.card, color)}
       ${card(paths.learningCases(p.id), 'advisory', K.clinic.title, K.clinic.card, color)}
       ${card(paths.learningLab(p.id, K.lab.id), 'release', K.lab.title, K.lab.card, color)}
       ${card(paths.learningReview(p.id, K.review.id), 'checklist', K.review.title, K.review.card, color)}

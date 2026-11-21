@@ -36,7 +36,7 @@
     "texts": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 8,
+      "maxItems": 16,
       "items": {
         "$ref": "defs.draft.schema.json#/$defs/pointer"
       }
@@ -64,7 +64,7 @@
         {
           "type": "array",
           "minItems": 1,
-          "maxItems": 8,
+          "maxItems": 16,
           "uniqueItems": true,
           "items": {
             "$ref": "#/$defs/id"
@@ -103,8 +103,38 @@
         },
         "shows": {
           "$ref": "defs.draft.schema.json#/$defs/pointer"
+        },
+        "plays": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "flow": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          ],
+          "description": "The flow or flows the path this option takes plays, when they are not the scene's."
+        },
+        "condition": {
+          "$ref": "#/$defs/id"
         }
-      }
+      },
+      "description": "One answer to a decision. plays: the beats that play only when this option is chosen (the story's own when it is the decision's chosen, the learner's in training): a branch of the story, after the beat that asks. flow: the diagram flow those beats play, when it is not the scene's. condition: the declared condition this choice puts in force for every record from then on (none, or one the simulation injects)."
     }
   },
   "properties": {
@@ -182,11 +212,26 @@
           "$ref": "#/$defs/id"
         },
         "flow": {
-          "$ref": "#/$defs/id"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          ],
+          "description": "The flow of the proposed diagram the story's beats play, or the flows they play one after another when the story moves more information than one flow holds (a Learning Studio flow passes each edge once, twelve at most)."
         },
         "revision": {
           "type": "string",
-          "pattern": "^data/diagrams/[a-z0-9-]+\\.json$"
+          "description": "The proposed diagram the scene draws (data/diagrams/), or the episode's own floor when it plays on one (data/floors/).",
+          "pattern": "^data/(diagrams|floors)/[a-z0-9-]+\\.json$"
         },
         "scenes": {
           "type": "string",
@@ -195,7 +240,7 @@
         "places": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 6,
+          "maxItems": 16,
           "items": {
             "type": "object",
             "required": [
@@ -210,7 +255,7 @@
               "nodes": {
                 "type": "array",
                 "minItems": 1,
-                "maxItems": 9,
+                "maxItems": 64,
                 "uniqueItems": true,
                 "items": {
                   "$ref": "#/$defs/id"
@@ -222,7 +267,7 @@
         "marks": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 24,
+          "maxItems": 128,
           "items": {
             "type": "object",
             "required": [
@@ -249,13 +294,35 @@
               }
             }
           }
+        },
+        "does": {
+          "type": "object",
+          "description": "What each node of the scene is responsible for, in a sentence: the inspector says it when the node is picked.",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "carries": {
+          "type": "object",
+          "description": "What each edge of the scene carries, in a few words: the inspector says it beside the part on the other end.",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          }
         }
       }
     },
     "cast": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 6,
+      "maxItems": 12,
       "items": {
         "type": "object",
         "description": "A character on stage. plays: the diagram node this character is (the node keeps its identity; the character is drawn in its place). home: the mark they start on.",
@@ -378,7 +445,7 @@
     "beats": {
       "type": "array",
       "minItems": 2,
-      "maxItems": 24,
+      "maxItems": 64,
       "items": {
         "type": "object",
         "description": "One beat of the story, timed in seconds from its start. steps: the flow steps it plays, in order, starting at `at`, each a step of edges that set out together. blocking: the mark each cast member ends the beat on; a change is walked, starting at walkAt. actions: a cast member's own movement (an action of its rig) at a time. lines: what is said, and when. record: the followed request's disposition at the beat's end. card: the card the beat shows. decisions: the decisions the Interactive training edition stops for here.",
@@ -432,11 +499,11 @@
               "edges": {
                 "type": "array",
                 "minItems": 1,
-                "maxItems": 6,
+                "maxItems": 12,
                 "items": {
                   "type": "array",
                   "minItems": 1,
-                  "maxItems": 6,
+                  "maxItems": 12,
                   "uniqueItems": true,
                   "items": {
                     "$ref": "#/$defs/id"
@@ -460,7 +527,7 @@
           },
           "actions": {
             "type": "array",
-            "maxItems": 12,
+            "maxItems": 48,
             "items": {
               "type": "object",
               "required": [
@@ -500,7 +567,7 @@
           },
           "lines": {
             "type": "array",
-            "maxItems": 8,
+            "maxItems": 16,
             "items": {
               "type": "object",
               "required": [
@@ -556,7 +623,7 @@
           },
           "conditions": {
             "type": "array",
-            "maxItems": 6,
+            "maxItems": 8,
             "uniqueItems": true,
             "items": {
               "$ref": "#/$defs/id"
@@ -578,10 +645,36 @@
           "decisions": {
             "type": "array",
             "minItems": 1,
-            "maxItems": 4,
+            "maxItems": 8,
             "uniqueItems": true,
             "items": {
               "$ref": "#/$defs/id"
+            }
+          },
+          "tally": {
+            "type": "object",
+            "description": "How many of the population stand at each stage as this beat plays (population.stages ids). The dashboard keeps the last tally of the beats played so far.",
+            "minProperties": 1,
+            "propertyNames": {
+              "$ref": "#/$defs/id"
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          },
+          "measured": {
+            "type": "object",
+            "description": "The population's measures as this beat plays, by measure id (population.measures), where they change. The dashboard keeps each measure's last value of the beats played so far.",
+            "minProperties": 1,
+            "propertyNames": {
+              "$ref": "#/$defs/id"
+            },
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100000
             }
           }
         }
@@ -688,10 +781,10 @@
     "decisions": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 8,
+      "maxItems": 16,
       "items": {
         "type": "object",
-        "description": "A decision the character can legitimately make, from one of the lesson's exercises. Exactly one option holds.",
+        "description": "A decision the character can legitimately make, from one of the lesson's exercises. Exactly one option holds. chosen: the option the story's character takes, so the story plays that option's beats; required when an option plays beats of its own.",
         "required": [
           "id",
           "asks",
@@ -716,10 +809,13 @@
           "options": {
             "type": "array",
             "minItems": 2,
-            "maxItems": 4,
+            "maxItems": 6,
             "items": {
               "$ref": "#/$defs/option"
             }
+          },
+          "chosen": {
+            "$ref": "#/$defs/id"
           }
         }
       }
@@ -757,7 +853,7 @@
         "requests": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 12,
+          "maxItems": 24,
           "items": {
             "type": "object",
             "required": [
@@ -813,7 +909,7 @@
         "clock": {
           "type": "array",
           "minItems": 2,
-          "maxItems": 12,
+          "maxItems": 24,
           "items": {
             "$ref": "defs.draft.schema.json#/$defs/clock"
           }
@@ -853,6 +949,162 @@
               }
             }
           }
+        }
+      }
+    },
+    "population": {
+      "type": "object",
+      "description": "The population the story plays out over, when it is more than the requests the simulation follows (100 orders, say): how many there are, what one is called and the stages each one passes, counted beat by beat (beats[].tally). accepted names the stage that counts acceptance and fulfilled the one that counts the authoritative result; exception stages count the ones that left the path. The dashboard draws the tally as of the beat playing, beside the followed requests' own records.",
+      "required": [
+        "size",
+        "label",
+        "stages"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "size": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 100000
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "kind"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "$ref": "#/$defs/text"
+              },
+              "kind": {
+                "enum": [
+                  "accepted",
+                  "progress",
+                  "fulfilled",
+                  "exception"
+                ]
+              }
+            }
+          }
+        },
+        "measures": {
+          "type": "array",
+          "maxItems": 12,
+          "description": "What the dashboard shows that is not a count of a stage (inventory accuracy, processing time), each with its unit; beats[].measured gives their values as the story plays.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "$ref": "#/$defs/text"
+              },
+              "unit": {
+                "enum": [
+                  "percent",
+                  "minutes",
+                  "hours",
+                  "count"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "words": {
+      "type": "object",
+      "description": "Words this episode says in place of the world's (data/words.json), group then key: its role in training, what it calls a request. Any key the world has; nothing else.",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-zA-Z0-9]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": {
+          "pattern": "^[a-z][a-zA-Z0-9]*$"
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "draws": {
+      "type": "object",
+      "description": "What an edition draws for this episode, in place of data/editions.json's, by edition id.",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "machines": {
+      "type": "array",
+      "maxItems": 96,
+      "description": "The world's machines and equipment that stand in the story without being nodes of the lesson's diagram (a robot, a forklift, a truck, a parcel, a shelf rack, a conveyor): each is one of the world types (data/objects/world/), named on stage as a character is and starting on a mark. The beats move one as they move a cast member (blocking, walkAt), and it plays its type's move action (stage.move) while it travels; their actions play its rig's others.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "name",
+          "home"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "object": {
+            "$ref": "#/$defs/id"
+          },
+          "name": {
+            "$ref": "#/$defs/text"
+          },
+          "home": {
+            "$ref": "#/$defs/id"
+          },
+          "does": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "film": {
+      "type": "object",
+      "description": "The episode's own film, when it is not data/film.json's export.file (which names the first episode's): the file film.mjs writes into the film's work folder.",
+      "required": [
+        "file"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*\\.mp4$",
+          "maxLength": 80
         }
       }
     }

@@ -103,16 +103,29 @@ export function spatialView(id, prefix) {
   const key = `${prefix}|${id}`;
   const known = views.get(key);
   if (known) return known;
-  const L = /** @type {any} */ (layoutDiagram(/** @type {any} */ (learningDiagrams.get(id)).spec, diagramKit));
+  const spec = /** @type {any} */ (learningDiagrams.get(id)).spec;
   const scene = /** @type {Readonly<Record<string, string>>} */ (scenes.get(id));
+  const view = spatialViewOf(spec, scene, prefix);
+  views.set(key, view);
+  return view;
+}
+
+/**
+ * Project a validated diagram and its object assignments into the Spatial view.
+ * @param {import('../lib/learning-diagram.js').DiagramSpec} spec
+ * @param {Readonly<Record<string, string>>} scene
+ * @param {string} prefix
+ */
+export function spatialViewOf(spec, scene, prefix) {
+  const L = /** @type {any} */ (layoutDiagram(spec, diagramKit));
   const nodes = [...L.nodes.values()];
   // The content: every group's box and label box, every node, note and edge label. The header and the canvas are not content.
   const parts = [...L.groups.flatMap((/** @type {any} */ g) => [g.box, g.labelBox]), ...nodes.map((n) => n.box), ...L.notes.map((/** @type {any} */ n) => n.box), ...L.edges.filter((/** @type {any} */ e) => e.label).map((/** @type {any} */ e) => e.label.box)]
     .map((b) => (Array.isArray(b) ? { x: b[0], y: b[1], w: b[2], h: b[3] } : b));
   const x0 = Math.min(...parts.map((p) => p.x));
   const y0 = Math.min(...parts.map((p) => p.y));
-  const view = Object.freeze({
-    diagram: id,
+  return Object.freeze({
+    diagram: spec.id,
     prefix,
     viewBox: [L.W, L.H],
     content: whole({ x: x0, y: y0, w: Math.max(...parts.map((p) => p.x + p.w)) - x0, h: Math.max(...parts.map((p) => p.y + p.h)) - y0 }),
@@ -123,8 +136,6 @@ export function spatialView(id, prefix) {
     edges: L.edges.map((/** @type {any} */ e) => (e.label ? { id: e.id, from: e.from, to: e.to, label: e.label.text } : { id: e.id, from: e.from, to: e.to })),
     flows: L.flows.map((/** @type {any} */ f, /** @type {number} */ i) => ({ n: i + 1, edges: f.edges, steps: f.steps })),
   });
-  views.set(key, view);
-  return view;
 }
 
 /**
@@ -199,10 +210,16 @@ export function pageCatalog(ids) {
   const known = catalogs.get(key);
   if (known) return known;
   const used = new Set([...new Set(ids)].flatMap((id) => Object.values(/** @type {Readonly<Record<string, string>>} */ (scenes.get(id)))));
-  const types = Object.fromEntries(Object.entries(spatialObjects.types).filter(([id]) => used.has(id)).map(([id, { family: _family, rig, ...t }]) => [id, { ...t, parts: t.parts.map(pack), ...(rig ? { rig: packRig(rig) } : {}) }]));
-  const catalog = Object.freeze({ ...system, types });
+  const catalog = pageCatalogForTypes(used);
   catalogs.set(key, catalog);
   return catalog;
+}
+
+/** A page's Spatial catalog for the object types it draws. @param {Iterable<string>} objectTypes */
+export function pageCatalogForTypes(objectTypes) {
+  const used = new Set(objectTypes);
+  const types = Object.fromEntries(Object.entries(spatialObjects.types).filter(([id]) => used.has(id)).map(([id, { family: _family, rig, ...t }]) => [id, { ...t, parts: t.parts.map(pack), ...(rig ? { rig: packRig(rig) } : {}) }]));
+  return Object.freeze({ ...system, types });
 }
 
 /**
