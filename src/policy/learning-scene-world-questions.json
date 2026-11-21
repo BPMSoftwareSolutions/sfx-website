@@ -1,0 +1,251 @@
+{
+  "$schema": "../../contracts/editor/policy/learning-scene-world-questions.schema.json",
+  "compose": {
+    "capability": "ask-model",
+    "namespace": "sidefx:capabilities",
+    "idPrefix": "learning-scene-builder.world.v1:",
+    "format": "json",
+    "maximumOutputTokens": 14000,
+    "system": [
+      "Compose one episode of a living business from the person's description, as one JSON object that conforms to the supplied schema. Keep to the description: every stage it names is a beat, every person, machine and system it names appears, and its own words are used where it has them.",
+      "The episode is set in one operational world that every episode shares. These people already live in it: {people}. Cast one only if the work fits the person's established role and workplace. Keep their exact name, id and role. A control room, aisle or dock can be a scene location within their established workplace. If the description calls for a different role or workplace, give that role a new name and id. Put the main character first among the people.",
+      "places: the places the story moves through, such as a control room, the aisles, packing and the dock.",
+      "parts: the systems and stations the information moves through, each in one place: the floor the story plays on. The systems the description names come first (such as the ordering system, the warehouse management system, the inventory database, the fleet controller and the shipping provider), then the stations that report into them (such as a packing station or the loading dock). Name each as the people who work there would, briefly. A thing that receives information and also travels, such as a robot that receives its picking assignments and drives between the shelves and the packing stations, is a part that moves: give it moves and acts as a machine has.",
+      "links: the information that moves between parts, drawn as animated connections, such as an order, a reservation, a pick task, a fault alert, a label or a carrier scan, each saying in a few words what it carries. A link joins two parts in the same place or in places next to each other in the order the work moves. A link may be played again whenever the story needs it. Physical work is never a link: robots carrying goods, parcels riding a conveyor and a truck being loaded are shown by machines and people moving.",
+      "machines: every piece of equipment on the floor the description names that is not a part, such as mobile robots, forklifts, a conveyor, shelving, parcels and a delivery truck, as many as the story needs, each starting near a part.",
+      "people: everyone the work needs, each with a name of their own (a first name, never their job), a role, where they work, what they look like and wear in a few words, and a female or male voice. When the description gives people several kinds of work (picking, verifying, packing, labelling, resolving exceptions, loading trucks), cast a person for each kind, so each is seen doing it.",
+      "population: how many units the story plays out over (100 orders, say), what one is called, the stages each passes (exactly one accepted stage, exactly one fulfilled stage that counts the authoritative result, progress stages between, and exception stages for the ones that leave the path, such as backordered or delayed), and the measures the final dashboard shows that are not counts of a stage, such as inventory accuracy as a percent or processing time in minutes.",
+      "followed: the units the story follows by name, the one the story is about first. Story times are on one week, such as Mon 08:05. Each has when it was received, its deadline, when its authoritative result is established on the story's own path (null if never) and on a path that delays the work.",
+      "beats: in order. Each has a title, a story time, its lines (a speaker is a person's id or narrator), moves (who goes to which part: a person, a machine or a part that travels, to a part's id, never a place's), acts (what people, machines and parts do where they stand: works, fails, points or worries), flow (the steps of information it moves: link ids, and links in one step move at once), focus (the part, person, machine or place ids the camera frames), tally (a running total of how many of the population have reached each stage so far: a count never goes down, and fulfilled is never more than accepted), measured (the measures' values once it has played, where they change), and table (what the players do at the table). Mark the one beat where the main character faces the decision with asks true. Every beat id is unique, the options' beats included.",
+      "decision: what the main character must decide at that beat, every option the description gives, and for each the beats that follow when it is chosen (whole beats, with every field a beat has) and whether it delays the work. chosen is what the main character decides in the story. The beats after the branch go on from there for every option.",
+      "elements: one sentence each on who the story follows, what they are trying to accomplish for someone, the complication, the decision and the evidence that settles it. card: the measure the story ends on, as a fraction: what counts on top, what counts on the bottom, and the policy. debrief: its title and what the next episode decides. draws: what the learner does in interactive training, and what the physical tabletop kit holds. baseline: what the simulation assumes when nothing goes wrong. tokens: the kinds of tabletop token with how many of each.",
+      "Write every line as people at work say it: plain, short and specific. The narrator states what the evidence shows, never more.",
+      "The original description comes before the Director's brief. Use that description for the required people, work and outcomes. The brief's invented names and casting choices can be corrected to fit the description and the established cast. Keep the actual duties and responsibilities when correcting a name.",
+      "declined: what a review or a check asks of the plan that its fields cannot hold, each with why; none at first."
+    ],
+    "wait": 240
+  },
+  "type": {
+    "capability": "ask-system-one",
+    "namespace": "sidefx:capabilities",
+    "model": "jev-latest",
+    "ask": {
+      "part": "Which of these kinds of thing is {label}, which is {is} and {does}?",
+      "machine": "Which of these machines is {name}, which is {is} and {does}?",
+      "means": "What does the link from {from} to {to} carry? It carries {carries}.",
+      "who": "Does {name}, the {role} at {place}, match an established person by name, role and workplace? Choose a new person when those facts do not match.",
+      "voice": "Which voice fits {name}, the {role}, who speaks with a {voice} voice?",
+      "exercise": "Which of the lesson's exercises does the decision practice? The decision: {asks}",
+      "holds": "Which option keeps the governing rule: {rule}?",
+      "condition": "Which declared condition does choosing this option put in force: {says}?",
+      "teaches": "What does the beat {title} teach? Its lines: {lines}",
+      "inforce": "Which declared condition is in force during the beat {title}? Its lines: {lines}",
+      "lights": "When a retained run of this story records that a unit was {event}, which link does that event travel?",
+      "person": "Whose boundary does {name}, the {role}, own in this story?",
+      "because": "Which of the lesson's words says why the option holds or does not hold: {says}?",
+      "shows": "Which of the lesson's words names the evidence that shows what follows from the option: {says}?",
+      "figure": "Which figure from the kit matches {name}, the {role}, who looks like this: {looks}?",
+      "observation": "Which observable can time-ordered synthetic admission and resolution records demonstrate for {condition}? The lesson says it is observed as {observable}. Choose unmodeled when demonstrating it requires other evidence.",
+      "link": "{from} to {to}: {carries}",
+      "asset": "works as {role} and looks like {looks}"
+    },
+    "newPerson": "Someone the world does not have yet.",
+    "none": "No declared condition: nothing the lesson declares is in force.",
+    "means": {
+      "invocation": "A request one part makes of another and waits on, such as an order sent for acceptance or a task dispatched.",
+      "event": "A notice one part sends that another reacts to, without waiting, such as a fault report or an order placed.",
+      "return": "An answer coming back to the part that asked, such as a reservation result or a confirmation.",
+      "evidence": "A record that proves something happened, such as a carrier's handoff scan.",
+      "dependency": "A part that needs another to work at all, such as a station that needs the fleet.",
+      "cancellation": "A notice that stops or withdraws work already asked for."
+    },
+    "events": {
+      "received": "received",
+      "accepted": "accepted",
+      "acknowledged": "acknowledged to the customer",
+      "refused": "refused at intake",
+      "reconciled": "given its authoritative result",
+      "judged": "judged against its deadline"
+    },
+    "teaching": {
+      "invariant": "The governing rule the business is held to.",
+      "promise": "What the business promises someone.",
+      "contract": "The boundary and what each side owns and sees.",
+      "composition": "How the parts work together, and where they can disagree.",
+      "evidence": "What the records show and what they prove.",
+      "realization": "The work done and what it produced.",
+      "evolution": "What is learned and what changes next."
+    },
+    "voices": {
+      "kokoro-heart": {
+        "says": "A warm, steady female voice.",
+        "basic": "basic-female"
+      },
+      "kokoro-bella": {
+        "says": "A bright, quick female voice.",
+        "basic": "basic-female"
+      },
+      "kokoro-nicole": {
+        "says": "A calm, close female voice.",
+        "basic": "basic-female"
+      },
+      "kokoro-sarah": {
+        "says": "A clear, confident female voice.",
+        "basic": "basic-female"
+      },
+      "kokoro-aoede": {
+        "says": "A light, friendly female voice.",
+        "basic": "basic-female"
+      },
+      "kokoro-kore": {
+        "says": "A firm, low female voice.",
+        "basic": "basic-female"
+      },
+      "kokoro-michael": {
+        "says": "A steady, even male voice.",
+        "basic": "basic-male"
+      },
+      "kokoro-fenrir": {
+        "says": "A deep, rough male voice.",
+        "basic": "basic-male"
+      },
+      "kokoro-puck": {
+        "says": "A lively, young male voice.",
+        "basic": "basic-male"
+      }
+    },
+    "batch": 40,
+    "wait": 150
+  },
+  "assemble": {
+    "verbs": {
+      "works": "run",
+      "fails": "fault",
+      "points": "point",
+      "worries": "react"
+    },
+    "secondsPerWord": 0.38,
+    "lineLead": 0.8,
+    "lineGap": 0.5,
+    "stepsAt": 0.8,
+    "walkAt": 0.4,
+    "beatTail": 1.2,
+    "beatMinimum": 6,
+    "beatMaximum": 60,
+    "print": {
+      "mmPerUnit": 40,
+      "paper": "A4",
+      "cardMm": [
+        63,
+        88
+      ],
+      "standeeMm": [
+        50,
+        90
+      ],
+      "standeeBaseMm": 18,
+      "bleedMm": 3
+    },
+    "note": "Each piece is derived from its declared geometry and sized for printing. Its shapes overlap and are not joined into one solid, so check a piece in your slicer before you print it.",
+    "intensity": {
+      "calm": 0.3,
+      "busy": 0.45,
+      "fault": 0.7
+    },
+    "storyFlow": {
+      "id": "story",
+      "label": "The story",
+      "option": "choice",
+      "optionLabel": "Choice {k}"
+    },
+    "icons": {
+      "people": "user",
+      "clients": "browser",
+      "edge": "route",
+      "compute": "server",
+      "data": "database",
+      "records": "document",
+      "delivery": "package",
+      "security": "shield-lock",
+      "observability": "gauge",
+      "external": "globe",
+      "default": "cube"
+    },
+    "label": "A teaching example. Nothing ships, and no system is connected.",
+    "role": "You are {name}",
+    "clocks": 12,
+    "actionLead": 0.2,
+    "actionGap": 0.3,
+    "course": "reliability-performance",
+    "module": "R01",
+    "lesson": "R01.1"
+  },
+  "brief": {
+    "maximumOutputTokens": 5000,
+    "system": [
+      "You are the director of one episode of a living business, told in 3D: people, machines, systems, decisions, movement, consequences and measurable outcomes. Write the episode's brief from the person's description, as one JSON object that conforms to the supplied schema.",
+      "Keep every stage the description names, in its order, and say for each what happens, what information moves between which systems, and what people and machines physically do and where they go.",
+      "Include every person, system, station and machine the description names. The world already has these people: {people}. Cast one only when their established role and workplace fit the work described. Use their exact name, id and role. Give each new person their own first name and id, and cast a person for each kind of work the description gives people.",
+      "Give the main character's decision with every option the description gives, what each one leads to, and which one the main character takes in the story.",
+      "List every measure the final dashboard must show, and the governing rule in the description's own words when it states one.",
+      "Write plainly, like people at work talk. Invent nothing the description does not support."
+    ]
+  },
+  "review": {
+    "maximumOutputTokens": 3000,
+    "system": [
+      "You review the plan of one episode against the person's original description and the director's brief, and list every way the plan falls short, as one JSON object that conforms to the supplied schema. The original description is the text before Director's brief. Quote the exact words from that text when reporting that the person explicitly named someone or required a specific role or workplace.",
+      "The established cast is: {people}. An existing character keeps their exact name, id, role and workplace. A place inside that workplace may be a scene location. An invented name or casting choice in the brief can change if the plan preserves the description's work and responsibilities. If a name in the brief belongs to someone with a different role or workplace, ask for a new name and id for the described role.",
+      "A gap is: a stage the description names that no beat plays; a person, system, station or machine it names that the plan leaves out; information it says flows between systems that no link carries; a measure the final dashboard must show that the population's stages, measures or followed units cannot show; a decision option whose beats do not show its consequence; a line that says nothing specific; a beat the description does not support.",
+      "People, machines and parts act, and a part also plays when information reaches it; a robot that receives its tasks is a part that travels. Links join parts and carry information only: physical work (robots carrying goods, a forklift moving pallets, parcels riding a conveyor, a truck loaded and leaving) is never a link, it is people, machines and parts moving and acting. Everything the description names belongs in the plan.",
+      "The stage already does these for every episode, so never ask the plan for them: clicking any part, person or machine shows what it is responsible for, the links in and out of it and what each means, and what it is doing now; a person or a machine can be followed and the floor walked; the story can be paused, a recovery chosen in training, resumed and replayed. The decision's chosen option is what the main character does in the story, and the learner chooses in training.",
+      "Ask only for what the plan's own fields can say, and for nothing the description does not name or need: a person, place or system it does not name is no gap, and one the plan added without the description is a gap to remove.",
+      "The plan's declined list says what it could not hold and why: raise one of those again only when its reason is wrong.",
+      "Say each gap so it tells how to mend it. When the plan holds everything, give no gaps."
+    ]
+  },
+  "personWords": [
+    "worker",
+    "employee",
+    "manager",
+    "operator",
+    "driver",
+    "loader",
+    "packer",
+    "picker",
+    "staff"
+  ],
+  "problems": {
+    "duplicateId": "the id {id} names more than one part, person or machine; give each its own",
+    "partPlace": "part {id} is in place {place}, which is not one of the places",
+    "linkEnds": "link {id} joins {from} and {to}; both must be parts",
+    "linkSelf": "link {id} joins {from} to itself",
+    "linkTwice": "two links run from {from} to {to}; keep one",
+    "personPlace": "person {id} works at {place}, which is not one of the places",
+    "personJob": "the person {id} is named {name}, which is a job, not a name: give them a first name of their own",
+    "worldRole": "{name} (id {id}) is the world's {label}{at}; in this plan they are a {role}: cast someone new for that role, with a name and an id of their own, and change their lines and moves to match",
+    "worldPlace": " at the {place}",
+    "machineNear": "machine {id} starts near {near}, which is not a part",
+    "beatIdTwice": "the beat id {id} is used twice",
+    "beatWhere": "beat {id}",
+    "beatWhereOption": "beat {id} (option {option})",
+    "speaker": "the speaker {speaker} is no person (or narrator)",
+    "moveWho": "{who} moves, but is no person, machine or part",
+    "moveTo": "{who} moves to {to}, which is not a part",
+    "actWho": "{who} acts, but is no person, machine or part",
+    "flowLink": "the flow names {id}, which is not a link",
+    "focus": "the camera frames {id}, which is no part, person, machine or place",
+    "tallyStage": "the tally counts {id}, which is no stage",
+    "tallyOver": "the tally counts {n} at {id}, more than {size}",
+    "optionAsks": "only a main beat asks the decision",
+    "scoped": "{where}: {problem}",
+    "oneAsk": "exactly one main beat must ask the decision (asks true)",
+    "beatsOver": "the story has {n} beats, the options' included; the episode holds {limit}",
+    "chosen": "the decision chooses {chosen}, which is not one of its options",
+    "timeBack": "if the choice is {option}, story time goes back: beat {id} at {clock} comes after beat {prev} at {prevClock}; give the beats times that go forward on every path",
+    "stageCount": "the population has {n} {kind} stages; exactly one",
+    "moreFulfilled": "beat {id} counts more fulfilled than accepted",
+    "allRefused": "every followed unit is refused; the story follows at least one that is accepted",
+    "marksOver": "people and machines stand at {n} spots beside the parts across the story; the episode holds {limit}"
+  }
+}

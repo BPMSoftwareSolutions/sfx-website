@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v3.json",
   "title": "Learning Studio figure spatial view",
   "description": "What the Spatial view reads from one teaching figure beyond what the page already shows, carried as JSON in the figure stage's data-sp-view attribute (src/policy/learning-spatial.js spatialView, drawn by public/js/workbench-spatial.js): the content box the scene is centered on, the groups with their labels and boxes (each a plate), the nodes with their entity type and card box (each the object of its type at its card's center), the notes (each a tag under its object), the edges (each an arc between object tops) and the order of each flow's edges. Every value comes from layoutDiagram(spec, diagramKit) and the diagram's scene (content/workbench-learning-scene); nothing is chosen by a node's icon. A flow's name and its step lines come from the figure itself (the Trace picker and the text version). The learning crawl validates every figure's view data against this contract, and the load holds each within policy/learning-spatial budgets.viewData. v2 (the owner, 2026-11-20: parallelism is data; AGENTS.md rule 13): a flow that forks or joins carries its steps, and every reference inside the view (a node's group, a note's node, an edge's ends, a flow's edges) is a place in the view's own lists, so the view weighs what it draws and not what it repeats (src/policy/learning-spatial.js packView; public/js/workbench-spatial.js unpacks it).",
   "$comment": "v1 (designs/sidefx-learning-studio-spatial-v05, approved by the owner 2026-11-19, admitted): the design's view data v4, carried in an attribute rather than a script element, without its version field.",
@@ -253,6 +253,14 @@
           }
         ]
       }
+    },
+    "labelBudget": {
+      "type": "integer",
+      "minimum": 2,
+      "description": "A generated teaching pattern draws only its active, picked, and hovered labels within this shot budget."
+    },
+    "labelMeasure": {
+      "$ref": "https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/label"
     }
   },
   "$defs": {
@@ -292,5 +300,10 @@
       ],
       "items": false
     }
+  },
+  "dependentRequired": {
+    "labelBudget": [
+      "labelMeasure"
+    ]
   }
 }

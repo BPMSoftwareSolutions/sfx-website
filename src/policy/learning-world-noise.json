@@ -1,0 +1,99 @@
+{
+  "$schema": "../../contracts/editor/policy/learning-world-noise.schema.json",
+  "clearance": 0.24,
+  "markAngles": [
+    45,
+    -45,
+    90,
+    -90,
+    135,
+    -135,
+    0,
+    180
+  ],
+  "labelBudget": 3,
+  "pickedLabels": 1,
+  "label": {
+    "width": 170,
+    "height": 56,
+    "lineHeight": 16,
+    "font": "12px",
+    "weight": 600
+  },
+  "maximumPlaceArea": 600,
+  "maximumLinkDistance": 32,
+  "labelLift": 0.22,
+  "clockDays": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat",
+    "Sun"
+  ],
+  "baselineCondition": "none",
+  "observations": {
+    "pending": {
+      "label": "One or more eligible requests still await a result before their deadline.",
+      "state": "open",
+      "minimum": 1,
+      "scope": "injected"
+    },
+    "late": {
+      "label": "One or more eligible requests missed their deadline.",
+      "state": "missed",
+      "minimum": 1,
+      "scope": "injected"
+    },
+    "completed": {
+      "label": "One or more eligible requests have an authoritative timely result.",
+      "state": "met",
+      "minimum": 1,
+      "scope": "injected"
+    },
+    "refused": {
+      "label": "One or more requests were refused before admission.",
+      "state": "refused",
+      "minimum": 1,
+      "scope": "injected"
+    },
+    "unmodeled": {
+      "label": "The observable needs evidence the story's record does not model."
+    }
+  },
+  "dispositions": {
+    "met": "Met",
+    "missed": "Missed",
+    "open": "Open"
+  },
+  "findings": {
+    "movementMissing": "Beat {beat}: {who} has no {motion} motion in its selected asset. Use an asset that can show the action.",
+    "episodeSubject": "Episode",
+    "noExercise": "System One chose no exercise of the lesson ({exercise})",
+    "assetMismatch": "Asset choices for {id} must fit the selected {base} recipe",
+    "noStageText": "The selected lesson's {kind} stage has no text to ground this episode",
+    "castDistinct": "Select a distinct cast member or new person for {name}",
+    "castMismatch": "The cast member chosen for {name} does not fit that role or conflicts with a part ID",
+    "figureChoice": "Choose a compatible body, clothing, props and motion recipe for {name}",
+    "voiceChoice": "Select a declared voice for {name}",
+    "objectChoice": "Select a declared kit or Studio object for {label}",
+    "machineChoice": "Select a compatible machine recipe for {machine}",
+    "beatTooLong": "Beat {beat} needs {seconds} seconds for its lines, travel and flow. Split it into shorter beats.",
+    "decisionGrounds": "Choose the lesson's grounds and evidence for decision option {option}",
+    "boundaryOwner": "Choose the lesson boundary that owns the main character’s responsibility",
+    "observationChoice": "Choose which synthetic observation models condition {condition}",
+    "overlap": "{id}: {a} and {b} overlap. Give them different destinations or room to stand.",
+    "labelBudget": "{id}: frame fewer objects so their labels and one picked label fit together.",
+    "labelTall": "The label “{name}”{typed} needs {height}px after wrapping. Use a shorter name or a compatible type whose label fits.",
+    "labelTyped": " with its type “{type}”",
+    "placeArea": "{place}: split the place into connected working areas so the floor does not bunch its objects together.",
+    "linkFar": "Link {link} from {from} to {to} {route}. Place related work together or split the handoff into the actual intervening boundaries.",
+    "linkCrosses": "crosses {places}",
+    "linkSpans": "spans the floor"
+  },
+  "episodeLimits": {
+    "beats": 64,
+    "marks": 128
+  }
+}

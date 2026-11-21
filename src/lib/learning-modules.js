@@ -16,6 +16,12 @@
 /** The one section of a kind, or undefined. @param {any} module @param {string} kind */
 export const sectionOf = (module, kind) => module.sections.find((/** @type {any} */ s) => s.kind === kind);
 
+/** The stage by its contract identity and source pointer. @param {{value:any, pointer:string}} taught @param {string} kind */
+export function teachingStage(taught, kind) {
+  const index = taught.value.stages.findIndex((/** @type {any} */ stage) => stage.stage === kind);
+  return { value: taught.value.stages[index], pointer: `${taught.pointer}/stages/${index}` };
+}
+
 /**
  * The published references a module cites, each once, in the order it cites them: its scenarios' execution realizations', then its
  * laboratory's realization's (content/workbench-learning-references). The reference reader lists the module among those that use it.

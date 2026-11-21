@@ -45,7 +45,7 @@ export function viewSwitch(d) {
 }
 
 /** A card's inspector, where a part's label leads (and where a pick on the scene goes). @param {any} d @param {string} card */
-const inspect = (d, card) => here(d, { card, binding: undefined });
+const inspect = (d, card) => (d.sceneAddress ?? ((/** @type {any} */ query) => here(d, query)))({ card, binding: undefined });
 
 /**
  * The words a card's circuit is said in: how many operations it draws, that the run did not execute it, or that the run cannot be read.
@@ -72,7 +72,7 @@ function labels(d) {
   const parts = v.cards.flatMap((/** @type {any} */ c) => [c.id, ...(c.circuit.scenarios ?? []).flatMap((/** @type {any} */ s) => s.operations.map((/** @type {any} */ op) => `${c.id}:${op.id}`))]);
   const cardPill = (/** @type {any} */ c) => html`<a class="ee-pill" data-ee-part="${c.id}" href="${inspect(d, c.id)}" title="${circuitSaid(v, c)}"><span class="ee-pill-name">${c.capabilityId}</span>${c.circuit.state === 'read' ? '' : html`<small class="ee-pill-kind">${v.run.state === 'unread' ? W.circuitUnread : W.circuitNone}</small>`}</a>`;
   const opPill = (/** @type {any} */ c, /** @type {any} */ op) => html`<a class="ee-pill" data-ee-part="${c.id}:${op.id}" href="${inspect(d, c.id)}" title="${op.label}"><span class="ee-pill-name">${op.label}</span><small class="ee-pill-kind">${machine(op)}</small>${op.calls ? html`<small class="ee-pill-kind">${W.callsWord} ${op.calls.map((/** @type {string} */ id) => /** @type {any} */ (byId.get(id)).capabilityId).join(', ')}</small>` : ''}</a>`;
-  return html`<div class="ee-labels"${v.labels ? '' : raw(' hidden')}><svg class="ee-leaders" aria-hidden="true" focusable="false">${parts.map((/** @type {string} */ id) => html`<line data-ee-leader="${id}"></line><circle data-ee-tip="${id}"></circle>`)}</svg>${holders.map((/** @type {any} */ id) => html`<a class="ee-plate-label" data-ee-plate="${id}" href="${inspect(d, id)}">${/** @type {any} */ (byId.get(id)).capabilityId}</a>`)}${v.cards.map((/** @type {any} */ c) => html`${cardPill(c)}${(c.circuit.scenarios ?? []).flatMap((/** @type {any} */ s) => s.operations).map((/** @type {any} */ op) => opPill(c, op))}`)}${v.cards.flatMap((/** @type {any} */ c) => c.ports.map((/** @type {any} */ p) => html`<span class="ee-tag" data-ee-port="${c.id}.${p.id}">${p.contractId}</span>`))}${v.links.filter((/** @type {any} */ l) => l.label).map((/** @type {any} */ l) => html`<span class="ee-link-tag" data-ee-link="${l.id}">${l.label}</span>`)}</div>`;
+  return html`<div class="${v.program ? 'ee-labels ee-shot-labels' : 'ee-labels'}"${v.labels ? '' : raw(' hidden')}><svg class="ee-leaders" aria-hidden="true" focusable="false">${parts.map((/** @type {string} */ id) => html`<line data-ee-leader="${id}"></line><circle data-ee-tip="${id}"></circle>`)}</svg>${holders.map((/** @type {any} */ id) => html`<a class="ee-plate-label" data-ee-plate="${id}" href="${inspect(d, id)}">${/** @type {any} */ (byId.get(id)).capabilityId}</a>`)}${v.cards.map((/** @type {any} */ c) => html`${cardPill(c)}${(c.circuit.scenarios ?? []).flatMap((/** @type {any} */ s) => s.operations).map((/** @type {any} */ op) => opPill(c, op))}`)}${v.cards.flatMap((/** @type {any} */ c) => c.ports.map((/** @type {any} */ p) => html`<span class="ee-tag" data-ee-port="${c.id}.${p.id}">${p.contractId}</span>`))}${v.links.filter((/** @type {any} */ l) => l.label).map((/** @type {any} */ l) => html`<span class="ee-link-tag" data-ee-link="${l.id}">${l.label}</span>`)}</div>`;
 }
 
 /**
@@ -84,12 +84,14 @@ function labels(d) {
  */
 function tools(d) {
   const v = d.spatial, views = d.spatialCatalog.camera.presets;
+  const address = d.sceneAddress ?? ((/** @type {any} */ query) => here(d, query));
+  const labels = (/** @type {boolean} */ shown) => v.program ? { labels: shown ? 'on' : 'off' } : labelsQuery(shown);
   const kept = { card: d.selection.card, binding: d.selection.binding };
   /** @param {{id: string, icon: string, key: string, pressedIcon?: string}} t */
   const tool = (t) => {
     const label = W.tools[t.id];
     const title = fill(W.toolTitle, { label, key: t.key });
-    if (t.id === 'labels') return html`<a class="wb-icon-btn ee-tool" data-ee-tool="${t.id}" href="${here(d, { ...kept, labels: undefined, ...labelsQuery(!v.labels) })}" data-ee-alt="${here(d, { ...kept, labels: undefined, ...labelsQuery(v.labels) })}" aria-pressed="${v.labels ? 'true' : 'false'}" aria-label="${label}" title="${title}">${icon(t.icon, 'wb-i-sm')}</a>`;
+    if (t.id === 'labels') return html`<a class="wb-icon-btn ee-tool" data-ee-tool="${t.id}" href="${address({ ...kept, labels: undefined, ...labels(!v.labels) })}" data-ee-alt="${address({ ...kept, labels: undefined, ...labels(v.labels) })}" aria-pressed="${v.labels ? 'true' : 'false'}" aria-label="${label}" title="${title}">${icon(t.icon, 'wb-i-sm')}</a>`;
     if (t.pressedIcon) return html`<button type="button" class="wb-icon-btn ee-tool" data-ee-tool="${t.id}" aria-pressed="false" aria-label="${label}" title="${title}" data-ee-off="${label}" data-ee-on="${W.collapse}">${icon(t.icon, 'wb-i-sm ee-tool-off')}${icon(t.pressedIcon, 'wb-i-sm ee-tool-on')}</button>`;
     return html`<button type="button" class="wb-icon-btn ee-tool" data-ee-tool="${t.id}"${t.id in views ? raw(` aria-pressed="${t.id === v.layout.camera ? 'true' : 'false'}"`) : ''} aria-label="${label}" title="${title}">${icon(t.icon, 'wb-i-sm')}</button>`;
   };
@@ -105,14 +107,14 @@ const playable = (v) => v.cards.some((/** @type {any} */ c) => c.circuit.state =
  * more is read. Drawn while a circuit is read.
  * @param {any} v the view data
  */
-function player(v) {
-  if (!playable(v)) return '';
+function player(v, /** @type {string[]} */ stepText) {
+  if (!(v.program ? v.program.length : playable(v))) return '';
   /** @type {Map<string, any>} */
   const cardOf = new Map(v.cards.map((/** @type {any} */ c) => [c.id, c]));
   /** @type {Map<string, any>} */
   const linkOf = new Map(v.links.map((/** @type {any} */ l) => [l.id, l]));
   const said = (/** @type {any} */ l) => `${cardOf.get(l.from.card).capabilityId}${l.from.operation ? `: ${l.from.operation}` : ''} ${W.callsWord} ${cardOf.get(l.to.card).capabilityId}`;
-  return html`<div class="ee-player" role="group" aria-label="${W.player}"><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm ee-step-btn" data-ee-step="play" aria-pressed="false">${icon('play', 'ee-when-off')}${icon('pause', 'ee-when-on')}<span class="ee-when-off">${W.play}</span><span class="ee-when-on">${W.pause}</span></button><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm ee-step-btn" data-ee-step="restart">${icon('refresh')}${W.restart}</button><span class="ee-step-count" data-ee-count="${W.stepOf}"></span><p class="ee-status" aria-live="polite"></p><ol class="ee-steps">${(v.flow ? v.flow.steps : []).map((/** @type {string[]} */ step) => html`<li>${step.map((id) => said(linkOf.get(id))).join(' · ')}</li>`)}</ol></div>`;
+  return html`<div class="ee-player" role="group" aria-label="${W.player}"><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm ee-step-btn" data-ee-step="play" aria-pressed="false">${icon('play', 'ee-when-off')}${icon('pause', 'ee-when-on')}<span class="ee-when-off">${W.play}</span><span class="ee-when-on">${W.pause}</span></button><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm ee-step-btn" data-ee-step="restart">${icon('refresh')}${W.restart}</button><span class="ee-step-count" data-ee-count="${W.stepOf}"></span><p class="ee-status" aria-live="polite"></p><ol class="ee-steps">${(stepText ?? (v.flow ? v.flow.steps : []).map((/** @type {string[]} */ step) => step.map((id) => said(linkOf.get(id))).join(' · '))).map((/** @type {string} */ step) => html`<li>${step}</li>`)}</ol></div>`;
 }
 
 /**
@@ -143,9 +145,10 @@ export function spatialStage(d) {
   const v = d.spatial;
   return html`<div class="ee-root" data-ee-catalog=${raw(`'${jsonAttribute(d.spatialCatalog)}'`)}>
     <div class="ee-stage" data-ee-view=${raw(`'${jsonAttribute(v)}'`)}>
-      <div class="ee-frame" tabindex="0" role="region" aria-label="${W.viewport}"><canvas class="ee-canvas" role="img" aria-label="${W.canvas}"></canvas>${labels(d)}${tools(d)}</div>
+      <div class="ee-frame" tabindex="0" role="region" aria-label="${W.viewport}"><canvas class="ee-canvas" role="img" aria-label="${W.canvas}"></canvas>${v.program ? '' : labels(d)}${tools(d)}</div>
     </div>
-    ${player(v)}${legend(v)}
+    ${v.program ? labels(d) : ''}
+    ${player(v, d.stepText)}${legend(v)}
     <div class="ee-note"><p>${W.noScene}</p><ul aria-label="${W.cardsList}">${v.cards.map((/** @type {any} */ c) => html`<li><a href="${inspect(d, c.id)}">${c.capabilityId}</a></li>`)}</ul></div>
   </div>`;
 }

@@ -24,6 +24,7 @@ let raf = 0;
 
 // The 3D layer (public/js/spatial-engine.js) holds the vectors, the shapes, the camera and both painters; this file holds the scene.
 const GL = window.SFXSpatialEngine, { clamp, add, sub, scale, cross, norm, blend, rgb, mul, model } = GL.math;
+const { expand: expandParts, meshParameter } = GL.parts;
 const d = (e, k) => e.dataset[k];
 const by = (list, k) => new Map([...list].map((e) => [d(e, k), e]));
 const pressed = (e, on) => e.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -49,17 +50,14 @@ const make = (f, onResize) => {
 
 	/* the catalog's colors and parts */
 	const color = (ref, tint) => (typeof ref === 'string' ? (ref === 'tint' ? tint : P[ref]) : blend(color(ref.mix[0], tint), color(ref.mix[1], tint), ref.mix[2]));
-	/* A part list with each repeat written out. A type's parts arrive packed as [mesh, at, size, color, options?], a mix as [a, b, amount]. */
-	const expand = (list) => list.map((p) => (Array.isArray(p) ? { mesh: p[0], at: p[1], size: p[2], color: Array.isArray(p[3]) ? { mix: p[3] } : p[3], ...p[4] } : p))
-		.flatMap((p) => Array.from({ length: p.repeat ? p.repeat.count : 1 }, (_, i) => (i ? { ...p, at: p.at.map((v, j) => v + p.repeat.step[j] * i) } : p)));
 	/* The shape a part is drawn with: a cone and a wedge are made once for each taper and apex a part declares. */
-	const shape = (p) => r.mesh(p.mesh, p.mesh === 'cone' ? (p.taper || 0) : p.mesh === 'wedge' ? (p.apex == null ? .5 : p.apex) : 0);
+	const shape = (p) => r.mesh(p.mesh, meshParameter(p));
 	/* A part list compiled for one tint, with its dimmed colors, as matrices at the object's foot. */
 	const parts = (key, list, tintIndex) => {
 		const id = key + '|' + tintIndex;
 		if (!cache.has(id)) {
 			const tint = tintOf(tintIndex), toward = P[C.dim.toward];
-			cache.set(id, expand(list).map((p) => { const c = color(p.color, tint); return { mesh: shape(p), m: model(p.at, p.size, p.rotate), color: c, dim: blend(c, toward, C.dim.amount), glow: p.glow || 0 }; }));
+			cache.set(id, expandParts(list).map((p) => { const c = color(p.color, tint); return { mesh: shape(p), m: model(p.at, p.size, p.rotate), color: c, dim: blend(c, toward, C.dim.amount), glow: p.glow || 0 }; }));
 		}
 		return cache.get(id);
 	};
@@ -135,8 +133,9 @@ const make = (f, onResize) => {
 	const arcsPaint = () => {
 		const col = P[E.color], F = E.focus;
 		for (const a of scene.arcs) {
-			const k0 = E.states[st.activeEdges.has(a.id) || a.from.id === st.selectedId || a.to.id === st.selectedId ? 'active' : st.reached.has(a.id) ? 'reached' : 'dim'];
-			const marked = st.focus.has(a.id), c = marked ? P[F.color] : col;
+			const active = st.activeEdges.has(a.id);
+			const k0 = E.states[active || (!f.data.labelBudget && (a.from.id === st.selectedId || a.to.id === st.selectedId)) ? 'active' : !f.data.labelBudget && st.reached.has(a.id) ? 'reached' : 'dim'];
+			const marked = st.focus.has(a.id) && (!f.data.labelBudget || active), c = marked ? P[F.color] : col;
 			const s = marked ? { width: Math.max(k0.width, F.width), opacity: Math.max(k0.opacity, F.opacity), arrow: Math.max(k0.arrow, F.arrow) } : k0;
 			let prev = edgePoint(a, 0);
 			for (let i = 1; i <= E.segments; i++) { const p = edgePoint(a, i / E.segments); tube(prev, p, s.width, c, s.opacity); prev = p; }
@@ -171,6 +170,11 @@ const make = (f, onResize) => {
 	const put = (e, p, z) => { e.style.setProperty('--sp-x', p.x.toFixed(1)); e.style.setProperty('--sp-y', p.y.toFixed(1)); if (z != null) e.style.setProperty('--sp-z', String(z)); };
 	const placeLabels = () => {
 		const W = r.width, H = r.height;
+		if (f.data.labelBudget) {
+			const active = new Set([...new Set([...st.currentIds, st.selectedId, st.hoveredId].filter(Boolean))].slice(0, f.data.labelBudget));
+			for (const [id, label] of f.pill) show(label, active.has(id));
+			return;
+		}
 		f.leaders.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
 		for (const p of scene.plates) {
 			const e = f.plateEl.get(p.id), q = e && project([p.x1, p.level, p.z2]);
@@ -405,7 +409,15 @@ const gestures = (f) => {
 		else if (ptrs.size === 2) { const [mx, my, dist] = two(); g = { kind: 'pinch', dist, mx, my, d: c.dist, px: c.px, py: c.py, moved: true }; }
 	});
 	on('pointermove', (e) => {
-		if (!ptrs.has(e.pointerId) || !g) return;
+		if (!ptrs.has(e.pointerId) || !g) {
+			if (f.data.labelBudget && f.s.mode === 'spatial') {
+				const [x, y] = rel(e.clientX, e.clientY);
+				const hoveredId = f.r.pickObject(x + fr.clientWidth / 2, y + fr.clientHeight / 2);
+				f.canvas.title = f.nodes[hoveredId]?.label ?? '';
+				f.r.setState({ hoveredId });
+			}
+			return;
+		}
 		ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
 		if (g.kind === 'pinch') {
 			if (ptrs.size < 2) return;
@@ -427,6 +439,7 @@ const gestures = (f) => {
 		g = null;
 	};
 	on('pointerup', up); on('pointercancel', up);
+	if (f.data.labelBudget) on('pointerleave', () => { f.canvas.title = ''; f.r.setState({ hoveredId: null }); });
 	on('wheel', (e) => {
 		if (f.s.mode !== 'spatial') return;
 		e.preventDefault(); f.r.stop(); manual(f);
@@ -532,7 +545,8 @@ const unpack = (v) => {
 const load = (f) => {
 	f.data = unpack(JSON.parse(f.stage.dataset.spView));
 	const q = f.el, s = f.stage, dt = f.data;
-	f.pill = by(s.querySelectorAll('button.sp-pill[data-sp-pill]'), 'spPill'); f.line = by(s.querySelectorAll('line[data-sp-leader]'), 'spLeader'); f.tip = by(s.querySelectorAll('circle[data-sp-tip]'), 'spTip');
+	f.pill = by(f.el.querySelectorAll('button.sp-pill[data-sp-pill]'), 'spPill'); f.line = by(s.querySelectorAll('line[data-sp-leader]'), 'spLeader'); f.tip = by(s.querySelectorAll('circle[data-sp-tip]'), 'spTip');
+	if (dt.labelMeasure) GL.labelRail(f.pill.values(), dt.labelMeasure);
 	f.plateEl = by(s.querySelectorAll('span.sp-plate-label[data-sp-plate]'), 'spPlate'); f.noteEl = by(s.querySelectorAll('span.sp-note[data-sp-note]'), 'spNote'); f.edgeEl = by(s.querySelectorAll('span.sp-edge-tag[data-sp-edge]'), 'spEdge');
 	f.leaders = s.querySelector('svg.sp-leaders');
 	f.tool = by(q.querySelectorAll('button.sp-tool[data-sp-tool]'), 'spTool'); f.step = by(q.querySelectorAll('button.sp-step-btn[data-sp-step]'), 'spStep');

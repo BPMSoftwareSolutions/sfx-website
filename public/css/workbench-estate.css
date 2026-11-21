@@ -105,3 +105,10 @@
 @media (prefers-reduced-motion: reduce) {
   .ee-pill, .ee-plate-label { transition: none; }
 }
+
+/* Generated estate scenes keep the current labels below the canvas. */
+.ee-shot-labels { display: none; }
+.ee-on .ee-shot-labels { position: static; display: flex; flex-wrap: wrap; align-content: start; gap: 4px; min-height: 34px; padding-block: 4px; }
+.ee-shot-labels .ee-leaders, .ee-shot-labels .ee-plate-label, .ee-shot-labels .ee-tag, .ee-shot-labels .ee-link-tag { display: none; }
+.ee-shot-labels .ee-pill { position: static; transform: none; box-sizing: content-box; gap: 0; max-width: 100%; min-width: 0; white-space: normal; }
+.ee-shot-labels .ee-pill-name, .ee-shot-labels .ee-pill-kind { font: inherit; overflow-wrap: anywhere; text-align: center; }

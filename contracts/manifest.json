@@ -46,7 +46,7 @@
       "description": "Boundary registry: every system boundary, its contracts and how each is enforced (proven by test/contracts/boundaries.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
       "file": "contracts/ui/hooks.json",
       "description": "DOM hooks public/js/site.js depends on (selectors, classes, attributes, custom properties); the suite proves the script uses exactly these"
     },
@@ -308,7 +308,7 @@
       "description": "robots.txt rules"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/storage/v2.json",
+      "schema": "https://www.sidefx.io/contracts/policy/storage/v3.json",
       "file": "src/policy/storage.json",
       "description": "Storage client policy: Azure API versions, timeouts, retry delays and retryable statuses, page size, token refresh, listing defaults"
     },
@@ -409,7 +409,7 @@
       "description": "Copy for the workbench outcome view editor, network Views tab and revision history."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
       "file": "contracts/ui/workbench-views-hooks.json",
       "description": "DOM hooks shared by the workbench view editor and its client script."
     },
@@ -434,12 +434,12 @@
       "description": "The programs a workbench project runs as a board (docs/gcp-integration-plan.md GD7); source of the generated enum workbench-program-ids."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
       "file": "contracts/ui/workbench-hooks.json",
       "description": "What public/js/workbench.js relies on in the workbench's markup and styles."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
       "file": "contracts/ui/workbench-door-hooks.json",
       "description": "What public/js/workbench-door.js relies on in the public workbench page's markup and styles."
     },
@@ -550,7 +550,7 @@
       "description": "The Capability Composer's own words (src/content/workbench.js composeCopy; docs/capability-composer-plan.md 6.6): the frame's and each region's, every empty state and the ask's template. The frame's words only (CC14)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
       "file": "contracts/ui/workbench-compose-hooks.json",
       "description": "What public/js/workbench-compose.js relies on in the Capability Composer's markup and styles (CC16)."
     },
@@ -560,24 +560,34 @@
       "description": "The incident operations' own words (src/content/workbench.js operationsCopy; docs/incident-operations-plan.md 6.6): the frame's (the network's tabs, the absence states of 6.4, the three facts, cohorts, signal kinds, whose read it is) and each region's (health, rehearsals, incident, runs, person, views), every empty state. The frame's words only (RI12)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
       "file": "contracts/ui/workbench-operations-hooks.json",
       "description": "What public/js/workbench-operations.js relies on in the incident operations' markup and styles: the frame's and each track's section."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
       "file": "contracts/ui/workbench-spatial-hooks.json",
       "description": "Every hook public/js/workbench-spatial.js uses: the Learning Studio’s Spatial view (designs/sidefx-learning-studio-spatial-v05), which draws a teaching figure as a scene from the server’s markup and data and builds none."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
       "file": "contracts/ui/spatial-engine-hooks.json",
       "description": "What public/js/spatial-engine.js relies on in the page: nothing. It is the shared 3D layer (SFXSpatialEngine) that the Learning Studio’s Spatial view and later scene scripts draw through; it reads no selector and sets no attribute, class or custom property."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
       "file": "contracts/ui/workbench-estate-hooks.json",
       "description": "Every hook public/js/workbench-estate.js uses: the Capability Composer’s Spatial view (designs/3d-estate-engineering), which draws a composition as a scene from the server’s markup and data (the stage, its labels, leaders and tags, the tools and the player) and builds none."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
+      "file": "contracts/ui/learning-world-player-hooks.json",
+      "description": "The server-drawn story and training controls, record, captions, inspector and diagram targets the Learning Studio episode player uses."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
+      "file": "contracts/ui/learning-world-stage-hooks.json",
+      "description": "The Learning Studio episode stage's shot labels and pointer exclusions."
     },
     {
       "schema": "https://www.sidefx.io/contracts/records/compose-evidence/v1.json",
@@ -619,7 +629,7 @@
       "description": "The Learning Studio's own words (src/content/workbench.js learningCopy; designs/learning-studio): the project that hosts it, each page's title and description, the sidebar's and the palette's words, and each page's headings, labels, notes and buttons. The chrome's words only."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene-builder/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene-builder/v2.json",
       "file": "src/content/workbench-learning-scene-builder.json",
       "description": "The Scene Builder's page, form and run-state copy, validated at load."
     },
@@ -1692,6 +1702,91 @@
       "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
       "file": "src/content/workbench-learning-scenes/lesson-04-2-reveals.json",
       "description": "The scene of the teaching diagram lesson-04-2-reveals: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/learning-world-broadcast/v1.json",
+      "file": "src/content/learning-world-broadcast.json",
+      "description": "Scene Builder learning world broadcast"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/learning-world-cast/v1.json",
+      "file": "src/content/learning-world-cast.json",
+      "description": "Scene Builder learning world cast"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/learning-world-editions/v1.json",
+      "file": "src/content/learning-world-editions.json",
+      "description": "Scene Builder learning world editions"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/learning-world-film/v1.json",
+      "file": "src/content/learning-world-film.json",
+      "description": "Scene Builder learning world film"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/learning-world-kit/v1.json",
+      "file": "src/content/learning-world-kit.json",
+      "description": "Scene Builder learning world kit"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/learning-world-words/v1.json",
+      "file": "src/content/learning-world-words.json",
+      "description": "Scene Builder learning world words"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json",
+      "file": "src/policy/learning-world-stage.json",
+      "description": "Scene Builder learning world stage"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json",
+      "file": "src/policy/learning-world-noise.json",
+      "description": "Scene Builder learning world noise"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/learning-scene-conveyor/v1.json",
+      "file": "src/policy/learning-scene-conveyor.json",
+      "description": "Scene Builder learning scene conveyor"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/learning-scene-world-questions/v1.json",
+      "file": "src/policy/learning-scene-world-questions.json",
+      "description": "Scene Builder learning scene world questions"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/learning-scene-estate-questions/v1.json",
+      "file": "src/policy/learning-scene-estate-questions.json",
+      "description": "Scene Builder learning scene estate questions"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/learning-scene-roles/v1.json",
+      "file": "src/policy/learning-scene-roles.json",
+      "description": "Scene Builder learning scene roles"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/learning-scene-pattern/v1.json",
+      "file": "src/policy/learning-scene-patterns/fan-out.json",
+      "description": "Scene Builder learning scene pattern"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/learning-scene-pattern/v1.json",
+      "file": "src/policy/learning-scene-patterns/pipeline.json",
+      "description": "Scene Builder learning scene pattern"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/learning-scene-pattern/v1.json",
+      "file": "src/policy/learning-scene-patterns/race.json",
+      "description": "Scene Builder learning scene pattern"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/learning-scene-pattern/v1.json",
+      "file": "src/policy/learning-scene-patterns/request-reply.json",
+      "description": "Scene Builder learning scene pattern"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/learning-scene-pattern/v1.json",
+      "file": "src/policy/learning-scene-patterns/retry.json",
+      "description": "Scene Builder learning scene pattern"
     }
   ],
   "enums": [
@@ -2193,7 +2288,7 @@
     {
       "schema": "https://www.sidefx.io/contracts/workbench/learning-scene-candidate/v1.json",
       "out": "src/generated/validators/workbench-learning-scene-candidate.js",
-      "description": "The qualified run's structured scene candidate is validated before the Learning Studio projects its Flat and Spatial views (src/lib/learning-scene-candidate.js)."
+      "description": "The qualified run's structured scene candidate is validated before the Learning Studio projects its Flat and Spatial views (src/policy/learning-scene-candidate.js)."
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/authoring-verification/v1.json",
@@ -2224,6 +2319,76 @@
       "schema": "https://www.sidefx.io/contracts/workbench/estate-authoring-result/v1.json",
       "out": "src/generated/validators/workbench-estate-authoring-result.js",
       "description": "Every answer of the consumer's authoring is validated before it is returned (src/server/workbench/estate-authoring.js); the same contract is its mirror's output in the estate (src/lib/authoring-mirror.js)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/scene-conveyor/world-brief/v1.json",
+      "out": "src/generated/validators/scene-conveyor-world-brief.js",
+      "description": "Validate the world brief at its consumer boundary."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/scene-conveyor/world-plan/v1.json",
+      "out": "src/generated/validators/scene-conveyor-world-plan.js",
+      "description": "Validate the world plan at its consumer boundary."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/scene-conveyor/world-review/v1.json",
+      "out": "src/generated/validators/scene-conveyor-world-review.js",
+      "description": "Validate the world review at its consumer boundary."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/scene-conveyor/system-one-answer/v1.json",
+      "out": "src/generated/validators/scene-conveyor-system-one-answer.js",
+      "description": "Hold each ask-system-one answer to its contract before its choices are checked against the questions asked."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-plan/v1.json",
+      "out": "src/generated/validators/scene-conveyor-estate-plan.js",
+      "description": "Validate the estate plan at its consumer boundary."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json",
+      "out": "src/generated/validators/scene-conveyor-estate-assembly.js",
+      "description": "Validate the estate assembly at its consumer boundary."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-screen/v1.json",
+      "out": "src/generated/validators/scene-conveyor-estate-screen.js",
+      "description": "Validate the estate screen at its consumer boundary."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/scene-composition/v1.json",
+      "out": "src/generated/validators/workbench-scene-composition.js",
+      "description": "Validate the scene composition at its consumer boundary."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/scene-model-call/v1.json",
+      "out": "src/generated/validators/workbench-scene-model-call.js",
+      "description": "Validate the scene model call at its consumer boundary."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/learning-scene-artifact/v1.json",
+      "out": "src/generated/validators/workbench-learning-scene-artifact.js",
+      "description": "Validate the learning scene artifact at its consumer boundary."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/learning-world-artifact/v1.json",
+      "out": "src/generated/validators/workbench-learning-world-artifact.js",
+      "description": "Validate the learning world artifact at its consumer boundary."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-playback/v1.json",
+      "out": "src/generated/validators/scene-conveyor-estate-playback.js",
+      "description": "Validate the estate playback at its consumer boundary."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/learning-world-player/v1.json",
+      "out": "src/generated/validators/workbench-learning-world-player.js",
+      "description": "Validate the projected episode before browser playback."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v3.json",
+      "out": "src/generated/validators/scene-conveyor-pattern-playback.js",
+      "description": "The sized teaching pattern fits the Studio Spatial view contract before landing."
     }
   ],
   "observed": [
@@ -2268,7 +2433,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v43.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v44.json",
       "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -2908,7 +3073,7 @@
       "description": "The shared crawl composes every flight foundation case with the pure composer and measures it independently (test/helpers/flight-foundation.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v2.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v3.json",
       "description": "Each teaching figure's spatial view data (data-sp-view): measured by the learning crawl (test/helpers/workbench-learning.js) on every page that draws a figure"
     },
     {

@@ -114,10 +114,10 @@ export function spatialView(id, prefix) {
  * Project a validated diagram and its object assignments into the Spatial view.
  * @param {import('../lib/learning-diagram.js').DiagramSpec} spec
  * @param {Readonly<Record<string, string>>} scene
- * @param {string} prefix
+ * @param {string} prefix @param {import('../lib/learning-diagram.js').DiagramKit} [kit]
  */
-export function spatialViewOf(spec, scene, prefix) {
-  const L = /** @type {any} */ (layoutDiagram(spec, diagramKit));
+export function spatialViewOf(spec, scene, prefix, kit = diagramKit) {
+  const L = /** @type {any} */ (layoutDiagram(spec, kit));
   const nodes = [...L.nodes.values()];
   // The content: every group's box and label box, every node, note and edge label. The header and the canvas are not content.
   const parts = [...L.groups.flatMap((/** @type {any} */ g) => [g.box, g.labelBox]), ...nodes.map((n) => n.box), ...L.notes.map((/** @type {any} */ n) => n.box), ...L.edges.filter((/** @type {any} */ e) => e.label).map((/** @type {any} */ e) => e.label.box)]
@@ -216,9 +216,9 @@ export function pageCatalog(ids) {
 }
 
 /** A page's Spatial catalog for the object types it draws. @param {Iterable<string>} objectTypes */
-export function pageCatalogForTypes(objectTypes) {
+export function pageCatalogForTypes(objectTypes, additionalTypes = {}) {
   const used = new Set(objectTypes);
-  const types = Object.fromEntries(Object.entries(spatialObjects.types).filter(([id]) => used.has(id)).map(([id, { family: _family, rig, ...t }]) => [id, { ...t, parts: t.parts.map(pack), ...(rig ? { rig: packRig(rig) } : {}) }]));
+  const types = Object.fromEntries(Object.entries({ ...spatialObjects.types, ...additionalTypes }).filter(([id]) => used.has(id)).map(([id, { family: _family, rig, ...t }]) => [id, { ...t, parts: t.parts.map(pack), ...(rig ? { rig: packRig(rig) } : {}) }]));
   return Object.freeze({ ...system, types });
 }
 

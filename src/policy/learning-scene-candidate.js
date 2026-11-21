@@ -1,8 +1,8 @@
 // @ts-check
 import { validate } from '../generated/validators/workbench-learning-scene-candidate.js';
-import { diagramKit } from '../policy/learning-diagram.js';
-import { figurePrefix, jsonAttribute, packView, spatialPolicy, spatialViewOf } from '../policy/learning-spatial.js';
-import { lintDiagram } from './learning-diagram.js';
+import { diagramKit } from './learning-diagram.js';
+import { figurePrefix, jsonAttribute, packView, spatialPolicy, spatialViewOf } from './learning-spatial.js';
+import { lintDiagram } from '../lib/learning-diagram.js';
 
 /**
  * @typedef {{graph: {id: string, title: string, nodes: {id: string}[], groups: {id: string, nodes: string[]}[],

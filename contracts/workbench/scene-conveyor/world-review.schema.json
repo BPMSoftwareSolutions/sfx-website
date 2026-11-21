@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/scene-conveyor/world-review/v1.json",
+  "title": "A review of a business-world plan against its description",
+  "description": "A station of the conveyor: ask-model reads the plan beside the description and the brief and lists every way the plan falls short, each in one sentence that tells how to mend it. No gaps means the plan holds everything the description names. It carries no bounds of its own: only the plan is held to the bounds the episode is drawn under.",
+  "type": "object",
+  "required": [
+    "gaps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "examples": [
+    {
+      "gaps": []
+    }
+  ]
+}

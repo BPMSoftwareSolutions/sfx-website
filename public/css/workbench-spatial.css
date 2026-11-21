@@ -104,3 +104,9 @@
 @media (prefers-reduced-motion: reduce) {
   .sp-hint, .sp-pill, .sp-opt, .sp-flow, .sp-chip { transition: none; }
 }
+
+/* Generated figures keep the current labels in reserved space outside the canvas. */
+.sp-labels[hidden], .sp-shot-labels, .sp-shot-labels [hidden] { display: none !important; }
+.sp-on .sp-shot-labels { display: flex !important; flex-wrap: wrap; align-content: start; gap: 4px; min-height: 34px; padding-block: 4px; }
+.sp-shot-labels .sp-pill { position: static; transform: none; box-sizing: content-box; gap: 0; max-width: 100%; min-width: 0; white-space: normal; }
+.sp-shot-labels .sp-pill-name, .sp-shot-labels .sp-pill-kind { font: inherit; overflow-wrap: anywhere; text-align: center; }

@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-world-tabletop/v1.json",
+  "title": "The business world: the tabletop kit of an episode",
+  "description": "What a team prints and assembles to rehearse the episode together. print: millimetres per world unit for 3D pieces and boards, the paper, a card's and a standee's size, a standee's base and the bleed. pieces: which characters and scene objects become pieces, as a standee (a flat figure on a base, its outline drawn from the object's own geometry) and or a model (an STL derived from the object's declared geometry). boards: the places, printed as floors with their cells. tokens: the workflow pieces the dot stands for. cards: which kinds of card are printed, every word from the episode's data. rounds: what the table does at each beat.",
+  "type": "object",
+  "required": [
+    "v",
+    "print",
+    "pieces",
+    "boards",
+    "tokens",
+    "cards",
+    "rounds",
+    "note"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "print": {
+      "type": "object",
+      "required": [
+        "mmPerUnit",
+        "paper",
+        "cardMm",
+        "standeeMm",
+        "standeeBaseMm",
+        "bleedMm"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "mmPerUnit": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 200
+        },
+        "paper": {
+          "enum": [
+            "A4",
+            "Letter"
+          ]
+        },
+        "cardMm": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 300
+          }
+        },
+        "standeeMm": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 300
+          }
+        },
+        "standeeBaseMm": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 60
+        },
+        "bleedMm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        }
+      }
+    },
+    "pieces": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": [
+          "of",
+          "id",
+          "as"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "of": {
+            "enum": [
+              "cast",
+              "node",
+              "machine"
+            ]
+          },
+          "id": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+          },
+          "as": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "standee",
+                "model"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "boards": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+      }
+    },
+    "tokens": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "count",
+          "about"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+          },
+          "label": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "about": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "cards": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "beats",
+          "conditions",
+          "decisions",
+          "records"
+        ]
+      }
+    },
+    "rounds": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": [
+          "beat",
+          "table"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "beat": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+          },
+          "table": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "note": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"
+    }
+  }
+}

@@ -1,0 +1,640 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/policy/learning-scene-world-questions/v1.json",
+  "title": "The business-world grammar's questions and settings",
+  "description": "What the Scene Builder asks ask-model (brief: the director's brief; compose: the capability, the request's settings and the brief's lines; review: what a review of the plan against the description looks for) and System One (type: the capability, the model, each question's words and the options' meanings), and the settings the deterministic assembly uses (assemble: timing, rings, print, icons, the lesson it binds to). Every word and number world.mjs uses comes from here.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "compose",
+    "type",
+    "assemble",
+    "brief",
+    "review",
+    "personWords",
+    "problems"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/editor/policy/learning-scene-world-questions.schema.json"
+    },
+    "compose": {
+      "type": "object",
+      "required": [
+        "capability",
+        "namespace",
+        "idPrefix",
+        "format",
+        "maximumOutputTokens",
+        "system",
+        "wait"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "capability": {
+          "const": "ask-model"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "idPrefix": {
+          "type": "string"
+        },
+        "format": {
+          "const": "json"
+        },
+        "maximumOutputTokens": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 32000
+        },
+        "system": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "wait": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 630,
+          "description": "Seconds the command waits for one ask-model turn before asking again."
+        }
+      }
+    },
+    "type": {
+      "type": "object",
+      "required": [
+        "capability",
+        "namespace",
+        "model",
+        "ask",
+        "newPerson",
+        "none",
+        "means",
+        "events",
+        "teaching",
+        "voices",
+        "batch",
+        "wait"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "capability": {
+          "const": "ask-system-one"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "ask": {
+          "type": "object",
+          "required": [
+            "part",
+            "machine",
+            "means",
+            "who",
+            "voice",
+            "exercise",
+            "holds",
+            "condition",
+            "teaches",
+            "inforce",
+            "lights",
+            "person",
+            "because",
+            "shows",
+            "figure",
+            "observation",
+            "link",
+            "asset"
+          ],
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "newPerson": {
+          "type": "string"
+        },
+        "none": {
+          "type": "string"
+        },
+        "means": {
+          "type": "object",
+          "required": [
+            "invocation",
+            "event",
+            "return",
+            "evidence",
+            "dependency",
+            "cancellation"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "events": {
+          "type": "object",
+          "required": [
+            "received",
+            "accepted",
+            "acknowledged",
+            "refused",
+            "reconciled",
+            "judged"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "teaching": {
+          "type": "object",
+          "required": [
+            "invariant",
+            "promise",
+            "contract",
+            "composition",
+            "evidence",
+            "realization",
+            "evolution"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "voices": {
+          "type": "object",
+          "minProperties": 2,
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "says",
+              "basic"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "says": {
+                "type": "string"
+              },
+              "basic": {
+                "enum": [
+                  "basic-female",
+                  "basic-male"
+                ]
+              }
+            }
+          }
+        },
+        "batch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "description": "How many questions one System One run answers."
+        },
+        "wait": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 630,
+          "description": "Seconds the command waits for one System One run before asking again."
+        }
+      }
+    },
+    "assemble": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verbs",
+        "secondsPerWord",
+        "lineLead",
+        "lineGap",
+        "stepsAt",
+        "walkAt",
+        "beatTail",
+        "beatMinimum",
+        "beatMaximum",
+        "actionLead",
+        "actionGap",
+        "course",
+        "module",
+        "lesson",
+        "print",
+        "note",
+        "intensity",
+        "storyFlow",
+        "icons",
+        "label",
+        "role",
+        "clocks"
+      ],
+      "properties": {
+        "verbs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "works",
+            "fails",
+            "points",
+            "worries"
+          ],
+          "properties": {
+            "works": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "fails": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "points": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "worries": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          }
+        },
+        "secondsPerWord": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "lineLead": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "lineGap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "stepsAt": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "walkAt": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "beatTail": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "beatMinimum": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "beatMaximum": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "actionLead": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "actionGap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "course": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,99}$",
+          "description": "The catalog course whose lesson every business-world episode teaches. A world episode is grounded in one lesson's own words (its exercises, laboratory conditions and boundaries); the lesson is declared here, as the approved design declared its module, and never chosen per request."
+        },
+        "module": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$",
+          "description": "The module of that course."
+        },
+        "lesson": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$",
+          "description": "The lesson of that module that the episode teaches."
+        },
+        "print": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-tabletop/v1.json#/properties/print"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "intensity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "calm",
+            "busy",
+            "fault"
+          ],
+          "properties": {
+            "calm": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "busy": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "fault": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "storyFlow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "label",
+            "option",
+            "optionLabel"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "option": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "optionLabel": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "icons": {
+          "type": "object",
+          "required": [
+            "default"
+          ],
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clocks": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 24
+        }
+      }
+    },
+    "brief": {
+      "type": "object",
+      "required": [
+        "maximumOutputTokens",
+        "system"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "maximumOutputTokens": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 32000
+        },
+        "system": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "required": [
+        "maximumOutputTokens",
+        "system"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "maximumOutputTokens": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 32000
+        },
+        "system": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "personWords": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Lowercase words that name a job, not a person: a person named by one of them is sent back for a first name.",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]+$"
+      }
+    },
+    "problems": {
+      "type": "object",
+      "description": "The sentences planProblems sends to ask-model as findings, each a template with {name} placeholders filled by fill(): {id}, {place}, {from}, {to}, {name}, {label}, {role}, {near}, {option}, {speaker}, {who}, {n}, {size}, {limit}, {chosen}, {clock}, {prev}, {prevClock}, {kind}; beatWhere and beatWhereOption name where a finding is ({id}, {option}); scoped joins it to the finding ({where}, {problem}); worldPlace ({place}) is the fragment worldRole takes as {at}.",
+      "required": [
+        "duplicateId",
+        "partPlace",
+        "linkEnds",
+        "linkSelf",
+        "linkTwice",
+        "personPlace",
+        "personJob",
+        "worldRole",
+        "worldPlace",
+        "machineNear",
+        "beatIdTwice",
+        "beatWhere",
+        "beatWhereOption",
+        "speaker",
+        "moveWho",
+        "moveTo",
+        "actWho",
+        "flowLink",
+        "focus",
+        "tallyStage",
+        "tallyOver",
+        "optionAsks",
+        "scoped",
+        "oneAsk",
+        "beatsOver",
+        "chosen",
+        "timeBack",
+        "stageCount",
+        "moreFulfilled",
+        "allRefused",
+        "marksOver"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "duplicateId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "partPlace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linkEnds": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linkSelf": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linkTwice": {
+          "type": "string",
+          "minLength": 1
+        },
+        "personPlace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "personJob": {
+          "type": "string",
+          "minLength": 1
+        },
+        "worldRole": {
+          "type": "string",
+          "minLength": 1
+        },
+        "worldPlace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "machineNear": {
+          "type": "string",
+          "minLength": 1
+        },
+        "beatIdTwice": {
+          "type": "string",
+          "minLength": 1
+        },
+        "beatWhere": {
+          "type": "string",
+          "minLength": 1
+        },
+        "beatWhereOption": {
+          "type": "string",
+          "minLength": 1
+        },
+        "speaker": {
+          "type": "string",
+          "minLength": 1
+        },
+        "moveWho": {
+          "type": "string",
+          "minLength": 1
+        },
+        "moveTo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actWho": {
+          "type": "string",
+          "minLength": 1
+        },
+        "flowLink": {
+          "type": "string",
+          "minLength": 1
+        },
+        "focus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tallyStage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tallyOver": {
+          "type": "string",
+          "minLength": 1
+        },
+        "optionAsks": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scoped": {
+          "type": "string",
+          "minLength": 1
+        },
+        "oneAsk": {
+          "type": "string",
+          "minLength": 1
+        },
+        "beatsOver": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chosen": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timeBack": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stageCount": {
+          "type": "string",
+          "minLength": 1
+        },
+        "moreFulfilled": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allRefused": {
+          "type": "string",
+          "minLength": 1
+        },
+        "marksOver": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

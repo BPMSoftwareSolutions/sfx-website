@@ -81,6 +81,20 @@ Each was written into this repository the same day ([AGENTS.md](../AGENTS.md) ru
 
 The owner, 2026-11-21, on a warehouse floor drawn under the Learning Studio's teaching-diagram limits: “I'm not sure why we would have these limits during our exploration phase: 24 edges and six flows per diagram, with 40-character node labels.” Those limits keep a lesson's diagram readable (three to nine cards, three rows of four); the Studio's layout and renderer have none. A floor the story moves through is another kind of scene, so it has its own draft contract (`designs/business-world/contracts/floor.draft.schema.json`) with no borrowed limit, drawn by the same engine. The teaching diagram keeps its lint.
 
+## A generated scene is measured for noise before it lands
+
+The owner, 2026-11-21, on the warehouse floor the Scene Builder composed (about thirty labels at once over each other and the objects, a label cut short, a hub's every link arcing across the whole floor, a row holding most of the scene with objects inside one another, trucks on the dock, a person inside a truck): “The harness needs to protect the render from noisyness (labels, arrows, congestion and lack of space, objects bunched together, etc.)”
+
+So the agent loop that composes a scene measures its render, deterministically and with no visual inference, before the scene lands, beat by beat as people and machines move, against bounds that are policy data, never literals:
+
+- **Space:** every object's footprint (from its type's geometry) clears every other's, at home and at every mark a beat moves something to; a floor's cells are spaced by the footprints standing in them, not by a flat card's size; a place holds what its area holds.
+- **Labels:** no more labels than a shot's budget at once (the beat's focus and what the person picked; the rest on hover or pick), none cut short, none over another or over an object.
+- **Arrows:** only the edges the flow is on are drawn lit, as the estate design draws them; a link does not cross the floor over other places when the layout can keep its ends near.
+
+What the layout can mend it mends (spacing cells and marks by footprint); what only the plan can mend (too much in one place, a label too long, a link that has to cross the floor) goes back to the model's conversation as a finding, and the loop goes on until the render holds.
+
+The consumer measures generated geometry with `src/lib/learning-scene-noise.js` and the bounds in `src/policy/learning-world-noise.json`. World landing resolves each selected kit component, arranges the floor, and checks the opening shot, the story and its decision branches before retaining the episode. The player uses the resulting positions, focus and active links. A finding identifies the affected object, label, link or shot so the plan station can revise it.
+
 ## How to extend it
 
 - **A new mechanic or entity type:** add its parts and rig to its family's JSON, then run `node scripts/spatial/check-rigs.mjs estate <family>` or `learning <family>`. The data tests hold the rest, and no code changes.

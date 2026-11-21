@@ -33,7 +33,8 @@ import { contractId, contractValidator } from './contracts.js';
 import { parseCsvExport } from './csv.js';
 import { formIds, storedLead, submissionFor } from './leads.js';
 import { DEV_KEY, fakeTableServer } from './table-fake.js';
-import { HOOK_FILES, declaredHooks, readPublic, renderedClasses, renderedHooks, scriptHooks, selectorParts } from './markup.js';
+import { HOOK_FILES, assertClientHooks, renderedHookTargets } from './markup.js';
+import { worldMarkupExample } from './learning-world.js';
 import { ADMIN_PASSWORD, PUBLIC_DIR, decodeEntities, formToken, renderAllPages } from './real-app.js';
 import { crawlResponses } from './responses.js';
 import { observeCmsStorage } from './cms-storage.js';
@@ -307,34 +308,19 @@ export async function observeSite(t) {
   // Classes on every page the server can render, and the classes each client script adds. Each script must
   // use exactly the hooks its contracts/ui/ hooks file declares, and every selector it queries must match markup.
   // Each page is measured as it is drawn and kept nowhere (renderAllPages).
-  /** @param {Iterable<string>} a */
-  const sorted = (a) => [...new Set(a)].sort();
-  const markup = { classes: new Set(), ids: new Set(), attrs: new Set(), tags: new Set() };
-  await renderAllPages(t, (page) => {
-    const classes = renderedClasses(page.html);
-    add('observed/rendered-classes.schema.json', `${page.label} (${page.status})`, { source: 'page', classes: [...classes] });
-    classes.forEach((c) => markup.classes.add(c));
-    const hooks = renderedHooks(page.html);
-    hooks.ids.forEach((v) => markup.ids.add(v));
-    hooks.attrs.forEach((v) => markup.attrs.add(v));
-    hooks.tags.forEach((v) => markup.tags.add(v));
-  });
-  for (const file of HOOK_FILES) {
-    const declared = declaredHooks(file);
-    const used = scriptHooks(readPublic(`/${declared.script.replace(/^public\//, '')}`));
-    for (const k of /** @type {const} */ (['selectors', 'toggled', 'containsChecks', 'readAttrs', 'setAttrs', 'setVars'])) {
-      assert.deepEqual(sorted(used[k]), sorted(declared[k]), `${declared.script} uses exactly the ${k} contracts/ui/${file} declares`);
+  const markup = renderedHookTargets('');
+  /** @param {string} html @param {string} label */
+  function observeMarkup(html, label) {
+    const targets = renderedHookTargets(html);
+    add('observed/rendered-classes.schema.json', label, { source: 'page', classes: [...targets.classes] });
+    for (const key of /** @type {const} */ (['classes', 'ids', 'attrs', 'tags'])) {
+      for (const item of targets[key]) markup[key].add(item);
     }
-    const dangling = [...declared.selectors].filter((selector) => {
-      const p = selectorParts(selector);
-      return !(
-        p.classes.every((c) => markup.classes.has(c) || declared.toggled.has(c)) &&
-        p.ids.every((i) => markup.ids.has(i)) &&
-        p.attrs.every((a) => markup.attrs.has(a) || declared.setAttrs.has(a)) &&
-        p.tags.every((tag) => markup.tags.has(tag))
-      );
-    });
-    assert.deepEqual(dangling, [], `${declared.script} queries markup no page renders`);
+  }
+  await renderAllPages(t, (page) => observeMarkup(page.html, `${page.label} (${page.status})`));
+  observeMarkup(worldMarkupExample(), 'Learning Studio training edition');
+  for (const file of HOOK_FILES) {
+    const declared = assertClientHooks(file, markup);
     add('observed/rendered-classes.schema.json', `${declared.script} (classes it adds)`, { source: 'script', classes: [...declared.toggled] });
   }
 

@@ -1,23 +1,37 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/input/learning-scene/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/learning-scene/v2.json",
   "title": "Propose a learning scene",
   "description": "A person's exact scene description, staged for approval before any estate run is admitted.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["_token", "intent", "description"],
+  "required": [
+    "_token",
+    "intent",
+    "description"
+  ],
   "properties": {
-    "_token": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken" },
-    "intent": { "const": "learning-scene" },
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "learning-scene"
+    },
     "description": {
-      "type": "string",
       "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/objective",
-      "pattern": "^(?:\\r\\n|\\r(?!\\n)|[^\\r]){0,600}$",
-      "$comment": "At most 600 characters as the form counts them (content/workbench-learning-scene-builder descriptionLimit, the textarea's maxlength). A browser counts a line break once against maxlength but sends it as CRLF, so a CRLF counts once here too: whatever the form lets a person type is accepted. The alternatives exclude each other, so a long post can't backtrack."
+      "$comment": "The Studio objective, as the composer takes it. Its length is policy/workbench limits.objectiveMaxChars, counted after normalization as the textarea's maxlength counts it (a line break once), and checked by the Scene Builder as the composer checks it: a longer description is drawn as too-long, never stored."
     }
   },
   "examples": [
-    { "_token": "token", "intent": "learning-scene", "description": "Show what happens when two people try to approve the same pending record at the same time." },
-    { "_token": "token", "intent": "learning-scene", "description": "Show what happens when two people try to approve the same pending record at the same time.\r\n\r\nA reviewer and a manager both open expense report 4471 while it waits for approval. Each sees it as pending and selects Approve within the same second.\r\n\r\nThe service must record exactly one approval. The first conditional write wins and the second is refused as a conflict, so the report is never approved twice.\r\n\r\nDraw both people racing to the shared record, where the race is decided, and the evidence that proves only one approval was kept. Explain what the person who lost sees and why a second try fails." }
+    {
+      "_token": "token",
+      "intent": "learning-scene",
+      "description": "Show what happens when two people try to approve the same pending record at the same time."
+    },
+    {
+      "_token": "token",
+      "intent": "learning-scene",
+      "description": "Show what happens when two people try to approve the same pending record at the same time.\r\n\r\nA reviewer and a manager both open expense report 4471 while it waits for approval. Each sees it as pending and selects Approve within the same second.\r\n\r\nThe service must record exactly one approval. The first conditional write wins and the second is refused as a conflict, so the report is never approved twice.\r\n\r\nDraw both people racing to the shared record, where the race is decided, and the evidence that proves only one approval was kept. Explain what the person who lost sees and why a second try fails."
+    }
   ]
 }

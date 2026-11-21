@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-world-floor/v1.json",
+  "title": "The business world: an episode's own floor",
+  "description": "The floor an episode of the business world plays on when it is no Learning Studio teaching diagram: the places (groups), the systems and stations the information moves through (nodes, each on a cell of the grid), the links between them (edges) and the paths the story's beats play (flows). It has the shape the Learning Studio's layout and renderer read (src/lib/learning-diagram.js), so the Spatial stage and the Flat drawing draw it as they draw a diagram, but none of the teaching diagram's limits on how much it holds: those keep a lesson's diagram readable, and a floor is a world the story moves through (the owner, 2026-11-21: \"I'm not sure why we would have these limits during our exploration phase\"). A flow may pass a link again, as a story does. Every icon is one the diagram theme declares and every meaning one it draws; check.mjs holds both against src/policy/learning-diagram-theme.json.",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "title",
+    "groups",
+    "nodes",
+    "edges",
+    "flows"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 64
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    }
+  },
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/slug"
+    },
+    "kind": {
+      "const": "floor"
+    },
+    "derivedFrom": {
+      "type": "object",
+      "required": [
+        "units"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "units": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "title": {
+      "$ref": "#/$defs/label"
+    },
+    "groups": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "icon",
+          "nodes",
+          "means"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/slug"
+          },
+          "label": {
+            "$ref": "#/$defs/label"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/slug"
+            }
+          },
+          "means": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "icon",
+          "at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/slug"
+          },
+          "label": {
+            "$ref": "#/$defs/label"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "at": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "The node's cell, [row, column]."
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "from",
+          "to",
+          "means"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/slug"
+          },
+          "from": {
+            "$ref": "#/$defs/slug"
+          },
+          "to": {
+            "$ref": "#/$defs/slug"
+          },
+          "means": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "flows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "edges",
+          "steps"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/slug"
+          },
+          "label": {
+            "$ref": "#/$defs/label"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "edges": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/slug"
+            },
+            "description": "The edges the dot travels, in order; an edge may come again."
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/slug"
+              }
+            },
+            "description": "The flow a step at a time: each step the edges that set out together. Flattened, the steps are the flow's edges in order."
+          }
+        }
+      }
+    }
+  }
+}

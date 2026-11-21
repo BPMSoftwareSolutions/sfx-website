@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json",
+  "title": "Business-world composition and projection policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "clearance",
+    "markAngles",
+    "labelBudget",
+    "maximumPlaceArea",
+    "maximumLinkDistance",
+    "labelLift",
+    "clockDays",
+    "baselineCondition",
+    "observations",
+    "dispositions",
+    "findings",
+    "episodeLimits",
+    "label",
+    "pickedLabels"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/editor/policy/learning-world-noise.schema.json"
+    },
+    "clearance": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "markAngles": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "items": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180
+      }
+    },
+    "labelBudget": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "pickedLabels": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The labels a person can pick beside a shot’s own: a shot fits when its labels and these fit the label budget."
+    },
+    "maximumPlaceArea": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "maximumLinkDistance": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "labelLift": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "clockDays": {
+      "const": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ]
+    },
+    "baselineCondition": {
+      "const": "none"
+    },
+    "observations": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "open",
+              "missed",
+              "met",
+              "refused"
+            ]
+          },
+          "minimum": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scope": {
+            "enum": [
+              "injected",
+              "always"
+            ]
+          }
+        },
+        "dependentRequired": {
+          "state": [
+            "minimum",
+            "scope"
+          ],
+          "minimum": [
+            "state",
+            "scope"
+          ],
+          "scope": [
+            "state",
+            "minimum"
+          ]
+        }
+      }
+    },
+    "dispositions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "met",
+        "missed",
+        "open"
+      ],
+      "properties": {
+        "met": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "open": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "findings": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The landing's finding sentences, filled with fill(template, values): {name}-style placeholders (beat, who, motion, exercise, id, base, kind, name, label, machine, seconds, option, condition). episodeSubject is the subject named when a contract finding has no path. The noise measure (src/lib/learning-scene-noise.js) adds overlap ({id}, {a}, {b}), labelBudget ({id}), labelTall ({name}, {typed}: labelTyped with {type} or nothing, {height}), placeArea ({place}) and linkFar ({link}, {from}, {to}, {route}: linkCrosses with {places}, or linkSpans).",
+      "required": [
+        "movementMissing",
+        "episodeSubject",
+        "noExercise",
+        "assetMismatch",
+        "noStageText",
+        "castDistinct",
+        "castMismatch",
+        "figureChoice",
+        "voiceChoice",
+        "objectChoice",
+        "machineChoice",
+        "beatTooLong",
+        "decisionGrounds",
+        "boundaryOwner",
+        "observationChoice",
+        "overlap",
+        "labelBudget",
+        "labelTall",
+        "labelTyped",
+        "placeArea",
+        "linkFar",
+        "linkCrosses",
+        "linkSpans"
+      ],
+      "properties": {
+        "movementMissing": {
+          "type": "string",
+          "minLength": 1
+        },
+        "episodeSubject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "noExercise": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assetMismatch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "noStageText": {
+          "type": "string",
+          "minLength": 1
+        },
+        "castDistinct": {
+          "type": "string",
+          "minLength": 1
+        },
+        "castMismatch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "figureChoice": {
+          "type": "string",
+          "minLength": 1
+        },
+        "voiceChoice": {
+          "type": "string",
+          "minLength": 1
+        },
+        "objectChoice": {
+          "type": "string",
+          "minLength": 1
+        },
+        "machineChoice": {
+          "type": "string",
+          "minLength": 1
+        },
+        "beatTooLong": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decisionGrounds": {
+          "type": "string",
+          "minLength": 1
+        },
+        "boundaryOwner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observationChoice": {
+          "type": "string",
+          "minLength": 1
+        },
+        "overlap": {
+          "type": "string",
+          "minLength": 1
+        },
+        "labelBudget": {
+          "type": "string",
+          "minLength": 1
+        },
+        "labelTall": {
+          "type": "string",
+          "minLength": 1
+        },
+        "labelTyped": {
+          "type": "string",
+          "minLength": 1
+        },
+        "placeArea": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linkFar": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linkCrosses": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linkSpans": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "episodeLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "beats",
+        "marks"
+      ],
+      "properties": {
+        "beats": {
+          "const": 64
+        },
+        "marks": {
+          "const": 128
+        }
+      }
+    },
+    "label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height",
+        "lineHeight",
+        "font",
+        "weight"
+      ],
+      "properties": {
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "lineHeight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "font": {
+          "type": "string",
+          "pattern": "^[0-9]+px$"
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 900
+        }
+      }
+    }
+  }
+}

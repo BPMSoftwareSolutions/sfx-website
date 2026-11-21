@@ -1,155 +1,109 @@
 // @ts-check
-/**
- * The Learning Studio's scene draft uses a normal declared invocation. Only the existing Workbench
- * approval admits it. A URL can pin the previous draft by its turn in the person's conversation.
- * The accepted graph is read from the producing run by identity and digest.
- */
+/** The Scene Builder approves one consumer composition. Viewing a draft reads its saved state. The worker
+ * belongs to the approval POST and runs independently of the browser. */
+import { readQuery } from '../../lib/validate.js';
+import { isSceneInvocation } from '../../policy/learning-scene-builder.js';
+import { schemas, validators } from '../../generated/query.js';
 import { loadData } from '../../lib/data.js';
-import { acceptLearningScene } from '../../lib/learning-scene-candidate.js';
-import { packView } from '../../policy/learning-spatial.js';
-import { isSceneInvocation, readSceneEvidence, sceneInvocation } from '../../policy/learning-scene-builder.js';
-import { normalizeObjective } from './service.js';
-import { stateOf } from './view.js';
+import { patternPlayback } from './learning-scene-pattern.js';
+import { worldBinding, worldVocabulary } from '../../policy/learning-world-kit.js';
+import * as episodes from './learning-world-episode.js';
+import { composeScene, compositionRecipe } from './learning-scene-conveyor.js';
+import { createSceneCompositions } from './scene-compositions.js';
+import { createLegacySceneBuilder } from './scene-builder-legacy.js';
+import { lengthOf, normalizeObjective } from './service.js';
 
-/** @typedef {Extract<import('../../lib/workbench-paths.js').WorkbenchRoute, {kind: 'learning-scene-builder'}>} SceneRoute */
-/** @typedef {import('node:http').IncomingMessage} Req */
-/** @typedef {import('node:http').ServerResponse} Res */
-/** @typedef {import('../viewer.js').Viewer} Viewer */
-/** @typedef {ReturnType<typeof import('./service.js').createWorkbenchService>} WorkbenchService */
-/** @typedef {'empty'|'empty-description'|'ready'|'running'|'landed'|'invalid'|'unavailable'|'not-declared'|'failed'|'uncertain'|'busy'|'expired'|'sign-in'} State */
-
-/** @type {any} */
 const copy = loadData('content/workbench-learning-scene-builder.json');
 
-/** @param {any} turn */
-const active = (turn) => turn?.phase === 'admitting' || turn?.phase === 'running';
+/** @param {Parameters<typeof createLegacySceneBuilder>[0] & {
+ * store:import('../../store/content/documents.js').ContentStore, artifacts:ReturnType<typeof import('./scene-artifacts.js').createSceneArtifacts>,
+ * now:()=>number, logger:any, modules:readonly any[], catalog:any,
+ * limits:{objectiveMaxChars:number, admissionsPerHour:number, conversationsPerPrincipal:number},
+ * admissionsInLastHour:(principalId:string)=>Promise<number>}} deps
+ *   limits: policy/workbench's (W7), shared with the turn path; admissionsInLastHour: the person's admissions in the rolling hour, turns and compositions together. */
+export function createSceneBuilder(deps) {
+  const { paths, runs, artifacts, modules, catalog, notFound, renderPage, redirect } = deps;
+  const legacy = createLegacySceneBuilder(deps);
+  const compositions = createSceneCompositions({ ...deps, copy, recipe: compositionRecipe,
+    // A business-world episode teaches the lesson the world questions declare (worldBinding).
+    vocabulary: () => worldVocabulary(worldBinding, { modules, catalog }),
+    compose: (/** @type {any} */ input) => composeScene({ ...input, landWorld: (record) => episodes.landWorld(record, input.worldVocabulary) }),
+  });
 
-/**
- * @param {{
- *   paths: ReturnType<typeof import('../../lib/workbench-paths.js').workbenchPaths>,
- *   service: WorkbenchService,
- *   invocations: import('./invocations.js').Invocations,
- *   runs: import('../../sfx-api/runs.js').Runs | null,
- *   pollSeconds: number,
- *   redirect: (res: Res, href: string) => unknown,
- *   notFound: (req: Req, res: Res, url: URL) => unknown,
- *   renderPage: (req: Req, res: Res, url: URL, viewer: Viewer, page: {title: string, description: string}, data: Record<string, any>, status?: number) => unknown,
- * }} deps
- */
-export function createSceneBuilder({ paths, service, invocations, runs, pollSeconds, redirect, notFound, renderPage }) {
-  /**
-   * @param {any} turn @param {string | null} token
-   * @returns {Promise<{state: 'landed', scene: Record<string, unknown>} | {state: 'unavailable'|'invalid'}>}
-   */
-  async function readScene(turn, token) {
-    if (!runs || !token || !turn.runId || !turn.result?.digest) return { state: 'unavailable' };
-    const output = await runs.readOutput({ runId: turn.runId, token });
-    if (output.kind !== 'output' || output.digest !== turn.result.digest) return { state: 'unavailable' };
-    const evidence = readSceneEvidence(output.output, turn.invocation);
-    if (evidence.state !== 'accepted') return { state: evidence.state };
-    const accepted = acceptLearningScene(evidence.value);
-    if (!accepted) return { state: 'invalid' };
-    return { state: 'landed', scene: {
-      candidate: accepted.candidate,
-      view: packView(accepted.projection),
-      runId: turn.runId,
-      digest: output.digest,
-      ...(evidence.provider ? { provider: evidence.provider } : {}),
-      ...(evidence.model ? { model: evidence.model } : {}),
+  /** @param {any} retained @param {Record<string,string>} query */
+  function draw(retained, query) {
+    if (retained.grammar === 'world') {
+      const world = episodes.projectWorld(retained.artifact, { modules, catalog });
+      return world ? { world } : null;
+    }
+    if (retained.grammar === 'estate') return { estate: retained.artifact.assembly, estateScreen: retained.artifact.screen, display: {
+      story: query.story ?? '', card: query.card ?? '',
+      flat: query.mode === 'flat', labels: query.labels !== 'off',
     } };
+    const playback = patternPlayback(retained.artifact);
+    return playback.findings.length ? null : { pattern: { candidate: playback.candidate, view: playback.view } };
   }
-
-  /**
-   * @param {{
-   *   req: Req, res: Res, url: URL, viewer: Viewer, route: SceneRoute,
-   *   project: {id: string, name: string, color: string}, base: Record<string, any>,
-   *   principal: string | null, token: string | null,
-   *   post?: {intent: string, input: any, expired?: boolean}
-   * }} ctx
-   */
-  return async function sceneBuilder({ req, res, url, viewer, route, project, base, principal, token, post }) {
-    const address = (/** @type {string | undefined} */ scene = route.scene) => paths.learningSceneBuilder(project.id, route.conversation, scene);
+  /** @param {Parameters<ReturnType<typeof createLegacySceneBuilder>>[0]} ctx */
+  async function sceneBuilder(ctx) {
+    const { req, res, url, viewer, route, project, base, principal, token, post } = ctx;
+    const entry = paths.learningSceneBuilder(project.id);
+    const urlFor = (/** @type {string} */ id) => paths.learningSceneBuilder(project.id, id);
     const missing = () => notFound(req, res, url);
-    let doc = principal && route.conversation ? await service.get(principal, route.conversation) : null;
-    if (route.conversation && !isSceneInvocation(doc?.turns[0]?.invocation)) return missing();
-    /** @param {any} record */
-    const scenesOf = (record) => (record?.turns ?? []).filter((/** @type {any} */ turn) => isSceneInvocation(turn.invocation));
-    let turns = scenesOf(doc);
-    let latest = turns.at(-1);
-    if (!post && principal && route.conversation && active(latest)) {
-      const refreshed = await service.refresh(principal, route.conversation, token, null, { follow: false });
-      if (!refreshed) return missing();
-      doc = refreshed.doc;
-      turns = scenesOf(doc);
-      latest = turns.at(-1);
-    }
-    const previous = route.scene ? turns.find((/** @type {any} */ turn) => turn.turnId === route.scene && turn.phase === 'completed') : null;
-    if (route.scene && !previous) return missing();
-
-    /** @param {State} [override] @param {string} [description] @param {number} [status] */
-    async function show(override, description = latest?.objective ?? '', status) {
-      /** @type {State} */
-      let state = 'empty';
-      let scene;
-      let selected;
-      if (latest?.phase === 'completed') {
-        const result = await readScene(latest, token);
-        state = result.state;
-        if (result.state === 'landed') {
-          scene = result.scene;
-          selected = latest.turnId;
-        }
-      } else if (active(latest)) state = 'running';
-      else if (latest?.phase === 'ready') state = 'ready';
-      else if (latest?.phase === 'uncertain') state = 'uncertain';
-      else if (latest?.phase === 'failed' || latest?.phase === 'refused') state = 'failed';
-      if (!scene && previous && previous !== latest) {
-        const result = await readScene(previous, token);
-        if (result.state === 'landed') {
-          scene = result.scene;
-          selected = previous.turnId;
-        }
-      }
-      state = override ?? state;
-      return renderPage(req, res, url, viewer, copy.page, { ...base, project, builder: {
-        state, description, href: address(selected),
-        ...(state === 'ready' && latest?.phase === 'ready' ? { turn: latest.turnId } : {}),
-        ...(latest?.runId ? { runId: latest.runId } : {}),
-        ...(state === 'running' ? { poll: stateOf(doc, new Map(), pollSeconds) } : {}),
-        ...(scene ? { scene } : {}),
-      } }, status);
-    }
-
+    const row = principal && route.conversation ? await compositions.read(principal, route.conversation) : null;
+    const doc = row?.doc;
+    const href = doc ? urlFor(doc.compositionId) : entry;
+    /** @param {string} state @param {any} [data] @param {number} [status] */
+    const show = (state, data = {}, status) => renderPage(req, res, url, viewer, copy.page, { ...base, project, builder: {
+      state, href, description: doc?.description ?? '', ...data,
+    } }, status);
     if (!principal || !token) return show('sign-in');
-    if (!runs) return show('unavailable');
-    if (!post) return show();
-    // Shown again as typed: the form sends each line break as CRLF (contracts/workbench/input/learning-scene).
-    if (post.expired) return show('expired', post.intent === 'approve' ? undefined : normalizeObjective(post.input.description), 422);
-
-    if (post.intent === 'approve') {
-      if (!route.conversation || latest?.turnId !== post.input.turn) return missing();
-      const answer = await service.approve(principal, route.conversation, post.input.turn, token);
-      if (answer === 'not-found') return missing();
-      if (answer === 'admitted' || answer === 'refused' || answer === 'uncertain' || answer === 'busy') return redirect(res, address());
-      if (answer === 'ended' || answer === 'needs-identity') return show('sign-in', undefined, 422);
-      return show('unavailable', undefined, 409);
+    if (post?.expired) return show('expired', { description: normalizeObjective(post.input.description ?? doc?.description ?? '') }, 422);
+    const query = readQuery(schemas['scene-builder'], validators['scene-builder'], url.searchParams);
+    // Old bookmarks keep their scene. Only the composition route can approve new work.
+    if (route.conversation && !doc) {
+      if (post?.intent !== 'learning-scene') return legacy(ctx);
+      const prior = await deps.service.get(principal, route.conversation);
+      if (!isSceneInvocation(prior?.turns[0]?.invocation)) return missing();
     }
-
-    const description = normalizeObjective(post.input.description);
-    if (!description) return show('empty-description', '', 422);
-    if (active(latest)) return show('busy', description, 409);
-    const prepared = await invocations.prepare(sceneInvocation(description), token);
-    if (prepared.disposition === 'not-declared') return show('not-declared', description, 422);
-    if (prepared.disposition !== 'prepared') return show('unavailable', description, 422);
-    const proposed = await service.proposeTurn(principal, {
-      conversationId: route.conversation,
-      objective: description,
-      invocation: prepared.invocation,
-      title: copy.title,
-    });
-    if (proposed.disposition === 'not-found') return missing();
-    if (proposed.disposition === 'busy') return show('busy', description, 409);
-    if (proposed.disposition !== 'proposed') return show('unavailable', description, 422);
-    return redirect(res, paths.learningSceneBuilder(project.id, proposed.conversationId, route.scene));
-  };
+    if (route.scene && doc && route.scene !== doc.turn) return missing();
+    if (post && !runs) return show('unavailable');
+    if (post?.intent === 'approve') {
+      if (!row || post.input.turn !== doc.turn) return missing();
+      const state = await compositions.approve(row, principal, token);
+      if (state === 'changed') return show('invalid', { detail: copy.changed }, 409);
+      if (state === 'busy') return show('busy', {}, 409);
+      if (state === 'not-declared' || state === 'unavailable' || state === 'limit-admissions') return show(state, {}, 422);
+      return redirect(res, href);
+    }
+    if (post?.intent === 'learning-scene') {
+      const description = normalizeObjective(post.input.description);
+      if (!description) return show('empty-description', { description }, 422);
+      // The Studio objective's bound, counted as the composer counts it (W7).
+      if (lengthOf(description) > deps.limits.objectiveMaxChars) return show('too-long', { description }, 422);
+      if (doc?.state === 'running') return show('busy', { description }, 409);
+      const result = await compositions.propose(principal, token, description, route.conversation);
+      return result.doc ? redirect(res, urlFor(result.doc.compositionId)) : show(result.state, { description }, 422);
+    }
+    if (!doc) {
+      const history = (await compositions.list(principal)).map(d => ({ href: urlFor(d.compositionId), title: d.description, state: d.state }));
+      return show(runs ? 'empty' : 'unavailable', { history });
+    }
+    const calls = await compositions.calls(doc);
+    const data = { calls, providers: doc.providers.map((/** @type {any} */ p) => p.capabilityId),
+      ...(doc.parent ? { priorHref: urlFor(doc.parent) } : {}), ...(doc.detail ? { detail: doc.detail } : {}),
+      ...(doc.findings ? { findings: doc.findings } : {}) };
+    if (doc.state === 'running') {
+      res.setHeader('Refresh', String(deps.pollSeconds));
+      return show('running', { ...data, refreshSeconds: deps.pollSeconds });
+    }
+    if (doc.state === 'ready') return show('ready', { ...data, turn: doc.turn, ...(doc.reuses ? { reuses: doc.reuses.calls } : {}) });
+    if (doc.state !== 'landed') return show(doc.state, data);
+    const retained = await artifacts.read(principal, doc.reference);
+    if (!retained) return show('unavailable', data);
+    const preview = draw(retained, query);
+    if (!preview) return show('invalid', data);
+    return show('landed', { ...data, ...preview, training: query.training === '1' });
+  }
+  // A person's session ended: their compositions' workers stop holding their bearer (X11).
+  return Object.assign(sceneBuilder, { sessionEnded: compositions.sessionEnded });
 }

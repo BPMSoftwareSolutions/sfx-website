@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-scene-artifact/v1.json",
+  "title": "Retained Studio scene",
+  "description": "An immutable, schema-checked scene at its content digest. The artifact is stored once; the composition that landed it refers to it by `reference`, and its lesson and estate outputs are named by reference inside it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "principalId",
+    "digest",
+    "compositionId",
+    "grammar",
+    "artifact"
+  ],
+  "$defs": {
+    "reference": {
+      "description": "A retained scene by identity and content digest.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^p[0-9a-f]{32}\\.[0-9a-f]{64}$"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
+        }
+      }
+    }
+  },
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^p[0-9a-f]{32}\\.[0-9a-f]{64}$"
+    },
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
+    },
+    "grammar": {
+      "enum": [
+        "pattern",
+        "estate",
+        "world"
+      ]
+    },
+    "artifact": {},
+    "compositionId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "grammar": {
+          "const": "pattern"
+        },
+        "artifact": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-scene-candidate/v1.json"
+        }
+      }
+    },
+    {
+      "properties": {
+        "grammar": {
+          "const": "estate"
+        },
+        "artifact": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "assembly",
+            "screen"
+          ],
+          "properties": {
+            "assembly": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json"
+            },
+            "screen": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-screen/v1.json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "grammar": {
+          "const": "world"
+        },
+        "artifact": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-artifact/v1.json"
+        }
+      }
+    }
+  ]
+}

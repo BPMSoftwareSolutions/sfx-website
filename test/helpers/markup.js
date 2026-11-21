@@ -4,6 +4,7 @@
  * public/js/site.js relies on. Used by the observation suite (contracts/observed/rendered-classes and the
  * ui-hooks boundary); no class, selector or page is named here.
  */
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadManifest } from '../../scripts/contracts/lib.mjs';
@@ -42,15 +43,19 @@ export function renderedHooks(html) {
 export function scriptHooks(js) {
   const src = js.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   const toggled = new Set();
-  for (const m of src.matchAll(/classList\.(?:add|remove|toggle|replace)\(([^)]*)\)/g)) {
-    for (const s of m[1].matchAll(/['"]([\w-]+)['"]/g)) toggled.add(s[1]);
+  for (const m of src.matchAll(/classList\.(add|remove|toggle|replace)\(([^)]*)\)/g)) {
+    const args = m[1] === 'toggle' ? m[2].split(',', 1)[0] : m[2];
+    for (const s of args.matchAll(/['"]([\w-]+)['"]/g)) toggled.add(s[1]);
   }
-  // A selector string may contain the other quote character, e.g. '[role="tab"]'.
-  const selectors = new Set([...src.matchAll(/(?:querySelector(?:All)?|closest|matches)\(\s*(['"])((?:(?!\1).)+)\1/g)].map((m) => m[2]));
+  // A literal selector can contain the other quote character, and the world aliases $ and $$ use the same syntax.
+  const selectors = new Set([
+    ...[...src.matchAll(/(?:querySelector(?:All)?|closest|matches|(?<![\w$])\$\$?)\(\s*(['"])((?:(?!\1).)+)\1(?=\s*[,\)])/g)].map((m) => m[2]),
+    ...[...src.matchAll(/getElementById\(\s*(['"])([\w-]+)\1(?=\s*\))/g)].map((m) => `#${m[2]}`),
+  ]);
   const containsChecks = new Set([...src.matchAll(/classList\.contains\(\s*['"]([\w-]+)['"]/g)].map((m) => m[1]));
   const setVars = new Set([...src.matchAll(/setProperty\(\s*['"](--[\w-]+)['"]/g)].map((m) => m[1]));
   const setAttrs = new Set([
-    ...[...src.matchAll(/setAttribute\(\s*['"]([\w:-]+)['"]/g)].map((m) => m[1].toLowerCase()),
+    ...[...src.matchAll(/(?:setAttribute|toggleAttribute)\(\s*['"]([\w:-]+)['"]/g)].map((m) => m[1].toLowerCase()),
     ...[...src.matchAll(/\.dataset\.([a-zA-Z]+)\s*=/g)].map((m) => `data-${m[1].replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`),
   ]);
   const readAttrs = new Set([...src.matchAll(/(?:getAttribute|hasAttribute)\(\s*['"]([\w:-]+)['"]/g)].map((m) => m[1].toLowerCase()));
@@ -83,4 +88,29 @@ export function selectorParts(selector) {
   const attrs = [...selector.matchAll(/\[\s*([\w:-]+)/g)].map((m) => m[1].toLowerCase());
   const tags = [...selector.replace(/\[[^\]]*\]|\([^)]*\)|[.#][\w-]+|:[\w-]+/g, ' ').matchAll(/(?:^|[\s>+~,])([a-z][\w-]*)/gi)].map((m) => m[1].toLowerCase());
   return { classes, ids, attrs, tags };
+}
+
+/** Use the same observation for an isolated view and for the rendered pages. @param {string} html */
+export const renderedHookTargets = (html) => ({ classes: renderedClasses(html), ...renderedHooks(html) });
+
+/** @param {string} file @param {ReturnType<typeof renderedHookTargets>} [markup] */
+export function assertClientHooks(file, markup) {
+  const declared = declaredHooks(file);
+  const used = scriptHooks(readPublic(`/${declared.script.replace(/^public\//, '')}`));
+  for (const key of /** @type {const} */ (['selectors', 'toggled', 'containsChecks', 'readAttrs', 'setAttrs', 'setVars'])) {
+    assert.deepEqual([...used[key]].sort(), [...declared[key]].sort(), `${declared.script} uses exactly the ${key} contracts/ui/${file} declares`);
+  }
+  if (markup) {
+    const dangling = [...declared.selectors].filter((selector) => {
+      const p = selectorParts(selector);
+      return !(
+        p.classes.every((c) => markup.classes.has(c) || declared.toggled.has(c)) &&
+        p.ids.every((id) => markup.ids.has(id)) &&
+        p.attrs.every((a) => markup.attrs.has(a) || declared.setAttrs.has(a)) &&
+        p.tags.every((tag) => markup.tags.has(tag))
+      );
+    });
+    assert.deepEqual(dangling, [], `${declared.script} queries markup the rendered pages provide`);
+  }
+  return declared;
 }

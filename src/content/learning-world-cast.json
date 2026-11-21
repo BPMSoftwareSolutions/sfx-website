@@ -1,0 +1,299 @@
+{
+  "$schema": "../../contracts/editor/content/learning-world-cast.schema.json",
+  "v": 1,
+  "world": {
+    "about": {
+      "authored": "One operational world that every episode shares: the people who keep it running, the places they work and the machines their work passes through. It is a teaching example. No business, person or run in it is real."
+    }
+  },
+  "roles": [
+    {
+      "id": "devops-engineer",
+      "label": {
+        "from": "design-discussion.md",
+        "quote": "devops engineer"
+      }
+    },
+    {
+      "id": "payroll-specialist",
+      "label": {
+        "from": "design-discussion.md",
+        "quote": "payroll specialist"
+      }
+    },
+    {
+      "id": "customer-service-representative",
+      "label": {
+        "from": "design-discussion.md",
+        "quote": "customer service representative"
+      }
+    },
+    {
+      "id": "warehouse-coordinator",
+      "label": {
+        "from": "design-discussion.md",
+        "quote": "warehouse coordinator"
+      }
+    },
+    {
+      "id": "data-center-operator",
+      "label": {
+        "from": "design-discussion.md",
+        "quote": "data center operator"
+      }
+    },
+    {
+      "id": "warehouse-picker",
+      "label": {
+        "composed": "warehouse picker",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "packing-operator",
+      "label": {
+        "composed": "packing operator",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "dock-loader",
+      "label": {
+        "composed": "dock loader",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    }
+  ],
+  "places": [
+    {
+      "id": "operations-room",
+      "name": {
+        "authored": "Operations room"
+      },
+      "about": {
+        "authored": "Where the team that runs the settlement service watches its objective and its error budget."
+      }
+    },
+    {
+      "id": "payroll-office",
+      "name": {
+        "authored": "Payroll office"
+      },
+      "about": {
+        "authored": "Where payroll is submitted, and where people come to ask when they will be paid."
+      }
+    },
+    {
+      "id": "settlement-service",
+      "name": {
+        "authored": "Settlement service"
+      },
+      "about": {
+        "authored": "Where requests are accepted at once and reconciled later."
+      }
+    },
+    {
+      "id": "service-desk",
+      "name": {
+        "authored": "Service desk"
+      },
+      "about": {
+        "authored": "Where customers' questions are answered from the records."
+      }
+    },
+    {
+      "id": "warehouse",
+      "name": {
+        "authored": "Warehouse"
+      },
+      "about": {
+        "authored": "Where orders are picked, packed and handed to the carrier."
+      }
+    },
+    {
+      "id": "data-center",
+      "name": {
+        "authored": "Data center"
+      },
+      "about": {
+        "authored": "Where the machines the services run on are kept powered and connected."
+      }
+    },
+    {
+      "id": "control-room",
+      "name": {
+        "composed": "Control room",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "about": {
+        "composed": "The glassed-off room above the floor where the operations dashboard and fleet screens sit.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "floor",
+      "name": {
+        "composed": "Warehouse floor",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "about": {
+        "composed": "The aisles of shelves, packing stations, conveyor lines and the dock doors.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    },
+    {
+      "id": "dock",
+      "name": {
+        "composed": "Loading docks",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "about": {
+        "composed": "The two dock doors, 2 and 3, where trucks back in and packages leave the building.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      }
+    }
+  ],
+  "characters": [
+    {
+      "id": "theo",
+      "name": {
+        "authored": "Theo"
+      },
+      "role": "devops-engineer",
+      "object": "devops-engineer",
+      "place": "operations-room",
+      "about": {
+        "authored": "Runs the settlement service, and is on the team that owns its objective."
+      },
+      "episodes": [
+        "r01-2"
+      ]
+    },
+    {
+      "id": "rosa",
+      "name": {
+        "authored": "Rosa"
+      },
+      "role": "payroll-specialist",
+      "object": "payroll-specialist",
+      "place": "payroll-office",
+      "about": {
+        "authored": "Submits the payroll through the settlement service, and tells everyone when they will be paid."
+      },
+      "episodes": [
+        "r01-2"
+      ]
+    },
+    {
+      "id": "sam",
+      "name": {
+        "authored": "Sam"
+      },
+      "role": "customer-service-representative",
+      "object": "service-representative",
+      "place": "service-desk",
+      "about": {
+        "authored": "Answers customers, and can tell them only what the records show."
+      },
+      "episodes": []
+    },
+    {
+      "id": "maya",
+      "name": {
+        "from": "design-discussion.md",
+        "quote": "Maya"
+      },
+      "role": "warehouse-coordinator",
+      "object": "warehouse-coordinator",
+      "place": "warehouse",
+      "about": {
+        "from": "design-discussion.md",
+        "quote": "Maya coordinates a warehouse."
+      },
+      "episodes": [
+        "warehouse-that-thinks"
+      ]
+    },
+    {
+      "id": "priya",
+      "name": {
+        "authored": "Priya"
+      },
+      "role": "data-center-operator",
+      "object": "datacenter-operator",
+      "place": "data-center",
+      "about": {
+        "authored": "Keeps the machines the services run on powered, connected and reporting."
+      },
+      "episodes": [
+        "warehouse-that-thinks"
+      ]
+    },
+    {
+      "id": "jorge",
+      "name": {
+        "composed": "Jorge",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "role": "warehouse-picker",
+      "object": "warehouse-picker",
+      "place": "floor",
+      "about": {
+        "composed": "Walks the aisles, verifies items at the packing stations and retrieves orders by hand when a robot cannot.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "episodes": [
+        "warehouse-that-thinks"
+      ]
+    },
+    {
+      "id": "lena",
+      "name": {
+        "composed": "Lena",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "role": "packing-operator",
+      "object": "packing-operator",
+      "place": "floor",
+      "about": {
+        "composed": "Checks items against orders, packs boxes and runs the label printers at both packing stations.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "episodes": [
+        "warehouse-that-thinks"
+      ]
+    },
+    {
+      "id": "derek",
+      "name": {
+        "composed": "Derek",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "role": "dock-loader",
+      "object": "dock-loader",
+      "place": "dock",
+      "about": {
+        "composed": "Loads delivery trucks at dock doors 2 and 3 and confirms each carrier handoff.",
+        "run": "e30bb600-eb28-34f4-e9f4-93db58e38c94"
+      },
+      "episodes": [
+        "warehouse-that-thinks"
+      ]
+    }
+  ],
+  "planned": [
+    {
+      "id": "maya-last-shipment",
+      "title": {
+        "from": "design-discussion.md",
+        "quote": "Maya’s last shipment of the day"
+      },
+      "cast": [
+        "maya"
+      ],
+      "needs": {
+        "authored": "A lesson whose contract names the carrier's handoff evidence, and the warehouse, packing station, carrier gate and parcel as objects. No lesson has been chosen for it yet."
+      }
+    }
+  ]
+}

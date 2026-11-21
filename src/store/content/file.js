@@ -9,6 +9,8 @@
  * with another write to the same document.
  */
 import crypto from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
+import { storagePolicy } from '../../policy/storage.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { ContentConflictError, assertCollection, assertDocument, assertSafeId, readDocument } from './documents.js';
@@ -57,7 +59,18 @@ export function createFileContentStore({ dir }) {
     const tmp = `${file}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
     try {
       await fs.writeFile(tmp, data);
-      await fs.rename(tmp, file);
+      // On Windows an open reader may briefly disallow renaming the destination.
+      // Keep the same temporary bytes and conditional-write lock across retries.
+      const waits = storagePolicy.file.renameRetryDelaysMs;
+      for (let attempt = 0; ; attempt++) {
+        try {
+          await fs.rename(tmp, file);
+          break;
+        } catch (error) {
+          if (process.platform !== 'win32' || !['EPERM', 'EBUSY', 'EACCES'].includes(error.code) || attempt >= waits.length) throw error;
+          await delay(waits[attempt]);
+        }
+      }
     } catch (err) {
       await fs.rm(tmp, { force: true }).catch(() => {});
       throw err;

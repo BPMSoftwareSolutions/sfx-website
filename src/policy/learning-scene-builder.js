@@ -1,9 +1,7 @@
 // @ts-check
-import { randomUUID } from 'node:crypto';
 import { loadData } from '../lib/data.js';
 import { resolvePointer } from '../lib/projection.js';
 import { validate } from '../generated/validators/workbench-learning-scene-candidate.js';
-import { responseSchema } from '../generated/learning-scene-response-schema.js';
 
 /** @typedef {{capabilityId: string, namespaceId: string, inputContract: string,
  *   request: {idPrefix: string, format: string, maximumOutputTokens: number, system: string[]},
@@ -12,21 +10,6 @@ import { responseSchema } from '../generated/learning-scene-response-schema.js';
 
 /** @type {SceneBuilderPolicy} */
 export const sceneBuilderPolicy = Object.freeze(loadData('policy/learning-scene-builder.json'));
-
-/** @param {string} description */
-export function sceneInvocation(description) {
-  const { capabilityId, namespaceId, inputContract, request } = sceneBuilderPolicy;
-  return {
-    capabilityId, namespaceId, inputContract,
-    payload: {
-      requestId: `${request.idPrefix}${randomUUID()}`,
-      modelRequest: {
-        interaction: { messages: [{ role: 'system', content: request.system.join('\n') }, { role: 'user', content: description }] },
-        responsePolicy: { format: request.format, maximumOutputTokens: request.maximumOutputTokens, schema: responseSchema },
-      },
-    },
-  };
-}
 
 /** @param {unknown} invocation */
 export function isSceneInvocation(invocation) {

@@ -5,6 +5,7 @@
   "description": "Class names the client scripts toggle, check or query (from every hooks file the manifest validates against ui/hooks: site.js, workbench.js, workbench-door.js)",
   "type": "string",
   "enum": [
+    "bw-caption-top",
     "card",
     "dg",
     "dg-figure",

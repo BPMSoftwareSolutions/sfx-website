@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-playback/v1.json",
+  "title": "Scene Builder estate Spatial stage payload",
+  "description": "A projection of a teaching estateâ€™s assembly for the shared renderer, with parallel legs kept in each declared step.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "const": "read"
+        }
+      },
+      "required": [
+        "state"
+      ]
+    },
+    "cards": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"
+          },
+          "kind": {
+            "const": "capability"
+          },
+          "capabilityId": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"
+          },
+          "within": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"
+          },
+          "ports": {
+            "type": "array",
+            "minItems": 0,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"
+                },
+                "contractId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "variants": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "contractId"
+              ]
+            }
+          },
+          "circuit": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "state": {
+                "const": "read"
+              },
+              "scenarios": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"
+                    },
+                    "operations": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "kind": {
+                            "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/kind"
+                          },
+                          "role": {
+                            "enum": [
+                              "step",
+                              "call"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "kind",
+                          "role"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "operations"
+                  ]
+                }
+              },
+              "footprint": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "The minimum spacing between the centers of neighbouring machines before the circuit applies its scale."
+              }
+            },
+            "required": [
+              "state",
+              "scenarios",
+              "footprint"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "capabilityId",
+          "ports",
+          "circuit"
+        ]
+      }
+    },
+    "bindings": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/binding"
+      }
+    },
+    "links": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"
+          },
+          "kind": {
+            "enum": [
+              "request-named",
+              "scenario-child",
+              "port-mechanic",
+              "unmapped"
+            ]
+          },
+          "from": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "card": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"
+              },
+              "operation": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"
+              }
+            },
+            "required": [
+              "card"
+            ]
+          },
+          "to": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "card": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"
+              },
+              "operation": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"
+              }
+            },
+            "required": [
+              "card"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "from",
+          "to"
+        ]
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "camera": {
+          "type": "string",
+          "minLength": 1
+        },
+        "positions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "card": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"
+              },
+              "at": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/floor"
+              }
+            },
+            "required": [
+              "card",
+              "at"
+            ]
+          }
+        }
+      },
+      "required": [
+        "camera",
+        "positions"
+      ]
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "card": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"
+        }
+      }
+    },
+    "labels": {
+      "type": "boolean"
+    },
+    "program": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ref": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"
+            },
+            "from": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "card": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"
+                },
+                "operation": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"
+                },
+                "port": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"
+                }
+              },
+              "required": [
+                "card"
+              ]
+            },
+            "to": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "card": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"
+                },
+                "operation": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"
+                },
+                "port": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"
+                }
+              },
+              "required": [
+                "card"
+              ]
+            }
+          },
+          "required": [
+            "ref",
+            "from",
+            "to"
+          ]
+        }
+      }
+    },
+    "labelBudget": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "labelMeasure": {
+      "$ref": "https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/label"
+    }
+  },
+  "required": [
+    "run",
+    "cards",
+    "bindings",
+    "links",
+    "layout",
+    "selection",
+    "labels",
+    "program",
+    "labelBudget",
+    "labelMeasure"
+  ]
+}

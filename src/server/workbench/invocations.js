@@ -19,11 +19,12 @@ export function createInvocations({ reads, policy, now }) {
    * those roles (and that id, when named), its schema read by its revision and held to its digest and size bound.
    * @param {{capabilityId: string, namespaceId: string, contractId?: string}} selection @param {readonly string[]} roles
    * @param {string} token
+   * @param {Awaited<ReturnType<NonNullable<typeof reads>['readCatalog']>>} [catalogRead]
    * @returns {Promise<{disposition: 'read', contract: {contractId: string, schema: Record<string, unknown>}, c: any, b: any, catalog: any, details: any, scenario: any, schemaText: string, contractDigest: string} | {disposition: 'not-declared'|'unavailable'|'too-large'}>}
    */
-  async function declared(selection, roles, token) {
+  async function declared(selection, roles, token, catalogRead) {
     if (!reads?.readScenario) return /** @type {const} */ ({ disposition: 'unavailable' });
-    const catalog = await reads.readCatalog(token);
+    const catalog = catalogRead ?? await reads.readCatalog(token);
     if (catalog.disposition !== 'answer' || !Array.isArray(catalog.body)) return { disposition: 'unavailable' };
     const listed = catalog.body.filter((r) => r.capabilityId === selection.capabilityId && r.namespaceId === selection.namespaceId);
     if (listed.length !== 1) return { disposition: 'not-declared' };
@@ -73,6 +74,30 @@ export function createInvocations({ reads, policy, now }) {
   }
   return {
     prepare,
+    /** An approval reads one catalogue and resolves its providers by reference. Schemas stay in
+     * memory where each station's input is checked before admission.
+     * @param {{capabilityId:string, namespaceId:string, inputContract:string}[]} targets @param {string} token */
+    async bindAll(targets, token) {
+      if (!reads) return { disposition: 'unavailable' };
+      const catalog = await reads.readCatalog(token);
+      const providers = [];
+      for (const target of targets) {
+        const read = await declared({ ...target, contractId: target.inputContract }, policy.compose.roles.inputs, token, catalog);
+        if (read.disposition !== 'read') return read;
+        const pin = { ...target, capabilityRevision: String(read.b.capabilityVersionPk),
+          contractRevision: String(read.c.contract_version_pk), contractDigest: read.contractDigest };
+        providers.push({ pin,
+          /** @param {Record<string,unknown>} input */
+          body(input) {
+            const body = { object: 'capability', operation: 'observe', subject: target.capabilityId, namespace: target.namespaceId, input };
+            if (Buffer.byteLength(JSON.stringify(body)) > policy.authoring.delivery.admissionMaxBytes) return null;
+            const result = evaluateDeclared(read.contract.schema, [input], { profile: evaluationProfile, timeoutMs: policy.authoring.evaluationMs });
+            return result.state === 'supported' && result.results[0]?.valid === true ? body : null;
+          },
+        });
+      }
+      return { disposition: 'bound', providers };
+    },
     /** Re-read before approval. A newer declaration cannot silently replace what was reviewed.
      * @param {any} invocation @param {string} token
      */

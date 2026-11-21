@@ -1,0 +1,178 @@
+{
+  "$schema": "../../../contracts/editor/policy/learning-scene-pattern.schema.json",
+  "id": "race",
+  "criterion": "Two people or systems act on the same thing at the same time, and the system decides which action wins.",
+  "roles": {
+    "subject": {
+      "default": "pending record",
+      "kind": "record"
+    },
+    "actor": {
+      "default": "first approver",
+      "kind": "person"
+    },
+    "second": {
+      "default": "second approver",
+      "kind": "person"
+    },
+    "guard": {
+      "default": "conditional commit",
+      "kind": "transaction"
+    },
+    "outcome": {
+      "default": "recorded outcome",
+      "kind": "dashboard"
+    }
+  },
+  "graph": {
+    "title": "One decision for the {subject}",
+    "groups": [
+      {
+        "id": "pending",
+        "label": "Request",
+        "icon": "file",
+        "nodes": [
+          "subject"
+        ],
+        "means": "category"
+      },
+      {
+        "id": "actors",
+        "label": "Actors",
+        "icon": "users",
+        "nodes": [
+          "actor",
+          "second"
+        ],
+        "means": "owner"
+      },
+      {
+        "id": "decision",
+        "label": "Decision",
+        "icon": "lock",
+        "nodes": [
+          "guard",
+          "outcome"
+        ],
+        "means": "transaction"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "subject",
+        "icon": "file",
+        "at": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": "actor",
+        "icon": "user",
+        "at": [
+          1,
+          0
+        ]
+      },
+      {
+        "id": "second",
+        "icon": "user",
+        "at": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "guard",
+        "icon": "lock",
+        "at": [
+          2,
+          1
+        ],
+        "tone": "violet"
+      },
+      {
+        "id": "outcome",
+        "icon": "check-circle",
+        "at": [
+          2,
+          2
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "show-a",
+        "from": "subject",
+        "to": "actor",
+        "means": "event"
+      },
+      {
+        "id": "show-b",
+        "from": "subject",
+        "to": "second",
+        "means": "event"
+      },
+      {
+        "id": "submit-a",
+        "from": "actor",
+        "to": "guard",
+        "means": "invocation"
+      },
+      {
+        "id": "submit-b",
+        "from": "second",
+        "to": "guard",
+        "means": "invocation"
+      },
+      {
+        "id": "record-decision",
+        "from": "guard",
+        "to": "outcome",
+        "means": "evidence"
+      }
+    ],
+    "flows": [
+      {
+        "id": "walkthrough",
+        "label": "Two requests race for one decision",
+        "edges": [
+          "show-a",
+          "show-b",
+          "submit-a",
+          "submit-b",
+          "record-decision"
+        ],
+        "steps": [
+          [
+            "show-a",
+            "show-b"
+          ],
+          [
+            "submit-a",
+            "submit-b"
+          ],
+          [
+            "record-decision"
+          ]
+        ]
+      }
+    ]
+  },
+  "lesson": {
+    "invariant": "Only one change to the {subject} is committed, however many requests arrive at once.",
+    "stages": [
+      "Whoever looks at the {subject} sees one decision, made once.",
+      "The {guard} accepts a change only while the {subject} is still pending.",
+      "The {actor} and the {second} act on the same {subject} at the same time. Their requests meet at the {guard}.",
+      "Compare each request's answer with the change the {guard} committed for the {subject}.",
+      "The {guard} checks the state and changes it in one step. One request changes the {subject}; the other finds it already decided.",
+      "If both requests report success but only one change was committed, look at how each answer is produced."
+    ],
+    "assumptions": [
+      "Both requests target the same {subject}, and both the {actor} and the {second} may act on it.",
+      "The {guard} checks and changes the state in one step."
+    ],
+    "evidenceQuestion": "Which two observations would tell one committed decision and one refusal apart from two reported successes?"
+  }
+}

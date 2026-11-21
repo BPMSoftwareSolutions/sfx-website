@@ -172,6 +172,7 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   actions?: import('./actions.js').Actions,
  *   invocations?: import('./invocations.js').Invocations,
  *   approvalGuard?: ((principalId: string, conversationId: string, turnId: string) => Promise<boolean>) | null,
+ *   otherAdmissions?: ((principalId: string, since: number) => Promise<number>) | null,
  *   meaningOf?: MeaningOf,
  *   answersOf?: AnswersOf,
  *   advisories?: AdvisorySeam | null,
@@ -188,8 +189,10 @@ export const normalizeObjective = (raw) => raw.replace(/\r\n?/g, '\n').trim();
  *   so a conversation's page and a composition's OV3 panel draw the same answer one way (answers below). advisories: the
  *   person's advisory seam (AdvisorySeam; null: nothing is read). retained: where a finished turn's structured outcome is
  *   kept whole, apart from the conversation (./retained-outcomes.js; C09): without it, nothing of one is kept or referenced.
+ *   otherAdmissions: the admissions a person made since a time through another workbench path (the Scene Builder's compositions),
+ *   counted into the same hourly bound as their turns (W7).
  */
-export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, invocations, meaningOf, answersOf, advisories = null, results = null, retained: retainedOutcomes, policy, logger, now, approvalGuard = null }) {
+export function createWorkbenchService({ store: content, runs, estate, openStream = null, review, actions, invocations, meaningOf, answersOf, advisories = null, results = null, retained: retainedOutcomes, policy, logger, now, approvalGuard = null, otherAdmissions = null }) {
   const store = createWorkbenchStore({ store: content });
   // The follower of running turns (6.5): it writes the progress it reduces through this service only.
   const observer = createObserver({ openStream, writeProgress: (p, c, t, progress) => writeProgress(p, c, t, progress), policy, logger, now });
@@ -322,10 +325,11 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
     return verdict;
   }
 
-  /** How many admissions this person made in the last rolling hour, from their turns (W7). @param {string} principalId */
+  /** How many admissions this person made in the last rolling hour, from their turns and the admissions other workbench paths
+   * report (the Scene Builder's compositions), so one bound holds for all of them (W7). @param {string} principalId */
   async function admissionsInLastHour(principalId) {
     const since = now() - HOUR_MS;
-    let count = 0;
+    let count = otherAdmissions ? await otherAdmissions(principalId, since) : 0;
     for (const { doc } of await store.list(principalId)) {
       for (const turn of doc.turns) if (turn.approvedAt && Date.parse(turn.approvedAt) > since) count += 1;
     }
@@ -653,6 +657,7 @@ export function createWorkbenchService({ store: content, runs, estate, openStrea
 
   return {
     objectiveFrom,
+    admissionsInLastHour,
 
     /** Stop every follower holding this person's bearer: their session ended (X11). @param {string} principalId */
     sessionEnded(principalId) {

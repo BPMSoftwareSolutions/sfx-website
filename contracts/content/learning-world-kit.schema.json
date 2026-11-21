@@ -1,0 +1,581 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/learning-world-kit/v1.json",
+  "title": "Business-world asset kit",
+  "description": "Reusable physical shapes, joint connections and motion tracks. Each catalog recipe binds only compatible components to construct a distinct object in the shared Spatial rig grammar.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "parts",
+    "joints",
+    "motion",
+    "people",
+    "machines",
+    "components"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/editor/content/learning-world-kit.schema.json"
+    },
+    "parts": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^k-[a-f0-9]{24}$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/part"
+        }
+      }
+    },
+    "joints": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^k-[a-f0-9]{24}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/joint"
+      }
+    },
+    "motion": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^k-[a-f0-9]{24}$"
+      },
+      "additionalProperties": {
+        "$ref": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v2.json#/$defs/rig/properties/actions"
+      }
+    },
+    "people": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/recipe"
+      }
+    },
+    "machines": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/recipe"
+      }
+    },
+    "components": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "original": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "meaning": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "meaning"
+          ]
+        },
+        "questions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clothing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "color": {
+              "type": "string",
+              "minLength": 1
+            },
+            "prop": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fitting": {
+              "type": "string",
+              "minLength": 1
+            },
+            "motion": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "clothing",
+            "color",
+            "prop",
+            "fitting",
+            "motion"
+          ]
+        },
+        "parts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "clothing": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "meaning": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "replace": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "propertyNames": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "pattern": "^k-[a-f0-9]{24}$"
+                    }
+                  }
+                },
+                "required": [
+                  "meaning",
+                  "replace"
+                ]
+              }
+            },
+            "color": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "meaning": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "color": {
+                    "$ref": "https://www.sidefx.io/contracts/generated/learning-spatial-colors.json"
+                  }
+                },
+                "required": [
+                  "meaning",
+                  "color"
+                ]
+              }
+            },
+            "prop": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "meaning": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "replace": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "propertyNames": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "pattern": "^k-[a-f0-9]{24}$"
+                    }
+                  }
+                },
+                "required": [
+                  "meaning",
+                  "replace"
+                ]
+              }
+            },
+            "fitting": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "meaning": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "parts": {
+                    "type": "string",
+                    "pattern": "^k-[a-f0-9]{24}$"
+                  }
+                },
+                "required": [
+                  "meaning",
+                  "parts"
+                ]
+              }
+            },
+            "motion": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "meaning": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "amplitude": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "meaning",
+                  "seconds",
+                  "amplitude"
+                ]
+              }
+            }
+          },
+          "required": [
+            "clothing",
+            "color",
+            "prop",
+            "fitting",
+            "motion"
+          ]
+        },
+        "groups": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "people": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "clothing",
+                      "color",
+                      "prop",
+                      "fitting",
+                      "motion"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                "paint": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "joint": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                    },
+                    "parts": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "parts"
+                  ]
+                }
+              },
+              "required": [
+                "slots",
+                "paint"
+              ]
+            },
+            "machines": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "slots": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "clothing",
+                      "color",
+                      "prop",
+                      "fitting",
+                      "motion"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                "paint": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "joint": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+                    },
+                    "parts": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "parts"
+                  ]
+                }
+              },
+              "required": [
+                "slots",
+                "paint"
+              ]
+            }
+          },
+          "required": [
+            "people",
+            "machines"
+          ]
+        },
+        "mounts": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "required": [
+        "original",
+        "questions",
+        "parts",
+        "groups",
+        "mounts"
+      ]
+    }
+  },
+  "$defs": {
+    "joint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "type",
+        "axis",
+        "at",
+        "min",
+        "max",
+        "home"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v2.json#/$defs/name"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "parent": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v2.json#/$defs/name",
+          "description": "The joint this one rides on. Absent: it rides on the foot."
+        },
+        "type": {
+          "enum": [
+            "revolute",
+            "prismatic"
+          ],
+          "description": "revolute: it turns about its axis, in degrees. prismatic: it slides along its axis, in the object's own units."
+        },
+        "axis": {
+          "enum": [
+            "x",
+            "y",
+            "z",
+            "-x",
+            "-y",
+            "-z"
+          ],
+          "description": "The axis it turns about or slides along, in the object's own coordinates at home. A turn follows the right hand about the axis."
+        },
+        "at": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v2.json#/$defs/vec3",
+          "description": "The pivot, at home, from the middle of the foot."
+        },
+        "min": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "max": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "home": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360,
+          "description": "The value at which the parts stand where they are declared."
+        }
+      }
+    },
+    "recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family",
+        "label",
+        "meaning",
+        "labelHeight",
+        "shell",
+        "assembly",
+        "motion"
+      ],
+      "properties": {
+        "family": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/type/properties/family"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/type/properties/label"
+        },
+        "meaning": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/type/properties/meaning"
+        },
+        "labelHeight": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-objects/v2.json#/$defs/type/properties/labelHeight"
+        },
+        "shell": {
+          "type": "string",
+          "pattern": "^k-[a-f0-9]{24}$"
+        },
+        "assembly": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "joint",
+              "parts"
+            ],
+            "properties": {
+              "joint": {
+                "type": "string",
+                "pattern": "^k-[a-f0-9]{24}$"
+              },
+              "parts": {
+                "type": "string",
+                "pattern": "^k-[a-f0-9]{24}$"
+              }
+            }
+          }
+        },
+        "motion": {
+          "type": "string",
+          "pattern": "^k-[a-f0-9]{24}$"
+        },
+        "tool": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-estate-kinds/v2.json#/$defs/rig/properties/tool"
+        }
+      }
+    },
+    "variantReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "clothing": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "prop": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "fitting": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "motion": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        }
+      },
+      "required": [
+        "base"
+      ]
+    }
+  }
+}

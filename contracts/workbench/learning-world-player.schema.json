@@ -1,0 +1,1052 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-world-player/v1.json",
+  "title": "Captioned Studio scene player",
+  "description": "The resolved, captioned story and its training branches. The floor and geometry have their own contract without the lesson diagram's limits.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "page",
+    "episode",
+    "timeline",
+    "view",
+    "flow",
+    "stage",
+    "words",
+    "cast",
+    "catalog",
+    "actionWords",
+    "noise",
+    "footprints"
+  ],
+  "properties": {
+    "page": {
+      "enum": [
+        "episode",
+        "training"
+      ]
+    },
+    "episode": {
+      "$ref": "#/$defs/episode"
+    },
+    "timeline": {
+      "$ref": "#/$defs/timeline"
+    },
+    "view": {
+      "$ref": "#/$defs/view"
+    },
+    "flow": {
+      "$ref": "#/$defs/flow"
+    },
+    "stage": {
+      "$ref": "#/$defs/stage"
+    },
+    "words": {
+      "$ref": "#/$defs/words"
+    },
+    "cast": {
+      "$ref": "#/$defs/cast"
+    },
+    "catalog": {
+      "type": "object",
+      "required": [
+        "palette",
+        "world",
+        "types",
+        "edges",
+        "controls",
+        "camera"
+      ]
+    },
+    "actionWords": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "noise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clearance",
+        "labelBudget",
+        "label",
+        "labelLift"
+      ],
+      "properties": {
+        "clearance": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/clearance"
+        },
+        "labelBudget": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/labelBudget"
+        },
+        "label": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/label"
+        },
+        "labelLift": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/labelLift"
+        }
+      }
+    },
+    "footprints": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      }
+    }
+  },
+  "$defs": {
+    "episode": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "logline",
+        "scene",
+        "cast",
+        "story",
+        "elements",
+        "dispositions",
+        "beats",
+        "decisions",
+        "simulation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "logline": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scene": {
+          "type": "object",
+          "required": [
+            "diagram",
+            "flow",
+            "marks",
+            "places"
+          ]
+        },
+        "cast": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "character",
+              "home"
+            ],
+            "properties": {
+              "character": {
+                "type": "string",
+                "minLength": 1
+              },
+              "home": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "story": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "condition",
+            "request"
+          ],
+          "properties": {
+            "condition": {
+              "type": "string",
+              "minLength": 1
+            },
+            "request": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "elements": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "says",
+              "from"
+            ],
+            "properties": {
+              "says": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "dispositions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "met",
+            "missed",
+            "open"
+          ],
+          "properties": {
+            "met": {
+              "type": "string",
+              "minLength": 1
+            },
+            "missed": {
+              "type": "string",
+              "minLength": 1
+            },
+            "open": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "beats": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "seconds",
+              "shot",
+              "lines"
+            ]
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "asks",
+              "exercise",
+              "prompt",
+              "chosen",
+              "options"
+            ]
+          }
+        },
+        "simulation": {
+          "type": "object",
+          "required": [
+            "inject",
+            "observe",
+            "baseline",
+            "requests",
+            "clock",
+            "clockDays",
+            "baselineCondition",
+            "rules"
+          ]
+        }
+      }
+    },
+    "timeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "beats",
+        "seconds",
+        "choices"
+      ],
+      "properties": {
+        "beats": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "n",
+              "start",
+              "end",
+              "steps"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "start": {
+                "type": "number"
+              },
+              "end": {
+                "type": "number"
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "edges",
+                    "start",
+                    "end"
+                  ],
+                  "properties": {
+                    "edges": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "start": {
+                      "type": "number"
+                    },
+                    "end": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "skipped": {
+                "const": true
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "seconds": {
+          "type": "number"
+        },
+        "choices": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "diagram",
+        "prefix",
+        "viewBox",
+        "content",
+        "scale",
+        "groups",
+        "nodes",
+        "notes",
+        "edges",
+        "flows"
+      ],
+      "properties": {
+        "diagram": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prefix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "viewBox": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          }
+        },
+        "content": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number"
+          }
+        },
+        "scale": {
+          "type": "number"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "box"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "box": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "group",
+              "box",
+              "object"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "group": {
+                "type": "string",
+                "minLength": 1
+              },
+              "box": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "object": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "node",
+              "label",
+              "box"
+            ],
+            "properties": {
+              "node": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "box": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "from",
+              "to"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "flows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "n",
+              "edges",
+              "steps"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "n",
+        "steps"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "required": [
+        "v",
+        "shots",
+        "moveMs",
+        "walk",
+        "dots",
+        "arrive",
+        "captions",
+        "voice",
+        "places",
+        "cast",
+        "speakers",
+        "reducedMotion",
+        "move",
+        "stroll"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/v"
+        },
+        "shots": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/shots"
+        },
+        "moveMs": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/moveMs"
+        },
+        "walk": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/walk"
+        },
+        "dots": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/dots"
+        },
+        "arrive": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/arrive"
+        },
+        "captions": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/captions"
+        },
+        "voice": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/voice"
+        },
+        "places": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/places"
+        },
+        "cast": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/cast"
+        },
+        "speakers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "reducedMotion": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/reducedMotion"
+        },
+        "move": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/move"
+        },
+        "stroll": {
+          "$ref": "https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json#/properties/stroll"
+        }
+      },
+      "additionalProperties": false
+    },
+    "words": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "cast": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "places",
+        "roles",
+        "characters"
+      ],
+      "properties": {
+        "places": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "about"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "about": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "characters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "id",
+              "name",
+              "role",
+              "object",
+              "place",
+              "about"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "object": {
+                "type": "string",
+                "minLength": 1
+              },
+              "place": {
+                "type": "string",
+                "minLength": 1
+              },
+              "about": {
+                "type": "string",
+                "minLength": 1
+              },
+              "episodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "teaching": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invariant",
+        "promise",
+        "boundaries",
+        "conditions",
+        "proof"
+      ],
+      "properties": {
+        "invariant": {
+          "type": "string",
+          "minLength": 1
+        },
+        "promise": {
+          "type": "string",
+          "minLength": 1
+        },
+        "boundaries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "owner",
+              "input",
+              "evidence",
+              "policy"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "input": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence": {
+                "type": "string",
+                "minLength": 1
+              },
+              "policy": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "boundary",
+              "expected",
+              "observable"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "boundary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expected": {
+                "type": "string",
+                "minLength": 1
+              },
+              "observable": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "proof": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "projection": {
+      "type": "object",
+      "required": [
+        "episode",
+        "timeline",
+        "view",
+        "flow",
+        "stage",
+        "words",
+        "catalog",
+        "cast",
+        "actionWords",
+        "diagram",
+        "noise",
+        "diagramKit",
+        "teaching",
+        "conditions",
+        "footprints",
+        "source"
+      ],
+      "properties": {
+        "episode": {
+          "$ref": "#/$defs/episode"
+        },
+        "timeline": {
+          "$ref": "#/$defs/timeline"
+        },
+        "view": {
+          "$ref": "#/$defs/view"
+        },
+        "flow": {
+          "$ref": "#/$defs/flow"
+        },
+        "stage": {
+          "$ref": "#/$defs/stage"
+        },
+        "words": {
+          "$ref": "#/$defs/words"
+        },
+        "cast": {
+          "$ref": "#/$defs/cast"
+        },
+        "catalog": {
+          "type": "object",
+          "required": [
+            "palette",
+            "world",
+            "types",
+            "edges",
+            "controls",
+            "camera"
+          ]
+        },
+        "actionWords": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "noise": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "clearance",
+            "labelBudget",
+            "label",
+            "labelLift"
+          ],
+          "properties": {
+            "clearance": {
+              "$ref": "https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/clearance"
+            },
+            "labelBudget": {
+              "$ref": "https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/labelBudget"
+            },
+            "label": {
+              "$ref": "https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/label"
+            },
+            "labelLift": {
+              "$ref": "https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/labelLift"
+            }
+          }
+        },
+        "diagram": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-floor/v1.json"
+        },
+        "teaching": {
+          "$ref": "#/$defs/teaching"
+        },
+        "diagramKit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "theme",
+            "metrics"
+          ],
+          "properties": {
+            "theme": {
+              "type": "object",
+              "required": [
+                "node",
+                "auto",
+                "page",
+                "motion"
+              ]
+            },
+            "metrics": {
+              "type": "object"
+            }
+          }
+        },
+        "conditions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "id",
+              "condition",
+              "observable"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "condition": {
+                "type": "string"
+              },
+              "observable": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "footprints": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "source": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-artifact/v1.json#/properties/source"
+        }
+      }
+    }
+  }
+}

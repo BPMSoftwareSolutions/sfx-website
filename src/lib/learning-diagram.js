@@ -36,7 +36,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const num = (n) => String(Math.round(n * 100) / 100);
 
 /** A run of text's advance width in px, from the recorded metrics. */
-function textWidth(metrics, text, size, weight = 400, italic = false, letterSpacing = 0) {
+export function textWidth(metrics, text, size, weight = 400, italic = false, letterSpacing = 0) {
   const table = metrics.faces[`${weight}${italic ? 'i' : ''}`] ?? metrics.faces[String(weight)] ?? metrics.faces['400'];
   let units = 0;
   for (const ch of text) units += table[ch] ?? table.n ?? 560;
@@ -292,7 +292,7 @@ function layoutGrid(spec, kit) {
   };
   const reach = (n) => Math.max(T.group.padSide[n.group.size], noteWidth(n) / 2 - colW[n.col] / 2 + A.noteInset);
   const gapAfter = (c) => {
-    let gap = T.node.sizes[size].gap;
+    let gap = Math.max(T.node.sizes[size].gap, A.floorColumns?.[c] ?? 0);
     for (let r = 0; r < nRows; r++) {
       const l = list.find((n) => n.row === r && n.col === c);
       const q = list.find((n) => n.row === r && n.col === c + 1);
@@ -335,7 +335,7 @@ function layoutGrid(spec, kit) {
       const rb = nodes.get(e.to).row;
       return Math.min(ra, rb) === r && Math.max(ra, rb) === r + 1;
     });
-    let channel = A.tierGap;
+    let channel = Math.max(A.tierGap, A.floorRows?.[r] ?? 0);
     if (between.some((e) => e.label && kindOf(e) === 'drop')) channel = Math.max(channel, EL.height + 2 * A.labelMargin + GL.height / 2 + A.labelLift);
     if (between.some((e) => kindOf(e) === 'elbow')) channel = Math.max(channel, A.elbowChannel);
     y = groupBottom + channel;

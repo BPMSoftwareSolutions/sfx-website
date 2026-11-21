@@ -1,0 +1,20 @@
+{
+  "$schema": "../editor/ui/hooks.schema.json",
+  "script": "public/js/learning-world-stage.js",
+  "selectors": [
+    {"selector":"[data-bw-label]","purpose":"An object’s button in the reserved shot rail."},
+    {"selector":"button, a, input, textarea","purpose":"Interactive elements retain their own pointer controls."}
+  ],
+  "toggledClasses": [],
+  "checkedClasses": [],
+  "readAttributes": [],
+  "setAttributes": [
+    {"attribute":"hidden","purpose":"Shows the active rail label or flow dot and hides the others."}
+  ],
+  "customProperties": [
+    {"name":"--bw-pill-font","purpose":"The reserved rail label’s font size from the scene noise policy."},
+    {"name":"--bw-pill-line","purpose":"The reserved rail label’s line height, matching its measurement."},
+    {"name":"--bw-pill-weight","purpose":"The reserved rail label’s font weight, matching its measurement."},
+    {"name":"--bw-pill-width","purpose":"The reserved rail label’s width allowance."}
+  ]
+}

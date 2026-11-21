@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json",
+  "title": "The business world: shared definitions",
+  "description": "World identifiers, provenance-aware text, story times and coordinate types.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 48
+    },
+    "authored": {
+      "type": "object",
+      "description": "Copy this design writes. Listed on the review page for the owner to confirm; it states nothing the lesson does not.",
+      "required": [
+        "authored"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "authored": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "pointer": {
+      "type": "object",
+      "description": "Words that already exist in a content file, named by JSON pointer and drawn as they are. The pointer must reach a string.",
+      "required": [
+        "from",
+        "pointer"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^src/content/[a-z0-9/_-]+\\.json$"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^(/[^/]+)+$"
+        }
+      }
+    },
+    "quote": {
+      "type": "object",
+      "required": [
+        "from",
+        "quote"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "enum": [
+            "design-discussion.md",
+            "description"
+          ]
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "composed": {
+      "type": "object",
+      "required": [
+        "composed",
+        "run"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "composed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "run": {
+          "type": "string",
+          "pattern": "^[0-9a-f][0-9a-f-]{7,63}$"
+        }
+      }
+    },
+    "text": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/authored"
+        },
+        {
+          "$ref": "#/$defs/pointer"
+        },
+        {
+          "$ref": "#/$defs/quote"
+        },
+        {
+          "$ref": "#/$defs/composed"
+        }
+      ]
+    },
+    "clock": {
+      "type": "string",
+      "description": "A time on the story's week, day then 24-hour time. Story time, never a measurement.",
+      "pattern": "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([01][0-9]|2[0-3]):[0-5][0-9]$"
+    },
+    "vec2": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": -10,
+        "maximum": 10
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "seconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 600
+    },
+    "unit": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}

@@ -73,6 +73,8 @@ import { AUTHOR_INTENTS, AUTHOR_TYPED, createAuthorAdmin, isAuthorRoute } from '
 import { DECLARE_INTENTS, DECLARE_TYPED, createDeclareAdmin, isDeclareRoute } from './declare-admin.js';
 import { createLearningAdmin, isLearningRoute } from './learning-admin.js';
 import { createSceneBuilder } from './scene-builder.js';
+import { sceneAdmissionsSince } from './scene-compositions.js';
+import { createSceneArtifacts } from './scene-artifacts.js';
 import { validate as validateIncidentState } from '../../generated/validators/workbench-incident-state.js';
 import { createConditions } from './conditions.js';
 import { createRehearsals } from './rehearsals.js';
@@ -260,7 +262,9 @@ export function createWorkbenchAdmin(deps) {
   // The Capability Composer (docs/capability-composer-plan.md): the person's compositions, handed reads only (CC1).
   const compositions = createCompositions({ store, declarations, policy: policy.compose, logger, now });
   // A promotion prepared from a composition is admitted only while its candidate is the one the request carries.
-  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, invocations, meaningOf: declarations.meaning, answersOf, advisories, results, retained, policy, logger, now, approvalGuard: (principalId, conversationId, turnId) => compositions.approvalCurrent(principalId, conversationId, turnId) });
+  const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, invocations, meaningOf: declarations.meaning, answersOf, advisories, results, retained, policy, logger, now, approvalGuard: (principalId, conversationId, turnId) => compositions.approvalCurrent(principalId, conversationId, turnId),
+    // The Scene Builder's admissions count into the same hourly bound as the person's turns (W7).
+    otherAdmissions: (principalId, since) => sceneAdmissionsSince(store, principalId, since) });
   // The health track (shared edit): the kept evaluations' store, and the published outcome views its records are drawn
   // through (RD5); both modules still hold read functions only (X2).
   const conditions = createConditions({ captures, store, published: lifecycle.published, policy, logger, now });
@@ -328,6 +332,8 @@ export function createWorkbenchAdmin(deps) {
     notFound: (req, res, url) => renderer.notFound(req, res, url),
   });
   const sceneBuilder = createSceneBuilder({
+    store, artifacts: createSceneArtifacts({ store }), now, logger, modules: deps.learningModules, catalog: deps.learningCatalog,
+    limits: policy.limits, admissionsInLastHour: service.admissionsInLastHour,
     paths, service, invocations, runs, pollSeconds: policy.pollSeconds,
     redirect: (res, path) => http.redirect(res, 303, path),
     renderPage: (req, res, url, viewer, page, data, status) => render(req, res, url, viewer, 'learning-scene-builder', data, { page, status }),
@@ -1159,6 +1165,7 @@ export function createWorkbenchAdmin(deps) {
      */
     sessionEnded(principalId) {
       service.sessionEnded(principalId);
+      sceneBuilder.sessionEnded(principalId);
     },
 
     /** @param {Req} req @param {Res} res @param {URL} url */

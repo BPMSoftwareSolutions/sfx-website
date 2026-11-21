@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/policy/learning-scene-pattern/v1.json",
+  "title": "A Scene Builder pattern",
+  "description": "A scene shape System One can choose: a Learning Studio diagram whose cards are roles, the lesson told around it, and for each role the card text and object kind drawn when the description does not name it. The consumer fills each role from System One's typed answers and lints the result; with every default the pattern lints clean (check-patterns.mjs), so the scene always can.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "criterion",
+    "roles",
+    "graph",
+    "lesson"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../../contracts/editor/policy/learning-scene-pattern.schema.json"
+    },
+    "id": {
+      "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/$defs/slug"
+    },
+    "criterion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "What the pattern is, as the option System One weighs when it chooses a pattern."
+    },
+    "roles": {
+      "type": "object",
+      "minProperties": 3,
+      "maxProperties": 9,
+      "propertyNames": {
+        "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/$defs/slug"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "default",
+          "kind"
+        ],
+        "properties": {
+          "default": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24,
+            "pattern": "^[a-z0-9][^\\s]*(?: [^\\s]+)*$",
+            "description": "The card's text when the description does not name the role, as a lower-case noun phrase that reads after 'the'."
+          },
+          "kind": {
+            "$ref": "https://www.sidefx.io/contracts/generated/learning-object-types.json",
+            "description": "The object drawn when System One's answer gives none."
+          }
+        }
+      }
+    },
+    "graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "groups",
+        "nodes",
+        "edges",
+        "flows"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/template"
+        },
+        "subtitle": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/properties/subtitle"
+        },
+        "groups": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/properties/groups"
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 9,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "icon",
+              "at"
+            ],
+            "description": "A card: its id is the role it draws, and its text is that role's.",
+            "properties": {
+              "id": {
+                "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/$defs/slug"
+              },
+              "icon": {
+                "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/$defs/icon"
+              },
+              "tone": {
+                "enum": [
+                  "violet"
+                ],
+                "description": "Where state is kept."
+              },
+              "at": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "edges": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/properties/edges"
+        },
+        "notes": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/properties/notes"
+        },
+        "flows": {
+          "$ref": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json#/properties/flows"
+        }
+      }
+    },
+    "lesson": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invariant",
+        "stages",
+        "assumptions",
+        "evidenceQuestion"
+      ],
+      "properties": {
+        "invariant": {
+          "$ref": "#/$defs/template"
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/template"
+          },
+          "description": "The six stages' text, in the Learning Studio standard's order (content/workbench-learning standard.sequence)."
+        },
+        "assumptions": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/template"
+          }
+        },
+        "evidenceQuestion": {
+          "$ref": "#/$defs/template"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "template": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "description": "Text with {role} where the role's words go, or {Role} (its first letter upper-case) at the start of a sentence; the role must be one of the pattern's (check-patterns.mjs)."
+    }
+  }
+}

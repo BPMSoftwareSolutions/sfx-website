@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/learning-world-editions/v1.json",
+  "title": "The business world: the editions of an episode",
+  "description": "The same story in the six editions of the owner's brief, plus the studio's own telling. Every edition says what it is (its truth: a teaching example, live, retained, simulated or practice) on every page it draws, and its state for this episode: drawn, or not bound when nothing it needs exists yet (then it draws that absence truthfully). A mock and a live record never share one label.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "v",
+    "home",
+    "editions",
+    "truths"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "truth": {
+      "enum": [
+        "teaching-example",
+        "live",
+        "retained",
+        "simulated",
+        "practice"
+      ]
+    },
+    "page": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*\\.html$"
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/editor/content/learning-world-editions.schema.json"
+    },
+    "v": {
+      "const": 1
+    },
+    "home": {
+      "type": "object",
+      "required": [
+        "page",
+        "name",
+        "experience",
+        "truth"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "$ref": "#/$defs/page"
+        },
+        "name": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"
+        },
+        "experience": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"
+        },
+        "truth": {
+          "$ref": "#/$defs/truth"
+        }
+      }
+    },
+    "editions": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "page",
+          "name",
+          "experience",
+          "truth",
+          "state",
+          "draws"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "enum": [
+              "live",
+              "playback",
+              "simulation",
+              "training",
+              "youtube",
+              "tabletop"
+            ]
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "name": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/quote"
+          },
+          "experience": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/quote"
+          },
+          "truth": {
+            "$ref": "#/$defs/truth"
+          },
+          "state": {
+            "enum": [
+              "drawn",
+              "not-bound",
+              "not-run"
+            ]
+          },
+          "draws": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "truths": {
+      "type": "object",
+      "required": [
+        "teaching-example",
+        "live",
+        "retained",
+        "simulated",
+        "practice"
+      ],
+      "propertyNames": {
+        "$ref": "#/$defs/truth"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "label",
+          "says"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"
+          },
+          "says": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"
+          }
+        }
+      }
+    }
+  }
+}

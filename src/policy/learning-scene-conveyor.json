@@ -1,0 +1,54 @@
+{
+  "$schema": "../../contracts/editor/policy/learning-scene-conveyor.schema.json",
+  "capability": "ask-system-one",
+  "namespace": "sidefx:capabilities",
+  "model": "jev-latest",
+  "ask": "Which kind of scene does this description ask for?",
+  "grammars": {
+    "pattern": "A teaching diagram of one behavior between a few parts: a race, a retry, a request and its reply, a pipeline or a fan-out, drawn in Flat and Spatial.",
+    "estate": "A capability estate: capabilities with operations, ports and bindings, verification, held or blocked dependencies and publication into the estate.",
+    "world": "A living business: people, machines and systems in places, a story with movement, a disruption and a decision with consequences, and measurable outcomes on a dashboard."
+  },
+  "typingInput": "system-one-request.v1",
+  "modelInput": "model-ask-request.v1",
+  "wait": 150,
+  "noAnswerAttempts": 3,
+  "repeatedFindings": 3,
+  "repair": "The harness checked the answer and found the following. Return a complete object with every finding repaired. Keep what already holds. If the contract provides a declined list and a finding cannot be expressed in the plan, name it there with the actual reason.",
+  "modelEvidence": {
+    "normalizedText": "/normalizedResponse/text",
+    "rawText": "/response/text"
+  },
+  "systemOneAnswered": "ANSWERED",
+  "conversation": {
+    "maxBytes": 160000,
+    "earlier": "These findings came from earlier answers. Continue to honor the findings that still apply."
+  },
+  "words": {
+    "withBrief": "{context}\n\nDirector’s brief:\n{brief}",
+    "withPlan": "{context}\n\nPlan:\n{plan}",
+    "person": "{name} (id {id}), {role}, at the {place}",
+    "typedFinding": "System One question {key}: {problem}",
+    "expectedChoice": "expected one of its declared choices.",
+    "expectedNumber": "expected a number from 0 to 1.",
+    "noQuestions": "No typing questions were produced.",
+    "noLesson": "The lesson the world questions declare could not be read.",
+    "contract": "{subject} at {path} {message}{correction}.",
+    "correction": ": {value}",
+    "parse": "Return one complete JSON object. The parse failed with: {message}",
+    "notObject": "Return one JSON object.",
+    "window": "The approved model request cannot carry the task, the complete latest answer and the findings.",
+    "subjects": {
+      "brief": "Director’s brief",
+      "plan": "World plan",
+      "review": "Fidelity findings",
+      "estatePlan": "Estate plan",
+      "pattern": "Teaching scene",
+      "answer": "System One answer",
+      "estateScene": "Assembled estate scene",
+      "estateScreen": "Assembled estate screen",
+      "estatePlayback": "Estate playback",
+      "patternPlayback": "Pattern playback"
+    }
+  }
+}

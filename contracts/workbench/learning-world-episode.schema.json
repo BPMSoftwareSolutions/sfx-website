@@ -1,0 +1,1171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-world-episode/v1.json",
+  "title": "The business world: an episode",
+  "description": "One simulated business-world episode from an approved composition, bound to the Learning Studio lesson that grounds its rules and evidence.",
+  "type": "object",
+  "required": [
+    "v",
+    "id",
+    "title",
+    "logline",
+    "label",
+    "teaches",
+    "scene",
+    "cast",
+    "story",
+    "elements",
+    "dispositions",
+    "conditions",
+    "beats",
+    "cards",
+    "decisions",
+    "simulation",
+    "playback"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+    },
+    "text": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"
+    },
+    "texts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+      }
+    },
+    "element": {
+      "type": "object",
+      "description": "says: what this element is in the story. from: the lesson's words it rests on, drawn beside it.",
+      "required": [
+        "says",
+        "from"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "says": {
+          "$ref": "#/$defs/text"
+        },
+        "from": {
+          "$ref": "#/$defs/texts"
+        }
+      }
+    },
+    "frame": {
+      "description": "What the shot frames: node and cast ids (a cast member where its mark puts it at the beat's end), every part of the scene, or the parts of the flow step the dot is on.",
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        {
+          "enum": [
+            "all",
+            "step"
+          ]
+        }
+      ]
+    },
+    "option": {
+      "type": "object",
+      "required": [
+        "id",
+        "says",
+        "holds",
+        "because",
+        "shows"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "says": {
+          "$ref": "#/$defs/text"
+        },
+        "holds": {
+          "type": "boolean"
+        },
+        "because": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+        },
+        "shows": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+        },
+        "plays": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "flow": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          ],
+          "description": "The flow or flows the path this option takes plays, when they are not the scene's."
+        },
+        "condition": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "description": "One answer to a decision. plays: the beats that play only when this option is chosen (the story's own when it is the decision's chosen, the learner's in training): a branch of the story, after the beat that asks. flow: the diagram flow those beats play, when it is not the scene's. condition: the declared condition this choice puts in force for every record from then on (none, or one the simulation injects)."
+    }
+  },
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "title": {
+      "$ref": "#/$defs/text"
+    },
+    "logline": {
+      "$ref": "#/$defs/text"
+    },
+    "label": {
+      "$ref": "#/$defs/text"
+    },
+    "teaches": {
+      "type": "object",
+      "required": [
+        "course",
+        "module",
+        "lesson",
+        "brief",
+        "title",
+        "question"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "course": {
+          "$ref": "#/$defs/id"
+        },
+        "module": {
+          "type": "string",
+          "pattern": "^(?:[A-Z])?[0-9]{2}$"
+        },
+        "lesson": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "brief": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "title": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+        },
+        "question": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+        }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "description": "The stage: the lesson's orchestrated diagram (as this design proposes to revise it) and the flow the story plays, the places that dress its cells and the marks the cast stands on.",
+      "required": [
+        "diagram",
+        "flow",
+        "places",
+        "marks"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "diagram": {
+          "$ref": "#/$defs/id"
+        },
+        "flow": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          ],
+          "description": "The flow of the proposed diagram the story's beats play, or the flows they play one after another when the story moves more information than one flow holds (a Learning Studio flow passes each edge once, twelve at most)."
+        },
+        "places": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": [
+              "place",
+              "nodes"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "place": {
+                "$ref": "#/$defs/id"
+              },
+              "nodes": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 64,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          }
+        },
+        "marks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "node",
+              "offset",
+              "facing"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "node": {
+                "$ref": "#/$defs/id"
+              },
+              "offset": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/vec2"
+              },
+              "facing": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
+            }
+          }
+        },
+        "does": {
+          "type": "object",
+          "description": "What each node of the scene is responsible for, in a sentence: the inspector says it when the node is picked.",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "carries": {
+          "type": "object",
+          "description": "What each edge of the scene carries, in a few words: the inspector says it beside the part on the other end.",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "cast": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "description": "A character on stage. plays: the diagram node this character is (the node keeps its identity; the character is drawn in its place). home: the mark they start on.",
+        "required": [
+          "character",
+          "home"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "character": {
+            "$ref": "#/$defs/id"
+          },
+          "plays": {
+            "$ref": "#/$defs/id"
+          },
+          "home": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "story": {
+      "type": "object",
+      "description": "What the told story assumes: the declared condition in force (one of simulation.inject) and the request it follows. Every beat's record is what the simulation judges for that request at the beat's story time.",
+      "required": [
+        "condition",
+        "request"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "$ref": "#/$defs/id"
+        },
+        "request": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "elements": {
+      "type": "object",
+      "required": [
+        "person",
+        "objective",
+        "obligation",
+        "complication",
+        "decision",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "person": {
+          "$ref": "#/$defs/element"
+        },
+        "objective": {
+          "$ref": "#/$defs/element"
+        },
+        "obligation": {
+          "$ref": "#/$defs/element"
+        },
+        "complication": {
+          "$ref": "#/$defs/element"
+        },
+        "decision": {
+          "$ref": "#/$defs/element"
+        },
+        "evidence": {
+          "$ref": "#/$defs/element"
+        }
+      }
+    },
+    "dispositions": {
+      "type": "object",
+      "required": [
+        "met",
+        "missed",
+        "open"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "met": {
+          "$ref": "#/$defs/text"
+        },
+        "missed": {
+          "$ref": "#/$defs/text"
+        },
+        "open": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "conditions": {
+      "type": "object",
+      "description": "Where the lesson declares its laboratory conditions (an array of {id, condition, observable, …}) and which of them this episode draws.",
+      "required": [
+        "from",
+        "pointer",
+        "shown"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^src/content/[a-z0-9/_-]+\\.json$"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^(/[^/]+)+$"
+        },
+        "shown": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "description": "One beat of the story, timed in seconds from its start. steps: the flow steps it plays, in order, starting at `at`, each a step of edges that set out together. blocking: the mark each cast member ends the beat on; a change is walked, starting at walkAt. actions: a cast member's own movement (an action of its rig) at a time. lines: what is said, and when. record: the followed request's disposition at the beat's end. card: the card the beat shows. decisions: the decisions the Interactive training edition stops for here.",
+        "required": [
+          "id",
+          "title",
+          "teaches",
+          "seconds",
+          "shot",
+          "lines",
+          "sound"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "title": {
+            "$ref": "#/$defs/text"
+          },
+          "teaches": {
+            "enum": [
+              "invariant",
+              "promise",
+              "contract",
+              "composition",
+              "evidence",
+              "realization",
+              "evolution"
+            ]
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 3,
+            "maximum": 60
+          },
+          "clock": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"
+          },
+          "steps": {
+            "type": "object",
+            "required": [
+              "at",
+              "edges"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "at": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"
+              },
+              "edges": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 12,
+                "items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 12,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  }
+                }
+              }
+            }
+          },
+          "blocking": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "$ref": "#/$defs/id"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "walkAt": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"
+          },
+          "actions": {
+            "type": "array",
+            "maxItems": 48,
+            "items": {
+              "type": "object",
+              "required": [
+                "who",
+                "action",
+                "at"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "who": {
+                  "$ref": "#/$defs/id"
+                },
+                "action": {
+                  "$ref": "#/$defs/id"
+                },
+                "at": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"
+                }
+              }
+            }
+          },
+          "shot": {
+            "type": "object",
+            "required": [
+              "frame",
+              "view"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "frame": {
+                "$ref": "#/$defs/frame"
+              },
+              "view": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          },
+          "lines": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "required": [
+                "speaker",
+                "at",
+                "text"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "speaker": {
+                  "$ref": "#/$defs/id"
+                },
+                "at": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"
+                },
+                "text": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          },
+          "sound": {
+            "type": "object",
+            "required": [
+              "intensity"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "intensity": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/unit"
+              },
+              "cues": {
+                "type": "array",
+                "maxItems": 6,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "cue",
+                    "at"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "cue": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "at": {
+                      "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "conditions": {
+            "type": "array",
+            "maxItems": 8,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "record": {
+            "enum": [
+              "open",
+              "met",
+              "missed"
+            ]
+          },
+          "card": {
+            "enum": [
+              "sli",
+              "debrief"
+            ]
+          },
+          "decisions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "tally": {
+            "type": "object",
+            "description": "How many of the population stand at each stage as this beat plays (population.stages ids). The dashboard keeps the last tally of the beats played so far.",
+            "minProperties": 1,
+            "propertyNames": {
+              "$ref": "#/$defs/id"
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          },
+          "measured": {
+            "type": "object",
+            "description": "The population's measures as this beat plays, by measure id (population.measures), where they change. The dashboard keeps each measure's last value of the beats played so far.",
+            "minProperties": 1,
+            "propertyNames": {
+              "$ref": "#/$defs/id"
+            },
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          },
+          "journeys": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "$ref": "#/$defs/id"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "mark",
+                  "at"
+                ],
+                "properties": {
+                  "mark": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "at": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/seconds"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cards": {
+      "type": "object",
+      "required": [
+        "sli",
+        "debrief"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sli": {
+          "type": "object",
+          "required": [
+            "title",
+            "top",
+            "bottom",
+            "policy",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "top": {
+              "$ref": "#/$defs/text"
+            },
+            "bottom": {
+              "$ref": "#/$defs/text"
+            },
+            "policy": {
+              "$ref": "#/$defs/text"
+            },
+            "from": {
+              "$ref": "#/$defs/texts"
+            }
+          }
+        },
+        "debrief": {
+          "type": "object",
+          "required": [
+            "title",
+            "demonstrate",
+            "proof",
+            "next"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "demonstrate": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+            },
+            "proof": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "text"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+                  },
+                  "text": {
+                    "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+                  }
+                }
+              }
+            },
+            "next": {
+              "type": "object",
+              "required": [
+                "lesson",
+                "title",
+                "says"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "lesson": {
+                  "type": "string",
+                  "pattern": "^[A-Z][0-9]{2}\\.[0-9]+$"
+                },
+                "title": {
+                  "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+                },
+                "says": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "description": "A decision the character can legitimately make, from one of the lesson's exercises. Exactly one option holds. chosen: the option the story's character takes, so the story plays that option's beats; required when an option plays beats of its own.",
+        "required": [
+          "id",
+          "asks",
+          "exercise",
+          "prompt",
+          "options"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "asks": {
+            "$ref": "#/$defs/text"
+          },
+          "exercise": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+          },
+          "prompt": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+          },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/$defs/option"
+            }
+          },
+          "chosen": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "simulation": {
+      "type": "object",
+      "description": "What the Simulation edition can inject and observe, every one a condition the lesson declares, and the synthetic requests it judges (scripts/simulate.js). reconciled: when reconciliation establishes each request's result without an injected condition (none) and with each one; null when it does not within the simulated week. Every value here is simulated.",
+      "required": [
+        "inject",
+        "observe",
+        "baseline",
+        "requests",
+        "clock",
+        "rules",
+        "clockDays",
+        "baselineCondition"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "inject": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "observe": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "baseline": {
+          "$ref": "#/$defs/text"
+        },
+        "requests": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 24,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "admitted",
+              "received",
+              "deadline",
+              "reconciled",
+              "resultsByOption"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "$ref": "#/$defs/text"
+              },
+              "admitted": {
+                "enum": [
+                  "accepted",
+                  "refused"
+                ]
+              },
+              "received": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"
+              },
+              "deadline": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"
+              },
+              "reconciled": {
+                "type": "object",
+                "required": [
+                  "none"
+                ],
+                "propertyNames": {
+                  "$ref": "#/$defs/id"
+                },
+                "additionalProperties": {
+                  "oneOf": [
+                    {
+                      "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "resultsByOption": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "#/$defs/id"
+                },
+                "additionalProperties": {
+                  "oneOf": [
+                    {
+                      "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "clock": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 24,
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"
+          }
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "state",
+              "minimum",
+              "scope"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "open",
+                  "missed",
+                  "met",
+                  "refused"
+                ]
+              },
+              "minimum": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "scope": {
+                "enum": [
+                  "injected",
+                  "always"
+                ]
+              }
+            }
+          }
+        },
+        "clockDays": {
+          "const": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri",
+            "Sat",
+            "Sun"
+          ]
+        },
+        "baselineCondition": {
+          "const": "none"
+        }
+      }
+    },
+    "playback": {
+      "type": "object",
+      "description": "What each kind of retained event lights on the flow when the Playback edition replays a run: the steps of edges it plays, in order.",
+      "required": [
+        "kinds"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kinds": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "received",
+              "refused",
+              "accepted",
+              "acknowledged",
+              "reconciled",
+              "judged"
+            ]
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        }
+      }
+    },
+    "population": {
+      "type": "object",
+      "description": "The population the story plays out over, when it is more than the requests the simulation follows (100 orders, say): how many there are, what one is called and the stages each one passes, counted beat by beat (beats[].tally). accepted names the stage that counts acceptance and fulfilled the one that counts the authoritative result; exception stages count the ones that left the path. The dashboard draws the tally as of the beat playing, beside the followed requests' own records.",
+      "required": [
+        "size",
+        "label",
+        "stages"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "size": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 100000
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "kind"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "$ref": "#/$defs/text"
+              },
+              "kind": {
+                "enum": [
+                  "accepted",
+                  "progress",
+                  "fulfilled",
+                  "exception"
+                ]
+              }
+            }
+          }
+        },
+        "measures": {
+          "type": "array",
+          "maxItems": 12,
+          "description": "What the dashboard shows that is not a count of a stage (inventory accuracy, processing time), each with its unit; beats[].measured gives their values as the story plays.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "$ref": "#/$defs/text"
+              },
+              "unit": {
+                "enum": [
+                  "percent",
+                  "minutes",
+                  "hours",
+                  "count"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "words": {
+      "type": "object",
+      "description": "Words this episode says in place of the world's (data/words.json), group then key: its role in training, what it calls a request. Any key the world has; nothing else.",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-zA-Z0-9]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": {
+          "pattern": "^[a-z][a-zA-Z0-9]*$"
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "draws": {
+      "type": "object",
+      "description": "What an edition draws for this episode, in place of data/editions.json's, by edition id.",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "machines": {
+      "type": "array",
+      "maxItems": 96,
+      "description": "The world's machines and equipment that stand in the story without being nodes of the lesson's diagram (a robot, a forklift, a truck, a parcel, a shelf rack, a conveyor): each is one of the world types (data/objects/world/), named on stage as a character is and starting on a mark. The beats move one as they move a cast member (blocking, walkAt), and it plays its type's move action (stage.move) while it travels; their actions play its rig's others.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "name",
+          "home"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "object": {
+            "$ref": "#/$defs/id"
+          },
+          "name": {
+            "$ref": "#/$defs/text"
+          },
+          "home": {
+            "$ref": "#/$defs/id"
+          },
+          "does": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    }
+  }
+}

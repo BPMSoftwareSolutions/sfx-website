@@ -104,15 +104,198 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v2.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v3.json",
           "enforcedBy": [
-            "observed"
+            "observed",
+            "runtime-validator"
           ]
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json",
           "enforcedBy": [
             "observed"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/learning-world-broadcast/v1.json",
+          "enforcedBy": [
+            "manifest-source",
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/learning-world-cast/v1.json",
+          "enforcedBy": [
+            "manifest-source",
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/learning-world-editions/v1.json",
+          "enforcedBy": [
+            "manifest-source",
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/learning-world-film/v1.json",
+          "enforcedBy": [
+            "manifest-source",
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/learning-world-kit/v1.json",
+          "enforcedBy": [
+            "manifest-source",
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/learning-world-words/v1.json",
+          "enforcedBy": [
+            "manifest-source",
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json",
+          "enforcedBy": [
+            "manifest-source",
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json",
+          "enforcedBy": [
+            "manifest-source",
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/learning-scene-conveyor/v1.json",
+          "enforcedBy": [
+            "manifest-source",
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/learning-scene-world-questions/v1.json",
+          "enforcedBy": [
+            "manifest-source",
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/learning-scene-estate-questions/v1.json",
+          "enforcedBy": [
+            "manifest-source",
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/learning-scene-roles/v1.json",
+          "enforcedBy": [
+            "manifest-source",
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/learning-scene-pattern/v1.json",
+          "enforcedBy": [
+            "manifest-source",
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/scene-conveyor/world-brief/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/scene-conveyor/world-plan/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/scene-conveyor/world-review/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/scene-conveyor/system-one-answer/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-plan/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-screen/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/scene-composition/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/scene-model-call/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/learning-scene-artifact/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/learning-world-artifact/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-playback/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/learning-world-player/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
           ]
         }
       ]
@@ -276,6 +459,12 @@
             "runtime-validator",
             "observed"
           ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/query/scene-builder/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
         }
       ]
     },
@@ -306,7 +495,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v43.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v44.json",
           "enforcedBy": [
             "observed"
           ]
@@ -808,7 +997,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/storage/v2.json",
+          "schema": "https://www.sidefx.io/contracts/policy/storage/v3.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -896,7 +1085,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/storage/v2.json",
+          "schema": "https://www.sidefx.io/contracts/policy/storage/v3.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -1165,7 +1354,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene-builder/v1.json",
+          "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene-builder/v2.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
@@ -1306,10 +1495,10 @@
       "id": "ui-hooks",
       "from": "server",
       "to": "client-script",
-      "carries": "The classes and DOM hooks rendered markup, the stylesheets and public/js/site.js share",
+      "carries": "The classes and DOM hooks shared by server-rendered markup, stylesheets and client scripts",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/ui/hooks/v7.json",
+          "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
           "enforcedBy": [
             "manifest-source",
             "editor-bundle"
@@ -1396,7 +1585,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/storage/v2.json",
+          "schema": "https://www.sidefx.io/contracts/policy/storage/v3.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -1623,7 +1812,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/input/learning-scene/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/input/learning-scene/v2.json",
           "enforcedBy": [
             "runtime-validator"
           ]

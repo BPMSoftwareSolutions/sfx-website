@@ -251,6 +251,14 @@ export async function buildGenerated() {
   files.set(path.join(ROOT, 'src/generated/learning-scene-response-schema.js'),
     `// ${GENERATED_BANNER}\n// Source schema: ${sceneCandidateId}\nexport const responseSchema = ${JSON.stringify(responseSchema, null, 2)};\n`);
 
+  const responseSchemas = Object.fromEntries(['world-brief', 'world-plan', 'world-review', 'estate-plan'].map((station) => {
+    const id = ID_BASE + 'workbench/scene-conveyor/' + station + '/v1.json';
+    const { $schema, $comment, ...shape } = bundleSchema(id, byId);
+    return [station, shape];
+  }));
+  files.set(path.join(ROOT, 'src/generated/scene-conveyor-response-schemas.js'),
+    '// ' + GENERATED_BANNER + '\nexport const responseSchemas = ' + JSON.stringify(responseSchemas, null, 2) + ';\n');
+
   // Published contracts (manifest `published`): a self-contained bundle served from public/ at the contract's
   // own $id URL, so anyone can validate their own data against it, e.g. the Observational Lens record format.
   for (const id of manifest.published ?? []) {

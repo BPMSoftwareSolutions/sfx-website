@@ -1,0 +1,674 @@
+{
+  "$schema": "../../contracts/editor/content/learning-world-words.schema.json",
+  "v": 1,
+  "words": {
+    "elements": {
+      "person": {
+        "from": "design-discussion.md",
+        "quote": "A person"
+      },
+      "personAsks": {
+        "from": "design-discussion.md",
+        "quote": "Who are we following?"
+      },
+      "objective": {
+        "from": "design-discussion.md",
+        "quote": "An objective"
+      },
+      "objectiveAsks": {
+        "from": "design-discussion.md",
+        "quote": "What are they trying to accomplish for someone?"
+      },
+      "obligation": {
+        "from": "design-discussion.md",
+        "quote": "An obligation"
+      },
+      "obligationAsks": {
+        "from": "design-discussion.md",
+        "quote": "What must the business actually deliver?"
+      },
+      "complication": {
+        "from": "design-discussion.md",
+        "quote": "A complication"
+      },
+      "complicationAsks": {
+        "from": "design-discussion.md",
+        "quote": "What makes the outcome uncertain or difficult?"
+      },
+      "decision": {
+        "from": "design-discussion.md",
+        "quote": "A decision"
+      },
+      "decisionAsks": {
+        "from": "design-discussion.md",
+        "quote": "What can the character legitimately do next?"
+      },
+      "evidence": {
+        "from": "design-discussion.md",
+        "quote": "Evidence"
+      },
+      "evidenceAsks": {
+        "from": "design-discussion.md",
+        "quote": "What establishes what happened?"
+      },
+      "heading": {
+        "authored": "The six parts of this story"
+      },
+      "fromLesson": {
+        "authored": "From the lesson"
+      }
+    },
+    "spatial": {
+      "presentation": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/presentation"
+      },
+      "flat": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/flat"
+      },
+      "spatial": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/spatial"
+      },
+      "scene": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/scene"
+      },
+      "camera": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/camera"
+      },
+      "top": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/top"
+      },
+      "tilted": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/tilted"
+      },
+      "zoomOut": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/zoomOut"
+      },
+      "zoomIn": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/zoomIn"
+      },
+      "fit": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/fit"
+      },
+      "expand": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/expand"
+      },
+      "collapse": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/collapse"
+      },
+      "hint": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/hint"
+      },
+      "hintTouch": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/hintTouch"
+      },
+      "play": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/play"
+      },
+      "pause": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/pause"
+      },
+      "previous": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/previous"
+      },
+      "next": {
+        "from": "src/content/workbench-learning.json",
+        "pointer": "/diagram/spatial/next"
+      }
+    },
+    "player": {
+      "controls": {
+        "authored": "Episode"
+      },
+      "restart": {
+        "authored": "Restart"
+      },
+      "captions": {
+        "authored": "Captions"
+      },
+      "voice": {
+        "authored": "Voice"
+      },
+      "sound": {
+        "authored": "Sound"
+      },
+      "beatOf": {
+        "authored": "Beat {k} of {n}"
+      },
+      "storyTime": {
+        "authored": "Story time"
+      },
+      "beats": {
+        "authored": "The beats"
+      },
+      "transcript": {
+        "authored": "Every line, in order"
+      },
+      "speakerSays": {
+        "authored": "{speaker}: {text}"
+      },
+      "cast": {
+        "authored": "On stage"
+      },
+      "plays": {
+        "authored": "plays {node}"
+      },
+      "conditionInForce": {
+        "authored": "In force"
+      },
+      "teaches": {
+        "authored": "Teaches"
+      }
+    },
+    "teaches": {
+      "invariant": {
+        "authored": "The governing rule"
+      },
+      "promise": {
+        "authored": "Business promise"
+      },
+      "contract": {
+        "authored": "Boundary contract"
+      },
+      "composition": {
+        "authored": "Scenario composition"
+      },
+      "evidence": {
+        "authored": "Evidence and verification"
+      },
+      "realization": {
+        "authored": "Execution realization"
+      },
+      "evolution": {
+        "authored": "Observation and evolution"
+      }
+    },
+    "record": {
+      "title": {
+        "authored": "The SLI record"
+      },
+      "request": {
+        "authored": "Request"
+      },
+      "received": {
+        "authored": "Received"
+      },
+      "accepted": {
+        "authored": "Accepted"
+      },
+      "reconciled": {
+        "authored": "Reconciled"
+      },
+      "deadline": {
+        "authored": "Deadline"
+      },
+      "disposition": {
+        "authored": "Disposition"
+      },
+      "none": {
+        "authored": "none yet"
+      },
+      "refused": {
+        "authored": "refused, not eligible"
+      },
+      "notReceived": {
+        "authored": "not received yet"
+      }
+    },
+    "editions": {
+      "nav": {
+        "authored": "Editions"
+      },
+      "truth": {
+        "authored": "What this is"
+      },
+      "state": {
+        "authored": "State"
+      },
+      "notBound": {
+        "authored": "Not bound"
+      },
+      "notRun": {
+        "authored": "Not run"
+      },
+      "drawn": {
+        "authored": "Drawn"
+      }
+    },
+    "simulation": {
+      "inject": {
+        "authored": "Inject a declared condition"
+      },
+      "none": {
+        "authored": "No condition"
+      },
+      "asOf": {
+        "authored": "As of"
+      },
+      "latency": {
+        "authored": "Request-latency SLI"
+      },
+      "latencySays": {
+        "authored": "{acknowledged} of {eligible} eligible requests were acknowledged at once."
+      },
+      "result": {
+        "authored": "Time-to-result SLI"
+      },
+      "resultSays": {
+        "authored": "{met} met, {missed} missed and {open} not yet decided, of {eligible} eligible requests."
+      },
+      "holds": {
+        "authored": "What the lesson says you should see now"
+      },
+      "baseline": {
+        "authored": "Baseline"
+      }
+    },
+    "training": {
+      "role": {
+        "authored": "You are Theo"
+      },
+      "choose": {
+        "authored": "Choose"
+      },
+      "holds": {
+        "authored": "Holds"
+      },
+      "doesNotHold": {
+        "authored": "Does not hold"
+      },
+      "because": {
+        "authored": "Why"
+      },
+      "shows": {
+        "authored": "The evidence"
+      },
+      "exercise": {
+        "authored": "Exercise"
+      },
+      "continue": {
+        "authored": "Continue the story"
+      },
+      "tryAgain": {
+        "authored": "Choose again"
+      }
+    },
+    "playback": {
+      "run": {
+        "authored": "Simulated run"
+      },
+      "condition": {
+        "authored": "Injected"
+      },
+      "events": {
+        "authored": "Events, as kept"
+      },
+      "noReal": {
+        "authored": "No real run of this scenario is retained."
+      },
+      "received": {
+        "authored": "received"
+      },
+      "accepted": {
+        "authored": "accepted"
+      },
+      "acknowledged": {
+        "authored": "acknowledged"
+      },
+      "refused": {
+        "authored": "refused"
+      },
+      "reconciled": {
+        "authored": "reconciled"
+      },
+      "judged": {
+        "authored": "judged"
+      }
+    },
+    "live": {
+      "unresolved": {
+        "authored": "unresolved"
+      },
+      "notObserved": {
+        "authored": "not observed"
+      },
+      "path": {
+        "authored": "The scenario's path"
+      },
+      "binding": {
+        "authored": "What binding needs"
+      },
+      "bindingSays": {
+        "authored": "A declared mapping from these steps to a capability's operations, under a contract, read only for a run you name by id. Viewing admits nothing."
+      }
+    },
+    "broadcast": {
+      "record": {
+        "authored": "Record the footage"
+      },
+      "recording": {
+        "authored": "Recording beat {k} of {n}"
+      },
+      "stop": {
+        "authored": "Stop"
+      },
+      "saveSoundtrack": {
+        "authored": "Save the soundtrack"
+      },
+      "folder": {
+        "authored": "Footage is saved to a folder you choose."
+      },
+      "unsupported": {
+        "authored": "This browser cannot record the scene. The film is still made, with a slate for every beat."
+      },
+      "film": {
+        "authored": "Make the film"
+      },
+      "filmSays": {
+        "authored": "FilmCraft assembles the footage, captions, voices and soundtrack from this episode's data. Run this from the repository:"
+      },
+      "download": {
+        "authored": "Download the episode (MP4)"
+      },
+      "captionsFile": {
+        "authored": "Captions (SRT)"
+      },
+      "next": {
+        "authored": "Next"
+      },
+      "notMade": {
+        "authored": "The film has not been made yet."
+      }
+    },
+    "tabletop": {
+      "kit": {
+        "authored": "The kit"
+      },
+      "boards": {
+        "authored": "Boards"
+      },
+      "pieces": {
+        "authored": "Pieces"
+      },
+      "standees": {
+        "authored": "Standees"
+      },
+      "models": {
+        "authored": "3D pieces"
+      },
+      "tokens": {
+        "authored": "Tokens"
+      },
+      "cards": {
+        "authored": "Cards"
+      },
+      "rounds": {
+        "authored": "Rounds"
+      },
+      "downloadStl": {
+        "authored": "Download STL"
+      },
+      "print": {
+        "authored": "Print the kit"
+      },
+      "beatCard": {
+        "authored": "Beat"
+      },
+      "conditionCard": {
+        "authored": "Condition"
+      },
+      "decisionCard": {
+        "authored": "Decision"
+      },
+      "recordCard": {
+        "authored": "Record"
+      },
+      "count": {
+        "authored": "× {n}"
+      },
+      "mm": {
+        "authored": "{w} × {h} mm"
+      }
+    },
+    "cast": {
+      "title": {
+        "authored": "The cast"
+      },
+      "world": {
+        "authored": "The world"
+      },
+      "places": {
+        "authored": "Places"
+      },
+      "role": {
+        "authored": "Role"
+      },
+      "appearsIn": {
+        "authored": "Appears in"
+      },
+      "noEpisode": {
+        "authored": "In no episode yet"
+      },
+      "planned": {
+        "authored": "Planned episodes"
+      },
+      "needs": {
+        "authored": "Still needs"
+      }
+    },
+    "course": {
+      "episode": {
+        "authored": "Episode"
+      },
+      "open": {
+        "authored": "Open the episode"
+      }
+    },
+    "inspect": {
+      "title": {
+        "authored": "Inspect"
+      },
+      "close": {
+        "authored": "Close"
+      },
+      "pick": {
+        "authored": "Pick anything in the scene to see what it does, what flows in and out of it, and what it is doing now."
+      },
+      "does": {
+        "authored": "Responsible for"
+      },
+      "place": {
+        "authored": "Where"
+      },
+      "takesIn": {
+        "authored": "Takes in"
+      },
+      "sendsOut": {
+        "authored": "Sends out"
+      },
+      "nothing": {
+        "authored": "nothing in this scene"
+      },
+      "now": {
+        "authored": "Now"
+      },
+      "idle": {
+        "authored": "waiting"
+      },
+      "moving": {
+        "authored": "on the move"
+      },
+      "reached": {
+        "authored": "the flow has reached it"
+      },
+      "flowHere": {
+        "authored": "a payload is moving through it"
+      },
+      "playing": {
+        "authored": "playing {action}"
+      },
+      "follow": {
+        "authored": "Follow"
+      },
+      "following": {
+        "authored": "Following"
+      },
+      "goTo": {
+        "authored": "Go to {place}"
+      },
+      "edge": {
+        "authored": "{other}: {label}"
+      },
+      "invocation": {
+        "authored": "a call"
+      },
+      "event": {
+        "authored": "an event"
+      },
+      "return": {
+        "authored": "an answer"
+      },
+      "evidence": {
+        "authored": "evidence"
+      },
+      "dependency": {
+        "authored": "a dependency"
+      },
+      "cancellation": {
+        "authored": "a cancellation"
+      }
+    },
+    "ops": {
+      "title": {
+        "authored": "Operations"
+      },
+      "asOf": {
+        "authored": "As of"
+      },
+      "rule": {
+        "authored": "The governing rule"
+      },
+      "ofSize": {
+        "authored": "{n} of {size}"
+      },
+      "notYet": {
+        "authored": "Nothing has been counted yet."
+      },
+      "evidence": {
+        "authored": "The evidence for each one the story follows"
+      },
+      "followedSay": {
+        "authored": "Each is judged from its own record as of the story time, never from the count above."
+      },
+      "measures": {
+        "authored": "Measured"
+      },
+      "percent": {
+        "authored": "{n}%"
+      },
+      "minutes": {
+        "authored": "{n} min"
+      },
+      "hours": {
+        "authored": "{n} h"
+      },
+      "count": {
+        "authored": "{n}"
+      }
+    },
+    "walk": {
+      "pad": {
+        "authored": "Walk the floor"
+      },
+      "forward": {
+        "authored": "Step forward"
+      },
+      "back": {
+        "authored": "Step back"
+      },
+      "left": {
+        "authored": "Turn left"
+      },
+      "right": {
+        "authored": "Turn right"
+      },
+      "hint": {
+        "authored": "Arrow keys or W, A, S, D walk the floor."
+      }
+    },
+    "branch": {
+      "plays": {
+        "authored": "Plays if the choice is: {option}"
+      },
+      "skipped": {
+        "authored": "Not on this path"
+      },
+      "then": {
+        "authored": "What happens next"
+      },
+      "story": {
+        "authored": "What the story chose"
+      }
+    },
+    "studio": {
+      "invariant": {
+        "authored": "Governing rule"
+      },
+      "simulated": {
+        "authored": "The dashboard and request records show simulated outcomes."
+      },
+      "captions": {
+        "authored": "Spoken lines appear as captions."
+      },
+      "story": {
+        "authored": "Story"
+      },
+      "training": {
+        "authored": "Interactive training"
+      },
+      "backToLesson": {
+        "authored": "Back to the lesson"
+      },
+      "boundaryEvidence": {
+        "authored": "Boundary evidence"
+      },
+      "lessonRevision": {
+        "authored": "Lesson revision"
+      },
+      "owner": {
+        "authored": "Owner"
+      },
+      "input": {
+        "authored": "Admitted input"
+      },
+      "requiredEvidence": {
+        "authored": "Required evidence"
+      },
+      "policy": {
+        "authored": "Policy"
+      },
+      "expected": {
+        "authored": "Expected disposition"
+      },
+      "observation": {
+        "authored": "Observation point"
+      }
+    }
+  }
+}

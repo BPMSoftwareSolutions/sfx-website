@@ -58,6 +58,7 @@ import { renderDiagram } from '../../lib/learning-diagram.js';
 import { learningCopy, learningCatalog, learningHints, learningReferences, learningCaseStudy, learningLabs, learningModules } from '../../content/workbench.js';
 import { learningSourcePolicy, sourceLanguage, fenceLanguage, languageById } from '../../policy/learning-source.js';
 import { diagramKit, learningDiagrams } from '../../policy/learning-diagram.js';
+import { ESTATE_SCRIPT, ESTATE_STYLES } from '../../policy/workbench-estate.js';
 import { spatialView, packView, pageCatalog, jsonAttribute, figurePrefix, spatialObjects, SPATIAL_ENGINE, SPATIAL_SCRIPT, SPATIAL_STYLES } from '../../policy/learning-spatial.js';
 import { workbenchPage, crumb, pageTitle, paths } from './shell.js';
 import { studioEntries, interactiveCourse, referenceLabel, sceneBuilderCopy } from './learning-nav.js';
@@ -361,10 +362,10 @@ function exercise({ id, action, fields, exercise: x, chosen, code }) {
  * A studio page in the workbench: the breadcrumb follows the route (Projects, the project, its catalog, the course)
  * and ends at the page; a lesson's tabs, the course's source and Analyze code share the course's breadcrumb. A page
  * whose code carries tooltips draws them once, after its content.
- * @param {PageContext} ctx @param {{screen: Screen, entry: string, inside?: boolean, glyph: string, title: string, crumbTitle?: string, course?: any, body: unknown, hints?: PageHints, spatialCatalog?: ReturnType<typeof pageCatalog>}} o
+ * @param {PageContext} ctx @param {{screen: Screen, entry: string, inside?: boolean, glyph: string, title: string, crumbTitle?: string, course?: any, body: unknown, hints?: PageHints, spatialCatalog?: ReturnType<typeof pageCatalog>, worldPlayer?: boolean, estatePlayer?: boolean}} o
  *   course: a course of lesson briefs the page sits inside (a worked lab), named in the breadcrumb as the sidebar names it
  */
-function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, body, hints, spatialCatalog }) {
+function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, body, hints, spatialCatalog, worldPlayer, estatePlayer }) {
   const d = /** @type {any} */ (ctx.data);
   const p = d.project;
   const catalogEntry = studioEntries(p.id)[0];
@@ -378,16 +379,21 @@ function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, b
   return workbenchPage(ctx, {
     title: `${title} · ${p.name} · ${ui.brand}`,
     where: { kind: 'project', id: p.id, entry, ...(inside ? { inside: true } : {}) },
-    styles: ['/css/workbench-machinery.css', '/css/workbench-learning.css', ...(spatial ? [SPATIAL_STYLES] : [])],
-    ...(spatial ? { scripts: [SPATIAL_ENGINE, SPATIAL_SCRIPT] } : {}),
+    styles: ['/css/workbench-machinery.css', '/css/workbench-learning.css',
+      ...(spatial || worldPlayer ? [SPATIAL_STYLES] : []),
+      ...(worldPlayer ? ['/css/workbench-learning-world.css'] : []),
+      ...(estatePlayer ? ['/css/workbench-compose.css', ESTATE_STYLES] : []),
+    ],
+    ...(estatePlayer ? { scripts: [SPATIAL_ENGINE, ESTATE_SCRIPT] } : worldPlayer ? { scripts: [SPATIAL_ENGINE, '/js/learning-world-simulate.js', '/js/learning-world-stage.js', '/js/learning-world-story.js', '/js/learning-world-player.js'] }
+      : spatial ? { scripts: [SPATIAL_ENGINE, SPATIAL_SCRIPT] } : {}),
     top,
     body: html`<div class="${cx('wb-page wb-ls-page', (screen === 'source' || screen === 'analysis') && 'wb-ls-reader')}"${spatial ? raw(` data-sp-catalog='${jsonAttribute(catalog)}'`) : ''}>${body}${hints ? hints.panel() : ''}</div>`,
   });
 }
 
-/** @param {PageContext} ctx @param {{title: string, body: unknown, spatialCatalog?: ReturnType<typeof pageCatalog>}} o */
-export function sceneBuilderFrame(ctx, { title, body, spatialCatalog }) {
-  return frame(ctx, { screen: 'scene-builder', entry: 'scene-builder', glyph: 'cube', title, body, spatialCatalog });
+/** @param {PageContext} ctx @param {{title: string, body: unknown, spatialCatalog?: ReturnType<typeof pageCatalog>, worldPlayer?: boolean, estatePlayer?: boolean}} o */
+export function sceneBuilderFrame(ctx, { title, body, spatialCatalog, worldPlayer, estatePlayer }) {
+  return frame(ctx, { screen: 'scene-builder', entry: 'scene-builder', glyph: 'cube', title, body, spatialCatalog, worldPlayer, estatePlayer });
 }
 
 /* ------------------------------------------------------------------ teaching diagrams */
@@ -475,6 +481,7 @@ function renderDiagramFigure(diagram, section, view, svg, flows, extra, note) {
     ${note ? html`<p class="dg-note">${note}</p>` : ''}
     ${several ? html`<fieldset class="dg-picks"><legend>${G.trace}</legend>${shown.map((flow, i) => html`<label class="dg-pick"><input type="radio" class="dg-pick-input" name="${prefix}-flow" value="${String(flow.n)}"${i === 0 ? raw(' checked') : ''}><span>${flow.label}</span></label>`)}</fieldset>` : ''}
     <div class="dg-frame" tabindex="0" role="region" aria-label="${diagram.title}"><div class="sp-stage" data-sp-view=${raw(`'${jsonAttribute(packView(view))}'`)}>${raw(svg)}${spatialScene(view)}</div>${spatialTools()}</div>
+    ${/** @type {any} */ (view).labelBudget ? html`<div class="sp-shot-labels">${spatialPills(view, true)}</div>` : ''}
     ${spatialSteps()}
     ${spatialSide(view, several ? shown : [])}
     <div class="dg-tools"><label class="dg-stop"><input type="checkbox" class="dg-stop-input" data-dg-motion> ${G.stop}</label><span class="dg-hint">${G.motionNote}</span>${spatialKeys()}</div>
@@ -504,7 +511,11 @@ const spatialSwitch = () => html`<span class="sp-switch" role="group" aria-label
  * labeled edge, and a leader from each pill to its object. The script places them; their color is the plate's tint.
  * @param {any} view the figure's spatial view data
  */
-const spatialScene = (view) => html`<canvas class="sp-canvas" role="img" aria-label="${SP.scene}"></canvas><div class="sp-labels"><svg class="sp-leaders" aria-hidden="true" focusable="false">${view.nodes.map((/** @type {any} */ n) => html`<line data-sp-leader="${n.id}"></line><circle data-sp-tip="${n.id}"></circle>`)}</svg>${view.groups.map((/** @type {any} */ g) => html`<span class="sp-plate-label" data-sp-plate="${g.id}">${g.label}</span>`)}${view.nodes.map((/** @type {any} */ n) => html`<button type="button" class="sp-pill" data-sp-pill="${n.id}" aria-pressed="false" title="${n.label}"><span class="sp-pill-name">${n.label}</span><small class="sp-pill-kind">${spatialObjects.types[n.object].label}</small></button>`)}${view.notes.map((/** @type {any} */ n) => html`<span class="sp-tag sp-note" data-sp-note="${n.node}">${n.label}</span>`)}${view.edges.filter((/** @type {any} */ e) => e.label).map((/** @type {any} */ e) => html`<span class="sp-tag sp-edge-tag" data-sp-edge="${e.id}">${e.label}</span>`)}</div>`;
+const spatialScene = (view) => html`<canvas class="sp-canvas" role="img" aria-label="${SP.scene}"></canvas><div class="sp-labels"${view.labelBudget ? raw(' hidden') : ''}><svg class="sp-leaders" aria-hidden="true" focusable="false">${view.nodes.map((/** @type {any} */ n) => html`<line data-sp-leader="${n.id}"></line><circle data-sp-tip="${n.id}"></circle>`)}</svg>${view.groups.map((/** @type {any} */ g) => html`<span class="sp-plate-label" data-sp-plate="${g.id}">${g.label}</span>`)}${view.labelBudget ? '' : spatialPills(view)}${view.notes.map((/** @type {any} */ n) => html`<span class="sp-tag sp-note" data-sp-note="${n.node}">${n.label}</span>`)}${view.edges.filter((/** @type {any} */ e) => e.label).map((/** @type {any} */ e) => html`<span class="sp-tag sp-edge-tag" data-sp-edge="${e.id}">${e.label}</span>`)}</div>`;
+
+/** @param {any} view @param {boolean} [hidden] */
+const spatialPills = (view, hidden = false) => view.nodes.map((/** @type {any} */ n) =>
+  html`<button type="button" class="sp-pill" data-sp-pill="${n.id}" aria-pressed="false" title="${n.label}"${hidden ? raw(' hidden') : ''}><span class="sp-pill-name">${n.label}</span><small class="sp-pill-kind">${spatialObjects.types[n.object].label}</small></button>`);
 
 /** One camera tool. @param {string} name @param {string} glyph @param {string} label @param {boolean} [toggle] whether it is pressed or not */
 const spatialTool = (name, glyph, label, toggle) => html`<button type="button" class="wb-icon-btn sp-tool" data-sp-tool="${name}" aria-label="${label}" title="${label}"${toggle ? raw(' aria-pressed="false"') : ''}>${icon(glyph, 'wb-i-sm')}</button>`;

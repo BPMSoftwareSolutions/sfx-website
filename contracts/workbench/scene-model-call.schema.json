@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/scene-model-call/v1.json",
+  "title": "A single estate call under an approved Scene Builder composition",
+  "description": "One station's call, written before its admission and updated as it settles. An admitted call keeps its idempotency key and admission time (W2, W7); a call a successor composition reuses names the call it reuses and keeps that call's run by identity and digest, admitting nothing. What an admission answered is kept as it was answered: an uncertain admission's reason, a refusal's status and code, an ended session.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "compositionId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"
+    },
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "station": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "capabilityId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "requestDigest": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The model request's own id, which its answer must echo. A reused call checks the reused answer against it."
+    },
+    "idempotencyKey": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+    },
+    "admittedAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
+      "description": "When the admission was sent; what the hourly admission bound counts (W7)."
+    },
+    "reusedFrom": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "The call of the earlier composition whose recorded outcome this call reuses, read back by run identity and digest."
+    },
+    "state": {
+      "enum": [
+        "admitting",
+        "running",
+        "output",
+        "uncertain",
+        "refused",
+        "ended",
+        "invalid-request",
+        "failed",
+        "timeout",
+        "unavailable"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "timeout",
+        "network",
+        "status",
+        "not-json",
+        "too-large",
+        "contract"
+      ],
+      "description": "Why an admission is uncertain: the transport's answer (src/sfx-api/client.js), never inferred."
+    },
+    "refusal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "code"
+      ],
+      "properties": {
+        "status": {
+          "type": "integer",
+          "minimum": 400,
+          "maximum": 499
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "runId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      }
+    }
+  },
+  "required": [
+    "id",
+    "compositionId",
+    "principalId",
+    "sequence",
+    "station",
+    "capabilityId",
+    "requestDigest",
+    "state"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "not": {
+          "required": [
+            "reusedFrom"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "idempotencyKey"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "idempotencyKey"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "uncertain"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "refused"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "required": [
+          "refusal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "output"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "required": [
+          "runId",
+          "digest"
+        ]
+      }
+    }
+  ]
+}

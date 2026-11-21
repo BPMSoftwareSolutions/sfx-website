@@ -2,6 +2,7 @@
   "$schema": "../editor/ui/hooks.schema.json",
   "script": "public/js/workbench-compose.js",
   "selectors": [
+    { "selector": "#wb-app", "purpose": "The signed-in workbench root containing the composition editor." },
     { "selector": "#wb-view", "purpose": "The composer's regions (catalog, stage, right panel), swapped for the server's rendering after an edit; focus falls back to it" },
     { "selector": ".wb-cc-bar", "purpose": "The band (modes and status strip), swapped for the server's rendering after an edit (the revision it shows)" },
     { "selector": ".wb-cc-sheetbar", "purpose": "The phone's panel bar, swapped after an edit (which sheet it marks current)" },

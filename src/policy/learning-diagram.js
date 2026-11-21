@@ -14,7 +14,7 @@
  */
 import fs from 'node:fs';
 import { loadData } from '../lib/data.js';
-import { learningCatalog, learningCaseStudy, learningLabs, learningModules } from '../content/workbench.js';
+import { learningCatalog, learningCaseStudy, learningLabs, learningModules } from './learning-lesson-data.js';
 import { lintDiagram, steps } from '../lib/learning-diagram.js';
 import { lessonSites, labSites, checkPairings } from '../lib/learning-reveals.js';
 

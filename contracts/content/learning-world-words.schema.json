@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/learning-world-words/v1.json",
+  "title": "The business world: every word its pages draw",
+  "description": "The words the design's pages and scripts draw that are not the episode's own: group, then key, then a text (authored, a pointer into content, or the owner's words). A placeholder in braces ({k}, {n}, {speaker}) is filled from data. A page draws no word from anywhere else.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "v",
+    "words"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/editor/content/learning-world-words.schema.json"
+    },
+    "v": {
+      "const": 1
+    },
+    "words": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-zA-Z0-9]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": {
+          "pattern": "^[a-z][a-zA-Z0-9]*$"
+        },
+        "additionalProperties": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/text"
+        }
+      }
+    }
+  }
+}

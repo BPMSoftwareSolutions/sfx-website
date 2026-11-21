@@ -14,7 +14,6 @@
  * workbench-service-inputs (each declared service's input rule as schema constraints, GD11).
  */
 import fs from 'node:fs';
-import { createHash } from 'node:crypto';
 import { loadContent } from './load.js';
 
 /**
@@ -130,8 +129,7 @@ export const declareCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent(
 /** The Learning Studio's own words (content/workbench-learning; designs/learning-studio): the chrome's only. @type {any} */
 export const learningCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-learning.json')));
 
-/** What the Learning Studio teaches (content/workbench-learning-catalog; designs/learning-studio), drawn as declared. @type {any} */
-export const learningCatalog = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-learning-catalog.json')));
+export { learningCatalog, learningCaseStudy, learningLabs, learningModules } from '../policy/learning-lesson-data.js';
 
 /**
  * The published references the Learning Studio opens in its own reader (content/workbench-learning-references;
@@ -139,38 +137,6 @@ export const learningCatalog = Object.freeze((({ $schema, ...c }) => c)(loadCont
  * @type {{checked: string, references: ReadonlyMap<string, any>}}
  */
 export const learningReferences = (({ checked, references }) => Object.freeze({ checked, references: new Map(references.map((/** @type {any} */ r) => [r.id, Object.freeze(r)])) }))(loadContent('workbench-learning-references.json'));
-
-/**
- * The shared retail settlement case study (content/workbench-learning-case-study; designs/sidefx-learning-studio-enterprise-v04):
- * who depends on it, its invariants, the topology, the candidate providers, its scenarios and the feature file, declared once.
- * @type {any}
- */
-export const learningCaseStudy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-learning-case-study.json')));
-
-/**
- * The worked labs of the enterprise courses (content/workbench-learning-lab; designs/sidefx-learning-studio-enterprise-v04),
- * one file a lab, each a lesson of its owning course, in the order of their numbers. The loader
- * (src/server/workbench/learning-admin.js) checks each lab's course, briefs, references, code, excerpts and diagram.
- * @type {readonly any[]}
- */
-export const learningLabs = Object.freeze(fs.readdirSync(new URL('./workbench-learning-labs/', import.meta.url))
-  .filter((name) => name.endsWith('.json')).sort()
-  .map((name) => Object.freeze((({ $schema, ...lab }) => lab)(loadContent(`workbench-learning-labs/${name}`))))
-  .sort((a, b) => a.number.localeCompare(b.number)));
-
-/**
- * The modules taught to the authoring standard (content/workbench-learning-module; designs/learning-studio/AUTHORING.md), one file a
- * module, <course>-<module>.json: data the module page and its laboratory draw by kind, so a module changes, or a new one is added,
- * without a code change. The loader (src/server/workbench/learning-admin.js) checks what each names.
- * @type {readonly any[]}
- */
-export const learningModules = Object.freeze(fs.readdirSync(new URL('./workbench-learning-modules/', import.meta.url))
-  .filter((name) => name.endsWith('.json')).sort()
-  .map((name) => Object.freeze({
-    ...(({ $schema, ...module }) => module)(loadContent(`workbench-learning-modules/${name}`)),
-    // The revision of the contract its laboratory's receipts cite: the file it is declared in, and the SHA-256 of that file's bytes.
-    source: Object.freeze({ file: `src/content/workbench-learning-modules/${name}`, digest: createHash('sha256').update(fs.readFileSync(new URL(`./workbench-learning-modules/${name}`, import.meta.url))).digest('hex') }),
-  })));
 
 /**
  * The course source the image retains for the Learning Studio's reader (content/workbench-learning-sources): each file's

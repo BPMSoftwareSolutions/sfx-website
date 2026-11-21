@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-world-artifact/v1.json",
+  "title": "Accepted Learning Studio business-world episode",
+  "description": "The composed episode and its references. Evidence and source lessons remain by identity and digest in their owning systems. Synthetic outcomes are labeled in the simulation and playback editions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source",
+    "episode",
+    "diagram",
+    "scene",
+    "tabletop",
+    "retained",
+    "world",
+    "teaching",
+    "voices"
+  ],
+  "properties": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "digest"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^src/content/workbench-learning-modules/[a-z0-9-]+\\.json$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      }
+    },
+    "episode": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-episode/v1.json"
+    },
+    "diagram": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-floor/v1.json"
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "diagram",
+        "objects",
+        "spacing"
+      ],
+      "properties": {
+        "diagram": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+        },
+        "objects": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+          }
+        },
+        "spacing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "columns",
+            "rows"
+          ],
+          "properties": {
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "variants": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          },
+          "additionalProperties": {
+            "$ref": "https://www.sidefx.io/contracts/content/learning-world-kit/v1.json#/$defs/variantReference"
+          }
+        }
+      }
+    },
+    "tabletop": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-tabletop/v1.json"
+    },
+    "retained": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-retained/v1.json"
+    },
+    "world": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roles",
+        "places",
+        "characters",
+        "existing"
+      ],
+      "properties": {
+        "roles": {
+          "type": "array",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/content/learning-world-cast/v1.json#/properties/roles/items"
+          }
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/content/learning-world-cast/v1.json#/properties/places/items"
+          }
+        },
+        "characters": {
+          "type": "array",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/content/learning-world-cast/v1.json#/properties/characters/items"
+          }
+        },
+        "existing": {
+          "type": "array",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+          }
+        }
+      }
+    },
+    "teaching": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invariant",
+        "promise",
+        "boundaries",
+        "conditions",
+        "proof"
+      ],
+      "properties": {
+        "invariant": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+        },
+        "promise": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+        },
+        "boundaries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "owner",
+              "input",
+              "evidence",
+              "policy"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+              },
+              "name": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+              },
+              "owner": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+              },
+              "input": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+              },
+              "evidence": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+              },
+              "policy": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+              }
+            }
+          }
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "boundary",
+              "expected",
+              "observable"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+              },
+              "boundary": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+              },
+              "expected": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+              },
+              "observable": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+              }
+            }
+          }
+        },
+        "proof": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+              },
+              "name": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+              },
+              "text": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/pointer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "voices": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "https://www.sidefx.io/contracts/content/learning-world-film/v1.json#/properties/voices/additionalProperties"
+      }
+    }
+  }
+}

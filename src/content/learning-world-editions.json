@@ -1,0 +1,160 @@
+{
+  "$schema": "../../contracts/editor/content/learning-world-editions.schema.json",
+  "v": 1,
+  "home": {
+    "page": "episode.html",
+    "name": {
+      "authored": "The story"
+    },
+    "experience": {
+      "authored": "The episode as the Learning Studio tells it: the same scene, the same cast and the same controls as every Spatial figure."
+    },
+    "truth": "teaching-example"
+  },
+  "editions": [
+    {
+      "id": "live",
+      "page": "live.html",
+      "name": {
+        "from": "design-discussion.md",
+        "quote": "Live operations"
+      },
+      "experience": {
+        "from": "design-discussion.md",
+        "quote": "Follow the current operation, with observation times and explicit known or unresolved states."
+      },
+      "truth": "live",
+      "state": "not-bound",
+      "draws": {
+        "authored": "No operation is bound to this scenario yet, so nothing here is observed. Every step of the path is drawn unresolved until a run you name shows it, with the time it was observed."
+      }
+    },
+    {
+      "id": "playback",
+      "page": "playback.html",
+      "name": {
+        "from": "design-discussion.md",
+        "quote": "Playback"
+      },
+      "experience": {
+        "from": "design-discussion.md",
+        "quote": "Reconstruct a particular execution from its retained evidence."
+      },
+      "truth": "retained",
+      "state": "drawn",
+      "draws": {
+        "authored": "No real run of this scenario is retained. What plays here is a simulated run, kept as events, replayed in the order it kept them."
+      }
+    },
+    {
+      "id": "simulation",
+      "page": "simulation.html",
+      "name": {
+        "from": "design-discussion.md",
+        "quote": "Simulation"
+      },
+      "experience": {
+        "from": "design-discussion.md",
+        "quote": "Introduce a declared fault—such as the missing acknowledgement—and explore the resulting decisions."
+      },
+      "truth": "simulated",
+      "state": "drawn",
+      "draws": {
+        "authored": "Inject the lesson's declared condition, move the story's clock, and watch each request's disposition under both SLIs."
+      }
+    },
+    {
+      "id": "training",
+      "page": "training.html",
+      "name": {
+        "from": "design-discussion.md",
+        "quote": "Interactive training"
+      },
+      "experience": {
+        "from": "design-discussion.md",
+        "quote": "Take Maya’s role, make a choice, and inspect the evidence supporting its consequences."
+      },
+      "truth": "practice",
+      "state": "drawn",
+      "draws": {
+        "authored": "Take Theo's role. The story stops at each decision, and every choice shows whether it holds, why, and the evidence behind it."
+      }
+    },
+    {
+      "id": "youtube",
+      "page": "broadcast.html",
+      "name": {
+        "from": "design-discussion.md",
+        "quote": "YouTube episode"
+      },
+      "experience": {
+        "from": "design-discussion.md",
+        "quote": "Watch an edited story with characters, camera direction, dialogue, sound, and a debrief."
+      },
+      "truth": "teaching-example",
+      "state": "drawn",
+      "draws": {
+        "authored": "The edited cut, full frame: title card, shots, captions, soundtrack and debrief. Record its footage here; FilmCraft assembles the film you download."
+      }
+    },
+    {
+      "id": "tabletop",
+      "page": "tabletop.html",
+      "name": {
+        "from": "design-discussion.md",
+        "quote": "Physical tabletop exercise"
+      },
+      "experience": {
+        "from": "design-discussion.md",
+        "quote": "Assemble the warehouse, packing station, carrier gate, parcel, and characters; work through the scenario together."
+      },
+      "truth": "teaching-example",
+      "state": "drawn",
+      "draws": {
+        "authored": "For this episode: the payroll office, the settlement service and the operations room as boards, every machine as a printable piece, Theo and Rosa as standees, and a card for every beat, condition, decision and record."
+      }
+    }
+  ],
+  "truths": {
+    "teaching-example": {
+      "label": {
+        "authored": "Teaching example"
+      },
+      "says": {
+        "authored": "A story told from the lesson. It shows no run, no measurement and no deployment."
+      }
+    },
+    "live": {
+      "label": {
+        "authored": "Live"
+      },
+      "says": {
+        "authored": "Only what a named run's retained events show, each step with its observation time. A step with no event is unresolved."
+      }
+    },
+    "retained": {
+      "label": {
+        "authored": "Retained"
+      },
+      "says": {
+        "authored": "Replayed from a run's retained records, in the order they were kept. This run is simulated."
+      }
+    },
+    "simulated": {
+      "label": {
+        "authored": "Simulated"
+      },
+      "says": {
+        "authored": "Every record comes from the declared condition you inject. Nothing ran."
+      }
+    },
+    "practice": {
+      "label": {
+        "authored": "Practice"
+      },
+      "says": {
+        "authored": "Your choices are checked against the lesson and kept nowhere. This is not an assessment."
+      }
+    }
+  }
+}

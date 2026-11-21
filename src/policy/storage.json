@@ -1,5 +1,6 @@
 {
   "$schema": "../../contracts/editor/policy/storage.schema.json",
+  "file": { "renameRetryDelaysMs": [50, 200, 800] },
   "listing": { "defaultLimit": 100 },
   "table": {
     "apiVersion": "2019-02-02",

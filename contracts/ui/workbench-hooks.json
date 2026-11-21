@@ -2,6 +2,11 @@
   "$schema": "../editor/ui/hooks.schema.json",
   "script": "public/js/workbench.js",
   "selectors": [
+    { "selector": "#wb-app", "purpose": "The signed-in workbench root: the script initializes only when the app is present." },
+    { "selector": "#wb-side", "purpose": "The navigation sidebar opened and closed by its toggle." },
+    { "selector": "#wb-keys", "purpose": "The keyboard shortcuts dialog opened from the command palette." },
+    { "selector": "#wb-pal", "purpose": "The command palette dialog toggled by the keyboard and navigation." },
+    { "selector": "#wb-view", "purpose": "The scrollable workbench content and the Learning Studio's page area." },
     { "selector": "[data-wb-keys], [data-wb-search], [data-wb-side-toggle]", "purpose": "Controls only a script can run (shortcuts, search, sidebar toggle), rendered hidden and shown by the script" },
     { "selector": "kbd[data-wb-mod]", "purpose": "The modifier keycap, which reads Cmd instead of Ctrl on a Mac" },
     { "selector": "time[data-wb-time]", "purpose": "UTC timestamps the script rewrites in the viewer's own time zone" },

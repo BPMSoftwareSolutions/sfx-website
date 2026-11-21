@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-world-retained/v1.json",
+  "title": "The business world: a retained run the Playback edition replays",
+  "description": "A run kept as events, in story-time order, with what kind of run it is. This design keeps one: a simulated run of the episode's requests under a declared condition, written by scripts/check.mjs from scripts/simulate.js. A run of the real service would be retained evidence read by its run id, never this file.",
+  "type": "object",
+  "required": [
+    "v",
+    "episode",
+    "truth",
+    "condition",
+    "events"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "episode": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+    },
+    "truth": {
+      "const": "simulated"
+    },
+    "condition": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "required": [
+          "at",
+          "request",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/clock"
+          },
+          "request": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-defs/v1.json#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "received",
+              "refused",
+              "accepted",
+              "acknowledged",
+              "reconciled",
+              "judged"
+            ]
+          },
+          "state": {
+            "enum": [
+              "met",
+              "missed"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -7,6 +7,7 @@ import { loadData } from '../lib/data.js';
 
 /**
  * @typedef {{
+ *   file: {renameRetryDelaysMs: number[]},
  *   listing: {defaultLimit: number},
  *   table: {apiVersion: string, requestTimeoutSeconds: number, retryDelaysMs: number[], retryStatuses: number[], maxPageSize: number},
  *   blob: {apiVersion: string, requestTimeoutSeconds: number, retryDelaysMs: number[], retryStatuses: number[], listPageSize: number, readConcurrency: number},

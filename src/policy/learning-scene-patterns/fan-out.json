@@ -1,0 +1,155 @@
+{
+  "$schema": "../../../contracts/editor/policy/learning-scene-pattern.schema.json",
+  "id": "fan-out",
+  "criterion": "One part shares a piece of work out to several others at the same time and combines their answers into one result.",
+  "roles": {
+    "actor": {
+      "default": "coordinator",
+      "kind": "service"
+    },
+    "helper-a": {
+      "default": "first service",
+      "kind": "service"
+    },
+    "helper-b": {
+      "default": "second service",
+      "kind": "service"
+    },
+    "outcome": {
+      "default": "combined result",
+      "kind": "report"
+    }
+  },
+  "graph": {
+    "title": "One request shared out and combined",
+    "groups": [
+      {
+        "id": "split",
+        "label": "Coordinator",
+        "icon": "user",
+        "nodes": [
+          "actor"
+        ],
+        "means": "owner"
+      },
+      {
+        "id": "helpers",
+        "label": "Helpers",
+        "icon": "users",
+        "nodes": [
+          "helper-a",
+          "helper-b"
+        ],
+        "means": "process"
+      },
+      {
+        "id": "combine",
+        "label": "Result",
+        "icon": "check-circle",
+        "nodes": [
+          "outcome"
+        ],
+        "means": "category"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "actor",
+        "icon": "user",
+        "at": [
+          0,
+          1
+        ],
+        "tone": "violet"
+      },
+      {
+        "id": "helper-a",
+        "icon": "user",
+        "at": [
+          1,
+          0
+        ]
+      },
+      {
+        "id": "helper-b",
+        "icon": "user",
+        "at": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "outcome",
+        "icon": "check-circle",
+        "at": [
+          2,
+          1
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "send-a",
+        "from": "actor",
+        "to": "helper-a",
+        "means": "invocation"
+      },
+      {
+        "id": "send-b",
+        "from": "actor",
+        "to": "helper-b",
+        "means": "invocation"
+      },
+      {
+        "id": "answer-a",
+        "from": "helper-a",
+        "to": "outcome",
+        "means": "event"
+      },
+      {
+        "id": "answer-b",
+        "from": "helper-b",
+        "to": "outcome",
+        "means": "event"
+      }
+    ],
+    "flows": [
+      {
+        "id": "walkthrough",
+        "label": "The work runs in parallel and is combined",
+        "edges": [
+          "send-a",
+          "send-b",
+          "answer-a",
+          "answer-b"
+        ],
+        "steps": [
+          [
+            "send-a",
+            "send-b"
+          ],
+          [
+            "answer-a",
+            "answer-b"
+          ]
+        ]
+      }
+    ]
+  },
+  "lesson": {
+    "invariant": "The {outcome} is built from every helper's answer, and it is made only once all of them have answered.",
+    "stages": [
+      "Whoever reads the {outcome} sees one result that accounts for all the work.",
+      "The {actor} sends each helper its own part of the work and accepts a helper's answer only for that part.",
+      "The {actor} shares the work with the {helper-a} and the {helper-b} at the same time. Their answers meet in the {outcome}.",
+      "Compare the answers from the {helper-a} and the {helper-b} with what the {outcome} contains.",
+      "Both helpers run in parallel. The {actor} waits for both answers and combines them into the {outcome}.",
+      "If the {outcome} appears but holds only one answer, look at when the {actor} decides it has waited long enough."
+    ],
+    "assumptions": [
+      "The {actor} gives the {helper-a} and the {helper-b} separate parts of the work, and each one answers its own part.",
+      "The {actor} builds the {outcome} only after it has both answers."
+    ],
+    "evidenceQuestion": "Which two observations would tell the {outcome} built from both answers apart from one built from a single answer?"
+  }
+}

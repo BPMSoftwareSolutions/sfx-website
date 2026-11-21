@@ -21,7 +21,7 @@
  *   resize()               follows the host's size and devicePixelRatio; request() schedules one render while this.live
  *   soft                   true while the software fallback draws; lost is true after a WebGL context loss (onLost is told)
  * SFXSpatialEngine.math holds the vector and matrix helpers, .geometry the shapes and .acquire the canvas's context. */
-(function () {
+(function (root) {
 'use strict';
 const PI = Math.PI, RAD = PI / 180;
 
@@ -57,6 +57,14 @@ const model = (at, sz, rot) => {
 };
 const perspective = (fov, aspect, near, far) => { const f = 1 / Math.tan(fov / 2), k = 1 / (near - far); return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * k, -1, 0, 0, 2 * far * near * k, 0]; };
 const lookAt = (eye, target) => { const z = norm(sub(eye, target)), x = norm(cross([0, 1, 0], z)), y = cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]; };
+/* The same part instances and primitive parameters are used to paint and measure a type. */
+const unpackPart = (p) => Array.isArray(p)
+	? { mesh: p[0], at: p[1], size: p[2], color: Array.isArray(p[3]) ? { mix: p[3] } : p[3], ...p[4] }
+	: p;
+const expandParts = (list) => list.map(unpackPart).flatMap((p) => Array.from({ length: p.repeat?.count ?? 1 }, (_, i) =>
+	i ? { ...p, at: p.at.map((v, axis) => v + p.repeat.step[axis] * i) } : p));
+const meshParameter = (part) => part.mesh === 'cone' ? part.taper ?? 0 : part.mesh === 'wedge' ? part.apex ?? .5 : 0;
+
 /* The Workbench's own easing, read from its --ease token (a cubic-bezier); none declared means linear. */
 const easing = () => {
 	const m = /cubic-bezier\(([^)]*)\)/.exec(window.getComputedStyle(document.documentElement).getPropertyValue('--ease'));
@@ -375,7 +383,16 @@ class SFXSpatialEngine {
 }
 SFXSpatialEngine.math = { clamp, add, sub, scale, dot, cross, len3, norm, blend, rgb, ident, mul, xform, model, perspective, lookAt };
 SFXSpatialEngine.geometry = geometry;
+SFXSpatialEngine.parts = { unpack: unpackPart, expand: expandParts, meshParameter };
 SFXSpatialEngine.keysAt = keysAt;
 SFXSpatialEngine.acquire = acquire;
-window.SFXSpatialEngine = SFXSpatialEngine;
-})();
+SFXSpatialEngine.labelRail = (labels, measure) => {
+	for (const label of labels) {
+		label.style.maxWidth = `min(100%, ${measure.width}px)`;
+		label.style.fontSize = measure.font;
+		label.style.fontWeight = String(measure.weight);
+		label.style.lineHeight = `${measure.lineHeight}px`;
+	}
+};
+root.SFXSpatialEngine = SFXSpatialEngine;
+})(typeof window === 'undefined' ? globalThis : window);

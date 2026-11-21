@@ -1,0 +1,193 @@
+/* Scenes and interactive training use the shared Spatial and Learning Studio styles. */
+
+.bw-page { display: grid; gap: 20px; max-width: 1240px; min-width: 0; align-content: start; }
+.bw-page > * { min-width: 0; }
+.bw-h { margin: 0 0 10px; font-size: 15px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; }
+.bw-page h3 { margin: 14px 0 6px; font-size: 14px; }
+.bw-page p { margin: 0 0 10px; }
+.bw-page p:last-child { margin-bottom: 0; }
+.bw-page [hidden] { display: none !important; }
+
+/* The edition bar: the home and the six editions as links, the current one marked. */
+.bw-editions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.bw-editions-h { margin-right: 4px; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.bw-edition { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 13px; color: var(--text); text-decoration: none; transition: border-color .15s var(--ease), background .15s var(--ease); }
+.bw-edition:hover { border-color: var(--accent-light); }
+.bw-edition[aria-current="page"] { border-color: var(--accent); background: rgba(var(--accent-rgb), .18); font-weight: 600; }
+.bw-edition-world { border-style: dashed; }
+.bw-edition:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* The figure: the Learning Studio's, with the episode in it. It starts Flat and unscripted; the script adds .sp-on for Spatial. */
+.bw-figure .dg-motion { display: none; }
+.bw-figure [data-edge]:not([data-bw-active]) { opacity: .2; }
+.bw-figure [data-edge]:not([data-bw-active]) > path:first-child { display: none; }
+.bw-figure [data-bw-active] .dg-focus-line { visibility: visible; }
+.bw-part-list { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 8px 0 0; }
+.bw-frame { position: relative; }
+.bw-dot { fill: var(--accent-light); stroke: var(--text); stroke-width: 2px; pointer-events: none; }
+.bw-badge { pointer-events: none; }
+.bw-badge circle { fill: var(--accent); stroke: var(--text); stroke-width: 3px; }
+.bw-badge text { fill: var(--text); font: 700 26px/1 var(--font); }
+.bw-dot[hidden], .bw-badge[hidden] { display: none; }
+.bw-figure.sp-on:not(.sp-expanded) .bw-frame { height: min(660px, 78vh); }
+.bw-shot-labels { display: none; }
+.bw-figure.sp-on .bw-shot-labels { display: flex; flex-wrap: wrap; gap: .35rem; align-items: start; }
+.bw-figure .bw-shot-labels [hidden] { display: none; }
+.bw-figure .bw-shot-labels .sp-pill { position: static; transform: none; flex: 0 1 auto; box-sizing: border-box; }
+.bw-figure .sp-pill { max-width: min(100%, var(--bw-pill-width)); font: var(--bw-pill-weight) var(--bw-pill-font)/var(--bw-pill-line) var(--font); white-space: normal; }
+.bw-figure .sp-pill-name { overflow: visible; overflow-wrap: anywhere; text-overflow: clip; }
+.bw-figure .sp-pill-kind { display: none; }
+.bw-cast-pill { border-color: var(--accent-2); background: rgba(var(--accent-rgb), .22); }
+.bw-cast-pill.is-current { border-color: var(--accent-light); }
+
+/* The episode's controls follow the camera's tools. In Flat the camera tools are hidden and the controls stand in a row under the drawing. */
+.bw-tool-sep { align-self: stretch; width: 1px; margin: 2px 4px; background: var(--line-2); }
+.bw-controls { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.bw-count { padding: 0 8px; white-space: nowrap; }
+.bw-figure:not(.sp-on) .sp-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px 8px; border-top: 1px solid var(--line); background: var(--panel); }
+.bw-figure:not(.sp-on) .sp-tools > [data-sp-tool]:not([data-sp-tool="expand"]), .bw-figure:not(.sp-on) .bw-tool-sep { display: none; }
+.bw-figure:not(.sp-on) .sp-hint { display: none; }
+.bw-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 13px; color: var(--muted); }
+.bw-clock-k { margin-right: 4px; }
+.bw-clock output { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* The caption box: who is speaking, then the words, at most as many lines as the stage allows (the script sets --bw-lines). */
+/* The subtitle: over the stage, at the bottom of the frame, in Flat and Spatial and on every page, as scene.html shows it. */
+.bw-frame { position: relative; }
+.bw-caption { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 4; margin: 0; max-width: min(72ch, 86%); padding: 10px 16px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); color: var(--text); font-size: calc(var(--bw-caption-size, 16) * 1px); line-height: 1.45; text-align: center; pointer-events: none; }
+.bw-caption:empty { display: none; }
+.bw-caption.bw-caption-top { top: 14px; bottom: auto; }
+.bw-caption-who { font-weight: 600; color: var(--accent-light); }
+.bw-caption-text { flex: 1 1 18em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--bw-lines, 3); overflow: hidden; }
+
+/* The lists every edition shares. */
+.bw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.bw-beats, .bw-cast-list, .bw-transcript, .bw-element-list, .bw-condition-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.bw-beat-btn { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); text-align: left; cursor: pointer; transition: border-color .15s var(--ease), background .15s var(--ease); }
+.bw-beat-btn:hover { border-color: var(--accent-light); }
+.bw-beat-btn[aria-current="true"], .bw-beat-btn[aria-pressed="true"] { border-color: var(--accent); background: rgba(var(--accent-rgb), .18); }
+.bw-beat-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.bw-beat-n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-2); font-size: 12px; color: var(--muted); }
+.bw-beat-body { display: grid; min-width: 0; }
+.bw-beat-title { font-size: 14px; }
+.bw-beat-teaches { font-size: 12.5px; color: var(--muted); }
+.bw-beat-time { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bw-cast-list li { display: grid; gap: 2px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.bw-cast-about { font-size: 13px; color: var(--muted); }
+.bw-cast-list li.is-speaking, .bw-cast-list li[aria-current="true"] { border-color: var(--accent-light); }
+
+.bw-table { width: 100%; border-collapse: collapse; font-size: 13.5px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+.bw-table th, .bw-table td { padding: 7px 12px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.bw-table tr:first-child > th, .bw-table tr:first-child > td, .bw-table thead th { border-top: 0; }
+.bw-table thead th { font-weight: 500; font-size: 12.5px; color: var(--muted); }
+.bw-table tbody th { width: 38%; font-weight: 500; color: var(--muted); }
+.bw-requests tbody th { width: auto; color: var(--text); }
+.bw-requests tr[data-bw-followed] { background: rgba(var(--accent-rgb), .12); }
+[data-bw-state="met"] { color: var(--green); }
+[data-bw-state="missed"] { color: var(--danger); }
+[data-bw-state="open"] { color: var(--gold); }
+[data-bw-state="refused"], [data-bw-state="not-received"] { color: var(--muted); }
+td[data-bw-state], .bw-event-state { font-weight: 600; }
+.bw-record-panel output { color: var(--text); font-weight: 600; }
+
+.bw-condition-list li { display: grid; gap: 2px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: 13.5px; }
+.bw-condition-list li[data-bw-active="true"], .bw-condition-list li[aria-current="true"] { border-color: var(--gold); background: rgba(var(--gold-rgb), .08); }
+
+.bw-element-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; align-items: start; }
+.bw-element { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.bw-element h3 { margin: 0; font-size: 14.5px; }
+.bw-asks { margin: 0; font-size: 12.5px; color: var(--muted); }
+.bw-says { margin: 0; font-size: 14px; }
+.bw-from { display: grid; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.bw-quote { margin: 0; padding: 2px 0 2px 10px; border-left: 2px solid var(--line-2); font-size: 12.5px; line-height: 1.5; }
+.bw-transcript li { padding: 6px 12px; border-left: 2px solid var(--line-2); font-size: 14px; }
+.bw-transcript li[aria-current="true"], .bw-transcript li.is-current { border-left-color: var(--accent); background: var(--panel); }
+.bw-who { color: var(--accent-light); }
+
+/* What an edition adds. */
+.bw-training { display: grid; gap: 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.bw-training .bw-h { margin-bottom: 0; }
+.bw-fieldset { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
+.bw-fieldset legend { padding: 0 6px; font-size: 13px; font-weight: 600; }
+.bw-choice { display: flex; align-items: flex-start; gap: 8px; min-height: 28px; cursor: pointer; font-size: 14px; }
+.bw-choice input { margin-top: 4px; accent-color: var(--accent); }
+.bw-exercise { font-size: 13px; color: var(--muted); }
+.bw-prompt { color: var(--text); }
+.bw-option { display: grid; gap: 4px; padding: 6px 4px; border-top: 1px solid var(--line); }
+.bw-option[data-bw-chosen] { background: rgba(var(--accent-rgb), .1); }
+.bw-feedback { margin: 0 0 0 26px; font-size: 13.5px; }
+.bw-feedback > summary { cursor: pointer; color: var(--accent-light); font-size: 12.5px; }
+.bw-verdict { margin: 6px 0 4px; font-weight: 600; }
+.bw-verdict[data-bw-verdict="holds"] { color: var(--green); }
+.bw-verdict[data-bw-verdict="does-not-hold"] { color: var(--danger); }
+.bw-pairs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 0; font-size: 13.5px; }
+.bw-pairs dt { color: var(--muted); }
+.bw-pairs dd { margin: 0; }
+.bw-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.bw-machine-pill { border-style: dashed; }
+
+/* The inspector: one part's card over the scene, under the camera's tools; in Flat it sits under the drawing. */
+.bw-inspect { position: absolute; top: 64px; right: 12px; z-index: 5; width: min(320px, calc(100% - 24px)); max-height: calc(100% - 120px); overflow: auto; padding: 12px 14px;
+  border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg-2); box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
+.bw-inspect[hidden], .bw-part[hidden] { display: none; }
+.bw-figure:not(.sp-on) .bw-inspect { position: static; width: auto; max-height: none; margin: 8px; box-shadow: none; }
+.bw-inspect-close { position: absolute; top: 6px; right: 6px; }
+.bw-part-kind { margin: 0; font-size: 12px; color: var(--muted); }
+.bw-part-name { margin: 2px 28px 8px 0; font-size: 15px; }
+.bw-part .bw-pairs { font-size: 13px; }
+.bw-ports { margin: 0; padding-left: 16px; }
+.bw-part-actions { margin: 10px 0 0; }
+.bw-part [data-bw-now] { color: var(--accent-light); font-weight: 600; }
+
+/* The dashboard's strip: the tally over the scene's top left, so the numbers stay with the scene when it is expanded. */
+.bw-ops-strip { position: absolute; left: 12px; top: 12px; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 380px); pointer-events: none; }
+.bw-figure:not(.sp-on) .bw-ops-strip { display: none; }
+.bw-ops-chip { padding: 3px 9px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--bg-2); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.bw-ops-chip b { color: var(--text); font-variant-numeric: tabular-nums; }
+.bw-ops-chip[data-bw-kind="fulfilled"] b, .bw-ops-stage[data-bw-kind="fulfilled"] .bw-ops-n { color: var(--green); }
+.bw-ops-chip[data-bw-kind="exception"] b, .bw-ops-stage[data-bw-kind="exception"] .bw-ops-n { color: var(--danger); }
+.bw-ops-chip[data-bw-kind="accepted"] b, .bw-ops-stage[data-bw-kind="accepted"] .bw-ops-n { color: var(--gold); }
+
+/* The dashboard: each stage's count as a meter of the population, the governing rule, and the evidence request by request. */
+.bw-ops { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.bw-ops > * { margin: 0; }
+.bw-ops-stages { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.bw-ops-stage { display: grid; grid-template-columns: minmax(8em, 14em) minmax(0, 1fr) 4em; align-items: center; gap: 10px; font-size: 13.5px; }
+.bw-ops-meter { width: 100%; height: 10px; }
+.bw-ops-n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bw-ops-measures { display: grid; grid-template-columns: repeat(auto-fill, minmax(10em, 1fr)); gap: 6px 16px; margin: 0; }
+.bw-ops-measures dt { font-size: 12.5px; color: var(--muted); }
+.bw-ops-measures dd { margin: 0; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bw-ops-rule { padding: 10px 12px; border-left: 3px solid var(--accent); border-radius: 8px; background: var(--bg-2); }
+.bw-ops-evidence { width: 100%; }
+
+/* The walk pad: bottom left of the scene, in Spatial only; back is the forward arrow turned round. */
+.bw-walk { display: none; }
+.sp-on .bw-walk { display: grid; position: absolute; left: 12px; bottom: 34px; z-index: 3; grid-template-columns: repeat(3, auto); gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--raise); }
+.bw-walk [data-bw-stroll="back"] { grid-column: 2; }
+.bw-walk [data-bw-stroll="back"] svg { transform: rotate(180deg); }
+.bw-walk-hint { grid-column: 1 / -1; max-width: 12em; font-size: 11px; color: var(--muted); }
+@media (pointer: coarse) { .bw-walk-hint { display: none; } }
+/* A branch's beats say which choice plays them; the ones off the path being played are quiet. */
+.bw-beat-branch { display: block; color: var(--accent-light); }
+li[data-bw-skipped] .bw-beat-btn { opacity: .5; }
+
+@media (max-width: 900px) {
+  .bw-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .bw-page { gap: 16px; }
+  .bw-edition { min-height: 40px; }
+  .bw-beat-btn { padding: 10px; }
+  .bw-figure.sp-on:not(.sp-expanded) .bw-frame { height: max(320px, 62vh); }
+  .bw-training { padding: 12px; }
+  .bw-ops-strip { max-width: calc(100% - 24px); top: auto; bottom: 64px; }
+  .bw-inspect { top: auto; bottom: 12px; max-height: 60%; }
+  .bw-ops-stage { grid-template-columns: minmax(0, 1fr) 3.5em; }
+  .bw-ops-meter { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bw-edition, .bw-beat-btn { transition: none; }
+}

@@ -1,50 +1,829 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/learning-scene-builder-view/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-scene-builder-view/v2.json",
   "title": "Learning Studio Scene Builder view",
   "description": "The Scene Builder's shell, exact submitted description, run state and provenance, and the accepted scene with the same packed Spatial view used by the Learning Studio.",
+  "examples": [
+    {
+      "token": "form-token-example",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "ok",
+        "capability": "ask-model",
+        "namespace": "sidefx:capabilities"
+      },
+      "project": {
+        "id": "learning-studio",
+        "name": "Learning Studio",
+        "color": "indigo"
+      },
+      "builder": {
+        "state": "empty",
+        "description": "",
+        "href": "/admin/workbench/p/learning-studio/learning/scene-builder",
+        "history": [
+          {
+            "href": "/admin/workbench/p/learning-studio/learning/scene-builder/c1a1b2c3d4e5f",
+            "title": "Show what happens when two people try to approve the same pending record at the same time.",
+            "state": "landed"
+          },
+          {
+            "href": "/admin/workbench/p/learning-studio/learning/scene-builder/c2a1b2c3d4e5f",
+            "title": "Explain why two providers must preserve one meaning.",
+            "state": "failed"
+          }
+        ]
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "ok",
+        "capability": "ask-model",
+        "namespace": "sidefx:capabilities"
+      },
+      "project": {
+        "id": "learning-studio",
+        "name": "Learning Studio",
+        "color": "indigo"
+      },
+      "builder": {
+        "state": "empty-description",
+        "description": "",
+        "href": "/admin/workbench/p/learning-studio/learning/scene-builder"
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "ok",
+        "capability": "ask-model",
+        "namespace": "sidefx:capabilities"
+      },
+      "project": {
+        "id": "learning-studio",
+        "name": "Learning Studio",
+        "color": "indigo"
+      },
+      "builder": {
+        "state": "too-long",
+        "description": "Show what happens when two people try to approve the same pending record at the same time.",
+        "href": "/admin/workbench/p/learning-studio/learning/scene-builder"
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "ok",
+        "capability": "ask-model",
+        "namespace": "sidefx:capabilities"
+      },
+      "project": {
+        "id": "learning-studio",
+        "name": "Learning Studio",
+        "color": "indigo"
+      },
+      "builder": {
+        "state": "ready",
+        "description": "Show what happens when two people try to approve the same pending record at the same time.",
+        "href": "/admin/workbench/p/learning-studio/learning/scene-builder/c0a1b2c3d4e5f/t0a1b2c3d4e",
+        "turn": "t0a1b2c3d4e",
+        "providers": [
+          "ask-model",
+          "read-retained-artifact"
+        ],
+        "reuses": 2,
+        "priorHref": "/admin/workbench/p/learning-studio/learning/scene-builder/c1a1b2c3d4e5f"
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "ok",
+        "capability": "ask-model",
+        "namespace": "sidefx:capabilities"
+      },
+      "project": {
+        "id": "learning-studio",
+        "name": "Learning Studio",
+        "color": "indigo"
+      },
+      "builder": {
+        "state": "running",
+        "description": "Show what happens when two people try to approve the same pending record at the same time.",
+        "href": "/admin/workbench/p/learning-studio/learning/scene-builder/c0a1b2c3d4e5f/t0a1b2c3d4e",
+        "turn": "t0a1b2c3d4e",
+        "runId": "22222222-2222-4222-8222-222222222222",
+        "refreshSeconds": 2,
+        "poll": {
+          "conversationId": "c0a1b2c3d4e5f",
+          "pollSeconds": 2,
+          "turns": [
+            {
+              "turnId": "t0a1b2c3d4e",
+              "phase": "running",
+              "terminal": false
+            }
+          ]
+        },
+        "calls": [
+          {
+            "id": "call-1",
+            "compositionId": "c0a1b2c3d4e5f",
+            "principalId": "11111111-1111-4111-8111-111111111111",
+            "sequence": 1,
+            "station": "grammar",
+            "capabilityId": "ask-model",
+            "requestDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "state": "output",
+            "idempotencyKey": "33333333-3333-4333-8333-333333333333",
+            "admittedAt": "2026-11-21T09:30:00.000Z",
+            "runId": "33333333-3333-4333-8333-333333333333",
+            "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          {
+            "id": "call-2",
+            "compositionId": "c0a1b2c3d4e5f",
+            "principalId": "11111111-1111-4111-8111-111111111111",
+            "sequence": 2,
+            "station": "pattern",
+            "capabilityId": "ask-model",
+            "requestDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "state": "output",
+            "reusedFrom": "call-2",
+            "runId": "44444444-4444-4444-8444-444444444444",
+            "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          {
+            "id": "call-3",
+            "compositionId": "c0a1b2c3d4e5f",
+            "principalId": "11111111-1111-4111-8111-111111111111",
+            "sequence": 3,
+            "station": "brief",
+            "capabilityId": "ask-model",
+            "requestDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "state": "running",
+            "idempotencyKey": "55555555-5555-4555-8555-555555555555",
+            "admittedAt": "2026-11-21T09:30:00.000Z"
+          },
+          {
+            "id": "call-4",
+            "compositionId": "c0a1b2c3d4e5f",
+            "principalId": "11111111-1111-4111-8111-111111111111",
+            "sequence": 4,
+            "station": "plan",
+            "capabilityId": "ask-model",
+            "requestDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "state": "admitting",
+            "idempotencyKey": "66666666-6666-4666-8666-666666666666",
+            "admittedAt": "2026-11-21T09:30:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "ok",
+        "capability": "ask-model",
+        "namespace": "sidefx:capabilities"
+      },
+      "project": {
+        "id": "learning-studio",
+        "name": "Learning Studio",
+        "color": "indigo"
+      },
+      "builder": {
+        "state": "uncertain",
+        "description": "Show what happens when two people try to approve the same pending record at the same time.",
+        "href": "/admin/workbench/p/learning-studio/learning/scene-builder/c0a1b2c3d4e5f/t0a1b2c3d4e",
+        "turn": "t0a1b2c3d4e",
+        "detail": "The estate did not answer the plan call before the connection closed.",
+        "findings": [
+          "No run identity came back for the plan call, so it was not sent again.",
+          "Two earlier calls finished and keep their runs."
+        ],
+        "calls": [
+          {
+            "id": "call-1",
+            "compositionId": "c0a1b2c3d4e5f",
+            "principalId": "11111111-1111-4111-8111-111111111111",
+            "sequence": 1,
+            "station": "grammar",
+            "capabilityId": "ask-model",
+            "requestDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "state": "output",
+            "idempotencyKey": "33333333-3333-4333-8333-333333333333",
+            "admittedAt": "2026-11-21T09:30:00.000Z",
+            "runId": "33333333-3333-4333-8333-333333333333",
+            "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          {
+            "id": "call-2",
+            "compositionId": "c0a1b2c3d4e5f",
+            "principalId": "11111111-1111-4111-8111-111111111111",
+            "sequence": 2,
+            "station": "plan",
+            "capabilityId": "ask-model",
+            "requestDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "state": "uncertain",
+            "idempotencyKey": "77777777-7777-4777-8777-777777777777",
+            "admittedAt": "2026-11-21T09:30:00.000Z",
+            "reason": "network"
+          },
+          {
+            "id": "call-3",
+            "compositionId": "c0a1b2c3d4e5f",
+            "principalId": "11111111-1111-4111-8111-111111111111",
+            "sequence": 3,
+            "station": "fidelity",
+            "capabilityId": "ask-model",
+            "requestDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "state": "timeout",
+            "idempotencyKey": "88888888-8888-4888-8888-888888888888",
+            "admittedAt": "2026-11-21T09:30:00.000Z",
+            "reason": "timeout"
+          }
+        ]
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "ok",
+        "capability": "ask-model",
+        "namespace": "sidefx:capabilities"
+      },
+      "project": {
+        "id": "learning-studio",
+        "name": "Learning Studio",
+        "color": "indigo"
+      },
+      "builder": {
+        "state": "failed",
+        "description": "Show what happens when two people try to approve the same pending record at the same time.",
+        "href": "/admin/workbench/p/learning-studio/learning/scene-builder/c0a1b2c3d4e5f/t0a1b2c3d4e",
+        "turn": "t0a1b2c3d4e",
+        "runId": "99999999-9999-4999-8999-999999999999",
+        "detail": "The approved run ended before it produced a scene.",
+        "calls": [
+          {
+            "id": "call-1",
+            "compositionId": "c0a1b2c3d4e5f",
+            "principalId": "11111111-1111-4111-8111-111111111111",
+            "sequence": 1,
+            "station": "grammar",
+            "capabilityId": "ask-model",
+            "requestDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "state": "output",
+            "idempotencyKey": "33333333-3333-4333-8333-333333333333",
+            "admittedAt": "2026-11-21T09:30:00.000Z",
+            "runId": "33333333-3333-4333-8333-333333333333",
+            "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          {
+            "id": "call-2",
+            "compositionId": "c0a1b2c3d4e5f",
+            "principalId": "11111111-1111-4111-8111-111111111111",
+            "sequence": 2,
+            "station": "brief",
+            "capabilityId": "ask-model",
+            "requestDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "state": "refused",
+            "idempotencyKey": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "admittedAt": "2026-11-21T09:30:00.000Z",
+            "refusal": {
+              "status": 429,
+              "code": "RATE_LIMITED"
+            }
+          },
+          {
+            "id": "call-3",
+            "compositionId": "c0a1b2c3d4e5f",
+            "principalId": "11111111-1111-4111-8111-111111111111",
+            "sequence": 3,
+            "station": "plan",
+            "capabilityId": "ask-model",
+            "requestDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "state": "failed",
+            "idempotencyKey": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+            "admittedAt": "2026-11-21T09:30:00.000Z",
+            "findings": [
+              "The run ended with a failure."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "ok",
+        "capability": "ask-model",
+        "namespace": "sidefx:capabilities"
+      },
+      "project": {
+        "id": "learning-studio",
+        "name": "Learning Studio",
+        "color": "indigo"
+      },
+      "builder": {
+        "state": "busy",
+        "description": "Show what happens when two people try to approve the same pending record at the same time.",
+        "href": "/admin/workbench/p/learning-studio/learning/scene-builder/c0a1b2c3d4e5f/t0a1b2c3d4e",
+        "turn": "t0a1b2c3d4e",
+        "runId": "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "ok",
+        "capability": "ask-model",
+        "namespace": "sidefx:capabilities"
+      },
+      "project": {
+        "id": "learning-studio",
+        "name": "Learning Studio",
+        "color": "indigo"
+      },
+      "builder": {
+        "state": "limit-admissions",
+        "description": "Show what happens when two people try to approve the same pending record at the same time.",
+        "href": "/admin/workbench/p/learning-studio/learning/scene-builder/c0a1b2c3d4e5f/t0a1b2c3d4e",
+        "turn": "t0a1b2c3d4e",
+        "calls": [
+          {
+            "id": "call-1",
+            "compositionId": "c0a1b2c3d4e5f",
+            "principalId": "11111111-1111-4111-8111-111111111111",
+            "sequence": 1,
+            "station": "grammar",
+            "capabilityId": "ask-model",
+            "requestDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "state": "output",
+            "idempotencyKey": "33333333-3333-4333-8333-333333333333",
+            "admittedAt": "2026-11-21T09:30:00.000Z",
+            "runId": "33333333-3333-4333-8333-333333333333",
+            "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          {
+            "id": "call-2",
+            "compositionId": "c0a1b2c3d4e5f",
+            "principalId": "11111111-1111-4111-8111-111111111111",
+            "sequence": 2,
+            "station": "brief",
+            "capabilityId": "ask-model",
+            "requestDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "state": "unavailable",
+            "idempotencyKey": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+            "admittedAt": "2026-11-21T09:30:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "ok",
+        "capability": "ask-model",
+        "namespace": "sidefx:capabilities"
+      },
+      "project": {
+        "id": "learning-studio",
+        "name": "Learning Studio",
+        "color": "indigo"
+      },
+      "builder": {
+        "state": "limit-compositions",
+        "description": "Show what happens when two people try to approve the same pending record at the same time.",
+        "href": "/admin/workbench/p/learning-studio/learning/scene-builder",
+        "history": [
+          {
+            "href": "/admin/workbench/p/learning-studio/learning/scene-builder/c1a1b2c3d4e5f",
+            "title": "Show what happens when two people try to approve the same pending record at the same time.",
+            "state": "landed"
+          },
+          {
+            "href": "/admin/workbench/p/learning-studio/learning/scene-builder/c2a1b2c3d4e5f",
+            "title": "Explain why two providers must preserve one meaning.",
+            "state": "failed"
+          }
+        ]
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "ok",
+        "capability": "ask-model",
+        "namespace": "sidefx:capabilities"
+      },
+      "project": {
+        "id": "learning-studio",
+        "name": "Learning Studio",
+        "color": "indigo"
+      },
+      "builder": {
+        "state": "sign-in",
+        "description": "Show what happens when two people try to approve the same pending record at the same time.",
+        "href": "/admin/workbench/p/learning-studio/learning/scene-builder"
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "ok",
+        "capability": "ask-model",
+        "namespace": "sidefx:capabilities"
+      },
+      "project": {
+        "id": "learning-studio",
+        "name": "Learning Studio",
+        "color": "indigo"
+      },
+      "builder": {
+        "state": "expired",
+        "description": "Show what happens when two people try to approve the same pending record at the same time.",
+        "href": "/admin/workbench/p/learning-studio/learning/scene-builder"
+      }
+    }
+  ],
   "type": "object",
   "additionalProperties": false,
-  "required": ["token", "nav", "network", "project", "builder"],
+  "required": [
+    "token",
+    "nav",
+    "network",
+    "project",
+    "builder"
+  ],
   "properties": {
-    "token": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/token" },
-    "nav": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/nav" },
-    "network": { "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/networkState" },
-    "project": { "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v10.json#/$defs/project" },
+    "token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/token"
+    },
+    "nav": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/nav"
+    },
+    "network": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/networkState"
+    },
+    "project": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v10.json#/$defs/project"
+    },
     "builder": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["state", "description", "href"],
+      "required": [
+        "state",
+        "description",
+        "href"
+      ],
       "properties": {
-        "state": { "$ref": "#/$defs/state" },
-        "description": { "type": "string", "maxLength": 600 },
-        "href": { "type": "string", "pattern": "^/admin/workbench/p/[a-z0-9-]+/learning/scene-builder(?:/c[0-9a-z]{12}(?:/t[0-9a-z]{10})?)?(?:\\?[^#\\s]*)?$", "maxLength": 512 },
-        "turn": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId" },
-        "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId" },
-        "poll": { "$ref": "https://www.sidefx.io/contracts/workbench/state/v3.json" },
-        "scene": { "$ref": "#/$defs/scene" }
+        "state": {
+          "$ref": "#/$defs/state"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "href": {
+          "type": "string",
+          "pattern": "^/admin/workbench/p/[a-z0-9-]+/learning/scene-builder(?:/c[0-9a-z]{12}(?:/t[0-9a-z]{10})?)?(?:\\?[^#\\s]*)?$",
+          "maxLength": 512
+        },
+        "turn": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/turnId"
+        },
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "poll": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/state/v3.json"
+        },
+        "scene": {
+          "$ref": "#/$defs/scene"
+        },
+        "calls": {
+          "type": "array",
+          "items": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/scene-model-call/v1.json"
+          }
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "providers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "refreshSeconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "href": {
+                "type": "string",
+                "pattern": "^/admin/workbench/p/[a-z0-9-]+/learning/scene-builder(?:/c[0-9a-z]{12}(?:/t[0-9a-z]{10})?)?(?:\\?[^#\\s]*)?$",
+                "maxLength": 512
+              },
+              "title": {
+                "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/objective"
+              },
+              "state": {
+                "$ref": "#/$defs/state"
+              }
+            },
+            "required": [
+              "href",
+              "title",
+              "state"
+            ]
+          }
+        },
+        "priorHref": {
+          "type": "string",
+          "pattern": "^/admin/workbench/p/[a-z0-9-]+/learning/scene-builder(?:/c[0-9a-z]{12}(?:/t[0-9a-z]{10})?)?(?:\\?[^#\\s]*)?$",
+          "maxLength": 512
+        },
+        "training": {
+          "type": "boolean"
+        },
+        "reuses": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many finished runs of the earlier attempt a retry reuses instead of admitting them again."
+        },
+        "findings": {
+          "type": "array",
+          "maxItems": 100,
+          "description": "What the landing or the stopping station found that belongs to no single call.",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "pattern": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "candidate": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/learning-scene-candidate/v1.json"
+            },
+            "view": {
+              "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v3.json"
+            }
+          },
+          "required": [
+            "candidate",
+            "view"
+          ]
+        },
+        "estate": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json"
+        },
+        "estateScreen": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-screen/v1.json"
+        },
+        "display": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "story": {
+              "type": "string"
+            },
+            "card": {
+              "type": "string"
+            },
+            "flat": {
+              "type": "boolean"
+            },
+            "labels": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "story",
+            "card",
+            "flat",
+            "labels"
+          ]
+        },
+        "world": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-world-player/v1.json#/$defs/projection"
+        }
       },
       "allOf": [
-        { "if": { "properties": { "state": { "const": "ready" } } }, "then": { "required": ["turn"] } },
-        { "if": { "properties": { "state": { "const": "landed" } } }, "then": { "required": ["scene"] } },
-        { "if": { "properties": { "state": { "const": "running" } } }, "then": { "required": ["poll"] } }
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "ready"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "turn"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "landed"
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "scene"
+                ]
+              },
+              {
+                "required": [
+                  "pattern"
+                ]
+              },
+              {
+                "required": [
+                  "estate"
+                ]
+              },
+              {
+                "required": [
+                  "world"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "running"
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "poll"
+                ]
+              },
+              {
+                "required": [
+                  "refreshSeconds"
+                ]
+              }
+            ]
+          }
+        }
       ]
     }
   },
   "$defs": {
-    "state": { "enum": ["empty", "empty-description", "ready", "running", "landed", "invalid", "not-declared", "unavailable", "failed", "uncertain", "busy", "expired", "sign-in"] },
-    "provenanceLabel": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "state": {
+      "enum": [
+        "empty",
+        "empty-description",
+        "too-long",
+        "ready",
+        "running",
+        "landed",
+        "invalid",
+        "not-declared",
+        "unavailable",
+        "failed",
+        "uncertain",
+        "busy",
+        "expired",
+        "sign-in",
+        "limit-admissions",
+        "limit-compositions"
+      ]
+    },
+    "provenanceLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
     "scene": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["candidate", "view", "runId", "digest"],
+      "required": [
+        "candidate",
+        "view",
+        "runId",
+        "digest"
+      ],
       "properties": {
-        "candidate": { "$ref": "https://www.sidefx.io/contracts/workbench/learning-scene-candidate/v1.json" },
-        "view": { "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v2.json" },
-        "runId": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId" },
-        "digest": { "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest" },
-        "provider": { "$ref": "#/$defs/provenanceLabel" },
-        "model": { "$ref": "#/$defs/provenanceLabel" }
+        "candidate": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-scene-candidate/v1.json"
+        },
+        "view": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v3.json"
+        },
+        "runId": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+        },
+        "digest": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
+        },
+        "provider": {
+          "$ref": "#/$defs/provenanceLabel"
+        },
+        "model": {
+          "$ref": "#/$defs/provenanceLabel"
+        }
       }
     }
   }

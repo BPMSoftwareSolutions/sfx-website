@@ -10,9 +10,8 @@
   "assistant": "Scene assistant",
   "description": "Describe the scenario",
   "placeholder": "Show what happens when two people try to approve the same pending record at the same time.",
-  "descriptionLimit": 600,
   "review": "Review request",
-  "approve": "Approve and generate",
+  "approve": "Approve composition",
   "edit": "Edit description",
   "preview": "Scene preview",
   "emptyTitle": "Your scene will appear here",
@@ -28,22 +27,131 @@
   "invariant": "Governing invariant",
   "assumptions": "Assumptions",
   "question": "Evidence question",
-  "capability": "Generate a teaching scene",
+  "capability": "Compose this scene",
   "illustrative": "Illustrative simulation",
   "signIn": "Sign in",
   "states": {
-    "empty": { "title": "Start a scene", "message": "Enter the scenario you want to explore." },
-    "empty-description": { "title": "Describe the scenario", "message": "Enter a description before reviewing the request." },
-    "ready": { "title": "Review your request", "message": "Approve this description to generate a scene." },
-    "running": { "title": "Generating your scene", "message": "The approved run is in progress." },
-    "landed": { "title": "Scene ready", "message": "Explore the scenario in Flat or Spatial." },
-    "invalid": { "title": "Scene could not be drawn", "message": "The result did not meet the teaching diagram requirements. You can revise the description and request a new scene." },
-    "not-declared": { "title": "Scene generation is not declared", "message": "The estate does not currently declare the capability this scene needs." },
-    "unavailable": { "title": "Scene generation is unavailable", "message": "The scene generation service is unavailable right now." },
-    "failed": { "title": "Scene generation failed", "message": "The approved run ended before it produced a scene." },
-    "uncertain": { "title": "Run status is uncertain", "message": "Check progress to see whether the run has landed." },
-    "busy": { "title": "A scene is already in progress", "message": "Check progress before requesting another scene." },
-    "expired": { "title": "Your form expired", "message": "Review the description again to continue." },
-    "sign-in": { "title": "Sign in to build a scene", "message": "Sign in to review the request and approve the run." }
-  }
+    "empty": {
+      "title": "Start a scene",
+      "message": "Enter the scenario you want to explore."
+    },
+    "empty-description": {
+      "title": "Describe the scenario",
+      "message": "Enter a description before reviewing the request."
+    },
+    "too-long": {
+      "title": "Shorten the description",
+      "message": "That description is longer than {max} characters."
+    },
+    "ready": {
+      "title": "Review your request",
+      "message": "Approval covers the model runs needed to compose, check and refine this scene."
+    },
+    "running": {
+      "title": "Generating your scene",
+      "message": "The consumer is composing the scene. Open a run to inspect its progress."
+    },
+    "landed": {
+      "title": "Scene ready",
+      "message": "Inspect the finished scene and its evidence."
+    },
+    "invalid": {
+      "title": "Scene could not be drawn",
+      "message": "The result did not meet the teaching diagram requirements. You can revise the description and request a new scene."
+    },
+    "not-declared": {
+      "title": "Scene generation is not declared",
+      "message": "The estate does not currently declare the capability this scene needs."
+    },
+    "unavailable": {
+      "title": "Scene generation is unavailable",
+      "message": "The scene generation service is unavailable right now."
+    },
+    "failed": {
+      "title": "Scene generation failed",
+      "message": "The approved run ended before it produced a scene."
+    },
+    "uncertain": {
+      "title": "Run status is uncertain",
+      "message": "A call was sent and no answer settled whether the estate accepted it, so the composition stopped without sending it again. Send the description again to continue: the runs that finished are reused."
+    },
+    "busy": {
+      "title": "A scene is already in progress",
+      "message": "Check progress before requesting another scene."
+    },
+    "expired": {
+      "title": "Your form expired",
+      "message": "Review the description again to continue."
+    },
+    "sign-in": {
+      "title": "Sign in to build a scene",
+      "message": "Sign in to review the request and approve the run."
+    },
+    "limit-admissions": {
+      "title": "Hourly run limit reached",
+      "message": "You've started as many estate runs as you can this hour. Try again later: a retry reuses the runs that finished."
+    },
+    "limit-compositions": {
+      "title": "Composition limit reached",
+      "message": "You keep as many Scene Builder compositions as you can."
+    }
+  },
+  "approvedProviders": "Estate models used by this composition",
+  "calls": "Model runs",
+  "stage": "Stage",
+  "details": "Findings",
+  "pattern": "Teaching diagram",
+  "world": "Business world",
+  "estate": "Capability estate",
+  "history": "Recent compositions",
+  "prior": "Previous draft",
+  "interrupted": "The worker stopped before it recorded a result. Review the retained runs before approving a new composition.",
+  "changed": "The lesson, composition rules or provider declarations changed. Review a fresh composition.",
+  "stations": {
+    "grammar": "Kind of scene",
+    "pattern": "Teaching pattern",
+    "brief": "Director’s brief",
+    "plan": "Plan",
+    "fidelity": "Fidelity review",
+    "type": "Plan structure",
+    "kit": "People and machines",
+    "ground": "Lesson grounds",
+    "landing": "Landing"
+  },
+  "callStates": {
+    "admitting": "Sending",
+    "running": "Running",
+    "output": "Answered",
+    "uncertain": "Uncertain",
+    "refused": "Refused",
+    "ended": "Session ended",
+    "invalid-request": "Not sent",
+    "failed": "Failed",
+    "timeout": "No answer in time",
+    "unavailable": "Unavailable"
+  },
+  "reasons": {
+    "timeout": "no answer within the request time",
+    "network": "the network failed",
+    "status": "the estate answered with a server error",
+    "not-json": "the answer was not JSON",
+    "too-large": "the answer was too large",
+    "contract": "the answer did not match its contract"
+  },
+  "stops": {
+    "uncertain": "{station}: the estate did not confirm the call ({reason}). Nothing was sent again.",
+    "refused": "{station}: the estate refused the call ({status} {code}).",
+    "ended": "{station}: your SideFX session ended. Sign in again and send the description to continue.",
+    "invalid-request": "{station}: the call did not fit its approved declaration, so it was not sent.",
+    "timeout": "{station}: no answer arrived within the wait, as many times as the recipe allows.",
+    "failed": "{station}: the estate run failed.",
+    "stalled": "{station}: the answers stopped changing, so the composition stopped.",
+    "invalid": "{station}: the answer could not be held to its contract.",
+    "unavailable": "{station}: the estate is unavailable.",
+    "not-declared": "{station}: the estate does not declare the capability this call needs.",
+    "limit-admissions": "{station}: you reached the hourly run limit. Try again later: the runs that finished are reused."
+  },
+  "reuses": "This composition reuses {n} runs that finished in the earlier attempt.",
+  "reused": "reused",
+  "findings": "What the harness found"
 }

@@ -18,6 +18,7 @@ const stage = root.querySelector('.ee-stage[data-ee-view]');
 const C = JSON.parse(root.dataset.eeCatalog), V = JSON.parse(stage.dataset.eeView);
 const RAD = Math.PI / 180;
 const GL = window.SFXSpatialEngine, { clamp, add, sub, scale, dot, cross, norm, blend, rgb, mul, xform, model } = GL.math;
+const { unpack, expand, meshParameter } = GL.parts;
 /* A sticker on a square: its words drawn as printed (no light falls on a label), its empty pixels left out of the depth; the square facing +z, its corners
  * reading the image with the image's top at the square's top. */
 const VS_IMAGE = 'attribute vec3 aPosition;attribute vec2 aUV;uniform mat4 uMVP;varying vec2 vUV;void main(){gl_Position=uMVP*vec4(aPosition,1.0);vUV=aUV;}';
@@ -40,14 +41,12 @@ const pill = by(root.querySelectorAll('a.ee-pill[data-ee-part]'), 'eePart'), pla
 const line = by(root.querySelectorAll('line[data-ee-leader]'), 'eeLeader'), tip = by(root.querySelectorAll('circle[data-ee-tip]'), 'eeTip');
 const tagEl = by(root.querySelectorAll('span.ee-tag[data-ee-port]'), 'eePort'), linkTag = by(root.querySelectorAll('span.ee-link-tag[data-ee-link]'), 'eeLink');
 const tool = by(doc.querySelectorAll('.ee-tool[data-ee-tool]'), 'eeTool'), wbView = doc.querySelector('#wb-view');
+if (V.labelMeasure) GL.labelRail(pill.values(), V.labelMeasure);
 
 /* ---------------------------------------------------------------- the catalog's colors and parts */
 const tintOf = (i) => P[C.tints[i % C.tints.length]];
 const color = (ref, tint) => (typeof ref === 'string' ? (ref === 'tint' ? tint : P[ref]) : blend(color(ref.mix[0], tint), color(ref.mix[1], tint), ref.mix[2]));
-/* A part arrives packed as [mesh, at, size, color, options?], its color a name or a mix [a, b, amount]; a setting's part is the object itself. */
-const unpack = (p) => (Array.isArray(p) ? { mesh: p[0], at: p[1], size: p[2], color: Array.isArray(p[3]) ? { mix: p[3] } : p[3], ...p[4] } : p);
 const plain = (p) => { const { repeat, ...rest } = unpack(p); return rest; };
-const expand = (list) => list.map(unpack).flatMap((p) => Array.from({ length: p.repeat ? p.repeat.count : 1 }, (_, i) => (i ? { ...p, at: p.at.map((v, j) => v + p.repeat.step[j] * i) } : p)));
 const ONE = [1, 1, 1], ZERO = [0, 0, 0];
 const T = (p) => model(p, ONE), S = (s) => model(ZERO, s), R = (r) => model(ZERO, ONE, r), Yaw = (deg) => R([0, deg * RAD, 0]);
 const rectOf = (points, pad) => { const xs = points.map((q) => q[0]), zs = points.map((q) => q[1]); return { x1: Math.min(...xs) - pad, x2: Math.max(...xs) + pad, z1: Math.min(...zs) - pad, z2: Math.max(...zs) + pad }; };
@@ -104,7 +103,7 @@ class EstateScene extends GL {
 		const id = key + '|' + tintIndex;
 		if (!this.cache.has(id)) {
 			const tint = tintOf(tintIndex);
-			this.cache.set(id, expand(list).map((p) => ({ mesh: this.mesh(p.mesh, p.mesh === 'cone' ? (p.taper || 0) : p.mesh === 'wedge' ? (p.apex == null ? 0.5 : p.apex) : 0), m: model(p.at, p.size, p.rotate), color: color(p.color, tint), glow: p.glow || 0 })));
+			this.cache.set(id, expand(list).map((p) => ({ mesh: this.mesh(p.mesh, meshParameter(p)), m: model(p.at, p.size, p.rotate), color: color(p.color, tint), glow: p.glow || 0 })));
 		}
 		return this.cache.get(id);
 	}
@@ -115,11 +114,11 @@ class EstateScene extends GL {
 	}
 	/* The circuit rule of a kind that is composed of a board (its miniature): the rows that give an operation the most room, a pad for each scenario, every
 	 * operation at its place on it, the sequence joined in declared order, the scenario's selection joined to the next, a ring where an operation calls. */
-	circuit(M, scenarios) {
+	circuit(M, scenarios, footprint) {
 		const [W, D] = M.area.size, tints = C.tints.length, bay = plain(M.bay), sequence = plain(M.traces.sequence), selection = plain(M.traces.selection), call = plain(M.call);
 		let best = null;
 		for (let rows = 1; rows <= M.rows; rows++) { const cols = scenarios.reduce((t, ops) => t + Math.ceil(ops.length / rows), 0), pitch = Math.min(W / cols, D / rows); if (!best || pitch > best.pitch + 1e-9) best = { rows, cols, pitch }; }
-		const k = Math.min(M.scaleMax, best.pitch / M.footprint), step = k * M.footprint, x0 = M.area.at[0] - best.cols * step / 2, z0 = M.area.at[2] - best.rows * step / 2, y = M.area.at[1];
+		const k = Math.min(M.scaleMax, best.pitch / footprint), step = k * footprint, x0 = M.area.at[0] - best.cols * step / 2, z0 = M.area.at[2] - best.rows * step / 2, y = M.area.at[1];
 		const small = (part, at) => ({ ...part, at: [at[0] + part.at[0] * k, at[1] + part.at[1] * k, at[2] + part.at[2] * k], size: part.size.map((v) => v * k), glow: Math.min(1, (part.glow || 0) + M.glow) });
 		const join = (part, a, b) => { const dx = b[0] - a[0], dz = b[2] - a[2]; return { ...part, at: [(a[0] + b[0]) / 2, y + part.at[1], (a[2] + b[2]) / 2], size: [Math.hypot(dx, dz) * part.size[0], part.size[1], part.size[2]], rotate: [0, Math.atan2(-dz, dx), 0] }; };
 		const groups = [], laid = [];
@@ -207,9 +206,10 @@ class EstateScene extends GL {
 		if (kind.object.rig) this.rigs.set(c.id, kind.object.rig);
 		if (c.circuit.state !== 'read') return o;
 		const scenarios = c.circuit.scenarios.map((sc) => sc.operations.map((op) => ({ kind: op.kind, call: op.role === 'call' })));
-		const id = c.kind + '|' + JSON.stringify(scenarios.map((sc) => sc.map((x) => [x.kind, x.call])));
+		const footprint = c.circuit.footprint ?? M.footprint;
+		const id = c.kind + '|' + footprint + '|' + JSON.stringify(scenarios.map((sc) => sc.map((x) => [x.kind, x.call])));
 		if (!this.minis.has(id)) {
-			const made = this.circuit(M, scenarios), n = this.minis.size;
+			const made = this.circuit(M, scenarios, footprint), n = this.minis.size;
 			this.minis.set(id, { groups: made.groups.map((g, i) => ({ parts: this.parts('m:' + n + ':' + i, g.list, g.tint), rig: null, joint: null })), laid: made.laid });
 		}
 		const hit = this.minis.get(id), flat = c.circuit.scenarios.flatMap((sc) => sc.operations);
@@ -357,7 +357,7 @@ class EstateScene extends GL {
 	linksPaint() {
 		const A = C.edges.arrow;
 		for (const l of this.links) {
-			const pts = this.paths.get(l.id), touched = l.from.card === SEL || l.to.card === SEL, look = this.traffic(E.links.kinds[l.kind], l.id, touched), st = look.st;
+			const pts = this.paths.get(l.id), touched = !V.program && (l.from.card === SEL || l.to.card === SEL), look = this.traffic(E.links.kinds[l.kind], l.id, touched), st = look.st;
 			this.polyline(pts, st, { rgb: look.rgb });
 			const end = this.pointAt(pts, A.at), back = this.pointAt(pts, A.before), dir = norm(sub(end, back)), side = norm(cross(dir, [0, 1, 0])), base = sub(end, scale(dir, A.length));
 			for (const s of [1, -1]) this.tube(add(base, scale(side, A.half * s)), end, st.width, look.rgb || P[E.links.kinds[l.kind].color], Math.min(1, st.opacity));
@@ -365,7 +365,7 @@ class EstateScene extends GL {
 	}
 	wiresPaint() {
 		for (const w of this.wires) {
-			const look = this.traffic(E.wires.states[w.state], w.id, SEL_BINDING === w.id || w.from.card === SEL || w.to.card === SEL);
+			const look = this.traffic(E.wires.states[w.state], w.id, !V.program && (SEL_BINDING === w.id || w.from.card === SEL || w.to.card === SEL));
 			this.polyline(this.paths.get(w.id), look.st, { rgb: look.rgb });
 		}
 	}
@@ -425,9 +425,15 @@ class EstateScene extends GL {
 	}
 	afterPaint() {
 		const W = this.width, H = this.height, narrow = W < E.labels.narrow;
-		leaders.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
 		if (!state.labels) return;
 		this.mark();
+		if (V.program) {
+			const arrivals = this.dots.map((dot) => dot.arrival);
+			const active = new Set([...new Set([...arrivals, SEL, this.hoverPart].filter(Boolean))].slice(0, V.labelBudget));
+			for (const [id, el] of pill) show(el, active.has(id));
+			return;
+		}
+		leaders.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
 		const taken = [], within = (q, m) => !!q && q.x > m && q.x < W - m && q.y > m && q.y < H - m;
 		for (const p of this.plates) { const e = plateEl.get(p.id), q = this.project([p.x1, p.top, p.z2]), on = !!q && q.x > -40 && q.x < W - 40 && q.y > 0 && q.y < H - 8; show(e, on); if (q) put(e, q.x, q.y); }
 		const tag = (e, q, wanted) => {
@@ -497,10 +503,11 @@ const pressViews = () => { for (const id of Object.keys(CAM.presets)) if (tool.h
 const unfollow = () => { tracking.on = false; tracking.card = null; };
 const manual = () => { auto = null; unfollow(); pressViews(); };
 const goView = (name, time) => { unfollow(); view = name; auto = () => scene.preset(name); pressViews(); return scene.animateTo(auto(), time); };
-const followTo = (card, time) => {
-	if (!tracking.on || card === tracking.card) return;
-	tracking.card = card;
-	const pts = scene.boardPoints(card);
+const followTo = (cards, time) => {
+	const shot = cards.join(' ');
+	if (!tracking.on || shot === tracking.card) return;
+	tracking.card = shot;
+	const pts = cards.flatMap((card) => scene.boardPoints(card));
 	auto = () => scene.fitOn(pts, scene.cam.tilt, scene.cam.az);
 	pressViews();
 	scene.animateTo(auto(), ms(time));
@@ -633,34 +640,51 @@ const legsOf = () => {
 	for (const id of SEL && scene.objOf.get(SEL).ops.length ? [SEL] : V.cards.filter((c) => !c.within).map((c) => c.id)) visit(id, null);
 	return legs;
 };
+/* A teaching assembly carries the exact steps its dot follows, including parallel branches. */
+const programOf = () => {
+	const point = ({ card, operation }) => {
+		const board = scene.objOf.get(card), ref = operation ? card + ':' + operation : null;
+		return ref ? add(board.pos, scene.opOf.get(ref).at) : board.pos;
+	};
+	return V.program.map((step) => step.map(({ ref, from, to }) => {
+		const op = to.operation ? to.card + ':' + to.operation : null;
+		const source = from.operation ? from.card + ':' + from.operation : null;
+		return { ref, pts: scene.paths.get(ref) ?? [point(from), point(to)], op, parts: [from.card, to.card, source, op].filter(Boolean), frame: to.card, arrival: op || to.card };
+	}));
+};
 const run = { plan: null, t: 0, playing: false, last: 0, raf: 0, triggers: [], held: new Set(), at: 0 };
 const player = () => {
 	const buttons = by(doc.querySelectorAll('button.ee-step-btn[data-ee-step]'), 'eeStep'), count = doc.querySelector('span.ee-step-count[data-ee-count]'), says = doc.querySelector('p.ee-status'), list = doc.querySelector('ol.ee-steps');
 	let t0 = 0;
 	// A leg lasts as long as its path takes at the policy's speed, and the dot rests at each machine it reaches while the machine plays.
-	const steps = legsOf().map((leg) => { const s = { ...leg, start: t0, end: t0 + scene.length(leg.pts) / E.flow.speed }; t0 = s.end + (leg.op ? E.flow.dwell : 0); return s; });
+	const sequence = V.program ? programOf() : legsOf().map((leg) => [leg]);
+	const steps = sequence.map((legs) => {
+		const duration = Math.max(...legs.map((leg) => scene.length(leg.pts))) / E.flow.speed;
+		const step = { legs, start: t0, end: t0 + duration };
+		t0 = step.end + (legs.some((leg) => leg.op) ? E.flow.dwell : 0);
+		return step;
+	});
 	if (!steps.length) return { play() {}, pause() {}, restart() {} };
-	const total = t0, machines = steps.filter((s) => s.op).length;
-	run.triggers = steps.filter((s) => s.op).map((s) => ({ ref: s.op, at: s.end, a: actionFor(s.op, E.triggers.arrive) }));
+	const total = t0, machines = steps.flatMap((s) => s.legs).filter((leg) => leg.op).length;
+	run.triggers = steps.flatMap((s) => s.legs.filter((leg) => leg.op).map((leg) => ({ ref: leg.op, at: s.end, a: actionFor(leg.op, E.triggers.arrive) })));
 	const stepOf = (t) => { let i = 0; steps.forEach((s, n) => { if (s.start <= t + 1e-6) i = n; }); return i; };
-	// What the status line says: the operation the dot is reaching, by its label's name; on a call's link, the run's own sentence for that call.
 	const callStep = new Map((V.flow ? V.flow.steps : []).flatMap((ids, n) => ids.map((id) => [id, n])));
-	const text = (s) => (s.op ? pill.get(s.op).querySelector('span.ee-pill-name').textContent.trim() : callStep.has(s.ref) ? list.children[callStep.get(s.ref)].textContent.replace(/\s+/g, ' ').trim() : '');
+	const text = (leg) => (leg.op ? pill.get(leg.op).querySelector('span.ee-pill-name').textContent.trim() : callStep.has(leg.ref) ? list.children[callStep.get(leg.ref)].textContent.replace(/\s+/g, ' ').trim() : '');
 	let shownStep = -1;
 	const say = (i) => {
 		if (i === shownStep) return;
 		shownStep = i;
-		const k = steps.slice(0, i + 1).filter((s) => s.op).length;
-		count.textContent = d(count, 'eeCount').replace('{k}', Math.max(1, k)).replace('{n}', machines);
-		const said = text(steps[i]);
+		const k = steps.slice(0, i + 1).flatMap((s) => s.legs).filter((leg) => leg.op).length;
+		count.textContent = d(count, 'eeCount').replace('{k}', V.program ? i + 1 : Math.max(1, k)).replace('{n}', V.program ? steps.length : machines);
+		const said = V.program ? list.children[i].textContent : text(steps[i].legs[0]);
 		if (said) says.textContent = said;
 	};
 	const release = () => { scene.setJoints(nulls(run.held)); run.held.clear(); };
 	const frameAt = (t) => {
 		const i = stepOf(t), s = steps[i], f = clamp((t - s.start) / Math.max(1e-6, s.end - s.start), 0, 1);
 		// The camera goes to the circuit this leg runs in, arriving no sooner than the dot does.
-		followTo(s.frame, Math.max(CAM.moveMs, (s.end - s.start) * 1000));
-		scene.setDots(t >= total - 1e-6 ? [] : [{ ref: s.ref, pts: s.pts, t: f, parts: s.parts }]);
+		followTo([...new Set(s.legs.map((leg) => leg.frame))], Math.max(CAM.moveMs, (s.end - s.start) * 1000));
+		scene.setDots(t >= total - 1e-6 ? [] : s.legs.map(({ ref, pts, parts, arrival }) => ({ ref, pts, t: f, parts, arrival })));
 		const pose = triggerPose(run.triggers, t);
 		for (const ref of Object.keys(pose)) run.held.add(ref);
 		scene.setJoints(pose);
@@ -705,7 +729,18 @@ const gestures = () => {
 		else if (ptrs.size === 2) { const [mx, my, dist] = two(); g = { kind: 'pinch', dist, mx, my, d: c.dist, px: c.px, py: c.py, moved: true }; }
 	});
 	on('pointermove', (e) => {
-		if (!ptrs.has(e.pointerId) || !g) return;
+		if (!ptrs.has(e.pointerId) || !g) {
+			if (V.program && state.labels) {
+				const [x, y] = rel(e.clientX, e.clientY);
+				const part = scene.hit(x, y);
+				if (part !== scene.hoverPart) {
+					scene.hoverPart = part;
+					canvas.title = pill.get(part)?.querySelector('span.ee-pill-name').textContent.trim() ?? '';
+					scene.request();
+				}
+			}
+			return;
+		}
 		ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
 		if (g.kind === 'pinch') {
 			if (ptrs.size < 2) return;
@@ -726,6 +761,7 @@ const gestures = () => {
 		g = null;
 	};
 	on('pointerup', up); on('pointercancel', up);
+	if (V.program) on('pointerleave', () => { canvas.title = ''; scene.hoverPart = null; scene.request(); });
 	on('wheel', (e) => {
 		e.preventDefault(); scene.stop(); manual();
 		const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1), [mx, my] = centered(...rel(e.clientX, e.clientY));
