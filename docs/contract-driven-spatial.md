@@ -33,7 +33,7 @@ Three things are implemented once and shared by every Spatial diagram:
 
 - **One engine**, [public/js/spatial-engine.js](../public/js/spatial-engine.js): the camera, both painters, framing a part (`fitOn`) and motion (`jointMove`, `chainOf`, `poseAt`, `setJoints`).
 - **One rig grammar**, declared in `content/workbench-estate-kinds` and referenced by the Learning Studio's objects.
-- **One set of rig rules**, [test/helpers/rigs.js](../test/helpers/rigs.js): an action for every trigger, every joint attached where its parts meet, every action inside its joints' ranges. Both data tests use it, and so does the author's check.
+- **One set of rig rules**, [src/lib/spatial-rig.js](../src/lib/spatial-rig.js) (the tests reach it through [test/helpers/rigs.js](../test/helpers/rigs.js)): an action for every trigger, every joint attached where its parts meet, every action inside its joints' ranges. Both data tests use it, so does the author's check, and so does the asset kit when it assembles a person or machine from components a model chose.
 
 ## The checks, and what they cost
 
@@ -93,7 +93,7 @@ So the agent loop that composes a scene measures its render, deterministically a
 
 What the layout can mend it mends (spacing cells and marks by footprint); what only the plan can mend (too much in one place, a label too long, a link that has to cross the floor) goes back to the model's conversation as a finding, and the loop goes on until the render holds.
 
-The consumer measures generated geometry with `src/lib/learning-scene-noise.js` and the bounds in `src/policy/learning-world-noise.json`. World landing resolves each selected kit component, arranges the floor, and checks the opening shot, the story and its decision branches before retaining the episode. The player uses the resulting positions, focus and active links. A finding identifies the affected object, label, link or shot so the plan station can revise it.
+The consumer measures generated geometry with `src/lib/learning-scene-noise.js` against the bounds in `src/policy/learning-world-noise.json`, and the words of every finding it sends back are that policy's too (`findings`), never code. World landing resolves each selected kit component, arranges the floor, and checks the opening shot, the story and its decision branches before retaining the episode. The player uses the resulting positions, focus and active links. A finding identifies the affected object, label, link or shot so the plan station can revise it.
 
 ## How to extend it
 

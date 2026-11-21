@@ -388,10 +388,10 @@ SFXSpatialEngine.keysAt = keysAt;
 SFXSpatialEngine.acquire = acquire;
 SFXSpatialEngine.labelRail = (labels, measure) => {
 	for (const label of labels) {
-		label.style.maxWidth = `min(100%, ${measure.width}px)`;
-		label.style.fontSize = measure.font;
-		label.style.fontWeight = String(measure.weight);
-		label.style.lineHeight = `${measure.lineHeight}px`;
+		label.style.setProperty('max-width', `min(100%, ${measure.width}px)`);
+		label.style.setProperty('font-size', measure.font);
+		label.style.setProperty('font-weight', String(measure.weight));
+		label.style.setProperty('line-height', `${measure.lineHeight}px`);
 	}
 };
 root.SFXSpatialEngine = SFXSpatialEngine;
