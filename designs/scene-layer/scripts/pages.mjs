@@ -94,10 +94,10 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
       </form>
 `).join('');
   const types = Object.fromEntries(scene.objects.map((/** @type {string} */ o) => [o, L.catalog[o]]));
-  const { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, layout } = L.layer;
+  const { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, arrows, layout } = L.layer;
   const voice = { clips, gap: V.gap, rate: V.open.rate, drift: V.drift, volume: V.volume, shown: V.shown, captions: V.captions };
   const artwork = Object.fromEntries([...artworkUsed(scene)].map((id) => [id, `${ARTWORK_PATH}${L.artwork[id].sha256}.png`]));
-  const data = { scene, types, spatial: L.spatial, voice, artwork, ways: waysOf(L, scene), layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };
+  const data = { scene, types, spatial: L.spatial, voice, artwork, ways: waysOf(L, scene), layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, arrows, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };
   const labeled = scene.things.filter((/** @type {any} */ t) => t.label);
   const says = scene.tracks.some((/** @type {any} */ x) => x.say !== undefined);
   const timeControls = L.layer.controls.time.filter((/** @type {any} */ c) => !c.needs || (scene[c.needs] ?? []).length > 0);

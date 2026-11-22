@@ -745,7 +745,7 @@
             "arc",
             "floor"
           ],
-          "description": "Which way a link's arrow and its dots go: arc (through the air from one thing to the other, arched by its length: the spatial policy's edges) or floor (along the top of the ground under it, up and down every step)."
+          "description": "Which way a link's arrow and its dots go: arc (through the air from one thing to the other, arched by its length: the spatial policy's edges) or floor (straight from the top of the ground under one thing to the top of the ground under the other)."
         },
         "floor": {
           "type": "number",

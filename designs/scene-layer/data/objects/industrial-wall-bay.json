@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "industrial-wall-bay": {
+      "label": "Industrial wall bay",
+      "meaning": "A reinforced concrete and ribbed steel wall bay with a high ventilation damper.",
+      "labelHeight": 5.55,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.25, 0], "size": [4.32, 0.5, 0.36], "color": { "mix": ["metal", "slate", 0.35] } },
+        { "mesh": "box", "at": [0, 2.9, 0], "size": [4.32, 4.8, 0.24], "color": { "mix": ["slate", "metal", 0.36] } },
+        { "mesh": "box", "at": [-1.92, 2.9, 0.128], "size": [0.046, 4.8, 0.045], "color": "metal", "repeat": { "count": 17, "step": [0.24, 0, 0] } },
+        { "mesh": "box", "at": [-2.08, 2.675, 0.04], "size": [0.16, 5.35, 0.42], "color": "metal", "repeat": { "count": 2, "step": [4.16, 0, 0] } },
+        { "mesh": "box", "at": [0, 5.25, 0.03], "size": [4.32, 0.2, 0.39], "color": "dark" },
+        { "mesh": "box", "at": [0, 0.57, 0.12], "size": [4.32, 0.12, 0.13], "color": "metal" },
+        { "mesh": "box", "at": [0, 4.66, 0.16], "size": [1.48, 0.43, 0.11], "color": "dark" }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "damper", "label": "Ventilation damper", "type": "revolute", "axis": "x",
+            "at": [0, 4.66, 0.205], "min": 0, "max": 30, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [0, 4.66, 0.205], "size": [1.36, 0.36, 0.032], "color": "metal" },
+              { "mesh": "box", "at": [0, 4.535, 0.227], "size": [1.32, 0.036, 0.04], "color": "slate", "repeat": { "count": 4, "step": [0, 0.083, 0] } }
+            ]
+          }
+        ],
+        "actions": {
+          "run": { "label": "The ventilation damper cycles", "seconds": 17, "keys": [
+            { "at": 0, "joints": { "damper": 0 } },
+            { "at": 0.34, "joints": { "damper": 26 } },
+            { "at": 0.66, "joints": { "damper": 26 } },
+            { "at": 1, "joints": { "damper": 0 } }
+          ] }
+        }
+      },
+      "faces": [{ "id": "identity", "at": [0, 3.45, 0.19], "size": [3.28, 0.9225] }]
+    }
+  }
+}

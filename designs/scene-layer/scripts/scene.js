@@ -49,6 +49,8 @@ const boundsOf = (type) => {
 };
 const cornersOf = (b) => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [k & 1 ? b.hi[0] : b.lo[0], k & 2 ? b.hi[1] : b.lo[1], k & 4 ? b.hi[2] : b.lo[2]]);
 const middleOf = (pts) => [0, 1, 2].map((i) => (Math.min(...pts.map((p) => p[i])) + Math.max(...pts.map((p) => p[i]))) / 2);
+/* Whether a point of the floor (x, z) is inside four corners in order, seen from above. */
+const inside = (q, x, z) => { let s = 0; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4], c = Math.sign((b[0] - a[0]) * (z - a[2]) - (b[2] - a[2]) * (x - a[0])); if (c && s && c !== s) return false; if (c) s = c; } return true; };
 
 /* ---------------------------------------------------------------- printing on a face: an image on a square (the engine's, on promotion) */
 const VS_IMAGE = 'attribute vec3 aPosition;attribute vec2 aUV;uniform mat4 uMVP;varying vec2 vUV;void main(){gl_Position=uMVP*vec4(aPosition,1.0);vUV=aUV;}';
@@ -143,7 +145,10 @@ class Scene extends GL {
 		super(canvas, host, { palette: P, lighting: SP.lighting, camera: SP.camera, controls: SP.controls }, { onLost: hooks.onLost });
 		this.hooks = hooks;
 		this.things = new Map(SC.things.map((t) => [t.id, t]));
-		this.links = new Map((SC.links || []).map((l) => [l.id, l]));
+		// Each link drawn as its own show and route say, else the scene's arrows, else the layer's; the viewer may put them all away.
+		const arrows = Object.assign({}, LY.arrows, SC.arrows);
+		this.links = new Map((SC.links || []).map((l) => [l.id, Object.assign({ show: arrows.show, route: arrows.route }, l)]));
+		this.floored = [...this.links.values()].some((l) => l.route === 'floor'); this.arrowsShown = LY.arrows.shown;
 		this.boxes = new Map(Object.entries(TY).map(([id, type]) => [id, boundsOf(type)]));
 		this.kits = new Map(); this.prints = new Map(); this.font = window.getComputedStyle(document.body).fontFamily;
 		this.artwork = artwork;
@@ -237,6 +242,22 @@ class Scene extends GL {
 		const E = SP.edges, p = add(feet.get(l.from), [0, E.anchor, 0]), q = add(feet.get(l.to), [0, E.anchor, 0]), len = Math.hypot(q[0] - p[0], q[2] - p[2]);
 		return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t + Math.sin(t * Math.PI) * Math.min(E.liftMax, len * E.lift), p[2] + (q[2] - p[2]) * t];
 	}
+	/* Where a link's route is, a share t of the way: its arc, or on the floor straight from the top of the ground under its start to the top of the
+	 * ground under its end (floors), the layer's floor above it. */
+	routePoint(l, t, feet, floors) {
+		if (l.route !== 'floor') return this.arcPoint(l, t, feet);
+		const p = feet.get(l.from), q = feet.get(l.to), a = floors.get(l.from), b = floors.get(l.to);
+		return [p[0] + (q[0] - p[0]) * t, a + (b - a) * t + LY.arrows.floor, p[2] + (q[2] - p[2]) * t];
+	}
+	/* The top of the ground under each foot, by id: the highest part of a ground thing there (a platform's floor, a pedestal), else the foot's own height. */
+	floorsUnder(feet, st, cache) {
+		const tops = SC.things.filter((t) => t.ground).flatMap((t) => {
+			const m = this.worldOf(t.id, st, cache);
+			return expand(TY[t.object].parts).map((p) => { const h = halfOf(p); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, k]) => xform(m, [p.at[0] + h[0] * i, p.at[1] + h[1], p.at[2] + h[2] * k])); });
+		});
+		const under = (f) => { let y = -Infinity; for (const q of tops) if (inside(q, f[0], f[2])) y = Math.max(y, q[0][1], q[1][1], q[2][1], q[3][1]); return y === -Infinity ? f[1] : y; };
+		return new Map([...feet].map(([id, f]) => [id, under(f)]));
+	}
 	paint() {
 		const cache = new Map(), st = this.state;
 		for (const under of [true, false]) {
@@ -270,16 +291,22 @@ class Scene extends GL {
 		if (!this.links.size) return;
 		const E = SP.edges, col = P[E.color], feet = new Map();
 		for (const l of this.links.values()) for (const id of [l.from, l.to]) if (!feet.has(id)) feet.set(id, xform(this.worldOf(id, st, cache), [0, 0, 0]));
+		const floors = this.floored ? this.floorsUnder(feet, st, cache) : null;
+		// A link's arrow: always, only while something flows along it, or never, as its show says; none while the viewer has put the arrows away.
 		for (const l of this.links.values()) {
-			const s = E.states[st.active.has(l.id) ? 'active' : st.reached.has(l.id) ? 'reached' : 'dim'];
-			let prev = this.arcPoint(l, 0, feet);
-			for (let i = 1; i <= E.segments; i++) { const p = this.arcPoint(l, i / E.segments, feet); this.tube(prev, p, s.width, col, s.opacity); prev = p; }
-			const tip = this.arcPoint(l, E.arrow.at, feet), before = this.arcPoint(l, E.arrow.before, feet), dir = norm(sub(tip, before)), side = norm(cross(dir, [0, 1, 0])), base = sub(tip, scale(dir, E.arrow.length));
+			const flowing = st.active.has(l.id);
+			if (!this.arrowsShown || l.show === 'never' || (l.show === 'flowing' && !flowing)) continue;
+			const s = E.states[flowing ? 'active' : st.reached.has(l.id) ? 'reached' : 'dim'];
+			let prev = this.routePoint(l, 0, feet, floors);
+			for (let i = 1; i <= E.segments; i++) { const p = this.routePoint(l, i / E.segments, feet, floors); this.tube(prev, p, s.width, col, s.opacity); prev = p; }
+			const tip = this.routePoint(l, E.arrow.at, feet, floors), before = this.routePoint(l, E.arrow.before, feet, floors), dir = norm(sub(tip, before)), side = norm(cross(dir, [0, 1, 0])), base = sub(tip, scale(dir, E.arrow.length));
 			for (const k of [1, -1]) this.tube(add(base, scale(side, E.arrow.half * k)), tip, s.width, col, s.arrow);
 		}
+		// A flow's dots go their link's way whether its arrow shows or not; on the floor they ride on it.
 		const Dt = SP.dot;
 		for (const d of st.dots) {
-			const p = this.arcPoint(this.links.get(d.link), clamp(d.u, 0, 1), feet), s = Dt.radius, c = s * Dt.coreScale;
+			const l = this.links.get(d.link), p = this.routePoint(l, clamp(d.u, 0, 1), feet, floors), s = Dt.radius, c = s * Dt.coreScale;
+			if (l.route === 'floor') p[1] += s;
 			this.draw('sphere', model(p, [s, s, s]), P[Dt.color], LY.dots.glow);
 			this.draw('sphere', model(p, [c, c, c]), P[Dt.core], LY.dots.coreGlow);
 		}
@@ -581,6 +608,11 @@ const voiceBtn = $('[data-sl-time="voice"]'), captionsBtn = $('[data-sl-time="ca
 const showVoice = () => { if (voiceBtn) setLabel(voiceBtn, voiceOn); if (captionsBtn) setLabel(captionsBtn, captionsOn); };
 if (voiceBtn) voiceBtn.addEventListener('click', () => { voiceOn = !voiceOn; keep('voice', voiceOn); showVoice(); speak(); });
 if (captionsBtn) captionsBtn.addEventListener('click', () => { captionsOn = !captionsOn; keep('captions', captionsOn); showVoice(); show(); });
+/* Arrows: the links' arrows as the scene declares them, or put away; the viewer's choice is kept. */
+const arrowsBtn = $('[data-sl-time="arrows"]');
+scene.arrowsShown = chosen('arrows', LY.arrows.shown);
+const showArrows = () => { if (arrowsBtn) setLabel(arrowsBtn, scene.arrowsShown); };
+if (arrowsBtn) arrowsBtn.addEventListener('click', () => { scene.arrowsShown = !scene.arrowsShown; keep('arrows', scene.arrowsShown); showArrows(); scene.request(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (audio) audio.pause(); } else wake(); });
 document.addEventListener('keydown', (e) => {
 	if (e.key === 'Escape') { if (card && !card.hidden) pickThing(null); else if (figure.classList.contains('is-expanded')) $('[data-sl-tool="expand"]').click(); return; }
@@ -596,7 +628,7 @@ const opening = asked.has('t') ? clamp(Number(asked.get('t')) || 0, 0, scene.pat
 for (const s of scene.path.stops) if (s.at <= opening + 1e-6) answered.add(s.choice.id);
 scene.at(opening);
 scene.aim(true);
-press(); showFollow(); showSpeed(); showVoice(); show();
+press(); showFollow(); showSpeed(); showVoice(); showArrows(); show();
 setPlaying(!asked.has('t') && (asked.has('play') || (SC.time.autoplay && !calm())));
 figure.setAttribute('data-sl-ready', '');
 })();
