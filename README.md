@@ -93,7 +93,7 @@ These rules are mandatory, and tests and CI enforce them. The model behind them 
 8. **Contracts are the authority; tests are not.** See [docs/testing.md](docs/testing.md), the policy and the register of every check.
    - **No test restates a contract.** A rule a schema can state goes in the schema.
    - **Only three kinds of test exist:**
-     - the generic contract suite, which checks every observed contract against one crawl of the running site;
+     - the generic contract suite, which checks every observed contract against one observation run of the running site;
      - the five owner-approved outage-critical checks;
      - Ring 0 guards for silent, severe failures no schema can express.
    - **Inputs are never typed by hand.** Fixtures are generated from contract `examples` (`exampleOf`), paths come from the registry and policy, and values from policy.
@@ -179,7 +179,7 @@ designs/incident-operations/  cloud reliability, incident operations and run ins
                           the clickable prototype (sample data and two real runs; never served or deployed)
 public/                   CSS, JS, icons, social image
 test/contracts/           the authority: generic manifest- and registry-driven suite; every observed contract
-                          is checked against one crawl of the running site (test/helpers/observe.js)
+                          is checked against one observation run of the running site (test/helpers/observe.js)
 test/critical/            the five owner-approved outage-critical checks
 test/invariants/          Ring 0 guards: import direction, security, privacy, durable lead storage, credential
                           containment, outage isolation, public pages that don't vary by session, verified bytes

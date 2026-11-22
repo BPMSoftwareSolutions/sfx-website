@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The Capability Composer's simulate, review and assembly pages in the crawls (docs/capability-composer-plan.md 3.6,
+ * The Capability Composer's simulate, review and assembly pages in the observation tests (docs/capability-composer-plan.md 3.6,
  * RP1, RP2, PM; screens 16 to 20, 27 to 31): the simulate track's file, called by ./workbench-compose.js driveCompose.
  *
  *   16      the three simulations side by side
@@ -135,7 +135,7 @@ export async function driveSimulate(c) {
   // Drift as the catalog answers it (3.4 fact 2): one card pins a digest the catalog no longer declares for it, one
   // pins a capability the catalog does not list.
   const gone = delivered.turns[0].service.capabilityId;
-  assert.ok(!rows.some((/** @type {any} */ r) => r.capabilityId === gone), "the example's declared service is no capability of the crawl's catalog");
+  assert.ok(!rows.some((/** @type {any} */ r) => r.capabilityId === gone), "the example's declared service is no capability of the observation tests' catalog");
   const held = checked((d) => {
     const [, b3, b4] = d.check.answer.bindings;
     b3.holds = false;

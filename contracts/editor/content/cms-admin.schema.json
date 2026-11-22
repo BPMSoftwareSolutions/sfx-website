@@ -1262,7 +1262,7 @@
     },
     "bundled:cms.editor-view.v3": {
       "title": "Editor view data",
-      "description": "ctx.data of every page of the content-management interface (src/views/pages/admin-content*.js), one definition per view key. src/server/cms/admin.js builds it; contracts/page-context.schema.json selects the definition by the page key, and the observation crawl checks every context the editor renders.",
+      "description": "ctx.data of every page of the content-management interface (src/views/pages/admin-content*.js), one definition per view key. src/server/cms/admin.js builds it; contracts/page-context.schema.json selects the definition by the page key, and the observation tests check every context the editor renders.",
       "$defs": {
         "section": {
           "enum": [

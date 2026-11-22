@@ -1,12 +1,12 @@
 // @ts-check
 /**
- * The Capability Composer in the crawls (docs/capability-composer-plan.md section 10): every page and post of the
+ * The Capability Composer in the observation tests (docs/capability-composer-plan.md section 10): every page and post of the
  * composer, driven through HTTP against the fake API with SideFX sign-in enabled, plus a viewer without a SideFX
- * session (break-glass) and SideFX sign-in off. The foundation's file, wired into both crawls:
+ * session (break-glass) and SideFX sign-in off. The foundation's file, wired into both observation runs:
  *
  *   renderWorkbenchComposePages  every page state, through the real app, for G2 and the rendered-classes contract
  *                                (real-app.js)
- *   observeWorkbenchCompose      for the contract crawl (observe.js): the page contexts, every post the composer's
+ *   observeWorkbenchCompose      for the contract observation tests (observe.js): the page contexts, every post the composer's
  *                                forms make (workbench/input/compose-*), the workbench query on every redirect and
  *                                link (query/workbench), every stored composition and kept revision
  *                                (workbench/composition, workbench/composition-revision), every stored
@@ -27,7 +27,7 @@
  *                                     it, the review, the promotion proposed, refused when stale, admitted once, answered
  *
  * The catalog the fake answers is derived from the contracts' own examples (the circuits example, and the capabilities
- * the stored composition's example pins), so no capability is typed here. The crawls assert X2 (nothing on these pages
+ * the stored composition's example pins), so no capability is typed here. The observation tests assert X2 (nothing on these pages
  * admits a run) and CC12 (another person's composition answers 404).
  */
 import assert from 'node:assert/strict';
@@ -58,7 +58,7 @@ import { workbenchPolicy } from '../../src/policy/workbench.js';
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const paths = workbenchPaths(endpoints.adminWorkbench);
 const COOKIE = sfxApiPolicy.session.cookie.name;
-/** The crawl's clock (UTC mid-day, so the sidebar's date groups are stable). */
+/** The observation run's clock (UTC mid-day, so the sidebar's date groups are stable). */
 const START = Date.parse('2026-11-13T12:00:00.000Z');
 
 /** @param {string} file */
@@ -86,9 +86,9 @@ export const linksIn = (html) => [...html.matchAll(/\shref="([^"]*)"/g)].map((m)
 export const paletteLinks = (html) => [...html.matchAll(/<a class="wb-pal-item[^"]*" href="([^"]*)"/g)].map((m) => decode(m[1]));
 
 /**
- * The catalog the fake answers the composer's crawl: the circuits contract's example rows, and a row for each
+ * The catalog the fake answers the composer's observation tests: the circuits contract's example rows, and a row for each
  * capability the stored composition's example pins (its id, namespace, definition digest and declared name), so the
- * cards a crawl places are the contracts' own.
+ * cards an observation run places are the contracts' own.
  */
 export function composeCatalog() {
   const rows = structuredClone(schemaOf('external/sfx-api/circuits.schema.json').examples[0]);
@@ -100,7 +100,7 @@ export function composeCatalog() {
 }
 
 /**
- * The real views, with one view's data patched by a fixture while one is set (states a crawl can't reach): the real
+ * The real views, with one view's data patched by a fixture while one is set (states an observation run can't reach): the real
  * app's own page context with the fixture's data in place of the server's, asserted against page-context first.
  * @param {(key: string, ctx: any) => void} [record]
  */
@@ -174,7 +174,7 @@ export function composeBrowser(app, fetch, who) {
  *   story: the composition the foundation's steps leave for the tracks (three cards, one binding). postBody: a post
  *   built from a contract's example with the page's form token, for a scaffold whose form no view renders yet (each
  *   track replaces its use with its rendered form). seed: put a document in the store as it is (fixtures for states a
- *   crawl can't reach through posts: a kept check, another person's composition).
+ *   observation run can't reach through posts: a kept check, another person's composition).
  */
 
 /**
@@ -192,10 +192,10 @@ export function composeBrowser(app, fetch, who) {
  */
 export async function driveCompose({ t, boot, bootOpts, views, fetchFor, onPost, onRedirect }) {
   const clock = { t: START };
-  /** Runs admitted by an approval the crawl posted through a rendered form: the only admissions X2 allows. */
+  /** Runs admitted by an approval the observation run posted through a rendered form: the only admissions X2 allows. */
   let approvals = 0;
   // The events read at its shipped decoded bound: compose orchestrations read a real run's whole events (the derivation
-  // cases' 94573e62, test/fixtures/composition-promotion-cases), past the test policy's small bound for the API crawl.
+  // cases' 94573e62, test/fixtures/composition-promotion-cases), past the test policy's small bound for the API observation tests.
   const events = testPolicy().operations;
   // The estate database's one read and the consumer's authoring, as a promotion reaches them (stood in).
   const promotion = promotionStandIns();
@@ -362,14 +362,14 @@ export async function renderWorkbenchComposePages({ t, grab, bootReal }) {
 
 /**
  * @param {{t: import('node:test').TestContext, add: (file: string, label: string, value: unknown) => void, page?: (label: string, res: Response, app: any) => void}} ctx
- *   page: told of every response the crawl gets (scripts/compose/check-observed.mjs measures the pages from it; the contract crawl passes none)
+ *   page: told of every response the observation run gets (scripts/compose/check-observed.mjs measures the pages from it; the contract observation tests passes none)
  * @returns {Promise<{orchestration: Map<string, Record<string, any>>}>} each derivation case's screen facts, by its id
  */
 export async function observeWorkbenchCompose({ t, add, page }) {
   /** @type {{key: string, ctx: any}[]} */
   const seen = [];
   const views = composeViews((key, ctx) => seen.push({ key, ctx }));
-  /** Every distinct stored document of each collection during the crawl. @type {Record<string, Map<string, any>>} */
+  /** Every distinct stored document of each collection during the observation run. @type {Record<string, Map<string, any>>} */
   const kept = { compositions: new Map(), 'composition-revisions': new Map(), workbench: new Map() };
   /** @param {string} label @param {string} location */
   const query = (label, location) =>
@@ -408,7 +408,7 @@ export async function observeWorkbenchCompose({ t, add, page }) {
   for (const conv of kept.workbench.values()) for (const turn of conv.turns) if (turn.invocation?.body.input?.contractId === change.contractId && turn.invocation.body.input.changeKind === change.changeKind) requests.set(JSON.stringify(turn.invocation.body.input), turn.invocation.body.input);
   [...requests.values()].forEach((r, i) => add('workbench/compose/promotion-request.schema.json', `workbench compose: promotion request ${i + 1} (${r.payload.source.length} characters)`, r));
   // Composition economy (architecture/composition-economy, exercised): every composition, kept revision and promotion
-  // request this crawl stored or prepared, in bytes.
+  // request this observation tests stored or prepared, in bytes.
   [...requests.values()].forEach((r, i) => add('architecture/composition-economy.schema.json', `workbench compose: promotion request ${i + 1}, in bytes`, storedEconomy('promotion-request', r)));
   [...kept.compositions.values()].forEach((doc, i) => add('architecture/composition-economy.schema.json', `workbench compose: stored composition ${i + 1} (${doc.compositionId} r${doc.candidate.revision}), in bytes`, storedEconomy('composition', doc)));
   [...kept['composition-revisions'].values()].forEach((doc, i) => add('architecture/composition-economy.schema.json', `workbench compose: kept revision ${i + 1} (${doc.id}), in bytes`, storedEconomy('composition-revision', doc)));
@@ -419,7 +419,7 @@ export async function observeWorkbenchCompose({ t, add, page }) {
     app.logs().forEach((/** @type {any} */ record, /** @type {number} */ n) => add('observed/log-record.schema.json', `workbench compose app ${i + 1} log line ${n + 1} ("${record.msg}")`, record));
   }
   const keys = new Set(seen.map((s) => s.key));
-  for (const key of ['workbench-compose-list', 'workbench-compose', 'workbench-compose-simulate', 'workbench-compose-review', 'workbench-compose-assembly']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
+  for (const key of ['workbench-compose-list', 'workbench-compose', 'workbench-compose-simulate', 'workbench-compose-review', 'workbench-compose-assembly']) assert.ok(keys.has(key), `the observation run rendered ${key}`);
   for (const { key, ctx } of seen) {
     add('page-context.schema.json', `workbench compose: ctx for view "${key}" at ${ctx.path}`, ctx);
     // The Spatial view's scene and the catalog of the kinds it draws, as the page carries them (compose/spatial, compose/spatial-catalog).

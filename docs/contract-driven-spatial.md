@@ -37,7 +37,7 @@ Three things are implemented once and shared by every Spatial diagram:
 
 ## The checks, and what they cost
 
-Every check runs in seconds. None of them is a crawl, a browser run or a reviewer.
+Every check runs in seconds. None of them is an agent crawling, a browser run or a reviewer.
 
 | Check | What it holds |
 |---|---|

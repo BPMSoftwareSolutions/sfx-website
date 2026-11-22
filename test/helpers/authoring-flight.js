@@ -1,5 +1,5 @@
 // @ts-check
-/** Flight composition concern of the shared authoring crawl. Cases are data;
+/** Flight composition concern of the shared authoring observation tests. Cases are data;
  * independent canonicalization/projection measure the production composer's output. */
 import fs from 'node:fs';
 import { composeAuthoringFlight } from '../../src/lib/authoring-flight.js';

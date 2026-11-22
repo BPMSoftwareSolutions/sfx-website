@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/observed/compose-orchestration/v8.json",
   "title": "Independent compose orchestration observations",
-  "description": "What the shared crawl measures for every composition case of test/fixtures/composition-promotion-cases (test/helpers/compose-orchestration.js): the run’s calls and each executed capability’s operations read from its own evidence for the Orchestration tab (src/lib/run-calls.js, orchestration-view.js), and the composition derived from it by reference (src/lib/composition.js, composition-dsl.js): one card for the capability that produced the run’s outcome or the call reached, the run named and nothing of it kept, the DSL that binds its cards as providers, and a composition stored in the earlier copying shape read through the declared migration. Each is computed again independently from the case’s events, output and statement. And what a person sees (screens): each case driven through the rendered pages and forms of the compose crawl. Every fact is required true: a fact the implementation does not meet is red. views holds what the builders made, so each is held to its view contract.",
+  "description": "What the shared observation tests measure for every composition case of test/fixtures/composition-promotion-cases (test/helpers/compose-orchestration.js): the run’s calls and each executed capability’s operations read from its own evidence for the Orchestration tab (src/lib/run-calls.js, orchestration-view.js), and the composition derived from it by reference (src/lib/composition.js, composition-dsl.js): one card for the capability that produced the run’s outcome or the call reached, the run named and nothing of it kept, the DSL that binds its cards as providers, and a composition stored in the earlier copying shape read through the declared migration. Each is computed again independently from the case’s events, output and statement. And what a person sees (screens): each case driven through the rendered pages and forms of the compose observation tests. Every fact is required true: a fact the implementation does not meet is red. views holds what the builders made, so each is held to its view contract.",
   "$comment": "v4 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the scenario, claim, segment, comparison and whole-run capture facts went with the copying path they measured. v5 (docs/composition-lifecycle.md 2.3; the owner, 2026-11-16: “I should see all the capability cards from the derived run in the created composition.”): derive places every capability card of its scope.",
   "type": "object",
   "additionalProperties": false,
@@ -136,7 +136,7 @@
         "noGrid",
         "chainUnread"
       ],
-      "$comment": "What a person sees and does, measured by the compose crawl (test/helpers/workbench-compose-promotion.js) on each page’s drawn context and words.",
+      "$comment": "What a person sees and does, measured by the compose observation tests (test/helpers/workbench-compose-promotion.js) on each page’s drawn context and words.",
       "properties": {
         "orchestrationDrawn": {
           "const": true,

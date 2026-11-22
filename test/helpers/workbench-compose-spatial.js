@@ -6,7 +6,7 @@
  * operation of a read circuit, a leader and a tip for each of those parts, a plate label for each card that holds others, a tag for each
  * port, a tag for each link the run named, the player whenever a circuit is read (its text steps one to each of the run's flow steps), the
  * tools the policy names (the camera's views among them). Every part of the player is drawn by the one condition the server draws it
- * by. Used by the compose crawl on every Spatial page it draws, and before a push, without a crawl, by test/contracts/workbench-estate.test.js
+ * by. Used by the compose observation tests on every Spatial page it draws, and before a push, without an observation run, by test/contracts/workbench-estate.test.js
  * on the view contract's example in each state the player is drawn by.
  */
 import assert from 'node:assert/strict';

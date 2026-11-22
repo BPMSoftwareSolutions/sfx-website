@@ -97,8 +97,10 @@ function routeBetween(a, b, via, inset) {
  * An infographic laid out: its things in their boxes, its links along their routes and its flows, from its structure (a diagram read where it lives,
  * laid out by the app's layoutDiagram in its look) with its own things, links and flows declared over that; with what the renderer and the clock need
  * besides (its look, the types, effects, layers and glyph settings, its artwork's URLs, the dot pool's size), and the document as its contract has it
- * (doc), for the resolver. Throws when its look, its structure or a token its layout reads is missing.
- * @param {Layer} L @param {string} id @param {{ trace?: string, theme?: string }} [options]
+ * (doc), for the resolver. Throws when its look, its structure or a token its layout reads is missing. Placed in a page, it shows only the flows the
+ * placement offers, in its order (options.flows), and marks the links a piece of code carries out (options.focus: their parts of mark focus show).
+ * A group's thing is `<group>--group`, apart from any card's (a diagram may give a group and a node one id; its ids never hold `--`).
+ * @param {Layer} L @param {string} id @param {{ trace?: string, theme?: string, flows?: string[], focus?: string[] }} [options]
  */
 export function expand(L, id, options = {}) {
   const ig = L.infographics[id], look = lookOf(L, ig.look, options.theme), Tk = look.tokens;
@@ -120,7 +122,7 @@ export function expand(L, id, options = {}) {
     }
     for (const g of D.groups) {
       things.push({
-        id: g.id, role: 'group', object: S.group, box: boxArray(g.box), boxes: { label: boxArray(g.labelBox) }, label: g.label, glyph: g.icon, vars: { means: g.means },
+        id: `${g.id}--group`, role: 'group', object: S.group, box: boxArray(g.box), boxes: { label: boxArray(g.labelBox) }, label: g.label, glyph: g.icon, vars: { means: g.means },
         ...(g.captionAt ? { points: { caption: [g.captionAt.x, g.captionAt.baseline] } } : {}),
         ...((g.detail || g.caption) ? { faces: { ...(g.detail ? { detail: g.detail } : {}), ...(g.caption ? { caption: g.caption } : {}) } } : {}),
         ...(g.labelNudge ? { nudge: [g.labelNudge[0], 0] } : {}),
@@ -156,9 +158,14 @@ export function expand(L, id, options = {}) {
   };
   things = over(things, ig.things);
   flows = over(flows, ig.flows);
+  // The flows the placement offers, in its order: the rest are not this figure's traces.
+  if (options.flows) flows = options.flows.map((fid) => flows.find((f) => f.id === fid)).filter((f) => f !== undefined);
   const byId = new Map(things.map((t) => [t.id, t]));
   const inset = tokenAt(Tk, 'edge.inset');
   links = over(links, ig.links).map((l) => ({ object: S.edge, ...l, route: l.route ?? (byId.get(l.from)?.box && byId.get(l.to)?.box ? routeBetween(byId.get(l.from).box, byId.get(l.to).box, l.via, inset) : undefined) }));
+  // The links a piece of code carries out (a Reveal flow beside a Reveal code), their parts of mark focus drawn.
+  const marked = new Set(options.focus ?? []);
+  for (const l of links) if (marked.has(l.id)) l.marks = ['focus'];
   if (ig.backdrop) {
     const canvas = byId.get('canvas');
     canvas.artwork = { ...(canvas.artwork ?? {}), backdrop: { asset: ig.backdrop.asset, ...(ig.backdrop.opacity !== undefined ? { opacity: ig.backdrop.opacity } : {}), ...(ig.backdrop.fit ? { fit: ig.backdrop.fit } : {}) } };
@@ -185,7 +192,7 @@ export function expand(L, id, options = {}) {
   const doc = {
     $schema: ig.$schema, id: ig.id, title, about: ig.about, source: ig.source, look: ig.look, canvas: { size: [W, H] },
     ...(ig.structure ? { structure: ig.structure } : {}), ...(ig.backdrop ? { backdrop: ig.backdrop } : {}),
-    things: things.map(({ on, role, ...t }) => t), links: links.map(({ on, drawn, ...l }) => l), flows,
+    things: things.map(({ on, role, ...t }) => t), links: links.map(({ on, drawn, marks, ...l }) => l), flows,
     ...Object.fromEntries(['paths', 'tracks', 'chapters', 'series', 'direction', 'pacing', 'time'].filter((k) => ig[k] !== undefined).map((k) => [k, ig[k]])),
     ...(ig.opening !== undefined ? { opening: ig.opening } : {}),
   };
@@ -212,6 +219,15 @@ export function kitOf(L, look, things, links) {
     .map((v) => dimOf(v, { w: 0, h: 0, tokens: Tk, vars: { means: l.means ?? linkType(l).defaults?.means } })))));
   const art = new Set([...things.flatMap((t) => Object.values(t.artwork ?? {}).map((/** @type {any} */ a) => a.asset)), ...Object.values(look.paints).filter((/** @type {any} */ p) => p.pattern).map((/** @type {any} */ p) => p.pattern.asset)]);
   return { radius, drawWidth: reach * 2 + 8, artwork: Object.fromEntries([...art].filter((a) => L.artwork[a]).map((a) => [a, `${L.artworkPath}${L.artwork[a].sha256}.png`])) };
+}
+
+/** A step in brief, its ends only, in the Learning Studio's words: what a Spatial chapter heading and a sign say (the caption says the whole step).
+ * @param {Layer} L @param {Expanded} X @param {any[]} ls */
+export function stepBrief(L, X, ls) {
+  const W = L.words, things = new Map(X.things.map((t) => [t.id, t]));
+  const name = (/** @type {string} */ id) => { const t = things.get(id); return t?.label ?? t?.lines?.join(' ') ?? id; };
+  const one = (/** @type {any} */ l) => fill(W.step, { from: name(l.from), to: name(l.to) });
+  return ls.length > 1 ? fill(W.together, { edges: ls.map(one).join(W.stepJoin) }) : one(ls[0]);
 }
 
 /** A step in words, from the Learning Studio's own words for a step and a meaning. @param {Layer} L @param {Expanded} X @param {any[]} ls */
@@ -285,13 +301,13 @@ export function timeOf(L, X) {
     f.steps.forEach((/** @type {string[]} */ step, /** @type {number} */ k) => {
       const ls = step.map((id) => links.get(id));
       const seconds = Math.max(minStep, ...ls.map((l) => routeLength(l.route, X.radius(l)) / speed));
-      const words = stepWords(L, X, ls);
+      const words = stepWords(L, X, ls), brief = stepBrief(L, X, ls);
       tracks.push({ flow: step, start: s, seconds });
       // Its words said in the one caption, or, where the flow says them on a face (a sheet's panel), printed there as a caption.
-      if (f.said) tracks.push({ print: f.said.thing, face: f.said.face, start: s, show: words, said: true });
+      if (f.said) tracks.push({ print: f.said.thing, face: f.said.face, start: s, show: words, brief, said: true });
       else tracks.push({ say: words, by: '', start: s, seconds: seconds + dwell });
       // Chapters step one trace at a time; traces playing together have none (their steps overlap).
-      if (!together) chapters.push({ id: `${f.id}--${k + 1}`, title: words, start: s });
+      if (!together) chapters.push({ id: `${f.id}--${k + 1}`, title: brief, start: s });
       windows.push({ ls, start: s, end: s + seconds });
       s += seconds + dwell;
     });

@@ -1,7 +1,7 @@
 // @ts-check
 /**
- * A Learning Studio page as a browser draws it, for the layout the crawls can't measure (a table's columns, how text
- * wraps, a phone width). It boots this app in-process with the fixture data and a fake identity the way the crawls do
+ * A Learning Studio page as a browser draws it, for the layout the observation tests can't measure (a table's columns, how text
+ * wraps, a phone width). It boots this app in-process with the fixture data and a fake identity the way the observation tests do
  * (as page-weight.mjs does: a viewer with role workbench, the fake API on loopback, the real views, the public folder),
  * signs in, and screenshots one studio route in headless Chrome at each width asked for, printing each file and whether
  * the page scrolls sideways at that width.

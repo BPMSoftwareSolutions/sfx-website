@@ -2,15 +2,15 @@
 //
 //   node scripts/compose/check-observed.mjs
 //
-// The observed contract test (test/contracts/observed.test.js) crawls the whole site in one process and can run out of memory before
-// it reports anything. This runs the composer's part alone (the compose crawl, test/helpers/workbench-compose.js, in-process against
-// the fake API, as the crawls do) and holds it to what the full run holds it to:
-//   - every observation the compose crawl makes (page contexts, posts, queries, the Spatial scene and its page catalog,
+// The observed contract test (test/contracts/observed.test.js) requests the whole site in one process and can run out of memory before
+// it reports anything. This runs the composer's part alone (the compose observation tests, test/helpers/workbench-compose.js, in-process against
+// the fake API, as the observation tests do) and holds it to what the full run holds it to:
+//   - every observation the compose observation tests makes (page contexts, posts, queries, the Spatial scene and its page catalog,
 //     stored documents, log lines) against its contract (test/helpers/contracts.js assertContract);
 //   - every HTML page's classes against observed/rendered-classes, and its markup against G2 (CSP-safe, test/helpers/csp.js);
 //   - every client script a page loads against the hooks file that declares it (test/helpers/observe.js): the script uses
 //     exactly the selectors, classes, attributes and custom properties declared, and every declared selector matches markup
-//     some page of the crawl draws.
+//     some page of the observation run draws.
 // It prints each failure and exits 1 when there is one. Nothing is written, no server stays running.
 import fs from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -31,7 +31,7 @@ const failures = [];
 const fail = (/** @type {unknown} */ e) => { failures.push(String(/** @type {Error} */ (e).message ?? e)); };
 let observations = 0;
 let pages = 0;
-/** The composer's own scripts: a selector of one must match a composer page. Shared scripts (site.js, workbench.js) match markup elsewhere in the site, which only the full crawl sees. */
+/** The composer's own scripts: a selector of one must match a composer page. Shared scripts (site.js, workbench.js) match markup elsewhere in the site, which only the full observation tests sees. */
 const COMPOSER_SCRIPT = /workbench-(?:compose|estate).js$/;
 const classes = idOf('observed/rendered-classes.schema.json');
 /** The scripts a page loads, and the markup the pages loading each draw. @type {Map<string, {classes: Set<string>, ids: Set<string>, attrs: Set<string>, tags: Set<string>}>} */
@@ -99,7 +99,7 @@ try {
     checkClasses('script', declared.toggled, `${declared.script} (classes it adds)`);
   }
 } catch (e) {
-  failures.push(`the crawl stopped: ${String(/** @type {Error} */ (e).stack ?? e)}`);
+  failures.push(`the observation run stopped: ${String(/** @type {Error} */ (e).stack ?? e)}`);
 } finally {
   for (const fn of cleanups.reverse()) { try { await fn(); } catch { /* stopping what was started */ } }
 }

@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Asking OV3 about a composition in the crawls (docs/capability-composer-plan.md CB1, CB3, CD8, CD9; screens 21, 25,
+ * Asking OV3 about a composition in the observation tests (docs/capability-composer-plan.md CB1, CB3, CD8, CD9; screens 21, 25,
  * 26): the ask track's file, called by ./workbench-compose.js driveCompose. Every post is made through a form the pages
  * render: the panel's, and the inspector's "why".
  *

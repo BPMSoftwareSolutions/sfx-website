@@ -93,7 +93,7 @@ C2 and C3 also run against production on every deploy.
 ## 6. How schemas drive tests
 
 **Done:**
-- **One observation crawl** (`test/helpers/observe.js`) produces every observed contract's values. A contract it never observes fails the suite, so an `observed` claim in the boundary registry can't be empty.
+- **One observation run** (`test/helpers/observe.js`) produces every observed contract's values. A contract it never observes fails the suite, so an `observed` claim in the boundary registry can't be empty.
 - **Fixtures** are generated from contracts (`exampleOf`, `test/helpers/leads.js`).
 - **Paths** come from the route registry and the endpoints policy; **values** come from policy.
 - **The three test-only rules** moved into their contracts.

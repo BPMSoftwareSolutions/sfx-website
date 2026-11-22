@@ -33,11 +33,10 @@
  * teaching example, and how the Studio labels evidence), a card on the catalog and on every briefs course, and a palette entry.
  *
  * Teaching diagrams (designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md): the catalog places a diagram under a
- * course module, on the lesson's Explore tab and in the lab, each in a closed Reveal flow. The figure is the animated SVG
- * (src/lib/learning-diagram.js, drawn at the theme's page scale through its width and height, with no style of its own),
- * a Trace picker when the diagram has several flows (one radio per offered flow: the stylesheet shows the picked flow's
- * dot and dims what is off its path, with no script), a stop control, and a text version of every offered flow. The
- * script only pauses the animation's clock (public/js/workbench.js).
+ * course module, on the lesson's Explore tab and in the lab, each in a closed Reveal flow, and the case study draws two open. Every
+ * figure is the infographic layer's (src/views/workbench/infographic-figure.js): a Layout drop-down, Flat | Spatial, Dark | Light, a trace
+ * chip for each flow the placement offers, camera and time controls, a text version of every offered flow and the legend of what its lines
+ * mean. A closed Reveal flow holds a link to its figure, which public/js/infographic.js fetches when it first opens.
  *
  * Worked labs (designs/sidefx-learning-studio-enterprise-v04, content/workbench-learning-lab): each lab is a lesson of the
  * course that owns it, in the five activities. A course page draws the labs it owns and the ones it lists by reference, the
@@ -54,14 +53,13 @@ import { renderMarkdown } from '../../lib/markdown.js';
 import { compileHints, labTermPattern, termPattern } from '../../lib/code-hints.js';
 import { labReferenceRefs } from '../../lib/learning-labs.js';
 import { sectionOf, moduleReferences } from '../../lib/learning-modules.js';
-import { renderDiagram } from '../../lib/learning-diagram.js';
 import { learningCopy, learningCatalog, learningHints, learningReferences, learningCaseStudy, learningLabs, learningModules } from '../../content/workbench.js';
 import { learningSourcePolicy, sourceLanguage, fenceLanguage, languageById } from '../../policy/learning-source.js';
-import { diagramKit, learningDiagrams } from '../../policy/learning-diagram.js';
+import { learningDiagrams } from '../../policy/learning-diagram.js';
 import { ESTATE_SCRIPT, ESTATE_STYLES } from '../../policy/workbench-estate.js';
-import { spatialView, packView, pageCatalog, jsonAttribute, figurePrefix, spatialObjects, SPATIAL_ENGINE, SPATIAL_SCRIPT, SPATIAL_STYLES } from '../../policy/learning-spatial.js';
-import { TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT, INFOGRAPHIC_STYLES, SCENE_STYLES, infographicLayer } from '../../policy/infographic.js';
-import { infographicFigure, layoutsOf } from './infographic-figure.js';
+import { SPATIAL_ENGINE, SPATIAL_STYLES } from '../../policy/learning-spatial.js';
+import { TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT, INFOGRAPHIC_STYLES, SCENE_STYLES, infographicLayer, layoutsOf } from '../../policy/infographic.js';
+import { learningFigure, lazyFigure, stepWords } from './infographic-figure.js';
 import { workbenchPage, crumb, pageTitle, paths } from './shell.js';
 import { studioEntries, interactiveCourse, referenceLabel, sceneBuilderCopy } from './learning-nav.js';
 import { icon } from './icons.js';
@@ -364,262 +362,94 @@ function exercise({ id, action, fields, exercise: x, chosen, code }) {
  * A studio page in the workbench: the breadcrumb follows the route (Projects, the project, its catalog, the course)
  * and ends at the page; a lesson's tabs, the course's source and Analyze code share the course's breadcrumb. A page
  * whose code carries tooltips draws them once, after its content.
- * @param {PageContext} ctx @param {{screen: Screen, entry: string, inside?: boolean, glyph: string, title: string, crumbTitle?: string, course?: any, body: unknown, hints?: PageHints, spatialCatalog?: ReturnType<typeof pageCatalog>, worldPlayer?: boolean, estatePlayer?: boolean, infographic?: boolean}} o
+ * @param {PageContext} ctx @param {{screen: Screen, entry: string, inside?: boolean, glyph: string, title: string, crumbTitle?: string, course?: any, body: unknown, hints?: PageHints, worldPlayer?: boolean, estatePlayer?: boolean}} o
  *   course: a course of lesson briefs the page sits inside (a worked lab), named in the breadcrumb as the sidebar names it
  */
-function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, body, hints, spatialCatalog, worldPlayer, estatePlayer, infographic }) {
+function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, body, hints, worldPlayer, estatePlayer }) {
   const d = /** @type {any} */ (ctx.data);
   const p = d.project;
   const catalogEntry = studioEntries(p.id)[0];
   const inCourse = screen === 'lesson' || screen === 'source' || screen === 'analysis';
   const top = html`${crumb(paths.projects(), 'folders', ui.side.projects)}${crumb(paths.project(p.id), 'folder', p.name, `wb-pc-${p.color}`)}${screen === 'catalog' ? '' : crumb(catalogEntry.href, catalogEntry.icon, catalogEntry.title)}${inCourse ? crumb(paths.learningCourse(p.id, S.id), S.icon, S.title) : ''}${course ? crumb(paths.learningCourse(p.id, course.id), course.icon, course.navTitle) : ''}${pageTitle(glyph, crumbTitle ?? title)}`;
-  // A page that draws figures carries the Spatial view's catalog of the types they draw (contracts/workbench/learning-spatial-catalog),
-  // read from its own figures as they were drawn, and loads the layer's script and stylesheet; a page without one loads neither.
-  const figures = spatialCatalog ? [] : [...String(body).matchAll(/<figure class="dg-figure" data-evidence="teaching-example" data-diagram="([^"]+)"/g)].map((m) => /** @type {string} */ (m[1]));
-  const catalog = spatialCatalog ?? (figures.length ? pageCatalog(figures) : undefined);
-  const spatial = catalog !== undefined;
-  // A page whose figures offer layouts (a Reveal flow's Layout drop-down; designs/infographic-layer), or that draws a layout itself, loads the
-  // infographic layer: the scene layer's clock and runtime, then its own, on the shared 3D layer.
-  const layered = Boolean(infographic) || figures.some((id) => layoutsOf(id).length > 0);
+  // A page whose body draws a figure, or holds a closed Reveal flow's link to one (designs/infographic-layer), loads the infographic layer: the
+  // scene layer's clock and runtime, then its own, on the shared 3D layer, and their stylesheets; a page with neither loads none.
+  const layered = /<(?:figure|a) [^>]*\bdata-ig-(?:figure|src)\b/.test(String(body));
   return workbenchPage(ctx, {
     title: `${title} · ${p.name} · ${ui.brand}`,
     where: { kind: 'project', id: p.id, entry, ...(inside ? { inside: true } : {}) },
     styles: ['/css/workbench-machinery.css', '/css/workbench-learning.css',
-      ...(spatial || worldPlayer ? [SPATIAL_STYLES] : []),
+      ...(worldPlayer ? [SPATIAL_STYLES] : []),
       ...(layered ? [INFOGRAPHIC_STYLES, SCENE_STYLES] : []),
       ...(worldPlayer ? ['/css/workbench-learning-world.css'] : []),
       ...(estatePlayer ? ['/css/workbench-compose.css', ESTATE_STYLES] : []),
     ],
     ...(estatePlayer ? { scripts: [SPATIAL_ENGINE, ESTATE_SCRIPT] } : worldPlayer ? { scripts: [SPATIAL_ENGINE, '/js/learning-world-simulate.js', '/js/learning-world-stage.js', '/js/learning-world-story.js', '/js/learning-world-player.js'] }
-      : spatial || layered ? { scripts: [SPATIAL_ENGINE, ...(spatial ? [SPATIAL_SCRIPT] : []), ...(layered ? [TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT] : [])] } : {}),
+      : layered ? { scripts: [SPATIAL_ENGINE, TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT] } : {}),
     top,
-    body: html`<div class="${cx('wb-page wb-ls-page', (screen === 'source' || screen === 'analysis') && 'wb-ls-reader')}"${spatial ? raw(` data-sp-catalog='${jsonAttribute(catalog)}'`) : ''}>${body}${hints ? hints.panel() : ''}</div>`,
+    body: html`<div class="${cx('wb-page wb-ls-page', (screen === 'source' || screen === 'analysis') && 'wb-ls-reader')}">${body}${hints ? hints.panel() : ''}</div>`,
   });
 }
 
-/** @param {PageContext} ctx @param {{title: string, body: unknown, spatialCatalog?: ReturnType<typeof pageCatalog>, worldPlayer?: boolean, estatePlayer?: boolean}} o */
-export function sceneBuilderFrame(ctx, { title, body, spatialCatalog, worldPlayer, estatePlayer }) {
-  return frame(ctx, { screen: 'scene-builder', entry: 'scene-builder', glyph: 'cube', title, body, spatialCatalog, worldPlayer, estatePlayer });
+/** @param {PageContext} ctx @param {{title: string, body: unknown, worldPlayer?: boolean, estatePlayer?: boolean}} o */
+export function sceneBuilderFrame(ctx, { title, body, worldPlayer, estatePlayer }) {
+  return frame(ctx, { screen: 'scene-builder', entry: 'scene-builder', glyph: 'cube', title, body, worldPlayer, estatePlayer });
 }
 
 /* ------------------------------------------------------------------ teaching diagrams */
 
 /** The teaching diagram figure's words. @type {any} */
 const G = C.diagram;
-/** A diagram's SVG by id prefix and id, drawn once: pure and deterministic. @type {Map<string, string>} */
-const drawn = new Map();
-/** @param {string} id @param {string} prefix */
-function drawing(id, prefix) {
-  const key = `${prefix}|${id}`;
-  if (!drawn.has(key)) drawn.set(key, renderDiagram(/** @type {any} */ (learningDiagrams.get(id)).spec, diagramKit, { idPrefix: prefix, scale: diagramKit.theme.page.scale }));
-  return /** @type {string} */ (drawn.get(key));
-}
-
-/**
- * One step of a flow in words: each edge's ends, its label and what it means; a fork's or a join's edges together. An edge the code
- * beside a Reveal flow carries out is marked.
- * @param {{id: string, from: string, to: string, label: string | null, means: string}[]} step @param {ReadonlySet<string>} [marked]
- */
-const stepWords = (step, marked) => {
-  const said = step.map((s) => {
-    const words = html`${fill(G.step, { from: s.from, to: s.to })} <span class="dg-muted">(${s.label ? `${s.label} · ` : ''}${G.meanings.edges[s.means]})</span>`;
-    return marked?.has(s.id) ? html`<mark class="dg-mark">${words}</mark>` : words;
-  });
-  return step.length > 1 ? fillHtml(G.together, { edges: said.map((x, i) => html`${i ? '; ' : ''}${x}`) }) : said[0];
-};
-
-/**
- * What a figure's lines and outlines mean: one sample of each meaning it draws, its dash the theme's, its word the copy's.
- * @param {any} spec the diagram
- */
-const meaningsLegend = (spec) => {
-  const T = diagramKit.theme;
-  const edges = [...new Set(spec.edges.map((/** @type {any} */ e) => e.means))];
-  const groups = [...new Set(spec.groups.map((/** @type {any} */ g) => g.means))];
-  // A sample is drawn as the page draws the figure: the theme's stroke, width and dash at the page's scale.
-  const at = (/** @type {number} */ x) => String(Math.round(x * T.page.scale * 100) / 100);
-  const sample = (/** @type {number[]} */ dash, /** @type {string} */ stroke, /** @type {number} */ width) => html`<svg class="dg-legend-line" viewBox="0 0 36 8" aria-hidden="true" focusable="false"><line x1="0" y1="4" x2="36" y2="4" stroke="${stroke}" stroke-width="${at(width)}"${dash.length ? raw(` stroke-dasharray="${dash.map(at).join(' ')}"`) : ''}></line></svg>`;
-  return html`<div class="dg-legend"><p class="dg-legend-h">${G.meaningsHeading}</p><ul>${edges.map((m) => html`<li>${sample(T.meanings.edges[m].dash, T.edge.color, T.edge.width)}${G.meanings.edges[m]}</li>`)}</ul>
-    <p class="dg-legend-h">${G.groupsHeading}</p><ul>${groups.map((m) => html`<li>${sample(T.meanings.groups[m].dash, T.group.stroke, T.group.width)}<b>${G.meanings.groups[m].word}</b> ${G.meanings.groups[m].says}</li>`)}</ul></div>`;
-};
-
-/**
- * The figure of a diagram the catalog places (what it is, the Trace picker, the drawing, the stop control and the text
- * version of every offered flow), alone, as a section draws one that stands open. The first offered flow is picked; a
- * flow's number is its place among the diagram's own, which the stylesheet's picking and the drawing's data-on share. With
- * extra, more text version after the notes (the case study's topology, a lab's path figure); with note, a sentence above the drawing.
- * @param {{diagram: string, flows?: string[]}} placed @param {string} section where it is placed (a stable name) @param {unknown} [extra] @param {unknown} [note]
- */
-function diagramFigure(placed, section, extra, note) {
-  const diagram = /** @type {import('../../policy/learning-diagram.js').LearningDiagram} */ (learningDiagrams.get(placed.diagram));
-  const prefix = figurePrefix(section);
-  return renderDiagramFigure(diagram, section, spatialView(diagram.id, prefix), drawing(diagram.id, prefix), placed.flows, extra, note);
-}
-
-/**
- * Draw a validated declaration through the same Studio figure as published diagrams.
- * @param {import('../../policy/learning-diagram.js').LearningDiagram} diagram
- * @param {string} section
- * @param {ReturnType<typeof spatialView>} view
- */
-export function declaredDiagramFigure(diagram, section, view) {
-  const svg = renderDiagram(diagram.spec, diagramKit, { idPrefix: view.prefix, scale: diagramKit.theme.page.scale });
-  return renderDiagramFigure(diagram, section, view, svg);
-}
-
-/**
- * @param {import('../../policy/learning-diagram.js').LearningDiagram} diagram
- * @param {string} section
- * @param {ReturnType<typeof spatialView>} view
- * @param {string} svg
- * @param {string[]} [flows]
- * @param {unknown} [extra]
- * @param {unknown} [note]
- */
-function renderDiagramFigure(diagram, section, view, svg, flows, extra, note) {
-  const text = diagram.steps;
-  const all = text.flows.map((flow, i) => ({ ...flow, n: i + 1 }));
-  const shown = flows ? flows.map((id) => all.find((flow) => flow.id === id)).filter((flow) => flow !== undefined) : all;
-  const several = all.length > 1;
-  const prefix = view.prefix;
-  const figure = html`<figure class="dg-figure" data-evidence="teaching-example" data-diagram="${diagram.id}" data-section="${section}">
-    <figcaption class="dg-cap"><span class="dg-tag">${G.tag}</span><b>${diagram.title}</b><span class="dg-meta">${G.animated}</span>${layoutSwitch(diagram, prefix)}${spatialSwitch()}${themeSwitch(diagram, prefix)}</figcaption>
-    ${note ? html`<p class="dg-note">${note}</p>` : ''}
-    ${several ? html`<fieldset class="dg-picks"><legend>${G.trace}</legend>${shown.map((flow, i) => html`<label class="dg-pick"><input type="radio" class="dg-pick-input" name="${prefix}-flow" value="${String(flow.n)}"${i === 0 ? raw(' checked') : ''}><span>${flow.label}</span></label>`)}</fieldset>` : ''}
-    <div class="dg-frame" tabindex="0" role="region" aria-label="${diagram.title}"><div class="sp-stage" data-sp-view=${raw(`'${jsonAttribute(packView(view))}'`)}>${raw(svg)}${spatialScene(view)}</div>${spatialTools()}</div>
-    ${/** @type {any} */ (view).labelBudget ? html`<div class="sp-shot-labels">${spatialPills(view, true)}</div>` : ''}
-    ${spatialSteps()}
-    ${spatialSide(view, several ? shown : [])}
-    <div class="dg-tools"><label class="dg-stop"><input type="checkbox" class="dg-stop-input" data-dg-motion> ${G.stop}</label><span class="dg-hint">${G.motionNote}</span>${spatialKeys()}</div>
-    <details class="dg-text"><summary>${icon('chev-right', 'wb-i-xs')}<span>${G.text}</span></summary><div class="dg-text-body">
-      ${text.groups.map((g) => html`<p><b>${g.label}${g.detail ? ` ${g.detail}` : ''}:</b> ${g.nodes.join(', ')}.${g.caption ? html` <span class="dg-muted">${g.caption}</span>` : ''}</p>`)}
-      ${shown.map((flow) => html`${several ? html`<p class="dg-flow-name"><b>${flow.label}</b></p>` : ''}<ol class="dg-steps" data-flow="${String(flow.n)}">${flow.steps.map((step) => html`<li>${stepWords(step)}</li>`)}</ol>`)}
-      ${text.notes.length ? html`<p>${text.notes.map((n, i) => html`${i ? ' ' : ''}<b>${n.node}:</b> ${n.label}.`)}</p>` : ''}
-      ${extra ?? ''}
-    </div></details>
-    ${meaningsLegend(diagram.spec)}
-  </figure>`;
-  return figure;
-}
-
-/* The Spatial view (designs/sidefx-learning-studio-spatial-v05, policy/learning-spatial): every figure carries what the scene needs
- * and is drawn by the server, hidden until public/js/workbench-spatial.js turns the figure to Spatial. Without the script the figure
- * is exactly the animated drawing above, its picker, stop control and text version; the switch stays hidden. */
-
-/** The Spatial view's words. @type {any} */
-const SP = G.spatial;
-
-/* A Reveal flow's layouts (designs/infographic-layer, approved by the owner 2026-11-22; src/policy/infographic.js): where the layer offers a
- * diagram in several layouts, its figure carries a Layout drop-down and Dark | Light beside Flat | Spatial. This figure is the first layout
- * (the studio's own drawing, in the dark theme); picking another opens the Reveal flow's page in it, which public/js/infographic.js puts in
- * this figure's place, on the same trace and view. Without a script the form and the links open that page. */
-
 /** The infographic layer's words. @type {any} */
 const IW = infographicLayer.words;
 
 /**
- * The Layout drop-down, for a diagram the layer offers layouts on: a form (its button shows the layout picked, with no script).
- * @param {import('../../policy/learning-diagram.js').LearningDiagram} diagram @param {string} prefix
+ * The figure of a diagram the catalog places, open in the page: the infographic layer's figure of it (src/views/workbench/infographic-figure.js),
+ * with the flows the placement offers in its order, the first one picked. With extra, more text after the text version (the case study's topology,
+ * a lab's path figure); with note, a sentence above the drawing.
+ * @param {{diagram: string, flows?: string[]}} placed @param {string} section where it is placed (a stable name) @param {unknown} [extra] @param {unknown} [note]
  */
-const layoutSwitch = (diagram, prefix) => {
-  const list = layoutsOf(diagram.id);
-  if (!list.length) return '';
-  const own = infographicLayer.layer.layouts.default;
-  return html`<form class="dg-layout" method="get" action="${paths.learningFlow(C.project, diagram.id)}"><label class="dg-layout-label"><span>${IW.layout}</span><select name="layout" data-dg-layout data-dg-studio="${own}" data-dg-theme="${infographicLayer.layer.themes.default}" data-dg-flows='${raw(jsonAttribute(diagram.steps.flows.map((flow) => flow.id)))}'>${list.map((x) => html`<option value="${x.layout}" title="${x.about}"${x.layout === own ? raw(' selected') : ''}>${x.label}</option>`)}</select></label><input type="hidden" name="part" value="${prefix}"><button type="submit" class="wb-btn wb-btn-ghost wb-btn-sm dg-layout-go" data-dg-layout-go>${IW.layoutGo}</button></form>`;
-};
-
-/**
- * Dark | Light, for a diagram the layer offers layouts on: the studio's drawing stands in the layer's default theme; the other opens its first layout in it.
- * @param {import('../../policy/learning-diagram.js').LearningDiagram} diagram @param {string} prefix
- */
-const themeSwitch = (diagram, prefix) => {
-  if (!layoutsOf(diagram.id).length) return '';
-  const own = infographicLayer.layer.layouts.default, at = `${paths.learningFlow(C.project, diagram.id)}?layout=${own}&part=${prefix}`;
-  return html`<nav class="dg-themes" aria-label="${IW.theme}">${infographicLayer.layer.themes.list.map((/** @type {any} */ t) => html`<a class="dg-theme" href="${at}&theme=${t.id}" data-dg-theme="${t.id}"${t.id === infographicLayer.layer.themes.default ? raw(' aria-current="page"') : ''}>${t.label}</a>`)}</nav>`;
-};
-
-/** The Flat and Spatial switch in the figure's head, hidden until the script can draw the scene. */
-const spatialSwitch = () => html`<span class="sp-switch" role="group" aria-label="${SP.presentation}" hidden><button type="button" class="sp-opt" data-sp-mode="flat" aria-pressed="true">${icon('figure')}${SP.flat}</button><button type="button" class="sp-opt" data-sp-mode="spatial" aria-pressed="false">${icon('cube')}${SP.spatial}</button></span>`;
-
-/**
- * The scene's canvas and the words over it: each plate's name, a pill for each node with its type's word, a tag for each note and
- * labeled edge, and a leader from each pill to its object. The script places them; their color is the plate's tint.
- * @param {any} view the figure's spatial view data
- */
-const spatialScene = (view) => html`<canvas class="sp-canvas" role="img" aria-label="${SP.scene}"></canvas><div class="sp-labels"${view.labelBudget ? raw(' hidden') : ''}><svg class="sp-leaders" aria-hidden="true" focusable="false">${view.nodes.map((/** @type {any} */ n) => html`<line data-sp-leader="${n.id}"></line><circle data-sp-tip="${n.id}"></circle>`)}</svg>${view.groups.map((/** @type {any} */ g) => html`<span class="sp-plate-label" data-sp-plate="${g.id}">${g.label}</span>`)}${view.labelBudget ? '' : spatialPills(view)}${view.notes.map((/** @type {any} */ n) => html`<span class="sp-tag sp-note" data-sp-note="${n.node}">${n.label}</span>`)}${view.edges.filter((/** @type {any} */ e) => e.label).map((/** @type {any} */ e) => html`<span class="sp-tag sp-edge-tag" data-sp-edge="${e.id}">${e.label}</span>`)}</div>`;
-
-/** @param {any} view @param {boolean} [hidden] */
-const spatialPills = (view, hidden = false) => view.nodes.map((/** @type {any} */ n) =>
-  html`<button type="button" class="sp-pill" data-sp-pill="${n.id}" aria-pressed="false" title="${n.label}"${hidden ? raw(' hidden') : ''}><span class="sp-pill-name">${n.label}</span><small class="sp-pill-kind">${spatialObjects.types[n.object].label}</small></button>`);
-
-/** One camera tool. @param {string} name @param {string} glyph @param {string} label @param {boolean} [toggle] whether it is pressed or not */
-const spatialTool = (name, glyph, label, toggle) => html`<button type="button" class="wb-icon-btn sp-tool" data-sp-tool="${name}" aria-label="${label}" title="${label}"${toggle ? raw(' aria-pressed="false"') : ''}>${icon(glyph, 'wb-i-sm')}</button>`;
-
-/** The camera's toolbar over the scene, and the hint under it (for a pointer, or for touch). */
-const spatialTools = () => html`<div class="sp-tools" role="toolbar" aria-label="${SP.camera}">${spatialTool('top', 'viewpoint', SP.top, true)}${spatialTool('tilted', 'cube', SP.tilted, true)}${spatialTool('zoom-out', 'zoom-out', SP.zoomOut)}${spatialTool('zoom-in', 'zoom-in', SP.zoomIn)}${spatialTool('fit', 'fit', SP.fit)}<button type="button" class="wb-icon-btn sp-tool" data-sp-tool="expand" aria-label="${SP.expand}" title="${SP.expand}" aria-pressed="false" data-sp-on="${SP.collapse}" data-sp-off="${SP.expand}">${icon('expand', 'wb-i-sm sp-when-off')}${icon('collapse', 'wb-i-sm sp-when-on')}</button></div><p class="sp-hint"><span class="sp-hint-fine">${SP.hint}</span><span class="sp-hint-coarse">${SP.hintTouch}</span></p>`;
-
-/** The step bar: Previous, Play or Pause, Next, which step it is ("Step {k} of {n}") and the step's line from the text version. */
-const spatialSteps = () => html`<div class="sp-stepbar" role="group" aria-label="${SP.steps}"><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm sp-step-btn" data-sp-step="prev">${icon('step-back')}${SP.previous}</button><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm sp-step-btn" data-sp-step="play" aria-pressed="false">${icon('play', 'sp-when-off')}${icon('pause', 'sp-when-on')}<span class="sp-when-off">${SP.play}</span><span class="sp-when-on">${SP.pause}</span></button><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm sp-step-btn" data-sp-step="next">${icon('step-fwd')}${SP.next}</button><span class="sp-step-count" data-sp-count="${SP.stepOf}"></span><p class="sp-step-text" aria-live="polite"></p></div>`;
-
-/**
- * The object inspector and the components list. The inspector's card holds every row once: the script writes the picked object's
- * name, type, meaning, group and note into it and shows the edges in and out of it and the flows it is on; the rest stay hidden.
- * @param {any} view the figure's spatial view data @param {{n: number, label: string}[]} flows the flows the Trace picker offers (none for one flow)
- */
-const spatialSide = (view, flows) => {
-  const name = (/** @type {string} */ id) => /** @type {any} */ (view.nodes.find((/** @type {any} */ n) => n.id === id)).label;
-  const edge = (/** @type {any} */ e, /** @type {'in' | 'out'} */ way) => html`<span class="sp-ins-edge" data-sp-${raw(way)}="${way === 'in' ? e.to : e.from}" hidden><button type="button" class="sp-link" data-sp-select="${way === 'in' ? e.from : e.to}">${name(way === 'in' ? e.from : e.to)}</button>${e.label ? html`<span class="sp-ins-label">${e.label}</span>` : ''}</span>`;
-  return html`<div class="sp-side"><section class="sp-inspector" aria-label="${SP.inspector}" aria-live="polite"><p class="sp-empty">${SP.empty}</p><div class="sp-card" hidden><h4 class="sp-ins-h" data-sp-field="name"></h4><dl class="sp-ins">
-    <dt>${SP.type}</dt><dd data-sp-field="type"></dd><dt>${SP.means}</dt><dd data-sp-field="means"></dd><dt>${SP.inside}</dt><dd data-sp-field="inside"></dd>
-    <dt data-sp-row="note">${SP.note}</dt><dd data-sp-row="note" data-sp-field="note"></dd>
-    <dt data-sp-row="in">${SP.comesIn}</dt><dd data-sp-row="in">${view.edges.map((/** @type {any} */ e) => edge(e, 'in'))}</dd>
-    <dt data-sp-row="out">${SP.goesOut}</dt><dd data-sp-row="out">${view.edges.map((/** @type {any} */ e) => edge(e, 'out'))}</dd>
-    ${flows.length ? html`<dt data-sp-row="flows">${SP.onFlows}</dt><dd data-sp-row="flows">${flows.map((flow) => html`<button type="button" class="sp-flow" data-sp-flow="${String(flow.n)}" hidden>${flow.label}</button>`)}</dd>` : ''}
-  </dl></div></section><ul class="sp-chips" aria-label="${SP.components}">${view.nodes.map((/** @type {any} */ n) => html`<li><button type="button" class="sp-chip" data-sp-chip="${n.id}" aria-pressed="false">${n.label}</button></li>`)}</ul></div>`;
-};
-
-/** The keyboard, in the figure's tools, as a disclosure. */
-const spatialKeys = () => html`<details class="sp-keys"><summary>${SP.keys}</summary><dl>${SP.keyList.map((/** @type {{key: string, does: string}} */ k) => html`<dt>${k.key}</dt><dd>${k.does}</dd>`)}</dl></details>`;
+function diagramFigure(placed, section, extra, note) {
+  return learningFigure({ diagram: placed.diagram, section, ...(placed.flows ? { flows: placed.flows } : {}), ...(extra ? { extra } : {}), ...(note ? { note } : {}) });
+}
 
 /** A Reveal flow's summary: its name, and for a reader of the page by its headings what it is for. @param {string} context */
 const revealSummary = (context) => html`<summary>${icon('chev-right', 'wb-i-xs')}<span>${G.reveal}<span class="visually-hidden"> ${fill(G.revealFor, { context })}</span></span></summary>`;
 
 /**
- * A closed "Reveal flow" holding a diagram the catalog places: its figure, behind a disclosure named for what it is for.
+ * A closed "Reveal flow" holding a diagram the catalog places: its figure, behind a disclosure named for what it is for. The figure is not on
+ * the page: the disclosure holds a link to it, which public/js/infographic.js fetches when the Reveal flow first opens.
  * @param {{diagram: string, flows?: string[]}} placed @param {string} section where it is placed (a stable name) @param {string} context what the disclosure is for, for a reader of the page by its headings
  */
 function flowReveal(placed, section, context) {
-  return html`<details class="dg-reveal" data-flow-reveal data-section="${section}">${revealSummary(context)}<div class="dg-reveal-body">${diagramFigure(placed, section)}</div></details>`;
+  return html`<details class="dg-reveal" data-flow-reveal data-section="${section}">${revealSummary(context)}<div class="dg-reveal-body">${lazyFigure({ diagram: placed.diagram, section, ...(placed.flows ? { flows: placed.flows } : {}) })}</div></details>`;
 }
 
 /**
  * The Reveal flows of one page (designs/sidefx-learning-studio-enterprise-v04/DIAGRAMS.md §6; src/lib/learning-reveals.js): beside
  * each Reveal code a closed Reveal flow of its own, which draws the path its code takes through the page's diagram with the edges that
  * code carries out marked, as the code's pairing declares. Code that differs takes another path or marks other edges, so no two on a
- * page are the same (the loader refuses two that are). The page draws the diagram once, as a template after its content;
- * public/js/workbench.js copies it into a Reveal flow the first time that opens, each copy with ids of its own, so any two can be open
- * side by side. Without a script a Reveal flow reads its path as text, its marked steps the same.
+ * page are the same (the loader refuses two that are). Each holds the figure of its own flow, its edges in focus, as a link that
+ * public/js/infographic.js fetches when that Reveal flow first opens, each figure with ids of its own, so any two can be open side by side.
+ * Without a script a Reveal flow reads its path as text, its marked steps the same, and the link opens the figure's page.
  * @param {string} id the diagram the page's Reveal flows open @param {string} scope the page (a stable name)
  */
 function revealFlows(id, scope) {
   const flows = /** @type {import('../../policy/learning-diagram.js').LearningDiagram} */ (learningDiagrams.get(id)).steps.flows;
-  const template = figurePrefix(`tpl:${scope}`);
   let k = 0;
   return {
     /** The Reveal flow beside a Reveal code. @param {{flow: string, focus: string[]}} pairing @param {string} context what the Reveal code is for */
     flow(pairing, context) {
       k += 1;
       const section = `${scope}:${k}`;
-      const n = flows.findIndex((f) => f.id === pairing.flow);
+      const path = /** @type {any} */ (flows.find((f) => f.id === pairing.flow));
       const marked = new Set(pairing.focus);
-      return html`<details class="dg-reveal" data-flow-reveal data-section="${section}" data-dg-template="${template}" data-dg-prefix="${figurePrefix(section)}" data-dg-flow="${String(n + 1)}" data-dg-focus="${pairing.focus.join(' ')}">${revealSummary(context)}<div class="dg-reveal-body">
-        <p class="dg-reveal-path"><span class="wb-ls-meta">${G.path}</span> <b>${flows[n].label}</b></p>
-        <ol class="dg-flow-steps">${flows[n].steps.map((step) => html`<li${step.some((s) => marked.has(s.id)) ? raw(' class="dg-focus"') : ''}>${stepWords(step, marked)}</li>`)}</ol>
+      return html`<details class="dg-reveal" data-flow-reveal data-section="${section}">${revealSummary(context)}<div class="dg-reveal-body">
+        <p class="dg-reveal-path"><span class="wb-ls-meta">${G.path}</span> <b>${path.label}</b></p>
+        <ol class="dg-flow-steps">${path.steps.map((/** @type {any[]} */ step) => html`<li${step.some((s) => marked.has(s.id)) ? raw(' class="dg-focus"') : ''}>${stepWords(step, marked)}</li>`)}</ol>
         <p class="dg-hint">${G.marked}</p>
+        ${lazyFigure({ diagram: id, section, flows: [pairing.flow], trace: pairing.flow, focus: pairing.focus })}
       </div></details>`;
     },
-    /** The diagram, drawn once for the page's Reveal flows to copy; nothing when the page drew none. */
-    template: () => (k ? html`<template id="${template}" data-dg-prefix="${template}">${diagramFigure({ diagram: id }, `tpl:${scope}`)}</template>` : ''),
   };
 }
 
@@ -945,8 +775,7 @@ export function analysisPage(ctx) {
         <label class="wb-ls-field-label" for="wb-ls-decision">${W.draft}</label>
         <textarea id="wb-ls-decision" rows="4" placeholder="${W.placeholder}"></textarea>
         <p class="wb-field-hint">${W.kept}</p>
-      </div>`)}
-    ${flows.template()}`;
+      </div>`)}`;
   return frame(ctx, { screen: 'analysis', entry: 'course', inside: true, glyph: 'file', title: C.kickers.analysis, body, hints });
 }
 
@@ -1056,7 +885,7 @@ export function lessonPage(ctx) {
   };
   const forward = d.tab === 'check' ? button(paths.learningCases(p.id), C.lesson.check.practice, true) : near(1);
   const back = d.tab === 'explore' ? button(paths.learningCourse(p.id, R.id), C.lesson.outline) : near(-1);
-  const body = html`${header}${bodies[d.tab]()}${onward(back, forward)}${flows.template()}`;
+  const body = html`${header}${bodies[d.tab]()}${onward(back, forward)}`;
   return frame(ctx, { screen: 'lesson', entry: 'course', inside: true, glyph: 'inspect', title: L.title, body, hints });
 }
 
@@ -1253,10 +1082,10 @@ export function caseStudyPage(ctx) {
 }
 
 /**
- * A Reveal flow's diagram in one of its layouts (designs/infographic-layer, approved by the owner 2026-11-22): its figure on a page of its
- * own, in the layout, trace, view and theme its address carries. A Reveal flow's Layout drop-down opens it with no script; with one,
- * public/js/infographic.js takes the figure from it and puts it in the Reveal flow's place. ctx.data: the diagram, and the figure's state
- * (contracts/query/workbench-learning v5).
+ * A teaching diagram's figure on a page of its own (designs/infographic-layer, approved by the owner 2026-11-22), in the layout, trace, view
+ * and theme its address carries, for the flows it offers and the edges in its focus. A Reveal flow's link to its figure, and the figure's
+ * Layout drop-down, open it with no script; with one, public/js/infographic.js takes the figure from it and puts it in the Reveal flow's place.
+ * ctx.data: the diagram, and the figure's state with the flows and the focus (contracts/query/workbench-learning).
  * @param {PageContext} ctx
  */
 export function flowPage(ctx) {
@@ -1264,11 +1093,15 @@ export function flowPage(ctx) {
   const p = d.project;
   const diagram = /** @type {import('../../policy/learning-diagram.js').LearningDiagram} */ (learningDiagrams.get(d.diagram));
   const list = layoutsOf(d.diagram);
+  // The placement the address carries: the flows it offers in its order and the edges in focus, apart from the figure's own state.
+  const { flows, focus, ...figure } = d.state;
+  // The part and the trace it names are the placement's too: the figure keeps the prefix of the Reveal flow it stands in, and its own address the trace.
+  const placement = { diagram: d.diagram, section: `flow:${d.diagram}`, ...(figure.part ? { part: figure.part } : {}), ...(figure.trace ? { trace: figure.trace } : {}), ...(flows ? { flows: flows.split(',') } : {}), ...(focus ? { focus: focus.split(',') } : {}) };
   const body = html`
     ${head('figure', IW.revealFlow, diagram.title, fill(IW.studioFlow, { n: list.length, layouts: list.map((x) => x.label).join(', ') }))}
-    <div class="wb-ls-primary">${infographicFigure(paths.learningFlow(p.id, d.diagram), d.diagram, d.state)}</div>
+    <div class="wb-ls-primary">${learningFigure(placement, figure)}</div>
     ${onward(button(paths.learning(p.id), C.course.backCatalog), '')}`;
-  return frame(ctx, { screen: 'flow', entry: 'catalog', inside: true, glyph: 'figure', title: diagram.title, body, infographic: true });
+  return frame(ctx, { screen: 'flow', entry: 'catalog', inside: true, glyph: 'figure', title: diagram.title, body });
 }
 
 /* ------------------------------------------------------------------ a worked lab */
@@ -1542,7 +1375,7 @@ export function workedLabPage(ctx) {
     ? (nextLab ? button(labHref(p.id, nextLab), fill(X.nextLab, { nn: nextLab.number }), true) : button(paths.learningCourse(p.id, course.id), fill(X.backCourse, { course: course.title }), true))
     : near(1);
   const back = tab === 'explore' ? button(paths.learningCourse(p.id, course.id), fill(X.backCourse, { course: course.title })) : near(-1);
-  return frame(ctx, { screen: 'worked-lab', entry: `course:${course.id}`, inside: true, glyph: 'inspect', title: lab.title, crumbTitle: fill(X.crumb, { nn: lab.number }), course, body: html`${header}${bodies[tab]()}${onward(back, forward)}${flows.template()}` });
+  return frame(ctx, { screen: 'worked-lab', entry: `course:${course.id}`, inside: true, glyph: 'inspect', title: lab.title, crumbTitle: fill(X.crumb, { nn: lab.number }), course, body: html`${header}${bodies[tab]()}${onward(back, forward)}` });
 }
 
 /* ------------------------------------------------------------------ a module taught to the authoring standard */

@@ -1,11 +1,11 @@
 // @ts-check
 /**
- * The Learning Studio in the crawls (designs/learning-studio v0.9; src/server/workbench/learning-admin.js,
- * src/views/workbench/learning.js), wired into both crawls by the foundation:
+ * The Learning Studio in the observation tests (designs/learning-studio v0.9; src/server/workbench/learning-admin.js,
+ * src/views/workbench/learning.js), wired into both observation runs by the foundation:
  *
  *   renderWorkbenchLearningPages  every page state, through the real app, for G2 and the rendered-classes and
  *                                 client-hooks contracts (real-app.js)
- *   observeWorkbenchLearning      for the contract crawl (observe.js): every page context (page-context, whose
+ *   observeWorkbenchLearning      for the contract observation tests (observe.js): every page context (page-context, whose
  *                                 workbench-learning keys take workbench/learning-view), the learning query on every link
  *                                 and GET form the pages render and on a hostile query (query/workbench-learning), the
  *                                 studio's screen facts (observed/learning-studio) and every log line
@@ -25,10 +25,11 @@
  * studio answer 404; a hostile query draws the page and no feedback. Every expectation comes from the content
  * (content/workbench-learning-catalog, content/workbench-learning, content/workbench-learning-hints, content/workbench-learning-references, content/workbench-learning-case-study), the retained source
  * (content/workbench-learning-sources), the reader's policy, the diagrams (content/workbench-learning-diagram,
- * policy/learning-diagram-theme), the Spatial view's scenes and objects (src/policy/learning-spatial.js) and the paths, never typed by hand.
- * Every figure's view data (data-sp-view) and every page's catalog (data-sp-catalog) is also observed against its own contract
- * (workbench/learning-spatial-view, workbench/learning-spatial-catalog). Nothing the studio does
- * admits a run or stores anything: the crawl asserts it against the fake API and the store.
+ * policy/learning-diagram-theme), the figure's words and the Spatial view's scenes and objects (src/policy/infographic.js, src/policy/learning-spatial.js,
+ * src/policy/scene-figure.js) and the paths, never typed by hand. Every figure the pages hold, open in a page or behind a Reveal flow's link, is the
+ * infographic layer's (src/views/workbench/infographic-figure.js): the walk requests each address a Reveal flow fetches its figure from, and
+ * measures that figure as it measures one standing open (figurePageFacts). Nothing the studio does
+ * admits a run or stores anything: the observation run asserts it against the fake API and the store.
  */
 import assert from 'node:assert/strict';
 import { escapeHtml } from '../../src/lib/html.js';
@@ -39,8 +40,9 @@ import { defaultViewLoader } from '../../src/app.js';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { learningSourcePolicy } from '../../src/policy/learning-source.js';
 import { diagramKit, learningDiagrams } from '../../src/policy/learning-diagram.js';
-import { sceneOf, spatialObjects, unpackView } from '../../src/policy/learning-spatial.js';
-import { infographicLayer } from '../../src/policy/infographic.js';
+import { sceneOf, figurePrefix, SPATIAL_ENGINE } from '../../src/policy/learning-spatial.js';
+import { infographicLayer, INFOGRAPHIC_SCRIPT, INFOGRAPHIC_STYLES, SCENE_SCRIPT, SCENE_STYLES, TIMELINE_SCRIPT } from '../../src/policy/infographic.js';
+import { sceneLayer } from '../../src/policy/scene-figure.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { readQueryValues } from '../../src/lib/validate.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
@@ -365,15 +367,23 @@ function hintsOf(html) {
 
 /* ------------------------------------------------------------------ teaching diagrams */
 
-/** The teaching diagram figure's words. @type {any} */
+/** The Reveal flow's words (content/workbench-learning diagram). @type {any} */
 const G = C.diagram;
-/** The stylesheet the studio's pages load, as the app serves it. */
+/** The figure's words: the infographic layer's own over the learning copy's. @type {any} */
+const IW = infographicLayer.words;
+/** The Spatial view's words, and the scene layer's (its object types, controls and words). @type {any} */
+const SP = IW.spatial;
+/** @type {any} */
+const SC = sceneLayer;
+/** The stylesheet the studio's pages load, and the figure's own, as the app serves them. */
 const STYLESHEET = '/css/workbench-learning.css';
 const css = fs.readFileSync(path.join(PUBLIC_DIR, STYLESHEET), 'utf8');
+const figureCss = fs.readFileSync(path.join(PUBLIC_DIR, INFOGRAPHIC_STYLES), 'utf8');
 /**
- * Where the catalog and the case study place a diagram, and the page that draws it; open: it stands in its section
- * (the case study's Follow one batch), otherwise in a closed Reveal flow.
- * @type {{section: string, diagram: string, flows: string[] | undefined, context: string, page: string, open?: boolean}[]}
+ * Where the catalog and the case study place a diagram, and the page that draws it; open: it stands in its section (the case study's Follow one
+ * batch), otherwise in a closed Reveal flow whose figure is fetched when it first opens. A placement that has more text after its text version
+ * says so (extra), and one that has a sentence above the drawing carries it (note).
+ * @type {{section: string, diagram: string, flows: string[] | undefined, context: string, page: string, open?: boolean, extra?: boolean, note?: string}[]}
  */
 const placements = [
   // A module's lesson places its contract view and its responsibility view standing open, its convergence in a closed Reveal flow.
@@ -387,9 +397,12 @@ const placements = [
   ...K.courses.flatMap((/** @type {any} */ c) => c.modules.filter((/** @type {any} */ m) => m.diagram).map((/** @type {any} */ m) => ({ section: `module:${m.id}`, diagram: m.diagram, flows: undefined, context: m.title, page: c === R ? 'course' : `course:${c.id}` }))),
   ...(L.diagram ? [{ section: `lesson:${L.id}`, diagram: L.diagram.id, flows: L.diagram.flows, context: L.title, page: 'explore' }] : []),
   ...(K.lab.diagram ? [{ section: `lab:${K.lab.id}`, diagram: K.lab.diagram, flows: undefined, context: K.lab.title, page: 'lab' }] : []),
-  ...LABS.filter((l) => l.diagram).map((l) => ({ section: `lab:${l.id}`, diagram: l.diagram, flows: undefined, context: l.title, page: `worked:${l.id}`, open: true })),
+  ...LABS.filter((l) => l.diagram).map((l) => {
+    const sketch = l.explore.path ? l.code[l.explore.path] : undefined;
+    return { section: `lab:${l.id}`, diagram: l.diagram, flows: undefined, context: l.title, page: `worked:${l.id}`, open: true, ...(sketch ? { extra: true, note: plain(sketch.note) } : {}) };
+  }),
   { section: 'case:people', diagram: Q.diagrams.people, flows: undefined, context: C.case.people, page: 'case' },
-  { section: 'case:follow', diagram: Q.diagrams.follow, flows: undefined, context: C.case.follow, page: 'case', open: true },
+  { section: 'case:follow', diagram: Q.diagrams.follow, flows: undefined, context: C.case.follow, page: 'case', open: true, extra: true },
   { section: 'case:scenarios', diagram: Q.diagrams.scenarios, flows: undefined, context: C.case.scenarios, page: 'case' },
 ];
 /** Which page a path is where diagrams are placed (the course, the lesson's Explore, also for a tab it does not declare, the lab, a worked lab's Explore), or ''. @param {string} at */
@@ -420,49 +433,95 @@ function codeRevealsOf(html) {
     .map((m) => ({ end: /** @type {number} */ (m.index) + m[0].length, context: m[3].slice(REVEAL_FOR_BEFORE.length, m[3].length - REVEAL_FOR_AFTER.length) }));
 }
 /**
- * The placement a page's Reveal code adds (DIAGRAMS.md §6; src/lib/learning-reveals.js): the page's diagram drawn once, as the template
- * every Reveal flow beside a Reveal code draws its own figure from (the lesson's and its investigations' reveals diagram, a worked lab's
- * own); none on a page without Reveal code, and none on the case study, whose Reveal code stands beside the Scenarios diagram it places.
- * @param {string} at @param {string} html
+ * What a page's Reveal code adds (DIAGRAMS.md §6; src/lib/learning-reveals.js): beside each Reveal code a Reveal flow of its own, a closed
+ * disclosure holding the link to the figure of the flow that code takes through the page's diagram (the lesson's and its investigations'
+ * reveals diagram, a worked lab's own), its edges marked; its sections run scope:1, scope:2 and on. None on a page without Reveal code, and none
+ * on the case study, whose Reveal code stands beside the Scenarios diagram it places.
+ * @param {string} at @param {string} html @returns {{scope: string, diagram: string, count: number} | null}
  */
 function pairedOn(at, html) {
-  if (!codeRevealsOf(html).length) return null;
+  const count = codeRevealsOf(html).length;
+  if (!count) return null;
   const page = pageOf(at);
   if (page === 'case') return null;
-  /** @param {string} scope @param {string} diagram */
-  const template = (scope, diagram) => ({ section: `tpl:${scope}`, diagram, flows: undefined, context: '', page, template: true });
-  if (page === 'analysis') return template('reveal:analysis', L.reveals);
-  if (TABS.includes(page)) return template(`reveal:lesson:${L.id}:${page}`, L.reveals);
+  if (page === 'analysis') return { scope: 'reveal:analysis', diagram: L.reveals, count };
+  if (TABS.includes(page)) return { scope: `reveal:lesson:${L.id}:${page}`, diagram: L.reveals, count };
   const lab = LABS.find((l) => page.startsWith(`worked:${l.id}:`));
-  return lab ? template(`reveal:lab:${lab.id}:${page.slice(`worked:${lab.id}:`.length)}`, lab.diagram) : null;
+  return lab ? { scope: `reveal:lab:${lab.id}:${page.slice(`worked:${lab.id}:`.length)}`, diagram: lab.diagram, count } : null;
+}
+
+/** A diagram's flows as the figure offers them: its own, or the one flow of its edges. @param {string} diagram */
+const flowsOfDiagram = (diagram) => flowsOf(/** @type {any} */ (learningDiagrams.get(diagram)).spec);
+/**
+ * A figure's address as the pages hold it: the diagram whose flow page it is and its query, or null (src/lib/workbench-paths.js learningFlow).
+ * @param {string} at @returns {{diagram: string, query: URLSearchParams} | null}
+ */
+export function flowAddress(at) {
+  const u = new URL(at, 'http://localhost');
+  const root = paths.learningFlow(P, '');
+  const diagram = u.pathname.startsWith(root) ? u.pathname.slice(root.length) : '';
+  return learningDiagrams.has(diagram) ? { diagram, query: u.searchParams } : null;
 }
 /**
- * A page's Reveal flows as data, for contracts/observed/learning-reveal-flows (the owner, 2026-11-20: tests driven by the contract):
- * what stands directly after each Reveal code, and each Reveal flow that draws its own figure: whether the page holds the template it
- * draws from, the flow it shows and the edges it marks (sorted, so two that mark the same edges read the same).
+ * The placement a flow page's address names: the diagram's figure on a page of its own, for the flows and the edges in focus it carries (a
+ * Reveal flow's figure, fetched when the Reveal flow first opens).
+ * @param {string} at
+ */
+function flowPlacement(at) {
+  const a = flowAddress(at);
+  if (!a) return null;
+  const q = a.query;
+  const section = `flow:${a.diagram}`;
+  return { section, diagram: a.diagram, flows: q.get('flows')?.split(','), trace: q.get('trace') ?? undefined, focus: q.get('focus')?.split(','), part: q.get('part') ?? figurePrefix(section), context: '', open: true };
+}
+/** The members a placement's figure address carries: its part, the flows when it offers a subset or another order, the trace it is fixed on, the edges in focus. @param {{diagram: string, section: string, part?: string, flows?: string[], trace?: string, focus?: string[]}} p */
+function addressOf(p) {
+  const all = flowsOfDiagram(p.diagram).map((x) => x.id);
+  return { part: p.part ?? figurePrefix(p.section), ...(p.flows && p.flows.join() !== all.join() ? { flows: p.flows.join(',') } : {}), ...(p.trace ? { trace: p.trace } : {}), ...(p.focus?.length ? { focus: p.focus.join(',') } : {}) };
+}
+/** @param {URLSearchParams} q */
+const entriesOf = (q) => JSON.stringify([...q.entries()].sort());
+/** Whether a link's address is exactly the placement's own (its diagram's flow page, every member). @param {string | undefined} href @param {Parameters<typeof addressOf>[0]} p */
+const addressHolds = (href, p) => {
+  const got = href === undefined ? null : flowAddress(decode(href));
+  return got !== null && got.diagram === p.diagram && entriesOf(got.query) === entriesOf(new URLSearchParams(addressOf(p)));
+};
+/** Whether a figure's own address carries the placement's flows, trace and focus (its part is the figure's, which a swap replaces by the one it plays under). @param {string | undefined} href @param {Parameters<typeof addressOf>[0]} p */
+const figureAddressHolds = (href, p) => {
+  const got = href === undefined ? null : flowAddress(decode(href));
+  const want = /** @type {Record<string, string>} */ (addressOf(p));
+  return got !== null && got.diagram === p.diagram && got.query.has('part') && ['flows', 'trace', 'focus'].every((k) => (got.query.get(k) ?? undefined) === want[k]);
+};
+
+/**
+ * A page's Reveal flows as data, for contracts/observed/learning-reveal-flows (the owner, 2026-11-20: tests driven by the contract): what stands
+ * directly after each Reveal code, and each Reveal flow beside a Reveal code: whether its figure's address carries the one flow it shows and the
+ * edges it marks, the flow (its place among the diagram's flows) and the edges (sorted, so two that mark the same edges read the same).
  * @param {string} html
  */
 function revealFlowsObserved(html) {
-  const templates = new Set([...html.matchAll(/<template id="([^"]+)" data-dg-prefix="\1">/g)].map((m) => m[1]));
   return {
     afterCode: codeRevealsOf(html).map((r) => (/^\s*<details class="dg-reveal" data-flow-reveal[ >]/.test(html.slice(r.end)) ? 'reveal-flow' : 'other')),
-    flows: [...html.matchAll(/<details class="dg-reveal" data-flow-reveal data-section="[^"]*" data-dg-template="([^"]+)" data-dg-prefix="[^"]+" data-dg-flow="(\d+)" data-dg-focus="([^"]*)">/g)]
-      .map((m) => ({ template: templates.has(m[1]) ? 'on-page' : 'missing', flow: Number(m[2]), focus: m[3].split(' ').sort() })),
+    flows: revealFlows(html).flatMap((r) => {
+      const a = r.link ? flowAddress(r.link.src) : null;
+      if (!a || !a.query.has('focus')) return [];
+      const trace = a.query.get('trace'), offered = a.query.get('flows');
+      return [{ address: trace && (offered === null || offered === trace) ? 'flow-and-focus' : 'missing', flow: flowsOfDiagram(a.diagram).findIndex((x) => x.id === trace) + 1, focus: (a.query.get('focus') ?? '').split(',').sort() }];
+    }),
   };
 }
 /**
  * Every Layout drop-down a page draws (designs/infographic-layer), for contracts/observed/learning-flow-layouts: in a figure's bar, the
  * picker it is (a select inside a form with a submit button, so a layout is reachable with no script), its options' values in order, the
- * one selected, and the order the bar stands in (the drop-down, Flat | Spatial, Dark | Light). The studio's own figure (dg-) and a layout's
- * figure (ig-) are measured alike. @param {string} html
+ * one selected, and the order the bar stands in (the drop-down, Flat | Spatial, Dark | Light). @param {string} html
  */
 export function layoutsObserved(html) {
-  return [...html.matchAll(/<figcaption class="(?:ig|dg)-cap">([\s\S]*?)<\/figcaption>/g)].map((m) => m[1]).filter((cap) => /<form class="(?:ig|dg)-layout"/.test(cap)).map((cap) => {
-    const form = /<form class="(?:ig|dg)-layout"[^>]*>([\s\S]*?)<\/form>/.exec(cap)?.[1] ?? '';
+  return [...html.matchAll(/<figcaption class="ig-cap">([\s\S]*?)<\/figcaption>/g)].map((m) => m[1]).filter((cap) => /<form class="ig-layout"/.test(cap)).map((cap) => {
+    const form = /<form class="ig-layout"[^>]*>([\s\S]*?)<\/form>/.exec(cap)?.[1] ?? '';
     const select = /<select name="layout"[^>]*>([\s\S]*?)<\/select>/.exec(form)?.[1];
     const options = [...(select ?? '').matchAll(/<option value="([^"]+)"/g)].map((o) => decode(o[1]));
     const selected = /<option value="([^"]+)"[^>]* selected[ >]/.exec(select ?? '')?.[1];
-    const at = /** @type {[string, number][]} */ ([['layout', cap.search(/<form class="(?:ig|dg)-layout"/)], ['views', cap.search(/<nav class="ig-views" |<span class="sp-switch"/)], ['themes', cap.search(/<nav class="ig-views ig-themes"|<nav class="dg-themes"/)]]);
+    const at = /** @type {[string, number][]} */ ([['layout', cap.search(/<form class="ig-layout"/)], ['views', cap.search(/<nav class="ig-views" /)], ['themes', cap.search(/<nav class="ig-views ig-themes"/)]]);
     return {
       picker: select !== undefined && /<button type="submit"/.test(form) ? 'select-in-form' : 'other',
       options, ...(selected === undefined ? {} : { selected: decode(selected) }),
@@ -470,88 +529,119 @@ export function layoutsObserved(html) {
     };
   });
 }
-const REVEAL_END = '</figure></div></details>';
 /**
- * Every Reveal flow a page draws holding its figure: its section, whether it is open, and its html to the end of its figure. A Reveal
- * flow beside a Reveal code holds none (its script copies one from the page's template), so it is not one of these.
+ * Every Reveal flow a page draws: its section, whether it is open, the link it holds where its figure goes (the address the figure is
+ * fetched from when it first opens, and the words of the link) and whether it holds a figure, which none does.
  * @param {string} html
  */
-function revealFlows(html) {
-  return [...html.matchAll(/<details class="dg-reveal" data-flow-reveal( open)? data-section="([^"]*)"([^>]*)>/g)].filter((m) => !m[3].includes('data-dg-template=')).map((m) => {
-    const end = html.indexOf(REVEAL_END, m.index);
-    return { section: decode(m[2]), open: Boolean(m[1]), template: false, html: end < 0 ? '' : html.slice(m.index, end + REVEAL_END.length) };
+export function revealFlows(html) {
+  return [...html.matchAll(/<details class="dg-reveal" data-flow-reveal( open)? data-section="([^"]*)">/g)].map((m) => {
+    const block = whole(html.slice(/** @type {number} */ (m.index)), /<details\b/, 'details');
+    const link = /<a class="ig-load" href="([^"]*)" data-ig-src="([^"]*)">([^<]*)<\/a>/.exec(block);
+    return { section: decode(m[2]), open: Boolean(m[1]), html: block, holdsFigure: block.includes('data-ig-figure'), link: link ? { href: decode(link[1]), src: decode(link[2]), words: decode(link[3]) } : undefined };
   });
 }
 /**
- * Every figure a page draws: in a Reveal flow (open: false), standing in its section (open: true) or in the template its Reveal flows
- * copy (template: true, section tpl:...): its section and its html, from the figure to its end (a figure holds no other figure).
+ * Every figure a page draws standing open in its section: its diagram, its section and its html, from the figure to its end (a figure holds
+ * the Spatial view's figure inside it).
  * @param {string} html
  */
-function figuresOf(html) {
-  const revealed = revealFlows(html);
-  const others = [...html.matchAll(/<figure class="dg-figure" data-evidence="teaching-example" data-diagram="[^"]*" data-section="([^"]*)">/g)]
-    .filter((m) => !revealed.some((r) => r.section === decode(m[1])))
-    .map((m) => {
-      const template = decode(m[1]).startsWith('tpl:') && html.lastIndexOf('<template id="', m.index) > html.lastIndexOf('</template>', m.index);
-      return { section: decode(m[1]), open: !template, template, html: html.slice(m.index, html.indexOf('</figure>', m.index) + '</figure>'.length) };
-    });
-  return [...revealed, ...others];
+export function figuresOf(html) {
+  return [...html.matchAll(/<figure class="ig-figure[^"]*" data-ig-figure data-evidence="teaching-example" data-diagram="([^"]*)" data-section="([^"]*)"/g)].map((m) => ({
+    diagram: decode(m[1]), section: decode(m[2]), html: whole(html.slice(/** @type {number} */ (m.index)), /<figure\b/, 'figure'),
+  }));
 }
+/** The figure's own start tag's attributes, and a figure's html without the data its scripts read. @param {string} h */
+const rootOf = (h) => attrsOf(startOf(h, /^<figure[^>]*/));
+/** @param {string} h */
+const bareOf = (h) => h.replace(/\sdata-(?:ig|sl)-data='[^']*'/g, '');
 
 /**
- * What a placed diagram draws, measured from the content against the standard: whether it is in a closed Reveal flow
- * named for what it is for, or standing open where it is placed open (placed); an image with its own title and description, labeled a teaching example and
- * animated, with no style of its own (described: its description is the diagram's own when it declares one, else the engine's, which names every node); one Trace radio per offered flow in order, the first checked, when it
- * has several (flows); a dot for every edge of every flow and a stop control (motion); and a text version of every group,
- * every offered flow's steps and every note (text).
- * @param {{section: string, diagram: string, flows: string[] | undefined, context: string, open?: boolean, template?: boolean}} p @param {{open: boolean, template?: boolean, html: string}} drawn
+ * What a placed diagram draws, measured from the content against the standard, on the figure that is the layer's (src/views/workbench/infographic-figure.js):
+ *   placed     the figure stands as placed: its root names its diagram, section and part, its address carries the flows, the trace and the edges
+ *              in focus the placement gives, and the placement's sentence stands above the drawing (or its slot does)
+ *   described  an image with its own title and description (the diagram's own, else the engine's, which names every node), labeled a teaching
+ *              example and animated, with no style of its own
+ *   flows      one Trace chip per offered flow in order, the fixed trace current, when several are offered; none for one; every part says which flows it lies on
+ *   motion     the pool of dots as wide as the widest step, each with its trail, a route for every edge, the Still control and the reduced-motion rule
+ *   text       the text version names every group, every offered flow's steps in order, every note, the edges in focus marked, the placement's
+ *              extra last, and the legend says what each kind of line and outline means; the edges in focus draw their marks
+ * @param {{section: string, diagram: string, flows?: string[], trace?: string, focus?: string[], part?: string, extra?: boolean, note?: string}} p @param {string} h the figure's html
+ * @returns {{placed: boolean, described: boolean, flows: boolean, motion: boolean, text: boolean}}
  */
-function figureFacts(p, drawn) {
-  const spec = /** @type {any} */ (learningDiagrams.get(p.diagram)).spec;
-  const flows = spec.flows ?? [{ id: 'flow', label: spec.title, edges: spec.flow }];
+export function figureFacts(p, h) {
+  const diagram = /** @type {any} */ (learningDiagrams.get(p.diagram));
+  const spec = diagram.spec;
+  const flows = flowsOf(spec);
   const offered = p.flows ? p.flows.map((id) => flows.find((/** @type {any} */ x) => x.id === id)) : flows;
+  const current = p.trace ?? offered[0].id;
+  const part = p.part ?? figurePrefix(p.section);
   /** @param {string} id */
   const label = (id) => spec.nodes.find((/** @type {any} */ n) => n.id === id).label;
-  // As the page and the drawing escape text: & < > " and ' (src/lib/html.js, src/lib/learning-diagram.js).
   const escaped = escapeHtml;
-  const h = drawn.html;
-  const svg = element(h, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, 'svg');
+  const bare = bareOf(h);
+  const svg = whole(bare, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, 'svg');
   const ids = /aria-labelledby="([^"]+) ([^"]+)"/.exec(svg);
   const desc = ids ? textOf((new RegExp(`<desc id="${ids[2]}">([\\s\\S]*?)</desc>`).exec(svg) ?? [])[1] ?? '') : '';
-  const text = element(h, /<details class="dg-text">/, 'details');
+  const cap = element(bare, /<figcaption class="ig-cap">/, 'figcaption');
+  const root = rootOf(h);
+  const text = element(bare, /<details class="ig-text">/, 'details');
   const said = textOf(text);
-  const radios = [...h.matchAll(/<input type="radio" class="dg-pick-input" name="[^"]+" value="(\d+)"( checked)?>/g)];
-  const dots = flows.reduce((/** @type {number} */ n, /** @type {any} */ x) => n + x.edges.length, 0) * (diagramKit.theme.motion.dot.trail + 1);
-  return {
-    placed: (p.template
-      ? Boolean(drawn.template)
-      : drawn.open === Boolean(p.open) && !drawn.template
-        && (p.open || (h.includes(`<span class="visually-hidden"> ${G.revealFor.replace('{context}', p.context)}</span>`) && textOf(h.slice(0, h.indexOf('</summary>'))).includes(G.reveal))))
-      && h.includes(`data-evidence="teaching-example" data-diagram="${p.diagram}" data-section="${p.section}"`),
-    described: Boolean(ids) && /role="img"/.test(svg) && svg.includes(`<title id="${ids?.[1]}">${escaped(spec.title)}</title>`)
-      && desc.length > 0 && (spec.description === undefined ? spec.nodes.every((/** @type {any} */ n) => desc.includes(n.label)) : desc === spec.description) && !/<style[\s>]|\sstyle=/.test(svg)
-      && h.includes(`<span class="dg-tag">${G.tag}</span><b>${escaped(spec.title)}</b><span class="dg-meta">${G.animated}</span>`),
-    flows: flows.length > 1
-      ? radios.length === offered.length && offered.every((/** @type {any} */ x, /** @type {number} */ i) => Number(radios[i][1]) === flows.indexOf(x) + 1 && Boolean(radios[i][2]) === (i === 0) && h.includes(`<span>${escaped(x.label)}</span></label>`))
-        && (svg.match(/class="dg-part" data-on="/g) ?? []).length > 0
-      : radios.length === 0 && !/class="dg-part"/.test(svg),
-    motion: (svg.match(/<animateMotion /g) ?? []).length === dots && h.includes('<input type="checkbox" class="dg-stop-input" data-dg-motion>') && h.includes(G.stop) && h.includes(G.motionNote),
-    text: text.length > 0 && spec.groups.every((/** @type {any} */ g) => said.includes(g.label)) && (spec.notes ?? []).every((/** @type {any} */ n) => said.includes(n.label))
-      && offered.every((/** @type {any} */ x) => (flows.length < 2 || said.includes(x.label)) && x.edges.every((/** @type {string} */ id) => {
-        const e = spec.edges.find((/** @type {any} */ y) => y.id === id);
-        return said.includes(G.step.replace('{from}', label(e.from)).replace('{to}', label(e.to)));
-      })),
-  };
+  const chips = [...bare.matchAll(/<a class="ig-trace" href="[^"]*" data-ig-trace="([^"]*)"( aria-current="true")?>([^<]*)<\/a>/g)];
+  const marked = p.focus ?? [];
+
+  const placed = root['data-evidence'] === 'teaching-example' && root['data-diagram'] === p.diagram && root['data-section'] === p.section && root['data-ig-part'] === part
+    && figureAddressHolds(root['data-ig-href'], p)
+    && (p.note === undefined
+      ? /<\/figcaption>\s*<span data-ig-slot="note" hidden><\/span>/.test(bare)
+      : /<\/figcaption>\s*<p class="ig-note-place" data-ig-own="note">/.test(bare) && textOf(element(bare, /<p class="ig-note-place" data-ig-own="note">/, 'p')) === p.note);
+
+  const described = Boolean(ids) && ids?.[1] === `${part}-title` && /role="img"/.test(svg) && svg.includes(`<title id="${ids?.[1]}">${escaped(spec.title)}</title>`)
+    && desc.length > 0 && (spec.description === undefined ? spec.nodes.every((/** @type {any} */ n) => desc.includes(n.label)) : desc === spec.description) && !/<style[\s>]|\sstyle=/.test(bare)
+    && cap.includes(`<span class="ig-tag">${escaped(IW.tag)}</span><span class="ig-title">${escaped(spec.title)}</span>`) && cap.includes(`<span class="ig-meta">${IW.animated}</span>`);
+
+  const parts = [...bare.matchAll(/data-ig-on="([^"]*)"/g)].flatMap((m) => m[1].split(' ').filter(Boolean));
+  const flowsHold = offered.length > 1
+    ? chips.length === offered.length && offered.every((/** @type {any} */ x, /** @type {number} */ i) => chips[i][1] === x.id && Boolean(chips[i][2]) === (x.id === current) && decode(chips[i][3]) === x.label)
+      && parts.length > 0 && parts.every((id) => offered.some((/** @type {any} */ x) => x.id === id))
+    : chips.length === 0;
+
+  // The pool of dots is as wide as the widest step any offered flow takes, each dot with its trail; every edge has the route its dots run.
+  const steps = offered.flatMap((/** @type {any} */ x) => /** @type {any} */ (diagram.steps.flows.find((/** @type {any} */ f) => f.id === x.id)).steps);
+  const heads = (svg.match(/data-ig-trail="0"/g) ?? []).length;
+  const trail = jsonAttributes(h, 'data-ig-data')[0]?.dot?.count;
+  const motion = heads === Math.max(1, ...steps.map((/** @type {unknown[]} */ s) => s.length)) && typeof trail === 'number' && (svg.match(/data-ig-dot="/g) ?? []).length === heads * (trail + 1)
+    && (svg.match(/<g class="ig-motion" aria-hidden="true">/g) ?? []).length === 1 && spec.edges.every((/** @type {any} */ e) => svg.includes(` data-ig-route="${e.id}"`))
+    && bare.includes(`<label class="ig-still"><input type="checkbox" data-ig-still> ${escaped(IW.stop)}</label>`) && bare.includes(`<span class="ig-hint">${escaped(IW.hint)}</span>`);
+
+  // An edge in focus draws its marked parts, every other edge hides them.
+  const links = [...svg.matchAll(/<g data-ig-link="([^"]*)"/g)].map((m) => ({ id: decode(m[1]), html: whole(svg.slice(/** @type {number} */ (m.index)), /<g\b/, 'g') }));
+  const focusHolds = links.every((l) => {
+    const parts = [...l.html.matchAll(/<[^>]*class="ig-focus"[^>]*>/g)];
+    return marked.includes(l.id) ? parts.length > 0 && parts.every((x) => !x[0].includes('visibility="hidden"')) : parts.every((x) => x[0].includes('visibility="hidden"'));
+  }) && marked.every((id) => links.some((l) => l.id === id));
+  const stepSaid = (/** @type {string} */ id) => { const e = spec.edges.find((/** @type {any} */ y) => y.id === id); return IW.step.replace('{from}', label(e.from)).replace('{to}', label(e.to)); };
+  const legend = element(bare, /<div class="dg-legend">/, 'div');
+  const edgeMeans = [...new Set(spec.edges.map((/** @type {any} */ e) => e.means))], groupMeans = [...new Set(spec.groups.map((/** @type {any} */ g) => g.means))];
+  const textHolds = text.length > 0 && spec.groups.every((/** @type {any} */ g) => said.includes(g.label) && g.nodes.every((/** @type {string} */ n) => said.includes(label(n)))) && (spec.notes ?? []).every((/** @type {any} */ n) => said.includes(n.label))
+    && (text.match(/<ol class="ig-text-steps">/g) ?? []).length === offered.length
+    && offered.every((/** @type {any} */ x) => (flows.length < 2 || said.includes(x.label)) && x.edges.every((/** @type {string} */ id) => said.includes(stepSaid(id))))
+    // A diagram of several flows names each offered one, in the placement's order.
+    && same([...text.matchAll(/<p class="ig-text-flow"><b>([^<]*)<\/b><\/p>/g)].map((m) => decode(m[1])), flows.length > 1 ? offered.map((/** @type {any} */ x) => x.label) : [])
+    && (text.match(/<mark class="dg-mark">/g) ?? []).length === marked.length && (marked.length === 0) === ((text.match(/<li class="dg-focus">/g) ?? []).length === 0)
+    && /(<div data-ig-own="extra">[\s\S]*<\/div>|<span data-ig-slot="extra" hidden><\/span>)\s*<\/div><\/details>$/.test(text)
+    && text.includes(p.extra ? '<div data-ig-own="extra">' : '<span data-ig-slot="extra" hidden></span>')
+    && legend !== '' && textOf(legend).includes(IW.meaningsHeading) && textOf(legend).includes(IW.groupsHeading) && (legend.match(/<li>/g) ?? []).length === edgeMeans.length + groupMeans.length
+    && edgeMeans.every((m) => textOf(legend).includes(IW.meanings.edges[/** @type {string} */ (m)])) && groupMeans.every((m) => textOf(legend).includes(`${IW.meanings.groups[/** @type {string} */ (m)].word} ${IW.meanings.groups[/** @type {string} */ (m)].says}`))
+    && focusHolds;
+  return { placed, described, flows: flowsHold, motion, text: textHolds };
 }
 
 /* ------------------------------------------------------------------ the Spatial view */
 
-/** The Spatial view's words (content/workbench-learning diagram.spatial). @type {any} */
-const SP = G.spatial;
-/** The scripts and the stylesheet a page that draws a figure loads, the scripts after the workbench's own: the shared 3D engine, then the Spatial view's. */
-const SPATIAL_ENGINE = '/js/spatial-engine.js';
-const SPATIAL_SCRIPT = '/js/workbench-spatial.js';
-const SPATIAL_STYLES = '/css/workbench-spatial.css';
+/** The scripts and stylesheets a page that draws a figure loads: the shared 3D engine, the scene layer's clock and runtime, then the infographic layer's, after the workbench's own. */
+const FIGURE_SCRIPTS = [SPATIAL_ENGINE, TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT];
+const FIGURE_STYLES = [INFOGRAPHIC_STYLES, SCENE_STYLES];
 /** Data a page carries in a single-quoted attribute has only its ampersands and apostrophes escaped. @param {string} s */
 const unescapeJson = (s) => s.replace(/&(amp|#39);/g, (_, c) => (c === 'amp' ? '&' : "'"));
 /**
@@ -575,156 +665,233 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /** A diagram's flows as the layout draws them: its own, or the one flow of its edges. @param {any} spec */
 const flowsOf = (spec) => spec.flows ?? [{ id: 'flow', label: spec.title, edges: spec.flow ?? spec.edges.map((/** @type {any} */ e) => e.id) }];
 
-/** A placed figure's own html, from the figure to its end. @param {string} html */
-const figureHtml = (html) => { const at = html.indexOf('<figure class="dg-figure"'); return at < 0 ? '' : html.slice(at, html.indexOf('</figure>', at) + '</figure>'.length); };
-/** The view data of every figure a page draws, by section (what each figure's stage carries). @param {string} markup */
-export const viewsOf = (markup) => figuresOf(markup).map((x) => ({ section: x.section, data: jsonAttributes(figureHtml(x.html), 'data-sp-view') }));
-
 /**
- * What a figure carries for the Spatial view, measured against the content, the diagram's spec and the loaded scene, never typed:
- *   switch  the Flat and Spatial switch stands in the figure's head, hidden, Flat pressed, in the content's words
- *   parts   every node and note of the drawing is one named part (inside its flow part when the diagram has several), and nothing else is
- *   view    the view data names the diagram's groups, nodes (each with its scene's entity type), notes, edges and flows, and the drawing has an edge and a route for each
- *   scene   a pill and a chip for each node, a plate label for each group, a tag for each note and labeled edge, the toolbar, the step bar, the inspector and the keys
- * @param {{section: string, diagram: string, flows: string[] | undefined}} p @param {{html: string}} drawn
+ * What a figure carries for the Spatial view, measured against the content, the diagram's spec and its scene map, never typed:
+ *   switch  Flat | Spatial and Dark | Light stand in the figure's head as links, in the layer's words, Flat and the theme drawn current; the Spatial view
+ *           stays hidden until the script that can draw it turns it on, so without the script the figure is the animated drawing
+ *   parts   every group, node and note of the diagram is a thing of the drawing and every edge a link of it, and nothing else is named but the canvas and the title
+ *   view    the figure's data names the diagram's flows, and its scene the groups, nodes (each as the kind of object its scene map names), notes, edges and flows
+ *   scene   a pill for each group and node, a chip for each node and note in the components list, the camera tools in order (Top view, Tilted view, Zoom
+ *           out, Zoom in, Fit, Expand), the time controls, the card of each thing with its facts (Inside, Note, On these flows) and its links, the keys
+ * @param {{section: string, diagram: string, flows?: string[], trace?: string}} p @param {string} h the figure's html
  * @returns {{switch: boolean, parts: boolean, view: boolean, scene: boolean}}
  */
-function spatialFacts(p, drawn) {
+export function spatialFacts(p, h) {
   const spec = /** @type {any} */ (learningDiagrams.get(p.diagram)).spec;
   const flows = flowsOf(spec);
   const offered = p.flows ? p.flows.map((id) => flows.find((/** @type {any} */ x) => x.id === id)) : flows;
-  const f = figureHtml(drawn.html);
-  const svg = element(f, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, 'svg');
-  const prefix = /aria-labelledby="([^"]+)-title [^"]+"/.exec(svg)?.[1] ?? '';
+  const bare = bareOf(h);
+  const svg = whole(bare, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, 'svg');
+  const root = rootOf(h);
+  const kinds = sceneOf(p.diagram);
   /** @param {string} id */
   const nodeOf = (id) => spec.nodes.find((/** @type {any} */ n) => n.id === id);
-  const kinds = sceneOf(p.diagram);
-  const nodeIds = spec.nodes.map((/** @type {any} */ n) => n.id);
   /** @param {any} g */
-  const groupLabel = (g) => (g.detail ? `${g.label} ${g.detail}` : g.label);
+  const groupOfNode = (g) => spec.groups.find((/** @type {any} */ x) => x.nodes.includes(g));
+  const noteThing = (/** @type {any} */ n) => `${n.node}-note`;
 
-  // The switch.
-  const sw = element(element(f, /<figcaption class="dg-cap">/, 'figcaption'), /<span class="sp-switch"/, 'span');
-  const opts = tagsOf(sw, /<button [^>]*class="sp-opt"[^>]*>/g);
-  const switchHolds = carries(startOf(sw, /<span class="sp-switch"[^>]*>/), { role: 'group', 'aria-label': SP.presentation, hidden: '' }) && (f.match(/class="sp-switch"/g) ?? []).length === 1
-    && same(opts.map((o) => [o.attrs.type, o.attrs['data-sp-mode'], o.attrs['aria-pressed']]), [['button', 'flat', 'true'], ['button', 'spatial', 'false']])
-    && same([...sw.matchAll(/<button [^>]*class="sp-opt"[^>]*>([\s\S]*?)<\/button>/g)].map((m) => textOf(m[1])), [SP.flat, SP.spatial]);
+  // The switches: Flat | Spatial and the theme.
+  const cap = element(bare, /<figcaption class="ig-cap">/, 'figcaption');
+  const views = element(cap, /<nav class="ig-views" /, 'nav');
+  const viewLinks = tagsOf(views, /<a [^>]*data-ig-view="[^"]*"[^>]*>/g);
+  const themes = element(cap, /<nav class="ig-views ig-themes" /, 'nav');
+  const themeLinks = tagsOf(themes, /<a [^>]*data-ig-theme="[^"]*"[^>]*>/g);
+  const textsOf = (/** @type {string} */ block) => [...block.matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)].map((m) => textOf(m[1]));
+  const themeList = infographicLayer.layer.themes.list;
+  const switchHolds = carries(startOf(views, /<nav [^>]*>/), { 'aria-label': IW.views }) && viewLinks.length === 2
+    && same(viewLinks.map((l) => [l.attrs['data-ig-view'], l.attrs['aria-current']]), [['flat', 'page'], ['spatial', undefined]]) && same(textsOf(views), [SP.flat, SP.spatial])
+    && new URL(viewLinks[1].attrs.href, 'http://localhost').searchParams.get('view') === 'spatial'
+    && (bare.match(/<div class="ig-spatial" data-ig-spatial hidden>/g) ?? []).length === 1
+    && carries(startOf(themes, /<nav [^>]*>/), { 'aria-label': IW.theme }) && same(themeLinks.map((l) => [l.attrs['data-ig-theme'], l.attrs['aria-current']]), themeList.map((/** @type {any} */ t) => [t.id, t.id === root['data-theme'] ? 'page' : undefined]))
+    && same(textsOf(themes), themeList.map((/** @type {any} */ t) => t.label));
 
-  // The named parts: each node and each note exactly once, inside its flow part when there are several flows, and nothing else.
-  const named = [...svg.matchAll(/(<g class="dg-part" data-on="[\d ]*">)?<g data-sp="([^"]*)" data-id="([^"]*)">/g)].map((m) => ({ kind: m[2], id: decode(m[3]), inPart: Boolean(m[1]) }));
-  const partsHold = (f.match(/\sdata-sp="/g) ?? []).length === named.length
-    && same(named.filter((n) => n.kind === 'node').map((n) => n.id).sort(), [...nodeIds].sort())
-    && same(named.filter((n) => n.kind === 'note').map((n) => n.id).sort(), (spec.notes ?? []).map((/** @type {any} */ n) => n.node).sort())
-    && named.every((n) => (n.kind === 'node' || n.kind === 'note') && n.inPart === (flows.length > 1));
+  // The named parts: every group, node and note once at least, every edge, and nothing else but the canvas and the title.
+  const things = new Set([...svg.matchAll(/data-ig-thing="([^"]*)"/g)].map((m) => decode(m[1])));
+  const drawnLinks = new Set([...svg.matchAll(/<g data-ig-link="([^"]*)"/g)].map((m) => decode(m[1])));
+  const required = ['canvas', ...spec.groups.map((/** @type {any} */ g) => `${g.id}--group`), ...spec.nodes.map((/** @type {any} */ n) => n.id), ...(spec.notes ?? []).map(noteThing)];
+  const known = new Set([...required, 'title', ...spec.edges.filter((/** @type {any} */ e) => e.label).map((/** @type {any} */ e) => `${e.id}-label`)]);
+  const partsHold = required.every((id) => things.has(id)) && [...things].every((id) => known.has(id))
+    && same([...drawnLinks].sort(), spec.edges.map((/** @type {any} */ e) => e.id).sort());
 
-  // The view data: the diagram's own groups, nodes with their scene's types, notes, edges and flows, each edge and route in the drawing.
-  const data = jsonAttributes(f, 'data-sp-view');
-  // The page carries it packed (every reference a place in the view's own lists); read by id, as the Spatial script reads it.
-  const v = data.length === 1 && typeof data[0] === 'object' ? unpackView(data[0]) : undefined;
-  const drawn_ = (/** @type {string} */ id) => svg.includes(` id="${prefix}-edge-${id}"`) && svg.includes(` id="${prefix}-route-${id}"`);
-  const viewHolds = Boolean(v) && v.diagram === p.diagram && prefix !== '' && v.prefix === prefix
-    && same(v.groups.map((/** @type {any} */ g) => [g.id, g.label]), spec.groups.map((/** @type {any} */ g) => [g.id, groupLabel(g)]))
-    && same([...v.nodes].map((/** @type {any} */ n) => [n.id, n.label, n.group, n.object]).sort(), spec.nodes.map((/** @type {any} */ n) => [n.id, n.label, spec.groups.find((/** @type {any} */ g) => g.nodes.includes(n.id)).id, kinds[n.id]]).sort())
-    && same(v.notes.map((/** @type {any} */ n) => [n.node, n.label]), (spec.notes ?? []).map((/** @type {any} */ n) => [n.node, n.label]))
-    && same(v.edges.map((/** @type {any} */ e) => [e.id, e.from, e.to, e.label]), spec.edges.map((/** @type {any} */ e) => [e.id, e.from, e.to, e.label?.text]))
-    && same(v.flows.map((/** @type {any} */ x) => [x.n, x.edges]), flows.map((/** @type {any} */ x, /** @type {number} */ i) => [i + 1, x.edges]))
-    && v.edges.every((/** @type {any} */ e) => drawn_(e.id)) && v.flows.every((/** @type {any} */ x) => x.edges.every(drawn_));
+  // The data: the figure's flows and where its things stand, and the scene's groups, nodes (each as the kind its scene map names), notes, edges and flows.
+  const own = jsonAttributes(h, 'data-ig-data'), spatial = jsonAttributes(h, 'data-sl-data');
+  const scene = spatial.length === 1 ? spatial[0].scene : undefined;
+  const viewHolds = own.length === 1 && typeof own[0] === 'object' && scene !== undefined && typeof scene === 'object' && !bare.includes('class="ig-found"')
+    && same(own[0].flows.map((/** @type {any} */ x) => [x.id, x.label]), offered.map((/** @type {any} */ x) => [x.id, x.label])) && own[0].trace === (p.trace ?? offered[0].id)
+    && spec.nodes.every((/** @type {any} */ n) => own[0].things[n.id] !== undefined && scene.things.some((/** @type {any} */ t) => t.id === n.id && t.object === kinds[n.id] && t.label === n.label))
+    && spec.groups.every((/** @type {any} */ g) => scene.things.some((/** @type {any} */ t) => t.id === `${g.id}--group` && t.label === g.label))
+    && (spec.notes ?? []).every((/** @type {any} */ n) => scene.things.some((/** @type {any} */ t) => t.id === noteThing(n) && JSON.stringify(t.faces).includes(JSON.stringify(n.label).slice(1, -1))))
+    && same(scene.links.map((/** @type {any} */ l) => [l.id, l.from, l.to, l.label]).sort(), spec.edges.map((/** @type {any} */ e) => [e.id, e.from, e.to, e.label?.text]).sort())
+    // The scene offers the traces as a choice when there are several; one trace is no choice.
+    && same((scene.choices?.[0]?.options ?? []).map((/** @type {any} */ o) => o.id), offered.length > 1 ? offered.map((/** @type {any} */ x) => x.id) : [])
+    && spec.edges.every((/** @type {any} */ e) => svg.includes(` data-ig-route="${e.id}"`));
 
-  // The scene's words and controls.
-  const kindWord = (/** @type {string} */ id) => /** @type {any} */ (spatialObjects).types[kinds[id]]?.label;
+  // The scene's words and controls, in the scene layer's own and the learning copy's.
+  const SW = SC.layer.words;
   /** @param {RegExp} pattern @param {number} n the groups to keep */
-  const rows = (pattern, n) => [...f.matchAll(pattern)].map((m) => m.slice(1, n + 1).map((x) => decode(x ?? '')));
-  const pills = rows(/<button type="button" class="sp-pill" data-sp-pill="([^"]*)" aria-pressed="false" title="([^"]*)"><span class="sp-pill-name">([^<]*)<\/span><small class="sp-pill-kind">([^<]*)<\/small><\/button>/g, 4);
-  const chips = rows(/<button type="button" class="sp-chip" data-sp-chip="([^"]*)" aria-pressed="false">([^<]*)<\/button>/g, 2);
-  const plates = rows(/<span class="sp-plate-label" data-sp-plate="([^"]*)">([^<]*)<\/span>/g, 2);
-  const notes = rows(/<span class="sp-tag sp-note" data-sp-note="([^"]*)">([^<]*)<\/span>/g, 2);
-  const edgeTags = rows(/<span class="sp-tag sp-edge-tag" data-sp-edge="([^"]*)">([^<]*)<\/span>/g, 2);
-  const leaders = rows(/<line data-sp-leader="([^"]*)"><\/line><circle data-sp-tip="([^"]*)"><\/circle>/g, 2);
-  const bar = element(f, /<div class="sp-tools"/, 'div');
-  const tools = tagsOf(bar, /<button [^>]*class="wb-icon-btn sp-tool"[^>]*>/g);
-  const toolWords = { top: SP.top, tilted: SP.tilted, 'zoom-out': SP.zoomOut, 'zoom-in': SP.zoomIn, fit: SP.fit, expand: SP.expand };
-  const hint = rows(/<p class="sp-hint"><span class="sp-hint-fine">([^<]*)<\/span><span class="sp-hint-coarse">([^<]*)<\/span><\/p>/g, 2);
-  const steps = element(f, /<div class="sp-stepbar"/, 'div');
-  const stepBtns = tagsOf(steps, /<button [^>]*class="[^"]*sp-step-btn"[^>]*>/g);
-  const stepWords = [...steps.matchAll(/<button [^>]*sp-step-btn[^>]*>([\s\S]*?)<\/button>/g)].map((m) => textOf(m[1].replace(/<span class="sp-when-(?:off|on)">([^<]*)<\/span>/g, ' $1 ')).replace(/\s+/g, ' ').trim());
-  const count = tagsOf(steps, /<span class="sp-step-count"[^>]*>/g);
-  const ins = element(f, /<section class="sp-inspector"/, 'section');
-  const insLabels = [...ins.matchAll(/<dt[^>]*>([^<]*)<\/dt>/g)].map((m) => decode(m[1]));
-  /** The edges in or out of the inspector's card, in the drawing's order. @param {'in' | 'out'} way */
-  const edgeRows = (way) => [...ins.matchAll(new RegExp(`<span class="sp-ins-edge" data-sp-${way}="([^"]*)" hidden><button type="button" class="sp-link" data-sp-select="([^"]*)">([^<]*)</button>(?:<span class="sp-ins-label">([^<]*)</span>)?</span>`, 'g'))].map((m) => [decode(m[1]), decode(m[2]), decode(m[3]), m[4] === undefined ? undefined : decode(m[4])]);
-  const flowButtons = [...ins.matchAll(/<button type="button" class="sp-flow" data-sp-flow="(\d+)" hidden>([^<]*)<\/button>/g)].map((m) => [Number(m[1]), decode(m[2])]);
-  const keys = element(f, /<details class="sp-keys"/, 'details');
-  const sideLabels = [SP.type, SP.means, SP.inside, SP.note, SP.comesIn, SP.goesOut, ...(flows.length > 1 ? [SP.onFlows] : [])];
-  const sceneHolds = kindWord(nodeIds[0]) !== undefined && same(pills, spec.nodes.map((/** @type {any} */ n) => [n.id, n.label, n.label, kindWord(n.id)]))
-    && same(chips, spec.nodes.map((/** @type {any} */ n) => [n.id, n.label]))
-    && same(plates, spec.groups.map((/** @type {any} */ g) => [g.id, groupLabel(g)]))
-    && same(notes, (spec.notes ?? []).map((/** @type {any} */ n) => [n.node, n.label]))
-    && same(edgeTags, spec.edges.filter((/** @type {any} */ e) => e.label).map((/** @type {any} */ e) => [e.id, e.label.text]))
-    && same(leaders, nodeIds.map((/** @type {string} */ id) => [id, id]))
-    && f.includes(`<canvas class="sp-canvas" role="img" aria-label="${SP.scene}"></canvas>`)
-    && carries(startOf(bar, /<div class="sp-tools"[^>]*>/), { role: 'toolbar', 'aria-label': SP.camera })
-    && same(tools.map((t) => [t.attrs['data-sp-tool'], t.attrs['aria-label'], t.attrs.title, 'aria-pressed' in t.attrs]), Object.entries(toolWords).map(([k, w]) => [k, w, w, ['top', 'tilted', 'expand'].includes(k)]))
-    && same([tools.at(-1)?.attrs['data-sp-on'], tools.at(-1)?.attrs['data-sp-off']], [SP.collapse, SP.expand])
-    && (bar.match(/class="[^"]*sp-when-off"/g) ?? []).length === 1 && (bar.match(/class="[^"]*sp-when-on"/g) ?? []).length === 1
-    && same(hint, [[SP.hint, SP.hintTouch]])
-    && carries(startOf(steps, /<div class="sp-stepbar"[^>]*>/), { role: 'group', 'aria-label': SP.steps })
-    && same(stepBtns.map((b) => [b.attrs['data-sp-step'], 'aria-pressed' in b.attrs]), [['prev', false], ['play', true], ['next', false]])
-    && same(stepWords, [SP.previous, `${SP.play} ${SP.pause}`, SP.next])
-    && count.length === 1 && count[0].attrs['data-sp-count'] === SP.stepOf && /<p class="sp-step-text" aria-live="polite"><\/p>/.test(steps)
-    && carries(startOf(ins, /<section class="sp-inspector"[^>]*>/), { 'aria-label': SP.inspector }) && ins.includes(`<p class="sp-empty">${SP.empty}</p>`)
-    && (ins.match(/<div class="sp-card" hidden>/g) ?? []).length === 1 && same(insLabels, sideLabels)
-    && ['name', 'type', 'means', 'inside', 'note'].every((k) => (ins.match(new RegExp(`data-sp-field="${k}"`, 'g')) ?? []).length === 1)
-    && same(edgeRows('in'), spec.edges.map((/** @type {any} */ e) => [e.to, e.from, nodeOf(e.from).label, e.label?.text]))
-    && same(edgeRows('out'), spec.edges.map((/** @type {any} */ e) => [e.from, e.to, nodeOf(e.to).label, e.label?.text]))
-    && same(flowButtons, flows.length > 1 ? offered.map((/** @type {any} */ x) => [flows.indexOf(x) + 1, x.label]) : [])
-    && carries(startOf(f, /<ul class="sp-chips"[^>]*>/), { 'aria-label': SP.components })
+  const rows = (pattern, n) => [...bare.matchAll(pattern)].map((m) => m.slice(1, n + 1).map((x) => decode(x ?? '')));
+  const pills = rows(/<button type="button" class="sl-pill" data-sl-label="([^"]*)" aria-pressed="false" hidden>([^<]*)<\/button>/g, 2);
+  const chips = rows(/<button type="button" class="sl-chip" data-sl-chip="([^"]*)" aria-pressed="false">([^<]*)<\/button>/g, 2);
+  const noteKind = SC.catalog[infographicLayer.layer.spatial.note].label;
+  const bar = element(bare, /<div class="sl-toolbar"/, 'div');
+  const camera = tagsOf(bar, /<button [^>]*data-sl-tool="[^"]*"[^>]*>/g);
+  const time = tagsOf(bar, /<button [^>]*data-sl-time="[^"]*"[^>]*>/g);
+  const cameraWords = { top: SP.top, tilted: SP.tilted, 'zoom-out': SP.zoomOut, 'zoom-in': SP.zoomIn, fit: SP.fit, expand: SP.expand };
+  const policyTime = SC.layer.controls.time.map((/** @type {any} */ c) => c.id);
+  const timeIds = time.map((t) => t.attrs['data-sl-time']);
+  const keys = element(bare, /<details class="sl-keys"/, 'details');
+  /** The rows of a thing's card, a link list as its items. @param {string} id */
+  const cardRows = (id) => {
+    const card = element(bare, new RegExp(`<section class="sl-part" data-sl-part="${id}" hidden>`), 'section');
+    return { card, rows: [...card.matchAll(/<dt>([^<]*)<\/dt><dd>([\s\S]*?)<\/dd>/g)].map((m) => [decode(m[1]), m[2].includes('<ul class="sl-links">') ? [...m[2].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((x) => textOf(x[1])) : textOf(m[2])]) };
+  };
+  /** What a node's card says: its group, its notes, the flows it lies on, the edges in and out. @param {any} n */
+  const expectedRows = (n) => {
+    const g = groupOfNode(n.id), notes = (spec.notes ?? []).filter((/** @type {any} */ x) => x.node === n.id).map((/** @type {any} */ x) => x.label);
+    const on = offered.filter((/** @type {any} */ x) => x.edges.some((/** @type {string} */ id) => { const e = spec.edges.find((/** @type {any} */ y) => y.id === id); return e.from === n.id || e.to === n.id; }));
+    const way = (/** @type {'from' | 'to'} */ end, /** @type {any} */ e) => (e.label ? SW.link.replace('{thing}', nodeOf(e[end]).label).replace('{label}', e.label.text) : nodeOf(e[end]).label);
+    const into = spec.edges.filter((/** @type {any} */ e) => e.to === n.id), out = spec.edges.filter((/** @type {any} */ e) => e.from === n.id);
+    return [
+      ...(g ? [[SP.inside, [g.label, g.detail].filter(Boolean).join(' ')]] : []), ...(notes.length ? [[SP.note, notes.join(' ')]] : []),
+      ...(offered.length > 1 && on.length ? [[SP.onFlows, on.map((/** @type {any} */ x) => x.label).join(', ')]] : []),
+      ...(into.length ? [[SW.takesIn, into.map((/** @type {any} */ e) => way('from', e))]] : []), ...(out.length ? [[SW.sendsOut, out.map((/** @type {any} */ e) => way('to', e))]] : []), [SW.now, SW.idle],
+    ];
+  };
+  const cardsHold = spec.nodes.every((/** @type {any} */ n) => {
+    const { card, rows: got } = cardRows(n.id);
+    const type = SC.catalog[kinds[n.id]];
+    return type !== undefined && card.includes(`<p class="sl-card-kind">${escapeHtml(SW.kind.replace('{kind}', type.label))}</p>`) && card.includes(`<h2>${escapeHtml(n.label)}</h2>`) && textOf(card).includes(type.meaning) && same(got, expectedRows(n));
+  }) && (spec.notes ?? []).every((/** @type {any} */ n) => same(cardRows(noteThing(n)).rows, [[SW.now, SW.idle]]));
+  const sceneHolds = same(pills, [...spec.groups.map((/** @type {any} */ g) => [`${g.id}--group`, g.label]), ...spec.nodes.map((/** @type {any} */ n) => [n.id, n.label])])
+    && same(chips, [...spec.nodes.map((/** @type {any} */ n) => [n.id, n.label]), ...(spec.notes ?? []).map((/** @type {any} */ n) => [noteThing(n), noteKind])])
+    && carries(startOf(bare, /<ul class="sl-chips"[^>]*>/), { 'aria-label': SP.components })
+    && bare.includes(`<canvas class="sl-canvas" data-sl-canvas role="img" aria-label="${escapeHtml(SW.scene)}"></canvas>`)
+    && carries(startOf(bar, /<div class="sl-toolbar"[^>]*>/), { role: 'toolbar', 'aria-label': SW.camera })
+    && same(camera.map((t) => [t.attrs['data-sl-tool'], t.attrs['aria-label'], t.attrs.title, 'aria-pressed' in t.attrs]), Object.entries(cameraWords).map(([k, w]) => [k, w, w, ['top', 'tilted', 'expand'].includes(k)]))
+    && same(camera.map((t) => t.attrs['data-sl-tool']), SC.layer.controls.camera.map((/** @type {any} */ c) => c.id))
+    && time.length > 0 && same(timeIds, policyTime.filter((/** @type {string} */ id) => timeIds.includes(id))) && timeIds.includes('play') && timeIds.includes('restart')
+    && time.every((t) => t.attrs['aria-label'] === SC.layer.controls.time.find((/** @type {any} */ c) => c.id === t.attrs['data-sl-time']).label)
+    && /<p class="sl-clock" data-sl-clock aria-live="off"><\/p>/.test(bare) && bare.includes('<p class="sl-chapter" data-sl-chapter aria-live="polite" hidden></p>')
+    && bare.includes(`<figcaption class="sl-hint">${escapeHtml(SW.hint)}</figcaption>`)
     && keys.length > 0 && textOf(element(keys, /<summary>/, 'summary')) === SP.keys
     && same([...keys.matchAll(/<dt>([^<]*)<\/dt><dd>([^<]*)<\/dd>/g)].map((m) => [decode(m[1]), decode(m[2])]), SP.keyList.map((/** @type {any} */ k) => [k.key, k.does]))
-    && element(f, /<div class="dg-tools">/, 'div').includes('<details class="sp-keys">');
+    && cardsHold;
   return { switch: switchHolds, parts: partsHold, view: viewHolds, scene: sceneHolds };
 }
 
 /**
- * What a page carries for the Spatial view: when it draws a figure, one catalog holding exactly the types its figures' view data name, the
- * script (deferred, after the workbench's own) and the stylesheet; when it draws none, none of them, and the shared 3D engine only when it
- * draws a scene of the scene layer (a Reveal flow's figure in a layout, whose Spatial view the scene layer draws).
- * @param {string} html the page @param {any[]} views the view data of the page's figures
+ * What a page loads for the figures it draws: when it draws a figure, or holds a Reveal flow's link to one, the shared 3D engine, the scene layer's
+ * clock and runtime and the infographic layer's (each once, deferred, in that order, after the workbench's own) and their two stylesheets; when it
+ * draws none, none of them. No page loads the retired Spatial view of the studio's own figure. @param {string} html the page
  */
-export function catalogHolds(html, views) {
-  const found = jsonAttributes(html, 'data-sp-catalog');
+export function loadsHold(html) {
+  const drawn = /<(?:figure|a) [^>]*\bdata-ig-(?:figure|src)\b/.test(html);
   const scripts = tagsOf(html, /<script[^>]*\ssrc="[^"]*"[^>]*>/g).map((s) => ({ src: s.attrs.src.split('?')[0], defer: 'defer' in s.attrs, at: s.at }));
-  const sheets = hrefs(html).filter((x) => x.split('?')[0] === SPATIAL_STYLES);
-  const mine = scripts.filter((s) => s.src === SPATIAL_SCRIPT), engine = scripts.filter((s) => s.src === SPATIAL_ENGINE);
-  if (views.length === 0) return found.length === 0 && !html.includes('data-sp-catalog') && mine.length === 0 && engine.length === (/<figure class="sl-figure" data-sl-figure /.test(html) ? 1 : 0) && sheets.length === 0;
-  const named = [...new Set(views.flatMap((v) => (v.nodes ?? []).map((/** @type {any} */ n) => n.object)))].sort();
+  const sheets = hrefs(html).map((x) => x.split('?')[0]);
   const base = scripts.find((s) => s.src === '/js/workbench.js');
-  return found.length === 1 && typeof found[0].types === 'object' && same(Object.keys(found[0].types).sort(), named)
-    && mine.length === 1 && mine[0].defer && base !== undefined && mine[0].at > base.at && sheets.length === 1
-    && engine.length === 1 && engine[0].defer && engine[0].at > base.at && engine[0].at < mine[0].at;
+  const retired = !html.includes('data-sp-catalog') && !html.includes('data-sp-view') && scripts.every((s) => !s.src.endsWith('/workbench-spatial.js'));
+  if (!drawn) return retired && FIGURE_SCRIPTS.every((src) => scripts.every((s) => s.src !== src)) && FIGURE_STYLES.every((x) => !sheets.includes(x));
+  const mine = FIGURE_SCRIPTS.map((src) => scripts.filter((s) => s.src === src));
+  return retired && base !== undefined && mine.every((m) => m.length === 1 && m[0].defer && m[0].at > base.at) && mine.every((m, i) => i === 0 || m[0].at > mine[i - 1][0].at)
+    && FIGURE_STYLES.every((x) => sheets.filter((s) => s === x).length === 1);
 }
 
 /**
- * The stylesheet a page that draws a diagram loads declares the face the diagrams are measured in (normal and italic,
- * from files the app serves), draws the drawing's text in the theme's family, stops the motion under reduced motion and
- * shows the picked flow of every flow number a diagram draws.
- * @param {string} html
+ * The stylesheet a page that draws a diagram loads declares the face the diagrams are measured in (normal and italic, from files the app
+ * serves); the figure's own stylesheet shows the part off the picked trace dimmed, hides the motion when it is stopped and under reduced motion;
+ * and every drawing on the page is in the theme's family. @param {string} html
  */
-function fontAndRulesHold(html) {
+export function fontAndRulesHold(html) {
   /** @param {string} style */
   const face = (style) => new RegExp(`@font-face\\{font-family:${diagramKit.metrics.family};font-style:${style};[^}]*url\\('([^']+)'\\)`).exec(css);
   const files = ['normal', 'italic'].map((s) => face(s)?.[1]);
-  const numbers = [...new Set([...learningDiagrams.values()].flatMap((d) => (d.spec.flows ?? [1]).map((/** @type {unknown} */ _, /** @type {number} */ i) => i + 1)))];
-  return hrefs(html).some((x) => x.split('?')[0] === STYLESHEET)
+  const families = [...html.matchAll(/<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"[^>]*? font-family="([^"]*)"/g)].map((m) => decode(m[1]));
+  return hrefs(html).some((x) => x.split('?')[0] === STYLESHEET) && hrefs(html).some((x) => x.split('?')[0] === INFOGRAPHIC_STYLES)
     && files.every((x) => x !== undefined && fs.existsSync(path.join(PUBLIC_DIR, x)))
-    && css.includes(`.dg text{font-family:${diagramKit.theme.font.family};`) && diagramKit.theme.font.family.startsWith(diagramKit.metrics.family)
-    && css.includes('@media (prefers-reduced-motion:reduce){.dg-motion{display:none !important}')
-    && numbers.every((n) => css.includes(`.dg-figure:has(.dg-pick-input[value="${n}"]:checked) .dg-flow[data-flow="${n}"]`) && css.includes(`.dg-figure:has(.dg-pick-input[value="${n}"]:checked) .dg-part[data-on~="${n}"]`));
+    && diagramKit.theme.font.family.startsWith(diagramKit.metrics.family) && families.every((f) => f.startsWith(diagramKit.metrics.family))
+    && figureCss.includes('@media (prefers-reduced-motion:reduce){.ig-motion{display:none}') && figureCss.includes('.ig-figure.is-still .ig-motion{display:none}') && figureCss.includes('.ig-part.is-off{opacity:var(--ig-dim');
 }
+
+/**
+ * The figure facts one page holds (the observation tests' diagrams and Spatial view facts, and the unit test's before a push): every placement the
+ * page has, drawn open in the page or as a Reveal flow's link to its figure, once and as placed; every Reveal flow beside a Reveal code, its link
+ * carrying the flow its code takes and the edges it marks; the figure of a flow page, as placed; what the page loads and the font and rules its
+ * drawings stand on. Each fact of observed/learning-studio is held by every page it measures. @param {string} at the page's address @param {string} markup
+ * @returns {{facts: Record<string, boolean>, red: string[]}} the facts, and what each that is red was measuring
+ */
+export function figurePageFacts(at, markup) {
+  /** @type {Record<string, boolean>} */
+  const facts = {};
+  /** @type {string[]} */
+  const red = [];
+  /** @param {string} name @param {boolean} holds @param {string} what */
+  const hold = (name, holds, what) => { facts[name] = (facts[name] ?? true) && holds; if (!holds) red.push(`${name}: ${what}`); };
+  const onFlowPage = flowPlacement(at);
+  const here = onFlowPage ? [onFlowPage] : placements.filter((p) => p.page === pageOf(at));
+  const beside = pairedOn(at, markup);
+  const figures = figuresOf(markup), reveals = revealFlows(markup);
+  const open = here.filter((p) => p.open), closed = here.filter((p) => !p.open);
+  hold('diagramsPlaced', figures.length === open.length && (markup.match(/data-ig-figure/g) ?? []).length === figures.length
+    && reveals.length === closed.length + (beside?.count ?? 0) && reveals.every((r) => !r.open && !r.holdsFigure)
+    && revealsOf(markup).every((r) => r.figures.every((x) => !x.includes('data-ig-figure'))), `${at}: ${figures.length} open figures of ${open.length}, ${reveals.length} Reveal flows of ${closed.length + (beside?.count ?? 0)}`);
+  for (const p of open) {
+    const x = figures.find((y) => y.section === p.section);
+    const measured = x && x.diagram === p.diagram ? { ...figureFacts(p, x.html), ...spatialFacts(p, x.html) } : { placed: false, described: false, flows: false, motion: false, text: false, switch: false, parts: false, view: false, scene: false };
+    for (const k of /** @type {const} */ (['placed', 'described', 'flows', 'motion', 'text'])) hold(k === 'placed' ? 'diagramsPlaced' : `diagrams${k[0].toUpperCase()}${k.slice(1)}`, measured[k], `${at}: ${p.section}`);
+    for (const k of /** @type {const} */ (['switch', 'parts', 'view', 'scene'])) hold(`spatial${k[0].toUpperCase()}${k.slice(1)}`, measured[k], `${at}: ${p.section}`);
+  }
+  for (const p of closed) {
+    const r = reveals.find((y) => y.section === p.section);
+    const summary = r ? textOf(r.html.slice(0, r.html.indexOf('</summary>'))) : '';
+    hold('diagramsPlaced', r !== undefined && r.link !== undefined && r.link.href === r.link.src && r.link.words === IW.openFigure && addressHolds(r.link.src, p)
+      && summary.includes(G.reveal) && summary.includes(G.revealFor.replace('{context}', p.context)), `${at}: the Reveal flow of ${p.section}`);
+  }
+  // A Reveal flow beside each Reveal code: its figure is the page's diagram, of the one flow its code takes and the edges it marks.
+  for (let k = 1; beside && k <= beside.count; k += 1) {
+    const section = `${beside.scope}:${k}`;
+    const r = reveals.find((y) => y.section === section);
+    const a = r?.link ? flowAddress(r.link.src) : null;
+    const trace = a?.query.get('trace') ?? '', focus = (a?.query.get('focus') ?? '').split(',');
+    const flow = flowsOfDiagram(beside.diagram).find((x) => x.id === trace);
+    hold('diagramsPlaced', r !== undefined && r.link !== undefined && r.link.href === r.link.src && r.link.words === IW.openFigure && a !== null && a.diagram === beside.diagram
+      && entriesOf(a.query) === entriesOf(new URLSearchParams({ part: figurePrefix(section), ...(a.query.has('flows') ? { flows: trace } : {}), trace, focus: focus.join(',') }))
+      && flow !== undefined && focus.length > 0 && focus.every((id) => flow.edges.includes(id)), `${at}: the Reveal flow beside the Reveal code ${k} (${section})`);
+  }
+  hold('spatialCatalog', loadsHold(markup), `${at}: what the page loads`);
+  if (here.length || beside) hold('diagramsFont', fontAndRulesHold(markup), `${at}: the font and the rules`);
+  return { facts, red };
+}
+
+/** The addresses of the figures a page's Reveal flows fetch when they first open, in page order. @param {string} markup */
+export const figureAddresses = (markup) => revealFlows(markup).flatMap((r) => (r.link ? [r.link.src] : []));
+
+/**
+ * The pages that draw figures, one of each kind of placement (a course page with its modules' Reveal flows, the lesson's Explore and the tabs
+ * with Reveal code, a worked lab's Explore and a tab with Reveal code, a taught module's lesson, the case study, the modernization lab and an
+ * investigation of the lesson's file), as the studio links them.
+ */
+export function figurePages() {
+  const lab = LABS.find((l) => l.diagram);
+  const taught = learningModules[0];
+  return [
+    ['a course page with its modules\' Reveal flows', paths.learningCourse(P, R.id)],
+    ['the lesson\'s Explore', LESSON],
+    ['the lesson\'s Predict, with Reveal code', paths.withQuery(LESSON, { tab: 'predict' })],
+    ['the lesson\'s Compare, with Reveal code', paths.withQuery(LESSON, { tab: 'compare' })],
+    ...(lab ? [['a worked lab\'s Explore', labAt(lab)], ['a worked lab\'s Predict, with Reveal code', labAt(lab, 'predict')]] : []),
+    ...(taught ? [['a taught module\'s lesson', paths.learningLesson(P, taught.course, taught.slug)]] : []),
+    ['the case study', CASE],
+    ['the modernization lab', paths.learningLab(P, K.lab.id)],
+    ['an investigation of the lesson\'s file', paths.learningAnalysis(P, R.id, nameOf(R.analyses[0].file))],
+  ];
+}
+
+
 
 /**
  * Views that record what they draw. @param {(key: string, ctx: any) => void} [record]
  */
-function learningViews(record) {
+export function learningViews(record) {
   const real = defaultViewLoader();
   return {
     /** @param {string} key */
@@ -978,13 +1145,6 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   // investigate it (each linked to its brief in its course) and its worked labs, one batch's path with the topology as the
   // last part of its open diagram's text version, every provider with the modules that teach it, six scenarios and the
   // feature file revealed as a teaching example, and the evidence legend with every kind.
-  // A Reveal flow's layouts (designs/infographic-layer): every layout of every Reveal flow the infographic layer offers, in each theme, as
-  // its Layout drop-down opens it with no script, and a Reveal flow the layer offers none on is not there.
-  for (const [diagram, list] of infographicLayer.flowLayouts) {
-    for (const y of list) for (const theme of infographicLayer.layer.themes.list) await get(`Reveal flow ${diagram} in ${y.layout}, ${theme.id}`, `${paths.learningFlow(P, diagram)}?layout=${y.layout}&theme=${theme.id}`);
-  }
-  const unlaid = [...learningDiagrams.keys()].find((id) => !infographicLayer.flowLayouts.has(id));
-  if (unlaid) await get(`Reveal flow ${unlaid}, which offers no layouts`, paths.learningFlow(P, unlaid), 404);
   const caseWalk = await get('the case study', CASE);
   frame(caseWalk.text, 'catalog', true);
   const cs = caseWalk.text;
@@ -1011,13 +1171,13 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
       && (v.labs.length === 0 ? text.includes(`${CW.labs}${CW.noLabs}`) : v.labs.every((/** @type {string} */ id) => text.includes(labName(LABS.find((l) => l.id === id))) && !text.includes(`${CW.labs}${CW.noLabs}`))));
   }
   const follow = whole(cs, /<section id="follow-one-batch">/, 'section');
-  const followText = element(follow, /<details class="dg-text">/, 'details');
+  const followText = element(follow, /<details class="ig-text">/, 'details');
   const topology = Q.follow.topology.split('\n');
   const topologyLines = codeLines(element(followText, /<pre tabindex="0"/, 'pre')).filter((l) => l !== null);
   fact('caseStudyFollow', follow !== '' && textOf(follow).includes(CW.follow) && textOf(follow).includes(CW.followNote) && !follow.includes('data-flow-reveal')
-    && follow.includes(`data-diagram="${Q.diagrams.follow}" data-section="case:follow"`) && textOf(followText).includes(G.topology)
+    && follow.includes(`data-diagram="${Q.diagrams.follow}" data-section="case:follow"`) && textOf(followText).includes(IW.topology)
     // The topology is the last part of the text version: after the groups, the steps and the notes, drawn in the editor's style, line by line.
-    && followText.indexOf(G.topology) > followText.lastIndexOf('<ol class="dg-steps"') && followText.indexOf('<pre ') > followText.indexOf(G.topology) && followText.lastIndexOf('<pre ') === followText.indexOf('<pre ')
+    && followText.indexOf(IW.topology) > followText.lastIndexOf('<ol class="ig-text-steps"') && followText.indexOf('<pre ') > followText.indexOf(IW.topology) && followText.lastIndexOf('<pre ') === followText.indexOf('<pre ')
     && textOf(followText.slice(followText.lastIndexOf('</pre>'))).trim() === ''
     && JSON.stringify(topologyLines.map((l) => [l?.n, l?.text])) === JSON.stringify(topology.map((t, k) => [k + 1, t])));
   const providers = element(cs, new RegExp(`<h2>${CW.providers}</h2>`), 'section');
@@ -1044,7 +1204,7 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   const featureText = Q.feature.text.split('\n');
   fact('caseStudyFeature', revealed !== '' && textOf(revealed.slice(0, revealed.indexOf('</summary>'))).includes(C.reveal.label) && revealed.includes('<figure class="wb-ls-evidence" data-evidence="teaching-example">')
     && textOf(revealed).includes(C.evidence['teaching-example'].label) && textOf(revealed).includes(Q.feature.file) && textOf(revealed).includes(C.reader.languages.gherkin)
-    && revealed.includes('data-wb-ls-language="gherkin"') && !revealed.includes('dg-figure') && !/<a\s/.test(revealed)
+    && revealed.includes('data-wb-ls-language="gherkin"') && !revealed.includes('ig-figure') && !revealed.includes('data-ig-src') && !/<a\s/.test(revealed)
     && JSON.stringify(featureLines.map((l) => [l?.n, l?.text])) === JSON.stringify(featureText.map((t, k) => [k + 1, t]))
     // Its tags, keywords and comments are drawn in the shared palette's roles.
     && ['annotation', 'keyword', 'comment'].every((role) => revealed.includes(`class="wb-ls-syn-${role}"`)) && cs.indexOf(revealed) > cs.indexOf(`<h2>${CW.scenarios}</h2>`));
@@ -1489,21 +1649,23 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
     // has one, the last part of its text version and drawn nowhere else; no other activity draws a diagram.
     const figure = figuresOf(tabPage.explore)[0];
     if (lab.diagram) {
-      const text = figure ? element(figure.html, /<details class="dg-text">/, 'details') : '';
+      const text = figure ? element(figure.html, /<details class="ig-text">/, 'details') : '';
       const sketch = lab.explore.path ? lab.code[lab.explore.path] : undefined;
       const drawn = codeLines(element(text, /<pre tabindex="0"/, 'pre')).filter((l) => l !== null);
-      fact('labDiagram', figuresOf(tabPage.explore).length === 1 && Boolean(figure?.open) && figure?.html.includes(`data-diagram="${lab.diagram}" data-section="lab:${lab.id}"`) === true
+      fact('labDiagram', figuresOf(tabPage.explore).length === 1 && figure?.html.includes(`data-diagram="${lab.diagram}" data-section="lab:${lab.id}"`) === true
         && (sketch
-          ? textOf(text).includes(G.sketch) && text.indexOf('<pre ') > text.indexOf(G.sketch) && text.indexOf(G.sketch) > text.lastIndexOf('<ol class="dg-steps"') && text.lastIndexOf('<pre ') === text.indexOf('<pre ')
+          // The sketch's note stands above the drawing, and the sketch is the last part of the text version.
+          ? textOf(element(figure?.html ?? '', /<p class="ig-note-place" data-ig-own="note">/, 'p')) === plain(sketch.note)
+            && textOf(text).includes(IW.sketch) && text.indexOf('<pre ') > text.indexOf(IW.sketch) && text.indexOf(IW.sketch) > text.lastIndexOf('<ol class="ig-text-steps"') && text.lastIndexOf('<pre ') === text.indexOf('<pre ')
             && textOf(text.slice(text.lastIndexOf('</pre>'))).trim() === '' && JSON.stringify(drawn.map((l) => [l?.n, l?.text])) === JSON.stringify(sketch.lines.map((/** @type {string} */ t, /** @type {number} */ k) => [k + 1, t]))
           : !text.includes('<pre ')));
     } else fact('labDiagram', figuresOf(tabPage.explore).length === 0 && (!lab.explore.path || tabPage.explore.includes(`data-code="${lab.explore.path}"`)));
-    // Every other activity draws the lab's diagram once, as the template its Reveal flows copy, and none when it has no Reveal code.
+    // Every other activity draws no figure of its own: beside each Reveal code stands a Reveal flow, its figure the lab's diagram.
     for (const t of TABS.filter((x) => x !== 'explore')) {
       const page = tabPage[t] ?? '';
-      const drawn = figuresOf(page);
-      const section = `tpl:reveal:lab:${lab.id}:${t}`;
-      fact('labDiagram', drawn.length === (codeRevealsOf(page).length ? 1 : 0) && drawn.every((x) => x.template && x.section === section && x.html.includes(`data-diagram="${lab.diagram}" data-section="${section}"`)));
+      const flows = revealFlows(page);
+      fact('labDiagram', figuresOf(page).length === 0 && flows.length === codeRevealsOf(page).length
+        && flows.every((r, k) => r.section === `reveal:lab:${lab.id}:${t}:${k + 1}` && r.link !== undefined && flowAddress(r.link.src)?.diagram === lab.diagram));
     }
 
     // Compare: both lanes on every row, each lane with its own code where it has any; a row's number selects the row; at most one row is
@@ -1647,34 +1809,34 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   // code; lesson notes and terms that span tokens were drawn.
   fact('tooltipSurfaces', Object.values(surfaces).every((n) => n > 0));
 
-  // Teaching diagrams: every page walked draws exactly the diagrams the catalog places on it, and the template its Reveal flows copy
-  // when it has Reveal code, each as the standard asks, and no Reveal code holds one; every declared diagram is drawn as often as it
-  // is placed. The Reveal flows themselves are data the crawl records (contracts/observed/learning-reveal-flows), below.
-  /** The template sections of each diagram that a page's Reveal flows copy, by diagram. @type {Map<string, Set<string>>} */
-  const paired = new Map();
+  // Every Reveal flow's figure, fetched where the Reveal flow's link says, as the script does when it first opens: one request for each address, its
+  // page measured with the others. A flow address the diagrams do not declare answers 404, and a hostile query draws the figure with all its flows.
+  for (const [n, src] of [...new Set([...pages.values()].flatMap(figureAddresses))].entries()) await get(`the figure of Reveal flow ${n + 1}`, src);
+  const several = /** @type {string} */ ([...learningDiagrams.keys()].find((id) => flowsOfDiagram(id).length > 1));
+  const hostileFlow = await get('a Reveal flow with a hostile query', paths.withQuery(paths.learningFlow(P, several), { flows: '<script>,nope', focus: 'nope,<b>', trace: 'nope', layout: 'nope', theme: 'nope', part: '<script>', view: 'nope' }));
+  const hostileFigure = figuresOf(hostileFlow.text);
+  fact('hostileIgnored', hostileFigure.length === 1 && rootOf(hostileFigure[0].html)['data-ig-part'] === figurePrefix(`flow:${several}`) && !/<script(?![^>]*\ssrc=)/.test(hostileFlow.text)
+    && same([...bareOf(hostileFigure[0].html).matchAll(/data-ig-trace="([^"]*)"( aria-current="true")?/g)].map((m) => [m[1], Boolean(m[2])]), flowsOfDiagram(several).map((x, i) => [x.id, i === 0])));
+  await get('a Reveal flow of an undeclared diagram', paths.learningFlow(P, 'not-declared'), 404);
+
+  // Teaching diagrams: every page walked draws exactly the diagrams the catalog places on it, open in the page or as a Reveal flow's link to its figure,
+  // and a Reveal flow beside each Reveal code, each as the standard asks (figurePageFacts); no Reveal code holds a figure; every declared diagram is drawn
+  // as often as it is placed. The Reveal flows themselves are data the observation run records (contracts/observed/learning-reveal-flows), below.
+  /** The sections each diagram is drawn in over the pages walked, and the ones a Reveal flow beside a Reveal code is. @type {Map<string, Set<string>>} */
+  const drawnIn = new Map(), besideIn = new Map();
+  /** @param {Map<string, Set<string>>} map @param {string} id @param {string} section */
+  const add = (map, id, section) => map.set(id, new Set([...(map.get(id) ?? []), section]));
   for (const [at, markup] of pages) {
-    const drawn = figuresOf(markup);
-    const besideCode = pairedOn(at, markup);
-    if (besideCode) paired.set(besideCode.diagram, new Set([...(paired.get(besideCode.diagram) ?? []), besideCode.section]));
-    const here = [...placements.filter((p) => p.page === pageOf(at)), ...(besideCode ? [besideCode] : [])];
-    fact('diagramsPlaced', drawn.length === here.length && (markup.match(/class="dg-figure"/g) ?? []).length === drawn.length && revealsOf(markup).every((r) => r.figures.every((x) => !x.includes('dg-figure'))));
-    for (const p of here) {
-      const x = drawn.find((y) => y.section === p.section);
-      const measured = x ? figureFacts(p, x) : { placed: false, described: false, flows: false, motion: false, text: false };
-      for (const k of /** @type {const} */ (['placed', 'described', 'flows', 'motion', 'text'])) fact(k === 'placed' ? 'diagramsPlaced' : `diagrams${k[0].toUpperCase()}${k.slice(1)}`, measured[k]);
-      const spatial = x ? spatialFacts(p, x) : { switch: false, parts: false, view: false, scene: false };
-      fact('spatialSwitch', spatial.switch);
-      fact('spatialParts', spatial.parts);
-      fact('spatialView', spatial.view);
-      fact('spatialScene', spatial.scene);
-    }
-    fact('spatialCatalog', catalogHolds(markup, viewsOf(markup).flatMap((v) => v.data)));
-    if (here.length) fact('diagramsFont', fontAndRulesHold(markup));
+    const { facts: held, red } = figurePageFacts(at, markup);
+    for (const [k, ok] of Object.entries(held)) fact(k, ok);
+    if (process.env.LDEBUG) for (const r of red) console.error('RED', r);
+    if (flowAddress(at)) continue;
+    const beside = pairedOn(at, markup);
+    for (const x of figuresOf(markup)) add(drawnIn, x.diagram, x.section);
+    for (const r of revealFlows(markup)) { const a = r.link ? flowAddress(r.link.src) : null; if (a) add(drawnIn, a.diagram, r.section); }
+    for (let k = 1; beside && k <= beside.count; k += 1) add(besideIn, beside.diagram, `${beside.scope}:${k}`);
   }
-  for (const id of learningDiagrams.keys()) {
-    const sections = new Set([...pages].flatMap(([, markup]) => figuresOf(markup)).filter((x) => x.html.includes(`data-diagram="${id}"`)).map((x) => x.section));
-    fact('diagramsPlaced', sections.size === placements.filter((p) => p.diagram === id).length + (paired.get(id)?.size ?? 0));
-  }
+  for (const id of learningDiagrams.keys()) fact('diagramsPlaced', same([...(drawnIn.get(id) ?? [])].sort(), [...placements.filter((p) => p.diagram === id).map((p) => p.section), ...(besideIn.get(id) ?? [])].sort()));
   for (const k of ['diagramsPlaced', 'diagramsDescribed', 'diagramsFlows', 'diagramsMotion', 'diagramsText', 'diagramsFont', 'spatialSwitch', 'spatialParts', 'spatialView', 'spatialCatalog', 'spatialScene']) assert.ok(k in facts, `the walk measured ${k}`);
 
   // Nothing the studio does admits a run or stores a conversation.
@@ -1783,17 +1945,14 @@ export async function observeWorkbenchLearning({ t, add }) {
   };
   const { app, facts, pages } = await drive(run);
   await driveHeld(run, (name, holds) => { facts[name] = (facts[name] ?? true) && holds; });
-  // The Spatial view's data, as each page carries it: every figure's view data, and the catalog of every page that draws a figure.
+  // What each page carries as data: its Reveal flows, which the contract says stand after every Reveal code, none the same; each Layout drop-down it
+  // draws, as the contract says a learner sees it.
   for (const [at, markup] of pages) {
-    const figures = viewsOf(markup);
-    for (const v of figures) for (const data of v.data) add('workbench/learning-spatial-view.schema.json', `workbench learning: ${at}: the view data of the figure ${v.section}`, data);
-    // Its Reveal flows, as data: the contract says a Reveal flow stands after every Reveal code and no two are the same.
     add('observed/learning-reveal-flows.schema.json', `workbench learning: ${at}: its Reveal flows`, revealFlowsObserved(markup));
-    // Each Layout drop-down it draws, as the contract says a learner sees it.
     for (const [n, observed] of layoutsObserved(markup).entries()) add('observed/learning-flow-layouts.schema.json', `workbench learning: ${at}: Layout drop-down ${n + 1}`, observed);
-    for (const catalog of jsonAttributes(markup, 'data-sp-catalog')) add('workbench/learning-spatial-catalog.schema.json', `workbench learning: ${at}: the catalog of a page with ${figures.length} figure${figures.length === 1 ? '' : 's'}`, catalog);
   }
   // A hostile query: every parameter the contract names, with a value it refuses.
+  query('workbench learning: a Reveal flow with a hostile query', `${paths.learningFlow(C.project, [...learningDiagrams.keys()][0])}?flows=%3Cscript%3E%2Cnope&focus=nope%2C%3Cb%3E&trace=nope&layout=nope&theme=nope&part=%3Cscript%3E&view=nope`);
   query('workbench learning: a hostile query', `${paths.learning(C.project)}?tab=%3Cscript%3E&answer=-1&case=..%2F..&covered=R0&covered=R0&from=%2F%2Fevil`);
   query('workbench learning: a reference with a hostile way back', `${paths.learningReference(C.project, [...learningReferences.references.keys()][0])}?from=course%3A..%2F..`);
   query('workbench learning: a worked lab with a hostile query', `${paths.learningLesson(C.project, LABS[0].course, LABS[0].id)}?tab=%3Cscript%3E&mode=evil&answer=-1&from=lab%3A..%3A..`);
@@ -1802,8 +1961,8 @@ export async function observeWorkbenchLearning({ t, add }) {
   add('observed/learning-studio.schema.json', 'workbench learning: the screen facts, measured through the rendered pages and forms', facts);
   app.logs().forEach((/** @type {any} */ record, /** @type {number} */ n) => add('observed/log-record.schema.json', `workbench learning log line ${n + 1} ("${record.msg}")`, record));
 
-  // The crawl drew every studio page.
+  // The observation run drew every studio page.
   const keys = new Set(seen.map((s) => s.key));
-  for (const key of STUDIO_KEYS) assert.ok(keys.has(key), `the crawl rendered ${key}`);
+  for (const key of STUDIO_KEYS) assert.ok(keys.has(key), `the observation run rendered ${key}`);
   for (const { key, ctx } of seen) add('page-context.schema.json', `workbench learning: ctx for view "${key}" at ${ctx.path}`, ctx);
 }

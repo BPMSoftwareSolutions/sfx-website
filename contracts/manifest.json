@@ -46,7 +46,7 @@
       "description": "Boundary registry: every system boundary, its contracts and how each is enforced (proven by test/contracts/boundaries.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v10.json",
       "file": "contracts/ui/hooks.json",
       "description": "DOM hooks public/js/site.js depends on (selectors, classes, attributes, custom properties); the suite proves the script uses exactly these"
     },
@@ -409,7 +409,7 @@
       "description": "Copy for the workbench outcome view editor, network Views tab and revision history."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v10.json",
       "file": "contracts/ui/workbench-views-hooks.json",
       "description": "DOM hooks shared by the workbench view editor and its client script."
     },
@@ -434,12 +434,12 @@
       "description": "The programs a workbench project runs as a board (docs/gcp-integration-plan.md GD7); source of the generated enum workbench-program-ids."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v10.json",
       "file": "contracts/ui/workbench-hooks.json",
       "description": "What public/js/workbench.js relies on in the workbench's markup and styles."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v10.json",
       "file": "contracts/ui/workbench-door-hooks.json",
       "description": "What public/js/workbench-door.js relies on in the public workbench page's markup and styles."
     },
@@ -550,7 +550,7 @@
       "description": "The Capability Composer's own words (src/content/workbench.js composeCopy; docs/capability-composer-plan.md 6.6): the frame's and each region's, every empty state and the ask's template. The frame's words only (CC14)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v10.json",
       "file": "contracts/ui/workbench-compose-hooks.json",
       "description": "What public/js/workbench-compose.js relies on in the Capability Composer's markup and styles (CC16)."
     },
@@ -560,47 +560,42 @@
       "description": "The incident operations' own words (src/content/workbench.js operationsCopy; docs/incident-operations-plan.md 6.6): the frame's (the network's tabs, the absence states of 6.4, the three facts, cohorts, signal kinds, whose read it is) and each region's (health, rehearsals, incident, runs, person, views), every empty state. The frame's words only (RI12)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v10.json",
       "file": "contracts/ui/workbench-operations-hooks.json",
       "description": "What public/js/workbench-operations.js relies on in the incident operations' markup and styles: the frame's and each track's section."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
-      "file": "contracts/ui/workbench-spatial-hooks.json",
-      "description": "Every hook public/js/workbench-spatial.js uses: the Learning Studio’s Spatial view (designs/sidefx-learning-studio-spatial-v05), which draws a teaching figure as a scene from the server’s markup and data and builds none."
-    },
-    {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v10.json",
       "file": "contracts/ui/spatial-engine-hooks.json",
       "description": "What public/js/spatial-engine.js relies on in the page: nothing. It is the shared 3D layer (SFXSpatialEngine) that the Learning Studio’s Spatial view and later scene scripts draw through; it reads no selector and sets no attribute, class or custom property."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v10.json",
       "file": "contracts/ui/workbench-estate-hooks.json",
       "description": "Every hook public/js/workbench-estate.js uses: the Capability Composer’s Spatial view (designs/3d-estate-engineering), which draws a composition as a scene from the server’s markup and data (the stage, its labels, leaders and tags, the tools and the player) and builds none."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v10.json",
       "file": "contracts/ui/scene-timeline-hooks.json",
       "description": "What public/js/scene-timeline.js relies on in the page: nothing. It is the scene layer's clock (SFXTimeline), which the scene and infographic runtimes play by; it reads no selector and sets no attribute, class or custom property."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v10.json",
       "file": "contracts/ui/scene-hooks.json",
       "description": "Every hook public/js/scene.js uses: the scene layer's figure (designs/scene-layer), an infographic's Spatial view in a Reveal flow, drawn from the server's markup and the data it carries and told what to show by the figure around it (sl-show, sl-hide, sl-end)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v10.json",
       "file": "contracts/ui/infographic-hooks.json",
       "description": "Every hook public/js/infographic.js uses: a Reveal flow's figure in a layout (designs/infographic-layer), played on the scene layer's clock from the data it carries, its Layout drop-down and theme switch swapping the figure in place, and the studio's own figure's Layout drop-down."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v10.json",
       "file": "contracts/ui/learning-world-player-hooks.json",
       "description": "The server-drawn story and training controls, record, captions, inspector and diagram targets the Learning Studio episode player uses."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v10.json",
       "file": "contracts/ui/learning-world-stage-hooks.json",
       "description": "The Learning Studio episode stage's shot labels and pointer exclusions."
     },
@@ -626,7 +621,7 @@
       "schema": "https://www.sidefx.io/contracts/workbench/outcome-view/v2.json",
       "dir": "test/fixtures/record-views",
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.v[0-9]+\\.json$",
-      "description": "One outcome view per record contract of the incident operations (docs/incident-operations-plan.md IN3, from the design's views in designs/incident-operations/js/records.js), as drafts the crawl saves and publishes through the Views editor and draws every record sample through (test/helpers/workbench-ops-views.js). Fixtures: no view is shipped; a view is the owner's data, published on the Views tab."
+      "description": "One outcome view per record contract of the incident operations (docs/incident-operations-plan.md IN3, from the design's views in designs/incident-operations/js/records.js), as drafts the observation tests save and publishes through the Views editor and draws every record sample through (test/helpers/workbench-ops-views.js). Fixtures: no view is shipped; a view is the owner's data, published on the Views tab."
     },
     {
       "schema": "https://www.sidefx.io/contracts/content/workbench-author/v4.json",
@@ -1248,7 +1243,7 @@
       "schema": "https://www.sidefx.io/contracts/workbench/decision-case/v1.json",
       "dir": "test/fixtures/decision-cases",
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$",
-      "description": "The program decision cases the program crawl delivers through the established transport, in file order (test/helpers/workbench-program.js; track PA): estate answers that issue a decision, one that issues none, and the adverse counterexample of an answer holding only unrelated diagnostic fields, each with what the consumer must do with it. Fixtures: no case is shipped."
+      "description": "The program decision cases the program observation tests deliver through the established transport, in file order (test/helpers/workbench-program.js; track PA): estate answers that issue a decision, one that issues none, and the adverse counterexample of an answer holding only unrelated diagnostic fields, each with what the consumer must do with it. Fixtures: no case is shipped."
     },
     {
       "schema": "https://www.sidefx.io/contracts/policy/authoring-evaluation/v1.json",
@@ -1269,7 +1264,7 @@
     {
       "schema": "https://www.sidefx.io/contracts/workbench/composition-promotion-case/v9.json",
       "dir": "test/fixtures/composition-promotion-cases",
-      "description": "Composition cases (a run’s events reduced to the members deriving and the Orchestration tab read, the call derived from, the capability it binds and the providers’ declared contracts) driven by the Capability Composer crawl and the compose orchestration observation.",
+      "description": "Composition cases (a run’s events reduced to the members deriving and the Orchestration tab read, the call derived from, the capability it binds and the providers’ declared contracts) driven by the Capability Composer observation tests and the compose orchestration observation.",
       "match": "^[a-z0-9]+(-[a-z0-9]+)*\\.json$"
     },
     {
@@ -1289,7 +1284,7 @@
       "description": "The Learning Studio's Spatial scene: the named colors (resolved to design tokens and the diagram theme), plate tints, world scale, base, rings, fading, light, plates, floor, arcs, dot, camera and byte budgets, held at load (src/policy/learning-spatial.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/infographic/v1.json",
+      "schema": "https://www.sidefx.io/contracts/policy/infographic/v2.json",
       "file": "src/policy/infographic.json",
       "description": "The infographic layer's house settings (designs/infographic-layer): where its types, looks, artwork and the Learning Studio's diagrams are read, the layers parts are drawn in, the channels a tween moves, how a flow becomes time, the opening, direction, pacing and camera, the controls, the words, how an infographic is projected as a scene for its Spatial view, the layouts a Reveal flow offers, the themes and the sheet."
     },
@@ -2556,7 +2551,7 @@
       "description": "A Reveal flow's Layout drop-down data (its diagram, its layouts in order and the one shown) is validated before the server draws the figure."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/scene/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/scene/v2.json",
       "out": "src/generated/validators/scene.js",
       "description": "A scene built at runtime from an infographic (its things, links, flows, tracks and camera) is validated before the page carries it."
     }
@@ -2564,31 +2559,31 @@
   "observed": [
     {
       "schema": "https://www.sidefx.io/contracts/architecture/sfx-api-boundary/v1.json",
-      "description": "The policy actually passed to the API client in the existing contract crawl; fake-only HTTP operations receive no exemption from the foundation."
+      "description": "The policy actually passed to the API client in the existing contract observation tests; fake-only HTTP operations receive no exemption from the foundation."
     },
     {
       "schema": "https://www.sidefx.io/contracts/architecture/composition-economy/v1.json",
-      "description": "Every composition, kept revision and promotion request the Capability Composer crawl stores or prepares, in bytes (test/helpers/workbench-compose.js): ordinary use stays within the bound (CE3, CE4)."
+      "description": "Every composition, kept revision and promotion request the Capability Composer observation tests store or prepare, in bytes (test/helpers/workbench-compose.js): ordinary use stays within the bound (CE3, CE4)."
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/consumer-outcome-continuity/v2.json",
-      "description": "Consumer Stability C09 target: exact structured outcome continuity from accepted API answers through stored turns to rendered Raw data, observed in the existing workbench crawl; initially red."
+      "description": "Consumer Stability C09 target: exact structured outcome continuity from accepted API answers through stored turns to rendered Raw data, observed in the existing workbench observation tests; initially red."
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/consumer-program-authority/v2.json",
       "description": "Consumer Stability C05/C09 target: actual program progression and assessment claims carry estate decision receipts; initially red. Structural provenance is necessary but does not itself prove estate origin."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v10.json",
-      "description": "The Learning Studio's screen facts (designs/learning-studio): measured by the learning crawl (test/helpers/workbench-learning.js) through the rendered pages, links and GET forms only"
+      "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v11.json",
+      "description": "The Learning Studio's screen facts (designs/learning-studio): measured by the learning observation tests (test/helpers/workbench-learning.js) through the rendered pages, links and GET forms only"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/learning-reveal-flows/v1.json",
-      "description": "The Reveal flows of every Learning Studio page, recorded by the learning crawl (test/helpers/workbench-learning.js) from the markup: a Reveal flow after every Reveal code, none the same as another on its page"
+      "schema": "https://www.sidefx.io/contracts/observed/learning-reveal-flows/v2.json",
+      "description": "The Reveal flows of every Learning Studio page, recorded by the learning observation tests (test/helpers/workbench-learning.js) from the markup: a Reveal flow after every Reveal code, none the same as another on its page"
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/learning-flow-layouts/v1.json",
-      "description": "Every Layout drop-down a Learning Studio page draws, recorded by the learning crawl (test/helpers/workbench-learning.js layoutsObserved) from the markup and by the layouts' unit test (test/contracts/learning-infographics.test.js) with the same helper: a select in a form with a button, the Reveal flow's layouts in order, the one shown selected, before Flat | Spatial and Dark | Light"
+      "description": "Every Layout drop-down a Learning Studio page draws, recorded by the learning observation tests (test/helpers/workbench-learning.js layoutsObserved) from the markup and by the layouts' unit test (test/contracts/learning-infographics.test.js) with the same helper: a select in a form with a button, the Reveal flow's layouts in order, the one shown selected, before Flat | Spatial and Dark | Light"
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/response-headers/v4.json",
@@ -2607,12 +2602,12 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v45.json",
-      "description": "Every ctx the server passes to a view while the site is crawled: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
+      "schema": "https://www.sidefx.io/contracts/page-context/v46.json",
+      "description": "Every ctx the server passes to a view while the observation tests request every route of the site: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/form-state/v1.json",
-      "description": "Every ctx.form passed to the form views during the crawl (test/contracts/observed.test.js)"
+      "description": "Every ctx.form passed to the form views during the observation run (test/contracts/observed.test.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/query/contact/v2.json",
@@ -2632,7 +2627,7 @@
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/log-record/v7.json",
-      "description": "Every log line the server writes while the site is crawled, forms are submitted, admin is used and the workbench follows, finishes and reviews runs (test/contracts/observed.test.js)"
+      "description": "Every log line the server writes while the observation tests request every route of the site, forms are submitted, admin is used and the workbench follows, finishes and reviews runs (test/contracts/observed.test.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/csv-export/v1.json",
@@ -2712,35 +2707,35 @@
     },
     {
       "schema": "https://www.sidefx.io/contracts/cms/input/article/v1.json",
-      "description": "Every article form post the editor's own rendered form produces during the crawl (test/helpers/cms-admin.js builds each post from the page's form)"
+      "description": "Every article form post the editor's own rendered form produces during the observation run (test/helpers/cms-admin.js builds each post from the page's form)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/cms/input/author/v1.json",
-      "description": "Every author form post the editor's own rendered form produces during the crawl (test/helpers/cms-admin.js builds each post from the page's form)"
+      "description": "Every author form post the editor's own rendered form produces during the observation run (test/helpers/cms-admin.js builds each post from the page's form)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/cms/input/category/v1.json",
-      "description": "Every category form post the editor's own rendered form produces during the crawl (test/helpers/cms-admin.js builds each post from the page's form)"
+      "description": "Every category form post the editor's own rendered form produces during the observation run (test/helpers/cms-admin.js builds each post from the page's form)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/cms/input/delete/v1.json",
-      "description": "Every delete form post the editor's own rendered form produces during the crawl (test/helpers/cms-admin.js builds each post from the page's form)"
+      "description": "Every delete form post the editor's own rendered form produces during the observation run (test/helpers/cms-admin.js builds each post from the page's form)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/cms/input/restore/v1.json",
-      "description": "Every restore form post the editor's own rendered form produces during the crawl (test/helpers/cms-admin.js builds each post from the page's form)"
+      "description": "Every restore form post the editor's own rendered form produces during the observation run (test/helpers/cms-admin.js builds each post from the page's form)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/cms/input/settings/v1.json",
-      "description": "Every settings form post the editor's own rendered form produces during the crawl (test/helpers/cms-admin.js builds each post from the page's form)"
+      "description": "Every settings form post the editor's own rendered form produces during the observation run (test/helpers/cms-admin.js builds each post from the page's form)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/cms/input/upload/v1.json",
-      "description": "Every upload form post the editor's own rendered form produces during the crawl (test/helpers/cms-admin.js builds each post from the page's form)"
+      "description": "Every upload form post the editor's own rendered form produces during the observation run (test/helpers/cms-admin.js builds each post from the page's form)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/cms/input/video/v1.json",
-      "description": "Every video form post the editor's own rendered form produces during the crawl (test/helpers/cms-admin.js builds each post from the page's form)"
+      "description": "Every video form post the editor's own rendered form produces during the observation run (test/helpers/cms-admin.js builds each post from the page's form)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/external/sfx-api/signin/v1.json",
@@ -2764,19 +2759,19 @@
     },
     {
       "schema": "https://www.sidefx.io/contracts/identity/input/signin/v1.json",
-      "description": "Every sign-in post the sign-in page's own rendered form makes during the identity crawl (test/helpers/identity.js): signed in, rejected, throttled, unavailable, not admitted, over a live session"
+      "description": "Every sign-in post the sign-in page's own rendered form makes during the identity observation tests (test/helpers/identity.js): signed in, rejected, throttled, unavailable, not admitted, over a live session"
     },
     {
       "schema": "https://www.sidefx.io/contracts/identity/input/signout/v1.json",
-      "description": "Every sign-out post during the identity crawl (test/helpers/identity.js), for an identity session and a break-glass session"
+      "description": "Every sign-out post during the identity observation tests (test/helpers/identity.js), for an identity session and a break-glass session"
     },
     {
       "schema": "https://www.sidefx.io/contracts/query/signin/v1.json",
-      "description": "What the sign-in and break-glass pages read from every redirect and link the server produces during the identity crawl, plus a hostile value (test/helpers/identity.js)"
+      "description": "What the sign-in and break-glass pages read from every redirect and link the server produces during the identity observation tests, plus a hostile value (test/helpers/identity.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/identity/session/v1.json",
-      "description": "Every sealed session the server sets during the identity crawl (sign-in, recheck, break-glass), unsealed with the test key (test/helpers/identity.js)"
+      "description": "Every sealed session the server sets during the identity observation tests (sign-in, recheck, break-glass), unsealed with the test key (test/helpers/identity.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/cms/estate-reading/v1.json",
@@ -2788,23 +2783,23 @@
     },
     {
       "schema": "https://www.sidefx.io/contracts/cms/input/reading/v1.json",
-      "description": "Every capture post the readings page's form makes during the readings crawl (test/helpers/readings-admin.js)"
+      "description": "Every capture post the readings page's form makes during the readings observation tests (test/helpers/readings-admin.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/query/workbench/v15.json",
-      "description": "What every workbench page reads from each redirect and link the server produces during the workbench crawl (test/helpers/workbench-admin.js), plus a hostile value"
+      "description": "What every workbench page reads from each redirect and link the server produces during the workbench observation tests (test/helpers/workbench-admin.js), plus a hostile value"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/conversation/v10.json",
-      "description": "Every conversation the content store holds before and after each request of the workbench crawl (test/helpers/workbench-admin.js): a turn in every phase, with retained results"
+      "description": "Every conversation the content store holds before and after each request of the workbench observation tests (test/helpers/workbench-admin.js): a turn in every phase, with retained results"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/view-record/v2.json",
-      "description": "Stored outcome view lifecycle records captured by the workbench editor crawl."
+      "description": "Stored outcome view lifecycle records captured by the workbench editor observation tests."
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/view-revision/v2.json",
-      "description": "Stored outcome view lifecycle records captured by the workbench editor crawl."
+      "description": "Stored outcome view lifecycle records captured by the workbench editor observation tests."
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/outcome-model/v2.json",
@@ -2812,59 +2807,59 @@
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/state/v3.json",
-      "description": "Every run-state answer an open conversation polls during the workbench crawl (test/helpers/workbench-admin.js): running, unavailable, cached and ended"
+      "description": "Every run-state answer an open conversation polls during the workbench observation tests (test/helpers/workbench-admin.js): running, unavailable, cached and ended"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/objective/v2.json",
-      "description": "Every objective post the workbench's rendered forms make during the workbench crawls (test/helpers/workbench-admin.js, test/helpers/workbench-program.js): stating an objective on the home, a project page and a conversation (a follow-up), including one longer than the policy allows and forms left open too long, and starting a program unit from its board (v2: `unit`)"
+      "description": "Every objective post the workbench's rendered forms make during the workbench observation tests (test/helpers/workbench-admin.js, test/helpers/workbench-program.js): stating an objective on the home, a project page and a conversation (a follow-up), including one longer than the policy allows and forms left open too long, and starting a program unit from its board (v2: `unit`)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/approve/v1.json",
-      "description": "Every approve post the workbench's rendered forms make during the workbench crawl (test/helpers/workbench-admin.js): approving a turn: admitted, refused, uncertain, ended, busy, over the hourly limit, and twice at once"
+      "description": "Every approve post the workbench's rendered forms make during the workbench observation tests (test/helpers/workbench-admin.js): approving a turn: admitted, refused, uncertain, ended, busy, over the hourly limit, and twice at once"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/cancel/v1.json",
-      "description": "Every cancel post the workbench's rendered forms make during the workbench crawl (test/helpers/workbench-admin.js): cancelling a proposed turn"
+      "description": "Every cancel post the workbench's rendered forms make during the workbench observation tests (test/helpers/workbench-admin.js): cancelling a proposed turn"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/restore/v1.json",
-      "description": "Every restore post the workbench's rendered forms make during the workbench crawl (test/helpers/workbench-admin.js): bringing a cancelled turn back for approval"
+      "description": "Every restore post the workbench's rendered forms make during the workbench observation tests (test/helpers/workbench-admin.js): bringing a cancelled turn back for approval"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/rename/v1.json",
-      "description": "Every rename post the workbench's rendered forms make during the workbench crawl (test/helpers/workbench-admin.js): renaming a conversation, including another person's (404) and a form left open too long"
+      "description": "Every rename post the workbench's rendered forms make during the workbench observation tests (test/helpers/workbench-admin.js): renaming a conversation, including another person's (404) and a form left open too long"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/move/v1.json",
-      "description": "Every move post the workbench's rendered forms make during the workbench crawl (test/helpers/workbench-admin.js): moving a conversation into a project and out of it, each with its Undo"
+      "description": "Every move post the workbench's rendered forms make during the workbench observation tests (test/helpers/workbench-admin.js): moving a conversation into a project and out of it, each with its Undo"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/pin/v1.json",
-      "description": "Every pin post the workbench's rendered forms make during the workbench crawl (test/helpers/workbench-admin.js): pinning, unpinning (Undo) and pinning again"
+      "description": "Every pin post the workbench's rendered forms make during the workbench observation tests (test/helpers/workbench-admin.js): pinning, unpinning (Undo) and pinning again"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/archive/v1.json",
-      "description": "Every archive post the workbench's rendered forms make during the workbench crawl (test/helpers/workbench-admin.js): archiving a conversation and restoring it from the archived page"
+      "description": "Every archive post the workbench's rendered forms make during the workbench observation tests (test/helpers/workbench-admin.js): archiving a conversation and restoring it from the archived page"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/delete/v1.json",
-      "description": "Every delete post the workbench's rendered forms make during the workbench crawl (test/helpers/workbench-admin.js): deleting a conversation from its confirmation"
+      "description": "Every delete post the workbench's rendered forms make during the workbench observation tests (test/helpers/workbench-admin.js): deleting a conversation from its confirmation"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/view-save/v2.json",
-      "description": "The outcome view editor form posts exercised by the workbench editor crawl."
+      "description": "The outcome view editor form posts exercised by the workbench editor observation tests."
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/view-publish/v2.json",
-      "description": "The outcome view editor form posts exercised by the workbench editor crawl."
+      "description": "The outcome view editor form posts exercised by the workbench editor observation tests."
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/view-restore/v2.json",
-      "description": "The outcome view editor form posts exercised by the workbench editor crawl."
+      "description": "The outcome view editor form posts exercised by the workbench editor observation tests."
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/view-archive/v2.json",
-      "description": "The outcome view editor form posts exercised by the workbench editor crawl."
+      "description": "The outcome view editor form posts exercised by the workbench editor observation tests."
     },
     {
       "schema": "https://www.sidefx.io/contracts/external/sfx-api/admission/v3.json",
@@ -2920,195 +2915,195 @@
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/service/v1.json",
-      "description": "Every service post the workbench's rendered forms make during the workbench crawl (test/helpers/workbench-admin.js): starting from a declared service on the home and a conversation, an input outside its rule, a service the catalog does not list"
+      "description": "Every service post the workbench's rendered forms make during the workbench observation tests (test/helpers/workbench-admin.js): starting from a declared service on the home and a conversation, an input outside its rule, a service the catalog does not list"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/inspect/v1.json",
-      "description": "Every inspect post the Providers tab's rendered form makes during the workbench crawl (test/helpers/workbench-admin.js): a capture, and a read while the API is unavailable"
+      "description": "Every inspect post the Providers tab's rendered form makes during the workbench observation tests (test/helpers/workbench-admin.js): a capture, and a read while the API is unavailable"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/inspection/v1.json",
-      "description": "Every provider inspection the content store holds after each capture of the workbench crawl (test/helpers/workbench-admin.js)"
+      "description": "Every provider inspection the content store holds after each capture of the workbench observation tests (test/helpers/workbench-admin.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/composition/v12.json",
-      "description": "Every composition the content store holds before and after each request of the Capability Composer's crawl (test/helpers/workbench-compose.js)"
+      "description": "Every composition the content store holds before and after each request of the Capability Composer's observation tests (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/composition-revision/v9.json",
-      "description": "Every kept candidate revision the content store holds during the Capability Composer's crawl (test/helpers/workbench-compose.js)"
+      "description": "Every kept candidate revision the content store holds during the Capability Composer's observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-arrange/v1.json",
-      "description": "Every arrange post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every arrange post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-ask/v3.json",
-      "description": "Every ask post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every ask post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-bind/v3.json",
-      "description": "Every bind post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every bind post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-delete/v1.json",
-      "description": "Every delete post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every delete post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-duplicate/v1.json",
-      "description": "Every duplicate post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every duplicate post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-expand/v3.json",
-      "description": "Every expand post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every expand post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-move/v3.json",
-      "description": "Every move post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every move post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-new/v3.json",
-      "description": "Every new post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every new post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-place/v12.json",
-      "description": "Every place post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every place post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-redo/v3.json",
-      "description": "Every redo post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every redo post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-remove/v3.json",
-      "description": "Every remove post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every remove post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-rename/v3.json",
-      "description": "Every rename post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every rename post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-repin/v3.json",
-      "description": "Every repin post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every repin post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-restore/v3.json",
-      "description": "Every restore post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every restore post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-unbind/v3.json",
-      "description": "Every unbind post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every unbind post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-undo/v3.json",
-      "description": "Every undo post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every undo post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/composition-proposal/v3.json",
-      "description": "Every OV3 answer the Capability Composer's crawl recognizes as a proposal, as answered (test/helpers/workbench-compose.js)"
+      "description": "Every OV3 answer the Capability Composer's observation tests recognize as a proposal, as answered (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-apply/v3.json",
-      "description": "Every apply post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every apply post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-dismiss/v3.json",
-      "description": "Every dismiss post the Capability Composer's rendered forms make during its crawl (test/helpers/workbench-compose.js)"
+      "description": "Every dismiss post the Capability Composer's rendered forms make during its observation run (test/helpers/workbench-compose.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/query-capture/v1.json",
-      "description": "Every kept query outcome the content store holds during the incident operations' crawl (test/helpers/workbench-ops.js and its track files): seeded from this contract's own examples (no query capability is declared, so no approved run keeps one yet), and read back by every surface that renders it."
+      "description": "Every kept query outcome the content store holds during the incident operations' observation tests (test/helpers/workbench-ops.js and its track files): seeded from this contract's own examples (no query capability is declared, so no approved run keeps one yet), and read back by every surface that renders it."
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/run-account/v1.json",
-      "description": "Every kept run account the content store holds during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files): a complete run's account, kept once"
+      "description": "Every kept run account the content store holds during the incident operations' observation tests (test/helpers/workbench-ops.js and its five track files): a complete run's account, kept once"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/incident-state/v1.json",
-      "description": "Every incident state answer an incident's page polls during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files)"
+      "description": "Every incident state answer an incident's page polls during the incident operations' observation tests (test/helpers/workbench-ops.js and its five track files)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/continue/v1.json",
-      "description": "Every continue post the run pages' forms make during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files)"
+      "description": "Every continue post the run pages' forms make during the incident operations' observation tests (test/helpers/workbench-ops.js and its five track files)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/propose/v1.json",
-      "description": "Every propose post an incident's response section makes during the incident operations' crawl (test/helpers/workbench-ops.js and its five track files): the declared act the crawl's policy offers, and the same post on the shipped policy, which declares none"
+      "description": "Every propose post an incident's response section makes during the incident operations' observation tests (test/helpers/workbench-ops.js and its five track files): the declared act the observation tests' policy offers, and the same post on the shipped policy, which declares none"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/evaluation/v1.json",
-      "description": "Every kept evaluation the content store holds during the incident operations’ crawl (test/helpers/workbench-ops.js and test/helpers/workbench-ops-health.js): kept from the contract’s examples until the evaluate act is declared (unit 9), and read back by the Service levels tab"
+      "description": "Every kept evaluation the content store holds during the incident operations’ observation tests (test/helpers/workbench-ops.js and test/helpers/workbench-ops-health.js): kept from the contract’s examples until the evaluate act is declared (unit 9), and read back by the Service levels tab"
     },
     {
       "schema": "https://www.sidefx.io/contracts/external/sfx-api/action-approve-plan/v1.json",
-      "description": "Every admission body of the declared action approve-plan the website sent to the fake API during the incident operations' crawl (test/helpers/workbench-ops-person.js: A1, under a crawl policy that declares the action; the shipped policy declares none)"
+      "description": "Every admission body of the declared action approve-plan the website sent to the fake API during the incident operations' observation tests (test/helpers/workbench-ops-person.js: A1, under an observation policy that declares the action; the shipped policy declares none)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/action/v1.json",
-      "description": "The action post (approving one proposed action turn on its card, A1), exercised by the incident operations' crawl under a policy that declares an action (test/helpers/workbench-ops-person.js)"
+      "description": "The action post (approving one proposed action turn on its card, A1), exercised by the incident operations' observation tests under a policy that declares an action (test/helpers/workbench-ops-person.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/authoring-draft/v4.json",
-      "description": "Every capability draft the content store holds after each request of the authoring crawl (test/helpers/workbench-author.js)"
+      "description": "Every capability draft the content store holds after each request of the authoring observation tests (test/helpers/workbench-author.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/authoring-revision/v3.json",
-      "description": "Every kept draft revision the content store holds after the authoring crawl (test/helpers/workbench-author.js)"
+      "description": "Every kept draft revision the content store holds after the authoring observation tests (test/helpers/workbench-author.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/query/workbench-author/v3.json",
-      "description": "What the capability drafts' pages read from each redirect and link the server produces during the authoring crawl (test/helpers/workbench-author.js), plus a hostile value"
+      "description": "What the capability drafts' pages read from each redirect and link the server produces during the authoring observation tests (test/helpers/workbench-author.js), plus a hostile value"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/query/workbench-learning/v5.json",
-      "description": "What the Learning Studio's pages read from each link and GET form the server renders during the learning crawl (test/helpers/workbench-learning.js), plus a hostile value"
+      "schema": "https://www.sidefx.io/contracts/query/workbench-learning/v6.json",
+      "description": "What the Learning Studio's pages read from each link and GET form the server renders during the learning observation tests (test/helpers/workbench-learning.js), plus a hostile value"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-new/v1.json",
-      "description": "Every new post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+      "description": "Every new post the capability drafts' rendered forms make during the authoring observation tests (test/helpers/workbench-author.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-import/v1.json",
-      "description": "Every import post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+      "description": "Every import post the capability drafts' rendered forms make during the authoring observation tests (test/helpers/workbench-author.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-rename/v1.json",
-      "description": "Every rename post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+      "description": "Every rename post the capability drafts' rendered forms make during the authoring observation tests (test/helpers/workbench-author.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-delete/v1.json",
-      "description": "Every delete post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+      "description": "Every delete post the capability drafts' rendered forms make during the authoring observation tests (test/helpers/workbench-author.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-feature/v1.json",
-      "description": "Every feature post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+      "description": "Every feature post the capability drafts' rendered forms make during the authoring observation tests (test/helpers/workbench-author.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-contracts/v1.json",
-      "description": "Every contracts post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+      "description": "Every contracts post the capability drafts' rendered forms make during the authoring observation tests (test/helpers/workbench-author.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-mechanic/v1.json",
-      "description": "Every mechanic post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+      "description": "Every mechanic post the capability drafts' rendered forms make during the authoring observation tests (test/helpers/workbench-author.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-case/v1.json",
-      "description": "Every case post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+      "description": "Every case post the capability drafts' rendered forms make during the authoring observation tests (test/helpers/workbench-author.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-case-remove/v1.json",
-      "description": "Every case-remove post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+      "description": "Every case-remove post the capability drafts' rendered forms make during the authoring observation tests (test/helpers/workbench-author.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-restore/v1.json",
-      "description": "Every restore post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+      "description": "Every restore post the capability drafts' rendered forms make during the authoring observation tests (test/helpers/workbench-author.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-copy/v1.json",
-      "description": "Every copy post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+      "description": "Every copy post the capability drafts' rendered forms make during the authoring observation tests (test/helpers/workbench-author.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-check/v3.json",
-      "description": "Every check post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+      "description": "Every check post the capability drafts' rendered forms make during the authoring observation tests (test/helpers/workbench-author.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/authoring-grammar/v1.json",
@@ -3160,39 +3155,39 @@
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/retrieve/v1.json",
-      "description": "The retrieve post (the review's Page tab proposing one retrieval of the delivered page, U8), exercised by the workbench crawl (test/helpers/workbench-admin.js)"
+      "description": "The retrieve post (the review's Page tab proposing one retrieval of the delivered page, U8), exercised by the workbench observation tests (test/helpers/workbench-admin.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/external/sfx-estate/retained-artifact/v1.json",
-      "description": "Every outcome of a read-retained-artifact run the review read through the run output read during the workbench crawl (test/helpers/workbench-admin.js): the delivered page as the estate answers it (matching, wrong, mis-sized and mislabeled bytes) and the explicit NOT_FOUND"
+      "description": "Every outcome of a read-retained-artifact run the review read through the run output read during the workbench observation tests (test/helpers/workbench-admin.js): the delivered page as the estate answers it (matching, wrong, mis-sized and mislabeled bytes) and the explicit NOT_FOUND"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/authoring-profile/v2.json",
-      "description": "Every retained profile definition the content store holds after each request of the authoring crawl (test/helpers/workbench-author.js), another person's included (W6)"
+      "description": "Every retained profile definition the content store holds after each request of the authoring observation tests (test/helpers/workbench-author.js), another person's included (W6)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-forms/v2.json",
-      "description": "Every request form selection post the capability drafts' rendered forms make during the authoring crawl (test/helpers/workbench-author.js)"
+      "description": "Every request form selection post the capability drafts' rendered forms make during the authoring observation tests (test/helpers/workbench-author.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/consumer-decision-delivery/v2.json",
-      "description": "Consumer Stability C05/C09 source verification (track PA, audit F02 migration step 2): every claim an actual program model shows with a receipt, proven in place against the delivery its binding names (workbench/decision-binding): the run admitted through the established admission, its output digest, one whole valid decision record at the place its contract fixes, and the claim's subject, state, evidence, revision and contract identity at their bound places in that record; values elsewhere in an output count for nothing (test/helpers/consumer-delivery.js, in the program crawl)."
+      "description": "Consumer Stability C05/C09 source verification (track PA, audit F02 migration step 2): every claim an actual program model shows with a receipt, proven in place against the delivery its binding names (workbench/decision-binding): the run admitted through the established admission, its output digest, one whole valid decision record at the place its contract fixes, and the claim's subject, state, evidence, revision and contract identity at their bound places in that record; values elsewhere in an output count for nothing (test/helpers/consumer-delivery.js, in the program observation tests)."
     },
     {
       "schema": "https://www.sidefx.io/contracts/external/sfx-api/action-program-decision/v1.json",
-      "description": "Every admission body of the declared action program-decision the website sent to the fake API (test/helpers/workbench-program.js: a program board asking the estate for its decision; a crawl policy declares the action, the shipped one does not)"
+      "description": "Every admission body of the declared action program-decision the website sent to the fake API (test/helpers/workbench-program.js: a program board asking the estate for its decision; an observation policy declares the action, the shipped one does not)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/program-decision/v1.json",
-      "description": "The program-decision post (a program board asking the estate for its decision, track PA), exercised by the program crawl (test/helpers/workbench-program.js)"
+      "description": "The program-decision post (a program board asking the estate for its decision, track PA), exercised by the program observation tests (test/helpers/workbench-program.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/external/sfx-estate/program-decision-read/v1.json",
-      "description": "Every decision read the fake API delivered as an approved program-decision run's output in the program crawl (test/helpers/workbench-program.js): the estate unit read-program-decision's outcome contract, its records each program-decision.v1."
+      "description": "Every decision read the fake API delivered as an approved program-decision run's output in the program observation tests (test/helpers/workbench-program.js): the estate unit read-program-decision's outcome contract, its records each program-decision.v1."
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/consumer-decision-cases/v1.json",
-      "description": "Consumer Stability C05/C09/C11 (track PA, the inspection fix): every program decision case the program crawl delivered, joined by its run to what the consumer kept and every claim a board then bound to it, decided by the case's own expectation (issued, not issued, refused)."
+      "description": "Consumer Stability C05/C09/C11 (track PA, the inspection fix): every program decision case the program observation tests delivered, joined by its run to what the consumer kept and every claim a board then bound to it, decided by the case's own expectation (issued, not issued, refused)."
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/authoring-validation-corpus/v2.json",
@@ -3200,67 +3195,59 @@
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/retained-outcome/v1.json",
-      "description": "Every retained structured outcome the content store held during the workbench crawl (test/helpers/workbench-admin.js): the final capability's whole outcome a finished turn keeps apart from its conversation, among them the 59,714-byte outcome past the members the views draw and the outcome at the API's delivery bound (Consumer Stability C09)."
+      "description": "Every retained structured outcome the content store held during the workbench observation tests (test/helpers/workbench-admin.js): the final capability's whole outcome a finished turn keeps apart from its conversation, among them the 59,714-byte outcome past the members the views draw and the outcome at the API's delivery bound (Consumer Stability C09)."
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-proposal/v2.json",
-      "description": "Authoring proposal posts through the existing signed-in HTTP crawl."
+      "description": "Authoring proposal posts through the existing signed-in HTTP observation tests."
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-apply/v1.json",
-      "description": "Authoring proposal posts through the existing signed-in HTTP crawl."
+      "description": "Authoring proposal posts through the existing signed-in HTTP observation tests."
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/authoring-proposals/v2.json",
-      "description": "The generic authoring crawl measures reviewed proposal staging, application, stale refusal and immutable provenance over unrelated JSON cases."
+      "description": "The generic authoring observation tests measure reviewed proposal staging, application, stale refusal and immutable provenance over unrelated JSON cases."
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/author-invoke/v1.json",
-      "description": "Direct invocation proposals through the existing authoring crawl."
+      "description": "Direct invocation proposals through the existing authoring observation tests."
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/authoring-invocations/v2.json",
-      "description": "The existing authoring crawl measures generic authorized invocation preparation and approval against complete declared reads."
+      "description": "The existing authoring observation tests measure generic authorized invocation preparation and approval against complete declared reads."
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/authoring-flight/v2.json",
-      "description": "Shared authoring crawl independently measures the pure composer over JSON cases; no new executor or test runner."
+      "description": "Shared authoring observation tests independently measures the pure composer over JSON cases; no new executor or test runner."
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-promote/v4.json",
-      "description": "Every promotion post the Capability Composer’s rendered review form makes during its crawl (test/helpers/workbench-compose-promotion.js)"
+      "description": "Every promotion post the Capability Composer’s rendered review form makes during its observation run (test/helpers/workbench-compose-promotion.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/input/compose-derive/v7.json",
-      "description": "Every derive post the Orchestration tab’s rendered derive sheet makes during the Capability Composer’s crawl (test/helpers/workbench-compose-promotion.js)"
+      "description": "Every derive post the Orchestration tab’s rendered derive sheet makes during the Capability Composer’s observation tests (test/helpers/workbench-compose-promotion.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/composition-promotion/v4.json",
-      "description": "Every composition case the Capability Composer crawl promotes by reference (test/helpers/workbench-compose-promotion.js)"
+      "description": "Every composition case the Capability Composer observation tests promote by reference (test/helpers/workbench-compose-promotion.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/compose-orchestration/v8.json",
-      "description": "Every composition case of test/fixtures/composition-promotion-cases, through the foundation’s Ring 0 (the run’s calls, the derivation by reference, the DSL, the read migration and the trees placed, each measured independently: test/helpers/compose-orchestration.js) and through its screens (the compose crawl’s rendered pages and forms: test/helpers/workbench-compose-promotion.js)"
+      "description": "Every composition case of test/fixtures/composition-promotion-cases, through the foundation’s Ring 0 (the run’s calls, the derivation by reference, the DSL, the read migration and the trees placed, each measured independently: test/helpers/compose-orchestration.js) and through its screens (the compose observation tests’ rendered pages and forms: test/helpers/workbench-compose-promotion.js)"
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/flight-foundation/v1.json",
-      "description": "The shared crawl composes every flight foundation case with the pure composer and measures it independently (test/helpers/flight-foundation.js)."
-    },
-    {
-      "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v3.json",
-      "description": "Each teaching figure's spatial view data (data-sp-view): measured by the learning crawl (test/helpers/workbench-learning.js) on every page that draws a figure"
-    },
-    {
-      "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json",
-      "description": "Each Learning Studio page's spatial catalog (data-sp-catalog): measured by the learning crawl (test/helpers/workbench-learning.js) on every page that draws a figure"
+      "description": "The shared observation tests compose every flight foundation case with the pure composer and measures it independently (test/helpers/flight-foundation.js)."
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/compose/spatial/v2.json",
-      "description": "Each Spatial composer page's view data (data-ee-view): the cards with their circuits, the bindings, the run's calls as links and its flow, the layout and the selection; measured by the compose crawl (test/helpers/workbench-admin.js) on every composition page drawn with ?view=spatial"
+      "description": "Each Spatial composer page's view data (data-ee-view): the cards with their circuits, the bindings, the run's calls as links and its flow, the layout and the selection; measured by the compose observation tests (test/helpers/workbench-admin.js) on every composition page drawn with ?view=spatial"
     },
     {
       "schema": "https://www.sidefx.io/contracts/workbench/compose/spatial-catalog/v4.json",
-      "description": "Each Spatial composer page's catalog (data-ee-catalog): the scene's system, the estate's settings and only the kinds the page draws; measured by the compose crawl (test/helpers/workbench-admin.js) on every composition page drawn with ?view=spatial"
+      "description": "Each Spatial composer page's catalog (data-ee-catalog): the scene's system, the estate's settings and only the kinds the page draws; measured by the compose observation tests (test/helpers/workbench-admin.js) on every composition page drawn with ?view=spatial"
     }
   ],
   "dispatches": [

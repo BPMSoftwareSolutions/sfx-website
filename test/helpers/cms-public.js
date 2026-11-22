@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Public CMS pages for the crawls: every kind of page public delivery renders (listings, search and topic
+ * Public CMS pages for the observation tests: every kind of page public delivery renders (listings, search and topic
  * states, articles, videos, empty states), seeded into the content store from the contracts' own
  * `examples` (exampleOf). Only ids, slugs and statuses are set here: what a state IS comes from the
  * contracts, and what each output must look like is decided by the observed contracts.
@@ -119,7 +119,7 @@ export async function renderCmsPublicPages({ t, grab, bootReal }) {
 }
 
 /**
- * Public CMS observations for the contract crawl (test/helpers/observe.js), on the crawl's own app so page
+ * Public CMS observations for the contract observation tests (test/helpers/observe.js), on the observation tests' own app so page
  * contexts and logs are recorded too: page contexts of every listing and article state (page-context),
  * the queries the rendered links carry (query/articles), the article JSON-LD (observed/article-jsonld),
  * the articles feed (observed/articles-feed, proven to be what the endpoint serves) and media responses

@@ -7,7 +7,7 @@
  * turn's progress revision or observation state changes, fetching this page again and swapping in that turn's
  * running card as the server rendered it: docs/gcp-integration-plan.md GD9); Check now as an immediate poll; the
  * review panel's tablist keys, Esc and the phone sheet; the front door's draft in the new-objective composer;
- * Enter to send; the Learning Studio's teaching diagrams' animation pausing with their stop control and Reveal flow. No markup is built from strings and no style is inline: classes and CSSOM custom properties only
+ * Enter to send. No markup is built from strings and no style is inline: classes and CSSOM custom properties only
  * (CSP). Every selector is a literal, so the hooks the test suite extracts are all the hooks there are:
  * contracts/ui/workbench-hooks.json declares exactly those.
  */
@@ -718,65 +718,6 @@
       else form.submit();
     });
   }
-
-  /* ------------------------------------------ the studio's teaching diagrams */
-  // A diagram's stop control (public/css/workbench-learning.css hides the motion when it is checked, and one flow shows at a
-  // time without a script): here the animation's clock pauses too, so the flow resumes where it stopped, and it pauses
-  // while its Reveal flow is closed. Picking another flow starts its path from the beginning. A device that asks for less
-  // motion starts with it stopped.
-  var motion = function (box) {
-    var figure = box.closest('.dg-figure');
-    var svg = figure && figure.querySelector('svg.dg');
-    if (!svg || !svg.pauseAnimations) return;
-    var preference = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    if (preference && preference.matches) box.checked = true;
-    var sync = function () {
-      var disclosure = box.closest('[data-flow-reveal]');
-      if (box.checked || (preference && preference.matches) || (disclosure && !disclosure.open)) svg.pauseAnimations();
-      else svg.unpauseAnimations();
-    };
-    list(figure.querySelectorAll('.dg-pick-input')).forEach(function (pick) { pick.addEventListener('change', function () { svg.setCurrentTime(0); }); });
-    box.addEventListener('change', sync);
-    doc.addEventListener('toggle', function (e) { if (e.target && e.target.contains && e.target.contains(figure)) sync(); }, true);
-    if (preference) preference.addEventListener('change', sync);
-    sync();
-  };
-  list(doc.querySelectorAll('[data-dg-motion]')).forEach(motion);
-  // Beside every Reveal code a Reveal flow of its own (DIAGRAMS.md §6): the first time one opens it draws its figure, a copy of
-  // the page's drawing of its diagram (a template) with ids of its own, showing only the path its code takes and marking the
-  // edges that code carries out. Any two can be open side by side. Without a script it reads its path as text, marked the same.
-  doc.addEventListener('toggle', function (e) {
-    var reveal = e.target;
-    if (!reveal || !reveal.open || !reveal.matches || !reveal.matches('[data-dg-template]') || reveal.querySelector('.dg-figure')) return;
-    var template = doc.getElementById(reveal.getAttribute('data-dg-template'));
-    var path = reveal.querySelector('.dg-reveal-path');
-    if (!template || !path) return;
-    var figure = template.content.cloneNode(true).querySelector('.dg-figure');
-    if (!figure) return;
-    // The copy's ids become its own: every attribute that names the template's prefix (an id, a reference to one, a radio group,
-    // the Spatial view's data) names the Reveal flow's instead.
-    var from = template.getAttribute('data-dg-prefix');
-    var to = reveal.getAttribute('data-dg-prefix');
-    [figure].concat(list(figure.querySelectorAll('*'))).forEach(function (el) {
-      list(el.attributes).forEach(function (a) { if (a.value.indexOf(from) >= 0) el.setAttribute(a.name, a.value.split(from).join(to)); });
-    });
-    figure.setAttribute('data-section', reveal.getAttribute('data-section'));
-    var flow = reveal.getAttribute('data-dg-flow');
-    list(figure.querySelectorAll('.dg-pick-input')).forEach(function (pick) { pick.checked = pick.value === flow; });
-    // Only this path's steps stay in the figure's text version: its other flows are not this code's.
-    list(figure.querySelectorAll('ol.dg-steps')).forEach(function (ol) {
-      if (ol.getAttribute('data-flow') === flow) return;
-      var name = ol.previousElementSibling;
-      if (name && name.matches('.dg-flow-name')) name.remove();
-      ol.remove();
-    });
-    var marked = (reveal.getAttribute('data-dg-focus') || '').split(' ');
-    list(figure.querySelectorAll('[data-edge]')).forEach(function (edge) { if (marked.indexOf(edge.getAttribute('data-edge')) >= 0) edge.setAttribute('data-dg-marked', ''); });
-    path.parentNode.insertBefore(figure, path.nextSibling);
-    list(figure.querySelectorAll('[data-dg-motion]')).forEach(motion);
-    // The Spatial view (public/js/workbench-spatial.js) takes the new figure as its own.
-    figure.dispatchEvent(new CustomEvent('dg-figure', { bubbles: true }));
-  }, true);
 
   /* -------------------------------------------------------------- live runs */
   function duration(seconds) {

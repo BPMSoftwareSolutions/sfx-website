@@ -35,18 +35,34 @@ export function sceneOf(L, X, time, catalog, artwork) {
   const printed = (/** @type {string} */ words) => ({ ground: ink.ground, lines: [{ text: words, height: 0.6, color: ink.ink }] });
   const at = (/** @type {number[]} */ b) => [Number(((b[0] + b[2] / 2 - X.W / 2) / unit).toFixed(3)), 0, Number(((b[1] + b[3] / 2 - X.H / 2) / unit).toFixed(3))];
   const roles = new Map(X.things.map((/** @type {any} */ t) => [t.id, t.role]));
+  // A part off the picked trace dims, as on the Flat drawing: playing every trace at once (a sheet), a part on none stands dimmed; one trace at a time,
+  // a part names the traces it lies on and dims while another plays.
+  // With one trace there is no choice to make: a part off it stands dimmed.
+  const choice = time.scene.choices[0]?.options.length > 1 ? time.scene.choices[0].id : undefined, only = X.flows.length === 1 ? X.flows[0].id : undefined;
+  const offTrace = (/** @type {any} */ t) => (!t.on ? {} : X.together ? (t.on.length ? {} : { dim: X.look.dim })
+    : choice ? { dim: X.look.dim, trace: { choice, options: t.on } } : only && !t.on.includes(only) ? { dim: X.look.dim } : {});
+  // What a card says of its thing besides its kind and links: the group it stands in, its note and the traces it lies on, in the Learning Studio's words.
+  const S = L.words.spatial, things2 = new Map(X.things.map((/** @type {any} */ t) => [t.id, t]));
+  const groupOf = (/** @type {string} */ id) => X.spec?.groups.find((/** @type {any} */ g) => g.nodes.includes(id));
+  const factsOf = (/** @type {any} */ t) => {
+    const g = groupOf(t.id), notes = (X.notes.get(t.id) ?? []).map((/** @type {string} */ n) => things2.get(n)?.label).filter(Boolean), on = X.flows.filter((/** @type {any} */ f) => t.on?.includes(f.id));
+    const facts = [...(g ? [{ label: S.inside, text: [g.label, g.detail].filter(Boolean).join(' ') }] : []), ...(notes.length ? [{ label: S.note, text: notes.join(' ') }] : []),
+      ...(X.flows.length > 1 && on.length ? [{ label: S.onFlows, text: on.map((/** @type {any} */ f) => f.label).join(', ') }] : [])];
+    return facts.length ? { facts } : {};
+  };
   /** @type {any[]} */
   const things = [{ id: 'floor', object: P.floor, at: [0, 0, 0], ground: true }];
   for (const t of X.things) {
     if (t.role === 'canvas' || t.role === 'header' || t.role === 'label') continue;
     const words = t.label ?? t.lines?.join(' ');
     if (t.role === 'group') things.push({ id: t.id, object: P.frame, at: at(t.box), scale: [Number((t.box[2] / unit).toFixed(3)), 1, Number((t.box[3] / unit).toFixed(3))], ground: true, ...(words ? { label: words } : {}) });
-    else if (t.role === 'note') things.push({ id: t.id, object: P.note, at: at(t.box), ...(words ? { faces: { [P.noteFace]: printed(words) } } : {}), ...(X.together && t.on && !t.on.length ? { dim: X.look.dim } : {}) });
-    else things.push({ id: t.id, object: objectOf(t), at: at(t.box), ...(words ? { label: words } : {}), ...(X.together && t.on && !t.on.length ? { dim: X.look.dim } : {}) });
+    else if (t.role === 'note') things.push({ id: t.id, object: P.note, at: at(t.box), ...(words ? { faces: { [P.noteFace]: printed(words) } } : {}), ...offTrace(t) });
+    else things.push({ id: t.id, object: objectOf(t), at: at(t.box), ...(words ? { label: words } : {}), ...offTrace(t), ...(t.role === 'node' ? factsOf(t) : {}) });
   }
   const kept = new Set(things.map((t) => t.id));
   const labelOf = (/** @type {string} */ lid) => X.things.find((/** @type {any} */ t) => t.id === X.labels.get(lid))?.label;
-  const links = X.links.filter((/** @type {any} */ l) => kept.has(l.from) && kept.has(l.to)).map((/** @type {any} */ l) => ({ id: l.id, from: l.from, to: l.to, ...(labelOf(l.id) ? { label: labelOf(l.id) } : {}) }));
+  // A link a piece of code carries out (a Reveal flow's marked edge) is drawn in the focus style.
+  const links = X.links.filter((/** @type {any} */ l) => kept.has(l.from) && kept.has(l.to)).map((/** @type {any} */ l) => ({ id: l.id, from: l.from, to: l.to, ...(labelOf(l.id) ? { label: labelOf(l.id) } : {}), ...(l.marks?.includes('focus') ? { mark: 'focus' } : {}) }));
   const traceAt = (/** @type {number} */ s) => time.options.find((/** @type {any} */ o) => s >= o.from && s < o.to)?.label ?? X.title;
   const typeOf = (/** @type {string} */ id) => things.find((t) => t.id === id)?.object;
   /** @type {any[]} */
@@ -55,7 +71,8 @@ export function sceneOf(L, X, time, catalog, artwork) {
     const start = Number(Math.max(0, x.start - shift).toFixed(4));
     // Words printed on a note stand printed on its sign (a sheet's panel says its steps there), a caption still where they are said.
     if (x.print !== undefined) {
-      if (kept.has(x.print) && roles.get(x.print) === 'note') tracks.push({ print: x.print, face: P.noteFace, start, show: printed(x.show), ...(x.said ? { said: true } : {}) });
+      // A sign says the step in brief, its ends; the whole step is the Flat panel's caption.
+      if (kept.has(x.print) && roles.get(x.print) === 'note') tracks.push({ print: x.print, face: P.noteFace, start, show: printed(x.brief ?? x.show), ...(x.said ? { said: true } : {}) });
       continue;
     }
     if (x.fade !== undefined || x.move !== undefined || x.go !== undefined) continue;

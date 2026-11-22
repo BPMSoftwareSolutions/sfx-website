@@ -1,5 +1,5 @@
 // @ts-check
-/** The flight foundation concern of the shared crawl (contracts/observed/flight-foundation v1): every case in
+/** The flight foundation concern of the shared observation tests (contracts/observed/flight-foundation v1): every case in
  * test/fixtures/flight-missions is composed by the pure composer and measured here with an independent canonicalization
  * (./authoring-measure.js), never by restating a schema rule. Cases are data; the same observations evaluate every case. */
 import crypto from 'node:crypto';

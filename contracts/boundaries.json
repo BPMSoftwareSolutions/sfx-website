@@ -5,7 +5,7 @@
       "id": "sfx-api-foundation",
       "from": "server",
       "to": "sfx-api",
-      "carries": "The established transport surface, independent of estate domains: configured operations, optional operations allowed by policy schemas, and operations exercised by the contract crawl.",
+      "carries": "The established transport surface, independent of estate domains: configured operations, optional operations allowed by policy schemas, and operations exercised by the contract observation tests.",
       "contracts": [
         {
           "schema": "https://www.sidefx.io/contracts/architecture/sfx-api-boundary/v1.json",
@@ -52,13 +52,13 @@
       "carries": "The Learning Studio's pages under its project: declared content, a lesson's tabs, GET-form feedback, course source drawn only when its bytes match its digest, investigations, code tooltips and teaching diagrams. Nothing kept or graded.",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v10.json",
+          "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v11.json",
           "enforcedBy": [
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/observed/learning-reveal-flows/v1.json",
+          "schema": "https://www.sidefx.io/contracts/observed/learning-reveal-flows/v2.json",
           "enforcedBy": [
             "observed"
           ]
@@ -110,7 +110,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/infographic/v1.json",
+          "schema": "https://www.sidefx.io/contracts/policy/infographic/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -128,7 +128,6 @@
         {
           "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v3.json",
           "enforcedBy": [
-            "observed",
             "runtime-validator"
           ]
         },
@@ -139,13 +138,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-catalog/v3.json",
-          "enforcedBy": [
-            "observed"
-          ]
-        },
-        {
-          "schema": "https://www.sidefx.io/contracts/content/scene/v1.json",
+          "schema": "https://www.sidefx.io/contracts/content/scene/v2.json",
           "enforcedBy": [
             "runtime-validator"
           ]
@@ -488,14 +481,14 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/query/workbench-learning/v5.json",
+          "schema": "https://www.sidefx.io/contracts/query/workbench-learning/v6.json",
           "enforcedBy": [
             "runtime-validator",
             "observed"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/query/scene-builder/v1.json",
+          "schema": "https://www.sidefx.io/contracts/query/scene-builder/v2.json",
           "enforcedBy": [
             "runtime-validator"
           ]
@@ -529,7 +522,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v45.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v46.json",
           "enforcedBy": [
             "observed"
           ]
@@ -1588,7 +1581,7 @@
       "carries": "The classes and DOM hooks shared by server-rendered markup, stylesheets and client scripts",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+          "schema": "https://www.sidefx.io/contracts/ui/hooks/v10.json",
           "enforcedBy": [
             "manifest-source",
             "editor-bundle"

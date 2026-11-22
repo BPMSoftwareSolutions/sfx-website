@@ -42,7 +42,7 @@ function flatten(headers) {
  * @param {import('node:test').TestContext} t
  * @returns {Promise<ObservedResponse[]>}
  */
-export async function crawlResponses(t) {
+export async function observeResponses(t) {
   /** @type {ObservedResponse[]} */
   const out = [];
   const modes = [

@@ -1,9 +1,9 @@
 // @ts-check
 /**
  * Observed contracts: every contract contracts/manifest.json lists under `observed` is checked against what
- * the running site actually emits (test/helpers/observe.js crawls every route, form state, admin view,
+ * the running site actually emits (test/helpers/observe.js requests every route, form state, admin view,
  * export, feed, health probe, store, log line and response class). Generic: no shape is restated here. The
- * schemas are the assertions, and a contract the crawl never observed fails, so an `observed` enforcement
+ * schemas are the assertions, and a contract the observation run never observed fails, so an `observed` enforcement
  * claim in contracts/boundaries.json can't be empty.
  */
 import test from 'node:test';
@@ -21,7 +21,7 @@ test('every observed contract holds for everything the running site emits', asyn
   for (const { schema } of manifest.observed) {
     await t.test(schema, () => {
       const observations = seen.get(schema) ?? [];
-      assert.ok(observations.length > 0, `${schema}: the crawl observed nothing it governs`);
+      assert.ok(observations.length > 0, `${schema}: the observation run observed nothing it governs`);
       const failures = [];
       for (const { label, value } of observations) {
         try {

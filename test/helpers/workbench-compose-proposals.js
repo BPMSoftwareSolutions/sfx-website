@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * OV3's proposals in the crawls (docs/capability-composer-plan.md CB2, CC9, CC2, CC3, CC6; screens 22 to 24, 26): the
+ * OV3's proposals in the observation tests (docs/capability-composer-plan.md CB2, CC9, CC2, CC3, CC6; screens 22 to 24, 26): the
  * proposals track's file, called by ./workbench-compose.js driveCompose after the ask track. Each proposal is OV3's
  * answer to an ask in the story composition's own conversation, asked, approved and followed through the panel's
  * rendered forms, the fake run answering with the proposal as its reply (planRuns reply), or once as the final capability's

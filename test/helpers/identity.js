@@ -1,12 +1,12 @@
 // @ts-check
 /**
- * Admin identity in the crawls (docs/sfx-api-integration-plan.md, Phase 1): the sign-in, sign-out and
+ * Admin identity in the observation tests (docs/sfx-api-integration-plan.md, Phase 1): the sign-in, sign-out and
  * break-glass flows against the fake API (sfx-api-fake.js), with SFX_API_ORIGIN and SESSION_KEY set.
  *
  *   renderIdentityPages  every page state they render (the sign-in page and each disposition, the editor and
  *                        lead pages with a signed-in viewer, the gate's refusals), for G2 and the
  *                        rendered-classes contract via real-app.js
- *   observeIdentity      for the contract crawl (observe.js): the page contexts of those views, every sign-in
+ *   observeIdentity      for the contract observation tests (observe.js): the page contexts of those views, every sign-in
  *                        and sign-out post (identity/input/*), the return-path query (query/signin), every
  *                        sealed session the server issues, unsealed with the test key (identity/session), and
  *                        every log line they write
@@ -316,6 +316,6 @@ export async function observeIdentity({ t, add }) {
   add('query/signin.schema.json', 'hostile return and notice', readQuery(/** @type {any} */ (querySchemas).signin, /** @type {any} */ (queryValidators).signin, new URLSearchParams({ return: '//elsewhere.example/admin', notice: '<script>' })));
 
   for (const { key, ctx } of seen) add('page-context.schema.json', `identity: ctx for view "${key}" at ${ctx.path}`, ctx);
-  assert.ok(seen.some((s) => s.key === 'admin-sign-in'), 'the crawl rendered the sign-in view');
+  assert.ok(seen.some((s) => s.key === 'admin-sign-in'), 'the observation run rendered the sign-in view');
   app.logs().forEach((record, i) => add('observed/log-record.schema.json', `identity log line ${i + 1} ("${record.msg}")`, record));
 }

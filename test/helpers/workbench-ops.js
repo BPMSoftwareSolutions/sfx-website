@@ -1,13 +1,13 @@
 // @ts-check
 /**
- * The incident operations in the crawls (docs/incident-operations-plan.md section 10): every page, poll, post and kept
+ * The incident operations in the observation tests (docs/incident-operations-plan.md section 10): every page, poll, post and kept
  * document of the network's Service levels, Incidents, Rehearsals and Runs tabs, one signal, one incident, one rehearsal
  * and one run, and the person's advisory on their own turn, driven through HTTP against the fake API with SideFX sign-in
- * enabled. The foundation's file, wired into both crawls:
+ * enabled. The foundation's file, wired into both observation runs:
  *
  *   renderWorkbenchOperationsPages  every page state, through the real app, for G2 and the rendered-classes contract
  *                                   (real-app.js)
- *   observeWorkbenchOperations      for the contract crawl (observe.js): the page contexts (page-context v15), every post
+ *   observeWorkbenchOperations      for the contract observation tests (observe.js): the page contexts (page-context v15), every post
  *                                   the pages' forms make, the workbench query on every redirect and link, every state
  *                                   answer (workbench/incident-state), every kept query outcome (workbench/query-capture)
  *                                   and run account and every stored conversation, every run read's answer the fake gave,
@@ -19,7 +19,7 @@
  * session (break-glass), SideFX sign-in off, and the owner on the shipped workbench policy (no action declared).
  *
  * The business surfaces render kept outcomes of approved estate query runs (workbench/query-capture; the boundary
- * correction of 2026-11-14): no query capability is declared, so no approved run keeps one, and the crawl seeds them in
+ * correction of 2026-11-14): no query capability is declared, so no approved run keeps one, and the observation run seeds them in
  * the store (capture) from the capture contract's own examples, whose records are the estate record contracts' examples.
  * No fake Host operation serves any of them; the person's advisory rides in the run's own events (the fake's carries).
  *
@@ -31,7 +31,7 @@
  *   ./workbench-ops-views.js     the three primitives' fixtures and the Views tab's kept-record preview (IN3)
  *   ./workbench-ops-person.js    the advisory on the person's own turn: running, delivered late, ended undelivered (14 to 16)
  *
- * The crawls assert X2 (nothing on these pages, polls or posts admits a run but an approval), X7 and W6.
+ * The observation tests assert X2 (nothing on these pages, polls or posts admits a run but an approval), X7 and W6.
  */
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -54,11 +54,11 @@ import { driveRuns } from './workbench-ops-runs.js';
 import { driveHealth } from './workbench-ops-health.js';
 import { driveIncident } from './workbench-ops-incident.js';
 import { driveViews } from './workbench-ops-views.js';
-import { admissionContract, crawlWorkbenchPolicy, drivePerson } from './workbench-ops-person.js';
+import { admissionContract, observationWorkbenchPolicy, drivePerson } from './workbench-ops-person.js';
 
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 export const paths = workbenchPaths(endpoints.adminWorkbench);
-/** The crawl's clock (UTC mid-day, so the sidebar's date groups are stable). */
+/** The observation run's clock (UTC mid-day, so the sidebar's date groups are stable). */
 const START = Date.parse('2026-11-13T12:00:00.000Z');
 
 /** A contract's schema. @param {string} file */
@@ -67,7 +67,7 @@ export const schemaOf = (file) => /** @type {any} */ (contractValidator().getSch
 /** The owner's two retained runs the run contracts' examples hold (docs/incident-operations-plan.md 7.8). */
 export const HELD_RUNS = Object.freeze(schemaOf('workbench/run-account.schema.json').examples.map((/** @type {any} */ e) => e.runId));
 
-/** The run reads' contracts, whose answers the crawl observes (the run pages and the turns make them). */
+/** The run reads' contracts, whose answers the observation run observes (the run pages and the turns make them). */
 const OBSERVED_ANSWERS = new Set(['run', 'output', 'retained', 'events', 'refusal'].map((n) => `external/sfx-api/${n}.schema.json`));
 
 /** The capture contract's examples of a surface (workbench/query-capture). @param {string} surface */
@@ -105,7 +105,7 @@ export const capturesOf = (surface) => schemaOf('workbench/query-capture.schema.
  * }} OperationsDrive
  *   pb: the pilot (workbench only). glass: break-glass (every role, no SideFX session). off: SideFX sign-in off. shipped:
  *   the owner on the shipped workbench policy. state: GET an incident's state answer as JSON (observed against
- *   workbench/incident-state). seed: put a document in the store as it is (a state the crawl can't reach through the
+ *   workbench/incident-state). seed: put a document in the store as it is (a state the observation run can't reach through the
  *   pages). capture: keep a query outcome in the owner's store as an approved run's would be kept (create-only, the next
  *   sequence of its surface and subject; by default the owner's own run): no query capability is declared, so this is the
  *   only way a capture exists. approved: count an admission an approval made (X2).
@@ -134,10 +134,10 @@ export async function driveOperations({ t, boot, bootOpts, views, fetchFor, onPo
   const ownerOperations = { ...testPolicy().operations, readRunEvents: { ...testPolicy().operations.readRunEvents, maxDecodedBytes: sfxApiPolicy.operations.readRunEvents.maxDecodedBytes } };
   // The owner's workbench policy declares the action approve-plan, as its contract pins it (the person track's A1; the
   // shipped file declares none, the U8 precedent).
-  const owner = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (['workbench', 'operations', 'views']), now: () => clock.t, boot: { ...bootOpts, workbenchPolicy: crawlWorkbenchPolicy() }, policy: { operations: ownerOperations } });
+  const owner = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (['workbench', 'operations', 'views']), now: () => clock.t, boot: { ...bootOpts, workbenchPolicy: observationWorkbenchPolicy() }, policy: { operations: ownerOperations } });
   for (const runId of HELD_RUNS) owner.fake.holdRun(owner.principalId, runId);
   // The pilot's policy declares the actions too, so a workbench-only viewer meets their role check (RI3, the person track).
-  const pilot = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: { ...bootOpts, workbenchPolicy: crawlWorkbenchPolicy() } });
+  const pilot = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (['workbench']), now: () => clock.t, boot: { ...bootOpts, workbenchPolicy: observationWorkbenchPolicy() } });
   const shippedApp = await bootIdentity(t, boot, { env, roles: /** @type {any} */ (['workbench', 'operations', 'views']), now: () => clock.t, boot: bootOpts });
   /** @param {{app: any}} who */
   const signedIn = async (who) => {
@@ -258,7 +258,7 @@ export async function driveOperations({ t, boot, bootOpts, views, fetchFor, onPo
   // ------------------------------------------------- each track's states
   // Shared edit (views track): another signed-in viewer with the roles a track needs, on an app of its own (the Views
   // tab's kept-record preview needs an editor without operations: V8 as plan 4.5 restates it, RI11). Its app's logs and
-  // its fake's answers join the crawl's, and its fake must admit nothing (X2).
+  // its fake's answers join the observation tests', and its fake must admit nothing (X2).
   const extra = { apps: /** @type {any[]} */ ([]), fakes: /** @type {import('./sfx-api-fake.js').FakeSfxApi[]} */ ([]) };
   /** @param {string[]} roles */
   const bootViewer = async (roles) => {
@@ -301,7 +301,7 @@ export async function observeWorkbenchOperations({ t, add }) {
   /** @type {{key: string, ctx: any}[]} */
   const seen = [];
   const views = composeViews((key, ctx) => seen.push({ key, ctx }));
-  /** Every distinct stored document of each collection during the crawl. @type {Record<string, Map<string, any>>} */
+  /** Every distinct stored document of each collection during the observation run. @type {Record<string, Map<string, any>>} */
   // evaluations: the health track's kept evaluations (shared edit), observed against workbench/evaluation.
   const kept = { captures: new Map(), 'run-accounts': new Map(), workbench: new Map(), evaluations: new Map(), 'retained-outcomes': new Map() };
   /** @param {string} label @param {string} location */
@@ -358,6 +358,6 @@ export async function observeWorkbenchOperations({ t, add }) {
   const accepted = fakes.flatMap((fake) => fake.answers.filter((a) => answerContract(a) === 'external/sfx-api/output.schema.json' && outputContract?.(a.body) && storedTurns.some((doc) => doc.turns.some((/** @type {any} */ turn) => turn.runId === /** @type {any} */ (a.body).runId))));
   for (const { label, value } of continuityOf({ answers: accepted, declarations: fakes.flatMap(fake => fake.answers.filter(answer => answerContract(answer) === 'external/sfx-api/details.schema.json').map(answer => answer.body)), stored: storedTurns, retained: retainedOutcomes, seen })) add('observed/consumer-outcome-continuity.schema.json', `workbench operations: ${label}`, value);
   const keys = new Set(seen.map((s) => s.key));
-  for (const key of ['workbench-network-service-levels', 'workbench-network-signal', 'workbench-network-incidents', 'workbench-network-incident', 'workbench-network-rehearsals', 'workbench-network-rehearsal', 'workbench-network-runs', 'workbench-network-run']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
+  for (const key of ['workbench-network-service-levels', 'workbench-network-signal', 'workbench-network-incidents', 'workbench-network-incident', 'workbench-network-rehearsals', 'workbench-network-rehearsal', 'workbench-network-runs', 'workbench-network-run']) assert.ok(keys.has(key), `the observation run rendered ${key}`);
   for (const { key, ctx } of seen) add('page-context.schema.json', `workbench operations: ctx for view "${key}" at ${ctx.path}`, ctx);
 }

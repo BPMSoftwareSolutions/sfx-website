@@ -27,7 +27,7 @@ import { createSealer } from '../../src/lib/seal.js';
 import { EDITOR } from '../helpers/sfx-api.js';
 import { BREAK_GLASS_PASSWORD, FOREIGN_KEY, bootIdentity, breakGlassAuth, sealedValue, sessionCookie, signIn, signOutToken, unsealCookie } from '../helpers/identity.js';
 import { capturesOf, driveOperations, schemaOf } from '../helpers/workbench-ops.js';
-import { crawlWorkbenchPolicy } from '../helpers/workbench-ops-person.js';
+import { observationWorkbenchPolicy } from '../helpers/workbench-ops-person.js';
 import { composeViews } from '../helpers/workbench-compose.js';
 
 const formPages = pages.filter((p) => p.form);
@@ -269,7 +269,7 @@ test('G7: failures never leak: error pages and readiness hide details, and logs 
 
   // Incident operations (docs/incident-operations-plan.md section 10, approved 2026-11-14 with the plan; RI16; rewritten
   // with the boundary correction of 2026-11-14): a signal's payload, a communication's text and an advisory never reach a
-  // log or a URL, through the operations crawl's whole drive (every page, section, poll and post of the incident
+  // log or a URL, through the operations observation tests' whole drive (every page, section, poll and post of the incident
   // operations over kept query outcomes, and the person's advisory, carried in their own run's events, in every state).
   /** Every URL a viewer of the drive asked for or was sent to. @type {string[]} */
   const operationsUrls = [];
@@ -394,9 +394,9 @@ test('G3 (identity sign-in): forged identity posts write no session, failures sh
 
 // Extension of G3 to the workbench (docs/workbench-plan.md section 10): PENDING OWNER APPROVAL.
 test('G3 (workbench): a cross-origin, cross-site, origin-less, tokenless, forged or other viewer\'s workbench post stores nothing and admits nothing', async (t) => {
-  // The viewer also holds `operations`, and the app runs the operations crawl's workbench policy (approve-plan declared),
+  // The viewer also holds `operations`, and the app runs the operations observation tests' workbench policy (approve-plan declared),
   // for the incident operations' posts below.
-  const { app, fake, principalId } = await bootIdentity(t, startApp, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: ['workbench', 'operations'], boot: { workbenchPolicy: crawlWorkbenchPolicy() } });
+  const { app, fake, principalId } = await bootIdentity(t, startApp, { env: { ADMIN_PASSWORD: BREAK_GLASS_PASSWORD }, roles: ['workbench', 'operations'], boot: { workbenchPolicy: observationWorkbenchPolicy() } });
   const own = { Cookie: /** @type {string} */ ((await signIn(app)).cookie) };
   const wb = workbenchPaths(endpoints.adminWorkbench);
   /** A contract's first example. @param {string} file */

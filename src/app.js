@@ -142,7 +142,7 @@ const READING_CITATIONS = new Map(
 );
 
 /**
- * Every estate reading kind a content value cites (also the crawls' and guards' source for which pages cite one).
+ * Every estate reading kind a content value cites (also the observation tests' and guards' source for which pages cite one).
  * @param {unknown} value @param {Set<string>} [out]
  * @returns {Set<string>}
  */
@@ -187,7 +187,7 @@ export const NOTICES = messages.notices;
  *   estateDatabase: tests only, a stand-in for the estate's own database (src/server/workbench/estate-database.js)
  *   estateAuthoring: tests only, a stand-in for the consumer's own authoring (src/server/workbench/estate-authoring.js)
  *   learningSources: tests only, retained course source objects by digest (content/workbench-learning-sources), so a
- *   crawl sees a held or a missing file drawn as one
+ *   observation run sees a held or a missing file drawn as one
  */
 export function createApp(opts) {
   const { config, store, content, logger } = opts;
@@ -436,7 +436,7 @@ export function createApp(opts) {
     declareCopy,
     learningCopy,
     learningCatalog,
-    // The course source the image retains (content/workbench-learning-sources); a crawl may hand in other objects to
+    // The course source the image retains (content/workbench-learning-sources); an observation run may hand in other objects to
     // see a held or a missing file drawn as one.
     learningSources: opts.learningSources ?? learningSources,
     learningSourcePolicy,

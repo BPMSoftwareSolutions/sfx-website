@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The observation crawl behind test/contracts/observed.test.js. It boots the real app (real views, real
+ * The observation tests behind test/contracts/observed.test.js. It boots the real app (real views, real
  * /public), drives every kind of output the site produces, and returns, keyed by contract $id, every value
  * it saw for each observed contract in contracts/manifest.json.
  *
@@ -36,7 +36,7 @@ import { DEV_KEY, fakeTableServer } from './table-fake.js';
 import { HOOK_FILES, assertClientHooks, renderedHookTargets } from './markup.js';
 import { worldMarkupExample } from './learning-world.js';
 import { ADMIN_PASSWORD, PUBLIC_DIR, decodeEntities, formToken, renderAllPages } from './real-app.js';
-import { crawlResponses } from './responses.js';
+import { observeResponses } from './responses.js';
 import { observeCmsStorage } from './cms-storage.js';
 import { observeCmsPublic } from './cms-public.js';
 import { observeCmsAdmin } from './cms-admin.js';
@@ -76,7 +76,7 @@ function recordingViews() {
       default: (ctx) => {
         if (failNext && key !== 'error') {
           failNext = false;
-          throw new Error('simulated view failure (observation crawl)');
+          throw new Error('simulated view failure (observation tests)');
         }
         seen.push({ key, ctx });
         return mod.default(ctx);
@@ -231,16 +231,16 @@ export async function observeSite(t) {
   const droppedLog = app.logs().find((r) => r.msg === 'request headers dropped by contract');
   assert.deepEqual(new Set(droppedLog?.headers ?? []), new Set(Object.keys(violating)), 'the edge removes every header that violates contracts/request/headers.schema.json');
 
-  // What the views received, what was stored, and what was logged. The crawl must have reached every view.
+  // What the views received, what was stored, and what was logged. The observation run must have reached every view.
   const viewed = new Set(views.seen.map((s) => s.key));
   const missing = [...new Set([...pages.map((p) => p.key), 'admin', 'not-found', 'error'])].filter((k) => !viewed.has(k));
-  assert.deepEqual(missing, [], 'the observation crawl rendered every view');
+  assert.deepEqual(missing, [], 'the observation tests rendered every view');
   for (const { key, ctx } of views.seen) {
     add('page-context.schema.json', `ctx for view "${key}" at ${ctx.path}`, ctx);
     if (ctx.form) add('form-state.schema.json', `ctx.form for view "${key}" at ${ctx.path}`, ctx.form);
   }
   for (const lead of await app.store.list()) add('lead.schema.json', `lead ${lead.id} saved by the form pipeline`, lead);
-  for (const [label, logs] of /** @type {const} */ ([['crawl', app.logs()], ['degraded', degraded.logs()]])) {
+  for (const [label, logs] of /** @type {const} */ ([['observation', app.logs()], ['degraded', degraded.logs()]])) {
     logs.forEach((record, i) => add('observed/log-record.schema.json', `${label} log line ${i + 1} ("${record.msg}")`, record));
   }
 
@@ -269,7 +269,7 @@ export async function observeSite(t) {
   // The Capability Composer (docs/capability-composer-plan.md section 10).
   const composed = await observeWorkbenchCompose({ t, add });
   // Compose orchestrations (docs/compose-orchestration-plan.md 7.2, 9): the foundation's Ring 0 over every derivation case,
-  // and each case's screens, driven through the compose crawl's rendered forms.
+  // and each case's screens, driven through the compose observation tests' rendered forms.
   observeComposeOrchestration(add, composed.orchestration);
   // The incident operations (docs/incident-operations-plan.md section 10): the foundation's driver and its five track files.
   await observeWorkbenchOperations({ t, add });
@@ -303,7 +303,7 @@ export async function observeSite(t) {
   add('observed/lead-check-report.schema.json', 'check-leads over valid, legacy, violating and corrupt records', await checkLeads(file));
 
   // Response headers of every response class, in every mode.
-  for (const o of await crawlResponses(t)) add('observed/response-headers.schema.json', o.label, { class: o.class, production: o.production, https: o.https, headers: o.headers });
+  for (const o of await observeResponses(t)) add('observed/response-headers.schema.json', o.label, { class: o.class, production: o.production, https: o.https, headers: o.headers });
 
   // Classes on every page the server can render, and the classes each client script adds. Each script must
   // use exactly the hooks its contracts/ui/ hooks file declares, and every selector it queries must match markup.

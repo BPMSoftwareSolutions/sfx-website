@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/observed/consumer-decision-cases/v1.json",
   "title": "Every delivered decision case is kept and shown as its case expects",
-  "description": "C05/C09/C11 (docs/consumer-stability-contract.md): every program decision case (test/fixtures/decision-cases/, workbench/decision-case) the program crawl delivers through the established transport, joined by the run that delivered it to what the consumer then did: whether the API recorded the run's admission through the established admission, every kept decision of that run (workbench/query-capture surface program) and whether it holds a decision record at the place its contract fixes (workbench/program-decision recordAt), and every claim any program board afterwards showed bound to that run. An issued decision is kept with its record and shown; a decision read that issued nothing is kept with none and shows no claim; an adverse answer (one that is not a decision read, whatever its fields say) is refused: not kept, and no claim is ever bound to it. The observer measures; this schema decides, from each case's own expectation.",
+  "description": "C05/C09/C11 (docs/consumer-stability-contract.md): every program decision case (test/fixtures/decision-cases/, workbench/decision-case) the program observation tests deliver through the established transport, joined by the run that delivered it to what the consumer then did: whether the API recorded the run's admission through the established admission, every kept decision of that run (workbench/query-capture surface program) and whether it holds a decision record at the place its contract fixes (workbench/program-decision recordAt), and every claim any program board afterwards showed bound to that run. An issued decision is kept with its record and shown; a decision read that issued nothing is kept with none and shows no claim; an adverse answer (one that is not a decision read, whatever its fields say) is refused: not kept, and no claim is ever bound to it. The observer measures; this schema decides, from each case's own expectation.",
   "$comment": "New 2026-11-14 (track PA, the inspection fix: the counterexample of an output holding only unrelated diagnostic fields is a case document, delivered like any other and refused). Generic: no case id, program, member or value is named here; adding a case is a JSON file. Observed in the program crawl (test/helpers/workbench-program.js); the claims bound to a delivered decision are each verified in place by observed/consumer-decision-delivery.",
   "type": "object",
   "additionalProperties": false,
@@ -73,7 +73,7 @@
           "board": {
             "type": "integer",
             "minimum": 1,
-            "$comment": "Which observed board (in crawl order)."
+            "$comment": "Which observed board (in observation order)."
           },
           "at": {
             "type": "string",

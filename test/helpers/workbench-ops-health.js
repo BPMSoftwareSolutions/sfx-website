@@ -1,9 +1,9 @@
 // @ts-check
 /**
- * The health track's crawl (docs/incident-operations-plan.md SL4, LR2, PG1; screens 1 to 3, 18 to 21), called by
+ * The health track's observation tests (docs/incident-operations-plan.md SL4, LR2, PG1; screens 1 to 3, 18 to 21), called by
  * ./workbench-ops.js driveOperations. Every state the health pages draw, through HTTP. The conditions and the rehearsals
  * are estate query capabilities' outcomes (read-service-conditions, list-rehearsals, read-rehearsal: U19, U20), kept as
- * captures of approved runs (workbench/query-capture); none is declared, so the crawl keeps them from the capture
+ * captures of approved runs (workbench/query-capture); none is declared, so the observation run keeps them from the capture
  * contract's examples (d.capture), and no fake Host operation serves any of them:
  *
  *   Service levels  each section with nothing kept (not declared, U20), then each kept outcome as the latest: a degraded

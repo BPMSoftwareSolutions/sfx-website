@@ -158,7 +158,7 @@
       "type": "array",
       "minItems": 2,
       "maxItems": 4,
-      "$comment": "The declared contracts the fake estate answers for the capabilities whose contracts the checks read: the first two cards the derivation places (the first is promoted as derived, docs/composition-lifecycle.md 2.3; the second leads the chain the crawl binds once the first is removed). Every other card is answered with a fixture contract of its own id.",
+      "$comment": "The declared contracts the fake estate answers for the capabilities whose contracts the checks read: the first two cards the derivation places (the first is promoted as derived, docs/composition-lifecycle.md 2.3; the second leads the chain the observation tests bind once the first is removed). Every other card is answered with a fixture contract of its own id.",
       "items": {
         "type": "object",
         "additionalProperties": false,

@@ -252,6 +252,7 @@
         "layout": "Layout",
         "layoutGo": "Show",
         "revealFlow": "Reveal flow",
+        "openFigure": "Open the figure",
         "flowsHeading": "Reveal flows, with a Layout",
         "flowsAbout": "Every Reveal flow offered here can be seen in any layout, picked from the Layout drop-down in its figure: one trace at a time in the studio's drawing, at night or on a ledger page, or every trace at once in windows or on whole diagrams. Trace, view and theme stay as they are when the layout changes.",
         "flowLayouts": "Layouts: {layouts}.",
@@ -332,10 +333,6 @@
     }
   },
   "layouts": {
-    "flows": [
-      "spring-module-04",
-      "case-who-depends"
-    ],
     "default": "studio",
     "list": [
       {

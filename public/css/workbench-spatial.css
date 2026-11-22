@@ -1,32 +1,25 @@
-/* The Learning Studio's Spatial view (designs/sidefx-learning-studio-spatial-v05; public/js/workbench-spatial.js): the Flat | Spatial switch, the
- * viewport (canvas, labels, camera buttons), the step bar, the inspector and the chips, in the Workbench's tokens and type scale. The server draws
- * every element; the script toggles the classes styled here (sp-on, sp-failed, sp-seen, sp-grabbing, sp-expanded, sp-wide, sp-holds, sp-locked,
- * is-selected, is-current, is-dim) and sets custom properties: --sp-x, --sp-y, --sp-z (a label's place), --sp-tint (a plate's and a leader's color,
- * from the catalog's palette), --sp-left, --sp-top, --sp-width, --sp-height, --sp-vh (Expand's layer) and --sp-hold (its parent's height). */
+/* The Spatial view of the business-world episode's figure (src/views/workbench/learning-world.js; public/js/learning-world-player.js): the Flat | Spatial
+ * switch, the viewport (canvas, name labels, camera buttons) and Expand, in the Workbench's tokens and type scale. The server draws every element; the
+ * script toggles the classes styled here (sp-on, sp-expanded, sp-wide, sp-holds, sp-locked) and sets custom properties: --sp-left, --sp-top, --sp-width,
+ * --sp-height, --sp-vh (Expand's layer) and --sp-hold (its parent's height). Every other teaching figure is the infographic layer's
+ * (public/css/workbench-infographic.css, public/css/workbench-scene.css). */
 
 .sp-switch { display: inline-flex; gap: 2px; margin-left: auto; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .sp-opt { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 8px; font-size: 12.5px; font-weight: 500; color: var(--muted); cursor: pointer; transition: color .15s var(--ease), background .15s var(--ease); }
 .sp-opt:hover { color: var(--text); }
 .sp-opt[aria-pressed="true"] { color: var(--text); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line-2); }
-.sp-failed .sp-opt[data-sp-mode="spatial"] { opacity: .45; }
-.dg-figure[data-section] { scroll-margin-top: 76px; }
-.sp-switch[hidden], .sp-labels [hidden], .sp-side [hidden] { display: none !important; }
+.sp-switch[hidden] { display: none !important; }
 
 /* Flat: everything Spatial adds is out of sight. */
-.sp-canvas, .sp-labels, .sp-tools, .sp-hint, .sp-stepbar, .sp-side, .sp-keys { display: none; }
+.sp-canvas, .sp-tools, .sp-hint { display: none; }
 .sp-hint-coarse { display: none; }
 [aria-pressed="true"] > .sp-when-off, [aria-pressed="false"] > .sp-when-on { display: none; }
 
 /* Spatial: the canvas and its labels fill the frame; the drawing stays in the page, unseen, for its clock. */
 .sp-on .dg-frame { position: relative; overflow: hidden; height: min(520px, 70vh); padding: 0; background: var(--bg); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
-.sp-on .dg-frame.sp-grabbing { cursor: grabbing; }
 .sp-on .sp-stage { position: absolute; inset: 0; overflow: hidden; }
 .sp-on .sp-stage > svg.dg { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; pointer-events: none; }
 .sp-on .sp-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-.sp-on .sp-labels { display: block; position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-.sp-on .sp-labels .sp-leaders { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
-.sp-leaders line { stroke: var(--sp-tint, var(--accent-light)); stroke-width: 1px; opacity: .6; }
-.sp-leaders circle { fill: var(--sp-tint, var(--accent-light)); r: 2px; opacity: .8; }
 
 /* An object's name above it, with its kind word under the name when it is selected. */
 .sp-pill {
@@ -36,47 +29,12 @@
 }
 .sp-pill-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .sp-pill-kind { display: none; font: 500 12px/1.2 var(--font); color: var(--muted); }
-.sp-pill.is-selected .sp-pill-kind { display: block; }
-.sp-pill.is-selected { border-color: var(--accent-light); background: var(--panel-2); }
-.sp-pill.is-current { border-color: var(--accent); }
-.sp-pill.is-dim { opacity: .6; }
 .sp-pill:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-/* A note under an object, and a labeled arc's words at its top. */
-.sp-tag { position: absolute; left: calc(var(--sp-x, 0) * 1px); top: calc(var(--sp-y, 0) * 1px); max-width: 190px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--raise); color: var(--text); font: 500 12px/1.3 var(--font); text-align: center; pointer-events: none; }
-.sp-note { transform: translate(-50%, 0); }
-.sp-edge-tag { transform: translate(-50%, -50%); white-space: nowrap; }
-/* A plate's name at its front-left corner, in its tint. */
-.sp-plate-label { position: absolute; left: calc(var(--sp-x, 0) * 1px); top: calc(var(--sp-y, 0) * 1px); transform: translate(0, 6px); padding: 0 8px; border-left: 2px solid var(--sp-tint, var(--accent-light)); color: var(--sp-tint, var(--accent-light)); background: color-mix(in srgb, var(--bg) 78%, transparent); font: 600 12px/14px var(--font); white-space: nowrap; pointer-events: none; }
 
 .sp-on .sp-tools { display: flex; position: absolute; top: 8px; right: 8px; z-index: 3; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 16px); gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--raise); cursor: default; }
 .sp-tool[aria-pressed="true"] { background: rgba(var(--accent-rgb), .18); color: var(--text); box-shadow: inset 0 0 0 1px rgba(var(--accent-2-rgb), .3); }
 .sp-on .sp-hint { display: block; position: absolute; left: 12px; bottom: 10px; z-index: 2; max-width: calc(100% - 24px); margin: 0; font-size: 12px; color: var(--muted); pointer-events: none; transition: opacity .3s var(--ease); }
-.sp-seen .sp-hint { opacity: 0; }
-.sp-on .sp-stepbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
-.sp-step-btn:disabled { opacity: .5; cursor: default; }
 .sp-step-count { font-size: 13px; font-weight: 500; color: var(--muted); }
-.sp-step-text { flex: 1 1 100%; margin: 0; font-size: 13.5px; overflow-wrap: anywhere; }
-.sp-on .sp-side { display: grid; gap: 10px; min-width: 0; align-content: start; }
-.sp-inspector { min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); font-size: 13px; overflow-wrap: anywhere; }
-.sp-ins-h { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.35; }
-.sp-empty { margin: 0; font-size: 13.5px; color: var(--muted); }
-.sp-ins { display: grid; gap: 8px; margin: 10px 0 0; }
-.sp-ins dt, .sp-ins-label { font-size: 12.5px; color: var(--muted); }
-.sp-ins dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 2px 0 0; font-size: 13.5px; }
-.sp-ins-edge { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-.sp-link { padding: 0; font-size: 13.5px; color: var(--accent-light); text-align: left; cursor: pointer; }
-.sp-link:hover { text-decoration: underline; }
-.sp-flow, .sp-chip { display: inline-flex; align-items: center; max-width: 100%; padding: 4px 11px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 12.5px; color: var(--text); text-align: left; cursor: pointer; transition: border-color .15s var(--ease); }
-.sp-flow:hover, .sp-chip:hover { border-color: var(--accent-light); }
-.sp-chip { min-height: 30px; }
-.sp-flow[aria-current="true"], .sp-chip[aria-pressed="true"] { border-color: var(--accent); background: rgba(var(--accent-rgb), .18); }
-.sp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.sp-on .sp-keys { display: block; font-size: 12.5px; color: var(--muted); }
-.sp-keys > summary { color: var(--accent-light); cursor: pointer; list-style: none; }
-.sp-keys > summary::-webkit-details-marker { display: none; }
-.sp-keys dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 6px 0 0; }
-.sp-keys dt { color: var(--text); }
-.sp-keys dd { margin: 0; }
 
 /* Expand: the figure is a fixed layer over #wb-view's rectangle (the script sets its custom properties); its parent keeps the page's height. */
 .sp-holds { min-height: var(--sp-hold, 0); }
@@ -85,16 +43,13 @@
 .sp-expanded.sp-on .dg-frame { height: var(--sp-vh, 480px); }
 .sp-wide { grid-template-columns: minmax(0, 1fr) 240px; grid-auto-flow: row dense; }
 .sp-wide > * { grid-column: 1 / -1; }
-.sp-wide > .dg-frame, .sp-wide > .sp-stepbar { grid-column: 1; }
-.sp-wide > .sp-side { grid-column: 2; grid-row: span 2; align-self: start; max-height: calc(var(--sp-vh, 480px) + 60px); overflow: auto; }
+.sp-wide > .dg-frame { grid-column: 1; }
 
 @media (max-width: 767px) {
   .sp-on .dg-frame { height: max(320px, 62vh); }
   .sp-tool.wb-icon-btn { width: 44px; height: 44px; }
   .sp-switch { margin-left: 0; }
   .sp-opt { height: 36px; }
-  .sp-step-btn { height: 44px; }
-  .sp-chip { min-height: 44px; }
   .sp-expanded { padding: 12px; }
 }
 @media (pointer: coarse) {
@@ -102,11 +57,5 @@
   .sp-hint-coarse { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sp-hint, .sp-pill, .sp-opt, .sp-flow, .sp-chip { transition: none; }
+  .sp-hint, .sp-pill, .sp-opt { transition: none; }
 }
-
-/* Generated figures keep the current labels in reserved space outside the canvas. */
-.sp-labels[hidden], .sp-shot-labels, .sp-shot-labels [hidden] { display: none !important; }
-.sp-on .sp-shot-labels { display: flex !important; flex-wrap: wrap; align-content: start; gap: 4px; min-height: 34px; padding-block: 4px; }
-.sp-shot-labels .sp-pill { position: static; transform: none; box-sizing: content-box; gap: 0; max-width: 100%; min-width: 0; white-space: normal; }
-.sp-shot-labels .sp-pill-name, .sp-shot-labels .sp-pill-kind { font: inherit; overflow-wrap: anywhere; text-align: center; }

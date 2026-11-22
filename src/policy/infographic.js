@@ -1,13 +1,12 @@
 // @ts-check
 /**
- * The infographic layer as the Learning Studio holds it (designs/infographic-layer, approved by the owner 2026-11-22): a Reveal flow
+ * The infographic layer as the Learning Studio holds it (designs/infographic-layer, approved by the owner 2026-11-22): every teaching figure
  * offers its diagram in several layouts (a Layout drop-down beside Flat | Spatial and Dark | Light), each an infographic or a sheet
  * drawn by the one 2D renderer and played on the scene layer's clock. Everything is data, each file loaded through the
  * contract-validating data loader at startup: the layer's settings and words (policy/infographic), its 2D types, looks, effects and
  * artwork (content/infographic-type, -look, -effects, -artwork), and the infographics and sheets a layout names
- * (content/infographic, content/infographic-sheet). The layouts every Reveal flow offers are laid out here once
+ * (content/infographic, content/infographic-sheet). The layouts of a diagram are laid out the first time it is asked for
  * (src/lib/infographic/layouts.js): the ones the data names, the others made from a layout's members by reference, never written.
- * A layout that cannot be laid out stops the server at startup.
  *
  * The engine (src/lib/infographic) reads the files the data names (a look's tokens and metrics, a Learning Studio diagram, a scene
  * map) through this layer's read(path), so each is read through its own contract; it serves the artwork from public/img/infographic,
@@ -16,7 +15,8 @@
 import fs from 'node:fs';
 import { loadData, dataExists } from '../lib/data.js';
 import { merge } from '../lib/infographic/engine.js';
-import { withLayouts } from '../lib/infographic/layouts.js';
+import { layoutsFor } from '../lib/infographic/layouts.js';
+import { learningDiagrams } from './learning-diagram.js';
 
 /** The files of the infographic layer every page that shows one loads, under public/: the scene layer's clock, its runtime, then this one's. */
 export const TIMELINE_SCRIPT = '/js/scene-timeline.js';
@@ -64,10 +64,11 @@ const types = folder(layer.types), looks = folder(layer.looks);
 for (const [id, x] of [...Object.entries(types), ...Object.entries(looks)]) if (x.id !== id) throw new Error(`policy/infographic: ${id}.json says its id is ${x.id}`);
 
 /**
- * The layer as the engine reads it, with every Reveal flow's layouts (flowLayouts: diagram -> [{ layout, label, about, kind, id }]).
+ * The layer as the engine reads it. Its infographics and sheets also hold the layouts made from the layouts' members, each the first time a diagram
+ * is asked for (src/lib/infographic/layouts.js).
  * @type {any}
  */
-export const infographicLayer = Object.freeze(withLayouts({
+export const infographicLayer = Object.freeze(({
   layer, words, types, looks, artwork,
   effects: loadData('content/infographic/effects.json').effects ?? {},
   infographics: folder('src/content/infographic/infographics'),
@@ -77,5 +78,11 @@ export const infographicLayer = Object.freeze(withLayouts({
   artworkPath: ARTWORK_PATH,
 }));
 
-/** The layouts a Reveal flow of a diagram offers, in order; none for a diagram the layer offers none on. @param {string} diagram */
-export const layoutsOf = (diagram) => /** @type {{ layout: string, label: string, about: string, kind: 'infographic' | 'sheet', id: string }[]} */ (infographicLayer.flowLayouts.get(diagram) ?? []);
+/**
+ * The members of a teaching figure's own state its address carries: the layout, the trace and step, the moment, Flat or Spatial, the theme, playing,
+ * the tour, expanded, and the figure's part (contracts/query/workbench-learning, contracts/query/scene-builder). Every route that draws a figure reads them.
+ */
+export const FIGURE_STATE = Object.freeze(['layout', 'trace', 'step', 't', 'view', 'theme', 'play', 'tour', 'expand', 'part']);
+
+/** The layouts a teaching diagram offers, in order: every Learning Studio diagram has every layout (a sheet when it has two traces). @param {string} diagram */
+export const layoutsOf = (diagram) => (learningDiagrams.has(diagram) ? layoutsFor(infographicLayer, diagram) : []);

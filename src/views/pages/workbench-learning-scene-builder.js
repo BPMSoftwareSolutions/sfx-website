@@ -1,10 +1,8 @@
 // @ts-check
 import { html } from '../../lib/html.js';
-import { steps } from '../../lib/learning-diagram.js';
-import { diagramKit } from '../../policy/learning-diagram.js';
 import { sceneBuilderPolicy } from '../../policy/learning-scene-builder.js';
-import { pageCatalogForTypes, unpackView } from '../../policy/learning-spatial.js';
-import { declaredDiagramFigure, sceneBuilderFrame } from '../workbench/learning.js';
+import { learningFigure } from '../workbench/infographic-figure.js';
+import { sceneBuilderFrame } from '../workbench/learning.js';
 import { sceneBuilderCopy as C } from '../workbench/learning-nav.js';
 import { paths } from '../workbench/menus.js';
 import { estatePlayback } from '../../server/workbench/learning-scene-estate-playback.js';
@@ -22,12 +20,8 @@ export default function render(ctx) {
   const status = C.states[state];
   const candidate = scene?.candidate;
   const graph = candidate?.graph;
-  const figure = scene ? declaredDiagramFigure(
-    { id: graph.id, title: graph.title, spec: graph, steps: steps(graph, diagramKit) },
-    graph.id,
-    unpackView(scene.view),
-  ) : '';
-  const catalog = scene ? pageCatalogForTypes(Object.values(candidate.objects)) : undefined;
+  // The landed scene is the Learning Studio's figure of its declared diagram, open in this page, at the state the page's address carries.
+  const figure = scene ? learningFigure({ diagram: { id: graph.id, title: graph.title, spec: graph, objects: candidate.objects }, section: graph.id, href }, builder.figure) : '';
 
   const playback = world ? (() => {
     const { course, module, lesson } = world.episode.teaches;
@@ -99,5 +93,5 @@ export default function render(ctx) {
       ${candidate.assumptions.length ? html`<h3>${C.assumptions}</h3><ul>${candidate.assumptions.map((/** @type {string} */ text) => html`<li>${text}</li>`)}</ul>` : ''}
       <h3>${C.question}</h3><p>${candidate.evidenceQuestion}</p>
     </section>` : ''}`;
-  return sceneBuilderFrame(ctx, { title: C.title, body, spatialCatalog: catalog, worldPlayer: Boolean(world), estatePlayer: Boolean(estate) });
+  return sceneBuilderFrame(ctx, { title: C.title, body, worldPlayer: Boolean(world), estatePlayer: Boolean(estate) });
 }

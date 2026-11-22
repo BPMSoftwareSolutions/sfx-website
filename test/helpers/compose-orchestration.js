@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The composition-by-reference concern of the shared crawl (contracts/observed/compose-orchestration v4;
+ * The composition-by-reference concern of the shared observation tests (contracts/observed/compose-orchestration v4;
  * docs/composition-by-reference.md): every case of test/fixtures/composition-promotion-cases is read, derived, edited,
  * assembled as its authoring request and stored by the foundation's Ring 0 (src/lib/run-calls.js, composition.js,
  * composition-dsl.js, composition-request.js, composition-proposal.js, orchestration-view.js;
@@ -8,7 +8,7 @@
  * the observer's own over the case's events, output and statement, never by restating a schema rule. Cases are data; the
  * same observations evaluate every case. A card's pin is the caller's input (the person's catalog and details reads,
  * CC3), outside what is measured, so each card here stands in with the identity and the contracts the case states. Each
- * case's record also carries what a person sees (screens): the compose crawl drives it through its rendered pages and
+ * case's record also carries what a person sees (screens): the compose observation tests drives it through its rendered pages and
  * forms (./workbench-compose-promotion.js) and hands its facts in.
  */
 import crypto from 'node:crypto';
@@ -76,7 +76,7 @@ function placedWell(/** @type {{key: string, box: {x: number, y: number, w: numb
 
 /**
  * @param {(file: string, label: string, value: unknown) => void} add
- * @param {ReadonlyMap<string, Record<string, any>>} [screens] each case's screen facts, measured by the compose crawl
+ * @param {ReadonlyMap<string, Record<string, any>>} [screens] each case's screen facts, measured by the compose observation tests
  *   (./workbench-compose-promotion.js): a case without them is recorded without them, and its record is red
  */
 export function observeComposeOrchestration(add, screens = new Map()) {

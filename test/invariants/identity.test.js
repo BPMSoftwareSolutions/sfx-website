@@ -108,7 +108,7 @@ test('G11: the password and the API bearer never appear in a response, a URL, a 
   await new Promise((r) => setTimeout(r, 300));
 
   const bearers = [...fake.sessions.keys()];
-  assert.ok(bearers.length >= 2, 'the crawl opened API sessions');
+  assert.ok(bearers.length >= 2, 'the observation run opened API sessions');
   const secrets = [EDITOR.password, wrong, ...bearers];
 
   for (const { label, res } of responses) {
@@ -142,7 +142,7 @@ test('G11: the password and the API bearer never appear in a response, a URL, a 
   assert.ok(after.every((r) => !bearers.some((bearer) => String(r.headers.authorization ?? '').includes(bearer))), 'a call carried the bearer after the sign-out');
 
   // Incident operations (docs/incident-operations-plan.md section 10, approved 2026-11-14 with the plan; rewritten with the
-  // boundary correction of 2026-11-14): the operations crawl's whole drive (the owner, a workbench-only viewer, break-glass,
+  // boundary correction of 2026-11-14): the operations observation tests' whole drive (the owner, a workbench-only viewer, break-glass,
   // sign-in off and the shipped policy), every page, state answer, poll and post recorded. The bearer reaches the run reads
   // the incident operations make (the Runs tab's, and the person's run followed while its events carry the advisory) only
   // in Authorization, and appears in no response, state answer or log.

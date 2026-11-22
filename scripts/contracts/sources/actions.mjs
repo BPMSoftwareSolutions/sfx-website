@@ -4,7 +4,7 @@
  * action the workbench policy's contract permits (contracts/policy/workbench.schema.json actions, each member const), the
  * precedent of env.mjs (the env contract's own properties). Read from the contract, not from the shipped
  * src/policy/workbench.json: the shipped file declares which actions are offered now (none yet), while an action turn a
- * person proposed under any policy this contract permits stays readable (X10), and a crawl's policy may declare one (the
+ * person proposed under any policy this contract permits stays readable (X10), and an observation run's policy may declare one (the
  * U8 precedent). Nothing here asserts anything; it throws when the contract no longer has the member it reads.
  */
 import fs from 'node:fs';

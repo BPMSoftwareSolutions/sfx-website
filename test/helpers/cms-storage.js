@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * CMS storage observations for the contract crawl (test/helpers/observe.js): what the durable content
+ * CMS storage observations for the contract observation tests (test/helpers/observe.js): what the durable content
  * stores write and read back, observed against their contracts.
  *
  * The publishing service drives each store through a full article lifecycle (create, publish, edit, archive,

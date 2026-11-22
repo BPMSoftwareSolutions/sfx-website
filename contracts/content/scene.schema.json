@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/scene/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/scene/v2.json",
   "title": "A scene",
   "description": "One scene, whatever it shows, as data: the object types it uses, the things placed in it, the links between things, the paths things move along, its time and the tracks that play on it, and the camera that opens on it; and the layers a scene may add: chapters, choices that branch its time, measured series with a readout and the rules they keep, and camera views of its own. The one runtime (scripts/scene.js) plays every scene under this contract; building a scene writes this and nothing else (docs/contract-driven-spatial.md, a scene is data). The x-ids and x-ref annotations declare the scene's references; scripts/layer.mjs resolves every one, so a new member that names something is checked by declaring it here, with no code.",
   "type": "object",
@@ -283,6 +283,12 @@
           "route": {
             "$ref": "#/$defs/route",
             "description": "Which way its arrow and its dots go. Absent: the scene's arrows, else the layer's."
+          },
+          "mark": {
+            "enum": [
+              "focus"
+            ],
+            "description": "How it is marked: focus, the edge a piece of code carries out, drawn in the spatial policy's focus style (edges.focus) and its palette's focus color. Absent: unmarked."
           }
         }
       },
@@ -635,6 +641,30 @@
           "minimum": 0,
           "maximum": 1,
           "description": "How bright it stands: its colors and glow drawn at this share, as a figure dims a part its trace does not reach. Absent: 1."
+        },
+        "trace": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "choice",
+            "options"
+          ],
+          "properties": {
+            "choice": {
+              "$ref": "#/$defs/id",
+              "description": "The scene's choice that picks the trace a person follows."
+            },
+            "options": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "description": "The options of that choice it lies on."
+            }
+          },
+          "description": "The traces it lies on, for a scene that plays one trace at a time: it stands at its dim, which it carries, while another option of the choice plays, and at full brightness while one of its own plays. Absent: it stands as its dim says on every option."
         },
         "label": {
           "$ref": "#/$defs/words",

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/workbench/decision-case/v1.json",
   "title": "Program decision case",
-  "description": "One estate answer the program crawl delivers through the established transport (test/helpers/workbench-program.js; track PA, docs/consumer-stability-audit.md F02): a program board asks the estate, the person approves the proposed turn on its card, the fake API admits it and its run answers `delivered` as its output, and the consumer keeps and shows whatever it accepts. `expect` is what the consumer must do with it, observed in observed/consumer-decision-cases (issued: kept with a decision record and shown, each claim bound to it in place, observed/consumer-decision-delivery; not-issued: kept with none and nothing shown; refused: neither kept nor shown, whatever values its fields hold). `stands` names the values in `delivered` that stand for the crawl's viewer (their principal) and for one of the viewer's own runs, which the crawl puts in their place, so a case is written once and holds for every viewer. Cases are fixtures: none is shipped.",
+  "description": "One estate answer the program observation tests deliver through the established transport (test/helpers/workbench-program.js; track PA, docs/consumer-stability-audit.md F02): a program board asks the estate, the person approves the proposed turn on its card, the fake API admits it and its run answers `delivered` as its output, and the consumer keeps and shows whatever it accepts. `expect` is what the consumer must do with it, observed in observed/consumer-decision-cases (issued: kept with a decision record and shown, each claim bound to it in place, observed/consumer-decision-delivery; not-issued: kept with none and nothing shown; refused: neither kept nor shown, whatever values its fields hold). `stands` names the values in `delivered` that stand for the observation tests' viewer (their principal) and for one of the viewer's own runs, which the observation test puts in their place, so a case is written once and holds for every viewer. Cases are fixtures: none is shipped.",
   "$comment": "New 2026-11-14 (track PA, the inspection fix: the adverse case of an output holding only unrelated diagnostic fields is data, delivered by the same generic loop as every other case and refused by the consumer). `delivered` is any object on purpose: an adverse case may hold anything an estate could answer.",
   "type": "object",
   "additionalProperties": false,
@@ -33,7 +33,7 @@
       "properties": {
         "viewer": {
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId",
-          "$comment": "The value in delivered that stands for the crawl's viewer."
+          "$comment": "The value in delivered that stands for the observation tests' viewer."
         },
         "viewerRun": {
           "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId",

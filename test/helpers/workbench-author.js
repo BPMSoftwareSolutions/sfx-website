@@ -1,15 +1,15 @@
 // @ts-check
 /**
- * The capability drafts in the crawls (docs/capability-authoring-port-assessment.md, Contract-driven qualification): one
+ * The capability drafts in the observation tests (docs/capability-authoring-port-assessment.md, Contract-driven qualification): one
  * generic driver that submits every case document (test/fixtures/authoring-cases/, contract workbench/authoring-case)
  * through the real consumer path, signed in with SideFX against the fake API, and records what happened. It names no
  * case, capability, subject or profile: each case document supplies its variation and its expected classifications,
  * and the observed contracts observed/authoring-* decide acceptance from the facts recorded here and measured by
- * ./authoring-measure.js. Wired into both crawls:
+ * ./authoring-measure.js. Wired into both observation runs:
  *
  *   renderWorkbenchAuthorPages   every page state, through the real app, for G2 and the rendered-classes contract
  *                                (real-app.js)
- *   observeWorkbenchAuthor       for the contract crawl (observe.js): the six authoring observations, every page
+ *   observeWorkbenchAuthor       for the contract observation tests (observe.js): the six authoring observations, every page
  *                                context, every post the drafts' forms make (workbench/input/author-*), the drafts'
  *                                query on every redirect and link (query/workbench-author), every stored draft and
  *                                kept revision, and every log line
@@ -20,7 +20,7 @@
  * proposed), its run answered by the fake as the case says, and the draft page read again (evidence completeness and
  * binding), then the edit that should make it stale; and each edit it names (revision preservation). Across all cases:
  * the consumer artifact before and after, the operations used and any identity mention (consumer independence). The
- * crawl extends the workbench's existing assertions only: X2 (nothing here admits a run but an approval) and W6
+ * observation tests extend the workbench's existing assertions only: X2 (nothing here admits a run but an approval) and W6
  * (another person's draft answers 404; another person's retained profile definition is kept under their principal).
  * Case documents are workbench/authoring-case v4: a check may expect correlated or nonconforming, and its estate answer
  * may deliver the final call's request structured (estateOutput). Every stored retained profile definition
@@ -44,7 +44,7 @@ import { atPointer, boundaryContract, canonical, canonicalDigest, carriedRequest
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const paths = workbenchPaths(endpoints.adminWorkbench);
 const CASES_DIR = path.join(ROOT_DIR, 'test', 'fixtures', 'authoring-cases');
-/** The crawl's clock. */
+/** The observation run's clock. */
 const START = Date.parse('2026-11-14T12:00:00.000Z');
 /** A value no contract accepts for any declared query parameter. */
 const HOSTILE = `<x y="z">\n${'x'.repeat(300)}`;
@@ -130,11 +130,11 @@ function estateOutput(estate, requestText) {
  */
 export async function driveAuthoring({ t, boot, bootOpts, fetchFor, lastData, observe = () => {}, onPost, onRedirect }) {
   const clock = { t: START };
-  /** Runs admitted by an approval the crawl posted through a rendered form: the only admissions X2 allows. */
+  /** Runs admitted by an approval the observation run posted through a rendered form: the only admissions X2 allows. */
   let approvals = 0;
-  /** When each approval admitted its run, on the crawl's clock: the person's admissions per hour are a policy bound (W7). */
+  /** When each approval admitted its run, on the observation tests' clock: the person's admissions per hour are a policy bound (W7). */
   const admittedAt = /** @type {number[]} */ ([]);
-  /** Let the crawl's clock pass the policy's hour when the next approval would exceed it, as a person's would. */
+  /** Let the observation tests' clock pass the policy's hour when the next approval would exceed it, as a person's would. */
   const withinAdmissionBound = () => {
     const hour = 3600 * 1000;
     while (admittedAt.filter((at) => clock.t - at < hour).length >= workbenchPolicy.limits.admissionsPerHour) clock.t = Math.min(...admittedAt.filter((at) => clock.t - at < hour)) + hour;
@@ -761,7 +761,7 @@ export async function observeWorkbenchAuthor({ t, add }) {
     seen.push({ key, ctx });
     last.set(key, ctx.data);
   });
-  /** Every distinct stored document of each collection during the crawl. @type {Record<string, Map<string, any>>} */
+  /** Every distinct stored document of each collection during the observation run. @type {Record<string, Map<string, any>>} */
   const kept = { 'authoring-drafts': new Map(), 'authoring-revisions': new Map(), 'authoring-profiles': new Map() };
   /** @param {string} label @param {string} location */
   const query = (label, location) => {
@@ -801,6 +801,6 @@ export async function observeWorkbenchAuthor({ t, add }) {
   [...kept['authoring-profiles'].values()].forEach((doc, i) => add('workbench/authoring-profile.schema.json', `workbench author: retained profile definition ${i + 1} (${doc.id})`, doc));
   for (const app of apps) app.logs().forEach((/** @type {any} */ record, /** @type {number} */ n) => add('observed/log-record.schema.json', `workbench author log line ${n + 1} ("${record.msg}")`, record));
   const keys = new Set(seen.map((s) => s.key));
-  for (const key of ['workbench-author-list', 'workbench-author']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
+  for (const key of ['workbench-author-list', 'workbench-author']) assert.ok(keys.has(key), `the observation run rendered ${key}`);
   for (const { key, ctx } of seen) if (key.startsWith('workbench-author')) add('page-context.schema.json', `workbench author: ctx for view "${key}" at ${ctx.path}`, ctx);
 }

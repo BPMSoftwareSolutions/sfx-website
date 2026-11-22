@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Composition by reference in the shared crawl (docs/composition-lifecycle.md; flight frontier-composition-correction-
+ * Composition by reference in the shared observation tests (docs/composition-lifecycle.md; flight frontier-composition-correction-
  * 20261116): every case of test/fixtures/composition-promotion-cases is driven through what a person sees and does, the
  * rendered pages and forms only, against the declared API fake whose run carries the case's own events (sfx-api-fake.js
  * RunPlan script): an OV3 objective approved; its turn's link to the run's Orchestration tab, every card opened by its
@@ -390,7 +390,7 @@ export async function driveComposition(drive) {
     const undone = await submit(b, L('undo the placement'), placed.page, at, { intent: 'compose-undo' });
     assert.ok(noticeIn(undone.location), L('the placement is undone'));
     // A port no machine kind names is drawn as a machine not yet represented that names it, never as another kind (consumer stability C11): a fixture
-    // sets one operation's port to one no kind names, as the crawl does for a state the fake run cannot reach, and the page says so.
+    // sets one operation's port to one no kind names, as the observation run does for a state the fake run cannot reach, and the page says so.
     const circuited = scene.cards.find((/** @type {any} */ k) => k.circuit.state === 'read');
     if (circuited) {
       const unnamed = 'unrepresented-machine-port.v1';

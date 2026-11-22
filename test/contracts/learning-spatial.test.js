@@ -4,17 +4,16 @@
  * alone. The contracts of policy/learning-spatial, content/workbench-learning-objects and content/workbench-learning-scene, with the
  * names generated from that data (contracts/generated/learning-object-types, -object-families, -spatial-colors), prove every name it
  * uses resolves; this proves the rest, so the loader and the renderer trust the data and check nothing (src/policy/learning-spatial.js,
- * public/js/workbench-spatial.js). Every expectation is read from the data, the diagrams and the files; nothing is typed here.
+ * public/js/scene.js); and the figure layer stays within the budgets the policy sets for what a page loads and what a figure carries. Every expectation is read from the data, the diagrams and the files; nothing is typed here.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { tokens } from '../../src/generated/tokens.js';
-import { learningCatalog, learningCaseStudy, learningLabs, learningModules } from '../../src/content/workbench.js';
-import { sectionOf } from '../../src/lib/learning-modules.js';
-import { LESSON_TABS } from '../../src/lib/workbench-paths.js';
 import { diagramKit, learningDiagrams } from '../../src/policy/learning-diagram.js';
-import { spatialPolicy, spatialObjects, sceneOf, spatialView, packView, pageCatalog, jsonAttribute, figurePrefix, SPATIAL_ENGINE, SPATIAL_SCRIPT, SPATIAL_STYLES } from '../../src/policy/learning-spatial.js';
+import { spatialPolicy, spatialObjects, sceneOf, SPATIAL_ENGINE } from '../../src/policy/learning-spatial.js';
+import { TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT, INFOGRAPHIC_STYLES, SCENE_STYLES } from '../../src/policy/infographic.js';
+import { learningFigure } from '../../src/views/workbench/infographic-figure.js';
 import { rigProblems } from '../helpers/rigs.js';
 
 const SCENES = new URL('../../src/content/workbench-learning-scenes/', import.meta.url);
@@ -60,38 +59,17 @@ test('every named color reaches a six-digit hex color through a design token, th
   for (const name of Object.keys(P)) reaches(name, []);
 });
 
-test('every placed figure\'s view data and the heaviest page\'s spatial layer stay within the budgets', () => {
+test('the figure layer a page loads and the data each figure carries stay within the budgets', () => {
   const B = spatialPolicy.budgets;
-  /** @type {any} */ const K = learningCatalog;
-  /** @type {any} */ const Q = learningCaseStudy;
-  // The pages that draw figures and where each places them: each course's modules, the lesson, the lab, the case study and each worked lab.
-  const pages = K.courses.map((/** @type {any} */ c) => ({ page: `course ${c.id}`, placed: c.modules.filter((/** @type {any} */ m) => m.diagram).map((/** @type {any} */ m) => ({ diagram: m.diagram, section: `module:${m.id}` })) }));
-  const lesson = K.courses.find((/** @type {any} */ c) => c.maturity === 'interactive-lesson')?.lesson;
-  if (lesson?.diagram) pages.push({ page: `lesson ${lesson.id}`, placed: [{ diagram: lesson.diagram.id, section: `lesson:${lesson.id}` }] });
-  if (K.lab.diagram) pages.push({ page: `lab ${K.lab.id}`, placed: [{ diagram: K.lab.diagram, section: `lab:${K.lab.id}` }] });
-  pages.push({ page: 'case study', placed: Object.entries(Q.diagrams).map(([section, id]) => ({ diagram: /** @type {string} */ (id), section: `case:${section}` })) });
-  for (const lab of learningLabs) if (/** @type {any} */ (lab).diagram) pages.push({ page: `worked lab ${lab.id}`, placed: [{ diagram: /** @type {any} */ (lab).diagram, section: `lab:${lab.id}` }] });
-  // A module's lesson: its contract view, its convergence and its responsibility view.
-  for (const m of learningModules) {
-    pages.push({ page: `module ${m.course} ${m.module}`, placed: ['boundaries', 'convergence', 'views'].flatMap((kind) => {
-      const s = sectionOf(m, kind);
-      return s ? [{ diagram: kind === 'views' ? s.realization.diagram : s.diagram, section: `module:${m.module}:${s.id}` }] : [];
-    }) });
-  }
-  // The diagram a page's Reveal flows copy, drawn once on each tab and on the investigation of the lesson's file.
-  if (lesson?.reveals) {
-    for (const tab of LESSON_TABS) pages.push({ page: `lesson ${lesson.id} ${tab}`, placed: [{ diagram: lesson.reveals, section: `tpl:reveal:lesson:${lesson.id}:${tab}` }] });
-    pages.push({ page: "the investigation of the lesson's file", placed: [{ diagram: lesson.reveals, section: 'tpl:reveal:analysis' }] });
-  }
-  for (const lab of learningLabs) for (const tab of LESSON_TABS) pages.push({ page: `worked lab ${lab.id} ${tab}`, placed: [{ diagram: /** @type {any} */ (lab).diagram, section: `tpl:reveal:lab:${lab.id}:${tab}` }] });
-  const layer = [SPATIAL_ENGINE, SPATIAL_SCRIPT].reduce((sum, file) => sum + fs.statSync(new URL(`../../public${file}`, import.meta.url)).size, 0) + fs.statSync(new URL(`../../public${SPATIAL_STYLES}`, import.meta.url)).size;
-  for (const { page, placed } of pages.filter((p) => p.placed.length)) {
-    for (const { diagram, section } of placed) {
-      // What the figure's stage carries: the view packed (src/policy/learning-spatial.js packView).
-      const bytes = Buffer.byteLength(jsonAttribute(packView(spatialView(diagram, figurePrefix(section)))));
-      assert.ok(bytes <= B.viewData, `${page}: the figure ${section} (${diagram}) carries ${bytes} bytes of view data; the budget is ${B.viewData}`);
-    }
-    const bytes = layer + Buffer.byteLength(jsonAttribute(pageCatalog(placed.map((p) => p.diagram))));
-    assert.ok(bytes <= B.layer, `${page} loads ${bytes} bytes of the spatial layer (the scripts and the stylesheet ${layer}, and its catalog); the budget is ${B.layer}`);
-  }
+  // What a page that draws a figure loads: the shared 3D engine, the scene layer's clock and runtime, the infographic layer's, and their stylesheets.
+  const files = [SPATIAL_ENGINE, TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT, INFOGRAPHIC_STYLES, SCENE_STYLES];
+  const layer = files.reduce((sum, file) => sum + fs.statSync(new URL(`../../public${file}`, import.meta.url)).size, 0);
+  // What each figure carries for its runtimes, drawn as a page places it: its own data and its scene's.
+  const over = [...learningDiagrams.keys()].map((diagram) => {
+    const html = String(learningFigure({ diagram, section: `budget:${diagram}` }));
+    const bytes = ['data-ig-data', 'data-sl-data'].reduce((sum, a) => sum + Buffer.byteLength(new RegExp(`${a}='([^']*)'`).exec(html)?.[1] ?? ''), 0);
+    return { diagram, bytes };
+  }).filter((x) => x.bytes > B.viewData).sort((a, b) => b.bytes - a.bytes);
+  assert.ok(layer <= B.layer, `a page with figures loads ${layer} bytes of the figure layer (${files.join(', ')}); the budget is ${B.layer}`);
+  assert.deepEqual(over.map((x) => `${x.diagram}: ${x.bytes} bytes`), [], `every figure's data stays within ${B.viewData} bytes`);
 });

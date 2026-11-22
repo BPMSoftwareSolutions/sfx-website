@@ -8,7 +8,7 @@
  *                     own contracts with every reference followed: their members and the candidate's, and every object
  *                     left open, every list and every string left unbounded, by path
  *   shippedEconomy    every committed composition case (test/fixtures/composition-promotion-cases), in bytes
- *   storedEconomy     one stored composition, kept revision or prepared promotion request, in bytes (the compose crawl
+ *   storedEconomy     one stored composition, kept revision or prepared promotion request, in bytes (the compose observation tests
  *                     measures each one it sees: test/helpers/workbench-compose.js)
  */
 import fs from 'node:fs';
@@ -146,7 +146,7 @@ export const shippedEconomy = {
 };
 
 /**
- * One stored composition, kept revision or prepared promotion request as the crawl saw it, in bytes (its JSON text).
+ * One stored composition, kept revision or prepared promotion request as the observation run saw it, in bytes (its JSON text).
  * @param {'composition'|'composition-revision'|'promotion-request'} document @param {unknown} value
  */
 export const storedEconomy = (document, value) => ({ scope: 'exercised', stored: { document, bytes: Buffer.byteLength(JSON.stringify(value)) } });

@@ -8,10 +8,11 @@
  * turns it to and glides there, until the person moves it. Without a script the figure stands at rest, its traces links.
  *
  * A page holds any number of figures (a lesson's Reveal flows): play(figure) plays one, keeping everything it holds in its own closure, and plays it
- * once. Every figure on the page plays at load, and one inserted later says so with a bubbling 'ig-figure' event. A figure never writes the page's
- * address: where it starts is the data's start (trace, step, view, play, tour, t, expand), and a layout or theme picked swaps the figure for the
- * server's figure at that address, in place. The studio's own figure (figure.dg-figure, drawn and played elsewhere) shares the Layout drop-down and
- * the theme links; its picks swap the same way, and the figure it leaves is remembered, to be put back when its own layout in the dark theme is picked.
+ * once. Every figure on the page plays at load. A Reveal flow's figure is drawn when it first opens: its placeholder (a link, [data-ig-src], which with no
+ * script opens the figure's own page) is fetched then and the figure it brings put in its place. A figure never writes the page's address: where it starts
+ * is the data's start (trace, step, view, play, tour, t, expand), and a layout or theme picked swaps the figure for the server's figure at its own address
+ * (data-ig-href) with the state it stands at, in place; the sentences the placement keeps around its drawing (a note above it, more words in its text
+ * version) move across to the new figure's slots.
  */
 (function () {
 'use strict';
@@ -23,26 +24,51 @@ const CAPTIONS = 'sfx.learning.infographic.captions';
 const keptCaptions = () => { try { return localStorage.getItem(CAPTIONS); } catch { return null; } };
 const keepCaptions = (on) => { try { localStorage.setItem(CAPTIONS, on ? 'on' : 'off'); } catch { /* a private window keeps nothing */ } };
 
-/* ------------------------------------------------------------------ swapping a figure for the server's, in place */
-/* The studio's own figure a swap replaced, by the container its Reveal flow sits in, so that picking the studio's layout again puts it back. */
-const studios = new WeakMap();
-const containerOf = (figure) => figure.closest('[data-flow-reveal]') || figure.parentNode;
-/** The page at an address, as the server draws it, and its first infographic figure in place of `old`; with no figure, or no answer, the link as a page
- * with no script would follow it. @param {Element} old @param {string} url */
-function swap(old, url) {
-	window.fetch(url, { headers: { Accept: 'text/html' }, credentials: 'same-origin', cache: 'no-store' })
+/* ------------------------------------------------------------------ the server's figure, in place */
+/** The first infographic figure of the page at an address, as the server draws it. @param {string} url @returns {Promise<Element>} */
+function figureAt(url) {
+	return window.fetch(url, { headers: { Accept: 'text/html' }, credentials: 'same-origin', cache: 'no-store' })
 		.then((res) => { if (!res.ok) throw new Error('page ' + res.status); return res.text(); })
 		.then((text) => {
-			if (!old.isConnected) return;
 			const found = new window.DOMParser().parseFromString(text, 'text/html').querySelector('figure[data-ig-figure]');
 			if (!found) throw new Error('no figure');
-			const next = document.importNode(found, true);
-			if (!old.matches('figure[data-ig-figure]')) studios.set(containerOf(old), old);
+			return document.importNode(found, true);
+		});
+}
+/** A figure put on the page: played, and its Spatial view's scene started. @param {Element} figure */
+function begin(figure) {
+	play(figure);
+	const scene = figure.querySelector('[data-sl-figure]');
+	if (window.SFXScene && scene) window.SFXScene.start(scene);
+}
+/** The page at an address, and its first infographic figure in place of `old`, carrying across what the placement keeps around its drawing (its note,
+ * its extra words); with no figure, or no answer, the link as a page with no script would follow it. @param {Element} old @param {string} url */
+function swap(old, url) {
+	figureAt(url)
+		.then((next) => {
+			if (!old.isConnected) return;
+			const note = old.querySelector('[data-ig-own="note"]'), noteSlot = next.querySelector('[data-ig-slot="note"]');
+			if (note && noteSlot) noteSlot.replaceWith(note);
+			const extra = old.querySelector('[data-ig-own="extra"]'), extraSlot = next.querySelector('[data-ig-slot="extra"]');
+			if (extra && extraSlot) extraSlot.replaceWith(extra);
 			old.replaceWith(next);
-			play(next);
-			if (window.SFXScene) { const scene = next.querySelector('[data-sl-figure]'); if (scene) window.SFXScene.start(scene); }
+			begin(next);
 		})
 		.catch(() => { location.assign(url); });
+}
+
+/* A Reveal flow's figure is fetched when its Reveal flow first opens: the placeholder link takes the figure's place and the figure plays. A figure that
+ * cannot be had leaves the link, which opens it as a page. */
+const asked = new WeakSet();
+/** Every placeholder a disclosure holds itself (not in a closed one inside it). @param {Element} disclosure */
+function opened(disclosure) {
+	for (const link of disclosure.querySelectorAll('[data-ig-src]')) {
+		if (link.closest('details') !== disclosure || asked.has(link)) continue;
+		asked.add(link);
+		figureAt(/** @type {string} */ (link.getAttribute('data-ig-src')))
+			.then((next) => { if (link.isConnected) { link.replaceWith(next); begin(next); } })
+			.catch(() => { asked.delete(link); });
+	}
 }
 
 /* ------------------------------------------------------------------ one figure */
@@ -404,13 +430,16 @@ function play(figure) {
 		request();
 	}
 
-	/* Where this figure stands, for the server's drawing of it to open there: its trace and view, Expand and Autoplay, playing if it is; within one layout
-	 * its moment (t), across layouts the step it is at (step: two layouts' times differ, a trace's steps do not) and the theme it stands in. The Spatial
-	 * view answers its own moment. @param {URL} u the address to open @param {boolean} sameTime */
+	const layoutPick = figure.querySelector('[data-ig-layout]'), layoutGo = figure.querySelector('[data-ig-layout-go]');
+	/* Where this figure stands, for the server's drawing of it to open there: its own address (data-ig-href: the placement's own members) with its layout,
+	 * trace and view, Expand and Autoplay, playing if it is; within one layout its moment (t), across layouts the step it is at (step: two layouts' times
+	 * differ, a trace's steps do not) and the theme it stands in. The Spatial view answers its own moment. */
 	const stepAt = (at) => { const f = flowOf(trace); if (!f) return 0; const s = P.at(P.authored(at)); return s.chapter ? f.chapters.indexOf(s.chapter.id) + 1 : 0; };
-	function standing(u, sameTime) {
+	function standing(sameTime) {
+		const u = new URL(figure.getAttribute('data-ig-href'), window.location.href);
 		let at = clock, on = playing;
 		if (shown === 'spatial' && sceneFigure) { const back = {}; sceneFigure.dispatchEvent(new CustomEvent('sl-hide', { detail: back })); if (typeof back.at === 'number') { at = back.at; on = Boolean(back.playing); } }
+		if (layoutPick) u.searchParams.set('layout', layoutPick.value);
 		if (trace && choice) u.searchParams.set('trace', trace);
 		if (shown === 'spatial') u.searchParams.set('view', 'spatial');
 		if (sameTime) u.searchParams.set('t', String(Math.round(at * 1000) / 1000));
@@ -419,7 +448,7 @@ function play(figure) {
 			if (k > 0) u.searchParams.set('step', String(k));
 			// Another layout keeps the theme the figure stands in: a layout picked is no theme picked.
 			const theme = figure.getAttribute('data-theme');
-			if (theme && !u.searchParams.has('theme')) u.searchParams.set('theme', theme);
+			if (theme) u.searchParams.set('theme', theme);
 		}
 		if (on) u.searchParams.set('play', '1');
 		if (figure.classList.contains('is-expanded')) u.searchParams.set('expand', '1');
@@ -432,27 +461,13 @@ function play(figure) {
 	/* The theme switch: the figure drawn in the other theme, here where it stands. With no script the link opens the page in that theme at its start. */
 	for (const a of figure.querySelectorAll('[data-ig-theme]')) a.addEventListener('click', (e) => {
 		if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-		try { const u = standing(new URL(a.href), true); e.preventDefault(); swap(figure, u.href); } catch { /* the link as it stands */ }
+		try { const u = standing(true); u.searchParams.set('theme', a.getAttribute('data-ig-theme')); e.preventDefault(); swap(figure, u.href); } catch { /* the link as it stands */ }
 	});
-	/* The Layout drop-down (a Reveal flow's): this Reveal flow in the layout picked, on the same trace and step, in the same view, theme, Expand and
-	 * Autoplay, playing if it is. With no script its form's button shows the layout picked at its start. The studio's own layout, in the dark theme, is
-	 * the figure the studio drew: the one a swap remembered goes back where it was. */
-	const layoutPick = figure.querySelector('[data-ig-layout]'), layoutGo = figure.querySelector('[data-ig-layout-go]');
+	/* The Layout drop-down: this figure in the layout picked, on the same trace and step, in the same view, theme, Expand and Autoplay, playing if it is.
+	 * With no script its form's button shows the layout picked at its start. */
 	if (layoutGo) layoutGo.hidden = true;
 	if (layoutPick) layoutPick.addEventListener('change', () => {
-		try {
-			const u = standing(new URL(layoutPick.form.action), false);
-			u.searchParams.set('layout', layoutPick.value);
-			const remembered = studios.get(containerOf(figure));
-			const own = remembered && remembered.querySelector('select[data-dg-layout]');
-			if (own && layoutPick.value === own.getAttribute('data-dg-studio') && u.searchParams.get('theme') === own.getAttribute('data-dg-theme')) {
-				// The studio's figure back as it was, its drop-down on its own layout again.
-				own.value = own.getAttribute('data-dg-studio');
-				figure.replaceWith(remembered);
-				return;
-			}
-			swap(figure, u.href);
-		} catch { layoutPick.form.submit(); }
+		try { swap(figure, standing(false).href); } catch { layoutPick.form.submit(); }
 	});
 	figure.addEventListener('click', (e) => {
 		const chip = e.target.closest('[data-ig-trace]');
@@ -557,51 +572,13 @@ function play(figure) {
 	request();
 }
 
-/* ------------------------------------------------------------------ the studio's own figure: the same Layout drop-down and theme links */
-/** The address of the Reveal flow's page in a layout and theme, on the trace and view the studio's figure stands at.
- * @param {Element} select its Layout drop-down @param {string} layout @param {string} theme */
-function studioAddress(select, layout, theme) {
-	const figure = select.closest('figure.dg-figure'), form = select.closest('form.dg-layout');
-	const flows = JSON.parse(select.getAttribute('data-dg-flows') || '[]');
-	const u = new URL(form.action);
-	u.searchParams.set('layout', layout);
-	const radio = figure.querySelector('.dg-pick-input:checked');
-	const id = radio ? flows[Number(radio.value) - 1] : null;
-	if (id) u.searchParams.set('trace', id);
-	const spatial = figure.querySelector('.sp-switch button[data-sp-mode="spatial"]');
-	if (spatial && spatial.getAttribute('aria-pressed') === 'true') u.searchParams.set('view', 'spatial');
-	u.searchParams.set('theme', theme);
-	// The figure's prefix where the page shows it: its Reveal flow's own, else the one the server drew it with.
-	const reveal = figure.closest('[data-flow-reveal]'), drawn = form.querySelector('input[name="part"]');
-	const part = (reveal && reveal.getAttribute('data-dg-prefix')) || (drawn && drawn.value);
-	if (part) u.searchParams.set('part', part);
-	return u;
-}
-/** A pick on the studio's figure: its own layout in the dark theme is what it shows; any other is the server's figure, swapped in. */
-function studioPick(select, layout, theme, e) {
-	if (layout === select.getAttribute('data-dg-studio') && theme === select.getAttribute('data-dg-theme')) { e.preventDefault(); return; }
-	e.preventDefault();
-	swap(select.closest('figure.dg-figure'), studioAddress(select, layout, theme).href);
-}
-document.addEventListener('change', (e) => {
-	const select = e.target.closest('select[data-dg-layout]');
-	if (select && select.closest('form.dg-layout')) studioPick(select, select.value, select.getAttribute('data-dg-theme'), e);
-});
-document.addEventListener('click', (e) => {
-	if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-	const link = e.target.closest('a[data-dg-theme]');
-	const figure = link && link.closest('figure.dg-figure');
-	const select = figure && figure.querySelector('select[data-dg-layout]');
-	if (!select || !select.closest('form.dg-layout')) return;
-	studioPick(select, select.value, link.getAttribute('data-dg-theme') || select.getAttribute('data-dg-theme'), e);
-});
-
 /* ------------------------------------------------------------------ every figure on the page */
 window.SFXInfographic = { play };
-document.addEventListener('ig-figure', (e) => { if (e.target.matches && e.target.matches('figure[data-ig-figure]')) play(e.target); });
+// A disclosure that opens brings in the figures it holds (toggle does not bubble, so it is heard in the capture phase).
+document.addEventListener('toggle', (e) => { const d = e.target; if (d.matches && d.matches('details') && d.open) opened(d); }, true);
 const start = () => {
-	for (const go of document.querySelectorAll('[data-dg-layout-go]')) go.hidden = true;
 	for (const figure of document.querySelectorAll('figure[data-ig-figure]')) play(figure);
+	for (const d of document.querySelectorAll('details')) if (d.open) opened(d);
 };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

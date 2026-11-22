@@ -16,9 +16,9 @@
  *        the surface (policy/workbench declaredAction keeps; src/server/workbench/actions.js keepsOf).
  *   X8   a surface's query is offered only when a declared action keeps it. None is declared (the catalogue read of
  *        2026-11-14 declares none of 3.5's query capabilities), so every surface says not declared with its request
- *        (U19, U20) and nothing is offered, in production or in a crawl. The program surface's action (program-decision,
+ *        (U19, U20) and nothing is offered, in production or in an observation run. The program surface's action (program-decision,
  *        the estate unit read-program-decision authored for the owner's approval) is permitted by policy/workbench but
- *        declared by no shipped policy: only the program crawl's policy declares it, so its decisions arrive there
+ *        declared by no shipped policy: only the program observation tests' policy declares it, so its decisions arrive there
  *        through an approved run against the fake API and are kept here by the service's finish (track PA).
  *   RI7  create-only: the next sequence, a key taken meanwhile tried again; a capture is never updated.
  *   X4   an outcome past policy/workbench operations.captureMaxBytes is not kept (too-large); one whose members do not hold

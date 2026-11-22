@@ -2,13 +2,13 @@
 //
 //   node scripts/learning/check-observed.mjs
 //
-// The observed contract test (test/contracts/observed.test.js) crawls the whole site in one process, and on a machine with a smaller
+// The observed contract test (test/contracts/observed.test.js) requests the whole site in one process, and on a machine with a smaller
 // heap than CI's runner it can run out of memory before it reports anything; a crash there hides real failures, which then surface
 // only in CI (the owner, 2026-11-20: "Why the hell aren't these CI errors being caught early??"). This runs the two parts the studio
-// owns, alone: the learning crawl's observations (test/helpers/workbench-learning.js observeWorkbenchLearning: the screen facts, the
+// owns, alone: the learning observation tests' observations (test/helpers/workbench-learning.js observeWorkbenchLearning: the screen facts, the
 // Reveal flows, the Spatial view data and catalogs, every page context and query), and the classes of every learning page the full
 // render draws (renderWorkbenchLearningPages: observed/rendered-classes). Each is held to its contract exactly as the observed test
-// holds it (test/helpers/contracts.js assertContract). It boots the app in-process with fixture data, as the crawls do, prints each
+// holds it (test/helpers/contracts.js assertContract). It boots the app in-process with fixture data, as the observation tests do, prints each
 // failure, and exits 1 when there is one. Nothing is written.
 import fs from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -30,7 +30,7 @@ let observations = 0;
 let pages = 0;
 
 try {
-  // The learning crawl's own observations.
+  // The learning observation tests' own observations.
   await observeWorkbenchLearning({ t, add: (file, label, value) => {
     observations += 1;
     try { assertContract(idOf(file), value, label); } catch (e) { failures.push(String(/** @type {Error} */ (e).message)); }
@@ -46,7 +46,7 @@ try {
     return res;
   } });
 } catch (e) {
-  failures.push(`the crawl stopped: ${String(/** @type {Error} */ (e).stack ?? e)}`);
+  failures.push(`the observation run stopped: ${String(/** @type {Error} */ (e).stack ?? e)}`);
 } finally {
   for (const fn of cleanups.reverse()) { try { await fn(); } catch { /* stopping what was started */ } }
 }

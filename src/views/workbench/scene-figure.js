@@ -7,7 +7,8 @@
  * sl-end), on the same clock. A scene projected from an infographic has no voices, no sound effects and no ways; their settings are
  * carried as the runtime reads them, empty. Every word is the scene layer's, every glyph the workbench's own.
  *
- *   sceneFigure(X, time)   { figure, found, flatOnly }: the scene layer's figure of a laid-out infographic, or what its contract finds in it
+ *   sceneFigure(L, X, time)   { figure, found, flatOnly }: the scene layer's figure of an infographic laid out through the layer L, or what its
+ *                             contract finds in it
  */
 import { html, raw } from '../../lib/html.js';
 import { sceneOf } from '../../lib/infographic/spatial.js';
@@ -23,10 +24,11 @@ const rgb = (hex) => [1, 3, 5].map((i) => Math.round((parseInt(hex.slice(i, i + 
 
 /**
  * The scene layer's figure of a laid-out infographic (or a sheet laid out as one), or what the scene's contract finds in it.
- * @param {any} X @param {any} time @returns {{ figure: string, found: string[], flatOnly: string[] }}
+ * @param {any} L the layer that laid it out (one that reads a declared diagram for its request, or the shared one) @param {any} X @param {any} time
+ * @returns {{ figure: string, found: string[], flatOnly: string[] }}
  */
-export function sceneFigure(X, time) {
-  const L = infographicLayer, W = S.layer.words;
+export function sceneFigure(L, X, time) {
+  const W = S.layer.words, SP = infographicLayer.words.spatial;
   const { flatOnly, ...scene } = sceneOf(L, X, time, S.catalog, S.artwork);
   /** @type {string[]} */
   const found = [];
@@ -58,7 +60,9 @@ export function sceneFigure(X, time) {
     return html`<button type="button" class="wb-icon-btn sl-tool" data-sl-time="${c.id}"${c.toggle ? html` aria-pressed="false" data-sl-off="${c.label}" data-sl-on="${c.pressedLabel ?? c.label}"` : ''} aria-label="${c.label}" title="${c.label}">${glyphs}</button>`;
   };
   const things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t]));
-  const nameOf = (/** @type {string} */ tid) => { const t = things.get(tid); return t.label ?? S.catalog[t.object].label; };
+  // A thing is named by its label; one with none by the words printed on it (a sign), so two of a type are told apart; else by its type.
+  const printed = (/** @type {any} */ t) => Object.values(t.faces ?? {}).flatMap((/** @type {any} */ f) => f.lines ?? []).map((/** @type {any} */ l) => l.text).join(' ');
+  const nameOf = (/** @type {string} */ tid) => { const t = things.get(tid); return t.label ?? (printed(t) || S.catalog[t.object].label); };
   const links = scene.links ?? [];
   const row = (/** @type {string} */ k, /** @type {unknown} */ v) => html`<dt>${k}</dt><dd>${v}</dd>`;
   const ends = (/** @type {any[]} */ list, /** @type {'from' | 'to'} */ end) => html`<ul class="sl-links">${list.map((l) => html`<li>${l.label ? fill(W.link, { thing: nameOf(l[end]), label: l.label }) : nameOf(l[end])}</li>`)}</ul>`;
@@ -69,10 +73,12 @@ export function sceneFigure(X, time) {
           <p class="sl-card-kind">${fill(W.kind, { kind: type.label })}</p>
           <h2>${nameOf(t.id)}</h2>
           <p>${type.meaning}</p>
-          <dl>${into.length ? row(W.takesIn, ends(into, 'from')) : ''}${out.length ? row(W.sendsOut, ends(out, 'to')) : ''}${row(W.now, html`<output data-sl-now>${W.idle}</output>`)}</dl>
+          <dl>${(t.facts ?? []).map((/** @type {{label: string, text: string}} */ f) => row(f.label, f.text))}${into.length ? row(W.takesIn, ends(into, 'from')) : ''}${out.length ? row(W.sendsOut, ends(out, 'to')) : ''}${row(W.now, html`<output data-sl-now>${W.idle}</output>`)}</dl>
           <p><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm sl-follow" data-sl-follow="${t.id}" aria-pressed="false" aria-label="${W.follow}" title="${W.follow}" data-sl-off="${W.follow}" data-sl-on="${W.following}">${icon(S.layer.glyphs.follow, 'wb-i-sm')}<span data-sl-word>${W.follow}</span></button></p>
         </section>`;
   });
+  // The components, each a button that picks its object, and the keys, as a disclosure: the learning copy's words.
+  const chips = scene.things.filter((/** @type {any} */ t) => !t.ground);
   const labeled = scene.things.filter((/** @type {any} */ t) => t.label);
   const says = scene.tracks.some((/** @type {any} */ x) => x.say !== undefined);
   // A scene's lines: its captions, said or printed as said (a print track marked said, words on a face that Captions puts away too).
@@ -91,6 +97,8 @@ export function sceneFigure(X, time) {
         ${cards}
       </aside>
     </div>
+    <ul class="sl-chips" aria-label="${SP.components}">${chips.map((/** @type {any} */ t) => html`<li><button type="button" class="sl-chip" data-sl-chip="${t.id}" aria-pressed="false">${nameOf(t.id)}</button></li>`)}</ul>
+    <details class="sl-keys"><summary>${SP.keys}</summary><dl>${SP.keyList.map((/** @type {{key: string, does: string}} */ k) => html`<dt>${k.key}</dt><dd>${k.does}</dd>`)}</dl></details>
     <figcaption class="sl-hint">${W.hint}</figcaption>
   </figure>`;
   return { figure: String(figure), found, flatOnly };

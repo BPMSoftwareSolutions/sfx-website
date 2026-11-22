@@ -1,104 +1,115 @@
 // @ts-check
 /**
- * A Reveal flow's layouts held to their data (designs/infographic-layer, approved by the owner 2026-11-22; docs/testing.md rule 8).
- * Every layout of every Reveal flow the infographic layer offers is drawn from the layer's data, in each of its themes, as its page
- * draws it: its view data passes its contract (workbench/learning-flow-layouts); the Layout drop-down the page draws, measured with the
- * crawl's own helper, passes the observed contract and lists the data's layouts with the one drawn selected; every word the drop-down
- * draws is the data's; the figure's Spatial view stands (the scene's contract holds); the page carries no inline style or script; and
- * the markup provides what the scripts it loads declare. The studio's own figure, with its Layout drop-down, is measured the same way
- * on the case study's page. Every expectation is read from the data and the contracts; nothing is typed here.
+ * Every Learning Studio figure held before a push (designs/infographic-layer, approved by the owner 2026-11-22; docs/testing.md rule 8;
+ * AGENTS.md rule 14). The app draws one page of each kind of placement (test/helpers/workbench-learning.js figurePages) and the figure each of
+ * their closed Reveal flows fetches when it opens; each is held to the observation tests' own Learning Studio facts (figurePageFacts: every
+ * placement drawn once and as placed, a Reveal flow beside a Reveal code carrying its flow and marked edges, the figure's parts, its text version,
+ * its Spatial view, what the page loads), every Layout drop-down to its observed contract, every page context to page-context, and the markup
+ * to the hooks the figure's scripts declare. Then every Learning Studio diagram, in every layout and both themes, is laid out, timed and stood up as
+ * a scene, without a page: the scene holds its contract and names only objects there are. Every expectation is read from the data, the
+ * contracts and the observation tests' helper; nothing is typed here.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import renderFlow from '../../src/views/pages/workbench-learning-flow.js';
-import renderCase from '../../src/views/pages/workbench-learning-case-study.js';
+import path from 'node:path';
+import { ROOT_DIR } from '../../src/config.js';
 import { infographicLayer, layoutsOf } from '../../src/policy/infographic.js';
-import { learningCopy, learningCaseStudy, workbenchProjects } from '../../src/content/workbench.js';
-import { assertContract, contractId, contractValidator } from '../helpers/contracts.js';
-import { createFormTokens } from '../../src/lib/form-token.js';
-import { workbenchPolicy } from '../../src/policy/workbench.js';
+import { learningDiagrams } from '../../src/policy/learning-diagram.js';
+import { sceneLayer } from '../../src/policy/scene-figure.js';
+import { expand, timeOf } from '../../src/lib/infographic/engine.js';
+import { sheetOf } from '../../src/lib/infographic/sheet.js';
+import { sceneOf } from '../../src/lib/infographic/spatial.js';
+import { validate as validScene } from '../../src/generated/validators/scene.js';
+import { assertContract, contractId } from '../helpers/contracts.js';
 import { assertClientHooks, renderedHookTargets } from '../helpers/markup.js';
-import { catalogHolds, layoutsObserved, viewsOf } from '../helpers/workbench-learning.js';
-import { workbenchPaths } from '../../src/lib/workbench-paths.js';
-import { endpoints } from '../../src/policy/endpoints.js';
+import { bootIdentity, signIn } from '../helpers/identity.js';
+import { startApp } from '../helpers/server-harness.js';
+import { figureAddresses, figurePageFacts, figurePages, layoutsObserved, learningViews } from '../helpers/workbench-learning.js';
 
-const view = contractId('workbench/learning-flow-layouts.schema.json');
 const pageContext = contractId('page-context.schema.json');
-/** The workbench's own members of a page's data, as the server makes them (src/server/workbench/admin.js baseOf): a signed form token, the
- * sidebar (empty: no conversations yet) and the network chip, named from the workbench policy. */
-const shell = {
-  token: createFormTokens({ secret: 'test-secret', minSeconds: 0, maxAgeSeconds: 3600, maxClockSkewSeconds: 60 }).issue('workbench'),
-  nav: { pinned: [], projects: [], groups: [], archivedCount: 0 },
-  network: { state: /** @type {any} */ (contractValidator().getSchema(contractId('workbench/view.schema.json')))?.schema.$defs.networkState.properties.state.enum[0], capability: workbenchPolicy.ov3.capability, namespace: workbenchPolicy.ov3.namespace },
-};
-const paths = workbenchPaths(endpoints.adminWorkbench);
-const observed = contractId('observed/learning-flow-layouts.schema.json');
-// The project that hosts the Studio, as the workbench declares it, and the shell's data as a page is handed it.
-const { id, name, color } = /** @type {any} */ (workbenchProjects.find((p) => p.id === learningCopy.project));
-const network = /** @type {any} */ (contractValidator().getSchema(contractId('workbench/view.schema.json')))?.schema.$defs.networkState.properties.state.enum[0];
-/** @param {Record<string, unknown>} data */
-const ctxOf = (data) => /** @type {any} */ ({ path: '/', asset: (/** @type {string} */ a) => a, origin: 'http://127.0.0.1', data: { project: { id, name, color }, nav: { pinned: [], projects: [], groups: [], archivedCount: 0 }, network: { state: network }, ...data } });
+const layoutsView = contractId('workbench/learning-flow-layouts.schema.json');
+const layoutsSeen = contractId('observed/learning-flow-layouts.schema.json');
 
-/** Every layout page: each Reveal flow's layouts, in each theme, as the page draws it. */
-const drawn = [...infographicLayer.flowLayouts].flatMap(([diagram, list]) => list.flatMap((y) => infographicLayer.layer.themes.list.map((/** @type {any} */ theme) => ({
-  diagram, layout: y.layout, theme: theme.id, html: String(renderFlow(ctxOf({ diagram, state: { layout: y.layout, theme: theme.id } }))),
-}))));
-/**
- * A Reveal flow's page context as the server hands it to the view (src/server/workbench/admin.js render): its page, as the route table
- * names it, and its data, the workbench's own and the page's. @param {string} diagram @param {Record<string, string>} state
- */
-const contextOf = (diagram, state) => {
-  const at = paths.learningFlow(id, diagram);
-  return { path: at, asset: (/** @type {string} */ a) => a, origin: 'http://127.0.0.1', page: { path: at, key: 'workbench-learning-flow', title: diagram, description: diagram, sitemap: false, noindex: true },
-    data: { ...shell, project: { id, name, color }, diagram, state } };
-};
-const casePage = String(renderCase(ctxOf({ study: learningCaseStudy.id })));
-
-test('the layer offers layouts on Reveal flows, each laid out at startup', () => {
-  assert.ok(drawn.length > 0, 'some Reveal flow offers layouts');
-  for (const diagram of infographicLayer.layer.layouts.flows) assert.ok(layoutsOf(diagram).length > 1, `${diagram}: its layouts`);
-});
-
-for (const page of drawn) {
-  test(`${page.diagram} in ${page.layout}, ${page.theme}: its data, its drop-down and its views`, () => {
-    const layouts = layoutsOf(page.diagram);
-    assertContract(view, { diagram: page.diagram, current: page.layout, layouts }, `${page.diagram}'s layouts`);
-    const pickers = layoutsObserved(page.html);
-    assert.equal(pickers.length, 1, 'the page draws one Layout drop-down');
-    assertContract(observed, pickers[0], `${page.diagram} in ${page.layout}: its Layout drop-down`);
-    assert.deepEqual(pickers[0].options, layouts.map((x) => x.layout), 'its options are the layouts, in order');
-    assert.equal(pickers[0].selected, page.layout, 'the layout drawn is the one selected');
-    // Every word the drop-down draws is the data's: each option's name and its tip.
-    const options = [...page.html.matchAll(/<option value="[^"]+" title="([^"]*)"[^>]*>([^<]*)<\/option>/g)].map((m) => ({ about: m[1], label: m[2] }));
-    assert.deepEqual(options.map((o) => o.label), layouts.map((x) => x.label.replaceAll('&', '&amp;')), 'its options say the layouts\' names');
-    assert.deepEqual(options.map((o) => o.about), layouts.map((x) => x.about.replaceAll('&', '&amp;').replaceAll('"', '&quot;')), 'its options\' tips say what each is');
-    // Its Spatial view stands: the scene's contract holds, so the scene layer's figure is drawn.
-    assert.match(page.html, /<figure class="sl-figure" data-sl-figure /, 'the Spatial view is drawn');
-    assert.doesNotMatch(page.html, /class="ig-found"/, 'the scene breaks nothing');
-    assert.match(page.html, new RegExp(`<figure class="ig-figure[^"]*" data-ig-figure data-diagram="${page.diagram}" data-theme="${page.theme}"`), 'the figure stands in the theme asked for');
-    assert.doesNotMatch(page.html, /\sstyle="/, 'no style attribute (the CSP is style-src self)');
-    assert.doesNotMatch(page.html, /<script(?![^>]*\ssrc=)[^>]*>/, 'no inline script');
-    // The page is a registered page of the workbench, its data in its own shape, as the server hands it; and it loads the 3D engine for its
-    // scene and nothing of the studio's own Spatial view (the crawl's own measures).
-    assertContract(pageContext, contextOf(page.diagram, { layout: page.layout, theme: page.theme }), `${page.diagram} in ${page.layout}: its page context`);
-    assert.ok(catalogHolds(page.html, viewsOf(page.html).flatMap((v) => v.data)), 'it loads the 3D engine for its scene, and no studio Spatial view');
-  });
-}
-
-test('the studio\'s own figure carries the Layout drop-down where the layer offers layouts', () => {
-  assert.ok(catalogHolds(casePage, viewsOf(casePage).flatMap((v) => v.data)), 'the case study loads what its figures\' Spatial views need');
-  const pickers = layoutsObserved(casePage);
-  const offered = Object.values(learningCaseStudy.diagrams).filter((d) => layoutsOf(/** @type {string} */ (d)).length > 0);
-  assert.equal(pickers.length, offered.length, 'one drop-down for each of the page\'s figures the layer offers layouts on');
-  for (const [k, picker] of pickers.entries()) {
-    assertContract(observed, picker, `the case study's Layout drop-down ${k + 1}`);
-    assert.deepEqual(picker.options, layoutsOf(/** @type {string} */ (offered[k])).map((x) => x.layout), 'its options are the layouts, in order');
-    assert.equal(picker.selected, infographicLayer.layer.layouts.default, 'the studio\'s own drawing is the default layout');
+test('every placement draws the one figure, as the observation tests hold it', async (t) => {
+  /** @type {{ key: string, ctx: any }[]} */
+  const seen = [];
+  const views = learningViews((key, ctx) => seen.push({ key, ctx }));
+  const { app } = await bootIdentity(t, startApp, { roles: ['workbench'], boot: { loadView: views.loadView, publicDir: path.join(ROOT_DIR, 'public') } });
+  const { cookie } = await signIn(app);
+  assert.ok(cookie, 'the test signs in');
+  /** @param {string} at */
+  const get = async (at) => {
+    const res = await app.request({ path: at, headers: { Cookie: /** @type {string} */ (cookie) } });
+    assert.equal(res.status, 200, `${at}: status`);
+    return res.text;
+  };
+  /** @type {string[]} */
+  const markup = [];
+  // One page of each kind of placement, and the figure the first closed Reveal flow on it fetches when it opens.
+  for (const [what, at] of figurePages()) {
+    await t.test(what, async () => {
+      const html = await get(at);
+      markup.push(html);
+      const { red } = figurePageFacts(at, html);
+      assert.deepEqual(red, [], `${what}: every figure fact holds`);
+      const fetched = figureAddresses(html)[0];
+      if (fetched) {
+        const figure = await get(fetched);
+        markup.push(figure);
+        assert.deepEqual(figurePageFacts(fetched, figure).red, [], `${what}: the figure its first Reveal flow fetches`);
+      }
+    });
   }
+  // A Reveal flow's figure in every layout and both themes, as its Layout drop-down and Dark | Light swap it in place.
+  const [, course] = figurePages()[0];
+  const address = figureAddresses(await get(course))[0];
+  assert.ok(address, 'the course page holds a Reveal flow');
+  for (const layout of layoutsOf(/** @type {string} */ (new URL(address, 'http://localhost').pathname.split('/').pop()))) {
+    for (const theme of infographicLayer.layer.themes.list) {
+      const at = `${address}&layout=${layout.layout}&theme=${theme.id}`;
+      await t.test(`a Reveal flow's figure in ${layout.layout}, ${theme.id}`, async () => {
+        const figure = await get(at);
+        markup.push(figure);
+        assert.match(figure, new RegExp(`<figure class="ig-figure[^"]*" data-ig-figure [^>]*data-theme="${theme.id}"`), 'it stands in the theme asked for');
+        assert.doesNotMatch(figure, /class="ig-found"/, 'its Spatial view stands');
+      });
+    }
+  }
+  // Every figure drawn carries the Layout drop-down, held to its observed contract; every page context to page-context.
+  const pickers = markup.flatMap((html) => layoutsObserved(html));
+  assert.ok(pickers.length > 0, 'the figures drawn carry the Layout drop-down');
+  for (const [k, picker] of pickers.entries()) assertContract(layoutsSeen, picker, `Layout drop-down ${k + 1}`);
+  for (const { key, ctx } of seen) assertContract(pageContext, ctx, `ctx for view "${key}" at ${ctx.path}`);
+  // The markup drawn provides what the figure's scripts declare.
+  const targets = renderedHookTargets(markup.join('\n'));
+  for (const file of ['infographic-hooks.json', 'scene-hooks.json', 'scene-timeline-hooks.json']) assertClientHooks(file, targets);
 });
 
-test('the markup provides what the infographic and scene scripts declare', () => {
-  const targets = renderedHookTargets([...drawn.map((p) => p.html), casePage].join('\n'));
-  for (const file of ['infographic-hooks.json', 'scene-hooks.json', 'scene-timeline-hooks.json']) assertClientHooks(file, targets);
-  for (const page of [drawn[0].html, casePage]) for (const script of ['/js/scene-timeline.js', '/js/scene.js', '/js/infographic.js']) assert.match(page, new RegExp(`<script[^>]* src="${script}`), `the page loads ${script}`);
+test('every Learning Studio diagram stands in every layout and both themes', () => {
+  /** @type {string[]} */
+  const found = [];
+  let laid = 0;
+  for (const diagram of learningDiagrams.keys()) {
+    const layouts = layoutsOf(diagram);
+    assertContract(layoutsView, { diagram, current: infographicLayer.layer.layouts.default, layouts }, `${diagram}: its layouts`);
+    for (const y of layouts) {
+      for (const theme of infographicLayer.layer.themes.list) {
+        const at = `${diagram} in ${y.layout}, ${theme.id}`;
+        try {
+          /** @type {{ X: any, time: any }} */
+          let built;
+          if (y.kind === 'sheet') built = sheetOf(infographicLayer, y.id, { theme: theme.id });
+          else { const X = expand(infographicLayer, y.id, { theme: theme.id }); built = { X, time: timeOf(infographicLayer, X) }; }
+          const { flatOnly, ...scene } = sceneOf(infographicLayer, built.X, built.time, sceneLayer.catalog, sceneLayer.artwork);
+          if (!validScene(scene)) found.push(`${at}: ${(validScene.errors ?? []).map((e) => `${e.instancePath || '/'} ${e.message}`).join('; ')}`);
+          for (const o of scene.objects) if (!sceneLayer.catalog[o]) found.push(`${at}: ${o} is none of the scene layer's object types`);
+          laid += 1;
+        } catch (e) {
+          found.push(`${at}: ${/** @type {Error} */ (e).message}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(found, [], 'every diagram lays out, times and stands as a scene in every layout and theme');
+  assert.ok(laid > learningDiagrams.size, 'every diagram was laid out in its layouts');
 });

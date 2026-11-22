@@ -61,10 +61,10 @@ import { labCodeRefs, labReferenceRefs } from '../../lib/learning-labs.js';
 import { moduleProblems, sectionOf } from '../../lib/learning-modules.js';
 import { compileHints, labTermPattern, termPattern } from '../../lib/code-hints.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../generated/query.js';
-import { infographicLayer, layoutsOf } from '../../policy/infographic.js';
+import { infographicLayer, layoutsOf, FIGURE_STATE } from '../../policy/infographic.js';
 
-/** The members of a Reveal flow's figure's own state its address carries (contracts/query/workbench-learning v5). */
-const FIGURE_STATE = ['layout', 'trace', 'step', 't', 'view', 'theme', 'play', 'tour', 'expand', 'part'];
+/** The members that place it: the flows it offers in its order and the edges in focus, comma-separated ids (contracts/query/workbench-learning). */
+const FIGURE_PLACEMENT = ['flows', 'focus'];
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
@@ -476,11 +476,19 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
       case 'learning-case-study':
         return route.study === caseStudy.id ? show('learning-case-study', caseStudy.title, { study: caseStudy.id }) : notFound(req, res, url);
       case 'learning-flow': {
-        // A Reveal flow's diagram in one of its layouts (designs/infographic-layer): only a diagram the layer offers layouts on; its
-        // figure's state is the address's, each member checked against the layout's own data where it is drawn.
+        // A teaching diagram's figure on a page of its own (designs/infographic-layer): any diagram the studio declares, in every layout; its
+        // figure's state is the address's, each member checked against the layout's own data where it is drawn. The flows it offers and the edges
+        // in focus are kept only where they are the diagram's own (and a list with none of them is ignored, like an invalid value).
         const list = layoutsOf(route.diagram), diagram = /** @type {any} */ (diagrams.get(route.diagram));
-        if (!list.length || !diagram) return notFound(req, res, url);
-        const state = Object.fromEntries(FIGURE_STATE.filter((k) => typeof q[k] === 'string').map((k) => [k, q[k]]));
+        if (!diagram) return notFound(req, res, url);
+        const own = {
+          flows: diagram.steps.flows.map((/** @type {{id: string}} */ f) => f.id),
+          focus: diagram.spec.edges.map((/** @type {{id: string}} */ e) => e.id),
+        };
+        /** @param {'flows' | 'focus'} k @returns {string} */
+        const kept = (k) => (typeof q[k] === 'string' ? [...new Set(/** @type {string} */ (q[k]).split(','))].filter((id) => own[k].includes(id)).join(',') : '');
+        const placed = Object.fromEntries(FIGURE_PLACEMENT.map((k) => [k, kept(/** @type {'flows' | 'focus'} */ (k))]).filter(([, ids]) => ids));
+        const state = { ...Object.fromEntries(FIGURE_STATE.filter((k) => typeof q[k] === 'string').map((k) => [k, q[k]])), ...placed };
         const W = infographicLayer.words;
         const description = W.studioFlow.replace('{n}', String(list.length)).replace('{layouts}', list.map((x) => x.label).join(', '));
         return renderPage(req, res, url, viewer, 'learning-flow', { title: diagram.title, description }, { ...ctx.base, project: ctx.project, diagram: route.diagram, state });

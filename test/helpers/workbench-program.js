@@ -1,12 +1,12 @@
 // @ts-check
 /**
- * The workbench's machinery and programs in the crawls (docs/gcp-integration-plan.md M1, M2, R1-R3): the network's
+ * The workbench's machinery and programs in the observation tests (docs/gcp-integration-plan.md M1, M2, R1-R3): the network's
  * tabs, Providers and Service levels, a project's program board and its After the MVP tab. Agent C's hook file,
- * wired into both crawls by the foundation:
+ * wired into both observation runs by the foundation:
  *
  *   renderWorkbenchProgramPages  every page state, through the real app, for G2 and the rendered-classes contract
  *                                (real-app.js)
- *   observeWorkbenchProgram      for the contract crawl (observe.js): the page contexts, every post the rendered
+ *   observeWorkbenchProgram      for the contract observation tests (observe.js): the page contexts, every post the rendered
  *                                forms make (workbench/input/*), the workbench query on every redirect and link
  *                                (query/workbench), every stored conversation (workbench/conversation) and kept
  *                                decision (workbench/query-capture), every admission body of the decision action and
@@ -24,7 +24,7 @@
  * too long, a form left open too long); then the viewer's own conversations for units in every phase (from the
  * conversation contract's example), every unit of the second demonstration completed, and still nothing done or
  * answered (a completed run decides nothing). The estate's decisions arrive through the established transport: the
- * board asks (a proposed turn of the declared action program-decision, which the crawl's policy declares and the
+ * board asks (a proposed turn of the declared action program-decision, which the observation tests' policy declares and the
  * shipped one does not), the person approves it on its card, the fake API admits it and its run delivers the estate's
  * answer, and the service keeps what it accepts and the board displays it with receipts and bindings. The answers are the
  * JSON case documents of test/fixtures/decision-cases/ (workbench/decision-case), delivered in file order by one generic
@@ -32,7 +32,7 @@
  * completed; the inspection's counterexample, an answer holding only unrelated diagnostic fields, which must be refused;
  * and a revision that decides the demonstration done, answers its question and names the next unit, which the composer
  * then starts. What each case must lead to is its own expect, decided by observed/consumer-decision-cases. So units, demonstrations, questions and decisions show
- * every state the view contract allows (the crawl asserts it). An owner's unit named (no composer); on the shipped
+ * every state the view contract allows (the observation run asserts it). An owner's unit named (no composer); on the shipped
  * policy the decision is not declared and nothing is offered; a viewer who can't run (break-glass, sign-in off). After
  * the MVP; every other program's board and After tab, and a program that declares nothing after its first goal (PG1).
  * A viewer without the project's roles: 404 on the project's routes, and a move into it refused.
@@ -43,7 +43,7 @@
  * inspections once the capture lands, agent A), asserted against page-context before it renders.
  *
  * Inputs come from contract examples, content, policy and the rendered forms, never typed by hand. Nothing these
- * pages do admits a run but an approval on a card, and nothing reads an inspection (GD10, X2); the crawl asserts it
+ * pages do admits a run but an approval on a card, and nothing reads an inspection (GD10, X2); the observation run asserts it
  * against the fake API.
  */
 import assert from 'node:assert/strict';
@@ -69,7 +69,7 @@ import { bindingObservation, valueAt } from './consumer-delivery.js';
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const paths = workbenchPaths(endpoints.adminWorkbench);
 const COOKIE = sfxApiPolicy.session.cookie.name;
-/** The crawl's clock (UTC mid-day, so the sidebar's date groups are stable). */
+/** The observation run's clock (UTC mid-day, so the sidebar's date groups are stable). */
 const START = Date.parse('2026-11-12T12:00:00.000Z');
 const MINUTE = 60_000;
 
@@ -118,7 +118,7 @@ const ADMISSION_PATH = sfxApiPolicy.prefix + sfxApiPolicy.operations.admitRun.pa
 const outputPath = (/** @type {string} */ runId) => sfxApiPolicy.prefix + sfxApiPolicy.operations.readRunOutput.path.replace('{runId}', runId);
 
 /**
- * The owner's workbench policy in this crawl: the shipped file with the decision action declared as the policy contract
+ * The owner's workbench policy in this observation tests: the shipped file with the decision action declared as the policy contract
  * pins it (each member const; the U8 precedent), proven against the policy contract like the shipped file. The shipped
  * file declares none, so on it every board says not declared.
  * @returns {import('../../src/policy/workbench.js').WorkbenchPolicy}
@@ -126,7 +126,7 @@ const outputPath = (/** @type {string} */ runId) => sfxApiPolicy.prefix + sfxApi
 function decisionPolicy() {
   const pinned = Object.fromEntries(Object.entries(POLICY_ACTIONS[DECISION_ACTION].properties).map(([k, v]) => [k, /** @type {any} */ (v).const]));
   const policy = { ...structuredClone(workbenchPolicy), actions: { ...workbenchPolicy.actions, [DECISION_ACTION]: /** @type {any} */ (pinned) } };
-  assertContract(contractId('policy/workbench.schema.json'), { $schema: '../../contracts/editor/policy/workbench.schema.json', ...policy }, "the program crawl's workbench policy (the decision action declared)");
+  assertContract(contractId('policy/workbench.schema.json'), { $schema: '../../contracts/editor/policy/workbench.schema.json', ...policy }, "the program observation tests' workbench policy (the decision action declared)");
   return policy;
 }
 
@@ -155,7 +155,7 @@ function unitRefOf(key) {
 /**
  * The real views, with one view's data patched by a fixture while one is set: the real app's own page context, with
  * the fixture's blocks in place of the server's, asserted against page-context before it renders.
- * @param {(key: string, ctx: any) => void} [record] what each view receives (the contract crawl's page contexts)
+ * @param {(key: string, ctx: any) => void} [record] what each view receives (the contract observation tests' page contexts)
  */
 function programViews(record) {
   const real = defaultViewLoader();
@@ -542,7 +542,7 @@ export async function observeWorkbenchProgram({ t, add }) {
   /** @type {{key: string, ctx: any}[]} */
   const seen = [];
   const views = programViews((key, ctx) => seen.push({ key, ctx }));
-  /** Every distinct conversation document the stores held during the crawl. @type {Map<string, any>} */
+  /** Every distinct conversation document the stores held during the observation run. @type {Map<string, any>} */
   const stored = new Map();
   /** Every distinct kept decision the stores held (workbench/query-capture). @type {Map<string, any>} */
   const captures = new Map();
@@ -589,9 +589,9 @@ export async function observeWorkbenchProgram({ t, add }) {
     app.logs().forEach((/** @type {any} */ record, /** @type {number} */ n) => add('observed/log-record.schema.json', `workbench program app ${i + 1} log line ${n + 1} ("${record.msg}")`, record));
   }
 
-  // The crawl reached every page and every state the view contract allows for a program's board.
+  // The observation run reached every page and every state the view contract allows for a program's board.
   const keys = new Set(seen.map((s) => s.key));
-  for (const key of ['workbench-network', 'workbench-network-providers', 'workbench-network-service-levels', 'workbench-project', 'workbench-project-after']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
+  for (const key of ['workbench-network', 'workbench-network-providers', 'workbench-network-service-levels', 'workbench-project', 'workbench-project-after']) assert.ok(keys.has(key), `the observation run rendered ${key}`);
   const boards = seen.filter((s) => s.ctx.data?.program).map((s) => s.ctx.data.program);
   // These board contexts are the server's actual decisions; the driver patches
   // only provider views. The additional contract governs decision provenance,
@@ -623,10 +623,10 @@ export async function observeWorkbenchProgram({ t, add }) {
     add('observed/consumer-decision-cases.schema.json', `consumer decision case ${d.caseId}`, { case: { caseId: d.caseId, expect: d.expect }, runId: d.runId, admitted: admittedRuns.has(d.runId), kept, claims });
   }
   const reached = (/** @type {(g: any) => string[]} */ states) => new Set(boards.flatMap(states));
-  assert.deepEqual([...reached((g) => g.demonstrations.flatMap((d) => d.units.map((u) => u.state)))].sort(), [...UNIT_STATES].sort(), 'the crawl rendered a unit in every state');
-  assert.deepEqual([...reached((g) => g.demonstrations.map((d) => d.state))].sort(), [...DEMONSTRATION_STATES].sort(), 'the crawl rendered a demonstration in every state');
-  assert.deepEqual([...reached((g) => g.questions.map((q) => q.state))].sort(), [...QUESTION_STATES].sort(), 'the crawl rendered a question in every state');
-  assert.deepEqual([...reached((g) => [g.decision.state])].sort(), [...DECISION_STATES].sort(), "the crawl rendered the estate's decision in every state");
-  assert.deepEqual([...reached((g) => [g.decision.query.state])].sort(), [...QUERY_STATES].sort(), 'the crawl rendered asking the estate declared and not declared');
+  assert.deepEqual([...reached((g) => g.demonstrations.flatMap((d) => d.units.map((u) => u.state)))].sort(), [...UNIT_STATES].sort(), 'the observation run rendered a unit in every state');
+  assert.deepEqual([...reached((g) => g.demonstrations.map((d) => d.state))].sort(), [...DEMONSTRATION_STATES].sort(), 'the observation run rendered a demonstration in every state');
+  assert.deepEqual([...reached((g) => g.questions.map((q) => q.state))].sort(), [...QUESTION_STATES].sort(), 'the observation run rendered a question in every state');
+  assert.deepEqual([...reached((g) => [g.decision.state])].sort(), [...DECISION_STATES].sort(), "the observation run rendered the estate's decision in every state");
+  assert.deepEqual([...reached((g) => [g.decision.query.state])].sort(), [...QUERY_STATES].sort(), 'the observation run rendered asking the estate declared and not declared');
   for (const { key, ctx } of seen) add('page-context.schema.json', `workbench program: ctx for view "${key}" at ${ctx.path}`, ctx);
 }

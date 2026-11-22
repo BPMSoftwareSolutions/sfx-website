@@ -1,12 +1,12 @@
 // @ts-check
 /**
- * The signed-in workbench in the crawls (docs/workbench-plan.md; docs/gcp-integration-plan.md): every page state the
+ * The signed-in workbench in the observation tests (docs/workbench-plan.md; docs/gcp-integration-plan.md): every page state the
  * workbench renders, driven through HTTP against the fake API (sfx-api-fake.js serves runs, their streams and
  * evidence, declarations and inspections) with SideFX sign-in enabled, plus a viewer without a SideFX session
  * (break-glass) and SideFX sign-in off.
  *
  *   renderWorkbenchAdminPages  every page state, for G2 and the rendered-classes contract via real-app.js
- *   observeWorkbenchAdmin      for the contract crawl (observe.js): the page contexts, every post
+ *   observeWorkbenchAdmin      for the contract observation tests (observe.js): the page contexts, every post
  *                              (workbench/input/*), the workbench query on every redirect and link
  *                              (query/workbench), every stored conversation (workbench/conversation) and provider
  *                              inspection (workbench/inspection), every state answer (workbench/state), every API
@@ -58,7 +58,7 @@ import { workbenchForm, workbenchForms } from './workbench-forms.js';
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const paths = workbenchPaths(endpoints.adminWorkbench);
 const COOKIE = sfxApiPolicy.session.cookie.name;
-/** The crawl's clock starts mid-day (UTC), so the sidebar's date groups are the same on every run. */
+/** The observation run's clock starts mid-day (UTC), so the sidebar's date groups are the same on every run. */
 const START = Date.parse('2026-11-11T12:00:00.000Z');
 
 /** @typedef {import('./server-harness.js').RequestOptions} RequestOptions */
@@ -140,7 +140,7 @@ export function structuredOutput(size) {
 }
 
 /**
- * The catalog the crawl's fake answers: the circuits contract's example, with every declared service but the first
+ * The catalog the observation tests' fake answers: the circuits contract's example, with every declared service but the first
  * listed, so one service is declared and one is not (X8).
  */
 export function journeyCatalog() {
@@ -177,7 +177,7 @@ export function workbenchBrowser(app, fetch, who) {
 /** @typedef {ReturnType<typeof workbenchBrowser>} Browser */
 
 /**
- * The crawl's moves over one clock: posting a rendered form, polling the state, running a turn to its end.
+ * The observation run's moves over one clock: posting a rendered form, polling the state, running a turn to its end.
  * @param {{clock: {t: number}} & Observers} ctx
  */
 function moves({ clock, onPost, onRedirect, onState }) {
@@ -654,7 +654,7 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
   assert.equal(noticeIn(location), 'expired');
   await b.get('home (a day later)', paths.home());
 
-  // View publication and previews use the editor's retained outcomes. This crawl goes through the same
+  // View publication and previews use the editor's retained outcomes. This observation run goes through the same
   // forms and store used by the workbench, and past conversations pick up the publication on their next read.
   assert.equal((await b.get('Views (workbench role only)', paths.views())).status, 403);
   const editor = await bootIdentity(t, boot, { roles: ['workbench', 'views'], now: () => clock.t, boot: bootOpts });
@@ -832,7 +832,7 @@ export async function observeWorkbenchAdmin({ t, add }) {
     const mod = await real(key);
     return { default: (/** @type {any} */ ctx) => (seen.push({ key, ctx }), mod.default(ctx)) };
   };
-  /** Every distinct conversation document the stores held during the crawl. @type {Map<string, any>} */
+  /** Every distinct conversation document the stores held during the observation run. @type {Map<string, any>} */
   const stored = new Map();
   /** Every distinct retained structured outcome the store held (workbench/retained-outcome), by its key. @type {Map<string, any>} */
   const retainedStore = new Map();
@@ -882,10 +882,10 @@ export async function observeWorkbenchAdmin({ t, add }) {
     for (const doc of records.values()) add(file, `workbench: ${collection}/${doc.id} revision ${doc.view.revision}`, doc);
   }
   const phases = new Set([...stored.values()].flatMap((doc) => doc.turns.map((/** @type {any} */ x) => x.phase)));
-  assert.deepEqual([...phases].sort(), ['admitting', 'cancelled', 'completed', 'failed', 'ready', 'refused', 'running', 'superseded', 'uncertain'], 'the crawl stored a turn in every phase');
+  assert.deepEqual([...phases].sort(), ['admitting', 'cancelled', 'completed', 'failed', 'ready', 'refused', 'running', 'superseded', 'uncertain'], 'the observation run stored a turn in every phase');
   [...retainedStore.values()].forEach((doc, i) => add('workbench/retained-outcome.schema.json', `workbench: kept structured outcome ${i + 1} (${doc.id}, ${doc.bytes} bytes)`, doc));
   [...inspections.values()].forEach((doc, i) => add('workbench/inspection.schema.json', `workbench: stored inspection ${i + 1} (${doc.id})`, doc));
-  // Every bound of policy/workbench v2 holds on what the crawl stored (X4), and a capture keeps only the result sets the
+  // Every bound of policy/workbench v2 holds on what the observation run stored (X4), and a capture keeps only the result sets the
   // policy allows: never the raw SQL or the model prompts an inspection answers beside them.
   const { observe, evidence, inspection } = workbenchPolicy;
   for (const doc of stored.values()) {
@@ -895,7 +895,7 @@ export async function observeWorkbenchAdmin({ t, add }) {
       if (x.outcome) assert.ok(x.outcome.fields.length <= evidence.fieldsMax, `${doc.conversationId}: outcome within evidence.fieldsMax`);
     }
   }
-  assert.ok([...stored.values()].some((doc) => doc.turns.some((/** @type {any} */ x) => x.progress && x.evidence && x.outcome)), 'the crawl stored a followed run with its outcome and evidence');
+  assert.ok([...stored.values()].some((doc) => doc.turns.some((/** @type {any} */ x) => x.progress && x.evidence && x.outcome)), 'the observation run stored a followed run with its outcome and evidence');
   for (const doc of inspections.values()) {
     assert.ok(doc.sections.length <= inspection.sectionsMax, `${doc.id}: within inspection.sectionsMax`);
     for (const s of doc.sections) {
@@ -926,7 +926,7 @@ export async function observeWorkbenchAdmin({ t, add }) {
     app.logs().forEach((/** @type {any} */ record, /** @type {number} */ n) => add('observed/log-record.schema.json', `workbench app ${i + 1} log line ${n + 1} ("${record.msg}")`, record));
   }
   const keys = new Set(seen.map((s) => s.key));
-  for (const key of ['workbench-home', 'workbench-conversation', 'workbench-review', 'workbench-project', 'workbench-projects', 'workbench-capabilities', 'workbench-network', 'workbench-archived', 'workbench-views', 'workbench-view-editor', 'workbench-view-history']) assert.ok(keys.has(key), `the crawl rendered ${key}`);
+  for (const key of ['workbench-home', 'workbench-conversation', 'workbench-review', 'workbench-project', 'workbench-projects', 'workbench-capabilities', 'workbench-network', 'workbench-archived', 'workbench-views', 'workbench-view-editor', 'workbench-view-history']) assert.ok(keys.has(key), `the observation run rendered ${key}`);
   const outcomes = new Set();
   for (const { key, ctx } of seen) {
     add('page-context.schema.json', `workbench: ctx for view "${key}" at ${ctx.path}`, ctx);
@@ -942,7 +942,7 @@ export async function observeWorkbenchAdmin({ t, add }) {
   const model = /** @type {any} */ (contractValidator().getSchema(contractId('workbench/outcome-model.schema.json')))?.schema;
   assert.deepEqual([...outcomes].sort(), model.oneOf.map((/** @type {any} */ branch) => branch.properties.kind.const).sort(), 'the workbench renders every outcome state');
 
-  // Architectural continuity over the same real HTTP journey; no second crawl or
+  // Architectural continuity over the same real HTTP journey; no second observation tests or
   // capability-specific fixture. Join only accepted output answers to the run
   // that actually retained and rendered them. Rules live in the observed schema.
   const outputContract = contractValidator().getSchema(contractId('external/sfx-api/output.schema.json'));

@@ -8,7 +8,7 @@
  *   node scripts/learning/page-weight.mjs <path> [...]     only these routes, as addresses under the studio's project
  *                                                          (/p/learning-studio/learning/...), or "labs" for every lab state
  *
- * It boots this app in-process with the fixture data and a fake identity the way the crawls do (test/helpers/server-harness.js,
+ * It boots this app in-process with the fixture data and a fake identity the way the observation tests do (test/helpers/server-harness.js,
  * identity.js: a viewer with role workbench, the fake API on loopback, the real views, the public folder), signs in,
  * fetches each route once with and once without gzip, prints one row each (raw bytes, gzipped bytes, status), and stops
  * everything it started. A view reads no store and calls no API: the rows say how many requests the fake API saw and how

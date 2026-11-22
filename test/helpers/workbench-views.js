@@ -1,8 +1,8 @@
 // @ts-check
 /**
- * The workbench's views rendered from fixture data, in the rendered-pages crawl (real-app.js): every view in
+ * The workbench's views rendered from fixture data, in the rendered-pages observation tests (real-app.js): every view in
  * every state its data contract allows (contracts/workbench/view.schema.json, through page-context v9), before
- * and beside the engine's real crawl (workbench-admin.js). The markup, CSP, rendered-classes and client-hooks
+ * and beside the engine's real observation tests (workbench-admin.js). The markup, CSP, rendered-classes and client-hooks
  * checks then see every state the views can render, including ones a fake run can't easily reach: every turn
  * phase, every notice (with and without Undo), every composer error, every catalog and API state, a viewer
  * with and without a session the website can end, and no viewer. The GCP integration's journey (docs/
@@ -14,13 +14,13 @@
  *
  * Every fixture's page context is asserted against contracts/page-context.schema.json before it is rendered,
  * through the real view modules (the app's own view loader). Enumerations come from the contracts, never typed
- * here. The fixtures' origin is not the crawl app's (push() records that app's origin), so the layout's absolute
- * URLs (og:url, og:image, twitter:image) are made relative before a page is pushed; the engine's crawl covers
+ * here. The fixtures' origin is not the observation run app's (push() records that app's origin), so the layout's absolute
+ * URLs (og:url, og:image, twitter:image) are made relative before a page is pushed; the engine's observation tests cover
  * them with the real origin.
  *
  * The Page tab in state verified frames the review's page route, which G2 accepts on the review page alone (its
  * approved extension, docs/testing.md G2, GD12). A fixture whose frame G2's helper refused would be held back from
- * the crawl and the run would say so (a diagnostic), never silently; none is.
+ * the observation run and the run would say so (a diagnostic), never silently; none is.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -389,7 +389,7 @@ function fixtures() {
   const home = (/** @type {string} */ label, /** @type {any} */ data, /** @type {any} */ viewer) => out.push({ label: `home${label}`, key: 'workbench-home', path: paths.home(), data: { token: TOKEN, nav: fullNav(), network: network(), run: { canRun: true }, composer: composer(), services: services(), ...data }, viewer });
 
   // The display fixtures exercise all declared primitives, including those absent from today's two
-  // domain declarations. The HTTP crawl separately resolves the domain examples and the fallback states.
+  // domain declarations. The HTTP observation tests separately resolves the domain examples and the fallback states.
   for (const primitive of OUTCOME_PRIMITIVES) {
     const blocks = schema(`workbench/primitives/${primitive}.schema.json`).$defs.model.examples;
     const { contractId, name, revision } = OUTCOME_VIEW;
@@ -648,7 +648,7 @@ export async function renderWorkbenchViews({ t, push }) {
     const mod = await loadView(f.key);
     const html = String(mod.default(/** @type {any} */ (ctx))).split(ORIGIN).join('');
     if (/<iframe\b/.test(html) && !framingGranted(html, f.label)) {
-      t.diagnostic(`workbench view fixture "${f.label}" held back from the crawl: G2's helper doesn't accept the review page's frame yet (its approved extension, docs/testing.md G2 and GD12, lands with the engine)`);
+      t.diagnostic(`workbench view fixture "${f.label}" held back from the observation run: G2's helper doesn't accept the review page's frame yet (its approved extension, docs/testing.md G2 and GD12, lands with the engine)`);
       continue;
     }
     push(f.label, html);
@@ -658,7 +658,7 @@ export async function renderWorkbenchViews({ t, push }) {
 /**
  * Whether G2's helper accepts a page that frames the review's page route. The frame is granted to the review page
  * alone, by the response class and the G2 extension the engine brings (GD12); a page it doesn't accept yet is held
- * back, and said so, rather than failing every crawl that reads these fixtures.
+ * back, and said so, rather than failing every observation run that reads these fixtures.
  * @param {string} html @param {string} label
  */
 function framingGranted(html, label) {

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/observed/learning-reveal-flows/v1.json",
+  "$id": "https://www.sidefx.io/contracts/observed/learning-reveal-flows/v2.json",
   "title": "Learning Studio: a page's Reveal flows",
-  "description": "The Reveal flows of one rendered Learning Studio page, recorded by the shared crawl (test/helpers/workbench-learning.js revealFlowsObserved) from the markup alone, so that the rules are this contract's and no test restates them (the owner, 2026-11-20: “Being contract-driven like this save us from having to maintain bespoke test code. Tests can now be contract-driven”). The rules (designs/sidefx-learning-studio-enterprise-v04/DIAGRAMS.md §6; the owner, 2026-11-20): no Reveal code without a Reveal flow; no two Reveal flows on a page the same (“duplicate reveal flow doesn't exist on any page”); each draws the path its own code takes, from the diagram the page draws once. Whether a pairing's flow and marked edges are the diagram's own is the data's, checked when the app loads it (src/lib/learning-reveals.js).",
+  "description": "The Reveal flows of one rendered Learning Studio page, recorded by the shared observation tests (test/helpers/workbench-learning.js revealFlowsObserved) from the markup alone, so that the rules are this contract's and no test restates them (the owner, 2026-11-20: “Being contract-driven like this save us from having to maintain bespoke test code. Tests can now be contract-driven”). The rules (designs/sidefx-learning-studio-enterprise-v04/DIAGRAMS.md §6; the owner, 2026-11-20): no Reveal code without a Reveal flow; no two Reveal flows on a page the same (“duplicate reveal flow doesn't exist on any page”); each draws the path its own code takes, as the figure its link names, from the diagram the page draws: its address carries the one flow it shows and the edges it marks (v2: the figure is the infographic layer's, fetched from that address when the Reveal flow first opens, in place of a copy of a drawing the page held once; the owner, 2026-11-22: “We don't want multiple implementations”). Whether a pairing's flow and marked edges are the diagram's own is the data's, checked when the app loads it (src/lib/learning-reveals.js).",
   "type": "object",
   "additionalProperties": false,
   "required": ["afterCode", "flows"],
@@ -15,13 +15,13 @@
     "flows": {
       "type": "array",
       "uniqueItems": true,
-      "description": "Every Reveal flow of the page that draws its own figure, in page order: the template it copies, whether the page holds it; the flow it shows (its place among the diagram's flows); the edges it marks, sorted. No two are the same.",
+      "description": "Every Reveal flow of the page that draws the figure of a flow beside a Reveal code, in page order: whether its figure's address names the flow and the edges; the flow it shows (its place among the diagram's flows); the edges it marks, sorted. No two are the same.",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["template", "flow", "focus"],
+        "required": ["address", "flow", "focus"],
         "properties": {
-          "template": { "const": "on-page", "description": "The page holds the template it names, the diagram drawn once." },
+          "address": { "const": "flow-and-focus", "description": "The Reveal flow's link carries the address of its figure, and the address names the one flow it shows and the edges it marks." },
           "flow": { "type": "integer", "minimum": 1, "maximum": 6 },
           "focus": {
             "type": "array",

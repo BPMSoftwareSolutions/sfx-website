@@ -222,7 +222,7 @@ export function drawSvg(X, options) {
   const capOf = (/** @type {number} */ size, /** @type {number} */ weight) => (M.capHeight[String(weight)] * size) / 1000;
 
   /** The paint attributes a part declares. @param {any} p @param {any} vars @param {(v: any) => number} d */
-  const paintAttrs = (p, vars, d) => {
+  const paintAttrs = (p, vars, d, marks = /** @type {string[]} */ ([])) => {
     let a = '';
     if (p.fill !== undefined) a += ` fill="${paint(p.fill, vars)}"`;
     if (p.stroke !== undefined) a += ` stroke="${paint(p.stroke, vars)}"`;
@@ -237,7 +237,8 @@ export function drawSvg(X, options) {
     if (p.fillOpacity !== undefined) a += ` fill-opacity="${num(d(p.fillOpacity))}"`;
     if (p.strokeOpacity !== undefined) a += ` stroke-opacity="${num(d(p.strokeOpacity))}"`;
     if (p.filter) a += ` filter="${filter(p.filter, vars)}"`;
-    if (p.mark) a += ` class="ig-${p.mark}" visibility="hidden"`;
+    // A part of a mark shows only where the page marks the link or thing (a Reveal flow's marked edge); hidden otherwise.
+    if (p.mark) a += ` class="ig-${p.mark}"${marks.includes(p.mark) ? '' : ' visibility="hidden"'}`;
     return a;
   };
 
@@ -341,7 +342,7 @@ export function drawSvg(X, options) {
   const linkPartSvg = (p, l, type) => {
     const vars = { ...(type.defaults ?? {}), ...(l.means ? { means: l.means } : {}) };
     const d = (/** @type {any} */ v) => dimOf(v, { w: 0, h: 0, tokens: T, vars });
-    const attrs = paintAttrs(p, vars, d);
+    const attrs = paintAttrs(p, vars, d, /** @type {any} */ (l).marks);
     if (p.route) return `<path d="${roundedPath(lineOf(l.route, d(p.route.back)), d(p.route.r))}"${attrs}/>`;
     if (p.head) {
       const [tx, ty] = l.route[l.route.length - 1], [dx, dy] = dirOf(l.route), hl = d(p.head.length), hw = d(p.head.width), notch = d(p.head.notch);

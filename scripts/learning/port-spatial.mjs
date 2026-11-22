@@ -219,7 +219,7 @@ const viewSchema = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   $id: `${ID}/workbench/learning-spatial-view/v1.json`,
   title: 'Learning Studio figure spatial view',
-  description: 'What the Spatial view reads from one teaching figure beyond what the page already shows, carried as JSON in the figure stage\'s data-sp-view attribute (src/policy/learning-spatial.js spatialView, drawn by public/js/workbench-spatial.js): the content box the scene is centered on, the groups with their labels and boxes (each a plate), the nodes with their entity type and card box (each the object of its type at its card\'s center), the notes (each a tag under its object), the edges (each an arc between object tops) and the order of each flow\'s edges. Every value comes from layoutDiagram(spec, diagramKit) and the diagram\'s scene (content/workbench-learning-scene); nothing is chosen by a node\'s icon. A flow\'s name and its step lines come from the figure itself (the Trace picker and the text version). The learning crawl validates every figure\'s view data against this contract, and the load holds each within policy/learning-spatial budgets.viewData.',
+  description: 'What the Spatial view reads from one teaching figure beyond what the page already shows, carried as JSON in the figure stage\'s data-sp-view attribute (src/policy/learning-spatial.js spatialView, drawn by public/js/workbench-spatial.js): the content box the scene is centered on, the groups with their labels and boxes (each a plate), the nodes with their entity type and card box (each the object of its type at its card\'s center), the notes (each a tag under its object), the edges (each an arc between object tops) and the order of each flow\'s edges. Every value comes from layoutDiagram(spec, diagramKit) and the diagram\'s scene (content/workbench-learning-scene); nothing is chosen by a node\'s icon. A flow\'s name and its step lines come from the figure itself (the Trace picker and the text version). The learning observation tests validates every figure\'s view data against this contract, and the load holds each within policy/learning-spatial budgets.viewData.',
   $comment: `v1 (${APPROVED}, admitted): the design's view data v4, carried in an attribute rather than a script element, without its version field.`,
   type: 'object',
   additionalProperties: false,
@@ -240,7 +240,7 @@ const catalogSchema = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   $id: `${ID}/workbench/learning-spatial-catalog/v1.json`,
   title: 'Learning Studio page spatial catalog',
-  description: 'The catalog a Learning Studio page with figures carries as JSON in its page\'s data-sp-catalog attribute (src/policy/learning-spatial.js pageCatalog), read by public/js/workbench-spatial.js: the scene\'s system from policy/learning-spatial with every color resolved to [r, g, b] in 0 to 1, and only the entity types the page\'s figures draw, each part packed as [mesh, at, size, color, options] with a mix as its [a, b, amount]. The learning crawl validates every page\'s catalog against this contract, and the load holds the heaviest page within policy/learning-spatial budgets.layer.',
+  description: 'The catalog a Learning Studio page with figures carries as JSON in its page\'s data-sp-catalog attribute (src/policy/learning-spatial.js pageCatalog), read by public/js/workbench-spatial.js: the scene\'s system from policy/learning-spatial with every color resolved to [r, g, b] in 0 to 1, and only the entity types the page\'s figures draw, each part packed as [mesh, at, size, color, options] with a mix as its [a, b, amount]. The learning observation tests validates every page\'s catalog against this contract, and the load holds the heaviest page within policy/learning-spatial budgets.layer.',
   $comment: `v1 (${APPROVED}, admitted): the design's per-page catalog, carried in an attribute rather than a generated script.`,
   type: 'object',
   additionalProperties: false,
@@ -296,8 +296,8 @@ source({ schema: objectsSchema.$id, file: 'src/content/workbench-learning-object
 for (const file of sceneFiles) source({ schema: sceneSchema.$id, file: `src/content/workbench-learning-scenes/${file}`, description: `The scene of the teaching diagram ${file.slice(0, -5)}: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js.` });
 /** @param {string} schema @param {string} description */
 const observed = (schema, description) => { if (!manifest.observed.some((/** @type {any} */ o) => o.schema === schema)) manifest.observed.push({ schema, description }); };
-observed(viewSchema.$id, 'Each teaching figure\'s spatial view data (data-sp-view): measured by the learning crawl (test/helpers/workbench-learning.js) on every page that draws a figure');
-observed(catalogSchema.$id, 'Each Learning Studio page\'s spatial catalog (data-sp-catalog): measured by the learning crawl (test/helpers/workbench-learning.js) on every page that draws a figure');
+observed(viewSchema.$id, 'Each teaching figure\'s spatial view data (data-sp-view): measured by the learning observation tests (test/helpers/workbench-learning.js) on every page that draws a figure');
+observed(catalogSchema.$id, 'Each Learning Studio page\'s spatial catalog (data-sp-catalog): measured by the learning observation tests (test/helpers/workbench-learning.js) on every page that draws a figure');
 writeFileSync(manifestFile, json(manifest));
 
 const boundariesFile = join(root, 'contracts/boundaries.json');

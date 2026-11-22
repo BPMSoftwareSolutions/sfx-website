@@ -1,11 +1,11 @@
 // @ts-check
 /**
- * Content-management interface pages for the crawls: every kind of page the editor renders (dashboard,
+ * Content-management interface pages for the observation tests: every kind of page the editor renders (dashboard,
  * editor, validation errors, conflicts, preview, revisions, media, authors, categories, videos, settings).
  *
  * The editor is driven over HTTP the way a browser drives it: Basic credentials, same-origin posts, and
  * every post built from the form the page actually rendered (its inputs, selected options, checked boxes
- * and textareas), with only the fields a person would type overridden. So the crawl proves the views post
+ * and textareas), with only the fields a person would type overridden. So the observation run proves the views post
  * what the input contracts accept. Seed documents come from the CMS contracts' own examples (exampleOf).
  */
 import assert from 'node:assert/strict';
@@ -225,21 +225,21 @@ async function driveEditor({ app, fetch, auth, prefix, seeded, observe }) {
     intent: 'save',
     title: 'Observation article',
     slug: `${prefix}-article`,
-    summary: 'An article the observation crawl writes through the editor.',
+    summary: 'An article the observation tests write through the editor.',
     body: `## The loop\n\nIntent, change, evidence.\n\n![A diagram](media:${ids.media})\n\n::video[${ids.video}]\n`,
     category: ids.category,
     tags: 'observability, delivery',
     authors: [ids.author],
     videos: [ids.video],
     heroImage: ids.media,
-    seoDescription: 'What the observation crawl publishes.',
+    seoDescription: 'What the observation tests publish.',
   });
   const location = String(created.headers.location);
   const articleId = location.split('?')[0].split('/').pop() ?? '';
   await follow('article create', created);
   const edit = paths.article(articleId);
   expect('article save (stale revision)', await submit('article save (stale revision)', edit, edit, 'article', { intent: 'save', revision: '999', title: 'Stale' }), 409);
-  await follow('article save', await submit('article save', edit, edit, 'article', { intent: 'save', summary: 'Saved again by the observation crawl.' }));
+  await follow('article save', await submit('article save', edit, edit, 'article', { intent: 'save', summary: 'Saved again by the observation tests.' }));
   await follow('article publish', await submit('article publish', edit, edit, 'article', { intent: 'publish' }));
   await get('article preview', paths.preview(articleId)); // the public article view: its status is public delivery's business
   await follow('article unpublish', await submit('article unpublish', edit, edit, 'article', { intent: 'unpublish' }));
@@ -256,7 +256,7 @@ async function driveEditor({ app, fetch, auth, prefix, seeded, observe }) {
 
   // An editor signed in with a SideFX identity changes the article (through the publishing service, as the
   // editor does once the gate admits them): every view that shows who made a change shows them by name, and
-  // the dashboard crawled below shows them as its last editor.
+  // the dashboard requested below shows them as its last editor.
   const actor = identityActor();
   const before = await app.app.cms.adminArticle(articleId);
   const republished = await app.app.cms.transition(articleId, 'publish', { actor, revision: before.revision });
@@ -326,7 +326,7 @@ export async function renderCmsAdminPages({ t, grab, bootReal, adminPassword }) 
 }
 
 /**
- * Editor observations for the contract crawl (test/helpers/observe.js), on the crawl's own app: every page
+ * Editor observations for the contract observation tests (test/helpers/observe.js), on the observation tests' own app: every page
  * context the editor renders (page-context contract), the editor's query contract on every link and
  * redirect it produces plus a hostile value, and the input contract of every form it posts.
  * @param {{

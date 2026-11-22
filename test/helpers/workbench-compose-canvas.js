@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The Capability Composer's canvas in the crawls (docs/capability-composer-plan.md 7.7, CP4, CP6, CP8; screens 2, 4, 6
+ * The Capability Composer's canvas in the observation tests (docs/capability-composer-plan.md 7.7, CP4, CP6, CP8; screens 2, 4, 6
  * to 8, 11 to 14, 32): the canvas track's file, called by ./workbench-compose.js driveCompose.
  *
  * The story's composition with each view parameter the query contract declares (a card and a binding selected, each

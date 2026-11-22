@@ -1,12 +1,12 @@
 // @ts-check
 /**
- * Estate readings on public pages, in the crawls (docs/sfx-api-integration-plan.md, Phase 2, I2.6): a page
+ * Estate readings on public pages, in the observation tests (docs/sfx-api-integration-plan.md, Phase 2, I2.6): a page
  * whose content cites a reading renders its latest stored value with its provenance, from the content store,
  * never from the API.
  *
  *   renderReadingsPublicPages  every state such a page renders (no reading yet, a stored reading, a store that
  *                              can't give one), for G2 and the rendered-classes contract via real-app.js
- *   observeReadingsPublic      for the contract crawl (observe.js): the page contexts of those views
+ *   observeReadingsPublic      for the contract observation tests (observe.js): the page contexts of those views
  *                              (page-context `readings`) and every log line they write
  *
  * The setup helpers (storedReading, contentWithReading, unreadableContent, citingPages, citedKinds) are shared
@@ -110,7 +110,7 @@ export async function observeReadingsPublic({ t, add }) {
       const res = await app.request({ path: page.path });
       assert.equal(res.status, 200, `${page.path} renders with ${label}`);
       const ctx = seen.at(-1)?.ctx;
-      // The crawl reaches what it observes: the stored reading arrives, and nothing else ever does.
+      // The observation run reaches what it observes: the stored reading arrives, and nothing else ever does.
       const expected = label === 'a stored reading' && citedKinds(page).has(reading.kind) ? { [reading.kind]: { value: reading.value, observedAt: reading.observedAt } } : {};
       assert.deepEqual(ctx?.readings, expected, `${page.path} receives the readings it cites (${label})`);
     }

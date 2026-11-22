@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * OV3's proposal drawn on the canvas and listed in the outline, in the crawls (docs/capability-composer-plan.md CC9, CC2,
+ * OV3's proposal drawn on the canvas and listed in the outline, in the observation tests (docs/capability-composer-plan.md CC9, CC2,
  * CC3, CC4; screens 22 to 24; G3): the CB2 views track's file, called by ./workbench-compose.js driveCompose. Each state
  * the canvas and the outline draw differently, rendered on the story's composer page through the real view: the page's
  * proposal data is the proposal part's own example (contracts/workbench/compose/proposal), adapted, and its canvas and

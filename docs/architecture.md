@@ -360,7 +360,7 @@ Ranked by risk. Each item names the coupling and the separation that removes it.
 | Port 8080 | Dockerfile ↔ `WEBSITES_PORT` | 3 literals | nothing | Assert equal |
 | `/healthz` payload incl. `build` | app ↔ deploy script ↔ CI | `app.js` health handler | server tests; PS mock is hand-written | CI ignores `build` (D1) |
 | CSS classes and JS hooks | views ↔ CSS/JS | convention | design test (5 files, `site.css` only) | Partial (D6) |
-| CSP vs markup | security ↔ views | `lib/security.js` | integration crawl (style and script); inline handlers on 3 pages only | Unify into one helper over every page |
+| CSP vs markup | security ↔ views | `lib/security.js` | observation tests (style and script); inline handlers on 3 pages only | Unify into one helper over every page |
 | Outbound links | views ↔ policy | `content/site.js` | 4 test files | Good, but the list is derived from content |
 | Content shapes | content ↔ views | JSDoc | changelog tested; icons fall back silently | Partial |
 
@@ -389,7 +389,7 @@ Ranked by risk. Each item names the coupling and the separation that removes it.
 |---|---|---|
 | **Editor** | Content files (`src/content/**/*.json`) | Each file declares `"$schema"`, and VS Code validates and autocompletes while it's being edited. Mistakes appear before any commit |
 | **Runtime** | Everything that crosses a trust or process boundary: form submissions, query parameters, the environment, every policy and content file at load, lead records and content documents written and read back, editor posts, and responses from Azure | Generated validators run on each crossing. `config.js` validates the environment at startup and fails fast. `src/lib/data.js` validates every data file as it loads and refuses a file with no contract |
-| **CI / tests** | Everything else: every content file, generated artifacts, and every observed contract (page context, form state, leads, health, headers, feeds, CSV, logs, Table entities, rendered classes) | One generic suite iterates `contracts/manifest.json` (data file → schema). One crawl (`test/helpers/observe.js`) produces the values of every observed contract, and the suite validates them. Adding a contract means adding a schema and a manifest line, not a test ([testing.md](testing.md)) |
+| **CI / tests** | Everything else: every content file, generated artifacts, and every observed contract (page context, form state, leads, health, headers, feeds, CSV, logs, Table entities, rendered classes) | One generic suite iterates `contracts/manifest.json` (data file → schema). One observation run (`test/helpers/observe.js`) produces the values of every observed contract, and the suite validates them. Adding a contract means adding a schema and a manifest line, not a test ([testing.md](testing.md)) |
 
 ### 7.2 Contract catalog
 
@@ -408,7 +408,7 @@ The catalog as built. Every row is listed in the boundary registry (`contracts/b
 | **Inputs** ||||
 | Form submissions | `lead-form/contact`, `lead-form/getStarted`, meta-contract `lead-form-definition` | Field types, `maxLength`, option `enum`s, `required`, `additionalProperties: false`; reserved names (`id`, `type`, `createdAt`, `source`, `userAgent`, `website`, `_token`) are refused by the meta-contract | runtime-validator, manifest-source |
 | Query parameters | `query/contact`, `query/admin`, `query/asset`, `query/articles`, `query/editor`, `query/workbench` | Only declared parameters are read; role slugs and topics are generated enums; `?v` is an 8-hex fingerprint. Views never receive the raw query string | runtime-validator, observed |
-| Request headers | `request/headers` | Every header server code interprets, with its bounds (hosts, forwarding headers, origin, referer, content type and length, credentials, conditional and encoding headers, user agent). The edge removes a violating value before any code reads it; undeclared headers are never read | runtime-validator (the observation crawl proves the edge applies it) |
+| Request headers | `request/headers` | Every header server code interprets, with its bounds (hosts, forwarding headers, origin, referer, content type and length, credentials, conditional and encoding headers, user agent). The edge removes a violating value before any code reads it; undeclared headers are never read | runtime-validator (the observation tests prove the edge applies it) |
 | Environment and settings | `env`, `env-settings`, `env-ports`, `env-proof` | Every variable's type, pattern and production requirement; setting names and ports agree across `.env.example`, Dockerfile, deploy script and Bicep; the local proof's settings (`.env.proof`, [sdlc.md](sdlc.md)) are valid and hold no secret and no Azure storage | runtime-validator (startup), manifest-source |
 | Editor input | `cms/input/*` (article, restore, delete, author, category, video, settings, upload) | Every form post of the content-management interface, read only after the same-origin check, the content-type and body limits and a signed token bound to the editor | runtime-validator, observed |
 | Workbench input | `workbench/input/*` (objective, service, approve, action, cancel, restore, rename, move, pin, archive, delete, inspect; the Capability Composer's `compose-*`) | Every workbench post, read only after the same-origin check, the content-type and body limits (`policy/workbench` `formBodyBytes`) and a signed token bound to the viewer. An objective is bounded and never blank; a move names a declared project or none. A service post names a declared service and an input within that service's own rule (the generated dispatch `workbench-service-inputs`), and an inspect post a declared provider. The notice a redirect carries is a closed set (`query/workbench`) ([workbench.md](workbench.md)) The Capability Composer's posts (docs/capability-composer-plan.md 7.5) are closed per intent: a layout edit has no member for meaning and a change of meaning none for a position (CC2); placing names a capability and a position only, never a name, digest or port (CC3); every edit of meaning carries the candidate revision its form showed, and a form for an earlier one changes nothing. | runtime-validator, observed (the action post, which no declared action can reach yet: runtime-validator only) |
@@ -420,7 +420,7 @@ The catalog as built. Every row is listed in the boundary registry (`contracts/b
 | Publishing policy | `policy/cms`, `policy/youtube-csp` | Listing, search and feed bounds; the public read cache is at most 300 s, so an unpublish takes effect everywhere within it; the media limit sits below the media contract's ceiling and every accepted type has exactly one extension; the YouTube origins are `const`, and the CSP must frame only the embed origin and allow the thumbnail origin | runtime-data, manifest-source, editor-bundle |
 | Workbench policy | `policy/workbench` | The OV3 entry (capability, namespace, input contract) is `const`, so pointing the workbench at another capability is a schema change; so are the declared actions, a closed map that v3 leaves empty until an action's capability and input contract are declared. Every limit (W7), poll and cache interval, the unsettled-admission timeout and the post bound has a bounded range, and so does each bound v2 and v3 add: the outcome views' (`outcomes`: parse depth and members, blocks, bindings, maps, labels, table rows, nesting, a view's and a document's size, the view cache) and the reply kept (`retained.replyMaxChars` up to 64,000, VD6); the follower's (`observe`), what a finished turn keeps (`evidence`), the delivered page's size and time in memory (`review`), the declaration cache, and the provider inspection's allow-listed result sets and sizes (`inspection`) (X4) v4 adds `compose`: the Capability Composer's bounds, each with a range within its stored contract's, and `compose.roles`, which contract roles are a card's inputs and products (the literal moved out of the declarations' code, CC14). | runtime-data, manifest-source, editor-bundle |
 | **Outputs we produce** ||||
-| Rendered pages | `route`, `page-context`, `form-state`, `cms/editor-view`, `workbench/view` (shared `workbench/journey`) | Route paths, keys, unique titles, form ids and declarative prefill rules (each rule names a form field and a declared query parameter); the data every view receives. Every optional block of the workbench's view data has an explicit state, and every word about a service, a step, an outcome, a basis row or a provider fact arrives as data, never from the copy (X1, X8) | manifest-source, observed (full crawl) |
+| Rendered pages | `route`, `page-context`, `form-state`, `cms/editor-view`, `workbench/view` (shared `workbench/journey`) | Route paths, keys, unique titles, form ids and declarative prefill rules (each rule names a form field and a declared query parameter); the data every view receives. Every optional block of the workbench's view data has an explicit state, and every word about a service, a step, an outcome, a basis row or a provider fact arrives as data, never from the copy (X1, X8) | manifest-source, observed (full observation run) |
 | Workbench state | `workbench/state` | The answer an open conversation polls while a turn is admitting or running: phases, run states, elapsed time and, for a running turn, its progress revision and observation state (v2, GD9); never content or credentials. Validated before it is sent | runtime-validator, observed |
 | Workbench views | `workbench/outcome-view`, `workbench/outcome-model`, `workbench/view-record`, `workbench/view-revision`, `workbench/primitives/*`, `workbench/input/view-*` | A closed vocabulary of primitives with pointer bindings. Declarations, display models and revision snapshots have their own contracts. Preview samples come from the editor's own retained outcomes | runtime-validator, observed |
 | Response headers | `observed/response-headers` | Security headers and cache classes on every response, as the HTTP policy defines them; no response sets a cookie. v4: the delivered document's class with its own pins; every other class keeps the site-wide ones, the review page's included | observed |
@@ -495,7 +495,7 @@ Referential integrity then reduces to ordinary schema validation. CI runs the ge
 
 - **The contract suite** (`test/contracts/`) is generic over the manifest and the boundary registry.
   - It validates every data file and editor bundle.
-  - It validates every **observed** contract against what one crawl of the running site emits (`test/helpers/observe.js`).
+  - It validates every **observed** contract against what one observation run of the running site emits (`test/helpers/observe.js`).
   - A contract that is never observed fails, so an `observed` claim can't be empty.
   - A JSON file in a folder the manifest closes must have a contract, and every folder source must match a file.
 - **Outage-critical checks** C1–C5: approved by the owner, and the only ones.
@@ -519,7 +519,7 @@ A test never restates a contract. A rule a schema can state goes into the schema
   - CI asserts the generated files import nothing.
   - CI regenerates and diffs them, so they can't drift from the schemas.
 - **Character counting:** `maxLength` counts Unicode code points, as the lead-form contracts state in their `$comment`.
-- **Declared schemas are data, not contracts.** A capability draft's declared input or outcome schema varies with every capability. Generating a validator for each would put each capability into the consumer's build (C08). So the server holds it to `workbench/authoring/vocabulary` (generated, bundled with its keyword list in `src/generated/workbench-authoring.js`), then evaluates it with `src/lib/json-schema.js`, which implements exactly that vocabulary. It runs in a vm context with `policy/workbench` `authoring.evaluationMs` as its timeout. The website's own contracts keep their generated validators. `observed/authoring-validation` compares the evaluator's verdicts with Ajv's on every case the crawl submits.
+- **Declared schemas are data, not contracts.** A capability draft's declared input or outcome schema varies with every capability. Generating a validator for each would put each capability into the consumer's build (C08). So the server holds it to `workbench/authoring/vocabulary` (generated, bundled with its keyword list in `src/generated/workbench-authoring.js`), then evaluates it with `src/lib/json-schema.js`, which implements exactly that vocabulary. It runs in a vm context with `policy/workbench` `authoring.evaluationMs` as its timeout. The website's own contracts keep their generated validators. `observed/authoring-validation` compares the evaluator's verdicts with Ajv's on every case the observation tests submit.
 - **Code types:** every module in `src/` is `// @ts-check` with JSDoc types, and CI type-checks them (`npm run typecheck`: tsc, no emit). The types are written by hand, not generated from the schemas; the generated validators enforce the contracts.
 - **Local setup:** the gates need the dev dependencies (`npm ci`); see [README, Run locally](../README.md#run-locally).
 
@@ -576,7 +576,7 @@ contracts/                        Ring 1: JSON Schemas only (versioned $id)
                                   gcp-integration-defs)
   records/                        the P0.2 evidence script's contracts: its dated record, its waits and thresholds, and the
                                   installed SideFX CLI's session it may open
-  observed/                       what the running site emits, checked against one crawl (headers, feeds, CSV, logs, ...)
+  observed/                       what the running site emits, checked against one observation run (headers, feeds, CSV, logs, ...)
   migrations/  method/            lead-record migrations; the published observation record format
   ui/  assets/                    client hooks (one file per client script); the web manifest
   editor/                         GENERATED: self-contained bundles that data files' "$schema" points at
@@ -712,12 +712,12 @@ scripts/gcp-integration/          the GCP integration program's tooling, run by 
                                   records go to docs/gcp-integration/records/
 test/                             policy and register: docs/testing.md
   contracts/                      AUTHORITY: generic manifest- and registry-driven suite, and every observed contract
-                                  checked against one crawl of the running site (helpers/observe.js)
+                                  checked against one observation run of the running site (helpers/observe.js)
   critical/                       the five owner-approved outage-critical checks (C1–C5)
   invariants/                     Ring 0 guards G1–G14: import direction, security, privacy, durable storage,
                                   credential containment, outage isolation, public pages that don't vary by session,
                                   verified bytes
-  helpers/                        crawls, contract-generated fixtures (exampleOf), fake Table and Blob services, the
+  helpers/                        observation drivers, contract-generated fixtures (exampleOf), fake Table and Blob services, the
                                   fake SideFX API
   fixtures/                       health bodies for the deploy script's self-test, validated against the health contracts
 ```

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/observed/consumer-outcome-continuity/v2.json",
   "title": "Consumer structured outcome continuity",
-  "description": "C09: an accepted structured outcome must survive retention and reach the rendered outcome's raw data unchanged. The observer joins actual API answers, stored turns and rendered models by runId; it reports JSON pointers to exact structural matches, including JSON serialized in a string. No capability, domain, status vocabulary or field whitelist determines acceptance. v2 measures parent execution/fulfillment separation and continuation on the same HTTP crawl. A successful child never substitutes for the parent outcome.",
+  "description": "C09: an accepted structured outcome must survive retention and reach the rendered outcome's raw data unchanged. The observer joins actual API answers, stored turns and rendered models by runId; it reports JSON pointers to exact structural matches, including JSON serialized in a string. No capability, domain, status vocabulary or field whitelist determines acceptance. v2 measures parent execution/fulfillment separation and continuation on the same HTTP observation tests. A successful child never substitutes for the parent outcome.",
   "$comment": "Target contract, intentionally red at introduction (2026-11-14). This checks the existing crawl's small, accepted invocationResult.result documents. It does not authorize unbounded retention or remote reads. A future bounded artifact-reference alternative requires an observed retrieval proof and a versioned contract change; a digest alone is not preservation. See docs/consumer-stability-audit.md.",
   "type": "object",
   "additionalProperties": false,

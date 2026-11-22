@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/observed/composition-promotion/v4.json",
   "title": "Independent composition promotion observations",
-  "description": "What the shared crawl measures when a composition derived from each case is promoted as derived, then customized (test/helpers/workbench-compose-promotion.js): the review’s promotion state, the authoring request assembled from the saved draft and handed to the consumer’s authoring (stood in), the declared reference the composition keeps, and the posts that author nothing. Every fact is required true: a fact the implementation does not meet is red.",
+  "description": "What the shared observation tests measure when a composition derived from each case is promoted as derived, then customized (test/helpers/workbench-compose-promotion.js): the review’s promotion state, the authoring request assembled from the saved draft and handed to the consumer’s authoring (stood in), the declared reference the composition keeps, and the posts that author nothing. Every fact is required true: a fact the implementation does not meet is red.",
   "$comment": "v2 (flight frontier-composition-correction-20261116; docs/composition-by-reference.md CE1 to CE3): the import, the lossless source, the identity mapping and the clone’s equivalence went with the clone path they measured. v4 (the owner, 2026-11-17: promotion is the consumer's own authoring): the request, the declaration and the replayed and stale posts replace the turn, its approval and its run.",
   "type": "object",
   "additionalProperties": false,

@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The Capability Composer's edits in the crawls (docs/capability-composer-plan.md 7.5, CP4, CP7, CD18; screens 5, 9,
+ * The Capability Composer's edits in the observation tests (docs/capability-composer-plan.md 7.5, CP4, CP7, CD18; screens 5, 9,
  * 10, 14, 15 and the trail): the edits track's file, called by ./workbench-compose.js driveCompose. Every post is made
  * from a form the outline or the inspector rendered (submit), and every state their contract allows is drawn:
  *
@@ -126,7 +126,7 @@ export async function driveEdits(c) {
   const mine = owner.principalId.toLowerCase();
   const checked = JSON.parse(JSON.stringify(example).replaceAll(example.principalId, mine));
   Object.assign(checked, { compositionId: CHECKED, id: `p${mine.replace(/-/g, '')}.${CHECKED}`, history: { undo: example.history.undo, redo: [example.candidate.revision - 5] } });
-  // No conversation yet: the example's names one this crawl never made.
+  // No conversation yet: the example's names one this observation tests never made.
   delete checked.conversationId;
   await seed(checked);
   const there = paths.composition(CHECKED);

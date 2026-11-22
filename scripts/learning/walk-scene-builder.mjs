@@ -246,32 +246,25 @@ async function walk(out, wait) {
     return branches > 1;
   }
 
-  // 5. The scene, in Flat and then in Spatial.
+  // 5. The scene, in the Learning Studio's one figure: in Flat, playing, then in Spatial.
+  const F = 'figure.ig-figure';
   const evidence = await evaluate(`[...document.querySelectorAll('.wb-ls-builder-evidence dt')].map((dt) => dt.textContent.trim() + ' ' + (dt.nextElementSibling?.textContent.trim() ?? '')).join(' | ')`);
-  const scene = await evaluate(`(() => { const f = document.querySelector('.dg-figure'); return { title: f?.querySelector('.dg-cap b')?.textContent.trim() ?? '', objects: f?.querySelectorAll('[data-sp-pill]').length ?? 0, stages: document.querySelectorAll('.wb-ls-builder-stages > li').length }; })()`);
+  const scene = await evaluate(`(() => { const f = document.querySelector('${F}'); return { title: f?.querySelector('.ig-title')?.textContent.trim() ?? '', things: f?.querySelectorAll('[data-ig-thing]').length ?? 0, ready: Boolean(f?.matches('[data-ig-ready]')), stages: document.querySelectorAll('.wb-ls-builder-stages > li').length }; })()`);
+  const plays = await evaluate(`(async () => { const f = document.querySelector('${F}'); if (!f) return false; const dot = () => [...f.querySelectorAll('[data-ig-dot]')].map((d) => d.getAttribute('transform') + d.getAttribute('opacity')).join('|'); const a = dot(); for (let k = 0; k < 30; k++) { await new Promise((r) => setTimeout(r, 400)); if (dot() !== a) return true; } return false; })()`);
   say('5 landed', `${evidence}`);
-  say('', `Flat: "${scene.title}", ${scene.objects} objects, ${scene.stages} stages`, await screenshot('flat', '.dg-figure'));
-  const turned = await evaluate(`(() => { const b = document.querySelector('.dg-figure [data-sp-mode="spatial"]'); if (!b || b.closest('[hidden]')) return false; b.click(); return true; })()`);
+  say('', `Flat: "${scene.title}", ${scene.things} things, ${scene.stages} stages, ${scene.ready ? 'ready' : 'not ready'}, ${plays ? 'playing' : 'still'}`, await screenshot('flat', F));
+  const turned = await evaluate(`(() => { const b = document.querySelector('${F} [data-ig-view="spatial"]'); if (!b || b.closest('[hidden]')) return false; b.click(); return true; })()`);
   if (!turned) {
     say('', 'Spatial: not offered, so the page could not draw the scene');
     return false;
   }
   await pause(5000); // the scene builds and the camera frames it
-  const tools = await evaluate(`[...document.querySelectorAll('.dg-figure .sp-tools [data-sp-tool]')].map((b) => b.getAttribute('aria-label')).join(', ')`);
-  const canvas = await evaluate(`(() => { const c = document.querySelector('.dg-figure .sp-canvas'); return c ? { width: c.width, height: c.height, shown: c.offsetParent !== null } : null; })()`);
-  await evaluate(`document.querySelector('.dg-figure [data-sp-step="next"]').click()`);
-  await evaluate(`document.querySelector('.dg-figure [data-sp-tool="top"]').click()`);
-  const labels = await evaluate(`new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => {
-    const figure = document.querySelector('.dg-figure');
-    const canvas = figure.querySelector('.sp-canvas').getBoundingClientRect();
-    const visible = [...figure.querySelectorAll('.sp-shot-labels [data-sp-pill]')].filter(e => e.getClientRects().length);
-    const overlap = (a,b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-    const rects = visible.map(e => e.getBoundingClientRect());
-    done({ names: visible.map(e => e.title), clear: rects.every((r,i) => !overlap(r,canvas) && rects.slice(i+1).every(s => !overlap(r,s))) });
-  })))`);
-  say('', `Top view after advancing one step: ${labels.names.join(', ')}. Labels clear of canvas and each other: ${labels.clear}.`);
-  say('', `Spatial: ${canvas ? `${canvas.width}x${canvas.height} canvas${canvas.shown ? '' : ', hidden'}` : 'no canvas'}; camera tools: ${tools}`, await screenshot('spatial', '.dg-figure'));
-  return Boolean(canvas?.shown && labels.names.length && labels.clear);
+  const tools = await evaluate(`[...document.querySelectorAll('${F} [data-sl-tool]')].map((b) => b.getAttribute('aria-label')).join(', ')`);
+  const canvas = await evaluate(`(() => { const f = document.querySelector('${F}'); const c = f.querySelector('[data-sl-ready] canvas'); return c ? { width: c.width, height: c.height, shown: c.offsetParent !== null && !f.querySelector('[data-ig-spatial]').hidden } : null; })()`);
+  const chips = await evaluate(`[...document.querySelectorAll('${F} [data-sl-chip]')].map((b) => b.textContent.trim())`);
+  const clear = await evaluate(`(() => { const f = document.querySelector('${F}'); const k = f.querySelector('[data-ig-spatial] .sl-keys'), x = f.querySelector('details.ig-text'); return Boolean(k && x && k.getBoundingClientRect().bottom <= x.getBoundingClientRect().top); })()`);
+  say('', `Spatial: ${canvas ? `${canvas.width}x${canvas.height} canvas${canvas.shown ? '' : ', hidden'}` : 'no canvas'}; things: ${chips.join(', ')}; ${clear ? 'clear of the text version' : 'running over the text version'}; camera tools: ${tools}`, await screenshot('spatial', F));
+  return Boolean(scene.ready && plays && canvas?.shown && chips.length && clear);
 }
 
 /** Exercise a recorded estate's concurrent story with the same player the app serves. @param {string} out */

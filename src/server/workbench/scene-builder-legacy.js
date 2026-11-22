@@ -5,7 +5,6 @@
  */
 import { loadData } from '../../lib/data.js';
 import { acceptLearningScene } from '../../policy/learning-scene-candidate.js';
-import { packView } from '../../policy/learning-spatial.js';
 import { isSceneInvocation, readSceneEvidence } from '../../policy/learning-scene-builder.js';
 import { normalizeObjective } from './service.js';
 import { stateOf } from './view.js';
@@ -50,7 +49,6 @@ export function createLegacySceneBuilder({ paths, service, runs, pollSeconds, re
     if (!accepted) return { state: 'invalid' };
     return { state: 'landed', scene: {
       candidate: accepted.candidate,
-      view: packView(accepted.projection),
       runId: turn.runId,
       digest: output.digest,
       ...(evidence.provider ? { provider: evidence.provider } : {}),
@@ -62,11 +60,11 @@ export function createLegacySceneBuilder({ paths, service, runs, pollSeconds, re
    * @param {{
    *   req: Req, res: Res, url: URL, viewer: Viewer, route: SceneRoute,
    *   project: {id: string, name: string, color: string}, base: Record<string, any>,
-   *   principal: string | null, token: string | null,
+   *   principal: string | null, token: string | null, figure?: Record<string, string>,
    *   post?: {intent: string, input: any, expired?: boolean}
    * }} ctx
    */
-  return async function sceneBuilder({ req, res, url, viewer, route, project, base, principal, token, post }) {
+  return async function sceneBuilder({ req, res, url, viewer, route, project, base, principal, token, figure, post }) {
     const address = (/** @type {string | undefined} */ scene = route.scene) => paths.learningSceneBuilder(project.id, route.conversation, scene);
     const missing = () => notFound(req, res, url);
     let doc = principal && route.conversation ? await service.get(principal, route.conversation) : null;
@@ -114,7 +112,7 @@ export function createLegacySceneBuilder({ paths, service, runs, pollSeconds, re
         ...(latest?.phase === 'ready' ? { detail: copy.changed } : {}),
         ...(latest?.runId ? { runId: latest.runId } : {}),
         ...(state === 'running' ? { poll: stateOf(doc, new Map(), pollSeconds) } : {}),
-        ...(scene ? { scene } : {}),
+        ...(scene ? { scene, figure } : {}),
       } }, status);
     }
 

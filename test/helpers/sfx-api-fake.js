@@ -80,7 +80,7 @@ import { contractId, contractValidator } from './contracts.js';
  * shape (OV3's own, or route-shaped with an outcome variant) and OV3's reply in it, the nested capability its events
  * name, how its stream and its retained events answer, and what a retrieval of the delivered page answers (artifact). output 'continuation': OV3's output of the owner's run
  * 82edb03d (the output contract's third example), which kept a continuation (docs/incident-operations-plan.md 7.8, RN3).
- * given: the run's output answered verbatim (a crawl's scripted estate answer: test/helpers/workbench-author.js).
+ * given: the run's output answered verbatim (an observation run's scripted estate answer: test/helpers/workbench-author.js).
  * retained 'complete': the retained-run read says the capture and the trace are complete (the retained contract's second
  * example), so the run's account may be kept (RN2); by default it says incomplete (its first).
  * script: the run's whole event script as a case keeps it (a derivation case's events, test/fixtures/composition-promotion-
@@ -315,7 +315,7 @@ export async function fakeSfxApi(t, opts = {}) {
 
   /** The run's output: OV3's own (with the plan's reply, when it names one), or route-shaped with the plan's variant. @param {FakeRun} run */
   const outputOf = (run) => {
-    // An output a crawl scripts whole (the capability authoring's estate answers, test/fixtures/authoring-cases/).
+    // An output an observation run scripts whole (the capability authoring's estate answers, test/fixtures/authoring-cases/).
     if (run.plan.given) return { status: 'READ', runId: run.runId, output: structuredClone(run.plan.given) };
     if (/** @type {any} */ (run.body)?.subject === artifactSubject) return { status: 'READ', runId: run.runId, output: artifactOf(run) };
     if (run.plan.output === 'continuation') return { ...structuredClone(examplesOf('external/sfx-api/output.schema.json')[2]), runId: run.runId };

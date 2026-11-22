@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Estate readings in the editor, in the crawls (docs/sfx-api-integration-plan.md, Phase 2, I2.5): capturing a
+ * Estate readings in the editor, in the observation tests (docs/sfx-api-integration-plan.md, Phase 2, I2.5): capturing a
  * reading in /admin/content against the fake API (sfx-api-fake.js serves the circuit catalog), with SideFX
  * sign-in enabled, and the readings section of an editor without it.
  *
@@ -8,7 +8,7 @@
  *                             after a second one, each refusal, a viewer without a SideFX session, SideFX
  *                             sign-in off, a form left open too long), for G2 and the rendered-classes contract
  *                             via real-app.js
- *   observeReadingsAdmin      for the contract crawl (observe.js): the page contexts of those views, every
+ *   observeReadingsAdmin      for the contract observation tests (observe.js): the page contexts of those views, every
  *                             capture post (cms/input/reading), the editor query on every redirect
  *                             (query/editor), every reading the capture stores (cms/estate-reading), and every
  *                             log line they write
@@ -196,7 +196,7 @@ export async function observeReadingsAdmin({ t, add }) {
     app.logs().forEach((/** @type {any} */ record, /** @type {number} */ n) => add('observed/log-record.schema.json', `readings app ${i + 1} log line ${n + 1} ("${record.msg}")`, record));
   }
   const readingsViews = seen.filter((s) => s.key === 'admin-content-readings');
-  assert.ok(readingsViews.some((s) => s.ctx.data.capture === 'available' && s.ctx.data.kinds.some((/** @type {any} */ k) => k.history.length > 0)), 'the crawl rendered a captured reading');
-  assert.ok(readingsViews.some((s) => s.ctx.data.refused), 'the crawl rendered a refused capture');
+  assert.ok(readingsViews.some((s) => s.ctx.data.capture === 'available' && s.ctx.data.kinds.some((/** @type {any} */ k) => k.history.length > 0)), 'the observation run rendered a captured reading');
+  assert.ok(readingsViews.some((s) => s.ctx.data.refused), 'the observation run rendered a refused capture');
   for (const { key, ctx } of seen) add('page-context.schema.json', `readings: ctx for view "${key}" at ${ctx.path}`, ctx);
 }

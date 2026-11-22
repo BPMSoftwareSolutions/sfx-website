@@ -5,8 +5,8 @@
  * from the data (contracts/generated/estate-families, estate-kind-ids) and the shared scene's palette (learning-spatial-colors),
  * prove every name it uses resolves; this proves the rest, so the loader, the builder and the script trust the data and check nothing
  * (src/policy/workbench-estate.js). Every expectation is read from the data and the files; the rigs are held to the rules every
- * Spatial object's rig keeps (test/helpers/rigs.js); the stage's markup is held to its view data by the compose crawl's own helper
- * (test/helpers/workbench-compose-spatial.js), here on the view contract's example, so it holds before a push without a crawl.
+ * Spatial object's rig keeps (test/helpers/rigs.js); the stage's markup is held to its view data by the compose observation tests' own helper
+ * (test/helpers/workbench-compose-spatial.js), here on the view contract's example, so it holds before a push without an observation run.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

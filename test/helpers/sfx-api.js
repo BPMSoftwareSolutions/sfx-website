@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The SideFX API boundary for the contract crawl (test/helpers/observe.js; docs/sfx-api-integration-plan.md
+ * The SideFX API boundary for the contract observation tests (test/helpers/observe.js; docs/sfx-api-integration-plan.md
  * Phase 0; docs/gcp-integration-plan.md P0.4): the real client (src/sfx-api/) against the fake API (sfx-api-fake.js),
  * through every operation and every failure mode. It observes what the client sends (external/sfx-api/signin,
  * admission) and every answer, frame and refusal it reads (session, whoami, signout, circuits, admitted, run, output,

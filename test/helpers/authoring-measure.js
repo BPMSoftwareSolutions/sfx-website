@@ -399,7 +399,7 @@ export function validationCorpus() {
 
 /**
  * The facts observed/authoring-validation-corpus judges: for the manifest, whether it pins the commit the profile pins and
- * whether any case document declaring membership is unlisted; for each required case, what the crawl found, evaluated and
+ * whether any case document declaring membership is unlisted; for each required case, what the observation run found, evaluated and
  * justified. Computed from the records the generic driver observed, never from an implementation's own claim.
  * @param {any} corpus the manifest @param {any[]} caseDocuments every case document the driver read
  * @param {Map<string, {imported: boolean, recorded: any[], proofs: string[]}>} validations by case id

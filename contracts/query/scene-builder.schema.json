@@ -1,7 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/query/scene-builder/v1.json",
+  "$id": "https://www.sidefx.io/contracts/query/scene-builder/v2.json",
   "title": "Scene Builder playback selection",
+  "description": "What the Scene Builder's page reads from its query string: the estate story's playback (?training, ?story, ?card, ?mode, ?labels) and, for a landed teaching scene, its figure's own state (?layout, ?trace, ?step, ?t, ?view, ?theme, ?play, ?tour, ?expand, ?part), each typed as the Learning Studio's figures read it (query/workbench-learning).",
+  "$comment": "v2 (every teaching figure is the infographic layer's): the landed teaching scene's figure takes the figure's own state from its address, as every Learning Studio figure does.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -25,6 +27,36 @@
         "on",
         "off"
       ]
+    },
+    "layout": {
+      "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/layout"
+    },
+    "trace": {
+      "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/trace"
+    },
+    "step": {
+      "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/step"
+    },
+    "t": {
+      "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/t"
+    },
+    "view": {
+      "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/view"
+    },
+    "theme": {
+      "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/theme"
+    },
+    "play": {
+      "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/play"
+    },
+    "tour": {
+      "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/tour"
+    },
+    "expand": {
+      "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/expand"
+    },
+    "part": {
+      "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v6.json#/properties/part"
     }
   },
   "required": []

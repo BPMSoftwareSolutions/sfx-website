@@ -46,7 +46,7 @@
  * bound, or past the stack, the answer is unavailable: no claim either way. The context receives JSON text and one
  * capability, URI-reference resolution by the platform's WHATWG URL parser (resolveUri below); it returns JSON text,
  * so no object crosses realms. Nothing here imports policy (G1). observed/authoring-validation holds the result to an
- * independent implementation on every case the crawl submits.
+ * independent implementation on every case the observation run submits.
  */
 import vm from 'node:vm';
 

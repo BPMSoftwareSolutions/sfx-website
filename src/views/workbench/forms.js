@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Every workbench post, built one way so the form conventions hold everywhere (docs/workbench-plan.md
- * section 9; the crawls find forms by them, test/helpers/workbench-forms.js):
+ * section 9; the observation tests find forms by them, test/helpers/workbench-forms.js):
  *   - method="post", the action (src/lib/workbench-paths.js), data-intent="<intent>", hidden _token and intent;
  *   - approve, cancel and restore: data-turn="<turnId>" and a hidden turn field;
  *   - move: one form per target, data-project="<project id|none>" and a hidden project field;

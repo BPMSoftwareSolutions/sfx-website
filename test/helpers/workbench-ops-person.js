@@ -1,9 +1,9 @@
 // @ts-check
 /**
- * The person track's crawl (docs/incident-operations-plan.md RS4, RV3, RD8; screens 14 to 16; and the GCP plan's A1, the
+ * The person track's observation tests (docs/incident-operations-plan.md RS4, RV3, RD8; screens 14 to 16; and the GCP plan's A1, the
  * actions engine), called by ./workbench-ops.js driveOperations. Every state comes from the contracts' examples (the
  * estate's run-advisory record's, the event that carries one, the action body's) and the policy's contract; nothing is
- * typed by hand but the digests the crawl's own turns kept. The advisory is the record the person's own run carries in
+ * typed by hand but the digests the observation tests' own turns kept. The advisory is the record the person's own run carries in
  * its events (the fake's carries; the boundary correction of 2026-11-14): no request reads an advisory.
  *
  *   14  a running turn with the advisory its events carry: the statement resting on a digest the turn did not keep is
@@ -22,7 +22,7 @@
  *   RI3 a workbench-only viewer (the pilot) gets no action turn proposed or admitted: 403, nothing stored, nothing admitted.
  *   X2, W6  no view or poll admits; no request reads an advisory (no Host operation of its own, RD8).
  *
- * Exports for the driver: crawlWorkbenchPolicy (the owner's and the pilot's policy: the shipped one with every action its
+ * Exports for the driver: observationWorkbenchPolicy (the owner's and the pilot's policy: the shipped one with every action its
  * contract permits declared, approve-plan, as the contract pins it, the U8 precedent) and admissionContract (which contract an admission body the fake recorded is
  * observed against).
  */
@@ -34,7 +34,7 @@ import { noticeIn } from './workbench-compose.js';
 import { finishRun } from './workbench-ops-runs.js';
 import { paths, schemaOf } from './workbench-ops.js';
 
-/** The declared action the crawl's policy declares, and its body contract. */
+/** The declared action the observation tests' policy declares, and its body contract. */
 const ACTION = 'approve-plan';
 const ACTION_CONTRACT = `external/sfx-api/action-${ACTION}.schema.json`;
 
@@ -48,14 +48,14 @@ function declaredAction(id = ACTION) {
 }
 
 /**
- * The owner's workbench policy in the incident operations' crawl: the shipped file with every action its contract permits
+ * The owner's workbench policy in the incident operations' observation tests: the shipped file with every action its contract permits
  * declared as the contract pins it (A1: approve-plan; H2: the proposed evaluate act, whose result its turn keeps as an
  * evaluation; the shipped file declares none), proven against the policy contract like the shipped file.
  * @returns {import('../../src/policy/workbench.js').WorkbenchPolicy}
  */
-export function crawlWorkbenchPolicy() {
+export function observationWorkbenchPolicy() {
   const policy = { ...structuredClone(workbenchPolicy), actions: Object.fromEntries(actionIds().map((id) => [id, declaredAction(id)])) };
-  assertContract(contractId('policy/workbench.schema.json'), { $schema: '../../contracts/editor/policy/workbench.schema.json', ...policy }, 'the crawl\'s workbench policy (every action declared)');
+  assertContract(contractId('policy/workbench.schema.json'), { $schema: '../../contracts/editor/policy/workbench.schema.json', ...policy }, 'the observation run\'s workbench policy (every action declared)');
   return policy;
 }
 
@@ -87,7 +87,7 @@ export async function drivePerson(d) {
   const settle = () => new Promise((resolve) => setTimeout(resolve, 60));
   /**
    * View a running turn until its card shows what is expected (each view is one run read, at most once per
-   * stateCacheSeconds of the crawl's clock).
+   * stateCacheSeconds of the observation tests' clock).
    * @param {string} label @param {string} at @param {(text: string) => boolean} check
    */
   const until = async (label, at, check) => {

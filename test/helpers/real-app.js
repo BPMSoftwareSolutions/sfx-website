@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The real app (real views, real /public) plus a crawler that renders EVERY kind of page the server
+ * The real app (real views, real /public) plus a driver that renders EVERY kind of page the server
  * can produce: each registry route, form error and notice states, admin (list, empty, error), the
  * 404 and 500 views, and the server's plain fallback pages. Behavior invariants (CSP safety, styling
  * coverage, page structure) run over this one list, so they never enumerate pages by hand.
@@ -142,7 +142,7 @@ export async function renderAllPages(t, visit) {
   // The agentic workbench (docs/workbench-plan.md): every signed-in state, and its public front door.
   await renderWorkbenchAdminPages({ t, grab, bootReal });
   await renderWorkbenchPublicPages({ t, grab, bootReal });
-  // The workbench's views from contract-valid fixtures: every state, beside the engine's real crawl.
+  // The workbench's views from contract-valid fixtures: every state, beside the engine's real observation tests.
   await renderWorkbenchViews({ t, push: (label, html) => keep({ label: `workbench view: ${label}`, status: 200, html, origin: app.origin }) });
   // The workbench's machinery tabs and programs (docs/gcp-integration-plan.md M1, M2, R1-R3).
   await renderWorkbenchProgramPages({ t, grab, bootReal });
@@ -152,7 +152,7 @@ export async function renderAllPages(t, visit) {
   await renderWorkbenchOperationsPages({ t, grab, bootReal });
   // The capability drafts (docs/capability-authoring-port-assessment.md): every page state the authoring driver reaches.
   await renderWorkbenchAuthorPages({ t, grab, bootReal });
-  // The Learning Studio (designs/learning-studio): every page state the learning crawl reaches.
+  // The Learning Studio (designs/learning-studio): every page state the learning observation tests reaches.
   await renderWorkbenchLearningPages({ t, grab, bootReal });
 
   // 404 and 500 views.

@@ -5,6 +5,7 @@ import { readQuery } from '../../lib/validate.js';
 import { isSceneInvocation } from '../../policy/learning-scene-builder.js';
 import { schemas, validators } from '../../generated/query.js';
 import { loadData } from '../../lib/data.js';
+import { FIGURE_STATE } from '../../policy/infographic.js';
 import { patternPlayback } from './learning-scene-pattern.js';
 import { worldBinding, worldVocabulary } from '../../policy/learning-world-kit.js';
 import * as episodes from './learning-world-episode.js';
@@ -41,7 +42,7 @@ export function createSceneBuilder(deps) {
       flat: query.mode === 'flat', labels: query.labels !== 'off',
     } };
     const playback = patternPlayback(retained.artifact);
-    return playback.findings.length ? null : { pattern: { candidate: playback.candidate, view: playback.view } };
+    return playback.findings.length ? null : { pattern: { candidate: playback.candidate } };
   }
   /** @param {Parameters<ReturnType<typeof createLegacySceneBuilder>>[0]} ctx */
   async function sceneBuilder(ctx) {
@@ -59,9 +60,11 @@ export function createSceneBuilder(deps) {
     if (!principal || !token) return show('sign-in');
     if (post?.expired) return show('expired', { description: normalizeObjective(post.input.description ?? doc?.description ?? '') }, 422);
     const query = readQuery(schemas['scene-builder'], validators['scene-builder'], url.searchParams);
+    // The landed scene's figure stands at the state the address carries (contracts/query/scene-builder).
+    const figure = Object.fromEntries(FIGURE_STATE.filter((k) => typeof query[k] === 'string').map((k) => [k, query[k]]));
     // Old bookmarks keep their scene. Only the composition route can approve new work.
     if (route.conversation && !doc) {
-      if (post?.intent !== 'learning-scene') return legacy(ctx);
+      if (post?.intent !== 'learning-scene') return legacy({ ...ctx, figure });
       const prior = await deps.service.get(principal, route.conversation);
       if (!isSceneInvocation(prior?.turns[0]?.invocation)) return missing();
     }
@@ -102,7 +105,7 @@ export function createSceneBuilder(deps) {
     if (!retained) return show('unavailable', data);
     const preview = draw(retained, query);
     if (!preview) return show('invalid', data);
-    return show('landed', { ...data, ...preview, training: query.training === '1' });
+    return show('landed', { ...data, ...preview, training: query.training === '1', figure });
   }
   // A person's session ended: their compositions' workers stop holding their bearer (X11).
   return Object.assign(sceneBuilder, { sessionEnded: compositions.sessionEnded });

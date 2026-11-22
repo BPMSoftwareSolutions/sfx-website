@@ -13,6 +13,10 @@
  * (which answers in its detail the moment, whether it played and whether captions showed), and the figure's own sl-end event when it reaches its end.
  * A figure's lookups are rooted at it, and what it listens to on the page is its own: it does nothing once it is out of the page.
  *
+ * Its keys, heard only when the key is pressed inside the figure and the figure is in sight: the arrows select the nearest object in that direction on the
+ * screen, Shift with the arrows turns and tilts the camera, + and - zoom, 0 fits, T and V show the top and the tilted view, [ and ] go to the previous and
+ * next chapter, P (and Space) plays or pauses, Escape puts a pick away, then an Expanded figure back. Every amount is the spatial policy's or the layer's.
+ *
  * Two pieces here are the engine's own and move into public/js/spatial-engine.js when the layer is promoted: the camera's hand (gestures) and printing
  * an image on a square.
  */
@@ -290,6 +294,8 @@ const started = new WeakSet();
 			const cache = new Map();
 			return ids.flatMap((id) => { const m = this.worldOf(id, state, cache); return cornersOf(this.boxes.get(this.things.get(id).object)).map((c) => xform(m, c)); });
 		}
+		/* A thing's share of its colors: its own dim, or, when it names the options of a choice it lies on (the traces), only while another option plays. */
+		dimOf(t) { return t.trace && t.trace.options.includes(this.path.chosen[t.trace.choice]) ? undefined : t.dim; }
 		/* A type's parts compiled for a tint and a dim: the shape, the matrix and the color of each, the fixed ones and each joint's; a dimmed thing's colors
 		 * and glow drawn at its share (a part its trace does not reach, as its figure dims it). */
 		kitOf(id, tintRef, dim) {
@@ -357,7 +363,7 @@ const started = new WeakSet();
 				this.behind = under;
 				for (const t of SC.things) {
 					if (!!t.ground !== under) continue;
-					const type = TY[t.object], m = this.worldOf(t.id, st, cache), kit = this.kitOf(t.object, t.tint, t.dim), values = this.poseOf(t);
+					const type = TY[t.object], m = this.worldOf(t.id, st, cache), kit = this.kitOf(t.object, t.tint, this.dimOf(t)), values = this.poseOf(t);
 					for (const p of kit.parts) this.draw(p.mesh, mul(m, p.m), p.color, p.glow);
 					for (const j of type.rig.joints) {
 						const jm = mul(m, this.chainOf(type.rig, values, j.id));
@@ -385,18 +391,20 @@ const started = new WeakSet();
 			}
 			this.behind = false;
 			if (!this.links.size) return;
-			const E = SP.edges, col = P[E.color], feet = new Map();
+			const E = SP.edges, F = E.focus, feet = new Map();
 			for (const l of this.links.values()) for (const id of [l.from, l.to]) if (!feet.has(id)) feet.set(id, xform(this.worldOf(id, st, cache), [0, 0, 0]));
 			const floors = this.floored ? this.floorsUnder(feet, st, cache) : null;
-			// A link's arrow: always, only while something flows along it, or never, as its show says; none while the viewer has put the arrows away.
+			// A link's arrow: always, only while something flows along it, or never, as its show says; none while the viewer has put the arrows away. A link a
+			// piece of code carries out (mark focus) is drawn in the policy's focus color, at least as wide and as plain as its focus style.
 			for (const l of this.links.values()) {
 				const flowing = st.active.has(l.id);
 				if (!this.arrowsShown || l.show === 'never' || (l.show === 'flowing' && !flowing)) continue;
-				const s = E.states[flowing ? 'active' : st.reached.has(l.id) ? 'reached' : 'dim'];
+				const base = E.states[flowing ? 'active' : st.reached.has(l.id) ? 'reached' : 'dim'], marked = l.mark === 'focus', col = P[marked ? F.color : E.color];
+				const s = marked ? { width: Math.max(base.width, F.width), opacity: Math.max(base.opacity, F.opacity), arrow: Math.max(base.arrow, F.arrow) } : base;
 				let prev = this.routePoint(l, 0, feet, floors);
 				for (let i = 1; i <= E.segments; i++) { const p = this.routePoint(l, i / E.segments, feet, floors); this.tube(prev, p, s.width, col, s.opacity); prev = p; }
-				const tip = this.routePoint(l, E.arrow.at, feet, floors), before = this.routePoint(l, E.arrow.before, feet, floors), dir = norm(sub(tip, before)), side = norm(cross(dir, [0, 1, 0])), base = sub(tip, scale(dir, E.arrow.length));
-				for (const k of [1, -1]) this.tube(add(base, scale(side, E.arrow.half * k)), tip, s.width, col, s.arrow);
+				const tip = this.routePoint(l, E.arrow.at, feet, floors), before = this.routePoint(l, E.arrow.before, feet, floors), dir = norm(sub(tip, before)), side = norm(cross(dir, [0, 1, 0])), back = sub(tip, scale(dir, E.arrow.length));
+				for (const k of [1, -1]) this.tube(add(back, scale(side, E.arrow.half * k)), tip, s.width, col, s.arrow);
 			}
 			// A flow's dots go their link's way whether its arrow shows or not; on the floor they ride on it.
 			const Dt = SP.dot;
@@ -539,6 +547,21 @@ const started = new WeakSet();
 			const cache = new Map(), items = SC.things.filter((t) => !t.ground).map((t) => ({ id: t.id, at: xform(this.worldOf(t.id, this.state, cache), middleOf([this.boxes.get(t.object).lo, this.boxes.get(t.object).hi])) }));
 			this.hooks.onPick(this.pick(items, x, y));
 		}
+		/* The nearest of some things (by id, never the ground) from the one picked, or from the middle of the canvas, in a direction on the screen (a unit
+		 * vector): those a quarter turn either way of it, the nearest first, else the nearest of those ahead of it. */
+		nearest(ids, dir) {
+			const cache = new Map(), at = (id) => { const t = this.things.get(id), b = this.boxes.get(t.object); return this.vp ? this.project(xform(this.worldOf(id, this.state, cache), middleOf([b.lo, b.hi]))) : null; };
+			const from = this.selected && this.things.has(this.selected) ? at(this.selected) : null, o = from || { x: this.width / 2, y: this.height / 2 };
+			let best = null, ahead = null;
+			for (const id of ids) {
+				const t = this.things.get(id), p = t && !t.ground && id !== this.selected ? at(id) : null;
+				if (!p) continue;
+				const dx = p.x - o.x, dy = p.y - o.y, along = dx * dir[0] + dy * dir[1], aside = Math.abs(dx * dir[1] - dy * dir[0]), away = Math.hypot(dx, dy);
+				if (from && along <= 0) continue;
+				if (!from || along >= aside) { if (!best || away < best.away) best = { id, away }; } else if (!ahead || away < ahead.away) ahead = { id, away };
+			}
+			return (best || ahead || {}).id || null;
+		}
 		/* A thing picked plays the action every type declares for a pick. */
 		play(id) { this.selected = id; this.picked = id ? { id, action: LY.pick.action, t0: performance.now() } : null; this.request(); }
 		busy() { return !!this.picked || (this.following && !this.settled); }
@@ -549,6 +572,7 @@ const started = new WeakSet();
 	const clock = $('[data-sl-clock]', figure), chapterEl = $('[data-sl-chapter]', figure), captionEl = $('[data-sl-caption]', figure), card = $('[data-sl-card]', figure);
 	const tools = $$('[data-sl-tool]', figure), playBtn = $('[data-sl-time="play"]', figure);
 	const parts = new Map($$('[data-sl-part]', figure).map((e) => [e.getAttribute('data-sl-part'), e]));
+	const chips = new Map($$('button.sl-chip[data-sl-chip]', figure).map((e) => [e.getAttribute('data-sl-chip'), e]));
 	let scene = null, playing = false, last = 0, raf = 0, rate = LY.time.speeds[0];
 	const answered = new Set();
 	/* The options the page gave (the address's choose=, or an sl-show's choose) stand until the page changes them: starting over (Restart, or the time
@@ -651,11 +675,13 @@ const started = new WeakSet();
 		if (card) card.hidden = !id || !parts.has(id);
 		for (const [key, el] of parts) el.hidden = key !== id;
 		for (const [key, el] of scene.labels) el.setAttribute('aria-pressed', String(key === id));
+		for (const [key, el] of chips) el.setAttribute('aria-pressed', String(key === id));
 		scene.play(id || null);
 		show();
 		wake();
 	};
 	for (const [id, el] of scene.labels) el.addEventListener('click', () => pickThing(el.getAttribute('aria-pressed') === 'true' ? null : id));
+	for (const [id, el] of chips) el.addEventListener('click', () => pickThing(el.getAttribute('aria-pressed') === 'true' ? null : id));
 	for (const b of $$('[data-sl-card-close]', figure)) b.addEventListener('click', () => pickThing(null));
 	for (const b of $$('[data-sl-follow]', figure)) b.addEventListener('click', () => {
 		const id = b.getAttribute('data-sl-follow');
@@ -664,26 +690,30 @@ const started = new WeakSet();
 		showFollow(); press(); wake();
 	});
 
-	/* The camera's tools, then the time's. */
+	/* The camera's tools, then the time's. Each is done by a button, and the ones the keys name by the key as well. */
 	const ms = () => (calm() ? 0 : LY.follow.toolMs);
-	for (const b of tools) b.addEventListener('click', () => {
-		const id = b.getAttribute('data-sl-tool');
+	const zoom = (k) => { scene.stop(); scene.following = false; scene.zoomAt(k, 0, 0); press(); };
+	const useTool = (id, b) => {
 		if (id === 'expand') { const on = !figure.classList.contains('is-expanded'); figure.classList.toggle('is-expanded', on); b.setAttribute('aria-pressed', String(on)); return; }
-		if (id === 'zoom-in' || id === 'zoom-out') { scene.following = false; scene.zoomAt(id === 'zoom-in' ? SP.controls.zoomTool : 1 / SP.controls.zoomTool, 0, 0); press(); return; }
+		if (id === 'zoom-in' || id === 'zoom-out') { zoom(id === 'zoom-in' ? SP.controls.zoomTool : 1 / SP.controls.zoomTool); return; }
 		if (id === 'top' || id === 'tilted') scene.chosen = id;
 		scene.following = true;
 		scene.retarget(ms());
 		press(); wake();
-	});
+	};
+	for (const b of tools) b.addEventListener('click', () => useTool(b.getAttribute('data-sl-tool'), b));
 	const jump = (p) => { scene.at(p); for (const s of scene.path.stops) if (s.at > p + 1e-6) answered.delete(s.choice.id); scene.following = true; press(); show(); wake(); };
 	const restartBtn = $('[data-sl-time="restart"]', figure), nextBtn = $('[data-sl-time="next"]', figure), previousBtn = $('[data-sl-time="previous"]', figure), speedBtn = $('[data-sl-time="speed"]', figure);
 	/* Speed: the layer's speeds in turn, the scene's time played that many times as fast; the button says which. */
 	const showSpeed = () => { const word = speedBtn && $('[data-sl-word]', speedBtn); if (word) word.textContent = fill(W.speed, { speed: rate }); };
 	if (speedBtn) speedBtn.addEventListener('click', () => { const list = LY.time.speeds; rate = list[(list.indexOf(rate) + 1) % list.length]; showSpeed(); });
-	if (playBtn) playBtn.addEventListener('click', () => { if (!playing && effectsOn) mixer.unlock(); setPlaying(!playing); });
+	const togglePlay = () => { if (!playing && effectsOn) mixer.unlock(); setPlaying(!playing); };
+	const nextChapter = () => { const c = scene.path.chapters.find((x) => x.start > scene.p + 1e-3); if (c) jump(c.start); };
+	const previousChapter = () => { const back = scene.path.chapters.filter((x) => x.start < scene.p - LY.time.backWithin); jump(back.length ? back[back.length - 1].start : 0); };
+	if (playBtn) playBtn.addEventListener('click', togglePlay);
 	if (restartBtn) restartBtn.addEventListener('click', () => { startOver(); scene.following = true; press(); setPlaying(true); });
-	if (nextBtn) nextBtn.addEventListener('click', () => { const c = scene.path.chapters.find((x) => x.start > scene.p + 1e-3); if (c) jump(c.start); });
-	if (previousBtn) previousBtn.addEventListener('click', () => { const back = scene.path.chapters.filter((x) => x.start < scene.p - LY.time.backWithin); jump(back.length ? back[back.length - 1].start : 0); });
+	if (nextBtn) nextBtn.addEventListener('click', nextChapter);
+	if (previousBtn) previousBtn.addEventListener('click', previousChapter);
 	/* Voice and Captions: each turns on and off, and the viewer's choice is kept. */
 	const voiceBtn = $('[data-sl-time="voice"]', figure), captionsBtn = $('[data-sl-time="captions"]', figure);
 	const showVoice = () => { if (voiceBtn) setLabel(voiceBtn, voiceOn); if (captionsBtn) setLabel(captionsBtn, captionsOn); };
@@ -706,13 +736,40 @@ const started = new WeakSet();
 	const showArrows = () => { if (arrowsBtn) setLabel(arrowsBtn, scene.arrowsShown); };
 	if (arrowsBtn) arrowsBtn.addEventListener('click', () => { scene.arrowsShown = !scene.arrowsShown; keep('arrows', scene.arrowsShown); showArrows(); scene.request(); });
 	document.addEventListener('visibilitychange', () => { if (!figure.isConnected) return; if (document.hidden) { if (audio) audio.pause(); soundFrame(); } else wake(); });
-	/* A scene the page has put out of sight (an infographic showing its Flat view) takes no keys: they are the view in sight's, and a figure takes the keys
-	 * pressed in it, never another's. */
+	/* The keys. A scene the page has put out of sight (an infographic showing its Flat view) takes none: they are the view in sight's, and a figure takes
+	 * the keys pressed in it, never another's. Its stage takes the focus a press on it gives, so a key follows a drag or a tap. */
 	const inSight = () => figure.getClientRects().length > 0;
+	host.setAttribute('tabindex', '0');
+	const manual = () => { scene.stop(); scene.following = false; scene.followId = null; press(); showFollow(); };
+	const toward = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+	/* An arrow selects the nearest object that way; with Shift it turns (left, right) or tilts (up, down) the camera by the policy's key steps. */
+	const arrow = (key, shift) => {
+		if (!shift) {
+			const id = scene.nearest([...parts.keys()], toward[key]);
+			if (id) { pickThing(id); const label = scene.labels.get(id); if (label && !label.hidden) label.focus({ preventScroll: true }); }
+			return;
+		}
+		const K = SP.controls, c = scene.cam, tilt = key === 'ArrowUp' ? K.keyTilt : key === 'ArrowDown' ? -K.keyTilt : 0, turn = key === 'ArrowRight' ? -K.keyTurn : key === 'ArrowLeft' ? K.keyTurn : 0;
+		manual();
+		void scene.animateTo({ tilt: c.tilt + tilt, az: c.az + turn, dist: c.dist, px: c.px, py: c.py }, ms());
+	};
 	document.addEventListener('keydown', (e) => {
 		if (!figure.isConnected || !figure.contains(e.target) || !inSight()) return;
 		if (e.key === 'Escape') { if (card && !card.hidden) pickThing(null); else if (figure.classList.contains('is-expanded')) { const out = $('[data-sl-tool="expand"]', figure); if (out) out.click(); } return; }
-		if ((e.key === ' ' || e.key === 'k') && free(e.target) && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); setPlaying(!playing); }
+		if (e.altKey || e.ctrlKey || e.metaKey) return;
+		const k = e.key, lower = k.toLowerCase();
+		let used = true;
+		if (toward[k]) arrow(k, e.shiftKey);
+		else if (k === '+' || k === '=') zoom(SP.controls.zoomKey);
+		else if (k === '-' || k === '_') zoom(1 / SP.controls.zoomKey);
+		else if (k === '0') useTool('fit');
+		else if (lower === 't') useTool('top');
+		else if (lower === 'v') useTool('tilted');
+		else if (k === '[') previousChapter();
+		else if (k === ']') nextChapter();
+		else if (lower === 'p' || ((k === ' ' || lower === 'k') && free(e.target))) togglePlay();
+		else used = false;
+		if (used) e.preventDefault();
 	});
 	if (reduced.addEventListener) reduced.addEventListener('change', () => { if (figure.isConnected && calm()) setPlaying(false); });
 

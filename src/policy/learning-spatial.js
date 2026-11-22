@@ -13,21 +13,20 @@
  * contract cannot say (each scene names its diagram's nodes, each type its own object, each color a hex, the budgets), so nothing
  * here checks it again (docs/testing.md rule 8).
  *
- * spatialView is what a figure's stage carries (contracts/workbench/learning-spatial-view) and pageCatalog what a page with figures
- * carries (contracts/workbench/learning-spatial-catalog), both pure and computed from the loaded data, drawn by
- * public/js/workbench-spatial.js; the renderer holds no geometry, color, size or setting of its own.
+ * spatialViewOf is a diagram's view in the Spatial system (contracts/workbench/learning-spatial-view), packed by packView: the Scene
+ * Builder's agent loop holds a landed pattern to it and to its noise checks, and the business world's episode stands on it with
+ * pageCatalogForTypes; every Learning Studio figure is the infographic layer's (src/views/workbench/infographic-figure.js).
  */
 import fs from 'node:fs';
 import { loadData } from '../lib/data.js';
 import { layoutDiagram } from '../lib/learning-diagram.js';
 import { tokens } from '../generated/tokens.js';
-import { diagramKit, learningDiagrams } from './learning-diagram.js';
+import { diagramKit } from './learning-diagram.js';
 
 /** The folder the scenes live in, under src/content. */
 const FOLDER = 'content/workbench-learning-scenes';
-/** The files of the spatial layer every figure page loads, under public/: the shared 3D engine first, then the Learning Studio's script. */
+/** The shared 3D engine every page with a scene loads, under public/, and the stylesheet the business world's player draws with. */
 export const SPATIAL_ENGINE = '/js/spatial-engine.js';
-export const SPATIAL_SCRIPT = '/js/workbench-spatial.js';
 export const SPATIAL_STYLES = '/css/workbench-spatial.css';
 
 /** @param {any} data */
@@ -90,26 +89,6 @@ const whole = (b) => {
 /** A figure's id prefix for where it is placed, as the learning view names it. @param {string} section */
 export const figurePrefix = (section) => `dg-${section.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
 
-/** The view data of a diagram by prefix and id, computed once: pure and deterministic. @type {Map<string, any>} */
-const views = new Map();
-
-/**
- * What a figure's stage carries for the Spatial view (contracts/workbench/learning-spatial-view): the content box, the groups, the
- * nodes with their entity type, the notes, the edges and each flow's edges and steps (a fork or a join a step of several), every value from the
- * diagram's layout and its scene.
- * @param {string} id the diagram @param {string} prefix the drawing's id prefix
- */
-export function spatialView(id, prefix) {
-  const key = `${prefix}|${id}`;
-  const known = views.get(key);
-  if (known) return known;
-  const spec = /** @type {any} */ (learningDiagrams.get(id)).spec;
-  const scene = /** @type {Readonly<Record<string, string>>} */ (scenes.get(id));
-  const view = spatialViewOf(spec, scene, prefix);
-  views.set(key, view);
-  return view;
-}
-
 /**
  * Project a validated diagram and its object assignments into the Spatial view.
  * @param {import('../lib/learning-diagram.js').DiagramSpec} spec
@@ -142,8 +121,8 @@ export function spatialViewOf(spec, scene, prefix, kit = diagramKit) {
  * The view data as a figure's stage carries it (contracts/workbench/learning-spatial-view): a node names its group, a note its node,
  * an edge its ends and a flow its edges by their place in the view's own lists, and a flow carries steps only when one of them forks
  * or joins (one edge a step otherwise). The same view in a fraction of the bytes, so every figure stays within the policy's budget
- * however many paths its diagram draws (AGENTS.md rule 13). public/js/workbench-spatial.js unpacks it as it loads a figure.
- * @param {any} view a view spatialView drew
+ * however many paths its diagram draws (AGENTS.md rule 13).
+ * @param {any} view a view spatialViewOf drew
  */
 export function packView(view) {
   /** @param {readonly {id: string}[]} xs */
@@ -163,8 +142,7 @@ export function packView(view) {
 }
 
 /**
- * A packed view named by id again, every flow with its edges and its steps: what spatialView drew. The crawl reads a page's figures
- * through it; public/js/workbench-spatial.js does the same as it loads one.
+ * A packed view named by id again, every flow with its edges and its steps: what spatialViewOf drew.
  * @param {any} packed
  */
 export function unpackView(packed) {
@@ -197,24 +175,6 @@ const system = Object.freeze({
   palette: resolvePalette(spatialPolicy.palette),
   ...Object.fromEntries(['tints', 'world', 'base', 'selected', 'current', 'dim', 'lighting', 'plates', 'floor', 'edges', 'dot', 'camera', 'controls', 'triggers'].map((k) => [k, spatialPolicy[k]])),
 });
-/** The catalog of a set of diagrams, by their ids sorted. @type {Map<string, any>} */
-const catalogs = new Map();
-
-/**
- * What a page with figures carries for the Spatial view (contracts/workbench/learning-spatial-catalog): the scene's system with its
- * colors resolved, and only the entity types the page's diagrams draw.
- * @param {readonly string[]} ids the diagrams the page draws
- */
-export function pageCatalog(ids) {
-  const key = [...new Set(ids)].sort().join(' ');
-  const known = catalogs.get(key);
-  if (known) return known;
-  const used = new Set([...new Set(ids)].flatMap((id) => Object.values(/** @type {Readonly<Record<string, string>>} */ (scenes.get(id)))));
-  const catalog = pageCatalogForTypes(used);
-  catalogs.set(key, catalog);
-  return catalog;
-}
-
 /** A page's Spatial catalog for the object types it draws. @param {Iterable<string>} objectTypes */
 export function pageCatalogForTypes(objectTypes, additionalTypes = {}) {
   const used = new Set(objectTypes);

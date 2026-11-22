@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The runs track's crawl (docs/incident-operations-plan.md 7.8, RN1 to RN3; screens 23 to 29), called by
+ * The runs track's observation tests (docs/incident-operations-plan.md 7.8, RN1 to RN3; screens 23 to 29), called by
  * ./workbench-ops.js driveOperations after the foundation's first visits (the owner's held runs read once without any
  * outcome view published, so their codes show as themselves). Every state of the Runs tab and a run's page:
  *

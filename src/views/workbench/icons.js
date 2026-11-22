@@ -4,7 +4,7 @@
  * icons from designs/gcp-integration/js/art.js): one 24px line family,
  * 1.7 stroke, round caps and joins, drawn on a 24x24 grid. Every glyph is currentColor, so color comes from
  * the context. The sprite is rendered once per page, inline (no request, CSP-safe); icon() references it with
- * <use href="#i-name">. An unknown name throws, so a typo fails the render and the crawl, not the page.
+ * <use href="#i-name">. An unknown name throws, so a typo fails the render and the observation run, not the page.
  * The brand mark and the gradients use the design tokens (designs/tokens.json).
  */
 import { html, raw, cx } from '../../lib/html.js';

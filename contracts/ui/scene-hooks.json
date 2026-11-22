@@ -8,7 +8,7 @@
     },
     {
       "selector": "[data-sl-host]",
-      "purpose": "The figure's stage: the canvas, labels and readout stand in it, and it takes the pointer, wheel and pinch"
+      "purpose": "The figure's stage: the canvas, labels and readout stand in it, it takes the pointer, wheel and pinch, and it takes the focus the keys follow"
     },
     {
       "selector": "canvas[data-sl-canvas]",
@@ -17,6 +17,10 @@
     {
       "selector": "[data-sl-label]",
       "purpose": "A thing's name label over the scene: placed over its thing, picked by click; its value is the thing's id"
+    },
+    {
+      "selector": "button.sl-chip[data-sl-chip]",
+      "purpose": "A button in the components list that picks one thing, as its label does; it is pressed while its thing is picked: its value is the thing's id"
     },
     {
       "selector": "[data-sl-clock]",
@@ -48,7 +52,7 @@
     },
     {
       "selector": "button, input, label",
-      "purpose": "What a pointer press or a key on the stage leaves alone: the page's own controls"
+      "purpose": "What a pointer press or a key on the stage leaves alone: the page's own controls (Space plays only when the key is not on one)"
     },
     {
       "selector": "[data-sl-tool]",
@@ -119,11 +123,15 @@
   "readAttributes": [
     {
       "attribute": "aria-pressed",
-      "purpose": "Whether a label is picked, so a pick toggles"
+      "purpose": "Whether a label or a components-list button is picked, so a pick toggles"
     },
     {
       "attribute": "data-sl-data",
       "purpose": "The figure's data (the scene, its types, the spatial and layer settings, the voice and sound clips), as JSON"
+    },
+    {
+      "attribute": "data-sl-chip",
+      "purpose": "Which thing a components-list button picks"
     },
     {
       "attribute": "data-sl-follow",
@@ -161,7 +169,7 @@
     },
     {
       "attribute": "aria-pressed",
-      "purpose": "The pressed state of the camera views, Expand, Play, the toggles, follow buttons and labels"
+      "purpose": "The pressed state of the camera views, Expand, Play, the toggles, follow buttons, labels and the components-list buttons"
     },
     {
       "attribute": "data-sl-failed",
@@ -174,6 +182,10 @@
     {
       "attribute": "title",
       "purpose": "A toggle's tooltip, the page's on or off word"
+    },
+    {
+      "attribute": "tabindex",
+      "purpose": "On the stage: a press on it focuses it, so the keys that follow are the figure's"
     }
   ],
   "customProperties": [

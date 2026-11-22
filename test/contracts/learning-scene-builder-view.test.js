@@ -132,7 +132,7 @@ for (const example of examples) {
     assert.match(markup, new RegExp(`<textarea[^>]* maxlength="${workbenchPolicy.limits.objectiveMaxChars}"`), `${builder.state}: the description is held to the policy's limit`);
     const targets = renderedHookTargets(markup);
     // A script only this page loads is held to the whole of its declaration. The shell's scripts serve every page, so no one page
-    // provides all they query (the crawl holds those); what this page draws for them is what they declare.
+    // provides all they query (the observation run holds those); what this page draws for them is what they declare.
     for (const file of hooksLoadedBy(markup).filter((hooks) => !shell.has(hooks))) assertClientHooks(file, targets);
     const declared = new Set(hooksLoadedBy(markup).flatMap((file) => {
       const { selectors, readAttrs, setAttrs } = declaredHooks(file);

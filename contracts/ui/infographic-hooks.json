@@ -4,7 +4,7 @@
   "selectors": [
     {
       "selector": "figure[data-ig-figure]",
-      "purpose": "Every infographic figure on the page: each is played on its own at load, when one is inserted later and says so, and when a swap brings one in"
+      "purpose": "Every infographic figure on the page: each is played on its own at load, and a swap or a Reveal flow that opens brings one in"
     },
     {
       "selector": "[data-ig-svg]",
@@ -108,47 +108,35 @@
     },
     {
       "selector": "[data-ig-layout]",
-      "purpose": "The Layout drop-down: this Reveal flow in the layout picked, swapped in place"
+      "purpose": "The Layout drop-down: this figure in the layout picked, swapped in place"
     },
     {
       "selector": "[data-ig-layout-go]",
       "purpose": "The Layout form's button: hidden once the drop-down acts on its own"
     },
     {
-      "selector": "[data-flow-reveal]",
-      "purpose": "The Reveal flow a figure sits in: a swapped-out studio figure is remembered by it"
+      "selector": "[data-ig-src]",
+      "purpose": "A Reveal flow's figure not yet drawn: a link to its page, which a script fetches when the Reveal flow first opens and puts the figure in its place"
     },
     {
-      "selector": "select[data-dg-layout]",
-      "purpose": "The studio figure's Layout drop-down: the layout picked swaps the figure for the server's"
+      "selector": "details",
+      "purpose": "A disclosure (a Reveal flow): when it opens, the figures it holds are fetched; the placeholder nearest to a disclosure is the one it opens"
     },
     {
-      "selector": "form.dg-layout",
-      "purpose": "The studio figure's Layout form: its action is the Reveal flow's page"
+      "selector": "[data-ig-own=\"note\"]",
+      "purpose": "The sentence the placement keeps above its drawing: a swap moves it into the new figure"
     },
     {
-      "selector": "[data-dg-layout-go]",
-      "purpose": "The studio figure's Layout button: hidden once the drop-down acts on its own"
+      "selector": "[data-ig-slot=\"note\"]",
+      "purpose": "Where the new figure takes the placement's note"
     },
     {
-      "selector": "a[data-dg-theme]",
-      "purpose": "The studio figure's theme link: the figure drawn in that theme, swapped in place"
+      "selector": "[data-ig-own=\"extra\"]",
+      "purpose": "The words the placement keeps after the text version's notes: a swap moves them into the new figure"
     },
     {
-      "selector": "figure.dg-figure",
-      "purpose": "The studio's own figure: it carries the picker's radios and Spatial switch and is the one a swap replaces"
-    },
-    {
-      "selector": ".dg-pick-input:checked",
-      "purpose": "The studio figure's picked flow, which the swap carries as its trace"
-    },
-    {
-      "selector": ".sp-switch button[data-sp-mode=\"spatial\"]",
-      "purpose": "The studio figure's Spatial button: pressed when Spatial shows, which the swap carries as its view"
-    },
-    {
-      "selector": "input[name=\"part\"]",
-      "purpose": "The studio's figure's Layout form's part: the prefix the server drew the figure with, which the figure in another layout keeps, so its drawing's ids stay its own."
+      "selector": "[data-ig-slot=\"extra\"]",
+      "purpose": "Where the new figure takes the placement's extra words"
     }
   ],
   "toggledClasses": [
@@ -256,28 +244,20 @@
       "purpose": "The theme the figure stands in, which a layout swap carries"
     },
     {
-      "attribute": "data-dg-flows",
-      "purpose": "On the studio's Layout drop-down: the diagram's flow ids in order"
-    },
-    {
-      "attribute": "data-dg-studio",
-      "purpose": "On the studio's Layout drop-down: the layout the studio's figure is"
-    },
-    {
-      "attribute": "data-dg-theme",
-      "purpose": "The theme a studio theme link opens, or, on the studio figure's Layout drop-down, the theme the studio's own drawing stands in."
-    },
-    {
-      "attribute": "aria-pressed",
-      "purpose": "Whether the studio's Spatial button is pressed"
-    },
-    {
       "attribute": "data-ig-part",
-      "purpose": "The figure's prefix where the page shows it, which the figure in another layout or theme keeps."
+      "purpose": "The figure's prefix where the page shows it, which the figure in another layout or theme keeps"
     },
     {
-      "attribute": "data-dg-prefix",
-      "purpose": "A Reveal flow's own prefix (the studio's copy of its diagram takes it), which the figure in another layout keeps."
+      "attribute": "data-ig-src",
+      "purpose": "On a Reveal flow's placeholder link: the address of the figure it stands for"
+    },
+    {
+      "attribute": "data-ig-href",
+      "purpose": "The figure's own address (the placement's own members), which every layout, theme and trace swap is built from with the state the figure stands at"
+    },
+    {
+      "attribute": "data-ig-theme",
+      "purpose": "A theme link's theme, which the swap asks for"
     }
   ],
   "setAttributes": [

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+  "$id": "https://www.sidefx.io/contracts/ui/hooks/v10.json",
   "title": "Client-script DOM hooks",
   "description": "One file per client script: the selectors, classes, attributes and custom properties it shares with server-rendered markup and stylesheets. The contract suite checks each script and the markup it uses. v4 (docs/capability-composer-plan.md CC16): the Capability Composer's script, which also sets declared SVG geometry attributes (transform, x, y, d and the like) on elements the server rendered, never style or an event handler. v5: the incident operations' script (public/js/workbench-operations.js). v7: the shared 3D layer (public/js/spatial-engine.js) and the Capability Composer's Spatial view (public/js/workbench-estate.js). v9: the infographic layer's runtime (public/js/infographic.js), the scene layer's (public/js/scene.js) and its clock (public/js/scene-timeline.js).",
   "type": "object",
@@ -27,7 +27,6 @@
         "public/js/workbench-views.js",
         "public/js/workbench-compose.js",
         "public/js/workbench-operations.js",
-        "public/js/workbench-spatial.js",
         "public/js/spatial-engine.js",
         "public/js/workbench-estate.js",
         "public/js/learning-world-player.js",
@@ -36,7 +35,7 @@
         "public/js/scene.js",
         "public/js/infographic.js"
       ],
-      "$comment": "site.js runs on every page; workbench.js on the signed-in workbench's pages; workbench-door.js on the public workbench page. v4 (docs/capability-composer-plan.md CC16): workbench-compose.js on the Capability Composer's pages. v5 (docs/incident-operations-plan.md 6.7): workbench-operations.js on the incident operations' pages. v6 (designs/sidefx-learning-studio-spatial-v05): workbench-spatial.js on the Learning Studio's pages that draw a teaching figure, which load workbench-spatial.css (the Spatial view's states). v7: spatial-engine.js, the 3D layer the Spatial view and any later scene script share, which reads and sets no markup (its hooks file declares none). workbench-estate.js (v7): the Capability Composer's Spatial view, which draws a composition as a scene from the server's markup and data, on the shared 3D layer, and loads workbench-estate.css (its states). v9 (designs/infographic-layer, designs/scene-layer): a Reveal flow's Layout drop-down. infographic.js plays an infographic or sheet figure on the scene layer's clock (scene-timeline.js, which reads and sets no markup) and swaps a Reveal flow's figure for another layout in place, loading workbench-infographic.css; scene.js plays the scene layer's figure of it (its Spatial view), loading workbench-scene.css."
+      "$comment": "site.js runs on every page; workbench.js on the signed-in workbench's pages; workbench-door.js on the public workbench page. v4 (docs/capability-composer-plan.md CC16): workbench-compose.js on the Capability Composer's pages. v5 (docs/incident-operations-plan.md 6.7): workbench-operations.js on the incident operations' pages. v6 (designs/sidefx-learning-studio-spatial-v05): workbench-spatial.js on the Learning Studio's pages that draw a teaching figure, which load workbench-spatial.css (the Spatial view's states). v7: spatial-engine.js, the 3D layer the Spatial view and any later scene script share, which reads and sets no markup (its hooks file declares none). workbench-estate.js (v7): the Capability Composer's Spatial view, which draws a composition as a scene from the server's markup and data, on the shared 3D layer, and loads workbench-estate.css (its states). v9 (designs/infographic-layer, designs/scene-layer): a Reveal flow's Layout drop-down. infographic.js plays an infographic or sheet figure on the scene layer's clock (scene-timeline.js, which reads and sets no markup) and swaps a Reveal flow's figure for another layout in place, loading workbench-infographic.css; scene.js plays the scene layer's figure of it (its Spatial view), loading workbench-scene.css. v10 (every teaching figure is the infographic layer's): workbench-spatial.js is gone; infographic.js and scene.js draw every Learning Studio figure."
     },
     "selectors": {
       "type": "array",
@@ -232,36 +231,6 @@
                     "/css/workbench.css",
                     "/css/workbench-compose.css"
                   ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "$comment": "v6: workbench-spatial.js runs only on the Learning Studio's pages that draw a teaching figure, which load workbench-spatial.css (the Spatial view's states).",
-      "if": {
-        "type": "object",
-        "required": [
-          "script"
-        ],
-        "properties": {
-          "script": {
-            "const": "public/js/workbench-spatial.js"
-          }
-        }
-      },
-      "then": {
-        "type": "object",
-        "properties": {
-          "toggledClasses": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "styledIn": {
-                  "const": "/css/workbench-spatial.css"
                 }
               }
             }

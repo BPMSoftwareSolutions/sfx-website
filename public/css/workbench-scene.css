@@ -1,5 +1,5 @@
-/* The scene layer's figure (designs/scene-layer, approved by the owner 2026-11-22; src/views/workbench/scene-figure.js), as an infographic's
- * Spatial view in a Reveal flow: its labels, toolbar, chapter, caption, clock and card sit over the canvas. Colors and type are the app's tokens
+/* The scene layer's figure (designs/scene-layer, approved by the owner 2026-11-22; src/views/workbench/scene-figure.js), as every teaching
+ * figure's Spatial view: its labels, toolbar, chapter, caption, clock and card sit over the canvas. Colors and type are the app's tokens
  * (public/css/site.css, or the light theme's over the figure around it); public/js/scene.js places labels only through --sl-x, --sl-y and --sl-z
  * and fills meters only through --sl-share. */
 .sl-figure { margin: 0; flex: 1; display: flex; flex-direction: column; min-height: 560px; }
@@ -40,12 +40,29 @@
 .sl-card .sl-card-kind { color: var(--accent-2); margin: 0 0 2px; }
 .sl-card dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 10px 0 0; }
 .sl-card dt { color: var(--muted); }
-.sl-card dd { margin: 0; color: var(--text); }
+.sl-card dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
 .sl-card output { color: var(--text); }
 .sl-links { margin: 0; padding-left: 16px; }
 .sl-follow { margin-top: 8px; }
 .sl-follow[aria-pressed="true"] { color: var(--accent-2); }
 .sl-card-close { position: absolute; top: 6px; right: 6px; }
+
+/* The stage takes the focus a press on it gives, so the figure's keys follow a drag or a tap. */
+.sl-host:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* The components, each a button that picks its object, and the keys, as a disclosure under the stage. */
+.sl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.sl-chip { display: inline-flex; align-items: center; min-height: 30px; max-width: 100%; padding: 4px 11px; border: 1px solid var(--line-2); border-radius: 999px; background: none; color: var(--text); font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; transition: border-color .15s; }
+.sl-chip:hover { border-color: var(--accent-light); }
+.sl-chip[aria-pressed="true"] { border-color: var(--accent); background: rgba(var(--accent-rgb), .18); }
+.sl-chip:focus-visible, .sl-keys > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sl-keys { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.sl-keys > summary { color: var(--accent-light); cursor: pointer; list-style: none; }
+.sl-keys > summary::-webkit-details-marker { display: none; }
+.sl-keys dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 6px 0 0; }
+.sl-keys dt { color: var(--text); }
+.sl-keys dd { margin: 0; }
+.sl-figure.is-expanded .sl-chips, .sl-figure.is-expanded .sl-keys { padding: 0 12px; }
 
 @media (max-width: 900px) {
   .sl-chapter { max-width: calc(100% - 20px); top: 58px; }
@@ -69,6 +86,9 @@
   .sl-toolbar:has([data-sl-time="effects"]) ~ .sl-card { bottom: 142px; }
 }
 
+@media (max-width: 767px) {
+  .sl-chip { min-height: 44px; }
+}
 /* A control that says its state beside its glyph (Speed: 1×). */
 .sl-tool .sl-word { margin-left: 4px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .sl-tool:has(.sl-word) { width: auto; padding: 0 8px; }

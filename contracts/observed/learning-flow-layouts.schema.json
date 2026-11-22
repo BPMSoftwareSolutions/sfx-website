@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/observed/learning-flow-layouts/v1.json",
   "title": "A Reveal flow's Layout drop-down, as a learner sees it",
-  "description": "What a crawl measures on a Reveal flow's rendered page: a drop-down (a select, inside a form whose button shows the pick with no script) whose options are its layouts in order, the layout shown selected, standing in the figure's bar before Flat | Spatial and Dark | Light. Drafted with the design so the Learning Studio's pages are held to it (docs/testing.md rule 8); the design's check measures its own pages against it.",
+  "description": "What an observation test measures on a Reveal flow's rendered page: a drop-down (a select, inside a form whose button shows the pick with no script) whose options are its layouts in order, the layout shown selected, standing in the figure's bar before Flat | Spatial and Dark | Light. Drafted with the design so the Learning Studio's pages are held to it (docs/testing.md rule 8); the design's check measures its own pages against it.",
   "type": "object",
   "additionalProperties": false,
   "required": [

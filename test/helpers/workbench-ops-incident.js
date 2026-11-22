@@ -1,10 +1,10 @@
 // @ts-check
 /**
- * The incident track's crawl (docs/incident-operations-plan.md IN2, RV2, RS2, LR2's learning section; screens 4 to 13,
- * 17, 22), called by ./workbench-ops.js driveOperations. Screen 22 ("every state, named") is this crawl: every page state
+ * The incident track's observation tests (docs/incident-operations-plan.md IN2, RV2, RS2, LR2's learning section; screens 4 to 13,
+ * 17, 22), called by ./workbench-ops.js driveOperations. Screen 22 ("every state, named") is this observation tests: every page state
  * the incident contracts allow, rendered through the real app and observed against its contract. The incidents are
  * estate query capabilities' outcomes (list-incidents, read-incident: U19), kept as captures of approved runs
- * (workbench/query-capture); none is declared, so the crawl keeps them from the capture contract's examples (d.capture),
+ * (workbench/query-capture); none is declared, so the observation run keeps them from the capture contract's examples (d.capture),
  * and no fake Host operation serves them.
  *
  *   The Incidents tab: not declared while nothing is kept; as kept (an empty list, then active and closed, a rehearsal's
@@ -17,7 +17,7 @@
  *   The pill and the palette: the latest capture of the viewer's own approved run (6.7), never another person's and never
  *   shown to a viewer without a SideFX session.
  *   Closed: every section from its capture, whose it is; shown to a viewer with no session too.
- *   RS2 (the crawl's policy declares approve-plan, A1): the response section offers the act that action pins from an open
+ *   RS2 (the observation tests' policy declares approve-plan, A1): the response section offers the act that action pins from an open
  *   incident's own capture, never a delegated one; propose stores a ready action turn about the incident in a
  *   conversation of the viewer's own started from it (303 to it), its payload the plan's input as answered with the
  *   approver's principal, admitting nothing; its card names what runs on what, under which authority, its effect and
@@ -35,7 +35,7 @@ import { workbenchForm } from './workbench-forms.js';
 import { noticeIn } from './workbench-compose.js';
 import { finishRun } from './workbench-ops-runs.js';
 
-/** A published outcome view for the incident record's contract, with the given status blocks (the crawl's fixture). @param {string} contractId @param {number} revision @param {any[]} blocks @param {any} maps @param {number} at */
+/** A published outcome view for the incident record's contract, with the given status blocks (the observation tests' fixture). @param {string} contractId @param {number} revision @param {any[]} blocks @param {any} maps @param {number} at */
 const viewRecord = (contractId, revision, blocks, maps, at) => ({
   id: contractId,
   view: { contractId, name: 'Incident', revision, state: 'published', blocks, omitted: [], maps },
@@ -139,7 +139,7 @@ export async function driveIncident(d) {
   assert.equal(apiCalls(), calls, 'viewing and polling the kept incidents read nothing from the API (X2, RD7)');
 
   // ------------------------------------------------ RS2: an act the plan permits, proposed, approved on its card, admitted once
-  // The crawl's policy declares approve-plan (A1; ./workbench-ops-person.js crawlWorkbenchPolicy): the act whose
+  // The observation run's policy declares approve-plan (A1; ./workbench-ops-person.js observationWorkbenchPolicy): the act whose
   // capability it pins is offered from the open incident's own capture; a delegated act never is (RI3).
   const response = await expect(b, 'the active incident: response (the declared act offered)', tabOf(active.incidentId, 'response'), 200);
   const act = active.acts.find((/** @type {any} */ a) => !a.delegated);

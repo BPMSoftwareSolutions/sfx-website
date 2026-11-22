@@ -22623,7 +22623,7 @@
           ]
         }
       },
-      "$comment": "Examples (the runs track's fixtures, docs/incident-operations-plan.md 7.8): the published outcome views of the three run outcomes the run pages draw, as their owners would author them on the Views tab, from the design's views (designs/incident-operations/js/records.js VIEWS); flight-plan-closure.v1 is the design's invented flight outcome (screen 29). The crawl publishes them so a run's codes take their views' words (W10).",
+      "$comment": "Examples (the runs track's fixtures, docs/incident-operations-plan.md 7.8): the published outcome views of the three run outcomes the run pages draw, as their owners would author them on the Views tab, from the design's views (designs/incident-operations/js/records.js VIEWS); flight-plan-closure.v1 is the design's invented flight outcome (screen 29). The observation tests publish them so a run's codes take their views' words (W10).",
       "examples": [
         {
           "id": "objective-pursuit.v1",

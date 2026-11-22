@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The views track's crawl (docs/incident-operations-plan.md IN3, 4.5's V8 row, 6.8), called by ./workbench-ops.js
+ * The views track's observation tests (docs/incident-operations-plan.md IN3, 4.5's V8 row, 6.8), called by ./workbench-ops.js
  * driveOperations. The three new primitives (timeline, relations, comparison) are rendered from their contracts' model
  * examples by ./workbench-views.js, which renders every primitive of the generated enum; here:
  *
@@ -69,7 +69,7 @@ export function recordSamples() {
   return new Map([...found].map(([id, m]) => [id, [...m.values()]]));
 }
 
-/** A base-36 id of a given width from a number (the crawl's own conversation and turn ids). @param {string} prefix @param {number} n @param {number} width */
+/** A base-36 id of a given width from a number (the observation tests' own conversation and turn ids). @param {string} prefix @param {number} n @param {number} width */
 const idOf = (prefix, n, width) => `${prefix}${n.toString(36).padStart(width, '0')}`;
 
 /** @param {import('./workbench-ops.js').OperationsDrive} d */

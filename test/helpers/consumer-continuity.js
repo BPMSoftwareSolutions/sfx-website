@@ -51,7 +51,7 @@ export const retainedKey = (principalId, runId) => `p${principalId.toLowerCase()
  * run's workbench/retained-outcome document under retainedKey, used only when its digest is the reference's). A reference
  * the store did not hold, or held with another digest, resolves to nothing, so it can match nothing.
  * @param {{principalId: string}} doc the stored conversation @param {any} turn one of its turns
- * @param {Map<string, any>} retained the retained-outcome documents the crawl's store held, by key
+ * @param {Map<string, any>} retained the retained-outcome documents the observation tests' store held, by key
  */
 export function retainedTarget(doc, turn, retained) {
   const ref = turn.result?.output?.structured;
@@ -60,7 +60,7 @@ export function retainedTarget(doc, turn, retained) {
 }
 
 /**
- * Every place a crawl rendered or consumed a run's outcome, from the page contexts it saw: each turn of the run as a
+ * Every place an observation run rendered or consumed a run's outcome, from the page contexts it saw: each turn of the run as a
  * conversation's page or a composer's OV3 panel drew it (its Raw data: outcome.data); each views editor preview drawn with
  * the run's turn as its sample, for the outcome's own contract (preview.data: an editor previewing a nested contract's view
  * draws that object only, so it is not a drawing of the outcome); and each proposal the composer consumed from the run
@@ -87,7 +87,7 @@ export function renderedTargets(seen, run) {
 }
 
 /**
- * The observations of observed/consumer-outcome-continuity v2 a crawl makes. A measurement adapter, not a rule: it joins
+ * The observations of observed/consumer-outcome-continuity v2 an observation run makes. A measurement adapter, not a rule: it joins
  * actual API answers, stored turns and rendered models by run id and reports where each holds the source; the schema's
  * minItems decides. For each accepted output answer whose output carries a structured source (invocationResult.result
  * naming its contract by a string): retainedMatches, one entry per stored snapshot of the run's turn (retainedTarget: the
@@ -99,7 +99,7 @@ export function renderedTargets(seen, run) {
  *   stored: {principalId: string, turns: any[]}[],
  *   retained: Map<string, any>,
  *   seen: {key?: string, ctx: any}[],
- * }} crawl answers: the accepted output answers only (the caller checks their contract)
+ * }} observation answers: the accepted output answers only (the caller checks their contract)
  * @returns {{label: string, value: Record<string, unknown>}[]}
  */
 export function continuityOf({ answers, declarations = [], stored, retained, seen }) {
@@ -121,7 +121,7 @@ export function continuityOf({ answers, declarations = [], stored, retained, see
       const conversation = data?.conversation;
       for (const turn of conversation?.turns ?? []) {
         if (turn.runId !== runId || !turn.result) continue;
-        // Render the actual turn from the crawl's observed view input. It reads no new data and performs no run.
+        // Render the actual turn from the observation tests' observed view input. It reads no new data and performs no run.
         const html = String(turnView(entry.ctx, data, turn, paths.conversation(conversation.id)));
         const parent = turn.result.output ?? {};
         const codeKeys = ['objectiveFulfillment', 'pursuitDisposition', 'disposition'].filter(k => code?.(output[k]));

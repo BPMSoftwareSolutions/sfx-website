@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The public workbench page, /workbench, in the crawls (docs/workbench-plan.md, WD1, W8): the front door is the
+ * The public workbench page, /workbench, in the observation tests (docs/workbench-plan.md, WD1, W8): the front door is the
  * same for every visitor. Whoever opens it, signed in or not, gets the same markup, and rendering it calls the
  * API for nobody. Its composer opens the signed-in workbench, through sign-in for a visitor without a session.
  *
@@ -11,7 +11,7 @@
  *                               rendering them made no API call (extending G12), and that the composer's form
  *                               carries no field, so an objective never reaches a URL (extending G7, W9). All
  *                               three extensions are PENDING OWNER APPROVAL (docs/testing.md).
- *   observeWorkbenchPublic      for the contract crawl (observe.js): its page contexts without and with a
+ *   observeWorkbenchPublic      for the contract observation tests (observe.js): its page contexts without and with a
  *                               session (page-context: a public page never receives a viewer), and every log line
  *
  * The page is found in the route registry by its view key, never by a path typed here. Inputs come from
@@ -99,7 +99,7 @@ export async function observeWorkbenchPublic({ t, add }) {
     const res = await app.request({ path: page.path, headers });
     assert.equal(res.status, 200, `${page.path} renders (${state})`);
     const ctx = seen.slice(at).find((s) => s.key === page.key)?.ctx;
-    assert.ok(ctx, `the crawl rendered the front door (${state})`);
+    assert.ok(ctx, `the observation run rendered the front door (${state})`);
     add('page-context.schema.json', `workbench: ctx for view "${page.key}" at ${ctx.path} (${state})`, ctx);
   }
   app.logs().forEach((/** @type {unknown} */ record, /** @type {number} */ i) => add('observed/log-record.schema.json', `workbench front door log line ${i + 1}`, record));

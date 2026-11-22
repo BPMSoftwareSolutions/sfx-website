@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The Capability Composer's compositions page and catalog panel in the crawls (docs/capability-composer-plan.md CP2,
+ * The Capability Composer's compositions page and catalog panel in the observation tests (docs/capability-composer-plan.md CP2,
  * CP3; screens 1 to 3): the catalog track's file, called by ./workbench-compose.js driveCompose.
  *
  * Screen 1 to 2: New composition, with a title, lands on the empty composition, its catalog panel open and idle.
@@ -13,8 +13,8 @@
  * stands, holding and not; stale), seeded from the composition contract's own example; the limit one person keeps; a
  * rename from a row's menu; the story duplicated and the copy deleted from its confirmation.
  *
- * The catalog is the crawl's own (composeCatalog: the contracts' examples), and every capability is taken from it. The
- * crawl leaves the story with its three cards and the catalog as it found it, past the person's cached reads.
+ * The catalog is the observation tests' own (composeCatalog: the contracts' examples), and every capability is taken from it. The
+ * observation run leaves the story with its three cards and the catalog as it found it, past the person's cached reads.
  */
 import assert from 'node:assert/strict';
 import { endpoints } from '../../src/policy/endpoints.js';
@@ -74,7 +74,7 @@ export async function driveDocuments(c) {
   // More capabilities match than the panel shows: the first rows, with how many matched.
   owner.fake.setCatalog([...catalog, ...Array.from({ length: workbenchPolicy.compose.catalogRowsShown }, (_, i) => ({ ...target, capabilityId: `${target.capabilityId}-${i + 1}` }))]);
   await expect(b, 'catalog: more matches than the panel shows', paths.withQuery(fresh, { q: term }), 200);
-  // The crawl's catalog again, past every read cached meanwhile.
+  // The observation run's catalog again, past every read cached meanwhile.
   clock.t += PAST_CACHE_MS;
   owner.fake.setCatalog(catalog);
 
