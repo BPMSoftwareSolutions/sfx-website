@@ -39,7 +39,7 @@ await import(pathToFileURL(path.join(DESIGN, 'scripts/timeline.js')).href);
 const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
 
 /** The contracts the layer holds its data to: its drafts, then the shipped ones they name. */
-const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry', 'voice', 'loop', 'brief', 'artwork', 'sound'];
+const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry', 'voice', 'loop', 'brief', 'artwork', 'sound', 'collections'];
 const CONTRACT_FILES = [...DRAFTS.map((name) => path.join(DESIGN, 'contracts', `${name}.draft.schema.json`)),
   path.join(ROOT, 'contracts/editor/content/workbench-learning-objects.schema.json'), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json')];
 /** @type {{ stamp: string, SCHEMAS: Record<string, any>, validators: Record<string, import('ajv').ValidateFunction> }} */
@@ -65,6 +65,7 @@ const contracts = () => {
     brief: ajv.compile(SCHEMAS.brief),
     artwork: ajv.compile(SCHEMAS.artwork),
     sound: ajv.compile(SCHEMAS.sound),
+    collections: ajv.compile(SCHEMAS.collections),
     objects: /** @type {import('ajv').ValidateFunction} */ (ajv.getSchema('objects-draft')),
     type: ajv.compile({ $ref: 'objects-draft#/$defs/type' }),
   };
@@ -292,6 +293,11 @@ export function references(root, doc, given, catalog) {
       } else if (ref.artworkFaceOfThing) {
         const found = typeOfThing(owner[ref.artworkFaceOfThing]);
         if (found && !Object.hasOwn(found.thing.artwork ?? {}, value)) out.push(`${at}: ${found.thing.id} has no artwork bound on ${value}`);
+      } else if (ref.printableFaceOfThing) {
+        const found = typeOfThing(owner[ref.printableFaceOfThing]);
+        if (found && (!(found.type.faces ?? []).some((/** @type {any} */ f) => f.id === value) || Object.hasOwn(found.thing.artwork ?? {}, value))) {
+          out.push(`${at}: ${found.thing.id} has no printable face ${value} available for a text track`);
+        }
       } else if (ref.idOf) {
         const ids = (Array.isArray(owner[ref.idOf]) ? owner[ref.idOf] : []).map((/** @type {any} */ o) => o?.id);
         if (!ids.includes(value)) out.push(`${at}: ${value} is none of its ${ref.idOf} (${ids.join(', ')})`);
@@ -394,6 +400,12 @@ export function loadLayer() {
   }
   const dir = path.join(DESIGN, 'data/scenes');
   const scenes = Object.fromEntries(fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => [path.basename(n, '.json'), json(path.join(dir, n))]));
+  const collectionData = json(path.join(DESIGN, 'data/collections.json'));
+  const collectionFindings = validators.collections(collectionData)
+    ? references(SCHEMAS.collections, collectionData, { scenes: new Set(Object.keys(scenes)) }, {})
+    : said('data/collections.json', validators.collections.errors);
+  found.push(...collectionFindings);
+  const collections = collectionFindings.length ? [] : collectionData.collections;
   // The clips spoken for the scenes' lines, when any are (scripts/voice.mjs), as their list says.
   const listFile = path.join(DESIGN, layer.voice?.dir ?? 'voice', 'clips.json');
   /** @type {{ file: string, text: string, voice: string, pitch: string, pace: number, seconds: number, open: number[] }[]} */
@@ -402,7 +414,7 @@ export function loadLayer() {
     const list = json(listFile), held = holdClips(list, path.relative(DESIGN, listFile).replaceAll('\\', '/'));
     if (held.length) found.push(...held); else clips = list.clips;
   }
-  return { layer, catalog, sourceOf, scenes, clips, artwork, sound, spatial: spatial(layer), found };
+  return { layer, catalog, sourceOf, scenes, collections, clips, artwork, sound, spatial: spatial(layer), found };
 }
 /** @typedef {ReturnType<typeof loadLayer>} Layer */
 

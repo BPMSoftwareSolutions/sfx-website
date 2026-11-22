@@ -1,0 +1,1499 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "settlement-support-investigation",
+ "title": "Where the time went",
+ "about": "Take support case R-104 from triage to a bounded response and a verified follow-up. Compare GC, pool wait and partner evidence from the same request. Timings, limits and recovery results are simulated.",
+ "source": {
+  "description": "A retail support team reports that settlement lookups are taking a long time. The API’s infrastructure dashboard looks mostly normal. CPU usage is moderate, and the service returns HTTP responses. But customers sometimes wait so long that they give up.\n\nThe developer’s first thought is, “Let’s increase the JVM heap and the HTTP timeout.”\n\nBefore we change either setting, what do we need to know?",
+  "from": "src/content/workbench-learning-labs/jvm-slo-incident-diagnosis.json"
+ },
+ "objects": [
+  "studio-floor",
+  "industrial-wall-bay",
+  "area",
+  "sign",
+  "ops-workstation",
+  "datacenter-operator",
+  "runtime",
+  "database",
+  "partner",
+  "bulkhead",
+  "signal",
+  "warehouse-coordinator",
+  "browser",
+  "record"
+ ],
+ "views": [
+  {
+   "id": "stage",
+   "tilt": 58,
+   "azimuth": 8
+  },
+  {
+   "id": "evidence",
+   "tilt": 65,
+   "azimuth": 0
+  }
+ ],
+ "voices": [
+  {
+   "id": "narrator",
+   "natural": "kokoro-heart",
+   "basic": "basic-female",
+   "pace": 0.96
+  },
+  {
+   "id": "avery",
+   "natural": "kokoro-sarah",
+   "basic": "basic-female"
+  },
+  {
+   "id": "ren",
+   "natural": "kokoro-michael",
+   "basic": "basic-male"
+  },
+  {
+   "id": "devon",
+   "natural": "kokoro-fenrir",
+   "basic": "basic-male"
+  }
+ ],
+ "things": [
+  {
+   "id": "studio-floor",
+   "object": "studio-floor",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.68,
+    1,
+    0.59
+   ],
+   "ground": true,
+   "artwork": {
+    "surface": {
+     "asset": "sealed-concrete",
+     "repeat": [
+      2.4,
+      2.4
+     ]
+    }
+   }
+  },
+  {
+   "id": "support-wall",
+   "object": "industrial-wall-bay",
+   "at": [
+    -6.35,
+    -0.07,
+    -5.72
+   ],
+   "ground": true,
+   "scale": [
+    1.18,
+    0.58,
+    1
+   ]
+  },
+  {
+   "id": "investigation-wall",
+   "object": "industrial-wall-bay",
+   "at": [
+    -0.95,
+    -0.07,
+    -5.72
+   ],
+   "ground": true,
+   "scale": [
+    1.18,
+    0.58,
+    1
+   ]
+  },
+  {
+   "id": "verification-wall",
+   "object": "industrial-wall-bay",
+   "at": [
+    4.45,
+    -0.07,
+    -5.72
+   ],
+   "ground": true,
+   "scale": [
+    1.18,
+    0.58,
+    1
+   ]
+  },
+  {
+   "id": "support-area",
+   "object": "area",
+   "at": [
+    -6.36,
+    0.02,
+    0
+   ],
+   "ground": true,
+   "scale": [
+    5.6,
+    1,
+    6.5
+   ],
+   "tint": "gold"
+  },
+  {
+   "id": "evidence-area",
+   "object": "area",
+   "at": [
+    0.12,
+    0.02,
+    -0.75
+   ],
+   "ground": true,
+   "scale": [
+    7.04,
+    1,
+    7.4
+   ],
+   "tint": "violet"
+  },
+  {
+   "id": "customer-area",
+   "object": "area",
+   "at": [
+    6.41,
+    0.02,
+    0.15
+   ],
+   "ground": true,
+   "scale": [
+    5.05,
+    1,
+    6.15
+   ],
+   "tint": "teal"
+  },
+  {
+   "id": "support-sign",
+   "object": "sign",
+   "at": [
+    -6.36,
+    0.075,
+    3.52
+   ],
+   "ground": true,
+   "scale": 1.14,
+   "faces": {
+    "name": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "Support and engineering",
+       "height": 0.61,
+       "color": "gold",
+       "weight": 800
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "evidence-sign",
+   "object": "sign",
+   "at": [
+    0.12,
+    0.075,
+    3.12
+   ],
+   "ground": true,
+   "scale": 1.14,
+   "faces": {
+    "name": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "Correlated evidence",
+       "height": 0.61,
+       "color": "ice",
+       "weight": 800
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "customer-sign",
+   "object": "sign",
+   "at": [
+    6.41,
+    0.075,
+    3.45
+   ],
+   "ground": true,
+   "scale": 1.14,
+   "faces": {
+    "name": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "Outcome verification",
+       "height": 0.61,
+       "color": "ice",
+       "weight": 800
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "support-case",
+   "object": "ops-workstation",
+   "at": [
+    -6.44,
+    0.07,
+    -0.2
+   ],
+   "label": "Case R-104",
+   "faces": {
+    "screen": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "CASE R-104",
+       "height": 0.24,
+       "color": "slate",
+       "weight": 800
+      },
+      {
+       "text": "CUSTOMER LEFT",
+       "height": 0.37,
+       "color": "gold",
+       "weight": 800
+      }
+     ]
+    }
+   },
+   "tint": "gold",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Track the customer outcome across support, engineering and follow-up."
+    },
+    {
+     "label": "Evidence",
+     "text": "R-104 left the browser after 5 seconds. A server response was recorded at 8.35 seconds."
+    }
+   ]
+  },
+  {
+   "id": "ren",
+   "object": "datacenter-operator",
+   "at": [
+    -8.23,
+    0.07,
+    1.23
+   ],
+   "label": "Ren · retail support",
+   "tint": "gold",
+   "voice": "ren",
+   "facing": 18,
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Own customer updates and closure evidence."
+    },
+    {
+     "label": "Evidence",
+     "text": "The support case closes when the browser can show a result confirmed by the settlement record."
+    }
+   ]
+  },
+  {
+   "id": "devon",
+   "object": "datacenter-operator",
+   "at": [
+    -4.8,
+    0.07,
+    1.33
+   ],
+   "label": "Devon · engineer",
+   "tint": "violet",
+   "voice": "devon",
+   "facing": 18,
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Separate the competing causes before changing runtime settings."
+    },
+    {
+     "label": "Evidence",
+     "text": "Use the same request’s spans, pool readings and JVM telemetry."
+    }
+   ]
+  },
+  {
+   "id": "trace",
+   "object": "ops-workstation",
+   "at": [
+    -0.1,
+    0.07,
+    -0.65
+   ],
+   "label": "Correlated trace",
+   "faces": {
+    "screen": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "TRACE R-104",
+       "height": 0.24,
+       "color": "slate",
+       "weight": 800
+      },
+      {
+       "text": "8,350 MS TOTAL",
+       "height": 0.37,
+       "color": "ice",
+       "weight": 800
+      }
+     ]
+    }
+   },
+   "scale": 1.12,
+   "tint": "violet",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Join browser and API observations by request identity."
+    },
+    {
+     "label": "Evidence",
+     "text": "In this case, queue 80 ms, auth 25 ms, pool checkout 18 ms, query 210 ms, partner wait 7,900 ms, formatting and delivery 117 ms."
+    }
+   ]
+  },
+  {
+   "id": "jvm",
+   "object": "runtime",
+   "at": [
+    -2.46,
+    0.07,
+    -3
+   ],
+   "label": "JVM and GC",
+   "tint": "violet",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Compare allocation and GC pauses with the slow request window."
+    },
+    {
+     "label": "Evidence",
+     "text": "The simulated GC log has no pause overlapping R-104. A sampled thread dump shows the handler waiting in the partner client. The trace supplies the duration of that wait."
+    }
+   ]
+  },
+  {
+   "id": "pool",
+   "object": "database",
+   "at": [
+    -0.1,
+    0.07,
+    -3.55
+   ],
+   "label": "Database pool",
+   "tint": "violet",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Separate connection checkout from time executing the query."
+    },
+    {
+     "label": "Evidence",
+     "text": "R-104 waited 18 ms for a connection and queried for 210 ms. Pool utilization stayed below its limit during this sample."
+    }
+   ]
+  },
+  {
+   "id": "provider",
+   "object": "partner",
+   "at": [
+    2.44,
+    0.07,
+    -3.03
+   ],
+   "label": "Settlement partner",
+   "tint": "gold",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Return settlement information across the remote boundary."
+    },
+    {
+     "label": "Evidence",
+     "text": "The same R-104 trace spends 7,900 ms in the partner span. This locates the wait. It leaves the partner’s internal cause open."
+    }
+   ]
+  },
+  {
+   "id": "permits",
+   "object": "bulkhead",
+   "at": [
+    1.83,
+    0.07,
+    1.18
+   ],
+   "label": "Partner permits",
+   "tint": "blue",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Keep waiting partner calls within a separate concurrency budget."
+    },
+    {
+     "label": "Evidence",
+     "text": "The replay’s cap is eight in-flight calls to this partner. A missing permit means the call was not sent."
+    }
+   ]
+  },
+  {
+   "id": "deadline",
+   "object": "signal",
+   "at": [
+    3.4,
+    0.07,
+    1.78
+   ],
+   "label": "Call deadline",
+   "tint": "gold",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "End this client’s wait at the declared limit."
+    },
+    {
+     "label": "Evidence",
+     "text": "The 1,200 ms remote deadline does not establish remote cancellation or refusal."
+    }
+   ]
+  },
+  {
+   "id": "browser",
+   "object": "ops-workstation",
+   "at": [
+    6.17,
+    0.07,
+    1.2
+   ],
+   "label": "Customer portal",
+   "faces": {
+    "screen": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "LOOKUP R-104",
+       "height": 0.24,
+       "color": "slate",
+       "weight": 800
+      },
+      {
+       "text": "AWAITING UPDATE",
+       "height": 0.37,
+       "color": "gold",
+       "weight": 800
+      }
+     ]
+    }
+   },
+   "tint": "teal",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Report pending until there is verified settlement evidence."
+    },
+    {
+     "label": "Evidence",
+     "text": "The replay shows a bounded pending response at 1,250 ms. It later shows the verified record after the follow-up check."
+    }
+   ]
+  },
+  {
+   "id": "avery",
+   "object": "warehouse-coordinator",
+   "at": [
+    7.95,
+    0.07,
+    2.26
+   ],
+   "label": "Avery · customer",
+   "tint": "teal",
+   "voice": "avery",
+   "facing": -15,
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Confirm that the requested settlement is visible and usable."
+    },
+    {
+     "label": "Evidence",
+     "text": "Avery can complete the store reconciliation when the verified result appears."
+    }
+   ]
+  },
+  {
+   "id": "comparison-browser",
+   "object": "browser",
+   "at": [
+    6.58,
+    0.07,
+    -0.75
+   ],
+   "label": "Independent lookup",
+   "tint": "blue",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Check unrelated demand while the partner is slow."
+    },
+    {
+     "label": "Evidence",
+     "text": "In the simulated replay the comparison lookup still returns a visible result in 870 ms."
+    }
+   ]
+  },
+  {
+   "id": "verified-record",
+   "object": "record",
+   "at": [
+    7.49,
+    0.07,
+    -3.48
+   ],
+   "label": "Settlement record",
+   "tint": "teal",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Provide authoritative evidence for the follow-up."
+    },
+    {
+     "label": "Evidence",
+     "text": "A verified settlement record with the matching reference permits support to resolve the case."
+    }
+   ]
+  }
+ ],
+ "arrows": {
+  "show": "flowing",
+  "route": "arc"
+ },
+ "links": [
+  {
+   "id": "case-to-trace",
+   "from": "support-case",
+   "to": "trace",
+   "label": "Correlate by request identity and timestamps"
+  },
+  {
+   "id": "inspect-jvm",
+   "from": "trace",
+   "to": "jvm",
+   "label": "Collect GC and allocation evidence"
+  },
+  {
+   "id": "inspect-pool",
+   "from": "trace",
+   "to": "pool",
+   "label": "Measure connection wait and query"
+  },
+  {
+   "id": "inspect-partner",
+   "from": "trace",
+   "to": "provider",
+   "label": "Measure the remote span"
+  },
+  {
+   "id": "jvm-evidence",
+   "from": "jvm",
+   "to": "trace",
+   "label": "Record pause overlap and runtime state"
+  },
+  {
+   "id": "pool-evidence",
+   "from": "pool",
+   "to": "trace",
+   "label": "Record pool wait and query time"
+  },
+  {
+   "id": "partner-evidence",
+   "from": "provider",
+   "to": "trace",
+   "label": "Record remote wait"
+  },
+  {
+   "id": "apply-budget",
+   "from": "trace",
+   "to": "permits",
+   "label": "Apply a per-partner concurrency cap"
+  },
+  {
+   "id": "call-partner",
+   "from": "permits",
+   "to": "provider",
+   "label": "Send the permitted partner call"
+  },
+  {
+   "id": "arm-deadline",
+   "from": "permits",
+   "to": "deadline",
+   "label": "Start the client’s deadline"
+  },
+  {
+   "id": "independent-query",
+   "from": "pool",
+   "to": "comparison-browser",
+   "label": "Independent lookup finishes while the partner waits"
+  },
+  {
+   "id": "pending-response",
+   "from": "deadline",
+   "to": "browser",
+   "label": "Respond pending when the client deadline expires"
+  },
+  {
+   "id": "pending-case",
+   "from": "browser",
+   "to": "support-case",
+   "label": "Keep customer status pending"
+  },
+  {
+   "id": "check-record",
+   "from": "support-case",
+   "to": "verified-record",
+   "label": "Follow up through the settlement record"
+  },
+  {
+   "id": "confirm-record",
+   "from": "verified-record",
+   "to": "browser",
+   "label": "Deliver the verified settlement to the browser"
+  },
+  {
+   "id": "customer-confirms",
+   "from": "browser",
+   "to": "avery",
+   "label": "Customer sees the record and can reconcile"
+  },
+  {
+   "id": "close-case",
+   "from": "browser",
+   "to": "support-case",
+   "label": "Attach verified outcome and resolve case"
+  }
+ ],
+ "effects": [
+  {
+   "link": "case-to-trace",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "inspect-jvm",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "inspect-pool",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "inspect-partner",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "jvm-evidence",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "pool-evidence",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "partner-evidence",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "apply-budget",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "call-partner",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "arm-deadline",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "independent-query",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "pending-response",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "pending-case",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "check-record",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "confirm-record",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "customer-confirms",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "close-case",
+   "clip": "system-signal",
+   "gain": 0.21
+  }
+ ],
+ "time": {
+  "seconds": 92,
+  "loop": false,
+  "autoplay": false
+ },
+ "tracks": [
+  {
+   "shot": [
+    "support-area",
+    "evidence-area",
+    "customer-area"
+   ],
+   "view": "stage",
+   "start": 0,
+   "fixed": true,
+   "seconds": 5.5
+  },
+  {
+   "say": "We owe Avery a verified settlement result. The case stays open until we can show what reached the browser.",
+   "by": "Ren · support",
+   "who": "ren",
+   "start": 0,
+   "seconds": 5.3
+  },
+  {
+   "shot": [
+    "support-case",
+    "ren",
+    "devon"
+   ],
+   "view": "evidence",
+   "start": 6,
+   "fixed": true,
+   "seconds": 5.7
+  },
+  {
+   "say": "The service is responding, but the tail is slow. My first thought is to raise the JVM heap and the HTTP timeout.",
+   "by": "Devon · engineer",
+   "who": "devon",
+   "start": 6,
+   "seconds": 5
+  },
+  {
+   "say": "Before either change, let’s line up the browser timestamps and trace R one oh four. What were we waiting for when Avery left?",
+   "by": "Ren · support",
+   "who": "ren",
+   "start": 12,
+   "seconds": 6
+  },
+  {
+   "flow": [
+    "case-to-trace"
+   ],
+   "start": 12,
+   "seconds": 2
+  },
+  {
+   "flow": [
+    "inspect-jvm",
+    "inspect-pool",
+    "inspect-partner"
+   ],
+   "start": 14,
+   "seconds": 3
+  },
+  {
+   "flow": [
+    "jvm-evidence",
+    "pool-evidence",
+    "partner-evidence"
+   ],
+   "start": 17,
+   "seconds": 3.8
+  },
+  {
+   "print": "trace",
+   "face": "screen",
+   "start": 20.8,
+   "show": {
+    "ground": "dark",
+    "lines": [
+     {
+      "text": "TRACE R-104",
+      "height": 0.24,
+      "color": "slate",
+      "weight": 800
+     },
+     {
+      "text": "COMPARE THE WAITS",
+      "height": 0.37,
+      "color": "ice",
+      "weight": 800
+     }
+    ]
+   }
+  },
+  {
+   "shot": [
+    "trace",
+    "jvm",
+    "pool",
+    "provider"
+   ],
+   "view": "evidence",
+   "start": 21,
+   "fixed": true,
+   "seconds": 3
+  },
+  {
+   "say": "The three readings belong to the same request window. Use them to explain the wait.",
+   "by": "Narrator",
+   "voice": "narrator",
+   "start": 21,
+   "seconds": 2.8
+  },
+  {
+   "shot": [
+    "trace",
+    "provider"
+   ],
+   "view": "evidence",
+   "start": 24,
+   "fixed": true,
+   "seconds": 7.8
+  },
+  {
+   "print": "trace",
+   "face": "screen",
+   "start": 24,
+   "show": {
+    "ground": "dark",
+    "lines": [
+     {
+      "text": "DOMINANT INTERVAL",
+      "height": 0.24,
+      "color": "slate",
+      "weight": 800
+     },
+     {
+      "text": "PARTNER · 7,900 MS",
+      "height": 0.37,
+      "color": "gold",
+      "weight": 800
+     }
+    ]
+   }
+  },
+  {
+   "say": "The remote span uses seven thousand nine hundred of eighty-three hundred and fifty milliseconds. We have located the wait. We still need the partner’s own evidence to explain its internal cause.",
+   "by": "Devon · engineer",
+   "who": "devon",
+   "start": 24,
+   "seconds": 7.5
+  },
+  {
+   "shot": [
+    "trace",
+    "pool"
+   ],
+   "view": "evidence",
+   "start": 32,
+   "fixed": true,
+   "seconds": 7.8
+  },
+  {
+   "print": "trace",
+   "face": "screen",
+   "start": 32,
+   "show": {
+    "ground": "dark",
+    "lines": [
+     {
+      "text": "POOL CHECKOUT",
+      "height": 0.24,
+      "color": "slate",
+      "weight": 800
+     },
+     {
+      "text": "18 MS",
+      "height": 0.37,
+      "color": "ice",
+      "weight": 800
+     }
+    ]
+   }
+  },
+  {
+   "say": "Pool exhaustion would show long connection acquisition and a saturated pool. We saw eighteen milliseconds for checkout and two hundred and ten for the query. Compare both with the partner’s span.",
+   "by": "Devon · engineer",
+   "who": "devon",
+   "start": 32,
+   "seconds": 7.5
+  },
+  {
+   "shot": [
+    "trace",
+    "jvm"
+   ],
+   "view": "evidence",
+   "start": 40,
+   "fixed": true,
+   "seconds": 7.8
+  },
+  {
+   "print": "trace",
+   "face": "screen",
+   "start": 40,
+   "show": {
+    "ground": "dark",
+    "lines": [
+     {
+      "text": "JVM SAMPLE",
+      "height": 0.24,
+      "color": "slate",
+      "weight": 800
+     },
+     {
+      "text": "NO OVERLAPPING PAUSE",
+      "height": 0.37,
+      "color": "ice",
+      "weight": 800
+     }
+    ]
+   }
+  },
+  {
+   "say": "A GC explanation needs pauses or allocation pressure aligned with the slow request. This case has no overlapping GC pause. Follow the much longer span and keep the heap setting fixed.",
+   "by": "Devon · engineer",
+   "who": "devon",
+   "start": 40,
+   "seconds": 7.5
+  },
+  {
+   "shot": [
+    "trace",
+    "permits",
+    "deadline",
+    "provider"
+   ],
+   "view": "stage",
+   "start": 48,
+   "fixed": true,
+   "seconds": 5.6
+  },
+  {
+   "print": "trace",
+   "face": "screen",
+   "start": 48,
+   "show": {
+    "ground": "dark",
+    "lines": [
+     {
+      "text": "FIRST RESPONSE",
+      "height": 0.24,
+      "color": "slate",
+      "weight": 800
+     },
+     {
+      "text": "BOUND PARTNER WAIT",
+      "height": 0.37,
+      "color": "ok",
+      "weight": 800
+     }
+    ]
+   }
+  },
+  {
+   "say": "Cap calls to this partner at eight and set a twelve-hundred-millisecond client deadline in the replay. Keep other lookups on their own capacity.",
+   "by": "Devon · engineer",
+   "who": "devon",
+   "start": 48,
+   "seconds": 7.3
+  },
+  {
+   "flow": [
+    "apply-budget"
+   ],
+   "start": 51,
+   "seconds": 2
+  },
+  {
+   "flow": [
+    "call-partner",
+    "arm-deadline",
+    "independent-query"
+   ],
+   "start": 54,
+   "seconds": 3.2
+  },
+  {
+   "say": "I’ll tell Avery the lookup is pending when our wait ends. We need the settlement record before we can confirm the result.",
+   "by": "Ren · support",
+   "who": "ren",
+   "start": 56,
+   "seconds": 5.6
+  },
+  {
+   "print": "browser",
+   "face": "screen",
+   "start": 59,
+   "show": {
+    "ground": "dark",
+    "lines": [
+     {
+      "text": "LOOKUP R-104",
+      "height": 0.24,
+      "color": "slate",
+      "weight": 800
+     },
+     {
+      "text": "PENDING · CHECKING",
+      "height": 0.37,
+      "color": "gold",
+      "weight": 800
+     }
+    ]
+   }
+  },
+  {
+   "flow": [
+    "pending-response"
+   ],
+   "start": 57.4,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "pending-case"
+   ],
+   "start": 59.3,
+   "seconds": 1.8
+  },
+  {
+   "print": "support-case",
+   "face": "screen",
+   "start": 61.1,
+   "show": {
+    "ground": "dark",
+    "lines": [
+     {
+      "text": "CASE R-104",
+      "height": 0.24,
+      "color": "slate",
+      "weight": 800
+     },
+     {
+      "text": "FOLLOW-UP OPEN",
+      "height": 0.37,
+      "color": "gold",
+      "weight": 800
+     }
+    ]
+   }
+  },
+  {
+   "shot": [
+    "browser",
+    "comparison-browser",
+    "deadline"
+   ],
+   "view": "evidence",
+   "start": 62,
+   "fixed": true,
+   "seconds": 6.5
+  },
+  {
+   "say": "With the same two lookups, the comparison still completes at eight hundred and seventy milliseconds. Avery sees pending at twelve hundred and fifty milliseconds. The client deadline settled how long we waited.",
+   "by": "Narrator",
+   "voice": "narrator",
+   "start": 62,
+   "seconds": 7
+  },
+  {
+   "say": "The partner may still be working. We can check the authoritative settlement record before anyone closes the case.",
+   "by": "Devon · engineer",
+   "who": "devon",
+   "start": 70,
+   "seconds": 5
+  },
+  {
+   "flow": [
+    "check-record"
+   ],
+   "start": 73,
+   "seconds": 4.6
+  },
+  {
+   "shot": [
+    "verified-record",
+    "browser",
+    "avery"
+   ],
+   "view": "evidence",
+   "start": 78,
+   "fixed": true,
+   "seconds": 5.2
+  },
+  {
+   "flow": [
+    "confirm-record"
+   ],
+   "start": 78,
+   "seconds": 2
+  },
+  {
+   "print": "browser",
+   "face": "screen",
+   "start": 80,
+   "show": {
+    "ground": "dark",
+    "lines": [
+     {
+      "text": "LOOKUP R-104",
+      "height": 0.24,
+      "color": "slate",
+      "weight": 800
+     },
+     {
+      "text": "VERIFIED RESULT",
+      "height": 0.37,
+      "color": "ok",
+      "weight": 800
+     }
+    ]
+   }
+  },
+  {
+   "flow": [
+    "customer-confirms",
+    "close-case"
+   ],
+   "start": 80,
+   "seconds": 2
+  },
+  {
+   "say": "The verified settlement is on my screen. I can finish reconciling the store.",
+   "by": "Avery · customer",
+   "who": "avery",
+   "start": 80,
+   "seconds": 4
+  },
+  {
+   "print": "support-case",
+   "face": "screen",
+   "start": 82,
+   "show": {
+    "ground": "dark",
+    "lines": [
+     {
+      "text": "CASE R-104",
+      "height": 0.24,
+      "color": "slate",
+      "weight": 800
+     },
+     {
+      "text": "VERIFIED · RESOLVED",
+      "height": 0.37,
+      "color": "ok",
+      "weight": 800
+     }
+    ]
+   }
+  },
+  {
+   "shot": [
+    "ren",
+    "support-case",
+    "browser"
+   ],
+   "view": "stage",
+   "start": 85,
+   "fixed": true,
+   "seconds": 6
+  },
+  {
+   "say": "I can close Avery’s case with the confirmed record and the browser outcome. For release, rerun this experiment under representative load and measure visible completions, departures and the backlog of pending lookups.",
+   "by": "Ren · support",
+   "who": "ren",
+   "start": 85,
+   "seconds": 6.4
+  }
+ ],
+ "chapters": [
+  {
+   "id": "triage",
+   "title": "Keep Avery’s case open while the cause is unknown",
+   "start": 0
+  },
+  {
+   "id": "observations",
+   "title": "Collect evidence for the same slow request",
+   "start": 12
+  },
+  {
+   "id": "explain",
+   "title": "Choose the interval that explains the delay",
+   "start": 24
+  },
+  {
+   "id": "explain-pool",
+   "title": "Choose the interval that explains the delay",
+   "start": 32
+  },
+  {
+   "id": "explain-gc",
+   "title": "Choose the interval that explains the delay",
+   "start": 40
+  },
+  {
+   "id": "contain",
+   "title": "Bound the wait and isolate the partner",
+   "start": 48
+  },
+  {
+   "id": "verify",
+   "title": "Replay both lookups under the same conditions",
+   "start": 62
+  },
+  {
+   "id": "close",
+   "title": "Verify the result and close the case",
+   "start": 78
+  }
+ ],
+ "choices": [
+  {
+   "id": "where-is-the-wait",
+   "ask": "The three probes returned on the same R-104 trace. Which evidence explains most of the customer’s wait?",
+   "stop": true,
+   "chosen": "partner",
+   "options": [
+    {
+     "id": "partner",
+     "label": "The trace spent 7,900 ms waiting for the partner.",
+     "from": 24,
+     "to": 32
+    },
+    {
+     "id": "pool",
+     "label": "The database connection pool was exhausted.",
+     "from": 32,
+     "to": 40
+    },
+    {
+     "id": "gc",
+     "label": "Garbage collection consumed the request time.",
+     "from": 40,
+     "to": 48
+    }
+   ]
+  }
+ ],
+ "series": [
+  {
+   "id": "original",
+   "label": "Original API response",
+   "unit": "milliseconds",
+   "values": [
+    [
+     0,
+     8350
+    ]
+   ]
+  },
+  {
+   "id": "queue",
+   "label": "Application queue",
+   "unit": "milliseconds",
+   "values": [
+    [
+     20.8,
+     80
+    ]
+   ]
+  },
+  {
+   "id": "auth",
+   "label": "Authorization",
+   "unit": "milliseconds",
+   "values": [
+    [
+     20.8,
+     25
+    ]
+   ]
+  },
+  {
+   "id": "pool",
+   "label": "Connection checkout",
+   "unit": "milliseconds",
+   "values": [
+    [
+     20.8,
+     18
+    ]
+   ]
+  },
+  {
+   "id": "query",
+   "label": "Database query",
+   "unit": "milliseconds",
+   "values": [
+    [
+     20.8,
+     210
+    ]
+   ]
+  },
+  {
+   "id": "partner",
+   "label": "Remote partner wait",
+   "unit": "milliseconds",
+   "values": [
+    [
+     20.8,
+     7900
+    ]
+   ]
+  },
+  {
+   "id": "return",
+   "label": "Format and delivery",
+   "unit": "milliseconds",
+   "values": [
+    [
+     20.8,
+     117
+    ]
+   ]
+  },
+  {
+   "id": "gc",
+   "label": "Overlapping GC pauses",
+   "unit": "count",
+   "values": [
+    [
+     20.8,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "parallel",
+   "label": "Replay independent result",
+   "unit": "milliseconds",
+   "values": [
+    [
+     57.2,
+     870
+    ]
+   ]
+  },
+  {
+   "id": "deadline",
+   "label": "Replay client deadline",
+   "unit": "milliseconds",
+   "values": [
+    [
+     57.4,
+     1200
+    ]
+   ]
+  },
+  {
+   "id": "pending",
+   "label": "Replay visible pending",
+   "unit": "milliseconds",
+   "values": [
+    [
+     59,
+     1250
+    ]
+   ]
+  },
+  {
+   "id": "verified",
+   "label": "Verified browser results",
+   "unit": "count",
+   "values": [
+    [
+     59,
+     0
+    ],
+    [
+     80,
+     1
+    ]
+   ]
+  }
+ ],
+ "camera": {
+  "view": "stage",
+  "frame": [
+   "support-area",
+   "evidence-area",
+   "customer-area"
+  ]
+ },
+ "readout": {
+  "title": "Simulated evidence",
+  "series": [
+   "original",
+   "queue",
+   "auth",
+   "pool",
+   "query",
+   "partner",
+   "return",
+   "gc",
+   "parallel",
+   "deadline",
+   "pending",
+   "verified"
+  ]
+ }
+}

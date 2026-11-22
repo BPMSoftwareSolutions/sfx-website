@@ -346,10 +346,10 @@ class Scene extends GL {
 					const jm = mul(m, this.chainOf(type.rig, values, j.id));
 					for (const p of kit.joints.get(j.id)) this.draw(p.mesh, mul(jm, p.m), p.color, p.glow);
 				}
-				if (t.faces || t.artwork) for (const f of type.faces || []) {
-					const print = t.faces?.[f.id], art = t.artwork?.[f.id];
+				for (const f of type.faces || []) {
+					const key = t.id + '|' + f.id, timed = st.printing[key];
+					const print = timed?.show ?? t.faces?.[f.id], art = t.artwork?.[f.id];
 					if (!print && !art) continue;
-					const key = t.id + '|' + f.id;
 					const anchor = f.joint ? mul(m, this.chainOf(type.rig, values, f.joint)) : m;
 					const plane = mul(anchor, model(f.at, [f.size[0], f.size[1], 1], f.rotate));
 					if (art) {
@@ -357,8 +357,9 @@ class Scene extends GL {
 						const tiles = art.repeat && [Math.hypot(plane[0], plane[1], plane[2]) / art.repeat[0], Math.hypot(plane[4], plane[5], plane[6]) / art.repeat[1]];
 						this.image(url, this.artwork.get(url), plane, opacity, tiles);
 					} else {
-						if (!this.prints.has(key)) this.prints.set(key, printed(print, f, kit.tint, this.font));
-						this.image(key, this.prints.get(key), plane);
+						const printKey = timed ? 'track:' + timed.track : key;
+						if (!this.prints.has(printKey)) this.prints.set(printKey, printed(print, f, kit.tint, this.font));
+						this.image(printKey, this.prints.get(printKey), plane);
 					}
 				}
 			}

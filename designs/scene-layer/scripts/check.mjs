@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ARTWORK_DIR, SOUND_DIR, DESIGN, ROOT, artworkBytes, soundBytes, loadLayer, problems, holdHooks, linesOf } from './layer.mjs';
-import { pageOf, refusedOf, reviewOf } from './pages.mjs';
+import { collectionOf, pageOf, refusedOf, reviewOf } from './pages.mjs';
 
 const { scriptHooks, selectorParts, renderedHookTargets, renderedClasses } = await import(pathToFileURL(path.join(ROOT, 'test/helpers/markup.js')).href);
 const L = loadLayer();
@@ -34,7 +34,7 @@ for (const id of Object.keys(L.scenes)) {
   report(id, p, `${s.things.length} things, ${s.objects.length} object types, ${s.tracks.length} tracks, ${p.checked} references resolved${voiced ? `, ${heard} of ${voiced} lines spoken` : ''}`);
   if (!p.length) scenePages.push(pageOf(L, id));
 }
-const otherPages = [reviewOf(L), refusedOf(L, Object.keys(L.scenes)[0], ['a finding'])];
+const otherPages = [reviewOf(L), refusedOf(L, Object.keys(L.scenes)[0], ['a finding']), ...L.collections.map((/** @type {any} */ c) => collectionOf(L, c))];
 
 // Nothing exists for a scene but its data: the design holds its contracts, its data, its tools and its stylesheet, and no page or page data; and the
 // clips its lines are spoken in, never committed, with their list, which names every clip there once and no other.

@@ -1,0 +1,1178 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "settlement-customer-wait",
+ "title": "The customer’s wait",
+ "about": "Follow Avery’s settlement lookup from the browser to the API and back to a support case. Compare it with another lookup that finishes while Avery is still waiting. Timings are simulated.",
+ "source": {
+  "description": "A retail support team reports that settlement lookups are taking a long time. The API’s infrastructure dashboard looks mostly normal. CPU usage is moderate, and the service returns HTTP responses. But customers sometimes wait so long that they give up.\n\nThe developer’s first thought is, “Let’s increase the JVM heap and the HTTP timeout.”\n\nBefore we change either setting, what do we need to know?",
+  "from": "src/content/workbench-learning-labs/jvm-slo-incident-diagnosis.json"
+ },
+ "objects": [
+  "studio-floor",
+  "industrial-wall-bay",
+  "area",
+  "sign",
+  "warehouse-coordinator",
+  "ops-workstation",
+  "queue",
+  "check",
+  "database",
+  "partner",
+  "component",
+  "datacenter-operator"
+ ],
+ "views": [
+  {
+   "id": "stage",
+   "tilt": 58,
+   "azimuth": 8
+  },
+  {
+   "id": "evidence",
+   "tilt": 65,
+   "azimuth": 0
+  }
+ ],
+ "voices": [
+  {
+   "id": "narrator",
+   "natural": "kokoro-heart",
+   "basic": "basic-female",
+   "pace": 0.96
+  },
+  {
+   "id": "avery",
+   "natural": "kokoro-sarah",
+   "basic": "basic-female"
+  },
+  {
+   "id": "ren",
+   "natural": "kokoro-michael",
+   "basic": "basic-male"
+  }
+ ],
+ "things": [
+  {
+   "id": "studio-floor",
+   "object": "studio-floor",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.68,
+    1,
+    0.59
+   ],
+   "ground": true,
+   "artwork": {
+    "surface": {
+     "asset": "sealed-concrete",
+     "repeat": [
+      2.4,
+      2.4
+     ]
+    }
+   }
+  },
+  {
+   "id": "retail-wall",
+   "object": "industrial-wall-bay",
+   "at": [
+    -6.35,
+    -0.07,
+    -5.72
+   ],
+   "ground": true,
+   "scale": [
+    1.18,
+    0.58,
+    1
+   ]
+  },
+  {
+   "id": "platform-wall",
+   "object": "industrial-wall-bay",
+   "at": [
+    -0.95,
+    -0.07,
+    -5.72
+   ],
+   "ground": true,
+   "scale": [
+    1.18,
+    0.58,
+    1
+   ]
+  },
+  {
+   "id": "support-wall",
+   "object": "industrial-wall-bay",
+   "at": [
+    4.45,
+    -0.07,
+    -5.72
+   ],
+   "ground": true,
+   "scale": [
+    1.18,
+    0.58,
+    1
+   ]
+  },
+  {
+   "id": "retail-area",
+   "object": "area",
+   "at": [
+    -6.2,
+    0.02,
+    0.3
+   ],
+   "ground": true,
+   "scale": [
+    5.5,
+    1,
+    6.1
+   ],
+   "tint": "teal"
+  },
+  {
+   "id": "platform-area",
+   "object": "area",
+   "at": [
+    0.08,
+    0.02,
+    -1.3
+   ],
+   "ground": true,
+   "scale": [
+    6.95,
+    1,
+    5.55
+   ],
+   "tint": "blue"
+  },
+  {
+   "id": "support-area",
+   "object": "area",
+   "at": [
+    6.28,
+    0.02,
+    1.1
+   ],
+   "ground": true,
+   "scale": [
+    4.85,
+    1,
+    5.6
+   ],
+   "tint": "gold"
+  },
+  {
+   "id": "retail-sign",
+   "object": "sign",
+   "at": [
+    -6.2,
+    0.075,
+    3.55
+   ],
+   "ground": true,
+   "scale": 1.14,
+   "faces": {
+    "name": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "Retail portal",
+       "height": 0.61,
+       "color": "ice",
+       "weight": 800
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "platform-sign",
+   "object": "sign",
+   "at": [
+    0.1,
+    0.07,
+    1.68
+   ],
+   "ground": true,
+   "scale": 1.14,
+   "faces": {
+    "name": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "Settlement API",
+       "height": 0.61,
+       "color": "ice",
+       "weight": 800
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "support-sign",
+   "object": "sign",
+   "at": [
+    6.28,
+    0.075,
+    4.1
+   ],
+   "ground": true,
+   "scale": 1.14,
+   "faces": {
+    "name": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "Retail support",
+       "height": 0.61,
+       "color": "gold",
+       "weight": 800
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "avery",
+   "object": "warehouse-coordinator",
+   "at": [
+    -7.92,
+    0.07,
+    1.32
+   ],
+   "label": "Avery · customer",
+   "tint": "teal",
+   "voice": "avery",
+   "facing": 18,
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Avery reconciles card sales at store close."
+    },
+    {
+     "label": "Evidence",
+     "text": "Avery can act once the portal shows a verified settlement record."
+    }
+   ]
+  },
+  {
+   "id": "browser",
+   "object": "ops-workstation",
+   "at": [
+    -5.72,
+    0.07,
+    1.2
+   ],
+   "label": "Customer portal",
+   "faces": {
+    "screen": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "SETTLEMENT LOOKUP",
+       "height": 0.24,
+       "color": "slate",
+       "weight": 800
+      },
+      {
+       "text": "R-104 · READY",
+       "height": 0.37,
+       "color": "ice",
+       "weight": 800
+      }
+     ]
+    }
+   },
+   "tint": "teal",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Accept a settlement reference and show a verified result or an explicit incomplete status."
+    },
+    {
+     "label": "Evidence",
+     "text": "Browser timestamps record the lookup start, a visible result, or a departure."
+    }
+   ]
+  },
+  {
+   "id": "comparison-browser",
+   "object": "ops-workstation",
+   "at": [
+    -5.72,
+    0.07,
+    -2.01
+   ],
+   "label": "Comparison portal",
+   "faces": {
+    "screen": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "SETTLEMENT LOOKUP",
+       "height": 0.24,
+       "color": "slate",
+       "weight": 800
+      },
+      {
+       "text": "R-105 · READY",
+       "height": 0.37,
+       "color": "ice",
+       "weight": 800
+      }
+     ]
+    }
+   },
+   "tint": "teal",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Start a separate lookup while Avery’s request is also active."
+    },
+    {
+     "label": "Evidence",
+     "text": "R-105 is a comparison request, with its own identity and visible result."
+    }
+   ]
+  },
+  {
+   "id": "queue",
+   "object": "queue",
+   "at": [
+    -2.55,
+    0.07,
+    -1.4
+   ],
+   "label": "Application queue",
+   "tint": "blue",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Admit and dispatch requests."
+    },
+    {
+     "label": "Evidence",
+     "text": "Measure queue time and depth using the request identity."
+    }
+   ]
+  },
+  {
+   "id": "auth",
+   "object": "check",
+   "at": [
+    -0.51,
+    0.07,
+    -1.4
+   ],
+   "label": "Authorization",
+   "tint": "blue"
+  },
+  {
+   "id": "database",
+   "object": "database",
+   "at": [
+    1.55,
+    0.07,
+    -1.47
+   ],
+   "label": "Settlement database",
+   "tint": "violet",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Read the local settlement record."
+    },
+    {
+     "label": "Evidence",
+     "text": "Separate checkout time from the database query itself."
+    }
+   ]
+  },
+  {
+   "id": "provider",
+   "object": "partner",
+   "at": [
+    2.83,
+    0.07,
+    -4
+   ],
+   "label": "Settlement partner",
+   "tint": "gold",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Answer lookups that require partner data."
+    },
+    {
+     "label": "Evidence",
+     "text": "A remote span only has meaning once it is tied to the same request."
+    }
+   ]
+  },
+  {
+   "id": "formatting",
+   "object": "component",
+   "at": [
+    2.65,
+    0.07,
+    0.45
+   ],
+   "label": "Response formatter",
+   "tint": "blue"
+  },
+  {
+   "id": "infra",
+   "object": "ops-workstation",
+   "at": [
+    -0.1,
+    0.07,
+    -4.02
+   ],
+   "label": "Infrastructure dashboard",
+   "faces": {
+    "screen": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "API INFRASTRUCTURE",
+       "height": 0.24,
+       "color": "slate",
+       "weight": 800
+      },
+      {
+       "text": "CPU 38% · HTTP UP",
+       "height": 0.37,
+       "color": "ice",
+       "weight": 800
+      }
+     ]
+    }
+   },
+   "tint": "violet",
+   "scale": 0.9,
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Report service availability and resource use."
+    },
+    {
+     "label": "Evidence",
+     "text": "These signals describe the service. Browser completion needs client-side evidence."
+    }
+   ]
+  },
+  {
+   "id": "ren",
+   "object": "datacenter-operator",
+   "at": [
+    6.8,
+    0.07,
+    2.62
+   ],
+   "label": "Ren · retail support",
+   "tint": "gold",
+   "voice": "ren",
+   "facing": -15,
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Capture the customer’s report, request identity and last visible state."
+    },
+    {
+     "label": "Evidence",
+     "text": "The case stays open while support compares browser and API evidence."
+    }
+   ]
+  },
+  {
+   "id": "support-case",
+   "object": "ops-workstation",
+   "at": [
+    6,
+    0.07,
+    0.32
+   ],
+   "label": "Support case",
+   "faces": {
+    "screen": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "RETAIL SUPPORT",
+       "height": 0.24,
+       "color": "slate",
+       "weight": 800
+      },
+      {
+       "text": "AWAITING REPORT",
+       "height": 0.37,
+       "color": "gold",
+       "weight": 800
+      }
+     ]
+    }
+   },
+   "tint": "gold",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Carry a correlated incident into engineering."
+    },
+    {
+     "label": "Evidence",
+     "text": "The case links the browser departure to the API response log and keeps the investigation open."
+    }
+   ]
+  }
+ ],
+ "arrows": {
+  "show": "flowing",
+  "route": "arc"
+ },
+ "links": [
+  {
+   "id": "submit",
+   "from": "browser",
+   "to": "queue",
+   "label": "R-104 lookup submitted"
+  },
+  {
+   "id": "comparison-submit",
+   "from": "comparison-browser",
+   "to": "queue",
+   "label": "R-105 lookup submitted"
+  },
+  {
+   "id": "to-auth",
+   "from": "queue",
+   "to": "auth",
+   "label": "Admitted lookup"
+  },
+  {
+   "id": "to-database",
+   "from": "auth",
+   "to": "database",
+   "label": "Authorized database read"
+  },
+  {
+   "id": "local-result",
+   "from": "database",
+   "to": "formatting",
+   "label": "R-105 local record"
+  },
+  {
+   "id": "to-provider",
+   "from": "database",
+   "to": "provider",
+   "label": "R-104 requires a partner read"
+  },
+  {
+   "id": "comparison-complete",
+   "from": "formatting",
+   "to": "comparison-browser",
+   "label": "R-105 result delivered and displayed"
+  },
+  {
+   "id": "to-formatting",
+   "from": "provider",
+   "to": "formatting",
+   "label": "R-104 partner response"
+  },
+  {
+   "id": "late-response",
+   "from": "formatting",
+   "to": "infra",
+   "label": "R-104 server response recorded after browser departure"
+  },
+  {
+   "id": "report",
+   "from": "avery",
+   "to": "ren",
+   "label": "Customer reports the waiting screen"
+  },
+  {
+   "id": "open-case",
+   "from": "ren",
+   "to": "support-case",
+   "label": "Request ID, timestamp, and last visible state"
+  },
+  {
+   "id": "attach-api-log",
+   "from": "infra",
+   "to": "support-case",
+   "label": "Correlate the API log with the browser report"
+  }
+ ],
+ "effects": [
+  {
+   "link": "submit",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "comparison-submit",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "to-auth",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "to-database",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "local-result",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "to-provider",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "comparison-complete",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "to-formatting",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "late-response",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "report",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "open-case",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "link": "attach-api-log",
+   "clip": "system-signal",
+   "gain": 0.21
+  },
+  {
+   "object": "warehouse-coordinator",
+   "action": "walk",
+   "clip": "boot-steps",
+   "mode": "cycle",
+   "gain": 0.62
+  }
+ ],
+ "time": {
+  "seconds": 66,
+  "loop": false,
+  "autoplay": false
+ },
+ "tracks": [
+  {
+   "shot": [
+    "retail-area",
+    "platform-area",
+    "support-area"
+   ],
+   "view": "stage",
+   "start": 0,
+   "fixed": true,
+   "seconds": 5.8,
+   "glide": 0.4
+  },
+  {
+   "say": "A settlement lookup is complete when the browser can show a verified result within the promised wait. Follow what actually reaches Avery.",
+   "by": "Narrator",
+   "voice": "narrator",
+   "start": 0,
+   "seconds": 5.6
+  },
+  {
+   "shot": [
+    "avery",
+    "browser",
+    "comparison-browser"
+   ],
+   "view": "stage",
+   "start": 6
+  },
+  {
+   "say": "I’m closing the store. I need the settlement record so I can reconcile today’s card sales.",
+   "by": "Avery · customer",
+   "who": "avery",
+   "start": 6,
+   "seconds": 4.7
+  },
+  {
+   "print": "browser",
+   "face": "screen",
+   "start": 6,
+   "show": {
+    "ground": "dark",
+    "lines": [
+     {
+      "text": "LOOKUP R-104",
+      "height": 0.24,
+      "color": "slate",
+      "weight": 800
+     },
+     {
+      "text": "LOOKING UP",
+      "height": 0.37,
+      "color": "ice",
+      "weight": 800
+     }
+    ]
+   }
+  },
+  {
+   "print": "comparison-browser",
+   "face": "screen",
+   "start": 6,
+   "show": {
+    "ground": "dark",
+    "lines": [
+     {
+      "text": "LOOKUP R-105",
+      "height": 0.24,
+      "color": "slate",
+      "weight": 800
+     },
+     {
+      "text": "LOOKING UP",
+      "height": 0.37,
+      "color": "ice",
+      "weight": 800
+     }
+    ]
+   }
+  },
+  {
+   "flow": [
+    "submit",
+    "comparison-submit"
+   ],
+   "start": 6,
+   "seconds": 1.3
+  },
+  {
+   "flow": [
+    "to-auth"
+   ],
+   "start": 7.3,
+   "seconds": 1.2
+  },
+  {
+   "flow": [
+    "to-database"
+   ],
+   "start": 8.5,
+   "seconds": 1.3
+  },
+  {
+   "flow": [
+    "local-result",
+    "to-provider"
+   ],
+   "start": 9.8,
+   "seconds": 2.2
+  },
+  {
+   "flow": [
+    "comparison-complete"
+   ],
+   "start": 12,
+   "seconds": 2
+  },
+  {
+   "print": "comparison-browser",
+   "face": "screen",
+   "start": 14,
+   "show": {
+    "ground": "dark",
+    "lines": [
+     {
+      "text": "LOOKUP R-105",
+      "height": 0.24,
+      "color": "slate",
+      "weight": 800
+     },
+     {
+      "text": "VERIFIED RESULT",
+      "height": 0.37,
+      "color": "ok",
+      "weight": 800
+     }
+    ]
+   }
+  },
+  {
+   "print": "browser",
+   "face": "screen",
+   "start": 14,
+   "show": {
+    "ground": "dark",
+    "lines": [
+     {
+      "text": "LOOKUP R-104",
+      "height": 0.24,
+      "color": "slate",
+      "weight": 800
+     },
+     {
+      "text": "STILL WAITING",
+      "height": 0.37,
+      "color": "gold",
+      "weight": 800
+     }
+    ]
+   }
+  },
+  {
+   "say": "The other lookup has a result. Avery is still staring at the waiting screen. The infrastructure dashboard reports moderate CPU and an answering service.",
+   "by": "Narrator",
+   "voice": "narrator",
+   "start": 14,
+   "seconds": 4.8
+  },
+  {
+   "shot": [
+    "avery",
+    "browser",
+    "infra"
+   ],
+   "view": "evidence",
+   "start": 17,
+   "fixed": true,
+   "seconds": 6,
+   "glide": 0.7
+  },
+  {
+   "say": "It’s still spinning. I have to walk away. I’ll ask retail support to check it.",
+   "by": "Avery · customer",
+   "who": "avery",
+   "start": 19,
+   "seconds": 4.2
+  },
+  {
+   "print": "browser",
+   "face": "screen",
+   "start": 23,
+   "show": {
+    "ground": "dark",
+    "lines": [
+     {
+      "text": "LOOKUP R-104",
+      "height": 0.24,
+      "color": "slate",
+      "weight": 800
+     },
+     {
+      "text": "BROWSER LEFT",
+      "height": 0.37,
+      "color": "gold",
+      "weight": 800
+     }
+    ]
+   }
+  },
+  {
+   "go": "avery",
+   "to": [
+    -7.9,
+    0.07,
+    2.67
+   ],
+   "start": 23.1,
+   "speed": 1.18,
+   "action": "walk",
+   "face": 18
+  },
+  {
+   "flow": [
+    "to-formatting"
+   ],
+   "start": 23.7,
+   "seconds": 2.3
+  },
+  {
+   "flow": [
+    "late-response"
+   ],
+   "start": 26,
+   "seconds": 2
+  },
+  {
+   "say": "The API records HTTP two hundred after Avery has left. The browser record has a departure and no visible settlement result.",
+   "by": "Narrator",
+   "voice": "narrator",
+   "start": 25,
+   "seconds": 5.1
+  },
+  {
+   "shot": [
+    "ren",
+    "support-case",
+    "browser"
+   ],
+   "view": "stage",
+   "start": 31,
+   "fixed": true,
+   "seconds": 3.2
+  },
+  {
+   "flow": [
+    "report"
+   ],
+   "start": 31,
+   "seconds": 1.7
+  },
+  {
+   "flow": [
+    "open-case"
+   ],
+   "start": 33,
+   "seconds": 1.7
+  },
+  {
+   "print": "support-case",
+   "face": "screen",
+   "start": 34.7,
+   "show": {
+    "ground": "dark",
+    "lines": [
+     { "text": "CASE R-104", "height": 0.24, "color": "slate", "weight": 800 },
+     { "text": "CASE OPEN", "height": 0.37, "color": "gold", "weight": 800 }
+    ]
+   }
+  },
+  {
+   "flow": [
+    "attach-api-log"
+   ],
+   "start": 35,
+   "seconds": 2
+  },
+  {
+   "say": "I have R one oh four, the start time and the last thing Avery saw. I’ll link the browser’s departure to the API log and leave the case open.",
+   "by": "Ren · support",
+   "who": "ren",
+   "start": 32,
+   "seconds": 7.2
+  },
+  {
+   "print": "support-case",
+   "face": "screen",
+   "start": 37,
+   "show": {
+    "ground": "dark",
+    "lines": [
+     {
+      "text": "CASE R-104",
+      "height": 0.24,
+      "color": "slate",
+      "weight": 800
+     },
+     {
+      "text": "EVIDENCE LINKED",
+      "height": 0.37,
+      "color": "ok",
+      "weight": 800
+     }
+    ]
+   }
+  },
+  {
+   "shot": [
+    "support-case",
+    "infra"
+   ],
+   "view": "evidence",
+   "start": 42
+  },
+  {
+   "say": "We need the customer outcome and the request timings. One server response count leaves the browser’s wait unexplained.",
+   "by": "Ren · support",
+   "who": "ren",
+   "start": 42,
+   "seconds": 6.4
+  },
+  {
+   "say": "An HTTP response tells me what the API recorded. Avery needed a visible settlement result. I’ll capture both records under the same lookup ID.",
+   "by": "Ren · support",
+   "who": "ren",
+   "start": 50,
+   "seconds": 6.8
+  },
+  {
+   "shot": [
+    "ren",
+    "support-case"
+   ],
+   "view": "evidence",
+   "start": 58,
+   "fixed": true,
+   "seconds": 7.5
+  },
+  {
+   "say": "Support has handed off a case with an abandoned lookup and a late server response. Engineering still needs to locate the delay.",
+   "by": "Narrator",
+   "voice": "narrator",
+   "start": 58,
+   "seconds": 7
+  }
+ ],
+ "chapters": [
+  {
+   "id": "promise",
+   "title": "A verified result is the promise",
+   "start": 0
+  },
+  {
+   "id": "two-requests",
+   "title": "Two lookups start together",
+   "start": 6
+  },
+  {
+   "id": "departure",
+   "title": "The customer leaves while the API is still working",
+   "start": 17
+  },
+  {
+   "id": "handoff",
+   "title": "Support joins the customer and API evidence",
+   "start": 31
+  },
+  {
+   "id": "decision",
+   "title": "Decide what to establish before tuning",
+   "start": 42
+  },
+  {
+   "id": "decision-response-only",
+   "title": "Decide what to establish before tuning",
+   "start": 50
+  },
+  {
+   "id": "case-ready",
+   "title": "Hand off the correlated case",
+   "start": 58
+  }
+ ],
+ "choices": [
+  {
+   "id": "what-do-we-know",
+   "ask": "The API logged HTTP 200 and Avery left the portal. What should support hand off?",
+   "stop": true,
+   "chosen": "correlate",
+   "options": [
+    {
+     "id": "correlate",
+     "label": "Link the browser outcome and API log by request ID.",
+     "from": 42,
+     "to": 50
+    },
+    {
+     "id": "http-enough",
+     "label": "Close the case because the API returned HTTP 200.",
+     "from": 50,
+     "to": 58
+    }
+   ]
+  }
+ ],
+ "series": [
+  {
+   "id": "cpu",
+   "label": "Infrastructure CPU",
+   "unit": "percent",
+   "values": [
+    [
+     0,
+     38
+    ]
+   ]
+  },
+  {
+   "id": "comparison-time",
+   "label": "R-105 visible result",
+   "unit": "milliseconds",
+   "values": [
+    [
+     14,
+     870
+    ]
+   ]
+  },
+  {
+   "id": "customer-wait",
+   "label": "R-104 browser departure",
+   "unit": "milliseconds",
+   "values": [
+    [
+     23,
+     5000
+    ]
+   ]
+  },
+  {
+   "id": "api-time",
+   "label": "R-104 API response",
+   "unit": "milliseconds",
+   "values": [
+    [
+     28,
+     8350
+    ]
+   ]
+  },
+  {
+   "id": "api-status",
+   "label": "R-104 API HTTP status",
+   "unit": "count",
+   "values": [
+    [
+     28,
+     200
+    ]
+   ]
+  }
+ ],
+ "camera": {
+  "view": "stage",
+  "frame": [
+   "retail-area",
+   "platform-area",
+   "support-area"
+  ]
+ },
+ "readout": {
+  "title": "Simulated evidence",
+  "series": [
+   "cpu",
+   "comparison-time",
+   "customer-wait",
+   "api-time",
+   "api-status"
+  ]
+ }
+}

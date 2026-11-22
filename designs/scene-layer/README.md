@@ -1,6 +1,6 @@
 # The scene layer (design)
 
-**2026-11-21 · a design: it never ships.** Start it with `node --watch designs/scene-layer/scripts/serve.mjs` and open the address it prints (http://127.0.0.1:4180/designs/scene-layer/): the review page, and the two scenes, the billboard and the warehouse. Ctrl+C stops it. Nothing needs a restart: data, the runtime and the stylesheet are read on every request, the contracts again when one changes, and `--watch` restarts the server when the layer's own code changes. A server started before a contract changed once refused the warehouse's new layer data against the old contract.
+**2026-11-21 · a design: it never ships.** Start it with `node --watch designs/scene-layer/scripts/serve.mjs` and open the address it prints (http://127.0.0.1:4180/designs/scene-layer/). The review page links the individual scenes and collections. Ctrl+C stops it. Data, the runtime and the stylesheet are read on every request, the contracts again when one changes, and `--watch` restarts the server when the layer's own code changes.
 
 **A scene is its data, and nothing else exists for it.** Its page is built when it is asked for, from `data/scenes/<id>.json` and the object types it names where they live, after every check. No page, page data or other file is ever written for a scene. The owner, 2026-11-21, on the page and page-data files written for each scene: “So I'm still confused and very concerned about these bespoke files that the scenes depend on”; “the models can't generate html and js code”. A model writes a scene's JSON, and that is all a scene is.
 
@@ -17,6 +17,7 @@ This design proves the invariant those places are missing: **one scene contract,
 | What | Where | Its contract |
 |---|---|---|
 | A scene: the object types it uses; the things placed in it (on a holder, turned, sized, named, with what its card says and words printed on its faces); the links between things; the paths things move along; its time and the tracks on it (a move along a path, a go to a point, an action, a flow along links, a line said, a shot) and the opening camera. And the layers a scene may add: chapters, choices that branch its time, series with a readout and the rules they keep, camera views of its own | `data/scenes/<id>.json` | `contracts/scene.draft.schema.json` |
+| An ordered collection of scenes with a pinned teaching source | `data/collections.json` | `contracts/collections.draft.schema.json` |
 | An object type: its parts, its rig (joints and actions) and the faces a scene can print on | `data/objects/<id>.json`, or a catalog read where it is | `contracts/objects.draft.schema.json` |
 | Retained artwork shared by scenes, with one PNG export per digest | `data/artwork.json` and `data/artwork/<sha256>.png` | `contracts/artwork.draft.schema.json` |
 | Retained sound effects shared by scenes, with one mono PCM WAV per digest | `data/sound.json` and `data/sound/<sha256>.wav` | `contracts/sound.draft.schema.json` |
@@ -56,6 +57,8 @@ node designs/scene-layer/scripts/look.mjs <scene-id> <out-dir> [seconds ... | --
 Export a PNG from the artwork tool and add its identity, description, producer and SHA-256 digest to `data/artwork.json`. Keep its bytes once as `data/artwork/<sha256>.png`. The local preview checks the digest before serving the PNG. A scene page carries only the artwork URLs it needs, and the player loads each distinct image once.
 
 Bind an artwork identity to a thing's named face in the thing's `artwork` map. The type declares where the face sits, which way it points, how large it is and which rig joint carries it, if any. A `repeat` pair gives the horizontal and vertical tile span in world units. A face carrying one image uses the full face. A distant scenery panel uses the same binding, positioned behind the foreground geometry.
+
+A `print` track changes the text on a named face at a point in the timeline. The last print on the selected path holds. A workstation can show a new customer or operations state as the surrounding scene plays.
 
 A `fade` track declares the thing, face, start, duration, endpoint opacities and easing. Put the track within a choice option's span to play it on that path. Scrubbing and replaying derive opacity from the selected path and clock.
 

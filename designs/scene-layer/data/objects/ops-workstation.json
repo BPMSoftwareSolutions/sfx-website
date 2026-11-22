@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "ops-workstation": {
+      "label": "Workstation",
+      "meaning": "A desk with a keyboard and adjustable display for reading a customer, support or engineering status.",
+      "labelHeight": 2.02,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.79, 0], "size": [1.96, 0.12, 1.03], "color": { "mix": ["metal", "slate", 0.36] } },
+        { "mesh": "box", "at": [-0.86, 0.38, 0], "size": [0.15, 0.76, 0.91], "color": "metal", "repeat": { "count": 2, "step": [1.72, 0, 0] } },
+        { "mesh": "box", "at": [0, 0.872, 0.34], "size": [0.65, 0.038, 0.26], "color": "dark" },
+        { "mesh": "box", "at": [0, 0.897, 0.27], "size": [0.56, 0.015, 0.022], "color": "slate", "repeat": { "count": 5, "step": [0, 0, 0.033] } },
+        { "mesh": "box", "at": [0, 0.9, -0.2], "size": [0.6, 0.11, 0.32], "color": "metal" },
+        { "mesh": "box", "at": [0, 1.03, -0.2], "size": [0.16, 0.2, 0.14], "color": "metal" }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "display", "label": "Display hinge", "type": "revolute", "axis": "x", "at": [0, 1.11, -0.2],
+            "min": -12, "max": 12, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [0, 1.39, -0.2], "size": [1.79, 0.85, 0.11], "color": "dark" },
+              { "mesh": "box", "at": [0, 1.41, -0.141], "size": [1.68, 0.72, 0.014], "color": { "mix": ["dark", "tint", 0.22] } },
+              { "mesh": "box", "at": [0.78, 0.989, -0.138], "size": [0.045, 0.032, 0.018], "color": "tint", "glow": 0.7 }
+            ]
+          }
+        ],
+        "actions": {
+          "run": { "label": "The display tilts toward the operator", "seconds": 1.25, "keys": [
+            { "at": 0, "joints": { "display": 0 } },
+            { "at": 0.38, "joints": { "display": -8 } },
+            { "at": 1, "joints": { "display": 0 } }
+          ] }
+        }
+      },
+      "faces": [{ "id": "screen", "at": [0, 1.41, -0.129], "size": [1.63, 0.68], "joint": "display" }]
+    }
+  }
+}

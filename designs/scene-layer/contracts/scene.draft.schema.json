@@ -890,6 +890,18 @@
         {
           "type": "object",
           "additionalProperties": false,
+          "required": ["print", "face", "start", "show"],
+          "properties": {
+            "print": { "$ref": "#/$defs/id", "x-ref": "things" },
+            "face": { "$ref": "#/$defs/id", "x-ref": { "printableFaceOfThing": "print" } },
+            "start": { "$ref": "#/$defs/start" },
+            "show": { "$ref": "#/$defs/print" }
+          },
+          "description": "At this moment, print these words on a thing's named face and hold them until that face receives another print track on this path."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
           "required": ["fade", "face", "start", "seconds", "from", "to", "easing"],
           "properties": {
             "fade": { "$ref": "#/$defs/id", "x-ref": "things" },

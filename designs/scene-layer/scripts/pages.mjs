@@ -41,6 +41,9 @@ const header = (/** @type {any} */ W, /** @type {string} */ title, /** @type {st
     <h1>${esc(title)}</h1>
     <p>${esc(about)}</p>
   </header>`;
+const sceneUrl = (/** @type {string} */ id) => `${BASE}scenes/${encodeURIComponent(id)}`;
+const collectionUrl = (/** @type {string} */ id) => `${BASE}collections/${encodeURIComponent(id)}`;
+const sceneEntry = (/** @type {any} */ s) => `    <li><a href="${sceneUrl(s.id)}">${esc(s.title)}</a><span>${esc(s.about)}</span></li>`;
 
 /** The page of a scene that holds every check. @param {import('./layer.mjs').Layer} L @param {string} id */
 export function pageOf(L, id) {
@@ -106,6 +109,13 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
   const labeled = scene.things.filter((/** @type {any} */ t) => t.label);
   const says = scene.tracks.some((/** @type {any} */ x) => x.say !== undefined);
   const timeControls = L.layer.controls.time.filter((/** @type {any} */ c) => !c.needs || (scene[c.needs] ?? []).length > 0);
+  const trail = L.collections.filter((/** @type {any} */ c) => c.scenes.includes(id)).map((/** @type {any} */ c) => {
+    const next = L.scenes[c.scenes[c.scenes.indexOf(id) + 1]];
+    return `<nav aria-label="${esc(c.label)}"><ul class="sl-scenes">
+    <li><a href="${collectionUrl(c.id)}">${esc(c.label)}</a></li>
+    ${next ? sceneEntry(next) : ''}
+  </ul></nav>`;
+  }).join('\n');
   return `${head(scene.title)}
 <body class="sl-page">
 ${str(iconSprite())}
@@ -130,6 +140,7 @@ ${cards}
     </div>
     <figcaption class="sl-hint">${esc(W.hint)}</figcaption>
   </figure>
+${trail}
 </main>
 <script type="application/json" data-sl-data>${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>
 <script src="/public/js/spatial-engine.js"></script>
@@ -168,8 +179,26 @@ ${W.proves.map((/** @type {string} */ p) => `    <li>${esc(p)}</li>`).join('\n')
   </ul>
   <h2>${esc(W.scenes)}</h2>
   <ul class="sl-scenes">
-${Object.values(L.scenes).map((/** @type {any} */ s) => `    <li><a href="${BASE}scenes/${esc(s.id)}">${esc(s.title)}</a><span>${esc(s.about)}</span></li>`).join('\n')}
+${L.collections.map((/** @type {any} */ c) => `    <li><a href="${collectionUrl(c.id)}">${esc(c.title)}</a><span>${esc(c.label)}</span></li>`).join('\n')}
+${Object.values(L.scenes).filter((s) => !L.collections.some((/** @type {any} */ c) => c.scenes.includes(s.id))).map(sceneEntry).join('\n')}
   </ul>
+</main>
+</body>
+</html>
+`;
+}
+
+/** @param {import('./layer.mjs').Layer} L @param {any} collection */
+export function collectionOf(L, collection) {
+  const { label, title, about, source, scenes } = collection;
+  return `${head(title)}
+<body class="sl-page">
+<main class="sl-main sl-review">
+${header({ design: label }, title, about)}
+  <ol class="sl-scenes">
+${scenes.map((/** @type {string} */ id) => sceneEntry(L.scenes[id])).join('\n')}
+  </ol>
+  <p><a href="${esc(source.url)}" title="${esc(source.path + ' @ ' + source.revision)}">${esc(source.label)}</a></p>
 </main>
 </body>
 </html>

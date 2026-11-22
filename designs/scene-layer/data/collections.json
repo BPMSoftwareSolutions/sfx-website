@@ -1,0 +1,18 @@
+{
+  "$schema": "../contracts/collections.draft.schema.json",
+  "collections": [
+    {
+      "id": "jvm-slo-incident-diagnosis",
+      "label": "Reliability & Performance Engineering · Lab 04",
+      "title": "The service is responding, but people are waiting",
+      "about": "A lookup is complete when the browser can show a verified result within the promised wait. Follow a customer who leaves, then use the simulated support case to decide what to measure and how to verify recovery. Bring an incident note that names the request, the interval that dominates, one competing cause the observations weaken, and the browser evidence that supports closure.",
+      "scenes": ["settlement-customer-wait", "settlement-support-investigation"],
+      "source": {
+        "label": "Original Learning Studio lab",
+        "url": "https://www.sidefx.io/admin/workbench/p/learning-studio/learning/courses/reliability-performance/lessons/jvm-slo-incident-diagnosis",
+        "revision": "15f0249b0cac7b2afc105d3b37118cb536dcc1f9",
+        "path": "src/content/workbench-learning-labs/jvm-slo-incident-diagnosis.json"
+      }
+    }
+  ]
+}

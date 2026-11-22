@@ -288,6 +288,7 @@
     "choose": "Play on",
     "units": {
       "count": "{value}",
+      "milliseconds": "{value} ms",
       "percent": "{value}%",
       "minutes": "{value} min",
       "hours": "{value} h"

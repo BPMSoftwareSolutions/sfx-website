@@ -18,7 +18,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DESIGN, ROOT, artworkBytes, loadArtwork, loadLayer, loadSound, problems, soundBytes } from './layer.mjs';
-import { ARTWORK_PATH, BASE, SOUND_PATH, pageOf, refusedOf, reviewOf } from './pages.mjs';
+import { ARTWORK_PATH, BASE, SOUND_PATH, collectionOf, pageOf, refusedOf, reviewOf } from './pages.mjs';
 
 /** @type {Record<string, string>} */
 const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.wav': 'audio/wav' };
@@ -65,6 +65,11 @@ function answer(req, res) {
   try { p = decodeURIComponent(new URL(req.url ?? '/', 'http://127.0.0.1').pathname); } catch { return send(res, 400, 'text/plain; charset=utf-8', 'bad address'); }
   if (p === '/' || p === BASE.slice(0, -1)) { res.writeHead(302, { location: BASE }); return res.end(); }
   if (p === BASE) return send(res, 200, HTML, reviewOf(loadLayer()));
+  if (p.startsWith(`${BASE}collections/`)) {
+    const id = p.slice(`${BASE}collections/`.length), L = loadLayer();
+    const collection = L.collections.find((/** @type {any} */ c) => c.id === id);
+    return collection ? send(res, 200, HTML, collectionOf(L, collection)) : send(res, 404, 'text/plain; charset=utf-8', 'no such collection');
+  }
   if (p.startsWith(ARTWORK_PATH)) {
     const [, digest] = /^([a-f0-9]{64})\.png$/.exec(p.slice(ARTWORK_PATH.length)) ?? [];
     if (!digest || !Object.values(loadArtwork().assets).some((a) => a.sha256 === digest)) return send(res, 404, 'text/plain; charset=utf-8', 'not found');
