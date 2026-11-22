@@ -141,7 +141,8 @@
         "at": { "$ref": "#/$defs/vec3", "description": "The face's middle, from the middle of the foot: a little in front of the surface it is printed on." },
         "size": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "description": "Its width and height." },
         "rotate": { "$ref": "#/$defs/vec3", "description": "Turns about x, y and z in radians, applied in that order, from a face facing +z. Absent: facing +z." },
-        "joint": { "$ref": "#/$defs/name", "description": "The rig joint carrying the face. Position and rotation describe its pose when the joint is home. Omit to attach to the foot." }
+        "joint": { "$ref": "#/$defs/name", "description": "The rig joint carrying the face. Position and rotation describe its pose when the joint is home. Omit to attach to the foot." },
+        "density": { "type": "integer", "minimum": 8, "maximum": 4096, "description": "How many image pixels a unit of this face's width prints at, for a screen meant to be read up close (source code, a diff, a query on a monitor); the layer's maxPixels still bounds the image. Absent: the layer's (data/layer.json print.pixelsPerUnit)." }
       },
       "description": "A flat rectangle on the object a scene can print on."
     }

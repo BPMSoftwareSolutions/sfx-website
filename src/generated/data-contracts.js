@@ -227814,7 +227814,7 @@ validate6105.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const contract78 = validate6123;
-const schema816 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/learning-spatial/v3.json","title":"Learning Studio spatial scene","description":"How the Learning Studio's Spatial view draws a teaching diagram as a scene (src/policy/learning-spatial.json, held at load by src/policy/learning-spatial.js and drawn by public/js/workbench-spatial.js): the named colors, resolved at load to design tokens (designs/tokens.json through src/generated/tokens.js) and to the diagram theme (policy/learning-diagram-theme); the plate tints; the world scale; what every object stands on; the rings; how objects off the flow fade; the light; the plates; the floor; the arcs; the dot; the camera; and the byte budgets. The objects are content (content/workbench-learning-objects) and each diagram's scene names its nodes' types (content/workbench-learning-scene), so the renderer holds no geometry, color or size of its own (docs/testing.md rule 8).","$comment":"v1 (designs/sidefx-learning-studio-spatial-v05, approved by the owner 2026-11-19, admitted): the design's catalog without the object sheet's layout and the label styles, which the stylesheet holds (public/css/workbench-spatial.css); the controls, which the design held as constants in its scripts, and the budgets, the design's holds.","type":"object","additionalProperties":false,"required":["$schema","palette","tints","world","base","selected","current","dim","lighting","plates","floor","edges","dot","camera","controls","triggers","budgets"],"properties":{"$schema":{"const":"../../contracts/editor/policy/learning-spatial.schema.json"},"palette":{"type":"object","minProperties":1,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"$ref":"#/$defs/paletteEntry"},"description":"The named colors. A mix names two other entries, never itself; \"tint\" is not an entry, it is each plate's own."},"tints":{"type":"array","minItems":4,"maxItems":4,"items":{"$ref":"#/$defs/colorName"},"description":"The palette names of the plate tints, in the order of the diagram's groups (violet, blue, teal, gold); a fifth group would start over."},"world":{"type":"object","additionalProperties":false,"required":["unit"],"properties":{"unit":{"type":"number","minimum":50,"maximum":600,"description":"How many viewBox units of the drawing make one world unit, chosen so a node's card footprint is about the size of the object that replaces it."}}},"base":{"type":"object","additionalProperties":false,"required":["disc","pedestal"],"description":"What every object stands on, drawn before its parts.","properties":{"disc":{"$ref":"#/$defs/part","description":"The dark disc on the plate."},"pedestal":{"$ref":"#/$defs/part","description":"The hexagonal pedestal on the disc."}}},"selected":{"type":"array","minItems":1,"maxItems":4,"items":{"$ref":"#/$defs/part"},"description":"The rings around the selected object."},"current":{"type":"array","minItems":1,"maxItems":4,"items":{"$ref":"#/$defs/part"},"description":"The rings around the object the dot has just arrived at."},"dim":{"type":"object","additionalProperties":false,"required":["toward","amount"],"description":"An object that is not on the picked flow keeps its shape and fades toward the floor.","properties":{"toward":{"$ref":"#/$defs/colorName","description":"The palette name its colors fade to."},"amount":{"$ref":"#/$defs/unit","description":"How far they go: 0 none, 1 all the way."}}},"lighting":{"type":"object","additionalProperties":false,"required":["direction","ambient","diffuse","rim"],"description":"How a surface is shaded: the delivered renderer's one directional light and its rim.","properties":{"direction":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-10,"maximum":10},"description":"Where the light comes from, as a direction (it is normalised)."},"ambient":{"$ref":"#/$defs/unit","description":"The share of its color a surface keeps in shade."},"diffuse":{"$ref":"#/$defs/unit","description":"The share added by facing the light."},"rim":{"type":"object","additionalProperties":false,"required":["color","power"],"properties":{"color":{"$ref":"#/$defs/colorName","description":"The palette name of the edge light added where a surface turns from the eye."},"power":{"type":"number","minimum":1,"maximum":8,"description":"How narrow that edge light is."}}}}},"plates":{"type":"object","additionalProperties":false,"required":["thickness","sink","outlineLift","outlineOpacity","tintMix","base","terraceStep"],"description":"One thin slab for each diagram group, at the group's box, outlined in its tint.","properties":{"thickness":{"type":"number","minimum":0.01,"maximum":0.5,"description":"The slab's height in world units."},"sink":{"type":"number","minimum":0,"maximum":0.2,"description":"How far the slab's top lies below the surface the objects stand on."},"outlineLift":{"type":"number","minimum":-0.2,"maximum":0.2,"description":"Where the outline runs, relative to the standing surface."},"outlineOpacity":{"$ref":"#/$defs/unit","description":"The outline's opacity."},"tintMix":{"$ref":"#/$defs/unit","description":"How far the slab's fill is tinted from its base toward the plate's tint."},"base":{"$ref":"#/$defs/colorName","description":"The palette name the slab's fill starts from."},"terraceStep":{"type":"number","minimum":0,"maximum":2,"description":"How much higher each layout row stands than the row in front of it, in world units: the back rows sit on a terrace."}}},"floor":{"type":"object","additionalProperties":false,"required":["grid","pad","slab","lines"],"properties":{"grid":{"type":"number","exclusiveMinimum":0,"maximum":4,"description":"The spacing of the grid lines in world units."},"pad":{"type":"number","minimum":0,"maximum":8,"description":"How far the floor reaches past the outermost plate, in world units."},"slab":{"type":"object","additionalProperties":false,"required":["color","thickness","y"],"properties":{"color":{"$ref":"#/$defs/colorName","description":"The slab's palette name."},"thickness":{"type":"number","exclusiveMinimum":0,"maximum":1,"description":"Its height in world units."},"y":{"type":"number","minimum":-2,"maximum":0,"description":"Where its center lies."}}},"lines":{"type":"object","additionalProperties":false,"required":["color","opacity","y"],"properties":{"color":{"$ref":"#/$defs/colorName","description":"The grid lines' palette name."},"opacity":{"$ref":"#/$defs/unit","description":"Their opacity."},"y":{"type":"number","minimum":-2,"maximum":0,"description":"The height they run at."}}}}},"edges":{"type":"object","additionalProperties":false,"required":["color","anchor","lift","liftMax","segments","arrow","states","focus"],"description":"An arc from the top of one object to the top of the next.","properties":{"color":{"$ref":"#/$defs/colorName","description":"The arcs' palette name."},"anchor":{"type":"number","minimum":0,"maximum":3,"description":"How far above an object's foot an arc starts and ends."},"lift":{"type":"number","minimum":0,"maximum":1,"description":"How high the arc rises at its middle, as a part of its flat length."},"liftMax":{"type":"number","minimum":0,"maximum":4,"description":"The most it rises, in world units."},"segments":{"type":"integer","minimum":4,"maximum":64,"description":"How many straight pieces an arc is drawn in."},"arrow":{"type":"object","additionalProperties":false,"required":["at","before","length","half"],"properties":{"at":{"$ref":"#/$defs/unit","description":"Where along the arc the arrowhead's tip stands."},"before":{"$ref":"#/$defs/unit","description":"A point before the tip, giving the arrow its direction."},"length":{"type":"number","exclusiveMinimum":0,"maximum":2,"description":"How far back the arrowhead's wings start, in world units."},"half":{"type":"number","exclusiveMinimum":0,"maximum":1,"description":"Half the arrowhead's width, in world units."}}},"states":{"type":"object","additionalProperties":false,"required":["active","reached","dim"],"description":"How an arc is drawn: the step's own, one the picked flow has passed, and the rest.","properties":{"active":{"$ref":"#/$defs/edgeState","description":"The arc of the current step (and any arc touching the selected object)."},"reached":{"$ref":"#/$defs/edgeState","description":"An arc of the picked flow before the current step."},"dim":{"$ref":"#/$defs/edgeState","description":"Every other arc."}}},"focus":{"type":"object","additionalProperties":false,"required":["color","width","opacity","arrow"],"description":"How an arc is drawn when the code a Reveal flow stands beside carries it out (designs/sidefx-learning-studio-enterprise-v04/DIAGRAMS.md §6; the owner, 2026-11-20: no two Reveal flows on a page the same, and code that changes changes its flow): in this color, at least this wide and this opaque whatever its state, so the marked arcs stay visible on every step.","properties":{"color":{"$ref":"#/$defs/colorName"},"width":{"type":"number","minimum":0.5,"maximum":6,"description":"The arc's width in CSS pixels."},"opacity":{"$ref":"#/$defs/unit","description":"The arc's opacity."},"arrow":{"$ref":"#/$defs/unit","description":"The arrowhead's opacity."}}}}},"dot":{"type":"object","additionalProperties":false,"required":["radius","color","core","coreScale"],"description":"The dot that runs along the picked flow's current arc.","properties":{"radius":{"type":"number","exclusiveMinimum":0,"maximum":1,"description":"Its radius in world units."},"color":{"$ref":"#/$defs/colorName","description":"The palette name of its body."},"core":{"$ref":"#/$defs/colorName","description":"The palette name of the bright core inside it."},"coreScale":{"$ref":"#/$defs/unit","description":"The core's radius as a part of the body's."}}},"camera":{"type":"object","additionalProperties":false,"required":["fov","presets","limits","fit","easeMs"],"properties":{"fov":{"type":"number","minimum":0.2,"maximum":1.4,"description":"The vertical field of view in radians."},"presets":{"type":"object","additionalProperties":false,"required":["tilted","top"],"description":"The two named views. Tilt is degrees from looking straight down; azimuth is degrees of turn about the vertical.","properties":{"tilted":{"type":"object","additionalProperties":false,"required":["tilt","azimuth"],"description":"The angle the delivered screenshot is taken from.","properties":{"tilt":{"type":"number","minimum":0,"maximum":85,"description":"Degrees from straight down."},"azimuth":{"type":"number","minimum":-180,"maximum":180,"description":"Degrees of turn."}}},"top":{"type":"object","additionalProperties":false,"required":["tilt","azimuth"],"description":"The plan view: straight down, no turn.","properties":{"tilt":{"const":0,"description":"Straight down."},"azimuth":{"const":0,"description":"No turn."}}}}},"limits":{"type":"object","additionalProperties":false,"required":["tiltMax","pitchMax","zoomMin","zoomMax"],"properties":{"tiltMax":{"type":"number","minimum":10,"maximum":85,"description":"The most a hand can tilt the view from straight down, in degrees."},"pitchMax":{"type":"number","minimum":60,"maximum":89.5,"description":"The highest the camera rises above the floor, in degrees: the plan view stops just short of straight down, where the camera's up has no direction."},"zoomMin":{"type":"number","exclusiveMinimum":0,"maximum":1,"description":"The least zoom, a part of the fitted view."},"zoomMax":{"type":"number","minimum":1,"maximum":8,"description":"The most zoom, a multiple of the fitted view."}}},"fit":{"type":"object","additionalProperties":false,"required":["width","height","headroom"],"description":"How the fitted view frames the scene.","properties":{"width":{"$ref":"#/$defs/unit","description":"The part of the viewport's width the scene may fill."},"height":{"$ref":"#/$defs/unit","description":"The part of its height."},"headroom":{"type":"number","minimum":0,"maximum":3,"description":"World units added above the tallest object so its label has room."}}},"easeMs":{"type":"integer","minimum":0,"maximum":3000,"description":"How long the camera takes to move between the views, in milliseconds, on the Workbench's own easing (var(--ease)); under reduced motion it cuts."}}},"controls":{"type":"object","additionalProperties":false,"required":["turn","tilt","keyTurn","keyTilt","zoomKey","zoomTool","wheel","wheelPinch","pixelRatio","wideAt","nearScreen"],"description":"How the scene answers the reader: a drag, a key, the wheel, a pinch, the screen it is on.","properties":{"turn":{"type":"number","exclusiveMinimum":0,"maximum":4,"description":"Degrees the scene turns for each pixel dragged across."},"tilt":{"type":"number","exclusiveMinimum":0,"maximum":4,"description":"Degrees the scene tilts for each pixel dragged up or down."},"keyTurn":{"type":"number","exclusiveMinimum":0,"maximum":90,"description":"Degrees one Shift+arrow press turns the scene."},"keyTilt":{"type":"number","exclusiveMinimum":0,"maximum":45,"description":"Degrees one Shift+arrow press tilts the scene."},"zoomKey":{"type":"number","minimum":1.01,"maximum":4,"description":"How much one plus or minus key press zooms."},"zoomTool":{"type":"number","minimum":1.01,"maximum":4,"description":"How much one zoom button press zooms."},"wheel":{"type":"number","exclusiveMinimum":0,"maximum":0.1,"description":"How much the wheel zooms for each unit it turns."},"wheelPinch":{"type":"number","exclusiveMinimum":0,"maximum":0.1,"description":"How much a pinch on a trackpad (the wheel with Ctrl) zooms for each unit."},"pixelRatio":{"type":"object","additionalProperties":false,"required":["webgl","software"],"description":"The most device pixels drawn for each CSS pixel: WebGL, and the Canvas 2D software fallback.","properties":{"webgl":{"type":"number","minimum":1,"maximum":4},"software":{"type":"number","minimum":1,"maximum":4}}},"wideAt":{"type":"integer","minimum":600,"maximum":3000,"description":"The width in CSS pixels at which an expanded figure puts the inspector beside the scene."},"nearScreen":{"type":"integer","minimum":0,"maximum":2000,"description":"How near the screen, in CSS pixels, a figure starts drawing; farther off it rests."}}},"triggers":{"type":"object","additionalProperties":false,"required":["arrive","select"],"properties":{"arrive":{"$ref":"#/$defs/name","description":"The flow reaches the object: the action it plays as the dot arrives."},"select":{"$ref":"#/$defs/name","description":"The reader picks the object: the action it plays."}},"description":"What makes an object move: each event names the action an object plays when it happens to it, an action its type's rig declares by that name (content/workbench-learning-objects rig). Every Spatial object moves when triggered, the composer's mechanics and the Learning Studio's objects alike. The owner, 2026-11-20: “every mechanic and diagram component is to have a movement defined. No limitations are to be imposed on this.”"},"budgets":{"type":"object","additionalProperties":false,"required":["viewData","layer"],"description":"Bytes, held at load (src/policy/learning-spatial.js): a change that passes one stops the server rather than raising it (AGENTS.md rule 13).","properties":{"viewData":{"type":"integer","minimum":512,"maximum":8192,"description":"The most bytes one figure's view data may take (its data-sp-view)."},"layer":{"type":"integer","minimum":32768,"maximum":262144,"description":"The most bytes the spatial layer may take on the heaviest page with figures, raw: the scripts, the stylesheet and the page's catalog. 102,400 until 2026-11-20, when the owner had every object move and lifted the limit for it (“every mechanic and diagram component is to have a movement defined. No limitations are to be imposed on this.”): 131,072, the heaviest page then taking 110,338 with every type's rig."}}}},"$defs":{"name":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32,"description":"A name: lowercase words joined by hyphens."},"unit":{"type":"number","minimum":0,"maximum":1,"description":"A share from 0 to 1."},"vec3":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-10,"maximum":10},"description":"An x, y and z in world units."},"dim3":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":10},"description":"An extent along x, y and z in world units, more than zero."},"repeat":{"type":"object","additionalProperties":false,"required":["count","step"],"properties":{"count":{"type":"integer","minimum":2,"maximum":16,"description":"How many copies of the part stand in all, the part itself included."},"step":{"$ref":"#/$defs/vec3","description":"How far each copy stands from the one before it along x, y and z, in world units. A copy turns and shines as the part does."}},"description":"Regular features (teeth, rollers, lines, bays) as one part drawn count times, each copy one step further on."},"part":{"type":"object","additionalProperties":false,"required":["mesh","at","size","color"],"properties":{"mesh":{"enum":["box","cylinder","hex","ring","sphere","cone","wedge"],"description":"The shape: a unit box, a cylinder, a hexagonal prism, a ring (a torus of unit radius), a sphere, a cone (a cylinder whose top radius is size x times its taper, with a closed base) or a wedge (a triangular prism: the triangle's base is the shape's full width at the bottom, its apex at the top, extruded along z)."},"at":{"$ref":"#/$defs/vec3","description":"Where the shape's center stands from the middle of the object's foot, in world units. The foot's pedestal top is about 0.115 high; an object's own parts start just above it."},"size":{"$ref":"#/$defs/dim3","description":"The shape's extent along x, y and z in world units; a box and a wedge take their full width, height and depth; a cylinder, hex, ring and cone take x and z as their radius and y as their height (a ring's tube is a fraction of its size)."},"color":{"$ref":"#/$defs/partColor","description":"The part’s color."},"rotate":{"$ref":"#/$defs/vec3","description":"Turns about x, y and z in radians, applied in that order. Absent: none."},"glow":{"$ref":"#/$defs/unit","description":"How much the part shines past its lighting, 0 to 1. Absent: none."},"taper":{"$ref":"#/$defs/unit","description":"A cone only: the top radius as a part of the base radius, 0 (a point) to 1 (a cylinder). Absent: 0."},"apex":{"$ref":"#/$defs/unit","description":"A wedge only: where the apex stands across the base, 0 the left corner, 0.5 the middle, 1 the right corner. Absent: 0.5, a gable; 0 or 1 is a ramp."},"repeat":{"$ref":"#/$defs/repeat","description":"Regular features (teeth, rollers, lines, bays) as one part drawn count times. Absent: the part is drawn once."}},"allOf":[{"if":{"required":["taper"]},"then":{"properties":{"mesh":{"const":"cone"}}}},{"if":{"required":["apex"]},"then":{"properties":{"mesh":{"const":"wedge"}}}}],"description":"One shape of an object: a unit box, cylinder, hexagonal prism, ring, sphere, cone or wedge, placed from the middle of the object's foot, sized, colored, turned and repeated."},"tokenRef":{"type":"object","additionalProperties":false,"required":["token"],"properties":{"token":{"$ref":"#/$defs/name","description":"A design token (designs/tokens.json) whose value is a hex color."}}},"paletteMix":{"type":"object","additionalProperties":false,"required":["mix"],"properties":{"mix":{"type":"array","minItems":3,"maxItems":3,"prefixItems":[{"$ref":"#/$defs/colorName"},{"$ref":"#/$defs/colorName"},{"$ref":"#/$defs/unit"}],"items":false,"description":"Two palette names and how far toward the second the color goes: 0 is the first, 1 the second."}}},"paletteEntry":{"oneOf":[{"$ref":"#/$defs/tokenRef"},{"type":"object","additionalProperties":false,"required":["theme"],"properties":{"theme":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z0-9]+)*$","description":"A dotted path into the diagram theme; a number picks an array member (edgeLabel.icon.0). It must reach a hex color."}}},{"$ref":"#/$defs/paletteMix"}]},"edgeState":{"type":"object","additionalProperties":false,"required":["width","opacity","arrow"],"properties":{"width":{"type":"number","minimum":0.5,"maximum":6,"description":"The arc's width in CSS pixels."},"opacity":{"$ref":"#/$defs/unit","description":"The arc's opacity."},"arrow":{"$ref":"#/$defs/unit","description":"The arrowhead's opacity."}}},"colorName":{"$ref":"https://www.sidefx.io/contracts/generated/learning-spatial-colors.json","description":"One of the palette’s named colors (contracts/generated/learning-spatial-colors.json)."},"partColor":{"description":"A part’s color: one of the palette’s, \"tint\" (the tint of the plate the object stands on), or a mix of two of those.","oneOf":[{"$ref":"#/$defs/colorName"},{"const":"tint"},{"type":"object","additionalProperties":false,"required":["mix"],"properties":{"mix":{"type":"array","minItems":3,"maxItems":3,"prefixItems":[{"oneOf":[{"$ref":"#/$defs/colorName"},{"const":"tint"}]},{"oneOf":[{"$ref":"#/$defs/colorName"},{"const":"tint"}]},{"$ref":"#/$defs/unit"}],"items":false,"description":"Two colors and how far toward the second the color goes."}}}]}}};
+const schema816 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/policy/learning-spatial/v4.json","title":"Learning Studio spatial scene","description":"How the Learning Studio's Spatial view draws a teaching diagram as a scene (src/policy/learning-spatial.json, held at load by src/policy/learning-spatial.js and drawn by public/js/workbench-spatial.js): the named colors, resolved at load to design tokens (designs/tokens.json through src/generated/tokens.js) and to the diagram theme (policy/learning-diagram-theme); the plate tints; the world scale; what every object stands on; the rings; how objects off the flow fade; the light; the plates; the floor; the arcs; the dot; and the camera. The objects are content (content/workbench-learning-objects) and each diagram's scene names its nodes' types (content/workbench-learning-scene), so the renderer holds no geometry, color or size of its own (docs/testing.md rule 8).","$comment":"v1 (designs/sidefx-learning-studio-spatial-v05, approved by the owner 2026-11-19, admitted): the design's catalog without the object sheet's layout and the label styles, which the stylesheet holds (public/css/workbench-spatial.css); the controls, which the design held as constants in its scripts, and the budgets, the design's holds. v4 (2026-11-22): the byte budgets are removed at the owner's word, with the test and the Scene Builder's refusal that held them (docs/testing.md, docs/contract-driven-spatial.md).","type":"object","additionalProperties":false,"required":["$schema","palette","tints","world","base","selected","current","dim","lighting","plates","floor","edges","dot","camera","controls","triggers"],"properties":{"$schema":{"const":"../../contracts/editor/policy/learning-spatial.schema.json"},"palette":{"type":"object","minProperties":1,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"$ref":"#/$defs/paletteEntry"},"description":"The named colors. A mix names two other entries, never itself; \"tint\" is not an entry, it is each plate's own."},"tints":{"type":"array","minItems":4,"maxItems":4,"items":{"$ref":"#/$defs/colorName"},"description":"The palette names of the plate tints, in the order of the diagram's groups (violet, blue, teal, gold); a fifth group would start over."},"world":{"type":"object","additionalProperties":false,"required":["unit"],"properties":{"unit":{"type":"number","minimum":50,"maximum":600,"description":"How many viewBox units of the drawing make one world unit, chosen so a node's card footprint is about the size of the object that replaces it."}}},"base":{"type":"object","additionalProperties":false,"required":["disc","pedestal"],"description":"What every object stands on, drawn before its parts.","properties":{"disc":{"$ref":"#/$defs/part","description":"The dark disc on the plate."},"pedestal":{"$ref":"#/$defs/part","description":"The hexagonal pedestal on the disc."}}},"selected":{"type":"array","minItems":1,"maxItems":4,"items":{"$ref":"#/$defs/part"},"description":"The rings around the selected object."},"current":{"type":"array","minItems":1,"maxItems":4,"items":{"$ref":"#/$defs/part"},"description":"The rings around the object the dot has just arrived at."},"dim":{"type":"object","additionalProperties":false,"required":["toward","amount"],"description":"An object that is not on the picked flow keeps its shape and fades toward the floor.","properties":{"toward":{"$ref":"#/$defs/colorName","description":"The palette name its colors fade to."},"amount":{"$ref":"#/$defs/unit","description":"How far they go: 0 none, 1 all the way."}}},"lighting":{"type":"object","additionalProperties":false,"required":["direction","ambient","diffuse","rim"],"description":"How a surface is shaded: the delivered renderer's one directional light and its rim.","properties":{"direction":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-10,"maximum":10},"description":"Where the light comes from, as a direction (it is normalised)."},"ambient":{"$ref":"#/$defs/unit","description":"The share of its color a surface keeps in shade."},"diffuse":{"$ref":"#/$defs/unit","description":"The share added by facing the light."},"rim":{"type":"object","additionalProperties":false,"required":["color","power"],"properties":{"color":{"$ref":"#/$defs/colorName","description":"The palette name of the edge light added where a surface turns from the eye."},"power":{"type":"number","minimum":1,"maximum":8,"description":"How narrow that edge light is."}}}}},"plates":{"type":"object","additionalProperties":false,"required":["thickness","sink","outlineLift","outlineOpacity","tintMix","base","terraceStep"],"description":"One thin slab for each diagram group, at the group's box, outlined in its tint.","properties":{"thickness":{"type":"number","minimum":0.01,"maximum":0.5,"description":"The slab's height in world units."},"sink":{"type":"number","minimum":0,"maximum":0.2,"description":"How far the slab's top lies below the surface the objects stand on."},"outlineLift":{"type":"number","minimum":-0.2,"maximum":0.2,"description":"Where the outline runs, relative to the standing surface."},"outlineOpacity":{"$ref":"#/$defs/unit","description":"The outline's opacity."},"tintMix":{"$ref":"#/$defs/unit","description":"How far the slab's fill is tinted from its base toward the plate's tint."},"base":{"$ref":"#/$defs/colorName","description":"The palette name the slab's fill starts from."},"terraceStep":{"type":"number","minimum":0,"maximum":2,"description":"How much higher each layout row stands than the row in front of it, in world units: the back rows sit on a terrace."}}},"floor":{"type":"object","additionalProperties":false,"required":["grid","pad","slab","lines"],"properties":{"grid":{"type":"number","exclusiveMinimum":0,"maximum":4,"description":"The spacing of the grid lines in world units."},"pad":{"type":"number","minimum":0,"maximum":8,"description":"How far the floor reaches past the outermost plate, in world units."},"slab":{"type":"object","additionalProperties":false,"required":["color","thickness","y"],"properties":{"color":{"$ref":"#/$defs/colorName","description":"The slab's palette name."},"thickness":{"type":"number","exclusiveMinimum":0,"maximum":1,"description":"Its height in world units."},"y":{"type":"number","minimum":-2,"maximum":0,"description":"Where its center lies."}}},"lines":{"type":"object","additionalProperties":false,"required":["color","opacity","y"],"properties":{"color":{"$ref":"#/$defs/colorName","description":"The grid lines' palette name."},"opacity":{"$ref":"#/$defs/unit","description":"Their opacity."},"y":{"type":"number","minimum":-2,"maximum":0,"description":"The height they run at."}}}}},"edges":{"type":"object","additionalProperties":false,"required":["color","anchor","lift","liftMax","segments","arrow","states","focus"],"description":"An arc from the top of one object to the top of the next.","properties":{"color":{"$ref":"#/$defs/colorName","description":"The arcs' palette name."},"anchor":{"type":"number","minimum":0,"maximum":3,"description":"How far above an object's foot an arc starts and ends."},"lift":{"type":"number","minimum":0,"maximum":1,"description":"How high the arc rises at its middle, as a part of its flat length."},"liftMax":{"type":"number","minimum":0,"maximum":4,"description":"The most it rises, in world units."},"segments":{"type":"integer","minimum":4,"maximum":64,"description":"How many straight pieces an arc is drawn in."},"arrow":{"type":"object","additionalProperties":false,"required":["at","before","length","half"],"properties":{"at":{"$ref":"#/$defs/unit","description":"Where along the arc the arrowhead's tip stands."},"before":{"$ref":"#/$defs/unit","description":"A point before the tip, giving the arrow its direction."},"length":{"type":"number","exclusiveMinimum":0,"maximum":2,"description":"How far back the arrowhead's wings start, in world units."},"half":{"type":"number","exclusiveMinimum":0,"maximum":1,"description":"Half the arrowhead's width, in world units."}}},"states":{"type":"object","additionalProperties":false,"required":["active","reached","dim"],"description":"How an arc is drawn: the step's own, one the picked flow has passed, and the rest.","properties":{"active":{"$ref":"#/$defs/edgeState","description":"The arc of the current step (and any arc touching the selected object)."},"reached":{"$ref":"#/$defs/edgeState","description":"An arc of the picked flow before the current step."},"dim":{"$ref":"#/$defs/edgeState","description":"Every other arc."}}},"focus":{"type":"object","additionalProperties":false,"required":["color","width","opacity","arrow"],"description":"How an arc is drawn when the code a Reveal flow stands beside carries it out (designs/sidefx-learning-studio-enterprise-v04/DIAGRAMS.md §6; the owner, 2026-11-20: no two Reveal flows on a page the same, and code that changes changes its flow): in this color, at least this wide and this opaque whatever its state, so the marked arcs stay visible on every step.","properties":{"color":{"$ref":"#/$defs/colorName"},"width":{"type":"number","minimum":0.5,"maximum":6,"description":"The arc's width in CSS pixels."},"opacity":{"$ref":"#/$defs/unit","description":"The arc's opacity."},"arrow":{"$ref":"#/$defs/unit","description":"The arrowhead's opacity."}}}}},"dot":{"type":"object","additionalProperties":false,"required":["radius","color","core","coreScale"],"description":"The dot that runs along the picked flow's current arc.","properties":{"radius":{"type":"number","exclusiveMinimum":0,"maximum":1,"description":"Its radius in world units."},"color":{"$ref":"#/$defs/colorName","description":"The palette name of its body."},"core":{"$ref":"#/$defs/colorName","description":"The palette name of the bright core inside it."},"coreScale":{"$ref":"#/$defs/unit","description":"The core's radius as a part of the body's."}}},"camera":{"type":"object","additionalProperties":false,"required":["fov","presets","limits","fit","easeMs"],"properties":{"fov":{"type":"number","minimum":0.2,"maximum":1.4,"description":"The vertical field of view in radians."},"presets":{"type":"object","additionalProperties":false,"required":["tilted","top"],"description":"The two named views. Tilt is degrees from looking straight down; azimuth is degrees of turn about the vertical.","properties":{"tilted":{"type":"object","additionalProperties":false,"required":["tilt","azimuth"],"description":"The angle the delivered screenshot is taken from.","properties":{"tilt":{"type":"number","minimum":0,"maximum":85,"description":"Degrees from straight down."},"azimuth":{"type":"number","minimum":-180,"maximum":180,"description":"Degrees of turn."}}},"top":{"type":"object","additionalProperties":false,"required":["tilt","azimuth"],"description":"The plan view: straight down, no turn.","properties":{"tilt":{"const":0,"description":"Straight down."},"azimuth":{"const":0,"description":"No turn."}}}}},"limits":{"type":"object","additionalProperties":false,"required":["tiltMax","pitchMax","zoomMin","zoomMax"],"properties":{"tiltMax":{"type":"number","minimum":10,"maximum":85,"description":"The most a hand can tilt the view from straight down, in degrees."},"pitchMax":{"type":"number","minimum":60,"maximum":89.5,"description":"The highest the camera rises above the floor, in degrees: the plan view stops just short of straight down, where the camera's up has no direction."},"zoomMin":{"type":"number","exclusiveMinimum":0,"maximum":1,"description":"The least zoom, a part of the fitted view."},"zoomMax":{"type":"number","minimum":1,"maximum":8,"description":"The most zoom, a multiple of the fitted view."}}},"fit":{"type":"object","additionalProperties":false,"required":["width","height","headroom"],"description":"How the fitted view frames the scene.","properties":{"width":{"$ref":"#/$defs/unit","description":"The part of the viewport's width the scene may fill."},"height":{"$ref":"#/$defs/unit","description":"The part of its height."},"headroom":{"type":"number","minimum":0,"maximum":3,"description":"World units added above the tallest object so its label has room."}}},"easeMs":{"type":"integer","minimum":0,"maximum":3000,"description":"How long the camera takes to move between the views, in milliseconds, on the Workbench's own easing (var(--ease)); under reduced motion it cuts."}}},"controls":{"type":"object","additionalProperties":false,"required":["turn","tilt","keyTurn","keyTilt","zoomKey","zoomTool","wheel","wheelPinch","pixelRatio","wideAt","nearScreen"],"description":"How the scene answers the reader: a drag, a key, the wheel, a pinch, the screen it is on.","properties":{"turn":{"type":"number","exclusiveMinimum":0,"maximum":4,"description":"Degrees the scene turns for each pixel dragged across."},"tilt":{"type":"number","exclusiveMinimum":0,"maximum":4,"description":"Degrees the scene tilts for each pixel dragged up or down."},"keyTurn":{"type":"number","exclusiveMinimum":0,"maximum":90,"description":"Degrees one Shift+arrow press turns the scene."},"keyTilt":{"type":"number","exclusiveMinimum":0,"maximum":45,"description":"Degrees one Shift+arrow press tilts the scene."},"zoomKey":{"type":"number","minimum":1.01,"maximum":4,"description":"How much one plus or minus key press zooms."},"zoomTool":{"type":"number","minimum":1.01,"maximum":4,"description":"How much one zoom button press zooms."},"wheel":{"type":"number","exclusiveMinimum":0,"maximum":0.1,"description":"How much the wheel zooms for each unit it turns."},"wheelPinch":{"type":"number","exclusiveMinimum":0,"maximum":0.1,"description":"How much a pinch on a trackpad (the wheel with Ctrl) zooms for each unit."},"pixelRatio":{"type":"object","additionalProperties":false,"required":["webgl","software"],"description":"The most device pixels drawn for each CSS pixel: WebGL, and the Canvas 2D software fallback.","properties":{"webgl":{"type":"number","minimum":1,"maximum":4},"software":{"type":"number","minimum":1,"maximum":4}}},"wideAt":{"type":"integer","minimum":600,"maximum":3000,"description":"The width in CSS pixels at which an expanded figure puts the inspector beside the scene."},"nearScreen":{"type":"integer","minimum":0,"maximum":2000,"description":"How near the screen, in CSS pixels, a figure starts drawing; farther off it rests."}}},"triggers":{"type":"object","additionalProperties":false,"required":["arrive","select"],"properties":{"arrive":{"$ref":"#/$defs/name","description":"The flow reaches the object: the action it plays as the dot arrives."},"select":{"$ref":"#/$defs/name","description":"The reader picks the object: the action it plays."}},"description":"What makes an object move: each event names the action an object plays when it happens to it, an action its type's rig declares by that name (content/workbench-learning-objects rig). Every Spatial object moves when triggered, the composer's mechanics and the Learning Studio's objects alike. The owner, 2026-11-20: “every mechanic and diagram component is to have a movement defined. No limitations are to be imposed on this.”"}},"$defs":{"name":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32,"description":"A name: lowercase words joined by hyphens."},"unit":{"type":"number","minimum":0,"maximum":1,"description":"A share from 0 to 1."},"vec3":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-10,"maximum":10},"description":"An x, y and z in world units."},"dim3":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","exclusiveMinimum":0,"maximum":10},"description":"An extent along x, y and z in world units, more than zero."},"repeat":{"type":"object","additionalProperties":false,"required":["count","step"],"properties":{"count":{"type":"integer","minimum":2,"maximum":16,"description":"How many copies of the part stand in all, the part itself included."},"step":{"$ref":"#/$defs/vec3","description":"How far each copy stands from the one before it along x, y and z, in world units. A copy turns and shines as the part does."}},"description":"Regular features (teeth, rollers, lines, bays) as one part drawn count times, each copy one step further on."},"part":{"type":"object","additionalProperties":false,"required":["mesh","at","size","color"],"properties":{"mesh":{"enum":["box","cylinder","hex","ring","sphere","cone","wedge"],"description":"The shape: a unit box, a cylinder, a hexagonal prism, a ring (a torus of unit radius), a sphere, a cone (a cylinder whose top radius is size x times its taper, with a closed base) or a wedge (a triangular prism: the triangle's base is the shape's full width at the bottom, its apex at the top, extruded along z)."},"at":{"$ref":"#/$defs/vec3","description":"Where the shape's center stands from the middle of the object's foot, in world units. The foot's pedestal top is about 0.115 high; an object's own parts start just above it."},"size":{"$ref":"#/$defs/dim3","description":"The shape's extent along x, y and z in world units; a box and a wedge take their full width, height and depth; a cylinder, hex, ring and cone take x and z as their radius and y as their height (a ring's tube is a fraction of its size)."},"color":{"$ref":"#/$defs/partColor","description":"The part’s color."},"rotate":{"$ref":"#/$defs/vec3","description":"Turns about x, y and z in radians, applied in that order. Absent: none."},"glow":{"$ref":"#/$defs/unit","description":"How much the part shines past its lighting, 0 to 1. Absent: none."},"taper":{"$ref":"#/$defs/unit","description":"A cone only: the top radius as a part of the base radius, 0 (a point) to 1 (a cylinder). Absent: 0."},"apex":{"$ref":"#/$defs/unit","description":"A wedge only: where the apex stands across the base, 0 the left corner, 0.5 the middle, 1 the right corner. Absent: 0.5, a gable; 0 or 1 is a ramp."},"repeat":{"$ref":"#/$defs/repeat","description":"Regular features (teeth, rollers, lines, bays) as one part drawn count times. Absent: the part is drawn once."}},"allOf":[{"if":{"required":["taper"]},"then":{"properties":{"mesh":{"const":"cone"}}}},{"if":{"required":["apex"]},"then":{"properties":{"mesh":{"const":"wedge"}}}}],"description":"One shape of an object: a unit box, cylinder, hexagonal prism, ring, sphere, cone or wedge, placed from the middle of the object's foot, sized, colored, turned and repeated."},"tokenRef":{"type":"object","additionalProperties":false,"required":["token"],"properties":{"token":{"$ref":"#/$defs/name","description":"A design token (designs/tokens.json) whose value is a hex color."}}},"paletteMix":{"type":"object","additionalProperties":false,"required":["mix"],"properties":{"mix":{"type":"array","minItems":3,"maxItems":3,"prefixItems":[{"$ref":"#/$defs/colorName"},{"$ref":"#/$defs/colorName"},{"$ref":"#/$defs/unit"}],"items":false,"description":"Two palette names and how far toward the second the color goes: 0 is the first, 1 the second."}}},"paletteEntry":{"oneOf":[{"$ref":"#/$defs/tokenRef"},{"type":"object","additionalProperties":false,"required":["theme"],"properties":{"theme":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z0-9]+)*$","description":"A dotted path into the diagram theme; a number picks an array member (edgeLabel.icon.0). It must reach a hex color."}}},{"$ref":"#/$defs/paletteMix"}]},"edgeState":{"type":"object","additionalProperties":false,"required":["width","opacity","arrow"],"properties":{"width":{"type":"number","minimum":0.5,"maximum":6,"description":"The arc's width in CSS pixels."},"opacity":{"$ref":"#/$defs/unit","description":"The arc's opacity."},"arrow":{"$ref":"#/$defs/unit","description":"The arrowhead's opacity."}}},"colorName":{"$ref":"https://www.sidefx.io/contracts/generated/learning-spatial-colors.json","description":"One of the palette’s named colors (contracts/generated/learning-spatial-colors.json)."},"partColor":{"description":"A part’s color: one of the palette’s, \"tint\" (the tint of the plate the object stands on), or a mix of two of those.","oneOf":[{"$ref":"#/$defs/colorName"},{"const":"tint"},{"type":"object","additionalProperties":false,"required":["mix"],"properties":{"mix":{"type":"array","minItems":3,"maxItems":3,"prefixItems":[{"oneOf":[{"$ref":"#/$defs/colorName"},{"const":"tint"}]},{"oneOf":[{"$ref":"#/$defs/colorName"},{"const":"tint"}]},{"$ref":"#/$defs/unit"}],"items":false,"description":"Two colors and how far toward the second the color goes."}}}]}}};
 const schema817 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32,"description":"A name: lowercase words joined by hyphens."};
 
 function validate6124(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -229223,7 +229223,7 @@ validate6175.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 
 function validate6123(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
-/*# sourceURL="https://www.sidefx.io/contracts/policy/learning-spatial/v3.json" */;
+/*# sourceURL="https://www.sidefx.io/contracts/policy/learning-spatial/v4.json" */;
 let vErrors = null;
 let errors = 0;
 const evaluated0 = validate6123.evaluated;
@@ -229394,8 +229394,9 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(data.budgets === undefined){
-const err16 = {instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: "budgets"},message:"must have required property '"+"budgets"+"'"};
+for(const key0 in data){
+if(!(func1.call(schema816.properties, key0))){
+const err16 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -229404,9 +229405,10 @@ vErrors.push(err16);
 }
 errors++;
 }
-for(const key0 in data){
-if(!(func1.call(schema816.properties, key0))){
-const err17 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
+}
+if(data.$schema !== undefined){
+if("../../contracts/editor/policy/learning-spatial.schema.json" !== data.$schema){
+const err17 = {instancePath:instancePath+"/$schema",schemaPath:"#/properties/%24schema/const",keyword:"const",params:{allowedValue: "../../contracts/editor/policy/learning-spatial.schema.json"},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -229416,28 +229418,16 @@ vErrors.push(err17);
 errors++;
 }
 }
-if(data.$schema !== undefined){
-if("../../contracts/editor/policy/learning-spatial.schema.json" !== data.$schema){
-const err18 = {instancePath:instancePath+"/$schema",schemaPath:"#/properties/%24schema/const",keyword:"const",params:{allowedValue: "../../contracts/editor/policy/learning-spatial.schema.json"},message:"must be equal to constant"};
+if(data.palette !== undefined){
+let data1 = data.palette;
+if(data1 && typeof data1 == "object" && !Array.isArray(data1)){
+if(Object.keys(data1).length < 1){
+const err18 = {instancePath:instancePath+"/palette",schemaPath:"#/properties/palette/minProperties",keyword:"minProperties",params:{limit: 1},message:"must NOT have fewer than 1 properties"};
 if(vErrors === null){
 vErrors = [err18];
 }
 else {
 vErrors.push(err18);
-}
-errors++;
-}
-}
-if(data.palette !== undefined){
-let data1 = data.palette;
-if(data1 && typeof data1 == "object" && !Array.isArray(data1)){
-if(Object.keys(data1).length < 1){
-const err19 = {instancePath:instancePath+"/palette",schemaPath:"#/properties/palette/minProperties",keyword:"minProperties",params:{limit: 1},message:"must NOT have fewer than 1 properties"};
-if(vErrors === null){
-vErrors = [err19];
-}
-else {
-vErrors.push(err19);
 }
 errors++;
 }
@@ -229449,12 +229439,12 @@ errors = vErrors.length;
 }
 var valid1 = _errs6 === errors;
 if(!valid1){
-const err20 = {instancePath:instancePath+"/palette",schemaPath:"#/properties/palette/propertyNames",keyword:"propertyNames",params:{propertyName: key1},message:"property name must be valid"};
+const err19 = {instancePath:instancePath+"/palette",schemaPath:"#/properties/palette/propertyNames",keyword:"propertyNames",params:{propertyName: key1},message:"property name must be valid"};
 if(vErrors === null){
-vErrors = [err20];
+vErrors = [err19];
 }
 else {
-vErrors.push(err20);
+vErrors.push(err19);
 }
 errors++;
 }
@@ -229467,12 +229457,12 @@ errors = vErrors.length;
 }
 }
 else {
-const err21 = {instancePath:instancePath+"/palette",schemaPath:"#/properties/palette/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err20 = {instancePath:instancePath+"/palette",schemaPath:"#/properties/palette/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
-vErrors = [err21];
+vErrors = [err20];
 }
 else {
-vErrors.push(err21);
+vErrors.push(err20);
 }
 errors++;
 }
@@ -229481,22 +229471,22 @@ if(data.tints !== undefined){
 let data3 = data.tints;
 if(Array.isArray(data3)){
 if(data3.length > 4){
-const err22 = {instancePath:instancePath+"/tints",schemaPath:"#/properties/tints/maxItems",keyword:"maxItems",params:{limit: 4},message:"must NOT have more than 4 items"};
+const err21 = {instancePath:instancePath+"/tints",schemaPath:"#/properties/tints/maxItems",keyword:"maxItems",params:{limit: 4},message:"must NOT have more than 4 items"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+if(data3.length < 4){
+const err22 = {instancePath:instancePath+"/tints",schemaPath:"#/properties/tints/minItems",keyword:"minItems",params:{limit: 4},message:"must NOT have fewer than 4 items"};
 if(vErrors === null){
 vErrors = [err22];
 }
 else {
 vErrors.push(err22);
-}
-errors++;
-}
-if(data3.length < 4){
-const err23 = {instancePath:instancePath+"/tints",schemaPath:"#/properties/tints/minItems",keyword:"minItems",params:{limit: 4},message:"must NOT have fewer than 4 items"};
-if(vErrors === null){
-vErrors = [err23];
-}
-else {
-vErrors.push(err23);
 }
 errors++;
 }
@@ -229509,12 +229499,12 @@ errors = vErrors.length;
 }
 }
 else {
-const err24 = {instancePath:instancePath+"/tints",schemaPath:"#/properties/tints/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const err23 = {instancePath:instancePath+"/tints",schemaPath:"#/properties/tints/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
-vErrors = [err24];
+vErrors = [err23];
 }
 else {
-vErrors.push(err24);
+vErrors.push(err23);
 }
 errors++;
 }
@@ -229523,7 +229513,18 @@ if(data.world !== undefined){
 let data5 = data.world;
 if(data5 && typeof data5 == "object" && !Array.isArray(data5)){
 if(data5.unit === undefined){
-const err25 = {instancePath:instancePath+"/world",schemaPath:"#/properties/world/required",keyword:"required",params:{missingProperty: "unit"},message:"must have required property '"+"unit"+"'"};
+const err24 = {instancePath:instancePath+"/world",schemaPath:"#/properties/world/required",keyword:"required",params:{missingProperty: "unit"},message:"must have required property '"+"unit"+"'"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+for(const key3 in data5){
+if(!(key3 === "unit")){
+const err25 = {instancePath:instancePath+"/world",schemaPath:"#/properties/world/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err25];
 }
@@ -229532,9 +229533,12 @@ vErrors.push(err25);
 }
 errors++;
 }
-for(const key3 in data5){
-if(!(key3 === "unit")){
-const err26 = {instancePath:instancePath+"/world",schemaPath:"#/properties/world/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
+}
+if(data5.unit !== undefined){
+let data6 = data5.unit;
+if((typeof data6 == "number") && (isFinite(data6))){
+if(data6 > 600 || isNaN(data6)){
+const err26 = {instancePath:instancePath+"/world/unit",schemaPath:"#/properties/world/properties/unit/maximum",keyword:"maximum",params:{comparison: "<=", limit: 600},message:"must be <= 600"};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -229543,12 +229547,8 @@ vErrors.push(err26);
 }
 errors++;
 }
-}
-if(data5.unit !== undefined){
-let data6 = data5.unit;
-if((typeof data6 == "number") && (isFinite(data6))){
-if(data6 > 600 || isNaN(data6)){
-const err27 = {instancePath:instancePath+"/world/unit",schemaPath:"#/properties/world/properties/unit/maximum",keyword:"maximum",params:{comparison: "<=", limit: 600},message:"must be <= 600"};
+if(data6 < 50 || isNaN(data6)){
+const err27 = {instancePath:instancePath+"/world/unit",schemaPath:"#/properties/world/properties/unit/minimum",keyword:"minimum",params:{comparison: ">=", limit: 50},message:"must be >= 50"};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -229557,8 +229557,9 @@ vErrors.push(err27);
 }
 errors++;
 }
-if(data6 < 50 || isNaN(data6)){
-const err28 = {instancePath:instancePath+"/world/unit",schemaPath:"#/properties/world/properties/unit/minimum",keyword:"minimum",params:{comparison: ">=", limit: 50},message:"must be >= 50"};
+}
+else {
+const err28 = {instancePath:instancePath+"/world/unit",schemaPath:"#/properties/world/properties/unit/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err28];
 }
@@ -229568,8 +229569,9 @@ vErrors.push(err28);
 errors++;
 }
 }
+}
 else {
-const err29 = {instancePath:instancePath+"/world/unit",schemaPath:"#/properties/world/properties/unit/type",keyword:"type",params:{type: "number"},message:"must be number"};
+const err29 = {instancePath:instancePath+"/world",schemaPath:"#/properties/world/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err29];
 }
@@ -229579,9 +229581,11 @@ vErrors.push(err29);
 errors++;
 }
 }
-}
-else {
-const err30 = {instancePath:instancePath+"/world",schemaPath:"#/properties/world/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data.base !== undefined){
+let data7 = data.base;
+if(data7 && typeof data7 == "object" && !Array.isArray(data7)){
+if(data7.disc === undefined){
+const err30 = {instancePath:instancePath+"/base",schemaPath:"#/properties/base/required",keyword:"required",params:{missingProperty: "disc"},message:"must have required property '"+"disc"+"'"};
 if(vErrors === null){
 vErrors = [err30];
 }
@@ -229590,12 +229594,8 @@ vErrors.push(err30);
 }
 errors++;
 }
-}
-if(data.base !== undefined){
-let data7 = data.base;
-if(data7 && typeof data7 == "object" && !Array.isArray(data7)){
-if(data7.disc === undefined){
-const err31 = {instancePath:instancePath+"/base",schemaPath:"#/properties/base/required",keyword:"required",params:{missingProperty: "disc"},message:"must have required property '"+"disc"+"'"};
+if(data7.pedestal === undefined){
+const err31 = {instancePath:instancePath+"/base",schemaPath:"#/properties/base/required",keyword:"required",params:{missingProperty: "pedestal"},message:"must have required property '"+"pedestal"+"'"};
 if(vErrors === null){
 vErrors = [err31];
 }
@@ -229604,24 +229604,14 @@ vErrors.push(err31);
 }
 errors++;
 }
-if(data7.pedestal === undefined){
-const err32 = {instancePath:instancePath+"/base",schemaPath:"#/properties/base/required",keyword:"required",params:{missingProperty: "pedestal"},message:"must have required property '"+"pedestal"+"'"};
+for(const key4 in data7){
+if(!((key4 === "disc") || (key4 === "pedestal"))){
+const err32 = {instancePath:instancePath+"/base",schemaPath:"#/properties/base/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err32];
 }
 else {
 vErrors.push(err32);
-}
-errors++;
-}
-for(const key4 in data7){
-if(!((key4 === "disc") || (key4 === "pedestal"))){
-const err33 = {instancePath:instancePath+"/base",schemaPath:"#/properties/base/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key4},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err33];
-}
-else {
-vErrors.push(err33);
 }
 errors++;
 }
@@ -229640,12 +229630,12 @@ errors = vErrors.length;
 }
 }
 else {
-const err34 = {instancePath:instancePath+"/base",schemaPath:"#/properties/base/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err33 = {instancePath:instancePath+"/base",schemaPath:"#/properties/base/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
-vErrors = [err34];
+vErrors = [err33];
 }
 else {
-vErrors.push(err34);
+vErrors.push(err33);
 }
 errors++;
 }
@@ -229654,22 +229644,22 @@ if(data.selected !== undefined){
 let data10 = data.selected;
 if(Array.isArray(data10)){
 if(data10.length > 4){
-const err35 = {instancePath:instancePath+"/selected",schemaPath:"#/properties/selected/maxItems",keyword:"maxItems",params:{limit: 4},message:"must NOT have more than 4 items"};
+const err34 = {instancePath:instancePath+"/selected",schemaPath:"#/properties/selected/maxItems",keyword:"maxItems",params:{limit: 4},message:"must NOT have more than 4 items"};
+if(vErrors === null){
+vErrors = [err34];
+}
+else {
+vErrors.push(err34);
+}
+errors++;
+}
+if(data10.length < 1){
+const err35 = {instancePath:instancePath+"/selected",schemaPath:"#/properties/selected/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
 if(vErrors === null){
 vErrors = [err35];
 }
 else {
 vErrors.push(err35);
-}
-errors++;
-}
-if(data10.length < 1){
-const err36 = {instancePath:instancePath+"/selected",schemaPath:"#/properties/selected/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
-if(vErrors === null){
-vErrors = [err36];
-}
-else {
-vErrors.push(err36);
 }
 errors++;
 }
@@ -229682,12 +229672,12 @@ errors = vErrors.length;
 }
 }
 else {
-const err37 = {instancePath:instancePath+"/selected",schemaPath:"#/properties/selected/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const err36 = {instancePath:instancePath+"/selected",schemaPath:"#/properties/selected/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
-vErrors = [err37];
+vErrors = [err36];
 }
 else {
-vErrors.push(err37);
+vErrors.push(err36);
 }
 errors++;
 }
@@ -229696,22 +229686,22 @@ if(data.current !== undefined){
 let data12 = data.current;
 if(Array.isArray(data12)){
 if(data12.length > 4){
-const err38 = {instancePath:instancePath+"/current",schemaPath:"#/properties/current/maxItems",keyword:"maxItems",params:{limit: 4},message:"must NOT have more than 4 items"};
+const err37 = {instancePath:instancePath+"/current",schemaPath:"#/properties/current/maxItems",keyword:"maxItems",params:{limit: 4},message:"must NOT have more than 4 items"};
+if(vErrors === null){
+vErrors = [err37];
+}
+else {
+vErrors.push(err37);
+}
+errors++;
+}
+if(data12.length < 1){
+const err38 = {instancePath:instancePath+"/current",schemaPath:"#/properties/current/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
 if(vErrors === null){
 vErrors = [err38];
 }
 else {
 vErrors.push(err38);
-}
-errors++;
-}
-if(data12.length < 1){
-const err39 = {instancePath:instancePath+"/current",schemaPath:"#/properties/current/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"};
-if(vErrors === null){
-vErrors = [err39];
-}
-else {
-vErrors.push(err39);
 }
 errors++;
 }
@@ -229724,12 +229714,12 @@ errors = vErrors.length;
 }
 }
 else {
-const err40 = {instancePath:instancePath+"/current",schemaPath:"#/properties/current/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const err39 = {instancePath:instancePath+"/current",schemaPath:"#/properties/current/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
-vErrors = [err40];
+vErrors = [err39];
 }
 else {
-vErrors.push(err40);
+vErrors.push(err39);
 }
 errors++;
 }
@@ -229738,7 +229728,17 @@ if(data.dim !== undefined){
 let data14 = data.dim;
 if(data14 && typeof data14 == "object" && !Array.isArray(data14)){
 if(data14.toward === undefined){
-const err41 = {instancePath:instancePath+"/dim",schemaPath:"#/properties/dim/required",keyword:"required",params:{missingProperty: "toward"},message:"must have required property '"+"toward"+"'"};
+const err40 = {instancePath:instancePath+"/dim",schemaPath:"#/properties/dim/required",keyword:"required",params:{missingProperty: "toward"},message:"must have required property '"+"toward"+"'"};
+if(vErrors === null){
+vErrors = [err40];
+}
+else {
+vErrors.push(err40);
+}
+errors++;
+}
+if(data14.amount === undefined){
+const err41 = {instancePath:instancePath+"/dim",schemaPath:"#/properties/dim/required",keyword:"required",params:{missingProperty: "amount"},message:"must have required property '"+"amount"+"'"};
 if(vErrors === null){
 vErrors = [err41];
 }
@@ -229747,24 +229747,14 @@ vErrors.push(err41);
 }
 errors++;
 }
-if(data14.amount === undefined){
-const err42 = {instancePath:instancePath+"/dim",schemaPath:"#/properties/dim/required",keyword:"required",params:{missingProperty: "amount"},message:"must have required property '"+"amount"+"'"};
+for(const key5 in data14){
+if(!((key5 === "toward") || (key5 === "amount"))){
+const err42 = {instancePath:instancePath+"/dim",schemaPath:"#/properties/dim/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key5},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err42];
 }
 else {
 vErrors.push(err42);
-}
-errors++;
-}
-for(const key5 in data14){
-if(!((key5 === "toward") || (key5 === "amount"))){
-const err43 = {instancePath:instancePath+"/dim",schemaPath:"#/properties/dim/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key5},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err43];
-}
-else {
-vErrors.push(err43);
 }
 errors++;
 }
@@ -229783,12 +229773,12 @@ errors = vErrors.length;
 }
 }
 else {
-const err44 = {instancePath:instancePath+"/dim",schemaPath:"#/properties/dim/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err43 = {instancePath:instancePath+"/dim",schemaPath:"#/properties/dim/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
-vErrors = [err44];
+vErrors = [err43];
 }
 else {
-vErrors.push(err44);
+vErrors.push(err43);
 }
 errors++;
 }
@@ -229797,7 +229787,17 @@ if(data.lighting !== undefined){
 let data17 = data.lighting;
 if(data17 && typeof data17 == "object" && !Array.isArray(data17)){
 if(data17.direction === undefined){
-const err45 = {instancePath:instancePath+"/lighting",schemaPath:"#/properties/lighting/required",keyword:"required",params:{missingProperty: "direction"},message:"must have required property '"+"direction"+"'"};
+const err44 = {instancePath:instancePath+"/lighting",schemaPath:"#/properties/lighting/required",keyword:"required",params:{missingProperty: "direction"},message:"must have required property '"+"direction"+"'"};
+if(vErrors === null){
+vErrors = [err44];
+}
+else {
+vErrors.push(err44);
+}
+errors++;
+}
+if(data17.ambient === undefined){
+const err45 = {instancePath:instancePath+"/lighting",schemaPath:"#/properties/lighting/required",keyword:"required",params:{missingProperty: "ambient"},message:"must have required property '"+"ambient"+"'"};
 if(vErrors === null){
 vErrors = [err45];
 }
@@ -229806,8 +229806,8 @@ vErrors.push(err45);
 }
 errors++;
 }
-if(data17.ambient === undefined){
-const err46 = {instancePath:instancePath+"/lighting",schemaPath:"#/properties/lighting/required",keyword:"required",params:{missingProperty: "ambient"},message:"must have required property '"+"ambient"+"'"};
+if(data17.diffuse === undefined){
+const err46 = {instancePath:instancePath+"/lighting",schemaPath:"#/properties/lighting/required",keyword:"required",params:{missingProperty: "diffuse"},message:"must have required property '"+"diffuse"+"'"};
 if(vErrors === null){
 vErrors = [err46];
 }
@@ -229816,8 +229816,8 @@ vErrors.push(err46);
 }
 errors++;
 }
-if(data17.diffuse === undefined){
-const err47 = {instancePath:instancePath+"/lighting",schemaPath:"#/properties/lighting/required",keyword:"required",params:{missingProperty: "diffuse"},message:"must have required property '"+"diffuse"+"'"};
+if(data17.rim === undefined){
+const err47 = {instancePath:instancePath+"/lighting",schemaPath:"#/properties/lighting/required",keyword:"required",params:{missingProperty: "rim"},message:"must have required property '"+"rim"+"'"};
 if(vErrors === null){
 vErrors = [err47];
 }
@@ -229826,8 +229826,9 @@ vErrors.push(err47);
 }
 errors++;
 }
-if(data17.rim === undefined){
-const err48 = {instancePath:instancePath+"/lighting",schemaPath:"#/properties/lighting/required",keyword:"required",params:{missingProperty: "rim"},message:"must have required property '"+"rim"+"'"};
+for(const key6 in data17){
+if(!((((key6 === "direction") || (key6 === "ambient")) || (key6 === "diffuse")) || (key6 === "rim"))){
+const err48 = {instancePath:instancePath+"/lighting",schemaPath:"#/properties/lighting/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key6},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err48];
 }
@@ -229836,9 +229837,12 @@ vErrors.push(err48);
 }
 errors++;
 }
-for(const key6 in data17){
-if(!((((key6 === "direction") || (key6 === "ambient")) || (key6 === "diffuse")) || (key6 === "rim"))){
-const err49 = {instancePath:instancePath+"/lighting",schemaPath:"#/properties/lighting/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key6},message:"must NOT have additional properties"};
+}
+if(data17.direction !== undefined){
+let data18 = data17.direction;
+if(Array.isArray(data18)){
+if(data18.length > 3){
+const err49 = {instancePath:instancePath+"/lighting/direction",schemaPath:"#/properties/lighting/properties/direction/maxItems",keyword:"maxItems",params:{limit: 3},message:"must NOT have more than 3 items"};
 if(vErrors === null){
 vErrors = [err49];
 }
@@ -229847,12 +229851,8 @@ vErrors.push(err49);
 }
 errors++;
 }
-}
-if(data17.direction !== undefined){
-let data18 = data17.direction;
-if(Array.isArray(data18)){
-if(data18.length > 3){
-const err50 = {instancePath:instancePath+"/lighting/direction",schemaPath:"#/properties/lighting/properties/direction/maxItems",keyword:"maxItems",params:{limit: 3},message:"must NOT have more than 3 items"};
+if(data18.length < 3){
+const err50 = {instancePath:instancePath+"/lighting/direction",schemaPath:"#/properties/lighting/properties/direction/minItems",keyword:"minItems",params:{limit: 3},message:"must NOT have fewer than 3 items"};
 if(vErrors === null){
 vErrors = [err50];
 }
@@ -229861,8 +229861,12 @@ vErrors.push(err50);
 }
 errors++;
 }
-if(data18.length < 3){
-const err51 = {instancePath:instancePath+"/lighting/direction",schemaPath:"#/properties/lighting/properties/direction/minItems",keyword:"minItems",params:{limit: 3},message:"must NOT have fewer than 3 items"};
+const len3 = data18.length;
+for(let i3=0; i3<len3; i3++){
+let data19 = data18[i3];
+if((typeof data19 == "number") && (isFinite(data19))){
+if(data19 > 10 || isNaN(data19)){
+const err51 = {instancePath:instancePath+"/lighting/direction/" + i3,schemaPath:"#/properties/lighting/properties/direction/items/maximum",keyword:"maximum",params:{comparison: "<=", limit: 10},message:"must be <= 10"};
 if(vErrors === null){
 vErrors = [err51];
 }
@@ -229871,12 +229875,8 @@ vErrors.push(err51);
 }
 errors++;
 }
-const len3 = data18.length;
-for(let i3=0; i3<len3; i3++){
-let data19 = data18[i3];
-if((typeof data19 == "number") && (isFinite(data19))){
-if(data19 > 10 || isNaN(data19)){
-const err52 = {instancePath:instancePath+"/lighting/direction/" + i3,schemaPath:"#/properties/lighting/properties/direction/items/maximum",keyword:"maximum",params:{comparison: "<=", limit: 10},message:"must be <= 10"};
+if(data19 < -10 || isNaN(data19)){
+const err52 = {instancePath:instancePath+"/lighting/direction/" + i3,schemaPath:"#/properties/lighting/properties/direction/items/minimum",keyword:"minimum",params:{comparison: ">=", limit: -10},message:"must be >= -10"};
 if(vErrors === null){
 vErrors = [err52];
 }
@@ -229885,8 +229885,9 @@ vErrors.push(err52);
 }
 errors++;
 }
-if(data19 < -10 || isNaN(data19)){
-const err53 = {instancePath:instancePath+"/lighting/direction/" + i3,schemaPath:"#/properties/lighting/properties/direction/items/minimum",keyword:"minimum",params:{comparison: ">=", limit: -10},message:"must be >= -10"};
+}
+else {
+const err53 = {instancePath:instancePath+"/lighting/direction/" + i3,schemaPath:"#/properties/lighting/properties/direction/items/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err53];
 }
@@ -229896,25 +229897,14 @@ vErrors.push(err53);
 errors++;
 }
 }
+}
 else {
-const err54 = {instancePath:instancePath+"/lighting/direction/" + i3,schemaPath:"#/properties/lighting/properties/direction/items/type",keyword:"type",params:{type: "number"},message:"must be number"};
+const err54 = {instancePath:instancePath+"/lighting/direction",schemaPath:"#/properties/lighting/properties/direction/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
 vErrors = [err54];
 }
 else {
 vErrors.push(err54);
-}
-errors++;
-}
-}
-}
-else {
-const err55 = {instancePath:instancePath+"/lighting/direction",schemaPath:"#/properties/lighting/properties/direction/type",keyword:"type",params:{type: "array"},message:"must be array"};
-if(vErrors === null){
-vErrors = [err55];
-}
-else {
-vErrors.push(err55);
 }
 errors++;
 }
@@ -229935,7 +229925,17 @@ if(data17.rim !== undefined){
 let data22 = data17.rim;
 if(data22 && typeof data22 == "object" && !Array.isArray(data22)){
 if(data22.color === undefined){
-const err56 = {instancePath:instancePath+"/lighting/rim",schemaPath:"#/properties/lighting/properties/rim/required",keyword:"required",params:{missingProperty: "color"},message:"must have required property '"+"color"+"'"};
+const err55 = {instancePath:instancePath+"/lighting/rim",schemaPath:"#/properties/lighting/properties/rim/required",keyword:"required",params:{missingProperty: "color"},message:"must have required property '"+"color"+"'"};
+if(vErrors === null){
+vErrors = [err55];
+}
+else {
+vErrors.push(err55);
+}
+errors++;
+}
+if(data22.power === undefined){
+const err56 = {instancePath:instancePath+"/lighting/rim",schemaPath:"#/properties/lighting/properties/rim/required",keyword:"required",params:{missingProperty: "power"},message:"must have required property '"+"power"+"'"};
 if(vErrors === null){
 vErrors = [err56];
 }
@@ -229944,24 +229944,14 @@ vErrors.push(err56);
 }
 errors++;
 }
-if(data22.power === undefined){
-const err57 = {instancePath:instancePath+"/lighting/rim",schemaPath:"#/properties/lighting/properties/rim/required",keyword:"required",params:{missingProperty: "power"},message:"must have required property '"+"power"+"'"};
+for(const key7 in data22){
+if(!((key7 === "color") || (key7 === "power"))){
+const err57 = {instancePath:instancePath+"/lighting/rim",schemaPath:"#/properties/lighting/properties/rim/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key7},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err57];
 }
 else {
 vErrors.push(err57);
-}
-errors++;
-}
-for(const key7 in data22){
-if(!((key7 === "color") || (key7 === "power"))){
-const err58 = {instancePath:instancePath+"/lighting/rim",schemaPath:"#/properties/lighting/properties/rim/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key7},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err58];
-}
-else {
-vErrors.push(err58);
 }
 errors++;
 }
@@ -229976,7 +229966,17 @@ if(data22.power !== undefined){
 let data24 = data22.power;
 if((typeof data24 == "number") && (isFinite(data24))){
 if(data24 > 8 || isNaN(data24)){
-const err59 = {instancePath:instancePath+"/lighting/rim/power",schemaPath:"#/properties/lighting/properties/rim/properties/power/maximum",keyword:"maximum",params:{comparison: "<=", limit: 8},message:"must be <= 8"};
+const err58 = {instancePath:instancePath+"/lighting/rim/power",schemaPath:"#/properties/lighting/properties/rim/properties/power/maximum",keyword:"maximum",params:{comparison: "<=", limit: 8},message:"must be <= 8"};
+if(vErrors === null){
+vErrors = [err58];
+}
+else {
+vErrors.push(err58);
+}
+errors++;
+}
+if(data24 < 1 || isNaN(data24)){
+const err59 = {instancePath:instancePath+"/lighting/rim/power",schemaPath:"#/properties/lighting/properties/rim/properties/power/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
 if(vErrors === null){
 vErrors = [err59];
 }
@@ -229985,8 +229985,9 @@ vErrors.push(err59);
 }
 errors++;
 }
-if(data24 < 1 || isNaN(data24)){
-const err60 = {instancePath:instancePath+"/lighting/rim/power",schemaPath:"#/properties/lighting/properties/rim/properties/power/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+}
+else {
+const err60 = {instancePath:instancePath+"/lighting/rim/power",schemaPath:"#/properties/lighting/properties/rim/properties/power/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err60];
 }
@@ -229996,8 +229997,9 @@ vErrors.push(err60);
 errors++;
 }
 }
+}
 else {
-const err61 = {instancePath:instancePath+"/lighting/rim/power",schemaPath:"#/properties/lighting/properties/rim/properties/power/type",keyword:"type",params:{type: "number"},message:"must be number"};
+const err61 = {instancePath:instancePath+"/lighting/rim",schemaPath:"#/properties/lighting/properties/rim/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err61];
 }
@@ -230009,7 +230011,7 @@ errors++;
 }
 }
 else {
-const err62 = {instancePath:instancePath+"/lighting/rim",schemaPath:"#/properties/lighting/properties/rim/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err62 = {instancePath:instancePath+"/lighting",schemaPath:"#/properties/lighting/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err62];
 }
@@ -230019,9 +230021,11 @@ vErrors.push(err62);
 errors++;
 }
 }
-}
-else {
-const err63 = {instancePath:instancePath+"/lighting",schemaPath:"#/properties/lighting/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data.plates !== undefined){
+let data25 = data.plates;
+if(data25 && typeof data25 == "object" && !Array.isArray(data25)){
+if(data25.thickness === undefined){
+const err63 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/required",keyword:"required",params:{missingProperty: "thickness"},message:"must have required property '"+"thickness"+"'"};
 if(vErrors === null){
 vErrors = [err63];
 }
@@ -230030,12 +230034,8 @@ vErrors.push(err63);
 }
 errors++;
 }
-}
-if(data.plates !== undefined){
-let data25 = data.plates;
-if(data25 && typeof data25 == "object" && !Array.isArray(data25)){
-if(data25.thickness === undefined){
-const err64 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/required",keyword:"required",params:{missingProperty: "thickness"},message:"must have required property '"+"thickness"+"'"};
+if(data25.sink === undefined){
+const err64 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/required",keyword:"required",params:{missingProperty: "sink"},message:"must have required property '"+"sink"+"'"};
 if(vErrors === null){
 vErrors = [err64];
 }
@@ -230044,8 +230044,8 @@ vErrors.push(err64);
 }
 errors++;
 }
-if(data25.sink === undefined){
-const err65 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/required",keyword:"required",params:{missingProperty: "sink"},message:"must have required property '"+"sink"+"'"};
+if(data25.outlineLift === undefined){
+const err65 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/required",keyword:"required",params:{missingProperty: "outlineLift"},message:"must have required property '"+"outlineLift"+"'"};
 if(vErrors === null){
 vErrors = [err65];
 }
@@ -230054,8 +230054,8 @@ vErrors.push(err65);
 }
 errors++;
 }
-if(data25.outlineLift === undefined){
-const err66 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/required",keyword:"required",params:{missingProperty: "outlineLift"},message:"must have required property '"+"outlineLift"+"'"};
+if(data25.outlineOpacity === undefined){
+const err66 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/required",keyword:"required",params:{missingProperty: "outlineOpacity"},message:"must have required property '"+"outlineOpacity"+"'"};
 if(vErrors === null){
 vErrors = [err66];
 }
@@ -230064,8 +230064,8 @@ vErrors.push(err66);
 }
 errors++;
 }
-if(data25.outlineOpacity === undefined){
-const err67 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/required",keyword:"required",params:{missingProperty: "outlineOpacity"},message:"must have required property '"+"outlineOpacity"+"'"};
+if(data25.tintMix === undefined){
+const err67 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/required",keyword:"required",params:{missingProperty: "tintMix"},message:"must have required property '"+"tintMix"+"'"};
 if(vErrors === null){
 vErrors = [err67];
 }
@@ -230074,8 +230074,8 @@ vErrors.push(err67);
 }
 errors++;
 }
-if(data25.tintMix === undefined){
-const err68 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/required",keyword:"required",params:{missingProperty: "tintMix"},message:"must have required property '"+"tintMix"+"'"};
+if(data25.base === undefined){
+const err68 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/required",keyword:"required",params:{missingProperty: "base"},message:"must have required property '"+"base"+"'"};
 if(vErrors === null){
 vErrors = [err68];
 }
@@ -230084,8 +230084,8 @@ vErrors.push(err68);
 }
 errors++;
 }
-if(data25.base === undefined){
-const err69 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/required",keyword:"required",params:{missingProperty: "base"},message:"must have required property '"+"base"+"'"};
+if(data25.terraceStep === undefined){
+const err69 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/required",keyword:"required",params:{missingProperty: "terraceStep"},message:"must have required property '"+"terraceStep"+"'"};
 if(vErrors === null){
 vErrors = [err69];
 }
@@ -230094,8 +230094,9 @@ vErrors.push(err69);
 }
 errors++;
 }
-if(data25.terraceStep === undefined){
-const err70 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/required",keyword:"required",params:{missingProperty: "terraceStep"},message:"must have required property '"+"terraceStep"+"'"};
+for(const key8 in data25){
+if(!(((((((key8 === "thickness") || (key8 === "sink")) || (key8 === "outlineLift")) || (key8 === "outlineOpacity")) || (key8 === "tintMix")) || (key8 === "base")) || (key8 === "terraceStep"))){
+const err70 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key8},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err70];
 }
@@ -230104,9 +230105,12 @@ vErrors.push(err70);
 }
 errors++;
 }
-for(const key8 in data25){
-if(!(((((((key8 === "thickness") || (key8 === "sink")) || (key8 === "outlineLift")) || (key8 === "outlineOpacity")) || (key8 === "tintMix")) || (key8 === "base")) || (key8 === "terraceStep"))){
-const err71 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key8},message:"must NOT have additional properties"};
+}
+if(data25.thickness !== undefined){
+let data26 = data25.thickness;
+if((typeof data26 == "number") && (isFinite(data26))){
+if(data26 > 0.5 || isNaN(data26)){
+const err71 = {instancePath:instancePath+"/plates/thickness",schemaPath:"#/properties/plates/properties/thickness/maximum",keyword:"maximum",params:{comparison: "<=", limit: 0.5},message:"must be <= 0.5"};
 if(vErrors === null){
 vErrors = [err71];
 }
@@ -230115,12 +230119,8 @@ vErrors.push(err71);
 }
 errors++;
 }
-}
-if(data25.thickness !== undefined){
-let data26 = data25.thickness;
-if((typeof data26 == "number") && (isFinite(data26))){
-if(data26 > 0.5 || isNaN(data26)){
-const err72 = {instancePath:instancePath+"/plates/thickness",schemaPath:"#/properties/plates/properties/thickness/maximum",keyword:"maximum",params:{comparison: "<=", limit: 0.5},message:"must be <= 0.5"};
+if(data26 < 0.01 || isNaN(data26)){
+const err72 = {instancePath:instancePath+"/plates/thickness",schemaPath:"#/properties/plates/properties/thickness/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0.01},message:"must be >= 0.01"};
 if(vErrors === null){
 vErrors = [err72];
 }
@@ -230129,8 +230129,9 @@ vErrors.push(err72);
 }
 errors++;
 }
-if(data26 < 0.01 || isNaN(data26)){
-const err73 = {instancePath:instancePath+"/plates/thickness",schemaPath:"#/properties/plates/properties/thickness/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0.01},message:"must be >= 0.01"};
+}
+else {
+const err73 = {instancePath:instancePath+"/plates/thickness",schemaPath:"#/properties/plates/properties/thickness/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err73];
 }
@@ -230140,8 +230141,11 @@ vErrors.push(err73);
 errors++;
 }
 }
-else {
-const err74 = {instancePath:instancePath+"/plates/thickness",schemaPath:"#/properties/plates/properties/thickness/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data25.sink !== undefined){
+let data27 = data25.sink;
+if((typeof data27 == "number") && (isFinite(data27))){
+if(data27 > 0.2 || isNaN(data27)){
+const err74 = {instancePath:instancePath+"/plates/sink",schemaPath:"#/properties/plates/properties/sink/maximum",keyword:"maximum",params:{comparison: "<=", limit: 0.2},message:"must be <= 0.2"};
 if(vErrors === null){
 vErrors = [err74];
 }
@@ -230150,12 +230154,8 @@ vErrors.push(err74);
 }
 errors++;
 }
-}
-if(data25.sink !== undefined){
-let data27 = data25.sink;
-if((typeof data27 == "number") && (isFinite(data27))){
-if(data27 > 0.2 || isNaN(data27)){
-const err75 = {instancePath:instancePath+"/plates/sink",schemaPath:"#/properties/plates/properties/sink/maximum",keyword:"maximum",params:{comparison: "<=", limit: 0.2},message:"must be <= 0.2"};
+if(data27 < 0 || isNaN(data27)){
+const err75 = {instancePath:instancePath+"/plates/sink",schemaPath:"#/properties/plates/properties/sink/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err75];
 }
@@ -230164,8 +230164,9 @@ vErrors.push(err75);
 }
 errors++;
 }
-if(data27 < 0 || isNaN(data27)){
-const err76 = {instancePath:instancePath+"/plates/sink",schemaPath:"#/properties/plates/properties/sink/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+}
+else {
+const err76 = {instancePath:instancePath+"/plates/sink",schemaPath:"#/properties/plates/properties/sink/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err76];
 }
@@ -230175,8 +230176,11 @@ vErrors.push(err76);
 errors++;
 }
 }
-else {
-const err77 = {instancePath:instancePath+"/plates/sink",schemaPath:"#/properties/plates/properties/sink/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data25.outlineLift !== undefined){
+let data28 = data25.outlineLift;
+if((typeof data28 == "number") && (isFinite(data28))){
+if(data28 > 0.2 || isNaN(data28)){
+const err77 = {instancePath:instancePath+"/plates/outlineLift",schemaPath:"#/properties/plates/properties/outlineLift/maximum",keyword:"maximum",params:{comparison: "<=", limit: 0.2},message:"must be <= 0.2"};
 if(vErrors === null){
 vErrors = [err77];
 }
@@ -230185,12 +230189,8 @@ vErrors.push(err77);
 }
 errors++;
 }
-}
-if(data25.outlineLift !== undefined){
-let data28 = data25.outlineLift;
-if((typeof data28 == "number") && (isFinite(data28))){
-if(data28 > 0.2 || isNaN(data28)){
-const err78 = {instancePath:instancePath+"/plates/outlineLift",schemaPath:"#/properties/plates/properties/outlineLift/maximum",keyword:"maximum",params:{comparison: "<=", limit: 0.2},message:"must be <= 0.2"};
+if(data28 < -0.2 || isNaN(data28)){
+const err78 = {instancePath:instancePath+"/plates/outlineLift",schemaPath:"#/properties/plates/properties/outlineLift/minimum",keyword:"minimum",params:{comparison: ">=", limit: -0.2},message:"must be >= -0.2"};
 if(vErrors === null){
 vErrors = [err78];
 }
@@ -230199,24 +230199,14 @@ vErrors.push(err78);
 }
 errors++;
 }
-if(data28 < -0.2 || isNaN(data28)){
-const err79 = {instancePath:instancePath+"/plates/outlineLift",schemaPath:"#/properties/plates/properties/outlineLift/minimum",keyword:"minimum",params:{comparison: ">=", limit: -0.2},message:"must be >= -0.2"};
+}
+else {
+const err79 = {instancePath:instancePath+"/plates/outlineLift",schemaPath:"#/properties/plates/properties/outlineLift/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err79];
 }
 else {
 vErrors.push(err79);
-}
-errors++;
-}
-}
-else {
-const err80 = {instancePath:instancePath+"/plates/outlineLift",schemaPath:"#/properties/plates/properties/outlineLift/type",keyword:"type",params:{type: "number"},message:"must be number"};
-if(vErrors === null){
-vErrors = [err80];
-}
-else {
-vErrors.push(err80);
 }
 errors++;
 }
@@ -230243,7 +230233,17 @@ if(data25.terraceStep !== undefined){
 let data32 = data25.terraceStep;
 if((typeof data32 == "number") && (isFinite(data32))){
 if(data32 > 2 || isNaN(data32)){
-const err81 = {instancePath:instancePath+"/plates/terraceStep",schemaPath:"#/properties/plates/properties/terraceStep/maximum",keyword:"maximum",params:{comparison: "<=", limit: 2},message:"must be <= 2"};
+const err80 = {instancePath:instancePath+"/plates/terraceStep",schemaPath:"#/properties/plates/properties/terraceStep/maximum",keyword:"maximum",params:{comparison: "<=", limit: 2},message:"must be <= 2"};
+if(vErrors === null){
+vErrors = [err80];
+}
+else {
+vErrors.push(err80);
+}
+errors++;
+}
+if(data32 < 0 || isNaN(data32)){
+const err81 = {instancePath:instancePath+"/plates/terraceStep",schemaPath:"#/properties/plates/properties/terraceStep/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err81];
 }
@@ -230252,8 +230252,9 @@ vErrors.push(err81);
 }
 errors++;
 }
-if(data32 < 0 || isNaN(data32)){
-const err82 = {instancePath:instancePath+"/plates/terraceStep",schemaPath:"#/properties/plates/properties/terraceStep/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+}
+else {
+const err82 = {instancePath:instancePath+"/plates/terraceStep",schemaPath:"#/properties/plates/properties/terraceStep/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err82];
 }
@@ -230263,8 +230264,9 @@ vErrors.push(err82);
 errors++;
 }
 }
+}
 else {
-const err83 = {instancePath:instancePath+"/plates/terraceStep",schemaPath:"#/properties/plates/properties/terraceStep/type",keyword:"type",params:{type: "number"},message:"must be number"};
+const err83 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err83];
 }
@@ -230274,9 +230276,11 @@ vErrors.push(err83);
 errors++;
 }
 }
-}
-else {
-const err84 = {instancePath:instancePath+"/plates",schemaPath:"#/properties/plates/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data.floor !== undefined){
+let data33 = data.floor;
+if(data33 && typeof data33 == "object" && !Array.isArray(data33)){
+if(data33.grid === undefined){
+const err84 = {instancePath:instancePath+"/floor",schemaPath:"#/properties/floor/required",keyword:"required",params:{missingProperty: "grid"},message:"must have required property '"+"grid"+"'"};
 if(vErrors === null){
 vErrors = [err84];
 }
@@ -230285,12 +230289,8 @@ vErrors.push(err84);
 }
 errors++;
 }
-}
-if(data.floor !== undefined){
-let data33 = data.floor;
-if(data33 && typeof data33 == "object" && !Array.isArray(data33)){
-if(data33.grid === undefined){
-const err85 = {instancePath:instancePath+"/floor",schemaPath:"#/properties/floor/required",keyword:"required",params:{missingProperty: "grid"},message:"must have required property '"+"grid"+"'"};
+if(data33.pad === undefined){
+const err85 = {instancePath:instancePath+"/floor",schemaPath:"#/properties/floor/required",keyword:"required",params:{missingProperty: "pad"},message:"must have required property '"+"pad"+"'"};
 if(vErrors === null){
 vErrors = [err85];
 }
@@ -230299,8 +230299,8 @@ vErrors.push(err85);
 }
 errors++;
 }
-if(data33.pad === undefined){
-const err86 = {instancePath:instancePath+"/floor",schemaPath:"#/properties/floor/required",keyword:"required",params:{missingProperty: "pad"},message:"must have required property '"+"pad"+"'"};
+if(data33.slab === undefined){
+const err86 = {instancePath:instancePath+"/floor",schemaPath:"#/properties/floor/required",keyword:"required",params:{missingProperty: "slab"},message:"must have required property '"+"slab"+"'"};
 if(vErrors === null){
 vErrors = [err86];
 }
@@ -230309,8 +230309,8 @@ vErrors.push(err86);
 }
 errors++;
 }
-if(data33.slab === undefined){
-const err87 = {instancePath:instancePath+"/floor",schemaPath:"#/properties/floor/required",keyword:"required",params:{missingProperty: "slab"},message:"must have required property '"+"slab"+"'"};
+if(data33.lines === undefined){
+const err87 = {instancePath:instancePath+"/floor",schemaPath:"#/properties/floor/required",keyword:"required",params:{missingProperty: "lines"},message:"must have required property '"+"lines"+"'"};
 if(vErrors === null){
 vErrors = [err87];
 }
@@ -230319,8 +230319,9 @@ vErrors.push(err87);
 }
 errors++;
 }
-if(data33.lines === undefined){
-const err88 = {instancePath:instancePath+"/floor",schemaPath:"#/properties/floor/required",keyword:"required",params:{missingProperty: "lines"},message:"must have required property '"+"lines"+"'"};
+for(const key9 in data33){
+if(!((((key9 === "grid") || (key9 === "pad")) || (key9 === "slab")) || (key9 === "lines"))){
+const err88 = {instancePath:instancePath+"/floor",schemaPath:"#/properties/floor/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key9},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err88];
 }
@@ -230329,9 +230330,12 @@ vErrors.push(err88);
 }
 errors++;
 }
-for(const key9 in data33){
-if(!((((key9 === "grid") || (key9 === "pad")) || (key9 === "slab")) || (key9 === "lines"))){
-const err89 = {instancePath:instancePath+"/floor",schemaPath:"#/properties/floor/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key9},message:"must NOT have additional properties"};
+}
+if(data33.grid !== undefined){
+let data34 = data33.grid;
+if((typeof data34 == "number") && (isFinite(data34))){
+if(data34 > 4 || isNaN(data34)){
+const err89 = {instancePath:instancePath+"/floor/grid",schemaPath:"#/properties/floor/properties/grid/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"};
 if(vErrors === null){
 vErrors = [err89];
 }
@@ -230340,12 +230344,8 @@ vErrors.push(err89);
 }
 errors++;
 }
-}
-if(data33.grid !== undefined){
-let data34 = data33.grid;
-if((typeof data34 == "number") && (isFinite(data34))){
-if(data34 > 4 || isNaN(data34)){
-const err90 = {instancePath:instancePath+"/floor/grid",schemaPath:"#/properties/floor/properties/grid/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"};
+if(data34 <= 0 || isNaN(data34)){
+const err90 = {instancePath:instancePath+"/floor/grid",schemaPath:"#/properties/floor/properties/grid/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
 if(vErrors === null){
 vErrors = [err90];
 }
@@ -230354,8 +230354,9 @@ vErrors.push(err90);
 }
 errors++;
 }
-if(data34 <= 0 || isNaN(data34)){
-const err91 = {instancePath:instancePath+"/floor/grid",schemaPath:"#/properties/floor/properties/grid/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
+}
+else {
+const err91 = {instancePath:instancePath+"/floor/grid",schemaPath:"#/properties/floor/properties/grid/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err91];
 }
@@ -230365,8 +230366,11 @@ vErrors.push(err91);
 errors++;
 }
 }
-else {
-const err92 = {instancePath:instancePath+"/floor/grid",schemaPath:"#/properties/floor/properties/grid/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data33.pad !== undefined){
+let data35 = data33.pad;
+if((typeof data35 == "number") && (isFinite(data35))){
+if(data35 > 8 || isNaN(data35)){
+const err92 = {instancePath:instancePath+"/floor/pad",schemaPath:"#/properties/floor/properties/pad/maximum",keyword:"maximum",params:{comparison: "<=", limit: 8},message:"must be <= 8"};
 if(vErrors === null){
 vErrors = [err92];
 }
@@ -230375,12 +230379,8 @@ vErrors.push(err92);
 }
 errors++;
 }
-}
-if(data33.pad !== undefined){
-let data35 = data33.pad;
-if((typeof data35 == "number") && (isFinite(data35))){
-if(data35 > 8 || isNaN(data35)){
-const err93 = {instancePath:instancePath+"/floor/pad",schemaPath:"#/properties/floor/properties/pad/maximum",keyword:"maximum",params:{comparison: "<=", limit: 8},message:"must be <= 8"};
+if(data35 < 0 || isNaN(data35)){
+const err93 = {instancePath:instancePath+"/floor/pad",schemaPath:"#/properties/floor/properties/pad/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err93];
 }
@@ -230389,8 +230389,9 @@ vErrors.push(err93);
 }
 errors++;
 }
-if(data35 < 0 || isNaN(data35)){
-const err94 = {instancePath:instancePath+"/floor/pad",schemaPath:"#/properties/floor/properties/pad/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+}
+else {
+const err94 = {instancePath:instancePath+"/floor/pad",schemaPath:"#/properties/floor/properties/pad/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err94];
 }
@@ -230400,8 +230401,11 @@ vErrors.push(err94);
 errors++;
 }
 }
-else {
-const err95 = {instancePath:instancePath+"/floor/pad",schemaPath:"#/properties/floor/properties/pad/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data33.slab !== undefined){
+let data36 = data33.slab;
+if(data36 && typeof data36 == "object" && !Array.isArray(data36)){
+if(data36.color === undefined){
+const err95 = {instancePath:instancePath+"/floor/slab",schemaPath:"#/properties/floor/properties/slab/required",keyword:"required",params:{missingProperty: "color"},message:"must have required property '"+"color"+"'"};
 if(vErrors === null){
 vErrors = [err95];
 }
@@ -230410,12 +230414,8 @@ vErrors.push(err95);
 }
 errors++;
 }
-}
-if(data33.slab !== undefined){
-let data36 = data33.slab;
-if(data36 && typeof data36 == "object" && !Array.isArray(data36)){
-if(data36.color === undefined){
-const err96 = {instancePath:instancePath+"/floor/slab",schemaPath:"#/properties/floor/properties/slab/required",keyword:"required",params:{missingProperty: "color"},message:"must have required property '"+"color"+"'"};
+if(data36.thickness === undefined){
+const err96 = {instancePath:instancePath+"/floor/slab",schemaPath:"#/properties/floor/properties/slab/required",keyword:"required",params:{missingProperty: "thickness"},message:"must have required property '"+"thickness"+"'"};
 if(vErrors === null){
 vErrors = [err96];
 }
@@ -230424,8 +230424,8 @@ vErrors.push(err96);
 }
 errors++;
 }
-if(data36.thickness === undefined){
-const err97 = {instancePath:instancePath+"/floor/slab",schemaPath:"#/properties/floor/properties/slab/required",keyword:"required",params:{missingProperty: "thickness"},message:"must have required property '"+"thickness"+"'"};
+if(data36.y === undefined){
+const err97 = {instancePath:instancePath+"/floor/slab",schemaPath:"#/properties/floor/properties/slab/required",keyword:"required",params:{missingProperty: "y"},message:"must have required property '"+"y"+"'"};
 if(vErrors === null){
 vErrors = [err97];
 }
@@ -230434,24 +230434,14 @@ vErrors.push(err97);
 }
 errors++;
 }
-if(data36.y === undefined){
-const err98 = {instancePath:instancePath+"/floor/slab",schemaPath:"#/properties/floor/properties/slab/required",keyword:"required",params:{missingProperty: "y"},message:"must have required property '"+"y"+"'"};
+for(const key10 in data36){
+if(!(((key10 === "color") || (key10 === "thickness")) || (key10 === "y"))){
+const err98 = {instancePath:instancePath+"/floor/slab",schemaPath:"#/properties/floor/properties/slab/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key10},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err98];
 }
 else {
 vErrors.push(err98);
-}
-errors++;
-}
-for(const key10 in data36){
-if(!(((key10 === "color") || (key10 === "thickness")) || (key10 === "y"))){
-const err99 = {instancePath:instancePath+"/floor/slab",schemaPath:"#/properties/floor/properties/slab/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key10},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err99];
-}
-else {
-vErrors.push(err99);
 }
 errors++;
 }
@@ -230466,7 +230456,17 @@ if(data36.thickness !== undefined){
 let data38 = data36.thickness;
 if((typeof data38 == "number") && (isFinite(data38))){
 if(data38 > 1 || isNaN(data38)){
-const err100 = {instancePath:instancePath+"/floor/slab/thickness",schemaPath:"#/properties/floor/properties/slab/properties/thickness/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1},message:"must be <= 1"};
+const err99 = {instancePath:instancePath+"/floor/slab/thickness",schemaPath:"#/properties/floor/properties/slab/properties/thickness/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1},message:"must be <= 1"};
+if(vErrors === null){
+vErrors = [err99];
+}
+else {
+vErrors.push(err99);
+}
+errors++;
+}
+if(data38 <= 0 || isNaN(data38)){
+const err100 = {instancePath:instancePath+"/floor/slab/thickness",schemaPath:"#/properties/floor/properties/slab/properties/thickness/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
 if(vErrors === null){
 vErrors = [err100];
 }
@@ -230475,8 +230475,9 @@ vErrors.push(err100);
 }
 errors++;
 }
-if(data38 <= 0 || isNaN(data38)){
-const err101 = {instancePath:instancePath+"/floor/slab/thickness",schemaPath:"#/properties/floor/properties/slab/properties/thickness/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
+}
+else {
+const err101 = {instancePath:instancePath+"/floor/slab/thickness",schemaPath:"#/properties/floor/properties/slab/properties/thickness/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err101];
 }
@@ -230486,8 +230487,11 @@ vErrors.push(err101);
 errors++;
 }
 }
-else {
-const err102 = {instancePath:instancePath+"/floor/slab/thickness",schemaPath:"#/properties/floor/properties/slab/properties/thickness/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data36.y !== undefined){
+let data39 = data36.y;
+if((typeof data39 == "number") && (isFinite(data39))){
+if(data39 > 0 || isNaN(data39)){
+const err102 = {instancePath:instancePath+"/floor/slab/y",schemaPath:"#/properties/floor/properties/slab/properties/y/maximum",keyword:"maximum",params:{comparison: "<=", limit: 0},message:"must be <= 0"};
 if(vErrors === null){
 vErrors = [err102];
 }
@@ -230496,12 +230500,8 @@ vErrors.push(err102);
 }
 errors++;
 }
-}
-if(data36.y !== undefined){
-let data39 = data36.y;
-if((typeof data39 == "number") && (isFinite(data39))){
-if(data39 > 0 || isNaN(data39)){
-const err103 = {instancePath:instancePath+"/floor/slab/y",schemaPath:"#/properties/floor/properties/slab/properties/y/maximum",keyword:"maximum",params:{comparison: "<=", limit: 0},message:"must be <= 0"};
+if(data39 < -2 || isNaN(data39)){
+const err103 = {instancePath:instancePath+"/floor/slab/y",schemaPath:"#/properties/floor/properties/slab/properties/y/minimum",keyword:"minimum",params:{comparison: ">=", limit: -2},message:"must be >= -2"};
 if(vErrors === null){
 vErrors = [err103];
 }
@@ -230510,8 +230510,9 @@ vErrors.push(err103);
 }
 errors++;
 }
-if(data39 < -2 || isNaN(data39)){
-const err104 = {instancePath:instancePath+"/floor/slab/y",schemaPath:"#/properties/floor/properties/slab/properties/y/minimum",keyword:"minimum",params:{comparison: ">=", limit: -2},message:"must be >= -2"};
+}
+else {
+const err104 = {instancePath:instancePath+"/floor/slab/y",schemaPath:"#/properties/floor/properties/slab/properties/y/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err104];
 }
@@ -230521,8 +230522,9 @@ vErrors.push(err104);
 errors++;
 }
 }
+}
 else {
-const err105 = {instancePath:instancePath+"/floor/slab/y",schemaPath:"#/properties/floor/properties/slab/properties/y/type",keyword:"type",params:{type: "number"},message:"must be number"};
+const err105 = {instancePath:instancePath+"/floor/slab",schemaPath:"#/properties/floor/properties/slab/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err105];
 }
@@ -230532,9 +230534,11 @@ vErrors.push(err105);
 errors++;
 }
 }
-}
-else {
-const err106 = {instancePath:instancePath+"/floor/slab",schemaPath:"#/properties/floor/properties/slab/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data33.lines !== undefined){
+let data40 = data33.lines;
+if(data40 && typeof data40 == "object" && !Array.isArray(data40)){
+if(data40.color === undefined){
+const err106 = {instancePath:instancePath+"/floor/lines",schemaPath:"#/properties/floor/properties/lines/required",keyword:"required",params:{missingProperty: "color"},message:"must have required property '"+"color"+"'"};
 if(vErrors === null){
 vErrors = [err106];
 }
@@ -230543,12 +230547,8 @@ vErrors.push(err106);
 }
 errors++;
 }
-}
-if(data33.lines !== undefined){
-let data40 = data33.lines;
-if(data40 && typeof data40 == "object" && !Array.isArray(data40)){
-if(data40.color === undefined){
-const err107 = {instancePath:instancePath+"/floor/lines",schemaPath:"#/properties/floor/properties/lines/required",keyword:"required",params:{missingProperty: "color"},message:"must have required property '"+"color"+"'"};
+if(data40.opacity === undefined){
+const err107 = {instancePath:instancePath+"/floor/lines",schemaPath:"#/properties/floor/properties/lines/required",keyword:"required",params:{missingProperty: "opacity"},message:"must have required property '"+"opacity"+"'"};
 if(vErrors === null){
 vErrors = [err107];
 }
@@ -230557,8 +230557,8 @@ vErrors.push(err107);
 }
 errors++;
 }
-if(data40.opacity === undefined){
-const err108 = {instancePath:instancePath+"/floor/lines",schemaPath:"#/properties/floor/properties/lines/required",keyword:"required",params:{missingProperty: "opacity"},message:"must have required property '"+"opacity"+"'"};
+if(data40.y === undefined){
+const err108 = {instancePath:instancePath+"/floor/lines",schemaPath:"#/properties/floor/properties/lines/required",keyword:"required",params:{missingProperty: "y"},message:"must have required property '"+"y"+"'"};
 if(vErrors === null){
 vErrors = [err108];
 }
@@ -230567,24 +230567,14 @@ vErrors.push(err108);
 }
 errors++;
 }
-if(data40.y === undefined){
-const err109 = {instancePath:instancePath+"/floor/lines",schemaPath:"#/properties/floor/properties/lines/required",keyword:"required",params:{missingProperty: "y"},message:"must have required property '"+"y"+"'"};
+for(const key11 in data40){
+if(!(((key11 === "color") || (key11 === "opacity")) || (key11 === "y"))){
+const err109 = {instancePath:instancePath+"/floor/lines",schemaPath:"#/properties/floor/properties/lines/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key11},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err109];
 }
 else {
 vErrors.push(err109);
-}
-errors++;
-}
-for(const key11 in data40){
-if(!(((key11 === "color") || (key11 === "opacity")) || (key11 === "y"))){
-const err110 = {instancePath:instancePath+"/floor/lines",schemaPath:"#/properties/floor/properties/lines/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key11},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err110];
-}
-else {
-vErrors.push(err110);
 }
 errors++;
 }
@@ -230605,7 +230595,17 @@ if(data40.y !== undefined){
 let data43 = data40.y;
 if((typeof data43 == "number") && (isFinite(data43))){
 if(data43 > 0 || isNaN(data43)){
-const err111 = {instancePath:instancePath+"/floor/lines/y",schemaPath:"#/properties/floor/properties/lines/properties/y/maximum",keyword:"maximum",params:{comparison: "<=", limit: 0},message:"must be <= 0"};
+const err110 = {instancePath:instancePath+"/floor/lines/y",schemaPath:"#/properties/floor/properties/lines/properties/y/maximum",keyword:"maximum",params:{comparison: "<=", limit: 0},message:"must be <= 0"};
+if(vErrors === null){
+vErrors = [err110];
+}
+else {
+vErrors.push(err110);
+}
+errors++;
+}
+if(data43 < -2 || isNaN(data43)){
+const err111 = {instancePath:instancePath+"/floor/lines/y",schemaPath:"#/properties/floor/properties/lines/properties/y/minimum",keyword:"minimum",params:{comparison: ">=", limit: -2},message:"must be >= -2"};
 if(vErrors === null){
 vErrors = [err111];
 }
@@ -230614,8 +230614,9 @@ vErrors.push(err111);
 }
 errors++;
 }
-if(data43 < -2 || isNaN(data43)){
-const err112 = {instancePath:instancePath+"/floor/lines/y",schemaPath:"#/properties/floor/properties/lines/properties/y/minimum",keyword:"minimum",params:{comparison: ">=", limit: -2},message:"must be >= -2"};
+}
+else {
+const err112 = {instancePath:instancePath+"/floor/lines/y",schemaPath:"#/properties/floor/properties/lines/properties/y/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err112];
 }
@@ -230625,8 +230626,9 @@ vErrors.push(err112);
 errors++;
 }
 }
+}
 else {
-const err113 = {instancePath:instancePath+"/floor/lines/y",schemaPath:"#/properties/floor/properties/lines/properties/y/type",keyword:"type",params:{type: "number"},message:"must be number"};
+const err113 = {instancePath:instancePath+"/floor/lines",schemaPath:"#/properties/floor/properties/lines/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err113];
 }
@@ -230638,7 +230640,7 @@ errors++;
 }
 }
 else {
-const err114 = {instancePath:instancePath+"/floor/lines",schemaPath:"#/properties/floor/properties/lines/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err114 = {instancePath:instancePath+"/floor",schemaPath:"#/properties/floor/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err114];
 }
@@ -230648,9 +230650,11 @@ vErrors.push(err114);
 errors++;
 }
 }
-}
-else {
-const err115 = {instancePath:instancePath+"/floor",schemaPath:"#/properties/floor/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data.edges !== undefined){
+let data44 = data.edges;
+if(data44 && typeof data44 == "object" && !Array.isArray(data44)){
+if(data44.color === undefined){
+const err115 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "color"},message:"must have required property '"+"color"+"'"};
 if(vErrors === null){
 vErrors = [err115];
 }
@@ -230659,12 +230663,8 @@ vErrors.push(err115);
 }
 errors++;
 }
-}
-if(data.edges !== undefined){
-let data44 = data.edges;
-if(data44 && typeof data44 == "object" && !Array.isArray(data44)){
-if(data44.color === undefined){
-const err116 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "color"},message:"must have required property '"+"color"+"'"};
+if(data44.anchor === undefined){
+const err116 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "anchor"},message:"must have required property '"+"anchor"+"'"};
 if(vErrors === null){
 vErrors = [err116];
 }
@@ -230673,8 +230673,8 @@ vErrors.push(err116);
 }
 errors++;
 }
-if(data44.anchor === undefined){
-const err117 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "anchor"},message:"must have required property '"+"anchor"+"'"};
+if(data44.lift === undefined){
+const err117 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "lift"},message:"must have required property '"+"lift"+"'"};
 if(vErrors === null){
 vErrors = [err117];
 }
@@ -230683,8 +230683,8 @@ vErrors.push(err117);
 }
 errors++;
 }
-if(data44.lift === undefined){
-const err118 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "lift"},message:"must have required property '"+"lift"+"'"};
+if(data44.liftMax === undefined){
+const err118 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "liftMax"},message:"must have required property '"+"liftMax"+"'"};
 if(vErrors === null){
 vErrors = [err118];
 }
@@ -230693,8 +230693,8 @@ vErrors.push(err118);
 }
 errors++;
 }
-if(data44.liftMax === undefined){
-const err119 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "liftMax"},message:"must have required property '"+"liftMax"+"'"};
+if(data44.segments === undefined){
+const err119 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "segments"},message:"must have required property '"+"segments"+"'"};
 if(vErrors === null){
 vErrors = [err119];
 }
@@ -230703,8 +230703,8 @@ vErrors.push(err119);
 }
 errors++;
 }
-if(data44.segments === undefined){
-const err120 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "segments"},message:"must have required property '"+"segments"+"'"};
+if(data44.arrow === undefined){
+const err120 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "arrow"},message:"must have required property '"+"arrow"+"'"};
 if(vErrors === null){
 vErrors = [err120];
 }
@@ -230713,8 +230713,8 @@ vErrors.push(err120);
 }
 errors++;
 }
-if(data44.arrow === undefined){
-const err121 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "arrow"},message:"must have required property '"+"arrow"+"'"};
+if(data44.states === undefined){
+const err121 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "states"},message:"must have required property '"+"states"+"'"};
 if(vErrors === null){
 vErrors = [err121];
 }
@@ -230723,8 +230723,8 @@ vErrors.push(err121);
 }
 errors++;
 }
-if(data44.states === undefined){
-const err122 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "states"},message:"must have required property '"+"states"+"'"};
+if(data44.focus === undefined){
+const err122 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "focus"},message:"must have required property '"+"focus"+"'"};
 if(vErrors === null){
 vErrors = [err122];
 }
@@ -230733,24 +230733,14 @@ vErrors.push(err122);
 }
 errors++;
 }
-if(data44.focus === undefined){
-const err123 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/required",keyword:"required",params:{missingProperty: "focus"},message:"must have required property '"+"focus"+"'"};
+for(const key12 in data44){
+if(!((((((((key12 === "color") || (key12 === "anchor")) || (key12 === "lift")) || (key12 === "liftMax")) || (key12 === "segments")) || (key12 === "arrow")) || (key12 === "states")) || (key12 === "focus"))){
+const err123 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key12},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err123];
 }
 else {
 vErrors.push(err123);
-}
-errors++;
-}
-for(const key12 in data44){
-if(!((((((((key12 === "color") || (key12 === "anchor")) || (key12 === "lift")) || (key12 === "liftMax")) || (key12 === "segments")) || (key12 === "arrow")) || (key12 === "states")) || (key12 === "focus"))){
-const err124 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key12},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err124];
-}
-else {
-vErrors.push(err124);
 }
 errors++;
 }
@@ -230765,7 +230755,17 @@ if(data44.anchor !== undefined){
 let data46 = data44.anchor;
 if((typeof data46 == "number") && (isFinite(data46))){
 if(data46 > 3 || isNaN(data46)){
-const err125 = {instancePath:instancePath+"/edges/anchor",schemaPath:"#/properties/edges/properties/anchor/maximum",keyword:"maximum",params:{comparison: "<=", limit: 3},message:"must be <= 3"};
+const err124 = {instancePath:instancePath+"/edges/anchor",schemaPath:"#/properties/edges/properties/anchor/maximum",keyword:"maximum",params:{comparison: "<=", limit: 3},message:"must be <= 3"};
+if(vErrors === null){
+vErrors = [err124];
+}
+else {
+vErrors.push(err124);
+}
+errors++;
+}
+if(data46 < 0 || isNaN(data46)){
+const err125 = {instancePath:instancePath+"/edges/anchor",schemaPath:"#/properties/edges/properties/anchor/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err125];
 }
@@ -230774,8 +230774,9 @@ vErrors.push(err125);
 }
 errors++;
 }
-if(data46 < 0 || isNaN(data46)){
-const err126 = {instancePath:instancePath+"/edges/anchor",schemaPath:"#/properties/edges/properties/anchor/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+}
+else {
+const err126 = {instancePath:instancePath+"/edges/anchor",schemaPath:"#/properties/edges/properties/anchor/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err126];
 }
@@ -230785,8 +230786,11 @@ vErrors.push(err126);
 errors++;
 }
 }
-else {
-const err127 = {instancePath:instancePath+"/edges/anchor",schemaPath:"#/properties/edges/properties/anchor/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data44.lift !== undefined){
+let data47 = data44.lift;
+if((typeof data47 == "number") && (isFinite(data47))){
+if(data47 > 1 || isNaN(data47)){
+const err127 = {instancePath:instancePath+"/edges/lift",schemaPath:"#/properties/edges/properties/lift/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1},message:"must be <= 1"};
 if(vErrors === null){
 vErrors = [err127];
 }
@@ -230795,12 +230799,8 @@ vErrors.push(err127);
 }
 errors++;
 }
-}
-if(data44.lift !== undefined){
-let data47 = data44.lift;
-if((typeof data47 == "number") && (isFinite(data47))){
-if(data47 > 1 || isNaN(data47)){
-const err128 = {instancePath:instancePath+"/edges/lift",schemaPath:"#/properties/edges/properties/lift/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1},message:"must be <= 1"};
+if(data47 < 0 || isNaN(data47)){
+const err128 = {instancePath:instancePath+"/edges/lift",schemaPath:"#/properties/edges/properties/lift/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err128];
 }
@@ -230809,8 +230809,9 @@ vErrors.push(err128);
 }
 errors++;
 }
-if(data47 < 0 || isNaN(data47)){
-const err129 = {instancePath:instancePath+"/edges/lift",schemaPath:"#/properties/edges/properties/lift/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+}
+else {
+const err129 = {instancePath:instancePath+"/edges/lift",schemaPath:"#/properties/edges/properties/lift/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err129];
 }
@@ -230820,8 +230821,11 @@ vErrors.push(err129);
 errors++;
 }
 }
-else {
-const err130 = {instancePath:instancePath+"/edges/lift",schemaPath:"#/properties/edges/properties/lift/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data44.liftMax !== undefined){
+let data48 = data44.liftMax;
+if((typeof data48 == "number") && (isFinite(data48))){
+if(data48 > 4 || isNaN(data48)){
+const err130 = {instancePath:instancePath+"/edges/liftMax",schemaPath:"#/properties/edges/properties/liftMax/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"};
 if(vErrors === null){
 vErrors = [err130];
 }
@@ -230830,12 +230834,8 @@ vErrors.push(err130);
 }
 errors++;
 }
-}
-if(data44.liftMax !== undefined){
-let data48 = data44.liftMax;
-if((typeof data48 == "number") && (isFinite(data48))){
-if(data48 > 4 || isNaN(data48)){
-const err131 = {instancePath:instancePath+"/edges/liftMax",schemaPath:"#/properties/edges/properties/liftMax/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"};
+if(data48 < 0 || isNaN(data48)){
+const err131 = {instancePath:instancePath+"/edges/liftMax",schemaPath:"#/properties/edges/properties/liftMax/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err131];
 }
@@ -230844,8 +230844,9 @@ vErrors.push(err131);
 }
 errors++;
 }
-if(data48 < 0 || isNaN(data48)){
-const err132 = {instancePath:instancePath+"/edges/liftMax",schemaPath:"#/properties/edges/properties/liftMax/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+}
+else {
+const err132 = {instancePath:instancePath+"/edges/liftMax",schemaPath:"#/properties/edges/properties/liftMax/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err132];
 }
@@ -230855,8 +230856,10 @@ vErrors.push(err132);
 errors++;
 }
 }
-else {
-const err133 = {instancePath:instancePath+"/edges/liftMax",schemaPath:"#/properties/edges/properties/liftMax/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data44.segments !== undefined){
+let data49 = data44.segments;
+if(!(((typeof data49 == "number") && (!(data49 % 1) && !isNaN(data49))) && (isFinite(data49)))){
+const err133 = {instancePath:instancePath+"/edges/segments",schemaPath:"#/properties/edges/properties/segments/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err133];
 }
@@ -230865,11 +230868,9 @@ vErrors.push(err133);
 }
 errors++;
 }
-}
-if(data44.segments !== undefined){
-let data49 = data44.segments;
-if(!(((typeof data49 == "number") && (!(data49 % 1) && !isNaN(data49))) && (isFinite(data49)))){
-const err134 = {instancePath:instancePath+"/edges/segments",schemaPath:"#/properties/edges/properties/segments/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if((typeof data49 == "number") && (isFinite(data49))){
+if(data49 > 64 || isNaN(data49)){
+const err134 = {instancePath:instancePath+"/edges/segments",schemaPath:"#/properties/edges/properties/segments/maximum",keyword:"maximum",params:{comparison: "<=", limit: 64},message:"must be <= 64"};
 if(vErrors === null){
 vErrors = [err134];
 }
@@ -230878,24 +230879,13 @@ vErrors.push(err134);
 }
 errors++;
 }
-if((typeof data49 == "number") && (isFinite(data49))){
-if(data49 > 64 || isNaN(data49)){
-const err135 = {instancePath:instancePath+"/edges/segments",schemaPath:"#/properties/edges/properties/segments/maximum",keyword:"maximum",params:{comparison: "<=", limit: 64},message:"must be <= 64"};
+if(data49 < 4 || isNaN(data49)){
+const err135 = {instancePath:instancePath+"/edges/segments",schemaPath:"#/properties/edges/properties/segments/minimum",keyword:"minimum",params:{comparison: ">=", limit: 4},message:"must be >= 4"};
 if(vErrors === null){
 vErrors = [err135];
 }
 else {
 vErrors.push(err135);
-}
-errors++;
-}
-if(data49 < 4 || isNaN(data49)){
-const err136 = {instancePath:instancePath+"/edges/segments",schemaPath:"#/properties/edges/properties/segments/minimum",keyword:"minimum",params:{comparison: ">=", limit: 4},message:"must be >= 4"};
-if(vErrors === null){
-vErrors = [err136];
-}
-else {
-vErrors.push(err136);
 }
 errors++;
 }
@@ -230905,7 +230895,17 @@ if(data44.arrow !== undefined){
 let data50 = data44.arrow;
 if(data50 && typeof data50 == "object" && !Array.isArray(data50)){
 if(data50.at === undefined){
-const err137 = {instancePath:instancePath+"/edges/arrow",schemaPath:"#/properties/edges/properties/arrow/required",keyword:"required",params:{missingProperty: "at"},message:"must have required property '"+"at"+"'"};
+const err136 = {instancePath:instancePath+"/edges/arrow",schemaPath:"#/properties/edges/properties/arrow/required",keyword:"required",params:{missingProperty: "at"},message:"must have required property '"+"at"+"'"};
+if(vErrors === null){
+vErrors = [err136];
+}
+else {
+vErrors.push(err136);
+}
+errors++;
+}
+if(data50.before === undefined){
+const err137 = {instancePath:instancePath+"/edges/arrow",schemaPath:"#/properties/edges/properties/arrow/required",keyword:"required",params:{missingProperty: "before"},message:"must have required property '"+"before"+"'"};
 if(vErrors === null){
 vErrors = [err137];
 }
@@ -230914,8 +230914,8 @@ vErrors.push(err137);
 }
 errors++;
 }
-if(data50.before === undefined){
-const err138 = {instancePath:instancePath+"/edges/arrow",schemaPath:"#/properties/edges/properties/arrow/required",keyword:"required",params:{missingProperty: "before"},message:"must have required property '"+"before"+"'"};
+if(data50.length === undefined){
+const err138 = {instancePath:instancePath+"/edges/arrow",schemaPath:"#/properties/edges/properties/arrow/required",keyword:"required",params:{missingProperty: "length"},message:"must have required property '"+"length"+"'"};
 if(vErrors === null){
 vErrors = [err138];
 }
@@ -230924,8 +230924,8 @@ vErrors.push(err138);
 }
 errors++;
 }
-if(data50.length === undefined){
-const err139 = {instancePath:instancePath+"/edges/arrow",schemaPath:"#/properties/edges/properties/arrow/required",keyword:"required",params:{missingProperty: "length"},message:"must have required property '"+"length"+"'"};
+if(data50.half === undefined){
+const err139 = {instancePath:instancePath+"/edges/arrow",schemaPath:"#/properties/edges/properties/arrow/required",keyword:"required",params:{missingProperty: "half"},message:"must have required property '"+"half"+"'"};
 if(vErrors === null){
 vErrors = [err139];
 }
@@ -230934,24 +230934,14 @@ vErrors.push(err139);
 }
 errors++;
 }
-if(data50.half === undefined){
-const err140 = {instancePath:instancePath+"/edges/arrow",schemaPath:"#/properties/edges/properties/arrow/required",keyword:"required",params:{missingProperty: "half"},message:"must have required property '"+"half"+"'"};
+for(const key13 in data50){
+if(!((((key13 === "at") || (key13 === "before")) || (key13 === "length")) || (key13 === "half"))){
+const err140 = {instancePath:instancePath+"/edges/arrow",schemaPath:"#/properties/edges/properties/arrow/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key13},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err140];
 }
 else {
 vErrors.push(err140);
-}
-errors++;
-}
-for(const key13 in data50){
-if(!((((key13 === "at") || (key13 === "before")) || (key13 === "length")) || (key13 === "half"))){
-const err141 = {instancePath:instancePath+"/edges/arrow",schemaPath:"#/properties/edges/properties/arrow/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key13},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err141];
-}
-else {
-vErrors.push(err141);
 }
 errors++;
 }
@@ -230972,7 +230962,17 @@ if(data50.length !== undefined){
 let data53 = data50.length;
 if((typeof data53 == "number") && (isFinite(data53))){
 if(data53 > 2 || isNaN(data53)){
-const err142 = {instancePath:instancePath+"/edges/arrow/length",schemaPath:"#/properties/edges/properties/arrow/properties/length/maximum",keyword:"maximum",params:{comparison: "<=", limit: 2},message:"must be <= 2"};
+const err141 = {instancePath:instancePath+"/edges/arrow/length",schemaPath:"#/properties/edges/properties/arrow/properties/length/maximum",keyword:"maximum",params:{comparison: "<=", limit: 2},message:"must be <= 2"};
+if(vErrors === null){
+vErrors = [err141];
+}
+else {
+vErrors.push(err141);
+}
+errors++;
+}
+if(data53 <= 0 || isNaN(data53)){
+const err142 = {instancePath:instancePath+"/edges/arrow/length",schemaPath:"#/properties/edges/properties/arrow/properties/length/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
 if(vErrors === null){
 vErrors = [err142];
 }
@@ -230981,8 +230981,9 @@ vErrors.push(err142);
 }
 errors++;
 }
-if(data53 <= 0 || isNaN(data53)){
-const err143 = {instancePath:instancePath+"/edges/arrow/length",schemaPath:"#/properties/edges/properties/arrow/properties/length/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
+}
+else {
+const err143 = {instancePath:instancePath+"/edges/arrow/length",schemaPath:"#/properties/edges/properties/arrow/properties/length/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err143];
 }
@@ -230992,8 +230993,11 @@ vErrors.push(err143);
 errors++;
 }
 }
-else {
-const err144 = {instancePath:instancePath+"/edges/arrow/length",schemaPath:"#/properties/edges/properties/arrow/properties/length/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data50.half !== undefined){
+let data54 = data50.half;
+if((typeof data54 == "number") && (isFinite(data54))){
+if(data54 > 1 || isNaN(data54)){
+const err144 = {instancePath:instancePath+"/edges/arrow/half",schemaPath:"#/properties/edges/properties/arrow/properties/half/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1},message:"must be <= 1"};
 if(vErrors === null){
 vErrors = [err144];
 }
@@ -231002,12 +231006,8 @@ vErrors.push(err144);
 }
 errors++;
 }
-}
-if(data50.half !== undefined){
-let data54 = data50.half;
-if((typeof data54 == "number") && (isFinite(data54))){
-if(data54 > 1 || isNaN(data54)){
-const err145 = {instancePath:instancePath+"/edges/arrow/half",schemaPath:"#/properties/edges/properties/arrow/properties/half/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1},message:"must be <= 1"};
+if(data54 <= 0 || isNaN(data54)){
+const err145 = {instancePath:instancePath+"/edges/arrow/half",schemaPath:"#/properties/edges/properties/arrow/properties/half/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
 if(vErrors === null){
 vErrors = [err145];
 }
@@ -231016,8 +231016,9 @@ vErrors.push(err145);
 }
 errors++;
 }
-if(data54 <= 0 || isNaN(data54)){
-const err146 = {instancePath:instancePath+"/edges/arrow/half",schemaPath:"#/properties/edges/properties/arrow/properties/half/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
+}
+else {
+const err146 = {instancePath:instancePath+"/edges/arrow/half",schemaPath:"#/properties/edges/properties/arrow/properties/half/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err146];
 }
@@ -231027,8 +231028,9 @@ vErrors.push(err146);
 errors++;
 }
 }
+}
 else {
-const err147 = {instancePath:instancePath+"/edges/arrow/half",schemaPath:"#/properties/edges/properties/arrow/properties/half/type",keyword:"type",params:{type: "number"},message:"must be number"};
+const err147 = {instancePath:instancePath+"/edges/arrow",schemaPath:"#/properties/edges/properties/arrow/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err147];
 }
@@ -231038,9 +231040,11 @@ vErrors.push(err147);
 errors++;
 }
 }
-}
-else {
-const err148 = {instancePath:instancePath+"/edges/arrow",schemaPath:"#/properties/edges/properties/arrow/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data44.states !== undefined){
+let data55 = data44.states;
+if(data55 && typeof data55 == "object" && !Array.isArray(data55)){
+if(data55.active === undefined){
+const err148 = {instancePath:instancePath+"/edges/states",schemaPath:"#/properties/edges/properties/states/required",keyword:"required",params:{missingProperty: "active"},message:"must have required property '"+"active"+"'"};
 if(vErrors === null){
 vErrors = [err148];
 }
@@ -231049,12 +231053,8 @@ vErrors.push(err148);
 }
 errors++;
 }
-}
-if(data44.states !== undefined){
-let data55 = data44.states;
-if(data55 && typeof data55 == "object" && !Array.isArray(data55)){
-if(data55.active === undefined){
-const err149 = {instancePath:instancePath+"/edges/states",schemaPath:"#/properties/edges/properties/states/required",keyword:"required",params:{missingProperty: "active"},message:"must have required property '"+"active"+"'"};
+if(data55.reached === undefined){
+const err149 = {instancePath:instancePath+"/edges/states",schemaPath:"#/properties/edges/properties/states/required",keyword:"required",params:{missingProperty: "reached"},message:"must have required property '"+"reached"+"'"};
 if(vErrors === null){
 vErrors = [err149];
 }
@@ -231063,8 +231063,8 @@ vErrors.push(err149);
 }
 errors++;
 }
-if(data55.reached === undefined){
-const err150 = {instancePath:instancePath+"/edges/states",schemaPath:"#/properties/edges/properties/states/required",keyword:"required",params:{missingProperty: "reached"},message:"must have required property '"+"reached"+"'"};
+if(data55.dim === undefined){
+const err150 = {instancePath:instancePath+"/edges/states",schemaPath:"#/properties/edges/properties/states/required",keyword:"required",params:{missingProperty: "dim"},message:"must have required property '"+"dim"+"'"};
 if(vErrors === null){
 vErrors = [err150];
 }
@@ -231073,24 +231073,14 @@ vErrors.push(err150);
 }
 errors++;
 }
-if(data55.dim === undefined){
-const err151 = {instancePath:instancePath+"/edges/states",schemaPath:"#/properties/edges/properties/states/required",keyword:"required",params:{missingProperty: "dim"},message:"must have required property '"+"dim"+"'"};
+for(const key14 in data55){
+if(!(((key14 === "active") || (key14 === "reached")) || (key14 === "dim"))){
+const err151 = {instancePath:instancePath+"/edges/states",schemaPath:"#/properties/edges/properties/states/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key14},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err151];
 }
 else {
 vErrors.push(err151);
-}
-errors++;
-}
-for(const key14 in data55){
-if(!(((key14 === "active") || (key14 === "reached")) || (key14 === "dim"))){
-const err152 = {instancePath:instancePath+"/edges/states",schemaPath:"#/properties/edges/properties/states/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key14},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err152];
-}
-else {
-vErrors.push(err152);
 }
 errors++;
 }
@@ -231115,12 +231105,12 @@ errors = vErrors.length;
 }
 }
 else {
-const err153 = {instancePath:instancePath+"/edges/states",schemaPath:"#/properties/edges/properties/states/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err152 = {instancePath:instancePath+"/edges/states",schemaPath:"#/properties/edges/properties/states/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
-vErrors = [err153];
+vErrors = [err152];
 }
 else {
-vErrors.push(err153);
+vErrors.push(err152);
 }
 errors++;
 }
@@ -231129,7 +231119,17 @@ if(data44.focus !== undefined){
 let data59 = data44.focus;
 if(data59 && typeof data59 == "object" && !Array.isArray(data59)){
 if(data59.color === undefined){
-const err154 = {instancePath:instancePath+"/edges/focus",schemaPath:"#/properties/edges/properties/focus/required",keyword:"required",params:{missingProperty: "color"},message:"must have required property '"+"color"+"'"};
+const err153 = {instancePath:instancePath+"/edges/focus",schemaPath:"#/properties/edges/properties/focus/required",keyword:"required",params:{missingProperty: "color"},message:"must have required property '"+"color"+"'"};
+if(vErrors === null){
+vErrors = [err153];
+}
+else {
+vErrors.push(err153);
+}
+errors++;
+}
+if(data59.width === undefined){
+const err154 = {instancePath:instancePath+"/edges/focus",schemaPath:"#/properties/edges/properties/focus/required",keyword:"required",params:{missingProperty: "width"},message:"must have required property '"+"width"+"'"};
 if(vErrors === null){
 vErrors = [err154];
 }
@@ -231138,8 +231138,8 @@ vErrors.push(err154);
 }
 errors++;
 }
-if(data59.width === undefined){
-const err155 = {instancePath:instancePath+"/edges/focus",schemaPath:"#/properties/edges/properties/focus/required",keyword:"required",params:{missingProperty: "width"},message:"must have required property '"+"width"+"'"};
+if(data59.opacity === undefined){
+const err155 = {instancePath:instancePath+"/edges/focus",schemaPath:"#/properties/edges/properties/focus/required",keyword:"required",params:{missingProperty: "opacity"},message:"must have required property '"+"opacity"+"'"};
 if(vErrors === null){
 vErrors = [err155];
 }
@@ -231148,8 +231148,8 @@ vErrors.push(err155);
 }
 errors++;
 }
-if(data59.opacity === undefined){
-const err156 = {instancePath:instancePath+"/edges/focus",schemaPath:"#/properties/edges/properties/focus/required",keyword:"required",params:{missingProperty: "opacity"},message:"must have required property '"+"opacity"+"'"};
+if(data59.arrow === undefined){
+const err156 = {instancePath:instancePath+"/edges/focus",schemaPath:"#/properties/edges/properties/focus/required",keyword:"required",params:{missingProperty: "arrow"},message:"must have required property '"+"arrow"+"'"};
 if(vErrors === null){
 vErrors = [err156];
 }
@@ -231158,24 +231158,14 @@ vErrors.push(err156);
 }
 errors++;
 }
-if(data59.arrow === undefined){
-const err157 = {instancePath:instancePath+"/edges/focus",schemaPath:"#/properties/edges/properties/focus/required",keyword:"required",params:{missingProperty: "arrow"},message:"must have required property '"+"arrow"+"'"};
+for(const key15 in data59){
+if(!((((key15 === "color") || (key15 === "width")) || (key15 === "opacity")) || (key15 === "arrow"))){
+const err157 = {instancePath:instancePath+"/edges/focus",schemaPath:"#/properties/edges/properties/focus/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key15},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err157];
 }
 else {
 vErrors.push(err157);
-}
-errors++;
-}
-for(const key15 in data59){
-if(!((((key15 === "color") || (key15 === "width")) || (key15 === "opacity")) || (key15 === "arrow"))){
-const err158 = {instancePath:instancePath+"/edges/focus",schemaPath:"#/properties/edges/properties/focus/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key15},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err158];
-}
-else {
-vErrors.push(err158);
 }
 errors++;
 }
@@ -231190,7 +231180,17 @@ if(data59.width !== undefined){
 let data61 = data59.width;
 if((typeof data61 == "number") && (isFinite(data61))){
 if(data61 > 6 || isNaN(data61)){
-const err159 = {instancePath:instancePath+"/edges/focus/width",schemaPath:"#/properties/edges/properties/focus/properties/width/maximum",keyword:"maximum",params:{comparison: "<=", limit: 6},message:"must be <= 6"};
+const err158 = {instancePath:instancePath+"/edges/focus/width",schemaPath:"#/properties/edges/properties/focus/properties/width/maximum",keyword:"maximum",params:{comparison: "<=", limit: 6},message:"must be <= 6"};
+if(vErrors === null){
+vErrors = [err158];
+}
+else {
+vErrors.push(err158);
+}
+errors++;
+}
+if(data61 < 0.5 || isNaN(data61)){
+const err159 = {instancePath:instancePath+"/edges/focus/width",schemaPath:"#/properties/edges/properties/focus/properties/width/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0.5},message:"must be >= 0.5"};
 if(vErrors === null){
 vErrors = [err159];
 }
@@ -231199,24 +231199,14 @@ vErrors.push(err159);
 }
 errors++;
 }
-if(data61 < 0.5 || isNaN(data61)){
-const err160 = {instancePath:instancePath+"/edges/focus/width",schemaPath:"#/properties/edges/properties/focus/properties/width/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0.5},message:"must be >= 0.5"};
+}
+else {
+const err160 = {instancePath:instancePath+"/edges/focus/width",schemaPath:"#/properties/edges/properties/focus/properties/width/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err160];
 }
 else {
 vErrors.push(err160);
-}
-errors++;
-}
-}
-else {
-const err161 = {instancePath:instancePath+"/edges/focus/width",schemaPath:"#/properties/edges/properties/focus/properties/width/type",keyword:"type",params:{type: "number"},message:"must be number"};
-if(vErrors === null){
-vErrors = [err161];
-}
-else {
-vErrors.push(err161);
 }
 errors++;
 }
@@ -231235,7 +231225,19 @@ errors = vErrors.length;
 }
 }
 else {
-const err162 = {instancePath:instancePath+"/edges/focus",schemaPath:"#/properties/edges/properties/focus/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err161 = {instancePath:instancePath+"/edges/focus",schemaPath:"#/properties/edges/properties/focus/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err161];
+}
+else {
+vErrors.push(err161);
+}
+errors++;
+}
+}
+}
+else {
+const err162 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err162];
 }
@@ -231245,9 +231247,11 @@ vErrors.push(err162);
 errors++;
 }
 }
-}
-else {
-const err163 = {instancePath:instancePath+"/edges",schemaPath:"#/properties/edges/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data.dot !== undefined){
+let data64 = data.dot;
+if(data64 && typeof data64 == "object" && !Array.isArray(data64)){
+if(data64.radius === undefined){
+const err163 = {instancePath:instancePath+"/dot",schemaPath:"#/properties/dot/required",keyword:"required",params:{missingProperty: "radius"},message:"must have required property '"+"radius"+"'"};
 if(vErrors === null){
 vErrors = [err163];
 }
@@ -231256,12 +231260,8 @@ vErrors.push(err163);
 }
 errors++;
 }
-}
-if(data.dot !== undefined){
-let data64 = data.dot;
-if(data64 && typeof data64 == "object" && !Array.isArray(data64)){
-if(data64.radius === undefined){
-const err164 = {instancePath:instancePath+"/dot",schemaPath:"#/properties/dot/required",keyword:"required",params:{missingProperty: "radius"},message:"must have required property '"+"radius"+"'"};
+if(data64.color === undefined){
+const err164 = {instancePath:instancePath+"/dot",schemaPath:"#/properties/dot/required",keyword:"required",params:{missingProperty: "color"},message:"must have required property '"+"color"+"'"};
 if(vErrors === null){
 vErrors = [err164];
 }
@@ -231270,8 +231270,8 @@ vErrors.push(err164);
 }
 errors++;
 }
-if(data64.color === undefined){
-const err165 = {instancePath:instancePath+"/dot",schemaPath:"#/properties/dot/required",keyword:"required",params:{missingProperty: "color"},message:"must have required property '"+"color"+"'"};
+if(data64.core === undefined){
+const err165 = {instancePath:instancePath+"/dot",schemaPath:"#/properties/dot/required",keyword:"required",params:{missingProperty: "core"},message:"must have required property '"+"core"+"'"};
 if(vErrors === null){
 vErrors = [err165];
 }
@@ -231280,8 +231280,8 @@ vErrors.push(err165);
 }
 errors++;
 }
-if(data64.core === undefined){
-const err166 = {instancePath:instancePath+"/dot",schemaPath:"#/properties/dot/required",keyword:"required",params:{missingProperty: "core"},message:"must have required property '"+"core"+"'"};
+if(data64.coreScale === undefined){
+const err166 = {instancePath:instancePath+"/dot",schemaPath:"#/properties/dot/required",keyword:"required",params:{missingProperty: "coreScale"},message:"must have required property '"+"coreScale"+"'"};
 if(vErrors === null){
 vErrors = [err166];
 }
@@ -231290,8 +231290,9 @@ vErrors.push(err166);
 }
 errors++;
 }
-if(data64.coreScale === undefined){
-const err167 = {instancePath:instancePath+"/dot",schemaPath:"#/properties/dot/required",keyword:"required",params:{missingProperty: "coreScale"},message:"must have required property '"+"coreScale"+"'"};
+for(const key16 in data64){
+if(!((((key16 === "radius") || (key16 === "color")) || (key16 === "core")) || (key16 === "coreScale"))){
+const err167 = {instancePath:instancePath+"/dot",schemaPath:"#/properties/dot/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key16},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err167];
 }
@@ -231300,9 +231301,12 @@ vErrors.push(err167);
 }
 errors++;
 }
-for(const key16 in data64){
-if(!((((key16 === "radius") || (key16 === "color")) || (key16 === "core")) || (key16 === "coreScale"))){
-const err168 = {instancePath:instancePath+"/dot",schemaPath:"#/properties/dot/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key16},message:"must NOT have additional properties"};
+}
+if(data64.radius !== undefined){
+let data65 = data64.radius;
+if((typeof data65 == "number") && (isFinite(data65))){
+if(data65 > 1 || isNaN(data65)){
+const err168 = {instancePath:instancePath+"/dot/radius",schemaPath:"#/properties/dot/properties/radius/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1},message:"must be <= 1"};
 if(vErrors === null){
 vErrors = [err168];
 }
@@ -231311,12 +231315,8 @@ vErrors.push(err168);
 }
 errors++;
 }
-}
-if(data64.radius !== undefined){
-let data65 = data64.radius;
-if((typeof data65 == "number") && (isFinite(data65))){
-if(data65 > 1 || isNaN(data65)){
-const err169 = {instancePath:instancePath+"/dot/radius",schemaPath:"#/properties/dot/properties/radius/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1},message:"must be <= 1"};
+if(data65 <= 0 || isNaN(data65)){
+const err169 = {instancePath:instancePath+"/dot/radius",schemaPath:"#/properties/dot/properties/radius/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
 if(vErrors === null){
 vErrors = [err169];
 }
@@ -231325,24 +231325,14 @@ vErrors.push(err169);
 }
 errors++;
 }
-if(data65 <= 0 || isNaN(data65)){
-const err170 = {instancePath:instancePath+"/dot/radius",schemaPath:"#/properties/dot/properties/radius/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
+}
+else {
+const err170 = {instancePath:instancePath+"/dot/radius",schemaPath:"#/properties/dot/properties/radius/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err170];
 }
 else {
 vErrors.push(err170);
-}
-errors++;
-}
-}
-else {
-const err171 = {instancePath:instancePath+"/dot/radius",schemaPath:"#/properties/dot/properties/radius/type",keyword:"type",params:{type: "number"},message:"must be number"};
-if(vErrors === null){
-vErrors = [err171];
-}
-else {
-vErrors.push(err171);
 }
 errors++;
 }
@@ -231367,12 +231357,12 @@ errors = vErrors.length;
 }
 }
 else {
-const err172 = {instancePath:instancePath+"/dot",schemaPath:"#/properties/dot/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err171 = {instancePath:instancePath+"/dot",schemaPath:"#/properties/dot/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
-vErrors = [err172];
+vErrors = [err171];
 }
 else {
-vErrors.push(err172);
+vErrors.push(err171);
 }
 errors++;
 }
@@ -231381,7 +231371,17 @@ if(data.camera !== undefined){
 let data69 = data.camera;
 if(data69 && typeof data69 == "object" && !Array.isArray(data69)){
 if(data69.fov === undefined){
-const err173 = {instancePath:instancePath+"/camera",schemaPath:"#/properties/camera/required",keyword:"required",params:{missingProperty: "fov"},message:"must have required property '"+"fov"+"'"};
+const err172 = {instancePath:instancePath+"/camera",schemaPath:"#/properties/camera/required",keyword:"required",params:{missingProperty: "fov"},message:"must have required property '"+"fov"+"'"};
+if(vErrors === null){
+vErrors = [err172];
+}
+else {
+vErrors.push(err172);
+}
+errors++;
+}
+if(data69.presets === undefined){
+const err173 = {instancePath:instancePath+"/camera",schemaPath:"#/properties/camera/required",keyword:"required",params:{missingProperty: "presets"},message:"must have required property '"+"presets"+"'"};
 if(vErrors === null){
 vErrors = [err173];
 }
@@ -231390,8 +231390,8 @@ vErrors.push(err173);
 }
 errors++;
 }
-if(data69.presets === undefined){
-const err174 = {instancePath:instancePath+"/camera",schemaPath:"#/properties/camera/required",keyword:"required",params:{missingProperty: "presets"},message:"must have required property '"+"presets"+"'"};
+if(data69.limits === undefined){
+const err174 = {instancePath:instancePath+"/camera",schemaPath:"#/properties/camera/required",keyword:"required",params:{missingProperty: "limits"},message:"must have required property '"+"limits"+"'"};
 if(vErrors === null){
 vErrors = [err174];
 }
@@ -231400,8 +231400,8 @@ vErrors.push(err174);
 }
 errors++;
 }
-if(data69.limits === undefined){
-const err175 = {instancePath:instancePath+"/camera",schemaPath:"#/properties/camera/required",keyword:"required",params:{missingProperty: "limits"},message:"must have required property '"+"limits"+"'"};
+if(data69.fit === undefined){
+const err175 = {instancePath:instancePath+"/camera",schemaPath:"#/properties/camera/required",keyword:"required",params:{missingProperty: "fit"},message:"must have required property '"+"fit"+"'"};
 if(vErrors === null){
 vErrors = [err175];
 }
@@ -231410,8 +231410,8 @@ vErrors.push(err175);
 }
 errors++;
 }
-if(data69.fit === undefined){
-const err176 = {instancePath:instancePath+"/camera",schemaPath:"#/properties/camera/required",keyword:"required",params:{missingProperty: "fit"},message:"must have required property '"+"fit"+"'"};
+if(data69.easeMs === undefined){
+const err176 = {instancePath:instancePath+"/camera",schemaPath:"#/properties/camera/required",keyword:"required",params:{missingProperty: "easeMs"},message:"must have required property '"+"easeMs"+"'"};
 if(vErrors === null){
 vErrors = [err176];
 }
@@ -231420,8 +231420,9 @@ vErrors.push(err176);
 }
 errors++;
 }
-if(data69.easeMs === undefined){
-const err177 = {instancePath:instancePath+"/camera",schemaPath:"#/properties/camera/required",keyword:"required",params:{missingProperty: "easeMs"},message:"must have required property '"+"easeMs"+"'"};
+for(const key17 in data69){
+if(!(((((key17 === "fov") || (key17 === "presets")) || (key17 === "limits")) || (key17 === "fit")) || (key17 === "easeMs"))){
+const err177 = {instancePath:instancePath+"/camera",schemaPath:"#/properties/camera/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key17},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err177];
 }
@@ -231430,9 +231431,12 @@ vErrors.push(err177);
 }
 errors++;
 }
-for(const key17 in data69){
-if(!(((((key17 === "fov") || (key17 === "presets")) || (key17 === "limits")) || (key17 === "fit")) || (key17 === "easeMs"))){
-const err178 = {instancePath:instancePath+"/camera",schemaPath:"#/properties/camera/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key17},message:"must NOT have additional properties"};
+}
+if(data69.fov !== undefined){
+let data70 = data69.fov;
+if((typeof data70 == "number") && (isFinite(data70))){
+if(data70 > 1.4 || isNaN(data70)){
+const err178 = {instancePath:instancePath+"/camera/fov",schemaPath:"#/properties/camera/properties/fov/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1.4},message:"must be <= 1.4"};
 if(vErrors === null){
 vErrors = [err178];
 }
@@ -231441,12 +231445,8 @@ vErrors.push(err178);
 }
 errors++;
 }
-}
-if(data69.fov !== undefined){
-let data70 = data69.fov;
-if((typeof data70 == "number") && (isFinite(data70))){
-if(data70 > 1.4 || isNaN(data70)){
-const err179 = {instancePath:instancePath+"/camera/fov",schemaPath:"#/properties/camera/properties/fov/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1.4},message:"must be <= 1.4"};
+if(data70 < 0.2 || isNaN(data70)){
+const err179 = {instancePath:instancePath+"/camera/fov",schemaPath:"#/properties/camera/properties/fov/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0.2},message:"must be >= 0.2"};
 if(vErrors === null){
 vErrors = [err179];
 }
@@ -231455,8 +231455,9 @@ vErrors.push(err179);
 }
 errors++;
 }
-if(data70 < 0.2 || isNaN(data70)){
-const err180 = {instancePath:instancePath+"/camera/fov",schemaPath:"#/properties/camera/properties/fov/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0.2},message:"must be >= 0.2"};
+}
+else {
+const err180 = {instancePath:instancePath+"/camera/fov",schemaPath:"#/properties/camera/properties/fov/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err180];
 }
@@ -231466,8 +231467,11 @@ vErrors.push(err180);
 errors++;
 }
 }
-else {
-const err181 = {instancePath:instancePath+"/camera/fov",schemaPath:"#/properties/camera/properties/fov/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data69.presets !== undefined){
+let data71 = data69.presets;
+if(data71 && typeof data71 == "object" && !Array.isArray(data71)){
+if(data71.tilted === undefined){
+const err181 = {instancePath:instancePath+"/camera/presets",schemaPath:"#/properties/camera/properties/presets/required",keyword:"required",params:{missingProperty: "tilted"},message:"must have required property '"+"tilted"+"'"};
 if(vErrors === null){
 vErrors = [err181];
 }
@@ -231476,12 +231480,8 @@ vErrors.push(err181);
 }
 errors++;
 }
-}
-if(data69.presets !== undefined){
-let data71 = data69.presets;
-if(data71 && typeof data71 == "object" && !Array.isArray(data71)){
-if(data71.tilted === undefined){
-const err182 = {instancePath:instancePath+"/camera/presets",schemaPath:"#/properties/camera/properties/presets/required",keyword:"required",params:{missingProperty: "tilted"},message:"must have required property '"+"tilted"+"'"};
+if(data71.top === undefined){
+const err182 = {instancePath:instancePath+"/camera/presets",schemaPath:"#/properties/camera/properties/presets/required",keyword:"required",params:{missingProperty: "top"},message:"must have required property '"+"top"+"'"};
 if(vErrors === null){
 vErrors = [err182];
 }
@@ -231490,8 +231490,9 @@ vErrors.push(err182);
 }
 errors++;
 }
-if(data71.top === undefined){
-const err183 = {instancePath:instancePath+"/camera/presets",schemaPath:"#/properties/camera/properties/presets/required",keyword:"required",params:{missingProperty: "top"},message:"must have required property '"+"top"+"'"};
+for(const key18 in data71){
+if(!((key18 === "tilted") || (key18 === "top"))){
+const err183 = {instancePath:instancePath+"/camera/presets",schemaPath:"#/properties/camera/properties/presets/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key18},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err183];
 }
@@ -231500,9 +231501,12 @@ vErrors.push(err183);
 }
 errors++;
 }
-for(const key18 in data71){
-if(!((key18 === "tilted") || (key18 === "top"))){
-const err184 = {instancePath:instancePath+"/camera/presets",schemaPath:"#/properties/camera/properties/presets/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key18},message:"must NOT have additional properties"};
+}
+if(data71.tilted !== undefined){
+let data72 = data71.tilted;
+if(data72 && typeof data72 == "object" && !Array.isArray(data72)){
+if(data72.tilt === undefined){
+const err184 = {instancePath:instancePath+"/camera/presets/tilted",schemaPath:"#/properties/camera/properties/presets/properties/tilted/required",keyword:"required",params:{missingProperty: "tilt"},message:"must have required property '"+"tilt"+"'"};
 if(vErrors === null){
 vErrors = [err184];
 }
@@ -231511,12 +231515,8 @@ vErrors.push(err184);
 }
 errors++;
 }
-}
-if(data71.tilted !== undefined){
-let data72 = data71.tilted;
-if(data72 && typeof data72 == "object" && !Array.isArray(data72)){
-if(data72.tilt === undefined){
-const err185 = {instancePath:instancePath+"/camera/presets/tilted",schemaPath:"#/properties/camera/properties/presets/properties/tilted/required",keyword:"required",params:{missingProperty: "tilt"},message:"must have required property '"+"tilt"+"'"};
+if(data72.azimuth === undefined){
+const err185 = {instancePath:instancePath+"/camera/presets/tilted",schemaPath:"#/properties/camera/properties/presets/properties/tilted/required",keyword:"required",params:{missingProperty: "azimuth"},message:"must have required property '"+"azimuth"+"'"};
 if(vErrors === null){
 vErrors = [err185];
 }
@@ -231525,8 +231525,9 @@ vErrors.push(err185);
 }
 errors++;
 }
-if(data72.azimuth === undefined){
-const err186 = {instancePath:instancePath+"/camera/presets/tilted",schemaPath:"#/properties/camera/properties/presets/properties/tilted/required",keyword:"required",params:{missingProperty: "azimuth"},message:"must have required property '"+"azimuth"+"'"};
+for(const key19 in data72){
+if(!((key19 === "tilt") || (key19 === "azimuth"))){
+const err186 = {instancePath:instancePath+"/camera/presets/tilted",schemaPath:"#/properties/camera/properties/presets/properties/tilted/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key19},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err186];
 }
@@ -231535,9 +231536,12 @@ vErrors.push(err186);
 }
 errors++;
 }
-for(const key19 in data72){
-if(!((key19 === "tilt") || (key19 === "azimuth"))){
-const err187 = {instancePath:instancePath+"/camera/presets/tilted",schemaPath:"#/properties/camera/properties/presets/properties/tilted/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key19},message:"must NOT have additional properties"};
+}
+if(data72.tilt !== undefined){
+let data73 = data72.tilt;
+if((typeof data73 == "number") && (isFinite(data73))){
+if(data73 > 85 || isNaN(data73)){
+const err187 = {instancePath:instancePath+"/camera/presets/tilted/tilt",schemaPath:"#/properties/camera/properties/presets/properties/tilted/properties/tilt/maximum",keyword:"maximum",params:{comparison: "<=", limit: 85},message:"must be <= 85"};
 if(vErrors === null){
 vErrors = [err187];
 }
@@ -231546,12 +231550,8 @@ vErrors.push(err187);
 }
 errors++;
 }
-}
-if(data72.tilt !== undefined){
-let data73 = data72.tilt;
-if((typeof data73 == "number") && (isFinite(data73))){
-if(data73 > 85 || isNaN(data73)){
-const err188 = {instancePath:instancePath+"/camera/presets/tilted/tilt",schemaPath:"#/properties/camera/properties/presets/properties/tilted/properties/tilt/maximum",keyword:"maximum",params:{comparison: "<=", limit: 85},message:"must be <= 85"};
+if(data73 < 0 || isNaN(data73)){
+const err188 = {instancePath:instancePath+"/camera/presets/tilted/tilt",schemaPath:"#/properties/camera/properties/presets/properties/tilted/properties/tilt/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err188];
 }
@@ -231560,8 +231560,9 @@ vErrors.push(err188);
 }
 errors++;
 }
-if(data73 < 0 || isNaN(data73)){
-const err189 = {instancePath:instancePath+"/camera/presets/tilted/tilt",schemaPath:"#/properties/camera/properties/presets/properties/tilted/properties/tilt/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+}
+else {
+const err189 = {instancePath:instancePath+"/camera/presets/tilted/tilt",schemaPath:"#/properties/camera/properties/presets/properties/tilted/properties/tilt/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err189];
 }
@@ -231571,8 +231572,11 @@ vErrors.push(err189);
 errors++;
 }
 }
-else {
-const err190 = {instancePath:instancePath+"/camera/presets/tilted/tilt",schemaPath:"#/properties/camera/properties/presets/properties/tilted/properties/tilt/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data72.azimuth !== undefined){
+let data74 = data72.azimuth;
+if((typeof data74 == "number") && (isFinite(data74))){
+if(data74 > 180 || isNaN(data74)){
+const err190 = {instancePath:instancePath+"/camera/presets/tilted/azimuth",schemaPath:"#/properties/camera/properties/presets/properties/tilted/properties/azimuth/maximum",keyword:"maximum",params:{comparison: "<=", limit: 180},message:"must be <= 180"};
 if(vErrors === null){
 vErrors = [err190];
 }
@@ -231581,12 +231585,8 @@ vErrors.push(err190);
 }
 errors++;
 }
-}
-if(data72.azimuth !== undefined){
-let data74 = data72.azimuth;
-if((typeof data74 == "number") && (isFinite(data74))){
-if(data74 > 180 || isNaN(data74)){
-const err191 = {instancePath:instancePath+"/camera/presets/tilted/azimuth",schemaPath:"#/properties/camera/properties/presets/properties/tilted/properties/azimuth/maximum",keyword:"maximum",params:{comparison: "<=", limit: 180},message:"must be <= 180"};
+if(data74 < -180 || isNaN(data74)){
+const err191 = {instancePath:instancePath+"/camera/presets/tilted/azimuth",schemaPath:"#/properties/camera/properties/presets/properties/tilted/properties/azimuth/minimum",keyword:"minimum",params:{comparison: ">=", limit: -180},message:"must be >= -180"};
 if(vErrors === null){
 vErrors = [err191];
 }
@@ -231595,8 +231595,9 @@ vErrors.push(err191);
 }
 errors++;
 }
-if(data74 < -180 || isNaN(data74)){
-const err192 = {instancePath:instancePath+"/camera/presets/tilted/azimuth",schemaPath:"#/properties/camera/properties/presets/properties/tilted/properties/azimuth/minimum",keyword:"minimum",params:{comparison: ">=", limit: -180},message:"must be >= -180"};
+}
+else {
+const err192 = {instancePath:instancePath+"/camera/presets/tilted/azimuth",schemaPath:"#/properties/camera/properties/presets/properties/tilted/properties/azimuth/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err192];
 }
@@ -231606,8 +231607,9 @@ vErrors.push(err192);
 errors++;
 }
 }
+}
 else {
-const err193 = {instancePath:instancePath+"/camera/presets/tilted/azimuth",schemaPath:"#/properties/camera/properties/presets/properties/tilted/properties/azimuth/type",keyword:"type",params:{type: "number"},message:"must be number"};
+const err193 = {instancePath:instancePath+"/camera/presets/tilted",schemaPath:"#/properties/camera/properties/presets/properties/tilted/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err193];
 }
@@ -231617,9 +231619,11 @@ vErrors.push(err193);
 errors++;
 }
 }
-}
-else {
-const err194 = {instancePath:instancePath+"/camera/presets/tilted",schemaPath:"#/properties/camera/properties/presets/properties/tilted/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data71.top !== undefined){
+let data75 = data71.top;
+if(data75 && typeof data75 == "object" && !Array.isArray(data75)){
+if(data75.tilt === undefined){
+const err194 = {instancePath:instancePath+"/camera/presets/top",schemaPath:"#/properties/camera/properties/presets/properties/top/required",keyword:"required",params:{missingProperty: "tilt"},message:"must have required property '"+"tilt"+"'"};
 if(vErrors === null){
 vErrors = [err194];
 }
@@ -231628,12 +231632,8 @@ vErrors.push(err194);
 }
 errors++;
 }
-}
-if(data71.top !== undefined){
-let data75 = data71.top;
-if(data75 && typeof data75 == "object" && !Array.isArray(data75)){
-if(data75.tilt === undefined){
-const err195 = {instancePath:instancePath+"/camera/presets/top",schemaPath:"#/properties/camera/properties/presets/properties/top/required",keyword:"required",params:{missingProperty: "tilt"},message:"must have required property '"+"tilt"+"'"};
+if(data75.azimuth === undefined){
+const err195 = {instancePath:instancePath+"/camera/presets/top",schemaPath:"#/properties/camera/properties/presets/properties/top/required",keyword:"required",params:{missingProperty: "azimuth"},message:"must have required property '"+"azimuth"+"'"};
 if(vErrors === null){
 vErrors = [err195];
 }
@@ -231642,8 +231642,9 @@ vErrors.push(err195);
 }
 errors++;
 }
-if(data75.azimuth === undefined){
-const err196 = {instancePath:instancePath+"/camera/presets/top",schemaPath:"#/properties/camera/properties/presets/properties/top/required",keyword:"required",params:{missingProperty: "azimuth"},message:"must have required property '"+"azimuth"+"'"};
+for(const key20 in data75){
+if(!((key20 === "tilt") || (key20 === "azimuth"))){
+const err196 = {instancePath:instancePath+"/camera/presets/top",schemaPath:"#/properties/camera/properties/presets/properties/top/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key20},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err196];
 }
@@ -231652,9 +231653,10 @@ vErrors.push(err196);
 }
 errors++;
 }
-for(const key20 in data75){
-if(!((key20 === "tilt") || (key20 === "azimuth"))){
-const err197 = {instancePath:instancePath+"/camera/presets/top",schemaPath:"#/properties/camera/properties/presets/properties/top/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key20},message:"must NOT have additional properties"};
+}
+if(data75.tilt !== undefined){
+if(0 !== data75.tilt){
+const err197 = {instancePath:instancePath+"/camera/presets/top/tilt",schemaPath:"#/properties/camera/properties/presets/properties/top/properties/tilt/const",keyword:"const",params:{allowedValue: 0},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err197];
 }
@@ -231664,9 +231666,9 @@ vErrors.push(err197);
 errors++;
 }
 }
-if(data75.tilt !== undefined){
-if(0 !== data75.tilt){
-const err198 = {instancePath:instancePath+"/camera/presets/top/tilt",schemaPath:"#/properties/camera/properties/presets/properties/top/properties/tilt/const",keyword:"const",params:{allowedValue: 0},message:"must be equal to constant"};
+if(data75.azimuth !== undefined){
+if(0 !== data75.azimuth){
+const err198 = {instancePath:instancePath+"/camera/presets/top/azimuth",schemaPath:"#/properties/camera/properties/presets/properties/top/properties/azimuth/const",keyword:"const",params:{allowedValue: 0},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err198];
 }
@@ -231676,9 +231678,9 @@ vErrors.push(err198);
 errors++;
 }
 }
-if(data75.azimuth !== undefined){
-if(0 !== data75.azimuth){
-const err199 = {instancePath:instancePath+"/camera/presets/top/azimuth",schemaPath:"#/properties/camera/properties/presets/properties/top/properties/azimuth/const",keyword:"const",params:{allowedValue: 0},message:"must be equal to constant"};
+}
+else {
+const err199 = {instancePath:instancePath+"/camera/presets/top",schemaPath:"#/properties/camera/properties/presets/properties/top/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err199];
 }
@@ -231690,7 +231692,7 @@ errors++;
 }
 }
 else {
-const err200 = {instancePath:instancePath+"/camera/presets/top",schemaPath:"#/properties/camera/properties/presets/properties/top/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err200 = {instancePath:instancePath+"/camera/presets",schemaPath:"#/properties/camera/properties/presets/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err200];
 }
@@ -231700,9 +231702,11 @@ vErrors.push(err200);
 errors++;
 }
 }
-}
-else {
-const err201 = {instancePath:instancePath+"/camera/presets",schemaPath:"#/properties/camera/properties/presets/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data69.limits !== undefined){
+let data78 = data69.limits;
+if(data78 && typeof data78 == "object" && !Array.isArray(data78)){
+if(data78.tiltMax === undefined){
+const err201 = {instancePath:instancePath+"/camera/limits",schemaPath:"#/properties/camera/properties/limits/required",keyword:"required",params:{missingProperty: "tiltMax"},message:"must have required property '"+"tiltMax"+"'"};
 if(vErrors === null){
 vErrors = [err201];
 }
@@ -231711,12 +231715,8 @@ vErrors.push(err201);
 }
 errors++;
 }
-}
-if(data69.limits !== undefined){
-let data78 = data69.limits;
-if(data78 && typeof data78 == "object" && !Array.isArray(data78)){
-if(data78.tiltMax === undefined){
-const err202 = {instancePath:instancePath+"/camera/limits",schemaPath:"#/properties/camera/properties/limits/required",keyword:"required",params:{missingProperty: "tiltMax"},message:"must have required property '"+"tiltMax"+"'"};
+if(data78.pitchMax === undefined){
+const err202 = {instancePath:instancePath+"/camera/limits",schemaPath:"#/properties/camera/properties/limits/required",keyword:"required",params:{missingProperty: "pitchMax"},message:"must have required property '"+"pitchMax"+"'"};
 if(vErrors === null){
 vErrors = [err202];
 }
@@ -231725,8 +231725,8 @@ vErrors.push(err202);
 }
 errors++;
 }
-if(data78.pitchMax === undefined){
-const err203 = {instancePath:instancePath+"/camera/limits",schemaPath:"#/properties/camera/properties/limits/required",keyword:"required",params:{missingProperty: "pitchMax"},message:"must have required property '"+"pitchMax"+"'"};
+if(data78.zoomMin === undefined){
+const err203 = {instancePath:instancePath+"/camera/limits",schemaPath:"#/properties/camera/properties/limits/required",keyword:"required",params:{missingProperty: "zoomMin"},message:"must have required property '"+"zoomMin"+"'"};
 if(vErrors === null){
 vErrors = [err203];
 }
@@ -231735,8 +231735,8 @@ vErrors.push(err203);
 }
 errors++;
 }
-if(data78.zoomMin === undefined){
-const err204 = {instancePath:instancePath+"/camera/limits",schemaPath:"#/properties/camera/properties/limits/required",keyword:"required",params:{missingProperty: "zoomMin"},message:"must have required property '"+"zoomMin"+"'"};
+if(data78.zoomMax === undefined){
+const err204 = {instancePath:instancePath+"/camera/limits",schemaPath:"#/properties/camera/properties/limits/required",keyword:"required",params:{missingProperty: "zoomMax"},message:"must have required property '"+"zoomMax"+"'"};
 if(vErrors === null){
 vErrors = [err204];
 }
@@ -231745,8 +231745,9 @@ vErrors.push(err204);
 }
 errors++;
 }
-if(data78.zoomMax === undefined){
-const err205 = {instancePath:instancePath+"/camera/limits",schemaPath:"#/properties/camera/properties/limits/required",keyword:"required",params:{missingProperty: "zoomMax"},message:"must have required property '"+"zoomMax"+"'"};
+for(const key21 in data78){
+if(!((((key21 === "tiltMax") || (key21 === "pitchMax")) || (key21 === "zoomMin")) || (key21 === "zoomMax"))){
+const err205 = {instancePath:instancePath+"/camera/limits",schemaPath:"#/properties/camera/properties/limits/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key21},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err205];
 }
@@ -231755,9 +231756,12 @@ vErrors.push(err205);
 }
 errors++;
 }
-for(const key21 in data78){
-if(!((((key21 === "tiltMax") || (key21 === "pitchMax")) || (key21 === "zoomMin")) || (key21 === "zoomMax"))){
-const err206 = {instancePath:instancePath+"/camera/limits",schemaPath:"#/properties/camera/properties/limits/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key21},message:"must NOT have additional properties"};
+}
+if(data78.tiltMax !== undefined){
+let data79 = data78.tiltMax;
+if((typeof data79 == "number") && (isFinite(data79))){
+if(data79 > 85 || isNaN(data79)){
+const err206 = {instancePath:instancePath+"/camera/limits/tiltMax",schemaPath:"#/properties/camera/properties/limits/properties/tiltMax/maximum",keyword:"maximum",params:{comparison: "<=", limit: 85},message:"must be <= 85"};
 if(vErrors === null){
 vErrors = [err206];
 }
@@ -231766,12 +231770,8 @@ vErrors.push(err206);
 }
 errors++;
 }
-}
-if(data78.tiltMax !== undefined){
-let data79 = data78.tiltMax;
-if((typeof data79 == "number") && (isFinite(data79))){
-if(data79 > 85 || isNaN(data79)){
-const err207 = {instancePath:instancePath+"/camera/limits/tiltMax",schemaPath:"#/properties/camera/properties/limits/properties/tiltMax/maximum",keyword:"maximum",params:{comparison: "<=", limit: 85},message:"must be <= 85"};
+if(data79 < 10 || isNaN(data79)){
+const err207 = {instancePath:instancePath+"/camera/limits/tiltMax",schemaPath:"#/properties/camera/properties/limits/properties/tiltMax/minimum",keyword:"minimum",params:{comparison: ">=", limit: 10},message:"must be >= 10"};
 if(vErrors === null){
 vErrors = [err207];
 }
@@ -231780,8 +231780,9 @@ vErrors.push(err207);
 }
 errors++;
 }
-if(data79 < 10 || isNaN(data79)){
-const err208 = {instancePath:instancePath+"/camera/limits/tiltMax",schemaPath:"#/properties/camera/properties/limits/properties/tiltMax/minimum",keyword:"minimum",params:{comparison: ">=", limit: 10},message:"must be >= 10"};
+}
+else {
+const err208 = {instancePath:instancePath+"/camera/limits/tiltMax",schemaPath:"#/properties/camera/properties/limits/properties/tiltMax/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err208];
 }
@@ -231791,8 +231792,11 @@ vErrors.push(err208);
 errors++;
 }
 }
-else {
-const err209 = {instancePath:instancePath+"/camera/limits/tiltMax",schemaPath:"#/properties/camera/properties/limits/properties/tiltMax/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data78.pitchMax !== undefined){
+let data80 = data78.pitchMax;
+if((typeof data80 == "number") && (isFinite(data80))){
+if(data80 > 89.5 || isNaN(data80)){
+const err209 = {instancePath:instancePath+"/camera/limits/pitchMax",schemaPath:"#/properties/camera/properties/limits/properties/pitchMax/maximum",keyword:"maximum",params:{comparison: "<=", limit: 89.5},message:"must be <= 89.5"};
 if(vErrors === null){
 vErrors = [err209];
 }
@@ -231801,12 +231805,8 @@ vErrors.push(err209);
 }
 errors++;
 }
-}
-if(data78.pitchMax !== undefined){
-let data80 = data78.pitchMax;
-if((typeof data80 == "number") && (isFinite(data80))){
-if(data80 > 89.5 || isNaN(data80)){
-const err210 = {instancePath:instancePath+"/camera/limits/pitchMax",schemaPath:"#/properties/camera/properties/limits/properties/pitchMax/maximum",keyword:"maximum",params:{comparison: "<=", limit: 89.5},message:"must be <= 89.5"};
+if(data80 < 60 || isNaN(data80)){
+const err210 = {instancePath:instancePath+"/camera/limits/pitchMax",schemaPath:"#/properties/camera/properties/limits/properties/pitchMax/minimum",keyword:"minimum",params:{comparison: ">=", limit: 60},message:"must be >= 60"};
 if(vErrors === null){
 vErrors = [err210];
 }
@@ -231815,8 +231815,9 @@ vErrors.push(err210);
 }
 errors++;
 }
-if(data80 < 60 || isNaN(data80)){
-const err211 = {instancePath:instancePath+"/camera/limits/pitchMax",schemaPath:"#/properties/camera/properties/limits/properties/pitchMax/minimum",keyword:"minimum",params:{comparison: ">=", limit: 60},message:"must be >= 60"};
+}
+else {
+const err211 = {instancePath:instancePath+"/camera/limits/pitchMax",schemaPath:"#/properties/camera/properties/limits/properties/pitchMax/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err211];
 }
@@ -231826,8 +231827,11 @@ vErrors.push(err211);
 errors++;
 }
 }
-else {
-const err212 = {instancePath:instancePath+"/camera/limits/pitchMax",schemaPath:"#/properties/camera/properties/limits/properties/pitchMax/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data78.zoomMin !== undefined){
+let data81 = data78.zoomMin;
+if((typeof data81 == "number") && (isFinite(data81))){
+if(data81 > 1 || isNaN(data81)){
+const err212 = {instancePath:instancePath+"/camera/limits/zoomMin",schemaPath:"#/properties/camera/properties/limits/properties/zoomMin/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1},message:"must be <= 1"};
 if(vErrors === null){
 vErrors = [err212];
 }
@@ -231836,12 +231840,8 @@ vErrors.push(err212);
 }
 errors++;
 }
-}
-if(data78.zoomMin !== undefined){
-let data81 = data78.zoomMin;
-if((typeof data81 == "number") && (isFinite(data81))){
-if(data81 > 1 || isNaN(data81)){
-const err213 = {instancePath:instancePath+"/camera/limits/zoomMin",schemaPath:"#/properties/camera/properties/limits/properties/zoomMin/maximum",keyword:"maximum",params:{comparison: "<=", limit: 1},message:"must be <= 1"};
+if(data81 <= 0 || isNaN(data81)){
+const err213 = {instancePath:instancePath+"/camera/limits/zoomMin",schemaPath:"#/properties/camera/properties/limits/properties/zoomMin/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
 if(vErrors === null){
 vErrors = [err213];
 }
@@ -231850,8 +231850,9 @@ vErrors.push(err213);
 }
 errors++;
 }
-if(data81 <= 0 || isNaN(data81)){
-const err214 = {instancePath:instancePath+"/camera/limits/zoomMin",schemaPath:"#/properties/camera/properties/limits/properties/zoomMin/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
+}
+else {
+const err214 = {instancePath:instancePath+"/camera/limits/zoomMin",schemaPath:"#/properties/camera/properties/limits/properties/zoomMin/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err214];
 }
@@ -231861,8 +231862,11 @@ vErrors.push(err214);
 errors++;
 }
 }
-else {
-const err215 = {instancePath:instancePath+"/camera/limits/zoomMin",schemaPath:"#/properties/camera/properties/limits/properties/zoomMin/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data78.zoomMax !== undefined){
+let data82 = data78.zoomMax;
+if((typeof data82 == "number") && (isFinite(data82))){
+if(data82 > 8 || isNaN(data82)){
+const err215 = {instancePath:instancePath+"/camera/limits/zoomMax",schemaPath:"#/properties/camera/properties/limits/properties/zoomMax/maximum",keyword:"maximum",params:{comparison: "<=", limit: 8},message:"must be <= 8"};
 if(vErrors === null){
 vErrors = [err215];
 }
@@ -231871,12 +231875,8 @@ vErrors.push(err215);
 }
 errors++;
 }
-}
-if(data78.zoomMax !== undefined){
-let data82 = data78.zoomMax;
-if((typeof data82 == "number") && (isFinite(data82))){
-if(data82 > 8 || isNaN(data82)){
-const err216 = {instancePath:instancePath+"/camera/limits/zoomMax",schemaPath:"#/properties/camera/properties/limits/properties/zoomMax/maximum",keyword:"maximum",params:{comparison: "<=", limit: 8},message:"must be <= 8"};
+if(data82 < 1 || isNaN(data82)){
+const err216 = {instancePath:instancePath+"/camera/limits/zoomMax",schemaPath:"#/properties/camera/properties/limits/properties/zoomMax/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
 if(vErrors === null){
 vErrors = [err216];
 }
@@ -231885,8 +231885,9 @@ vErrors.push(err216);
 }
 errors++;
 }
-if(data82 < 1 || isNaN(data82)){
-const err217 = {instancePath:instancePath+"/camera/limits/zoomMax",schemaPath:"#/properties/camera/properties/limits/properties/zoomMax/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+}
+else {
+const err217 = {instancePath:instancePath+"/camera/limits/zoomMax",schemaPath:"#/properties/camera/properties/limits/properties/zoomMax/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err217];
 }
@@ -231896,8 +231897,9 @@ vErrors.push(err217);
 errors++;
 }
 }
+}
 else {
-const err218 = {instancePath:instancePath+"/camera/limits/zoomMax",schemaPath:"#/properties/camera/properties/limits/properties/zoomMax/type",keyword:"type",params:{type: "number"},message:"must be number"};
+const err218 = {instancePath:instancePath+"/camera/limits",schemaPath:"#/properties/camera/properties/limits/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err218];
 }
@@ -231907,9 +231909,11 @@ vErrors.push(err218);
 errors++;
 }
 }
-}
-else {
-const err219 = {instancePath:instancePath+"/camera/limits",schemaPath:"#/properties/camera/properties/limits/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data69.fit !== undefined){
+let data83 = data69.fit;
+if(data83 && typeof data83 == "object" && !Array.isArray(data83)){
+if(data83.width === undefined){
+const err219 = {instancePath:instancePath+"/camera/fit",schemaPath:"#/properties/camera/properties/fit/required",keyword:"required",params:{missingProperty: "width"},message:"must have required property '"+"width"+"'"};
 if(vErrors === null){
 vErrors = [err219];
 }
@@ -231918,12 +231922,8 @@ vErrors.push(err219);
 }
 errors++;
 }
-}
-if(data69.fit !== undefined){
-let data83 = data69.fit;
-if(data83 && typeof data83 == "object" && !Array.isArray(data83)){
-if(data83.width === undefined){
-const err220 = {instancePath:instancePath+"/camera/fit",schemaPath:"#/properties/camera/properties/fit/required",keyword:"required",params:{missingProperty: "width"},message:"must have required property '"+"width"+"'"};
+if(data83.height === undefined){
+const err220 = {instancePath:instancePath+"/camera/fit",schemaPath:"#/properties/camera/properties/fit/required",keyword:"required",params:{missingProperty: "height"},message:"must have required property '"+"height"+"'"};
 if(vErrors === null){
 vErrors = [err220];
 }
@@ -231932,8 +231932,8 @@ vErrors.push(err220);
 }
 errors++;
 }
-if(data83.height === undefined){
-const err221 = {instancePath:instancePath+"/camera/fit",schemaPath:"#/properties/camera/properties/fit/required",keyword:"required",params:{missingProperty: "height"},message:"must have required property '"+"height"+"'"};
+if(data83.headroom === undefined){
+const err221 = {instancePath:instancePath+"/camera/fit",schemaPath:"#/properties/camera/properties/fit/required",keyword:"required",params:{missingProperty: "headroom"},message:"must have required property '"+"headroom"+"'"};
 if(vErrors === null){
 vErrors = [err221];
 }
@@ -231942,24 +231942,14 @@ vErrors.push(err221);
 }
 errors++;
 }
-if(data83.headroom === undefined){
-const err222 = {instancePath:instancePath+"/camera/fit",schemaPath:"#/properties/camera/properties/fit/required",keyword:"required",params:{missingProperty: "headroom"},message:"must have required property '"+"headroom"+"'"};
+for(const key22 in data83){
+if(!(((key22 === "width") || (key22 === "height")) || (key22 === "headroom"))){
+const err222 = {instancePath:instancePath+"/camera/fit",schemaPath:"#/properties/camera/properties/fit/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key22},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err222];
 }
 else {
 vErrors.push(err222);
-}
-errors++;
-}
-for(const key22 in data83){
-if(!(((key22 === "width") || (key22 === "height")) || (key22 === "headroom"))){
-const err223 = {instancePath:instancePath+"/camera/fit",schemaPath:"#/properties/camera/properties/fit/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key22},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err223];
-}
-else {
-vErrors.push(err223);
 }
 errors++;
 }
@@ -231980,7 +231970,17 @@ if(data83.headroom !== undefined){
 let data86 = data83.headroom;
 if((typeof data86 == "number") && (isFinite(data86))){
 if(data86 > 3 || isNaN(data86)){
-const err224 = {instancePath:instancePath+"/camera/fit/headroom",schemaPath:"#/properties/camera/properties/fit/properties/headroom/maximum",keyword:"maximum",params:{comparison: "<=", limit: 3},message:"must be <= 3"};
+const err223 = {instancePath:instancePath+"/camera/fit/headroom",schemaPath:"#/properties/camera/properties/fit/properties/headroom/maximum",keyword:"maximum",params:{comparison: "<=", limit: 3},message:"must be <= 3"};
+if(vErrors === null){
+vErrors = [err223];
+}
+else {
+vErrors.push(err223);
+}
+errors++;
+}
+if(data86 < 0 || isNaN(data86)){
+const err224 = {instancePath:instancePath+"/camera/fit/headroom",schemaPath:"#/properties/camera/properties/fit/properties/headroom/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err224];
 }
@@ -231989,8 +231989,9 @@ vErrors.push(err224);
 }
 errors++;
 }
-if(data86 < 0 || isNaN(data86)){
-const err225 = {instancePath:instancePath+"/camera/fit/headroom",schemaPath:"#/properties/camera/properties/fit/properties/headroom/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+}
+else {
+const err225 = {instancePath:instancePath+"/camera/fit/headroom",schemaPath:"#/properties/camera/properties/fit/properties/headroom/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err225];
 }
@@ -232000,8 +232001,9 @@ vErrors.push(err225);
 errors++;
 }
 }
+}
 else {
-const err226 = {instancePath:instancePath+"/camera/fit/headroom",schemaPath:"#/properties/camera/properties/fit/properties/headroom/type",keyword:"type",params:{type: "number"},message:"must be number"};
+const err226 = {instancePath:instancePath+"/camera/fit",schemaPath:"#/properties/camera/properties/fit/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err226];
 }
@@ -232011,9 +232013,10 @@ vErrors.push(err226);
 errors++;
 }
 }
-}
-else {
-const err227 = {instancePath:instancePath+"/camera/fit",schemaPath:"#/properties/camera/properties/fit/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data69.easeMs !== undefined){
+let data87 = data69.easeMs;
+if(!(((typeof data87 == "number") && (!(data87 % 1) && !isNaN(data87))) && (isFinite(data87)))){
+const err227 = {instancePath:instancePath+"/camera/easeMs",schemaPath:"#/properties/camera/properties/easeMs/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err227];
 }
@@ -232022,11 +232025,9 @@ vErrors.push(err227);
 }
 errors++;
 }
-}
-if(data69.easeMs !== undefined){
-let data87 = data69.easeMs;
-if(!(((typeof data87 == "number") && (!(data87 % 1) && !isNaN(data87))) && (isFinite(data87)))){
-const err228 = {instancePath:instancePath+"/camera/easeMs",schemaPath:"#/properties/camera/properties/easeMs/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if((typeof data87 == "number") && (isFinite(data87))){
+if(data87 > 3000 || isNaN(data87)){
+const err228 = {instancePath:instancePath+"/camera/easeMs",schemaPath:"#/properties/camera/properties/easeMs/maximum",keyword:"maximum",params:{comparison: "<=", limit: 3000},message:"must be <= 3000"};
 if(vErrors === null){
 vErrors = [err228];
 }
@@ -232035,9 +232036,8 @@ vErrors.push(err228);
 }
 errors++;
 }
-if((typeof data87 == "number") && (isFinite(data87))){
-if(data87 > 3000 || isNaN(data87)){
-const err229 = {instancePath:instancePath+"/camera/easeMs",schemaPath:"#/properties/camera/properties/easeMs/maximum",keyword:"maximum",params:{comparison: "<=", limit: 3000},message:"must be <= 3000"};
+if(data87 < 0 || isNaN(data87)){
+const err229 = {instancePath:instancePath+"/camera/easeMs",schemaPath:"#/properties/camera/properties/easeMs/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err229];
 }
@@ -232046,8 +232046,11 @@ vErrors.push(err229);
 }
 errors++;
 }
-if(data87 < 0 || isNaN(data87)){
-const err230 = {instancePath:instancePath+"/camera/easeMs",schemaPath:"#/properties/camera/properties/easeMs/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+}
+}
+}
+else {
+const err230 = {instancePath:instancePath+"/camera",schemaPath:"#/properties/camera/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err230];
 }
@@ -232057,10 +232060,11 @@ vErrors.push(err230);
 errors++;
 }
 }
-}
-}
-else {
-const err231 = {instancePath:instancePath+"/camera",schemaPath:"#/properties/camera/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data.controls !== undefined){
+let data88 = data.controls;
+if(data88 && typeof data88 == "object" && !Array.isArray(data88)){
+if(data88.turn === undefined){
+const err231 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "turn"},message:"must have required property '"+"turn"+"'"};
 if(vErrors === null){
 vErrors = [err231];
 }
@@ -232069,12 +232073,8 @@ vErrors.push(err231);
 }
 errors++;
 }
-}
-if(data.controls !== undefined){
-let data88 = data.controls;
-if(data88 && typeof data88 == "object" && !Array.isArray(data88)){
-if(data88.turn === undefined){
-const err232 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "turn"},message:"must have required property '"+"turn"+"'"};
+if(data88.tilt === undefined){
+const err232 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "tilt"},message:"must have required property '"+"tilt"+"'"};
 if(vErrors === null){
 vErrors = [err232];
 }
@@ -232083,8 +232083,8 @@ vErrors.push(err232);
 }
 errors++;
 }
-if(data88.tilt === undefined){
-const err233 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "tilt"},message:"must have required property '"+"tilt"+"'"};
+if(data88.keyTurn === undefined){
+const err233 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "keyTurn"},message:"must have required property '"+"keyTurn"+"'"};
 if(vErrors === null){
 vErrors = [err233];
 }
@@ -232093,8 +232093,8 @@ vErrors.push(err233);
 }
 errors++;
 }
-if(data88.keyTurn === undefined){
-const err234 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "keyTurn"},message:"must have required property '"+"keyTurn"+"'"};
+if(data88.keyTilt === undefined){
+const err234 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "keyTilt"},message:"must have required property '"+"keyTilt"+"'"};
 if(vErrors === null){
 vErrors = [err234];
 }
@@ -232103,8 +232103,8 @@ vErrors.push(err234);
 }
 errors++;
 }
-if(data88.keyTilt === undefined){
-const err235 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "keyTilt"},message:"must have required property '"+"keyTilt"+"'"};
+if(data88.zoomKey === undefined){
+const err235 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "zoomKey"},message:"must have required property '"+"zoomKey"+"'"};
 if(vErrors === null){
 vErrors = [err235];
 }
@@ -232113,8 +232113,8 @@ vErrors.push(err235);
 }
 errors++;
 }
-if(data88.zoomKey === undefined){
-const err236 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "zoomKey"},message:"must have required property '"+"zoomKey"+"'"};
+if(data88.zoomTool === undefined){
+const err236 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "zoomTool"},message:"must have required property '"+"zoomTool"+"'"};
 if(vErrors === null){
 vErrors = [err236];
 }
@@ -232123,8 +232123,8 @@ vErrors.push(err236);
 }
 errors++;
 }
-if(data88.zoomTool === undefined){
-const err237 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "zoomTool"},message:"must have required property '"+"zoomTool"+"'"};
+if(data88.wheel === undefined){
+const err237 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "wheel"},message:"must have required property '"+"wheel"+"'"};
 if(vErrors === null){
 vErrors = [err237];
 }
@@ -232133,8 +232133,8 @@ vErrors.push(err237);
 }
 errors++;
 }
-if(data88.wheel === undefined){
-const err238 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "wheel"},message:"must have required property '"+"wheel"+"'"};
+if(data88.wheelPinch === undefined){
+const err238 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "wheelPinch"},message:"must have required property '"+"wheelPinch"+"'"};
 if(vErrors === null){
 vErrors = [err238];
 }
@@ -232143,8 +232143,8 @@ vErrors.push(err238);
 }
 errors++;
 }
-if(data88.wheelPinch === undefined){
-const err239 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "wheelPinch"},message:"must have required property '"+"wheelPinch"+"'"};
+if(data88.pixelRatio === undefined){
+const err239 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "pixelRatio"},message:"must have required property '"+"pixelRatio"+"'"};
 if(vErrors === null){
 vErrors = [err239];
 }
@@ -232153,8 +232153,8 @@ vErrors.push(err239);
 }
 errors++;
 }
-if(data88.pixelRatio === undefined){
-const err240 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "pixelRatio"},message:"must have required property '"+"pixelRatio"+"'"};
+if(data88.wideAt === undefined){
+const err240 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "wideAt"},message:"must have required property '"+"wideAt"+"'"};
 if(vErrors === null){
 vErrors = [err240];
 }
@@ -232163,8 +232163,8 @@ vErrors.push(err240);
 }
 errors++;
 }
-if(data88.wideAt === undefined){
-const err241 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "wideAt"},message:"must have required property '"+"wideAt"+"'"};
+if(data88.nearScreen === undefined){
+const err241 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "nearScreen"},message:"must have required property '"+"nearScreen"+"'"};
 if(vErrors === null){
 vErrors = [err241];
 }
@@ -232173,8 +232173,9 @@ vErrors.push(err241);
 }
 errors++;
 }
-if(data88.nearScreen === undefined){
-const err242 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/required",keyword:"required",params:{missingProperty: "nearScreen"},message:"must have required property '"+"nearScreen"+"'"};
+for(const key23 in data88){
+if(!(func1.call(schema816.properties.controls.properties, key23))){
+const err242 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key23},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err242];
 }
@@ -232183,9 +232184,12 @@ vErrors.push(err242);
 }
 errors++;
 }
-for(const key23 in data88){
-if(!(func1.call(schema816.properties.controls.properties, key23))){
-const err243 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key23},message:"must NOT have additional properties"};
+}
+if(data88.turn !== undefined){
+let data89 = data88.turn;
+if((typeof data89 == "number") && (isFinite(data89))){
+if(data89 > 4 || isNaN(data89)){
+const err243 = {instancePath:instancePath+"/controls/turn",schemaPath:"#/properties/controls/properties/turn/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"};
 if(vErrors === null){
 vErrors = [err243];
 }
@@ -232194,12 +232198,8 @@ vErrors.push(err243);
 }
 errors++;
 }
-}
-if(data88.turn !== undefined){
-let data89 = data88.turn;
-if((typeof data89 == "number") && (isFinite(data89))){
-if(data89 > 4 || isNaN(data89)){
-const err244 = {instancePath:instancePath+"/controls/turn",schemaPath:"#/properties/controls/properties/turn/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"};
+if(data89 <= 0 || isNaN(data89)){
+const err244 = {instancePath:instancePath+"/controls/turn",schemaPath:"#/properties/controls/properties/turn/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
 if(vErrors === null){
 vErrors = [err244];
 }
@@ -232208,8 +232208,9 @@ vErrors.push(err244);
 }
 errors++;
 }
-if(data89 <= 0 || isNaN(data89)){
-const err245 = {instancePath:instancePath+"/controls/turn",schemaPath:"#/properties/controls/properties/turn/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
+}
+else {
+const err245 = {instancePath:instancePath+"/controls/turn",schemaPath:"#/properties/controls/properties/turn/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err245];
 }
@@ -232219,8 +232220,11 @@ vErrors.push(err245);
 errors++;
 }
 }
-else {
-const err246 = {instancePath:instancePath+"/controls/turn",schemaPath:"#/properties/controls/properties/turn/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data88.tilt !== undefined){
+let data90 = data88.tilt;
+if((typeof data90 == "number") && (isFinite(data90))){
+if(data90 > 4 || isNaN(data90)){
+const err246 = {instancePath:instancePath+"/controls/tilt",schemaPath:"#/properties/controls/properties/tilt/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"};
 if(vErrors === null){
 vErrors = [err246];
 }
@@ -232229,12 +232233,8 @@ vErrors.push(err246);
 }
 errors++;
 }
-}
-if(data88.tilt !== undefined){
-let data90 = data88.tilt;
-if((typeof data90 == "number") && (isFinite(data90))){
-if(data90 > 4 || isNaN(data90)){
-const err247 = {instancePath:instancePath+"/controls/tilt",schemaPath:"#/properties/controls/properties/tilt/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"};
+if(data90 <= 0 || isNaN(data90)){
+const err247 = {instancePath:instancePath+"/controls/tilt",schemaPath:"#/properties/controls/properties/tilt/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
 if(vErrors === null){
 vErrors = [err247];
 }
@@ -232243,8 +232243,9 @@ vErrors.push(err247);
 }
 errors++;
 }
-if(data90 <= 0 || isNaN(data90)){
-const err248 = {instancePath:instancePath+"/controls/tilt",schemaPath:"#/properties/controls/properties/tilt/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
+}
+else {
+const err248 = {instancePath:instancePath+"/controls/tilt",schemaPath:"#/properties/controls/properties/tilt/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err248];
 }
@@ -232254,8 +232255,11 @@ vErrors.push(err248);
 errors++;
 }
 }
-else {
-const err249 = {instancePath:instancePath+"/controls/tilt",schemaPath:"#/properties/controls/properties/tilt/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data88.keyTurn !== undefined){
+let data91 = data88.keyTurn;
+if((typeof data91 == "number") && (isFinite(data91))){
+if(data91 > 90 || isNaN(data91)){
+const err249 = {instancePath:instancePath+"/controls/keyTurn",schemaPath:"#/properties/controls/properties/keyTurn/maximum",keyword:"maximum",params:{comparison: "<=", limit: 90},message:"must be <= 90"};
 if(vErrors === null){
 vErrors = [err249];
 }
@@ -232264,12 +232268,8 @@ vErrors.push(err249);
 }
 errors++;
 }
-}
-if(data88.keyTurn !== undefined){
-let data91 = data88.keyTurn;
-if((typeof data91 == "number") && (isFinite(data91))){
-if(data91 > 90 || isNaN(data91)){
-const err250 = {instancePath:instancePath+"/controls/keyTurn",schemaPath:"#/properties/controls/properties/keyTurn/maximum",keyword:"maximum",params:{comparison: "<=", limit: 90},message:"must be <= 90"};
+if(data91 <= 0 || isNaN(data91)){
+const err250 = {instancePath:instancePath+"/controls/keyTurn",schemaPath:"#/properties/controls/properties/keyTurn/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
 if(vErrors === null){
 vErrors = [err250];
 }
@@ -232278,8 +232278,9 @@ vErrors.push(err250);
 }
 errors++;
 }
-if(data91 <= 0 || isNaN(data91)){
-const err251 = {instancePath:instancePath+"/controls/keyTurn",schemaPath:"#/properties/controls/properties/keyTurn/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
+}
+else {
+const err251 = {instancePath:instancePath+"/controls/keyTurn",schemaPath:"#/properties/controls/properties/keyTurn/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err251];
 }
@@ -232289,8 +232290,11 @@ vErrors.push(err251);
 errors++;
 }
 }
-else {
-const err252 = {instancePath:instancePath+"/controls/keyTurn",schemaPath:"#/properties/controls/properties/keyTurn/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data88.keyTilt !== undefined){
+let data92 = data88.keyTilt;
+if((typeof data92 == "number") && (isFinite(data92))){
+if(data92 > 45 || isNaN(data92)){
+const err252 = {instancePath:instancePath+"/controls/keyTilt",schemaPath:"#/properties/controls/properties/keyTilt/maximum",keyword:"maximum",params:{comparison: "<=", limit: 45},message:"must be <= 45"};
 if(vErrors === null){
 vErrors = [err252];
 }
@@ -232299,12 +232303,8 @@ vErrors.push(err252);
 }
 errors++;
 }
-}
-if(data88.keyTilt !== undefined){
-let data92 = data88.keyTilt;
-if((typeof data92 == "number") && (isFinite(data92))){
-if(data92 > 45 || isNaN(data92)){
-const err253 = {instancePath:instancePath+"/controls/keyTilt",schemaPath:"#/properties/controls/properties/keyTilt/maximum",keyword:"maximum",params:{comparison: "<=", limit: 45},message:"must be <= 45"};
+if(data92 <= 0 || isNaN(data92)){
+const err253 = {instancePath:instancePath+"/controls/keyTilt",schemaPath:"#/properties/controls/properties/keyTilt/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
 if(vErrors === null){
 vErrors = [err253];
 }
@@ -232313,8 +232313,9 @@ vErrors.push(err253);
 }
 errors++;
 }
-if(data92 <= 0 || isNaN(data92)){
-const err254 = {instancePath:instancePath+"/controls/keyTilt",schemaPath:"#/properties/controls/properties/keyTilt/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
+}
+else {
+const err254 = {instancePath:instancePath+"/controls/keyTilt",schemaPath:"#/properties/controls/properties/keyTilt/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err254];
 }
@@ -232324,8 +232325,11 @@ vErrors.push(err254);
 errors++;
 }
 }
-else {
-const err255 = {instancePath:instancePath+"/controls/keyTilt",schemaPath:"#/properties/controls/properties/keyTilt/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data88.zoomKey !== undefined){
+let data93 = data88.zoomKey;
+if((typeof data93 == "number") && (isFinite(data93))){
+if(data93 > 4 || isNaN(data93)){
+const err255 = {instancePath:instancePath+"/controls/zoomKey",schemaPath:"#/properties/controls/properties/zoomKey/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"};
 if(vErrors === null){
 vErrors = [err255];
 }
@@ -232334,12 +232338,8 @@ vErrors.push(err255);
 }
 errors++;
 }
-}
-if(data88.zoomKey !== undefined){
-let data93 = data88.zoomKey;
-if((typeof data93 == "number") && (isFinite(data93))){
-if(data93 > 4 || isNaN(data93)){
-const err256 = {instancePath:instancePath+"/controls/zoomKey",schemaPath:"#/properties/controls/properties/zoomKey/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"};
+if(data93 < 1.01 || isNaN(data93)){
+const err256 = {instancePath:instancePath+"/controls/zoomKey",schemaPath:"#/properties/controls/properties/zoomKey/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1.01},message:"must be >= 1.01"};
 if(vErrors === null){
 vErrors = [err256];
 }
@@ -232348,8 +232348,9 @@ vErrors.push(err256);
 }
 errors++;
 }
-if(data93 < 1.01 || isNaN(data93)){
-const err257 = {instancePath:instancePath+"/controls/zoomKey",schemaPath:"#/properties/controls/properties/zoomKey/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1.01},message:"must be >= 1.01"};
+}
+else {
+const err257 = {instancePath:instancePath+"/controls/zoomKey",schemaPath:"#/properties/controls/properties/zoomKey/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err257];
 }
@@ -232359,8 +232360,11 @@ vErrors.push(err257);
 errors++;
 }
 }
-else {
-const err258 = {instancePath:instancePath+"/controls/zoomKey",schemaPath:"#/properties/controls/properties/zoomKey/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data88.zoomTool !== undefined){
+let data94 = data88.zoomTool;
+if((typeof data94 == "number") && (isFinite(data94))){
+if(data94 > 4 || isNaN(data94)){
+const err258 = {instancePath:instancePath+"/controls/zoomTool",schemaPath:"#/properties/controls/properties/zoomTool/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"};
 if(vErrors === null){
 vErrors = [err258];
 }
@@ -232369,12 +232373,8 @@ vErrors.push(err258);
 }
 errors++;
 }
-}
-if(data88.zoomTool !== undefined){
-let data94 = data88.zoomTool;
-if((typeof data94 == "number") && (isFinite(data94))){
-if(data94 > 4 || isNaN(data94)){
-const err259 = {instancePath:instancePath+"/controls/zoomTool",schemaPath:"#/properties/controls/properties/zoomTool/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"};
+if(data94 < 1.01 || isNaN(data94)){
+const err259 = {instancePath:instancePath+"/controls/zoomTool",schemaPath:"#/properties/controls/properties/zoomTool/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1.01},message:"must be >= 1.01"};
 if(vErrors === null){
 vErrors = [err259];
 }
@@ -232383,8 +232383,9 @@ vErrors.push(err259);
 }
 errors++;
 }
-if(data94 < 1.01 || isNaN(data94)){
-const err260 = {instancePath:instancePath+"/controls/zoomTool",schemaPath:"#/properties/controls/properties/zoomTool/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1.01},message:"must be >= 1.01"};
+}
+else {
+const err260 = {instancePath:instancePath+"/controls/zoomTool",schemaPath:"#/properties/controls/properties/zoomTool/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err260];
 }
@@ -232394,8 +232395,11 @@ vErrors.push(err260);
 errors++;
 }
 }
-else {
-const err261 = {instancePath:instancePath+"/controls/zoomTool",schemaPath:"#/properties/controls/properties/zoomTool/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data88.wheel !== undefined){
+let data95 = data88.wheel;
+if((typeof data95 == "number") && (isFinite(data95))){
+if(data95 > 0.1 || isNaN(data95)){
+const err261 = {instancePath:instancePath+"/controls/wheel",schemaPath:"#/properties/controls/properties/wheel/maximum",keyword:"maximum",params:{comparison: "<=", limit: 0.1},message:"must be <= 0.1"};
 if(vErrors === null){
 vErrors = [err261];
 }
@@ -232404,12 +232408,8 @@ vErrors.push(err261);
 }
 errors++;
 }
-}
-if(data88.wheel !== undefined){
-let data95 = data88.wheel;
-if((typeof data95 == "number") && (isFinite(data95))){
-if(data95 > 0.1 || isNaN(data95)){
-const err262 = {instancePath:instancePath+"/controls/wheel",schemaPath:"#/properties/controls/properties/wheel/maximum",keyword:"maximum",params:{comparison: "<=", limit: 0.1},message:"must be <= 0.1"};
+if(data95 <= 0 || isNaN(data95)){
+const err262 = {instancePath:instancePath+"/controls/wheel",schemaPath:"#/properties/controls/properties/wheel/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
 if(vErrors === null){
 vErrors = [err262];
 }
@@ -232418,8 +232418,9 @@ vErrors.push(err262);
 }
 errors++;
 }
-if(data95 <= 0 || isNaN(data95)){
-const err263 = {instancePath:instancePath+"/controls/wheel",schemaPath:"#/properties/controls/properties/wheel/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
+}
+else {
+const err263 = {instancePath:instancePath+"/controls/wheel",schemaPath:"#/properties/controls/properties/wheel/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err263];
 }
@@ -232429,8 +232430,11 @@ vErrors.push(err263);
 errors++;
 }
 }
-else {
-const err264 = {instancePath:instancePath+"/controls/wheel",schemaPath:"#/properties/controls/properties/wheel/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data88.wheelPinch !== undefined){
+let data96 = data88.wheelPinch;
+if((typeof data96 == "number") && (isFinite(data96))){
+if(data96 > 0.1 || isNaN(data96)){
+const err264 = {instancePath:instancePath+"/controls/wheelPinch",schemaPath:"#/properties/controls/properties/wheelPinch/maximum",keyword:"maximum",params:{comparison: "<=", limit: 0.1},message:"must be <= 0.1"};
 if(vErrors === null){
 vErrors = [err264];
 }
@@ -232439,12 +232443,8 @@ vErrors.push(err264);
 }
 errors++;
 }
-}
-if(data88.wheelPinch !== undefined){
-let data96 = data88.wheelPinch;
-if((typeof data96 == "number") && (isFinite(data96))){
-if(data96 > 0.1 || isNaN(data96)){
-const err265 = {instancePath:instancePath+"/controls/wheelPinch",schemaPath:"#/properties/controls/properties/wheelPinch/maximum",keyword:"maximum",params:{comparison: "<=", limit: 0.1},message:"must be <= 0.1"};
+if(data96 <= 0 || isNaN(data96)){
+const err265 = {instancePath:instancePath+"/controls/wheelPinch",schemaPath:"#/properties/controls/properties/wheelPinch/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
 if(vErrors === null){
 vErrors = [err265];
 }
@@ -232453,8 +232453,9 @@ vErrors.push(err265);
 }
 errors++;
 }
-if(data96 <= 0 || isNaN(data96)){
-const err266 = {instancePath:instancePath+"/controls/wheelPinch",schemaPath:"#/properties/controls/properties/wheelPinch/exclusiveMinimum",keyword:"exclusiveMinimum",params:{comparison: ">", limit: 0},message:"must be > 0"};
+}
+else {
+const err266 = {instancePath:instancePath+"/controls/wheelPinch",schemaPath:"#/properties/controls/properties/wheelPinch/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err266];
 }
@@ -232464,8 +232465,11 @@ vErrors.push(err266);
 errors++;
 }
 }
-else {
-const err267 = {instancePath:instancePath+"/controls/wheelPinch",schemaPath:"#/properties/controls/properties/wheelPinch/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data88.pixelRatio !== undefined){
+let data97 = data88.pixelRatio;
+if(data97 && typeof data97 == "object" && !Array.isArray(data97)){
+if(data97.webgl === undefined){
+const err267 = {instancePath:instancePath+"/controls/pixelRatio",schemaPath:"#/properties/controls/properties/pixelRatio/required",keyword:"required",params:{missingProperty: "webgl"},message:"must have required property '"+"webgl"+"'"};
 if(vErrors === null){
 vErrors = [err267];
 }
@@ -232474,12 +232478,8 @@ vErrors.push(err267);
 }
 errors++;
 }
-}
-if(data88.pixelRatio !== undefined){
-let data97 = data88.pixelRatio;
-if(data97 && typeof data97 == "object" && !Array.isArray(data97)){
-if(data97.webgl === undefined){
-const err268 = {instancePath:instancePath+"/controls/pixelRatio",schemaPath:"#/properties/controls/properties/pixelRatio/required",keyword:"required",params:{missingProperty: "webgl"},message:"must have required property '"+"webgl"+"'"};
+if(data97.software === undefined){
+const err268 = {instancePath:instancePath+"/controls/pixelRatio",schemaPath:"#/properties/controls/properties/pixelRatio/required",keyword:"required",params:{missingProperty: "software"},message:"must have required property '"+"software"+"'"};
 if(vErrors === null){
 vErrors = [err268];
 }
@@ -232488,8 +232488,9 @@ vErrors.push(err268);
 }
 errors++;
 }
-if(data97.software === undefined){
-const err269 = {instancePath:instancePath+"/controls/pixelRatio",schemaPath:"#/properties/controls/properties/pixelRatio/required",keyword:"required",params:{missingProperty: "software"},message:"must have required property '"+"software"+"'"};
+for(const key24 in data97){
+if(!((key24 === "webgl") || (key24 === "software"))){
+const err269 = {instancePath:instancePath+"/controls/pixelRatio",schemaPath:"#/properties/controls/properties/pixelRatio/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key24},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err269];
 }
@@ -232498,9 +232499,12 @@ vErrors.push(err269);
 }
 errors++;
 }
-for(const key24 in data97){
-if(!((key24 === "webgl") || (key24 === "software"))){
-const err270 = {instancePath:instancePath+"/controls/pixelRatio",schemaPath:"#/properties/controls/properties/pixelRatio/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key24},message:"must NOT have additional properties"};
+}
+if(data97.webgl !== undefined){
+let data98 = data97.webgl;
+if((typeof data98 == "number") && (isFinite(data98))){
+if(data98 > 4 || isNaN(data98)){
+const err270 = {instancePath:instancePath+"/controls/pixelRatio/webgl",schemaPath:"#/properties/controls/properties/pixelRatio/properties/webgl/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"};
 if(vErrors === null){
 vErrors = [err270];
 }
@@ -232509,12 +232513,8 @@ vErrors.push(err270);
 }
 errors++;
 }
-}
-if(data97.webgl !== undefined){
-let data98 = data97.webgl;
-if((typeof data98 == "number") && (isFinite(data98))){
-if(data98 > 4 || isNaN(data98)){
-const err271 = {instancePath:instancePath+"/controls/pixelRatio/webgl",schemaPath:"#/properties/controls/properties/pixelRatio/properties/webgl/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"};
+if(data98 < 1 || isNaN(data98)){
+const err271 = {instancePath:instancePath+"/controls/pixelRatio/webgl",schemaPath:"#/properties/controls/properties/pixelRatio/properties/webgl/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
 if(vErrors === null){
 vErrors = [err271];
 }
@@ -232523,8 +232523,9 @@ vErrors.push(err271);
 }
 errors++;
 }
-if(data98 < 1 || isNaN(data98)){
-const err272 = {instancePath:instancePath+"/controls/pixelRatio/webgl",schemaPath:"#/properties/controls/properties/pixelRatio/properties/webgl/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+}
+else {
+const err272 = {instancePath:instancePath+"/controls/pixelRatio/webgl",schemaPath:"#/properties/controls/properties/pixelRatio/properties/webgl/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err272];
 }
@@ -232534,8 +232535,11 @@ vErrors.push(err272);
 errors++;
 }
 }
-else {
-const err273 = {instancePath:instancePath+"/controls/pixelRatio/webgl",schemaPath:"#/properties/controls/properties/pixelRatio/properties/webgl/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(data97.software !== undefined){
+let data99 = data97.software;
+if((typeof data99 == "number") && (isFinite(data99))){
+if(data99 > 4 || isNaN(data99)){
+const err273 = {instancePath:instancePath+"/controls/pixelRatio/software",schemaPath:"#/properties/controls/properties/pixelRatio/properties/software/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"};
 if(vErrors === null){
 vErrors = [err273];
 }
@@ -232544,12 +232548,8 @@ vErrors.push(err273);
 }
 errors++;
 }
-}
-if(data97.software !== undefined){
-let data99 = data97.software;
-if((typeof data99 == "number") && (isFinite(data99))){
-if(data99 > 4 || isNaN(data99)){
-const err274 = {instancePath:instancePath+"/controls/pixelRatio/software",schemaPath:"#/properties/controls/properties/pixelRatio/properties/software/maximum",keyword:"maximum",params:{comparison: "<=", limit: 4},message:"must be <= 4"};
+if(data99 < 1 || isNaN(data99)){
+const err274 = {instancePath:instancePath+"/controls/pixelRatio/software",schemaPath:"#/properties/controls/properties/pixelRatio/properties/software/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
 if(vErrors === null){
 vErrors = [err274];
 }
@@ -232558,8 +232558,9 @@ vErrors.push(err274);
 }
 errors++;
 }
-if(data99 < 1 || isNaN(data99)){
-const err275 = {instancePath:instancePath+"/controls/pixelRatio/software",schemaPath:"#/properties/controls/properties/pixelRatio/properties/software/minimum",keyword:"minimum",params:{comparison: ">=", limit: 1},message:"must be >= 1"};
+}
+else {
+const err275 = {instancePath:instancePath+"/controls/pixelRatio/software",schemaPath:"#/properties/controls/properties/pixelRatio/properties/software/type",keyword:"type",params:{type: "number"},message:"must be number"};
 if(vErrors === null){
 vErrors = [err275];
 }
@@ -232569,8 +232570,9 @@ vErrors.push(err275);
 errors++;
 }
 }
+}
 else {
-const err276 = {instancePath:instancePath+"/controls/pixelRatio/software",schemaPath:"#/properties/controls/properties/pixelRatio/properties/software/type",keyword:"type",params:{type: "number"},message:"must be number"};
+const err276 = {instancePath:instancePath+"/controls/pixelRatio",schemaPath:"#/properties/controls/properties/pixelRatio/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err276];
 }
@@ -232580,9 +232582,10 @@ vErrors.push(err276);
 errors++;
 }
 }
-}
-else {
-const err277 = {instancePath:instancePath+"/controls/pixelRatio",schemaPath:"#/properties/controls/properties/pixelRatio/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data88.wideAt !== undefined){
+let data100 = data88.wideAt;
+if(!(((typeof data100 == "number") && (!(data100 % 1) && !isNaN(data100))) && (isFinite(data100)))){
+const err277 = {instancePath:instancePath+"/controls/wideAt",schemaPath:"#/properties/controls/properties/wideAt/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err277];
 }
@@ -232591,11 +232594,9 @@ vErrors.push(err277);
 }
 errors++;
 }
-}
-if(data88.wideAt !== undefined){
-let data100 = data88.wideAt;
-if(!(((typeof data100 == "number") && (!(data100 % 1) && !isNaN(data100))) && (isFinite(data100)))){
-const err278 = {instancePath:instancePath+"/controls/wideAt",schemaPath:"#/properties/controls/properties/wideAt/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if((typeof data100 == "number") && (isFinite(data100))){
+if(data100 > 3000 || isNaN(data100)){
+const err278 = {instancePath:instancePath+"/controls/wideAt",schemaPath:"#/properties/controls/properties/wideAt/maximum",keyword:"maximum",params:{comparison: "<=", limit: 3000},message:"must be <= 3000"};
 if(vErrors === null){
 vErrors = [err278];
 }
@@ -232604,9 +232605,8 @@ vErrors.push(err278);
 }
 errors++;
 }
-if((typeof data100 == "number") && (isFinite(data100))){
-if(data100 > 3000 || isNaN(data100)){
-const err279 = {instancePath:instancePath+"/controls/wideAt",schemaPath:"#/properties/controls/properties/wideAt/maximum",keyword:"maximum",params:{comparison: "<=", limit: 3000},message:"must be <= 3000"};
+if(data100 < 600 || isNaN(data100)){
+const err279 = {instancePath:instancePath+"/controls/wideAt",schemaPath:"#/properties/controls/properties/wideAt/minimum",keyword:"minimum",params:{comparison: ">=", limit: 600},message:"must be >= 600"};
 if(vErrors === null){
 vErrors = [err279];
 }
@@ -232615,8 +232615,12 @@ vErrors.push(err279);
 }
 errors++;
 }
-if(data100 < 600 || isNaN(data100)){
-const err280 = {instancePath:instancePath+"/controls/wideAt",schemaPath:"#/properties/controls/properties/wideAt/minimum",keyword:"minimum",params:{comparison: ">=", limit: 600},message:"must be >= 600"};
+}
+}
+if(data88.nearScreen !== undefined){
+let data101 = data88.nearScreen;
+if(!(((typeof data101 == "number") && (!(data101 % 1) && !isNaN(data101))) && (isFinite(data101)))){
+const err280 = {instancePath:instancePath+"/controls/nearScreen",schemaPath:"#/properties/controls/properties/nearScreen/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
 if(vErrors === null){
 vErrors = [err280];
 }
@@ -232625,12 +232629,9 @@ vErrors.push(err280);
 }
 errors++;
 }
-}
-}
-if(data88.nearScreen !== undefined){
-let data101 = data88.nearScreen;
-if(!(((typeof data101 == "number") && (!(data101 % 1) && !isNaN(data101))) && (isFinite(data101)))){
-const err281 = {instancePath:instancePath+"/controls/nearScreen",schemaPath:"#/properties/controls/properties/nearScreen/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if((typeof data101 == "number") && (isFinite(data101))){
+if(data101 > 2000 || isNaN(data101)){
+const err281 = {instancePath:instancePath+"/controls/nearScreen",schemaPath:"#/properties/controls/properties/nearScreen/maximum",keyword:"maximum",params:{comparison: "<=", limit: 2000},message:"must be <= 2000"};
 if(vErrors === null){
 vErrors = [err281];
 }
@@ -232639,9 +232640,8 @@ vErrors.push(err281);
 }
 errors++;
 }
-if((typeof data101 == "number") && (isFinite(data101))){
-if(data101 > 2000 || isNaN(data101)){
-const err282 = {instancePath:instancePath+"/controls/nearScreen",schemaPath:"#/properties/controls/properties/nearScreen/maximum",keyword:"maximum",params:{comparison: "<=", limit: 2000},message:"must be <= 2000"};
+if(data101 < 0 || isNaN(data101)){
+const err282 = {instancePath:instancePath+"/controls/nearScreen",schemaPath:"#/properties/controls/properties/nearScreen/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
 if(vErrors === null){
 vErrors = [err282];
 }
@@ -232650,8 +232650,11 @@ vErrors.push(err282);
 }
 errors++;
 }
-if(data101 < 0 || isNaN(data101)){
-const err283 = {instancePath:instancePath+"/controls/nearScreen",schemaPath:"#/properties/controls/properties/nearScreen/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+}
+}
+}
+else {
+const err283 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err283];
 }
@@ -232661,10 +232664,11 @@ vErrors.push(err283);
 errors++;
 }
 }
-}
-}
-else {
-const err284 = {instancePath:instancePath+"/controls",schemaPath:"#/properties/controls/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(data.triggers !== undefined){
+let data102 = data.triggers;
+if(data102 && typeof data102 == "object" && !Array.isArray(data102)){
+if(data102.arrive === undefined){
+const err284 = {instancePath:instancePath+"/triggers",schemaPath:"#/properties/triggers/required",keyword:"required",params:{missingProperty: "arrive"},message:"must have required property '"+"arrive"+"'"};
 if(vErrors === null){
 vErrors = [err284];
 }
@@ -232673,12 +232677,8 @@ vErrors.push(err284);
 }
 errors++;
 }
-}
-if(data.triggers !== undefined){
-let data102 = data.triggers;
-if(data102 && typeof data102 == "object" && !Array.isArray(data102)){
-if(data102.arrive === undefined){
-const err285 = {instancePath:instancePath+"/triggers",schemaPath:"#/properties/triggers/required",keyword:"required",params:{missingProperty: "arrive"},message:"must have required property '"+"arrive"+"'"};
+if(data102.select === undefined){
+const err285 = {instancePath:instancePath+"/triggers",schemaPath:"#/properties/triggers/required",keyword:"required",params:{missingProperty: "select"},message:"must have required property '"+"select"+"'"};
 if(vErrors === null){
 vErrors = [err285];
 }
@@ -232687,24 +232687,14 @@ vErrors.push(err285);
 }
 errors++;
 }
-if(data102.select === undefined){
-const err286 = {instancePath:instancePath+"/triggers",schemaPath:"#/properties/triggers/required",keyword:"required",params:{missingProperty: "select"},message:"must have required property '"+"select"+"'"};
+for(const key25 in data102){
+if(!((key25 === "arrive") || (key25 === "select"))){
+const err286 = {instancePath:instancePath+"/triggers",schemaPath:"#/properties/triggers/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key25},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err286];
 }
 else {
 vErrors.push(err286);
-}
-errors++;
-}
-for(const key25 in data102){
-if(!((key25 === "arrive") || (key25 === "select"))){
-const err287 = {instancePath:instancePath+"/triggers",schemaPath:"#/properties/triggers/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key25},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err287];
-}
-else {
-vErrors.push(err287);
 }
 errors++;
 }
@@ -232723,141 +232713,24 @@ errors = vErrors.length;
 }
 }
 else {
-const err288 = {instancePath:instancePath+"/triggers",schemaPath:"#/properties/triggers/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err287 = {instancePath:instancePath+"/triggers",schemaPath:"#/properties/triggers/type",keyword:"type",params:{type: "object"},message:"must be object"};
+if(vErrors === null){
+vErrors = [err287];
+}
+else {
+vErrors.push(err287);
+}
+errors++;
+}
+}
+}
+else {
+const err288 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
 vErrors = [err288];
 }
 else {
 vErrors.push(err288);
-}
-errors++;
-}
-}
-if(data.budgets !== undefined){
-let data105 = data.budgets;
-if(data105 && typeof data105 == "object" && !Array.isArray(data105)){
-if(data105.viewData === undefined){
-const err289 = {instancePath:instancePath+"/budgets",schemaPath:"#/properties/budgets/required",keyword:"required",params:{missingProperty: "viewData"},message:"must have required property '"+"viewData"+"'"};
-if(vErrors === null){
-vErrors = [err289];
-}
-else {
-vErrors.push(err289);
-}
-errors++;
-}
-if(data105.layer === undefined){
-const err290 = {instancePath:instancePath+"/budgets",schemaPath:"#/properties/budgets/required",keyword:"required",params:{missingProperty: "layer"},message:"must have required property '"+"layer"+"'"};
-if(vErrors === null){
-vErrors = [err290];
-}
-else {
-vErrors.push(err290);
-}
-errors++;
-}
-for(const key26 in data105){
-if(!((key26 === "viewData") || (key26 === "layer"))){
-const err291 = {instancePath:instancePath+"/budgets",schemaPath:"#/properties/budgets/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key26},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err291];
-}
-else {
-vErrors.push(err291);
-}
-errors++;
-}
-}
-if(data105.viewData !== undefined){
-let data106 = data105.viewData;
-if(!(((typeof data106 == "number") && (!(data106 % 1) && !isNaN(data106))) && (isFinite(data106)))){
-const err292 = {instancePath:instancePath+"/budgets/viewData",schemaPath:"#/properties/budgets/properties/viewData/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
-if(vErrors === null){
-vErrors = [err292];
-}
-else {
-vErrors.push(err292);
-}
-errors++;
-}
-if((typeof data106 == "number") && (isFinite(data106))){
-if(data106 > 8192 || isNaN(data106)){
-const err293 = {instancePath:instancePath+"/budgets/viewData",schemaPath:"#/properties/budgets/properties/viewData/maximum",keyword:"maximum",params:{comparison: "<=", limit: 8192},message:"must be <= 8192"};
-if(vErrors === null){
-vErrors = [err293];
-}
-else {
-vErrors.push(err293);
-}
-errors++;
-}
-if(data106 < 512 || isNaN(data106)){
-const err294 = {instancePath:instancePath+"/budgets/viewData",schemaPath:"#/properties/budgets/properties/viewData/minimum",keyword:"minimum",params:{comparison: ">=", limit: 512},message:"must be >= 512"};
-if(vErrors === null){
-vErrors = [err294];
-}
-else {
-vErrors.push(err294);
-}
-errors++;
-}
-}
-}
-if(data105.layer !== undefined){
-let data107 = data105.layer;
-if(!(((typeof data107 == "number") && (!(data107 % 1) && !isNaN(data107))) && (isFinite(data107)))){
-const err295 = {instancePath:instancePath+"/budgets/layer",schemaPath:"#/properties/budgets/properties/layer/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
-if(vErrors === null){
-vErrors = [err295];
-}
-else {
-vErrors.push(err295);
-}
-errors++;
-}
-if((typeof data107 == "number") && (isFinite(data107))){
-if(data107 > 262144 || isNaN(data107)){
-const err296 = {instancePath:instancePath+"/budgets/layer",schemaPath:"#/properties/budgets/properties/layer/maximum",keyword:"maximum",params:{comparison: "<=", limit: 262144},message:"must be <= 262144"};
-if(vErrors === null){
-vErrors = [err296];
-}
-else {
-vErrors.push(err296);
-}
-errors++;
-}
-if(data107 < 32768 || isNaN(data107)){
-const err297 = {instancePath:instancePath+"/budgets/layer",schemaPath:"#/properties/budgets/properties/layer/minimum",keyword:"minimum",params:{comparison: ">=", limit: 32768},message:"must be >= 32768"};
-if(vErrors === null){
-vErrors = [err297];
-}
-else {
-vErrors.push(err297);
-}
-errors++;
-}
-}
-}
-}
-else {
-const err298 = {instancePath:instancePath+"/budgets",schemaPath:"#/properties/budgets/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err298];
-}
-else {
-vErrors.push(err298);
-}
-errors++;
-}
-}
-}
-else {
-const err299 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
-if(vErrors === null){
-vErrors = [err299];
-}
-else {
-vErrors.push(err299);
 }
 errors++;
 }
@@ -262585,7 +262458,7 @@ export const dataContracts = Object.freeze({
   "src/policy/learning-scene-roles.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/learning-scene-roles/v1.json", validate: contract75 })]),
   "src/policy/learning-scene-world-questions.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/learning-scene-world-questions/v1.json", validate: contract76 })]),
   "src/policy/learning-source.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/learning-source/v2.json", validate: contract77 })]),
-  "src/policy/learning-spatial.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/learning-spatial/v3.json", validate: contract78 })]),
+  "src/policy/learning-spatial.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/learning-spatial/v4.json", validate: contract78 })]),
   "src/policy/learning-world-noise.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json", validate: contract79 })]),
   "src/policy/learning-world-stage.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/learning-world-stage/v1.json", validate: contract80 })]),
   "src/policy/scene-figure.json": Object.freeze([Object.freeze({ schema: "https://www.sidefx.io/contracts/policy/scene-figure/v1.json", validate: contract81 })]),

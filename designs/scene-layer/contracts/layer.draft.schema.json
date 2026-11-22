@@ -484,9 +484,20 @@
         "gap",
         "fill",
         "pad",
-        "softwareGrid"
+        "softwareGrid",
+        "code"
       ],
       "properties": {
+        "code": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["font", "gap"],
+          "properties": {
+            "font": { "type": "string", "minLength": 1, "maxLength": 200, "description": "The fixed-width font stack a print marked code is set in (a CSS font family list)." },
+            "gap": { "type": "number", "minimum": 0, "maximum": 1, "description": "The space under a code line before the next, as a part of that line's height, so a screen of many lines keeps its lines close." }
+          },
+          "description": "How a print marked code prints (scene contract print.font): source, a diff, a query or a log on a screen."
+        },
         "pixelsPerUnit": {
           "type": "integer",
           "minimum": 8,

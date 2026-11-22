@@ -244,6 +244,10 @@
           "route": {
             "$ref": "#/$defs/route",
             "description": "Which way its arrow and its dots go. Absent: the scene's arrows, else the layer's."
+          },
+          "tone": {
+            "$ref": "objects#/$defs/partColor",
+            "description": "The color its arrow and its dots take, so what a path means reads alike wherever it runs: one caller's blue and a competing caller's violet, a transaction's amber, a demonstrated violation's red. Absent: the spatial policy's edge and dot colors."
           }
         }
       },
@@ -691,6 +695,10 @@
           "minimum": 0,
           "maximum": 0.9,
           "description": "A part of the face's width the block leaves empty: on its start side when it stands at the end, on its end side when it stands at the start. Absent: 0."
+        },
+        "font": {
+          "const": "code",
+          "description": "The lines print in the layer's code type (data/layer.json print.code), as source, a diff, a query or a log reads on a screen: fixed-width, each line starting where the block starts, every line drawn at one scale when one is too wide, and the space between two lines a share of their height. Absent: the page's type, each line centered in the block."
         },
         "lines": {
           "type": "array",

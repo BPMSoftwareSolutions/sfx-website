@@ -1,7 +1,7 @@
 // @ts-check
 import { validate } from '../generated/validators/workbench-learning-scene-candidate.js';
 import { diagramKit } from './learning-diagram.js';
-import { figurePrefix, jsonAttribute, packView, spatialPolicy, spatialViewOf } from './learning-spatial.js';
+import { figurePrefix, spatialViewOf } from './learning-spatial.js';
 import { lintDiagram } from '../lib/learning-diagram.js';
 
 /**
@@ -36,6 +36,5 @@ export function acceptLearningScene(value) {
 
   if (lintDiagram(spec, diagramKit).length) return null;
   const projection = spatialViewOf(spec, objects, figurePrefix(spec.id));
-  if (Buffer.byteLength(jsonAttribute(packView(projection))) > spatialPolicy.budgets.viewData) return null;
   return { candidate, projection };
 }

@@ -264,7 +264,8 @@
     "gap": 0.05,
     "fill": 0.8,
     "pad": 0.04,
-    "softwareGrid": { "tolerancePixels": 3, "maxCellsPerSide": 8 }
+    "softwareGrid": { "tolerancePixels": 3, "maxCellsPerSide": 8 },
+    "code": { "font": "ui-monospace, 'Cascadia Mono', 'Cascadia Code', Consolas, 'SFMono-Regular', Menlo, monospace", "gap": 0.2 }
   },
   "words": {
     "title": "The scene layer",

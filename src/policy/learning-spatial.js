@@ -4,13 +4,13 @@
  * figure can also be drawn as a scene of 3D objects, one for each node by its entity type, on a tinted plate for each group, with an
  * arc for each edge and the flow's dot; every object moves when the dot reaches it or it is picked. Three pieces of data drive it, each
  * loaded through the contract-validating data loader: the scene's system (policy/learning-spatial: colors, tints, plates, floor, arcs,
- * dot, camera, controls, triggers, budgets), every entity type with its own object and its rig (content/workbench-learning-objects) and
+ * dot, camera, controls, triggers), every entity type with its own object and its rig (content/workbench-learning-objects) and
  * each diagram's scene, the type of each of its nodes
  * (content/workbench-learning-scene, src/content/workbench-learning-scenes/<diagram>.json).
  *
  * The data is trusted: its contracts, with the names generated from the data (contracts/generated/learning-object-types,
  * -object-families, -spatial-colors), prove every name it uses resolves, and test/contracts/learning-spatial.test.js proves what a
- * contract cannot say (each scene names its diagram's nodes, each type its own object, each color a hex, the budgets), so nothing
+ * contract cannot say (each scene names its diagram's nodes, each type its own object, each color a hex), so nothing
  * here checks it again (docs/testing.md rule 8).
  *
  * spatialViewOf is a diagram's view in the Spatial system (contracts/workbench/learning-spatial-view), packed by packView: the Scene

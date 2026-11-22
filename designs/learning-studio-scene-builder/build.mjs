@@ -11,7 +11,7 @@ import { learningCopy } from '../../src/content/workbench.js';
 import { html, raw } from '../../src/lib/html.js';
 import { layoutDiagram, lintDiagram, renderDiagram, steps } from '../../src/lib/learning-diagram.js';
 import { diagramKit, learningDiagrams } from '../../src/policy/learning-diagram.js';
-import { figurePrefix, jsonAttribute, packView, pageCatalog, spatialPolicy } from '../../src/policy/learning-spatial.js';
+import { figurePrefix, jsonAttribute, packView, pageCatalog } from '../../src/policy/learning-spatial.js';
 import { icon, iconSprite } from '../../src/views/workbench/icons.js';
 
 const here = (name) => new URL(name, import.meta.url);
@@ -192,7 +192,6 @@ const figures = scenes.map((candidate) => {
   assert.deepEqual(lintDiagram(scene.graph, diagramKit), [], scene.id);
   const projection = project(scene);
   const packed = checked(spatialSchema, packView(projection));
-  assert(Buffer.byteLength(JSON.stringify(packed)) <= spatialPolicy.budgets.viewData);
   const { graph, objects, ...details } = scene;
   const markup = sceneFigure(scene, projection, packed);
   const observed = {

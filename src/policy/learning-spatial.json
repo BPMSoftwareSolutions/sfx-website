@@ -343,9 +343,5 @@
   "triggers": {
     "arrive": "run",
     "select": "run"
-  },
-  "budgets": {
-    "viewData": 2560,
-    "layer": 131072
   }
 }

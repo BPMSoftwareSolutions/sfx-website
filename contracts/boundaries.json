@@ -102,7 +102,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/learning-spatial/v3.json",
+          "schema": "https://www.sidefx.io/contracts/policy/learning-spatial/v4.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -378,7 +378,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/compose/spatial-catalog/v4.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/compose/spatial-catalog/v5.json",
           "enforcedBy": [
             "observed"
           ]
@@ -522,7 +522,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v46.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v47.json",
           "enforcedBy": [
             "observed"
           ]

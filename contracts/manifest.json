@@ -1279,9 +1279,9 @@
       "description": "The Scene Builder's qualified inference binding, request policy and evidence pointers."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/learning-spatial/v3.json",
+      "schema": "https://www.sidefx.io/contracts/policy/learning-spatial/v4.json",
       "file": "src/policy/learning-spatial.json",
-      "description": "The Learning Studio's Spatial scene: the named colors (resolved to design tokens and the diagram theme), plate tints, world scale, base, rings, fading, light, plates, floor, arcs, dot, camera and byte budgets, held at load (src/policy/learning-spatial.js)."
+      "description": "The Learning Studio's Spatial scene: the named colors (resolved to design tokens and the diagram theme), plate tints, world scale, base, rings, fading, light, plates, floor, arcs, dot and camera, held at load (src/policy/learning-spatial.js)."
     },
     {
       "schema": "https://www.sidefx.io/contracts/policy/infographic/v2.json",
@@ -2602,7 +2602,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v46.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v47.json",
       "description": "Every ctx the server passes to a view while the observation tests request every route of the site: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -3246,7 +3246,7 @@
       "description": "Each Spatial composer page's view data (data-ee-view): the cards with their circuits, the bindings, the run's calls as links and its flow, the layout and the selection; measured by the compose observation tests (test/helpers/workbench-admin.js) on every composition page drawn with ?view=spatial"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/compose/spatial-catalog/v4.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/compose/spatial-catalog/v5.json",
       "description": "Each Spatial composer page's catalog (data-ee-catalog): the scene's system, the estate's settings and only the kinds the page draws; measured by the compose observation tests (test/helpers/workbench-admin.js) on every composition page drawn with ?view=spatial"
     }
   ],
