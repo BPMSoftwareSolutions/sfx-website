@@ -15,7 +15,10 @@
     "follow",
     "labels",
     "print",
-    "words"
+    "words",
+    "time",
+    "dots",
+    "layout"
   ],
   "properties": {
     "$schema": {
@@ -356,6 +359,96 @@
           "description": "What the design proves, one sentence a line, on the review page."
         }
       }
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "backWithin",
+        "decimals",
+        "frameCap"
+      ],
+      "properties": {
+        "backWithin": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Previous goes to the chapter before when the scene is less than this many seconds into a chapter; otherwise to that chapter's start."
+        },
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "The decimals the clock and the readout write a value with."
+        },
+        "frameCap": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1,
+          "description": "The most a painted frame moves the scene's time on, in seconds, so a page coming back to the front does not jump."
+        }
+      },
+      "description": "How the scene's time is stepped and written."
+    },
+    "dots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "glow",
+        "coreGlow"
+      ],
+      "properties": {
+        "glow": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How much a flow's dot shines past its lighting."
+        },
+        "coreGlow": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How much the dot's core shines."
+        }
+      },
+      "description": "How a flow's dots shine; their size and colors are the spatial policy's."
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "readout",
+        "card",
+        "caption",
+        "choice"
+      ],
+      "properties": {
+        "readout": {
+          "type": "integer",
+          "minimum": 120,
+          "maximum": 600,
+          "description": "The readout's width, in pixels."
+        },
+        "card": {
+          "type": "integer",
+          "minimum": 160,
+          "maximum": 640,
+          "description": "The card's width, in pixels."
+        },
+        "caption": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 1200,
+          "description": "The caption's widest, in pixels."
+        },
+        "choice": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 800,
+          "description": "The choice panel's width, in pixels."
+        }
+      },
+      "description": "The sizes of what sits over the canvas, set on the page as custom properties (--sl-*-width) the stylesheet reads."
     }
   },
   "$defs": {
@@ -408,6 +501,16 @@
         "pressedLabel": {
           "$ref": "#/$defs/words",
           "description": "Its words while pressed. Absent: the same."
+        },
+        "toggle": {
+          "type": "boolean",
+          "description": "It shows whether it is on (aria-pressed): a view the camera holds, Expand, Play. Absent: a plain button."
+        },
+        "needs": {
+          "enum": [
+            "chapters"
+          ],
+          "description": "The layer a scene must have for the control to show (Previous and Next step between chapters). Absent: every scene."
         }
       }
     }

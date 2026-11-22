@@ -21,7 +21,7 @@ const VIEWS = Object.assign({}, SP.camera.presets, Object.fromEntries((SC.views 
 const RAD = Math.PI / 180;
 const reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const calm = () => reduced.matches;
-const free = (t) => !(t && t.closest && t.closest('button, a, input, select, textarea, label'));
+const free = (t) => !(t && t.closest && t.closest('button, input, label'));
 const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const linear = (t) => t;
@@ -230,8 +230,8 @@ class Scene extends GL {
 		const Dt = SP.dot;
 		for (const d of st.dots) {
 			const p = this.arcPoint(this.links.get(d.link), clamp(d.u, 0, 1), feet), s = Dt.radius, c = s * Dt.coreScale;
-			this.draw('sphere', model(p, [s, s, s]), P[Dt.color], 0.7);
-			this.draw('sphere', model(p, [c, c, c]), P[Dt.core], 1);
+			this.draw('sphere', model(p, [s, s, s]), P[Dt.color], LY.dots.glow);
+			this.draw('sphere', model(p, [c, c, c]), P[Dt.core], LY.dots.coreGlow);
 		}
 	}
 	/* The labels shown: all of them when there are no more than the layer's budget, else the things the shot frames with the one picked and the one
@@ -323,16 +323,21 @@ const rows = $$('[data-sl-series]').map((e) => ({ el: e, series: SC.series.find(
 const panels = new Map($$('[data-sl-choice]').map((e) => [e.getAttribute('data-sl-choice'), e]));
 let scene = null, playing = false, last = 0, raf = 0, waiting = null;
 const answered = new Set();
+/* The sizes of what sits over the canvas, from the layer's data, for the stylesheet to read. */
+figure.style.setProperty('--sl-readout-width', LY.layout.readout + 'px');
+figure.style.setProperty('--sl-card-width', LY.layout.card + 'px');
+figure.style.setProperty('--sl-caption-width', LY.layout.caption + 'px');
+figure.style.setProperty('--sl-choice-width', LY.layout.choice + 'px');
 try { scene = new Scene(canvas, host, { onLost: () => { playing = false; }, onManual: () => { press(); showFollow(); }, onPick: (id) => pickThing(id) }); } catch (err) { figure.setAttribute('data-sl-failed', ''); throw err; }
 
 const press = () => { for (const b of tools) if (b.hasAttribute('aria-pressed') && b.getAttribute('data-sl-tool') !== 'expand') b.setAttribute('aria-pressed', String(scene.following && (scene.chosen || scene.opens) === b.getAttribute('data-sl-tool'))); };
-const setLabel = (b, on) => { const label = b.getAttribute(on ? 'data-sl-on' : 'data-sl-off'); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label); b.setAttribute('title', label); const word = $('[data-sl-word]', b); if (word) word.textContent = label; };
+const setLabel = (b, on) => { const label = on ? b.getAttribute('data-sl-on') : b.getAttribute('data-sl-off'); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label); b.setAttribute('title', label); const word = $('[data-sl-word]', b); if (word) word.textContent = label; };
 const showFollow = () => { for (const b of $$('[data-sl-follow]')) setLabel(b, scene.followId === b.getAttribute('data-sl-follow')); };
-const round = (v) => Math.round(v * 10) / 10;
+const round = (v) => { const k = Math.pow(10, LY.time.decimals); return Math.round(v * k) / k; };
 /* Everything over the canvas that the moment says: the clock, the chapter, the caption, the readout and the card's Now. */
 const show = () => {
 	const st = scene.state;
-	if (clock) clock.textContent = fill(W.clock, { now: scene.p.toFixed(1), total: round(scene.path.seconds) });
+	if (clock) clock.textContent = fill(W.clock, { now: scene.p.toFixed(LY.time.decimals), total: round(scene.path.seconds) });
 	if (chapterEl) {
 		const k = st.chapter ? scene.path.chapters.findIndex((c) => c.id === st.chapter.id) : -1;
 		chapterEl.hidden = k < 0;
@@ -372,7 +377,7 @@ for (const [id, panel] of panels) panel.addEventListener('submit', (e) => {
 });
 const loop = (now) => {
 	raf = 0;
-	const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+	const dt = last ? Math.min(LY.time.frameCap, (now - last) / 1000) : 0;
 	last = now;
 	if (playing) {
 		let p = scene.p + dt;
@@ -422,11 +427,11 @@ for (const b of tools) b.addEventListener('click', () => {
 	press();
 });
 const jump = (p) => { scene.at(p); for (const s of scene.path.stops) if (s.at > p + 1e-6) answered.delete(s.choice.id); scene.following = true; press(); show(); wake(); };
-const timeBtn = (id) => $('[data-sl-time="' + id + '"]');
+const restartBtn = $('[data-sl-time="restart"]'), nextBtn = $('[data-sl-time="next"]'), previousBtn = $('[data-sl-time="previous"]');
 if (playBtn) playBtn.addEventListener('click', () => { if (waiting) return; setPlaying(!playing); });
-if (timeBtn('restart')) timeBtn('restart').addEventListener('click', () => { for (const panel of panels.values()) panel.hidden = true; waiting = null; answered.clear(); scene.reset(); scene.following = true; press(); setPlaying(true); });
-if (timeBtn('next')) timeBtn('next').addEventListener('click', () => { const c = scene.path.chapters.find((x) => x.start > scene.p + 0.05); if (c) jump(c.start); });
-if (timeBtn('previous')) timeBtn('previous').addEventListener('click', () => { const back = scene.path.chapters.filter((x) => x.start < scene.p - 0.5); jump(back.length ? back[back.length - 1].start : 0); });
+if (restartBtn) restartBtn.addEventListener('click', () => { for (const panel of panels.values()) panel.hidden = true; waiting = null; answered.clear(); scene.reset(); scene.following = true; press(); setPlaying(true); });
+if (nextBtn) nextBtn.addEventListener('click', () => { const c = scene.path.chapters.find((x) => x.start > scene.p + 1e-3); if (c) jump(c.start); });
+if (previousBtn) previousBtn.addEventListener('click', () => { const back = scene.path.chapters.filter((x) => x.start < scene.p - LY.time.backWithin); jump(back.length ? back[back.length - 1].start : 0); });
 document.addEventListener('keydown', (e) => {
 	if (e.key === 'Escape') { if (card && !card.hidden) pickThing(null); else if (figure.classList.contains('is-expanded')) $('[data-sl-tool="expand"]').click(); return; }
 	if ((e.key === ' ' || e.key === 'k') && free(e.target) && !e.altKey && !e.ctrlKey && !e.metaKey && !waiting) { e.preventDefault(); setPlaying(!playing); }

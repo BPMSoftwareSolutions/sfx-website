@@ -1,0 +1,217 @@
+{
+  "$schema": "../contracts/hooks.draft.schema.json",
+  "script": "designs/scene-layer/scripts/scene.js",
+  "selectors": [
+    {
+      "selector": "[data-sl-figure]",
+      "purpose": "The figure a scene fills: expanded and ready are set on it, and the layout's sizes."
+    },
+    {
+      "selector": "[data-sl-host]",
+      "purpose": "What the canvas fills and the camera's hand listens on."
+    },
+    {
+      "selector": "canvas[data-sl-canvas]",
+      "purpose": "The canvas the shared engine draws the scene on."
+    },
+    {
+      "selector": "[data-sl-label]",
+      "purpose": "A thing's label, placed over it and picking it."
+    },
+    {
+      "selector": "[data-sl-clock]",
+      "purpose": "The clock."
+    },
+    {
+      "selector": "[data-sl-chapter]",
+      "purpose": "The chapter line, on a scene with chapters."
+    },
+    {
+      "selector": "[data-sl-caption]",
+      "purpose": "The caption, on a scene with lines."
+    },
+    {
+      "selector": "[data-sl-card]",
+      "purpose": "The card a picked thing shows."
+    },
+    {
+      "selector": "[data-sl-card-close]",
+      "purpose": "The card's close button."
+    },
+    {
+      "selector": "[data-sl-part]",
+      "purpose": "A thing's own section of the card."
+    },
+    {
+      "selector": "[data-sl-now]",
+      "purpose": "What a thing is doing now, on its section."
+    },
+    {
+      "selector": "[data-sl-follow]",
+      "purpose": "A thing's Follow button."
+    },
+    {
+      "selector": "[data-sl-word]",
+      "purpose": "The words inside a button that change with its state."
+    },
+    {
+      "selector": "[data-sl-series]",
+      "purpose": "A row of the readout."
+    },
+    {
+      "selector": "[data-sl-value]",
+      "purpose": "A row's value."
+    },
+    {
+      "selector": "[data-sl-meter]",
+      "purpose": "A row's meter, on a series with a most."
+    },
+    {
+      "selector": "[data-sl-choice]",
+      "purpose": "A choice's panel."
+    },
+    {
+      "selector": "input[type=\"radio\"]",
+      "purpose": "A choice's options."
+    },
+    {
+      "selector": "input[type=\"radio\"]:checked",
+      "purpose": "The option chosen."
+    },
+    {
+      "selector": "[data-sl-tool]",
+      "purpose": "The camera's tools."
+    },
+    {
+      "selector": "[data-sl-tool=\"expand\"]",
+      "purpose": "Expand, which Escape also leaves."
+    },
+    {
+      "selector": "[data-sl-time=\"play\"]",
+      "purpose": "Play and Pause."
+    },
+    {
+      "selector": "[data-sl-time=\"previous\"]",
+      "purpose": "Previous chapter, on a scene with chapters."
+    },
+    {
+      "selector": "[data-sl-time=\"next\"]",
+      "purpose": "Next chapter, on a scene with chapters."
+    },
+    {
+      "selector": "[data-sl-time=\"restart\"]",
+      "purpose": "Restart."
+    },
+    {
+      "selector": "button, input, label",
+      "purpose": "The layer's controls (buttons, a choice's options and their labels) keep their own pointer and keys; the camera's hand leaves them alone."
+    }
+  ],
+  "toggledClasses": [
+    {
+      "class": "is-expanded",
+      "styledIn": "designs/scene-layer/styles/scene.css",
+      "purpose": "The figure filling the window while Expand is on."
+    }
+  ],
+  "checkedClasses": [
+    {
+      "class": "is-expanded",
+      "purpose": "Whether Expand is on, for Expand and Escape."
+    }
+  ],
+  "readAttributes": [
+    {
+      "attribute": "aria-pressed",
+      "purpose": "Whether a label's thing is the one picked."
+    },
+    {
+      "attribute": "data-sl-choice",
+      "purpose": "The choice a panel puts."
+    },
+    {
+      "attribute": "data-sl-follow",
+      "purpose": "The thing a Follow button follows."
+    },
+    {
+      "attribute": "data-sl-label",
+      "purpose": "The thing a label names."
+    },
+    {
+      "attribute": "data-sl-off",
+      "purpose": "A button's words while off."
+    },
+    {
+      "attribute": "data-sl-on",
+      "purpose": "A button's words while on."
+    },
+    {
+      "attribute": "data-sl-part",
+      "purpose": "The thing a card's section is about."
+    },
+    {
+      "attribute": "data-sl-series",
+      "purpose": "The series a readout's row shows."
+    },
+    {
+      "attribute": "data-sl-tool",
+      "purpose": "The camera tool a button runs."
+    }
+  ],
+  "setAttributes": [
+    {
+      "attribute": "aria-label",
+      "purpose": "A button's words for its state."
+    },
+    {
+      "attribute": "aria-pressed",
+      "purpose": "Whether a view, Expand, Play, Follow or a label is on."
+    },
+    {
+      "attribute": "data-sl-failed",
+      "purpose": "The scene could not be drawn: the figure says so."
+    },
+    {
+      "attribute": "data-sl-ready",
+      "purpose": "The scene has opened and drawn: a look waits for it."
+    },
+    {
+      "attribute": "title",
+      "purpose": "A button's words for its state, as a tip."
+    }
+  ],
+  "customProperties": [
+    {
+      "name": "--sl-x",
+      "purpose": "Where a label stands across the canvas, in pixels."
+    },
+    {
+      "name": "--sl-y",
+      "purpose": "Where a label stands down the canvas, in pixels."
+    },
+    {
+      "name": "--sl-z",
+      "purpose": "A label's place in front of or behind the others, by depth."
+    },
+    {
+      "name": "--sl-share",
+      "purpose": "How full a readout's meter is, from 0 to 1."
+    },
+    {
+      "name": "--sl-readout-width",
+      "purpose": "The readout's width, from the layer's layout."
+    },
+    {
+      "name": "--sl-card-width",
+      "purpose": "The card's width, from the layer's layout."
+    },
+    {
+      "name": "--sl-caption-width",
+      "purpose": "The caption's widest, from the layer's layout."
+    },
+    {
+      "name": "--sl-choice-width",
+      "purpose": "The choice panel's width, from the layer's layout."
+    }
+  ]
+}

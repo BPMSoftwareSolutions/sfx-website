@@ -35,16 +35,27 @@ const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 for (const keyword of ['x-ids', 'x-ref', 'x-ref-keys']) ajv.addKeyword({ keyword });
+ajv.addKeyword({ keyword: 'x-uniqueBy' });
 ajv.addSchema(json(path.join(ROOT, 'contracts/editor/content/workbench-learning-objects.schema.json')), 'objects');
+ajv.addSchema(json(path.join(ROOT, 'contracts/editor/ui/hooks.schema.json')), 'hooks');
 /** @type {Record<string, any>} */
-const SCHEMAS = Object.fromEntries(['scene', 'objects', 'layer'].map((name) => [name, json(path.join(DESIGN, 'contracts', `${name}.draft.schema.json`))]));
+const SCHEMAS = Object.fromEntries(['scene', 'objects', 'layer', 'hooks', 'carry'].map((name) => [name, json(path.join(DESIGN, 'contracts', `${name}.draft.schema.json`))]));
 ajv.addSchema(SCHEMAS.objects, 'objects-draft');
 const validators = {
   scene: ajv.compile(SCHEMAS.scene),
   layer: ajv.compile(SCHEMAS.layer),
+  hooks: ajv.compile(SCHEMAS.hooks),
+  carry: ajv.compile(SCHEMAS.carry),
   objects: /** @type {import('ajv').ValidateFunction} */ (ajv.getSchema('objects-draft')),
   type: ajv.compile({ $ref: 'objects-draft#/$defs/type' }),
 };
+/** What the layer's hooks file breaks of its contract; [] when it holds. @param {any} hooks @returns {string[]} */
+export const holdHooks = (hooks) => (validators.hooks(hooks) ? [] : said('data/hooks.json', validators.hooks.errors));
+/** What a carry profile breaks of its contract or of the catalog it names objects from; [] when it holds.
+ * @param {any} profile @param {string} file @param {Record<string, any>} catalog @returns {string[]} */
+export const holdCarry = (profile, file, catalog) => (validators.carry(profile)
+  ? references(SCHEMAS.carry, profile, { catalog: new Set(Object.keys(catalog)) }, catalog).map((p) => `${file} ${p}`)
+  : said(file, validators.carry.errors));
 
 /** What a validator found, one sentence each, by where. @param {string} subject @param {any[] | null | undefined} errors */
 const said = (subject, errors) => (errors ?? []).map((e) => {
@@ -171,6 +182,7 @@ export function loadLayer() {
   const scenes = Object.fromEntries(fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => [path.basename(n, '.json'), json(path.join(dir, n))]));
   return { layer, catalog, sourceOf, scenes, spatial: spatial(), found };
 }
+/** @typedef {ReturnType<typeof loadLayer>} Layer */
 
 /** Every set of choices a scene's choices can make. @param {any[]} choices @returns {Record<string, string>[]} */
 const everyPath = (choices) => choices.reduce((/** @type {Record<string, string>[]} */ paths, c) => paths.flatMap((p) => c.options.map((/** @type {any} */ o) => ({ ...p, [c.id]: o.id }))), [{}]);

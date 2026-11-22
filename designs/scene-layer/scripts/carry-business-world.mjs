@@ -1,44 +1,51 @@
 // @ts-check
 /**
  * Carries an episode of the business world (designs/business-world) over into the scene layer, as data under contracts/scene.draft.schema.json:
- * data/scenes/<episode-id>.json. It is not a step of building a scene. New scenes are written as data; this moves an episode written under the
- * business world's own contracts onto the one scene contract, so the one runtime plays it. It reads the episode where the business world keeps it
- * resolved, its page data (world-data-episode.js in screens or screens-<id>, written by designs/business-world/scripts/render.mjs), with the floor for what each link
- * means and the Scene Builder's record for the description, and copies no object type: the scene names the business world's people and machines and
- * the Learning Studio's types where they are (data/layer.json catalog).
+ * data/scenes/<episode-id>.json. New scenes are written as data; this moves an episode written under the business world's own contracts onto the one
+ * scene contract, so the one runtime plays it, and its output is held to every check a scene is. Every choice of how the episode is written as a scene
+ * is data, in its profile (data/carry/business-world.json, contracts/carry.draft.schema.json): the objects that stand for the floor, the places, their
+ * signs and the parts' pedestals, how a sign prints, which words label a card's rows, a link and the readout, what a shot of the whole floor frames, the
+ * rules, how a count that falls on a path is mended, and the time. What is code here is reading the business world's own format, as its stage and story
+ * lay it out (designs/business-world/scripts/stage.js and story.js): where a place's plate stands and how high its terrace is, where a mark is, when a
+ * beat, a line, a step and a move start, and how fast a person walks and a machine moves. It copies no object type: the scene names the business world's
+ * people and machines and the Learning Studio's types where they are (data/layer.json catalog).
  *
- *   node designs/scene-layer/scripts/carry-business-world.mjs <episode-id>
+ *   node designs/scene-layer/scripts/carry-business-world.mjs <episode-id> [--profile <file>]
  *
- * What it carries, as the business world's stage and story lay it out (designs/business-world/scripts/stage.js and story.js): the floor and each
- * place's plate and walls (an area stretched over its group, at its terrace's level) with a sign printing the place's name; every part on its
- * pedestal; every person and machine at their home mark; the arcs as links; every beat, all of them on the time in turn, as a chapter, its lines as
- * captions, its actions, its flow steps, its moves as goes at the person's or the machine's speed and its shot; the decision as a choice whose options
- * span their own beats; the population's stages and measures as series in a readout, with the governing rule as rules (fulfilled never more than
- * accepted, no stage ever falls). What it leaves: the lesson's layers (conditions, the story's elements, the record a request is judged by, the
- * debrief cards) and the editions (simulation, training, tabletop, film), each a layer of its own to add.
+ * What it leaves: the lesson's layers (conditions, the story's elements, the record a request is judged by, the debrief cards) and the editions
+ * (simulation, training, tabletop, film), each a layer of its own to add.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { DESIGN, ROOT } from './layer.mjs';
+import { DESIGN, ROOT, loadLayer, holdCarry } from './layer.mjs';
 
-const id = process.argv[2];
-if (!id) { console.error('Usage: carry-business-world.mjs <episode-id>'); process.exit(2); }
-const BW = path.join(ROOT, 'designs/business-world');
+const args = process.argv.slice(2);
+const at = args.indexOf('--profile');
+const profileFile = at >= 0 ? args.splice(at, 2)[1] : 'designs/scene-layer/data/carry/business-world.json';
+const id = args[0];
+if (!id) { console.error('Usage: carry-business-world.mjs <episode-id> [--profile <file>]'); process.exit(2); }
 const json = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(p, 'utf8'));
-/** The business world's page data for the episode: the first episode's in screens/, another's in screens-<id>/. */
+const L = loadLayer();
+const R = json(path.join(ROOT, profileFile));
+const held = holdCarry(R, profileFile, L.catalog);
+if (held.length) { console.error(`${profileFile}: ${held.length} found\n  ${held.join('\n  ')}`); process.exit(1); }
+const named = (/** @type {string} */ template) => template.replaceAll('{id}', id);
+const BW = path.join(ROOT, R.source.folder);
+
+/** The business world's page data for the episode, from the first of the profile's folders that holds it. */
 const pageData = () => {
-  for (const dir of [`screens-${id}`, 'screens']) {
-    const file = path.join(BW, dir, 'world-data-episode.js');
+  for (const dir of R.source.pages.map(named)) {
+    const file = path.join(BW, dir, R.source.file);
     if (!fs.existsSync(file)) continue;
     const W = /** @type {any} */ (new Function('window', `${fs.readFileSync(file, 'utf8')}; return window.SFXBusinessWorld;`)({}));
     if (W.episode.id === id) return { W, file: path.relative(ROOT, file).replaceAll('\\', '/') };
   }
-  throw new Error(`no page data for the business world's episode ${id}: render it first (node designs/business-world/scripts/render.mjs)`);
+  throw new Error(`no page data for the business world's episode ${id}: render it first (node ${R.source.folder}/scripts/render.mjs)`);
 };
 const { W, file } = pageData();
 const E = W.episode, S = W.stage, C = W.catalog, V = W.view, I = W.words.inspect;
-const floor = json(path.join(BW, 'data/floors', `${id}.json`));
-const record = path.join(ROOT, 'designs/learning-studio-scene-builder/data/world', `${id}.json`);
+const floor = json(path.join(BW, named(R.source.floor)));
+const record = path.join(ROOT, named(R.source.description));
 const description = fs.existsSync(record) ? json(record).description : E.logline;
 const r3 = (/** @type {number} */ v) => Math.round(v * 1000) / 1000;
 const tints = C.tints;
@@ -71,37 +78,39 @@ const placeName = (/** @type {string} */ pid) => W.cast.places.find((/** @type {
 const nodePlace = (/** @type {string} */ nid) => { const pl = E.scene.places.find((/** @type {any} */ p) => p.nodes.includes(nid)); return pl ? placeName(pl.place) : nodeAt.get(nid).plate.label; };
 const played = new Set(E.cast.filter((/** @type {any} */ c) => c.plays).map((/** @type {any} */ c) => c.plays));
 /** The thing that stands for a node, a person, a machine or a place in the scene: a node a person plays is its pedestal. @param {string} ref */
-const thingOf = (ref) => (played.has(ref) ? `${ref}-base` : ref);
+const thingOf = (ref) => (played.has(ref) ? `${ref}${R.pedestal.suffix}` : ref);
+const does = R.facts.does, where = R.facts.place;
 
 // The things: the floor, each place's area and sign, each part on its pedestal, each person and each machine at home.
 const xs = plates.flatMap((p) => [p.x1, p.x2]), zs = plates.flatMap((p) => [p.z1, p.z2]), pad = C.floor.pad;
 const fx1 = Math.min(...xs) - pad, fx2 = Math.max(...xs) + pad, fz1 = Math.min(...zs) - pad, fz2 = Math.max(...zs) + pad;
+const floorPart = L.catalog[R.floor.object].parts[R.floor.part];
 /** @type {any[]} */
-const things = [{ id: 'studio-floor', object: 'studio-floor', at: [r3((fx1 + fx2) / 2), 0, r3((fz1 + fz2) / 2)], scale: [r3((fx2 - fx1) / 28), 1, r3((fz2 - fz1) / 20)], ground: true }];
+const things = [{ id: R.floor.object, object: R.floor.object, at: [r3((fx1 + fx2) / 2), 0, r3((fz1 + fz2) / 2)], scale: [r3((fx2 - fx1) / floorPart.size[0]), 1, r3((fz2 - fz1) / floorPart.size[2])], ground: true }];
 for (const p of plates) {
-  things.push({ id: p.id, object: 'area', at: [r3((p.x1 + p.x2) / 2), p.level, r3((p.z1 + p.z2) / 2)], scale: [r3(p.x2 - p.x1), 1, r3(p.z2 - p.z1)], tint: p.tint, ground: true });
-  things.push({ id: `${p.id}-sign`, object: 'sign', at: [r3((p.x1 + p.x2) / 2), r3(p.level + S.places.wallHeight), r3(p.z1)], ground: true, faces: { name: { ground: 'dark', lines: [{ text: placeName(p.id), height: 0.62, color: 'white', weight: 600 }] } } });
+  things.push({ id: p.id, object: R.area.object, at: [r3((p.x1 + p.x2) / 2), p.level, r3((p.z1 + p.z2) / 2)], scale: [r3(p.x2 - p.x1), 1, r3(p.z2 - p.z1)], tint: p.tint, ground: true });
+  things.push({ id: `${p.id}${R.sign.suffix}`, object: R.sign.object, at: [r3((p.x1 + p.x2) / 2), r3(p.level + S.places.wallHeight), r3(p.z1)], ground: true, faces: { [R.sign.face]: { ground: R.sign.ground, lines: [{ text: placeName(p.id), height: R.sign.height, color: R.sign.color, weight: R.sign.weight }] } } });
 }
 for (const [nid, n] of nodeAt) {
-  things.push({ id: `${nid}-base`, object: 'pedestal', at: n.at.map(r3), tint: n.plate.tint, ground: true });
+  things.push({ id: `${nid}${R.pedestal.suffix}`, object: R.pedestal.object, at: n.at.map(r3), tint: n.plate.tint, ground: true });
   if (played.has(nid)) continue;
-  const facts = [...(E.scene.does?.[nid] ? [{ label: I.does, text: E.scene.does[nid] }] : []), { label: I.place, text: nodePlace(nid) }];
+  const facts = [...(E.scene.does?.[nid] ? [{ label: I[does], text: E.scene.does[nid] }] : []), { label: I[where], text: nodePlace(nid) }];
   things.push({ id: nid, object: n.node.object, at: n.at.map(r3), tint: n.plate.tint, label: n.node.label, facts });
 }
 E.cast.forEach((/** @type {any} */ c) => {
   const ch = characters.get(c.character), home = markAt(c.home);
-  things.push({ id: ch.id, object: ch.object, at: home.at, facing: home.facing, tint: tints[W.cast.characters.indexOf(ch) % tints.length], label: ch.name, facts: [{ label: I.does, text: ch.about }, { label: I.place, text: placeName(ch.place) }] });
+  things.push({ id: ch.id, object: ch.object, at: home.at, facing: home.facing, tint: tints[W.cast.characters.indexOf(ch) % tints.length], label: ch.name, facts: [{ label: I[does], text: ch.about }, { label: I[where], text: placeName(ch.place) }] });
 });
 (E.machines ?? []).forEach((/** @type {any} */ m, /** @type {number} */ i) => {
   const home = markAt(m.home);
-  things.push({ id: m.id, object: m.object, at: home.at, facing: home.facing, tint: tints[i % tints.length], label: m.name, ...(m.does ? { facts: [{ label: I.does, text: m.does }] } : {}) });
+  things.push({ id: m.id, object: m.object, at: home.at, facing: home.facing, tint: tints[i % tints.length], label: m.name, ...(m.does ? { facts: [{ label: I[does], text: m.does }] } : {}) });
 });
 const byId = new Map(things.map((t) => [t.id, t]));
 const typeOf = (/** @type {string} */ thing) => C.types[byId.get(thing).object];
 
-// The links, each saying what it carries in the business world's own words.
-const means = new Map(floor.edges.map((/** @type {any} */ e) => [e.id, e.means]));
-const links = V.edges.map((/** @type {any} */ e) => ({ id: e.id, from: thingOf(e.from), to: thingOf(e.to), ...(I[means.get(e.id)] ? { label: I[means.get(e.id)] } : {}) }));
+// The links, each labelled by the word the profile names for what its edge carries.
+const edges = new Map(floor.edges.map((/** @type {any} */ e) => [e.id, e]));
+const links = V.edges.map((/** @type {any} */ e) => { const word = I[edges.get(e.id)?.[R.links.label]]; return { id: e.id, from: thingOf(e.from), to: thingOf(e.to), ...(word ? { label: word } : {}) }; });
 
 // The time: every beat in turn, the options' own beats among them, each a chapter with its lines, actions, steps, moves and shot.
 const starts = new Map();
@@ -109,7 +118,8 @@ let total = 0;
 for (const b of E.beats) { starts.set(b.id, total); total += b.seconds; }
 const gaitOf = (/** @type {string} */ who) => (characters.has(who) ? S.walk : S.move);
 const nameOf = (/** @type {string} */ speaker) => characters.get(speaker)?.name ?? S.speakers[speaker]?.label ?? speaker;
-const frameOf = (/** @type {any} */ frame) => (frame === 'all' || frame === 'step' ? plates.map((p) => p.id) : [...new Set(frame.map((/** @type {string} */ ref) => thingOf(ref.replace(/^(node|cast|place):/, ''))))]);
+const whole = () => (R.frames.whole === 'areas' ? plates.map((p) => p.id) : []);
+const frameOf = (/** @type {any} */ frame) => (frame === 'all' || frame === 'step' ? whole() : [...new Set(frame.map((/** @type {string} */ ref) => thingOf(ref.replace(/^(node|cast|place):/, ''))))]);
 /** @type {any[]} */
 const tracks = [];
 /** @type {any[]} */
@@ -121,7 +131,7 @@ for (const b of E.beats) {
   const lines = [...b.lines].sort((a, c) => a.at - c.at);
   lines.forEach((l, k) => tracks.push({ say: l.text, by: nameOf(l.speaker), ...(byId.has(l.speaker) ? { who: l.speaker } : {}), start: r3(s + l.at), seconds: r3((k + 1 < lines.length ? lines[k + 1].at : b.seconds) - l.at) }));
   for (const a of b.actions ?? []) tracks.push({ act: thingOf(a.who), action: a.action, start: r3(s + a.at), repeat: 'once' });
-  (b.steps?.edges ?? []).forEach((/** @type {string[]} */ edges, /** @type {number} */ k) => tracks.push({ flow: edges, start: r3(s + b.steps.at + k * (S.dots.stepSeconds + S.dots.dwell)), seconds: S.dots.stepSeconds }));
+  (b.steps?.edges ?? []).forEach((/** @type {string[]} */ list, /** @type {number} */ k) => tracks.push({ flow: list, start: r3(s + b.steps.at + k * (S.dots.stepSeconds + S.dots.dwell)), seconds: S.dots.stepSeconds }));
   for (const [who, mid] of Object.entries(b.blocking ?? {})) {
     const to = markAt(/** @type {string} */ (mid)), G = gaitOf(who), action = typeOf(who).rig.actions[G.action] ? G.action : undefined;
     tracks.push({ go: who, to: to.at, start: r3(s + (b.walkAt ?? 0)), speed: G.speed, ...(action ? { action } : {}), face: to.facing });
@@ -137,7 +147,7 @@ const spanOf = (/** @type {string[]} */ plays, /** @type {string} */ option) => 
 };
 const choices = E.decisions.map((/** @type {any} */ d) => ({ id: d.id, ask: d.asks, stop: true, chosen: d.chosen, options: d.options.map((/** @type {any} */ o) => ({ id: o.id, label: o.says, ...spanOf(o.plays ?? [], o.id) })) }));
 
-// The population's stages and measures as series, the readout over them and the governing rule as rules.
+// The population's stages and measures as series, the readout over them, and the rules the profile names.
 const Pp = E.population;
 /** @type {any[]} */
 const series = [];
@@ -148,11 +158,11 @@ if (Pp) {
     if (values.length) series.push({ id: m.id, label: m.label, unit: m.unit, values });
   }
 }
-// The one repair it makes, and says so: a stage's count, which never falls, can be lower in a beat every path shares after a choice than an option
-// left it (the business world checks each beat's tally alone, never along a path). Such a count is raised to the most any option reached.
+// A stage's count that falls on a path, in a beat every path shares after a choice, is mended as the profile says (the business world checks each
+// beat's tally alone, never along a path), and every mend is said.
 /** @type {string[]} */
 const repairs = [];
-if (Pp) for (const c of E.decisions) {
+if (Pp && R.repair === 'raise-to-most') for (const c of E.decisions) {
   /** @type {{from: number, to: number}[]} */
   const spans = c.options.map((/** @type {any} */ o) => spanOf(o.plays ?? [], o.id)), after = Math.max(...spans.map((s) => s.to)), first = Math.min(...spans.map((s) => s.from));
   for (const s of series.filter((x) => Pp.stages.some((/** @type {any} */ st) => st.id === x.id))) {
@@ -163,7 +173,9 @@ if (Pp) for (const c of E.decisions) {
   }
 }
 const kindOf = (/** @type {string} */ kind) => Pp?.stages.find((/** @type {any} */ st) => st.kind === kind)?.id;
-const rules = Pp ? [...(kindOf('fulfilled') && kindOf('accepted') ? [{ atMost: [kindOf('fulfilled'), kindOf('accepted')] }] : []), ...Pp.stages.map((/** @type {any} */ st) => ({ rising: st.id }))] : [];
+const [over, under] = R.rules.atMost.map(kindOf);
+const rules = Pp ? [...(over && under ? [{ atMost: [over, under] }] : []), ...(R.rules.rising ? Pp.stages.map((/** @type {any} */ st) => ({ rising: st.id })) : [])] : [];
+const title = R.readout.title.reduce((/** @type {any} */ o, /** @type {string} */ k) => o?.[k], W.words);
 
 const scene = {
   $schema: '../../contracts/scene.draft.schema.json',
@@ -175,14 +187,14 @@ const scene = {
   views: Object.entries(S.shots).map(([view, v]) => ({ id: view, tilt: /** @type {any} */ (v).tilt, azimuth: /** @type {any} */ (v).azimuth })),
   things,
   links,
-  time: { seconds: r3(total), loop: false, autoplay: true },
+  time: { seconds: r3(total), loop: R.time.loop, autoplay: R.time.autoplay },
   tracks,
   chapters,
   choices,
-  ...(series.length ? { series, readout: { title: W.words.ops.title, series: series.map((x) => x.id) }, rules } : {}),
-  camera: { view: E.beats[0].shot.view, frame: plates.map((p) => p.id) },
+  ...(series.length ? { series, readout: { title, series: series.map((x) => x.id) }, rules } : {}),
+  camera: { view: E.beats[0].shot.view, frame: whole() },
 };
 const out = path.join(DESIGN, 'data/scenes', `${id}.json`);
 fs.writeFileSync(out, `${JSON.stringify(scene, null, 1)}\n`);
-console.log(`wrote designs/scene-layer/data/scenes/${id}.json from ${file}: ${things.length} things, ${links.length} links, ${tracks.length} tracks, ${chapters.length} chapters, ${choices.length} choices, ${series.length} series; ${fs.statSync(out).size} bytes`);
+console.log(`wrote designs/scene-layer/data/scenes/${id}.json from ${file} by ${profileFile}: ${things.length} things, ${links.length} links, ${tracks.length} tracks, ${chapters.length} chapters, ${choices.length} choices, ${series.length} series; ${fs.statSync(out).size} bytes`);
 if (repairs.length) console.log(`repaired ${repairs.length} counts that fell on a path:\n  ${repairs.join('\n  ')}`);
