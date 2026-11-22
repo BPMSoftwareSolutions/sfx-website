@@ -15,10 +15,23 @@ import renderCase from '../../src/views/pages/workbench-learning-case-study.js';
 import { infographicLayer, layoutsOf } from '../../src/policy/infographic.js';
 import { learningCopy, learningCaseStudy, workbenchProjects } from '../../src/content/workbench.js';
 import { assertContract, contractId, contractValidator } from '../helpers/contracts.js';
+import { createFormTokens } from '../../src/lib/form-token.js';
+import { workbenchPolicy } from '../../src/policy/workbench.js';
 import { assertClientHooks, renderedHookTargets } from '../helpers/markup.js';
-import { layoutsObserved } from '../helpers/workbench-learning.js';
+import { catalogHolds, layoutsObserved, viewsOf } from '../helpers/workbench-learning.js';
+import { workbenchPaths } from '../../src/lib/workbench-paths.js';
+import { endpoints } from '../../src/policy/endpoints.js';
 
 const view = contractId('workbench/learning-flow-layouts.schema.json');
+const pageContext = contractId('page-context.schema.json');
+/** The workbench's own members of a page's data, as the server makes them (src/server/workbench/admin.js baseOf): a signed form token, the
+ * sidebar (empty: no conversations yet) and the network chip, named from the workbench policy. */
+const shell = {
+  token: createFormTokens({ secret: 'test-secret', minSeconds: 0, maxAgeSeconds: 3600, maxClockSkewSeconds: 60 }).issue('workbench'),
+  nav: { pinned: [], projects: [], groups: [], archivedCount: 0 },
+  network: { state: /** @type {any} */ (contractValidator().getSchema(contractId('workbench/view.schema.json')))?.schema.$defs.networkState.properties.state.enum[0], capability: workbenchPolicy.ov3.capability, namespace: workbenchPolicy.ov3.namespace },
+};
+const paths = workbenchPaths(endpoints.adminWorkbench);
 const observed = contractId('observed/learning-flow-layouts.schema.json');
 // The project that hosts the Studio, as the workbench declares it, and the shell's data as a page is handed it.
 const { id, name, color } = /** @type {any} */ (workbenchProjects.find((p) => p.id === learningCopy.project));
@@ -30,6 +43,15 @@ const ctxOf = (data) => /** @type {any} */ ({ path: '/', asset: (/** @type {stri
 const drawn = [...infographicLayer.flowLayouts].flatMap(([diagram, list]) => list.flatMap((y) => infographicLayer.layer.themes.list.map((/** @type {any} */ theme) => ({
   diagram, layout: y.layout, theme: theme.id, html: String(renderFlow(ctxOf({ diagram, state: { layout: y.layout, theme: theme.id } }))),
 }))));
+/**
+ * A Reveal flow's page context as the server hands it to the view (src/server/workbench/admin.js render): its page, as the route table
+ * names it, and its data, the workbench's own and the page's. @param {string} diagram @param {Record<string, string>} state
+ */
+const contextOf = (diagram, state) => {
+  const at = paths.learningFlow(id, diagram);
+  return { path: at, asset: (/** @type {string} */ a) => a, origin: 'http://127.0.0.1', page: { path: at, key: 'workbench-learning-flow', title: diagram, description: diagram, sitemap: false, noindex: true },
+    data: { ...shell, project: { id, name, color }, diagram, state } };
+};
 const casePage = String(renderCase(ctxOf({ study: learningCaseStudy.id })));
 
 test('the layer offers layouts on Reveal flows, each laid out at startup', () => {
@@ -56,10 +78,15 @@ for (const page of drawn) {
     assert.match(page.html, new RegExp(`<figure class="ig-figure[^"]*" data-ig-figure data-diagram="${page.diagram}" data-theme="${page.theme}"`), 'the figure stands in the theme asked for');
     assert.doesNotMatch(page.html, /\sstyle="/, 'no style attribute (the CSP is style-src self)');
     assert.doesNotMatch(page.html, /<script(?![^>]*\ssrc=)[^>]*>/, 'no inline script');
+    // The page is a registered page of the workbench, its data in its own shape, as the server hands it; and it loads the 3D engine for its
+    // scene and nothing of the studio's own Spatial view (the crawl's own measures).
+    assertContract(pageContext, contextOf(page.diagram, { layout: page.layout, theme: page.theme }), `${page.diagram} in ${page.layout}: its page context`);
+    assert.ok(catalogHolds(page.html, viewsOf(page.html).flatMap((v) => v.data)), 'it loads the 3D engine for its scene, and no studio Spatial view');
   });
 }
 
 test('the studio\'s own figure carries the Layout drop-down where the layer offers layouts', () => {
+  assert.ok(catalogHolds(casePage, viewsOf(casePage).flatMap((v) => v.data)), 'the case study loads what its figures\' Spatial views need');
   const pickers = layoutsObserved(casePage);
   const offered = Object.values(learningCaseStudy.diagrams).filter((d) => layoutsOf(/** @type {string} */ (d)).length > 0);
   assert.equal(pickers.length, offered.length, 'one drop-down for each of the page\'s figures the layer offers layouts on');

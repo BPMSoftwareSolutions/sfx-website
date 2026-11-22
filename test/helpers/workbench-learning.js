@@ -578,7 +578,7 @@ const flowsOf = (spec) => spec.flows ?? [{ id: 'flow', label: spec.title, edges:
 /** A placed figure's own html, from the figure to its end. @param {string} html */
 const figureHtml = (html) => { const at = html.indexOf('<figure class="dg-figure"'); return at < 0 ? '' : html.slice(at, html.indexOf('</figure>', at) + '</figure>'.length); };
 /** The view data of every figure a page draws, by section (what each figure's stage carries). @param {string} markup */
-const viewsOf = (markup) => figuresOf(markup).map((x) => ({ section: x.section, data: jsonAttributes(figureHtml(x.html), 'data-sp-view') }));
+export const viewsOf = (markup) => figuresOf(markup).map((x) => ({ section: x.section, data: jsonAttributes(figureHtml(x.html), 'data-sp-view') }));
 
 /**
  * What a figure carries for the Spatial view, measured against the content, the diagram's spec and the loaded scene, never typed:
@@ -686,15 +686,16 @@ function spatialFacts(p, drawn) {
 
 /**
  * What a page carries for the Spatial view: when it draws a figure, one catalog holding exactly the types its figures' view data name, the
- * script (deferred, after the workbench's own) and the stylesheet; when it draws none, none of them.
+ * script (deferred, after the workbench's own) and the stylesheet; when it draws none, none of them, and the shared 3D engine only when it
+ * draws a scene of the scene layer (a Reveal flow's figure in a layout, whose Spatial view the scene layer draws).
  * @param {string} html the page @param {any[]} views the view data of the page's figures
  */
-function catalogHolds(html, views) {
+export function catalogHolds(html, views) {
   const found = jsonAttributes(html, 'data-sp-catalog');
   const scripts = tagsOf(html, /<script[^>]*\ssrc="[^"]*"[^>]*>/g).map((s) => ({ src: s.attrs.src.split('?')[0], defer: 'defer' in s.attrs, at: s.at }));
   const sheets = hrefs(html).filter((x) => x.split('?')[0] === SPATIAL_STYLES);
   const mine = scripts.filter((s) => s.src === SPATIAL_SCRIPT), engine = scripts.filter((s) => s.src === SPATIAL_ENGINE);
-  if (views.length === 0) return found.length === 0 && !html.includes('data-sp-catalog') && mine.length === 0 && engine.length === 0 && sheets.length === 0;
+  if (views.length === 0) return found.length === 0 && !html.includes('data-sp-catalog') && mine.length === 0 && engine.length === (/<figure class="sl-figure" data-sl-figure /.test(html) ? 1 : 0) && sheets.length === 0;
   const named = [...new Set(views.flatMap((v) => (v.nodes ?? []).map((/** @type {any} */ n) => n.object)))].sort();
   const base = scripts.find((s) => s.src === '/js/workbench.js');
   return found.length === 1 && typeof found[0].types === 'object' && same(Object.keys(found[0].types).sort(), named)

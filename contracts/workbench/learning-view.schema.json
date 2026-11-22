@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/learning-view/v10.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-view/v11.json",
   "title": "Learning Studio: view data",
   "description": "The data the Learning Studio's views receive (page-context v32: workbench-learning and workbench-learning-*; designs/learning-studio v0.9): the shell's token, nav and network, the project that hosts the studio, and each page's own state: which path, course, lesson, lab, review or investigated file, a lesson's open tab, the answer a person chose in a GET form, the review dimensions marked, and the course files a page draws lines of, each with its state and, only when its bytes matched its declared digest, its text. What the studio teaches is declared content (content/workbench-learning-catalog) the views draw as it is; the chrome's words are content/workbench-learning's.",
-  "$comment": "No member is a learner record: nothing here is kept, scored, graded or counted, and no answer is anything but the index of a declared answer for the one request that chose it. v2 (designs/learning-studio v0.6 and v0.7): the source reader (source) and the files the lesson draws its sections and Reveal code from (lesson sources). v3 (designs/learning-studio v0.8): Analyze code (analysis), a file's published investigation and the files its Reveal code draws lines of. The code tooltips need no view data: a view resolves them from declared content (content/workbench-learning-hints and the lesson's notes) as it draws the code. v4 (designs/sidefx-learning-studio-enterprise-v04 diagrams): the diagrams the course (figures), the lesson's Explore tab and the lab place (figure). v5 (designs/sidefx-learning-studio-enterprise-v04 courses): course is any declared course (the interactive one or a course of lesson briefs), its figures keyed by the course's own module ids; reference, a published reference in the studio's own reader and the course it was opened from. v6 (designs/sidefx-learning-studio-enterprise-v04, the case study): caseStudy, the shared case study page and the case it names. v7 (designs/sidefx-learning-studio-enterprise-v04, the worked labs): workedLab, a worked lab and its open tab, its answer mode and the answer chosen, and the retained Spring files its excerpts draw lines of; source and reference carry the worked lab and tab they were opened from. v9 (designs/sidefx-learning-studio-event-reliability-v06, the authoring standard across the studio): module and laboratory, a module's lesson and its laboratory, each named by its course and module id; the Reveal flows beside every Reveal code are declared in the content they draw (content/workbench-learning-catalog v8 and -lab v3), so no view data changes for them.",
+  "$comment": "No member is a learner record: nothing here is kept, scored, graded or counted, and no answer is anything but the index of a declared answer for the one request that chose it. v2 (designs/learning-studio v0.6 and v0.7): the source reader (source) and the files the lesson draws its sections and Reveal code from (lesson sources). v3 (designs/learning-studio v0.8): Analyze code (analysis), a file's published investigation and the files its Reveal code draws lines of. The code tooltips need no view data: a view resolves them from declared content (content/workbench-learning-hints and the lesson's notes) as it draws the code. v4 (designs/sidefx-learning-studio-enterprise-v04 diagrams): the diagrams the course (figures), the lesson's Explore tab and the lab place (figure). v5 (designs/sidefx-learning-studio-enterprise-v04 courses): course is any declared course (the interactive one or a course of lesson briefs), its figures keyed by the course's own module ids; reference, a published reference in the studio's own reader and the course it was opened from. v6 (designs/sidefx-learning-studio-enterprise-v04, the case study): caseStudy, the shared case study page and the case it names. v7 (designs/sidefx-learning-studio-enterprise-v04, the worked labs): workedLab, a worked lab and its open tab, its answer mode and the answer chosen, and the retained Spring files its excerpts draw lines of; source and reference carry the worked lab and tab they were opened from. v9 (designs/sidefx-learning-studio-event-reliability-v06, the authoring standard across the studio): module and laboratory, a module's lesson and its laboratory, each named by its course and module id; the Reveal flows beside every Reveal code are declared in the content they draw (content/workbench-learning-catalog v8 and -lab v3), so no view data changes for them. v11 (designs/infographic-layer): flow, the data of a Reveal flow's page (workbench-learning-flow).",
   "$defs": {
     "project": {
       "type": "object",
@@ -779,6 +779,74 @@
         }
       },
       "$comment": "workbench-learning-laboratory: a module's laboratory: its circuit of boundaries, its conditions, each with the receipt its contracts require, opened by the address's fragment."
+    },
+    "flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "nav",
+        "network",
+        "project",
+        "diagram",
+        "state"
+      ],
+      "properties": {
+        "token": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/token"
+        },
+        "nav": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/nav"
+        },
+        "network": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/networkState"
+        },
+        "project": {
+          "$ref": "#/$defs/project"
+        },
+        "diagram": {
+          "$ref": "#/$defs/slug",
+          "$comment": "The Learning Studio diagram the Reveal flow shows (content/workbench-learning-diagram id), the last segment of its address."
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "layout": {
+              "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v5.json#/properties/layout"
+            },
+            "trace": {
+              "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v5.json#/properties/trace"
+            },
+            "step": {
+              "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v5.json#/properties/step"
+            },
+            "t": {
+              "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v5.json#/properties/t"
+            },
+            "view": {
+              "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v5.json#/properties/view"
+            },
+            "theme": {
+              "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v5.json#/properties/theme"
+            },
+            "play": {
+              "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v5.json#/properties/play"
+            },
+            "tour": {
+              "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v5.json#/properties/tour"
+            },
+            "expand": {
+              "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v5.json#/properties/expand"
+            },
+            "part": {
+              "$ref": "https://www.sidefx.io/contracts/query/workbench-learning/v5.json#/properties/part"
+            }
+          },
+          "$comment": "The figure's own state its address carries, each member as the query contract reads it (contracts/query/workbench-learning)."
+        }
+      },
+      "$comment": "workbench-learning-flow: a Reveal flow's diagram in one of its layouts (designs/infographic-layer), its figure at the state its address carries."
     }
   }
 }

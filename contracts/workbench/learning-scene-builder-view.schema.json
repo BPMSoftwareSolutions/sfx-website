@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/learning-scene-builder-view/v2.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-scene-builder-view/v3.json",
   "title": "Learning Studio Scene Builder view",
   "description": "The Scene Builder's shell, exact submitted description, run state and provenance, and the accepted scene with the same packed Spatial view used by the Learning Studio.",
   "examples": [
@@ -540,7 +540,7 @@
       "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/networkState"
     },
     "project": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v10.json#/$defs/project"
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v11.json#/$defs/project"
     },
     "builder": {
       "type": "object",

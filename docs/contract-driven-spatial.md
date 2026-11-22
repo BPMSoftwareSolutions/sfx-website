@@ -138,6 +138,19 @@ What changed:
 - `test/contracts/workbench-estate.test.js` draws the stage from `workbench/compose/spatial`'s example in each state the player depends on (a circuit read or not, calls between the cards or not) and checks it with the crawl's own helper. It takes half a second and needs no server and no crawl. Before the fix it failed exactly as CI did (0 of 2); after it, it passes.
 - A rule for every agent ([testing.md](testing.md#1-what-runs), [AGENTS.md](../AGENTS.md) rule 14): what a crawl holds about a view's markup is held without one too, by the view's data-driven unit test, so a change to what a view draws is checked before the push.
 
+### A new page, and what it loads (a2f2df58, 2026-11-22)
+
+CI failed the push of the Layout drop-down (a2f2df58) on two observations only the crawl made. The owner: “and then you leave failing tests on the table?? WTF???”
+
+- **The new page was not registered.** A Reveal flow in a layout is a page of its own (`workbench-learning-flow`). Its context was held to no contract before the push: `page-context` lists every page's key and the shape of its data, and it did not list this one. The unit test drew the page from a context it made up, so nothing compared that context with the contract.
+- **A rule read the new page as wrong.** The crawl held that a page with no studio Spatial view loads no 3D engine. The new page draws a scene of the scene layer, which needs the engine.
+
+What changed:
+
+- `page-context` v45 registers the page and its data, `workbench/learning-view` v11 `flow`. `test/contracts/learning-infographics.test.js` holds every layout page's context to `page-context`, built as the server builds it (`baseOf`: a signed form token, the sidebar, the network chip). It also checks, with the crawl's own helper (`catalogHolds`), that a page loads the 3D engine only for a figure that needs it.
+- A rule for every agent ([testing.md](testing.md#1-what-runs)): a new page's unit test holds its context to `page-context`, so the page is registered before the push. A page's own contract is not enough.
+- The owner, after: “Don't waste compute on crawlers. They are worthless. Rely on our tests and my verification locally, period.” ([AGENTS.md](../AGENTS.md) rule 14.)
+
 ## Scaling the scene out: one scene, checked eight times
 
 The owner approved the business world's first 3D scene (`designs/business-world/scene.html`) and asked for it on the remaining pages. Doing that, the agent made two errors, and the owner caught them: “are you not aware that they all are structured like the same scene?”
