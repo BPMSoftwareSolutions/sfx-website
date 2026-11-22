@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-authoring-altitude-04",
+  "description": "Altitude on a shield, marked Bounded by contract: it stands at authoring altitude 4, contracts and schemas.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-authoring-altitude-04",
+    "digest": "sha256:e09e6fe2514ab89f121ddb617c432ca67649e4e42bbf846e5a3d2e386d1f8dbc"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-shield",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-altitude",
+      "with": {
+        "y": 140,
+        "orb": [
+          172,
+          130,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "motif": "mark-brackets"
+    }
+  ]
+}

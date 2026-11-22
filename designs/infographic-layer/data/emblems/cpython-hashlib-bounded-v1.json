@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "cpython-hashlib-bounded-v1",
+  "description": "Hash on an observation chip, C# tab: it takes the SHA-256 of Base64 bytes with a bounded CPython.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "cpython-hashlib-bounded-v1",
+    "digest": "sha256:d640f75d289d945cfdc5268ded78004f8366290d562b4427c485d9c4796525d7"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#f59e0b"
+      }
+    },
+    {
+      "motif": "glyph-hash"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

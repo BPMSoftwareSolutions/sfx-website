@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "design-altitude-intent-provider",
+  "description": "Compass on a shield, marked Resolve: it is the design altitude of intent and scope.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "design-altitude-intent-provider",
+    "digest": "sha256:75113f51f8fa500d7e65ac1ed621059a6466a0b576ddc4a5b85b3d2a209ad9e5"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-shield",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-compass"
+    },
+    {
+      "motif": "mark-target"
+    }
+  ]
+}

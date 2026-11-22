@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "py-platform-consumer",
+  "description": "Platform on a cell, Python tab: it is the consumer platform of the Python kernel.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "scenario_kernel.platform.consumer",
+    "digest": "sha256:00974b544ba33905d432115521a19006ca77315c03d46ed78401af9a232b5319"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#3b82c4"
+      }
+    },
+    {
+      "motif": "glyph-platform",
+      "with": {
+        "light": "#bfdbfe",
+        "ink": "#3b82c4",
+        "dark": "#1e3a5f"
+      }
+    },
+    {
+      "motif": "tab-python"
+    }
+  ]
+}

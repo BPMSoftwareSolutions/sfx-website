@@ -1,0 +1,24 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-flow",
+  "label": "Cash flow",
+  "description": "A small stack of coins with a curved arrow flowing out of it: cash flow.",
+  "params": {
+    "light": {"default":"#bbf7d0"},
+    "ink": {"default":"#16a34a"},
+    "dark": {"default":"#14532d"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"ellipse","rect":[70,138,60,24],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","cap":"round"}}],
+    ["shape.create",{"kind":"ellipse","rect":[70,122,60,24],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","cap":"round"}}],
+    ["shape.create",{"kind":"ellipse","rect":[70,106,60,24],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","cap":"round"}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[{"anchor":[100,104],"out":[100,56]},{"anchor":[176,92],"in":[176,56]}]}]},"fill":null,"stroke":{"width":8,"color":"@light","cap":"round"}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[160,90],[192,90],[176,116]]}]},"fill":"@light"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

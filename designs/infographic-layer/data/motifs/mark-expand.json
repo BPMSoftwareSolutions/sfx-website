@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-expand",
+  "label": "Decode",
+  "description": "A disc with two chevrons pointing outward on it: the operation decodes, opening what was compressed.",
+  "params": { "color": { "default": "#2dd4bf" }, "deep": { "default": "#0f766e" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": false, "knots": [[185, 177], [172, 192], [185, 207]] }, { "closed": false, "knots": [[199, 177], [212, 192], [199, 207]] }] }, "fill": null, "stroke": { "width": 6, "color": "#ffffff", "cap": "round", "join": "round" }, "name": "chevrons" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "py-adapters-predicate-contract-validator",
+  "description": "JSON on a cell, marked Complete, Python tab: it validates contracts by predicate, in Python.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "scenario_kernel.adapters.PredicateContractValidator",
+    "digest": "sha256:3ca792fa99b99b681327d4fbe7c9a28d0acde51f1fa86dea78495d5835eecadd"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#3b82c4"
+      }
+    },
+    {
+      "motif": "glyph-braces",
+      "with": {
+        "light": "#bfdbfe",
+        "ink": "#3b82c4",
+        "dark": "#1e3a5f"
+      }
+    },
+    {
+      "motif": "mark-check"
+    },
+    {
+      "motif": "tab-python"
+    }
+  ]
+}

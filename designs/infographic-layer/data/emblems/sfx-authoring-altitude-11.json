@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-authoring-altitude-11",
+  "description": "Altitude on a shield, marked Resolve: it stands at authoring altitude 11, alignment evaluation.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-authoring-altitude-11",
+    "digest": "sha256:4a666ef48e55cd173ba596358056d65f4cd4cff24bdd065c582558c2b20b0951"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-shield",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-altitude",
+      "with": {
+        "y": 78,
+        "orb": [
+          172,
+          68,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "motif": "mark-target"
+    }
+  ]
+}

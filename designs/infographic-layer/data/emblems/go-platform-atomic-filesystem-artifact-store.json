@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "go-platform-atomic-filesystem-artifact-store",
+  "description": "Crate on a cell, Go tab: it is the atomic file-system artifact store of the Go kernel.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "platform.AtomicFilesystemArtifactStore",
+    "digest": "sha256:55c661f60e6513108bbd679b2caa5167ba26020893860403159a59eff8dada6b"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#1fa9bd"
+      }
+    },
+    {
+      "motif": "glyph-crate",
+      "with": {
+        "light": "#a5f3fc",
+        "ink": "#1fa9bd",
+        "dark": "#0e4f5c"
+      }
+    },
+    {
+      "motif": "tab-go"
+    }
+  ]
+}

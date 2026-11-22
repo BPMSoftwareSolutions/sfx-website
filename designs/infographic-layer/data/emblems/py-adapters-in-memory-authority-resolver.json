@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "py-adapters-in-memory-authority-resolver",
+  "description": "Crown on a cell, marked Resolve, Python tab: it resolves execution authority in memory, in Python.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "scenario_kernel.adapters.InMemoryExecutionAuthorityResolver",
+    "digest": "sha256:0d38df2d6b80721d80911ec4f6bbd9c85bb5f758c82fe4d556ff70696b9522ee"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#3b82c4"
+      }
+    },
+    {
+      "motif": "glyph-crown",
+      "with": {
+        "light": "#bfdbfe",
+        "ink": "#3b82c4",
+        "dark": "#1e3a5f"
+      }
+    },
+    {
+      "motif": "mark-target"
+    },
+    {
+      "motif": "tab-python"
+    }
+  ]
+}

@@ -57,26 +57,31 @@ const VS_IMAGE = 'attribute vec3 aPosition;attribute vec2 aUV;uniform mat4 uMVP;
 const FS_IMAGE = 'precision mediump float;varying vec2 vUV;uniform sampler2D uImage;uniform vec2 uTiles;uniform float uRepeat;uniform float uOpacity;void main(){vec2 uv=uRepeat>0.0?fract(vUV*uTiles):vUV;vec4 c=texture2D(uImage,uv);if(c.a==0.0)discard;gl_FragColor=vec4(c.rgb,c.a*uOpacity);}';
 const SQUARE = { positions: [-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], uv: [0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0] };
 /* What a face shows, drawn once: the ground, then the lines, the block standing where the print says and centered on the face's height, a line too
- * wide drawn smaller. Sizes are the layer's print settings; the type is the page's. */
+ * wide drawn smaller. Sizes are the layer's print settings, at the face's own density when it has one; the type is the page's. A print marked code is
+ * set in the layer's code type: each line starts where the block starts, every line is drawn at the one scale that fits the widest, and the space
+ * under a line is a part of its own height. */
 const printed = (print, face, tint, font) => {
-	const R = LY.print, w = face.size[0] * R.pixelsPerUnit, h = face.size[1] * R.pixelsPerUnit, k = Math.min(1, R.maxPixels / Math.max(w, h));
+	const R = LY.print, code = print.font === 'code', ppu = face.density || R.pixelsPerUnit, w = face.size[0] * ppu, h = face.size[1] * ppu, k = Math.min(1, R.maxPixels / Math.max(w, h));
 	const cv = document.createElement('canvas');
 	cv.width = Math.max(8, Math.round(w * k)); cv.height = Math.max(8, Math.round(h * k));
 	const g = cv.getContext('2d'), X = cv.width, Y = cv.height, pad = R.pad * X, inset = (print.inset || 0) * X, align = print.align || 'center';
 	g.fillStyle = rgb(colorOf(print.ground, tint)); g.fillRect(0, 0, X, Y);
 	const x0 = (align === 'end' ? inset : 0) + pad, x1 = X - (align === 'start' ? inset : 0) - pad, room = x1 - x0, cx = (x0 + x1) / 2;
-	const tall = print.lines.map((l) => l.height * Y), space = R.gap * Y, total = tall.reduce((a, b) => a + b, 0) + space * (print.lines.length - 1);
+	const n = print.lines.length, tall = print.lines.map((l) => l.height * Y), spaces = tall.map((t, i) => (i === n - 1 ? 0 : code ? R.code.gap * t : R.gap * Y));
+	const total = tall.reduce((a, b) => a + b, 0) + spaces.reduce((a, b) => a + b, 0), face0 = code ? R.code.font : font;
+	const fontOf = (l, px) => (l.weight || 600) + ' ' + px.toFixed(1) + 'px ' + face0;
+	let fit = 1;
+	if (code) for (const [i, l] of print.lines.entries()) { g.font = fontOf(l, tall[i] * R.fill); fit = Math.min(fit, room / Math.max(1, g.measureText(l.text).width)); }
 	let y = (Y - total) / 2;
-	g.textAlign = 'center'; g.textBaseline = 'middle';
+	g.textAlign = code ? 'left' : 'center'; g.textBaseline = 'middle';
 	print.lines.forEach((l, i) => {
-		let px = tall[i] * R.fill;
-		const set = () => { g.font = (l.weight || 600) + ' ' + px.toFixed(1) + 'px ' + font; };
-		set();
+		let px = tall[i] * R.fill * fit;
+		g.font = fontOf(l, px);
 		const wide = g.measureText(l.text).width;
-		if (wide > room) { px *= room / wide; set(); }
+		if (!code && wide > room) { px *= room / wide; g.font = fontOf(l, px); }
 		g.fillStyle = rgb(colorOf(l.color, tint));
-		g.fillText(l.text, cx, y + tall[i] / 2);
-		y += tall[i] + space;
+		g.fillText(l.text, code ? x0 : cx, y + tall[i] / 2);
+		y += tall[i] + spaces[i];
 	});
 	return cv;
 };
@@ -376,18 +381,18 @@ class Scene extends GL {
 		for (const l of this.links.values()) {
 			const flowing = st.active.has(l.id);
 			if (!this.arrowsShown || l.show === 'never' || (l.show === 'flowing' && !flowing)) continue;
-			const s = E.states[flowing ? 'active' : st.reached.has(l.id) ? 'reached' : 'dim'];
+			const s = E.states[flowing ? 'active' : st.reached.has(l.id) ? 'reached' : 'dim'], tone = l.tone ? colorOf(l.tone, P[SP.tints[0]]) : col;
 			let prev = this.routePoint(l, 0, feet, floors);
-			for (let i = 1; i <= E.segments; i++) { const p = this.routePoint(l, i / E.segments, feet, floors); this.tube(prev, p, s.width, col, s.opacity); prev = p; }
+			for (let i = 1; i <= E.segments; i++) { const p = this.routePoint(l, i / E.segments, feet, floors); this.tube(prev, p, s.width, tone, s.opacity); prev = p; }
 			const tip = this.routePoint(l, E.arrow.at, feet, floors), before = this.routePoint(l, E.arrow.before, feet, floors), dir = norm(sub(tip, before)), side = norm(cross(dir, [0, 1, 0])), base = sub(tip, scale(dir, E.arrow.length));
-			for (const k of [1, -1]) this.tube(add(base, scale(side, E.arrow.half * k)), tip, s.width, col, s.arrow);
+			for (const k of [1, -1]) this.tube(add(base, scale(side, E.arrow.half * k)), tip, s.width, tone, s.arrow);
 		}
-		// A flow's dots go their link's way whether its arrow shows or not; on the floor they ride on it.
+		// A flow's dots go their link's way whether its arrow shows or not, in its link's tone when it has one; on the floor they ride on it.
 		const Dt = SP.dot;
 		for (const d of st.dots) {
 			const l = this.links.get(d.link), p = this.routePoint(l, clamp(d.u, 0, 1), feet, floors), s = Dt.radius, c = s * Dt.coreScale;
 			if (l.route === 'floor') p[1] += s;
-			this.draw('sphere', model(p, [s, s, s]), P[Dt.color], LY.dots.glow);
+			this.draw('sphere', model(p, [s, s, s]), l.tone ? colorOf(l.tone, P[SP.tints[0]]) : P[Dt.color], LY.dots.glow);
 			this.draw('sphere', model(p, [c, c, c]), P[Dt.core], LY.dots.coreGlow);
 		}
 	}

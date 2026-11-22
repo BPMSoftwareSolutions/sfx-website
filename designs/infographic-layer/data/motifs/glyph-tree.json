@@ -1,0 +1,32 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-tree",
+  "label": "Syntax tree",
+  "description": "A syntax tree: a root node joined by lines to two children, one of which has two children of its own: parsing source into a tree.",
+  "params": {
+    "light": {"default":"#fde68a"},
+    "ink": {"default":"#d97706"},
+    "dark": {"default":"#78350f"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[128,72],[92,112]]}]},"fill":null,"stroke":{"width":5,"color":"@light","cap":"round"}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[128,72],[164,112]]}]},"fill":null,"stroke":{"width":5,"color":"@light","cap":"round"}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[92,112],[72,150]]}]},"fill":null,"stroke":{"width":5,"color":"@light","cap":"round"}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[92,112],[112,150]]}]},"fill":null,"stroke":{"width":5,"color":"@light","cap":"round"}}],
+    ["shape.create",{"kind":"roundedRect","rect":[114,58,28,28],"radii":7,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","cap":"round"}}],
+    ["shape.create",{"kind":"roundedRect","rect":[78,98,28,28],"radii":7,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","cap":"round"}}],
+    ["shape.create",{"kind":"roundedRect","rect":[150,98,28,28],"radii":7,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","cap":"round"}}],
+    ["shape.create",{"kind":"roundedRect","rect":[58,136,28,28],"radii":7,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","cap":"round"}}],
+    ["shape.create",{"kind":"roundedRect","rect":[98,136,28,28],"radii":7,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","cap":"round"}}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

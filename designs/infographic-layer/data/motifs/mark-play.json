@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-play",
+  "label": "Run",
+  "description": "A disc with a play triangle on it: the operation runs, executes or invokes.",
+  "params": { "color": { "default": "#f97316" }, "deep": { "default": "#c2410c" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": true, "knots": [[182, 173], [212, 192], [182, 211]] }] }, "fill": "#ffffff", "stroke": { "width": 3, "color": "#ffffff", "join": "round" }, "name": "play" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

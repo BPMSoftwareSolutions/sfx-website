@@ -1,0 +1,149 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "approval-incident",
+  "title": "The incident that starts everything",
+  "about": "Avery's shop at 5:42 PM. A settlement reconciliation waits on a correction nobody can confirm. Avery refreshes, watches the lookup time out, and calls retail support. Times and statuses are simulated.",
+  "source": {
+    "description": "## Scene 1 — The incident that starts everything\n\n**Location: Regional retail store, 5:42 PM.**\n\nWe begin behind the counter of a busy retail business approaching closing time.\n\nAvery, the store manager, is completing the day's settlement reconciliation. A colleague is closing another register. A wall clock advances; receipt printers chatter intermittently; the storefront's evening light slowly dims.\n\nAvery's application displays a settlement lookup that cannot be completed reliably. The support organization has been preparing a corrective service change, and Avery is waiting for confirmation that the fix has been approved and made available.\n\nInstead, the application continues displaying an unresolved status.\n\nAvery refreshes the screen. A loading indicator appears. The request eventually times out.\n\nThe camera moves close enough to read the application message. Avery leans forward, checks the time, and reaches for the phone.\n\nHer voice is tired but controlled:\n\n\"A customer needs this reconciliation, and I still can't tell whether we're ready to process it. Is the correction actually available?\"\n\nThe atmosphere is quiet except for the air-conditioning hum, a distant closing announcement, and the faint electronic sounds of the checkout equipment.\n\nThe camera lingers on the incomplete business task rather than cutting immediately to servers.\n\n**The important consequence is human:** a retailer cannot confidently complete a financial responsibility because the software organization cannot establish the state of a technical change."
+  },
+  "lighting": { "direction": [-2.2, 2.9, 2.4], "ambient": 0.47, "diffuse": 0.58 },
+  "objects": ["retail-floor", "retail-wall", "retail-window", "retail-shelf", "retail-checkout", "retail-clock", "retail-phone", "retail-clerk", "shop-pendant", "receipt-printer", "clothing-rack"],
+  "views": [
+    { "id": "shop", "tilt": 70, "azimuth": -10 },
+    { "id": "counter", "tilt": 66, "azimuth": -24 },
+    { "id": "screen", "tilt": 56, "azimuth": 4 },
+    { "id": "clock", "tilt": 82, "azimuth": 8 }
+  ],
+  "voices": [
+    { "id": "avery", "natural": "kokoro-sarah", "basic": "basic-female" },
+    { "id": "ren", "natural": "kokoro-michael", "basic": "basic-male" },
+    { "id": "announcer", "natural": "kokoro-heart", "basic": "basic-female", "pace": 0.95 }
+  ],
+  "things": [
+    { "id": "shop-floor", "object": "retail-floor", "at": [0, 0, 0], "ground": true, "artwork": { "timber": { "asset": "shop-oak", "repeat": [3.7, 2.15] } } },
+    { "id": "shop-wall", "object": "retail-wall", "at": [-1.2, 0, -4.9], "ground": true },
+    { "id": "stock-wall", "object": "retail-wall", "at": [3.3, 0, -4.9], "ground": true },
+    { "id": "shop-window", "object": "retail-window", "at": [-5.4, 0, -4.8], "ground": true,
+      "artwork": { "outside": { "asset": "shop-dusk-street" } },
+      "faces": { "sign": { "ground": "dark", "lines": [{ "text": "CLOSING 6:00 PM", "height": 0.3, "color": "gold", "weight": 800 }, { "text": "Last transactions", "height": 0.24, "color": "ice", "weight": 600 }] } } },
+    { "id": "shelf-left", "object": "retail-shelf", "at": [-0.9, 0, -3.85], "tint": "teal" },
+    { "id": "shelf-right", "object": "retail-shelf", "at": [3.1, 0, -3.85], "tint": "gold" },
+    { "id": "shop-clock", "object": "retail-clock", "at": [-1.2, 2.45, -4.65], "ground": true,
+      "faces": { "face": { "ground": "dark", "lines": [{ "text": "5:42 PM", "height": 0.8, "color": "gold", "weight": 800 }] } } },
+    { "id": "window-return-wall", "object": "retail-wall", "at": [-7.18, 0, -2.42], "facing": 90, "ground": true },
+    { "id": "stock-return-wall", "object": "retail-wall", "at": [5.64, 0, -2.57], "facing": -90, "ground": true },
+    { "id": "pendant-west", "object": "shop-pendant", "at": [-3.17, 0, -1.14], "ground": true },
+    { "id": "pendant-east", "object": "shop-pendant", "at": [2.42, 0, -1.15], "ground": true },
+    { "id": "rack-west", "object": "clothing-rack", "at": [-5.4, 0, 0.6], "facing": 70, "tint": { "mix": ["gold", "stop", 0.25] }, "label": "Autumn knitwear" },
+    { "id": "rack-east", "object": "clothing-rack", "at": [5.0, 0, 2.2], "facing": -70, "tint": "teal", "label": "Outerwear" },
+    { "id": "avery", "object": "retail-clerk", "at": [-2.66, 0, 1.49], "facing": 175, "tint": { "mix": ["gold", "teal", 0.32] }, "label": "Avery · store manager", "voice": "avery",
+      "facts": [
+        { "label": "Objective", "text": "Finish today's settlement reconciliation for a customer before the store closes at 6:00 PM." },
+        { "label": "Waiting on", "text": "Confirmation that the settlement correction CHG-1182 has been approved and made available." },
+        { "label": "What Avery can see", "text": "The settlement screen and the support line. Not the service's internals." }
+      ] },
+    { "id": "browser", "object": "retail-checkout", "at": [-2.2, 0, 0.65], "tint": "gold", "label": "Avery's checkout",
+      "artwork": { "countertop": { "asset": "shop-oak" } },
+      "faces": { "screen": { "ground": "dark", "lines": [
+        { "text": "SETTLEMENT · STORE 0417", "height": 0.2, "color": "slate", "weight": 800 },
+        { "text": "Today's card settlement: waiting", "height": 0.2, "color": "ice", "weight": 600 },
+        { "text": "Correction CHG-1182: status unconfirmed", "height": 0.18, "color": "gold", "weight": 600 }
+      ] } },
+      "facts": [
+        { "label": "The business task", "text": "Reconcile today's card settlement for store 0417. It depends on the settlement correction CHG-1182." },
+        { "label": "What the screen shows", "text": "An unresolved status, then a timeout. It cannot say whether the correction was approved." }
+      ] },
+    { "id": "printer-a", "object": "receipt-printer", "on": "browser", "at": [0.55, 1.121, 0.18], "label": "Receipt printer" },
+    { "id": "phone", "object": "retail-phone", "on": "browser", "at": [1.04, 1.13, 0.37], "tint": "gold", "label": "Store phone",
+      "faces": { "screen": { "ground": "dark", "lines": [{ "text": "STORE", "height": 0.3, "color": "ice", "weight": 800 }, { "text": "PHONE", "height": 0.3, "color": "ice", "weight": 800 }] } } },
+    { "id": "register-2", "object": "retail-checkout", "at": [3.2, 0, -0.05], "tint": "teal", "label": "Second register",
+      "artwork": { "countertop": { "asset": "shop-oak" } },
+      "faces": { "screen": { "ground": "dark", "lines": [
+        { "text": "REGISTER 2", "height": 0.22, "color": "slate", "weight": 800 },
+        { "text": "End of day · counting the drawer", "height": 0.2, "color": "ice", "weight": 600 }
+      ] } } },
+    { "id": "printer-b", "object": "receipt-printer", "on": "register-2", "at": [0.55, 1.121, 0.15], "label": "Receipt printer" },
+    { "id": "jules", "object": "retail-clerk", "at": [2.99, 0, 0.79], "facing": 184, "tint": "teal", "label": "Jules · closing register 2",
+      "facts": [{ "label": "Objective", "text": "Close the second register before 6:00 PM." }] }
+  ],
+  "arrows": { "show": "flowing", "route": "arc" },
+  "links": [
+    { "id": "refresh", "from": "avery", "to": "browser", "label": "Avery refreshes the lookup" },
+    { "id": "call", "from": "avery", "to": "phone", "label": "Avery calls retail support" }
+  ],
+  "effects": [
+    { "object": "receipt-printer", "action": "run", "clip": "label-printer", "mode": "hit", "gain": 0.22 },
+    { "object": "receipt-printer", "action": "chatter", "clip": "label-printer", "mode": "hit", "gain": 0.14 },
+    { "object": "retail-clerk", "action": "walk", "clip": "boot-steps", "mode": "cycle", "gain": 0.26 },
+    { "object": "retail-phone", "action": "run", "clip": "system-signal", "mode": "hit", "gain": 0.16 },
+    { "link": "refresh", "clip": "system-signal", "gain": 0.12 }
+  ],
+  "time": { "seconds": 56, "loop": false, "autoplay": false },
+  "tracks": [
+    { "fade": "shop-window", "face": "outside", "start": 0, "seconds": 54, "from": 1, "to": 0.5, "easing": "smooth" },
+    { "shot": ["shop-window", "browser", "register-2", "avery", "jules", "rack-west"], "view": "shop", "start": 0, "fixed": true, "seconds": 7, "glide": 0, "zoom": 0.92 },
+    { "act": "shop-clock", "action": "run", "start": 0, "repeat": "loop" },
+    { "act": "jules", "action": "run", "start": 0, "repeat": "loop" },
+    { "act": "avery", "action": "run", "start": 0, "repeat": "loop" },
+    { "say": "Attention shoppers, the store will be closing in fifteen minutes.", "by": "Store announcement", "voice": "announcer", "start": 0.6, "seconds": 4.2 },
+    { "act": "printer-b", "action": "chatter", "start": 1.6, "repeat": "once" },
+    { "act": "printer-a", "action": "run", "start": 5.4, "repeat": "once" },
+    { "shot": ["avery", "browser", "printer-a"], "view": "counter", "start": 7, "fixed": true, "seconds": 9, "zoom": 1.15 },
+    { "flow": ["refresh"], "start": 7.2, "seconds": 0.6 },
+    { "act": "avery", "action": "react", "start": 7.4, "repeat": "once" },
+    { "print": "browser", "face": "screen", "start": 7.8, "show": { "ground": "dark", "lines": [
+      { "text": "SETTLEMENT · STORE 0417", "height": 0.2, "color": "slate", "weight": 800 },
+      { "text": "Refreshing…", "height": 0.24, "color": "ice", "weight": 800 },
+      { "text": "checking correction CHG-1182", "height": 0.16, "color": "slate", "weight": 600 }
+    ] } },
+    { "act": "browser", "action": "run", "start": 7.8, "repeat": "once" },
+    { "act": "avery", "action": "run", "start": 9.9, "repeat": "loop" },
+    { "print": "browser", "face": "screen", "start": 10, "show": { "ground": "dark", "lines": [{ "text": "SETTLEMENT · STORE 0417", "height": 0.2, "color": "slate", "weight": 800 }, { "text": "Loading ●○○○", "height": 0.26, "color": "ice", "weight": 800 }, { "text": "waiting for the settlement service", "height": 0.16, "color": "slate", "weight": 600 }] } },
+    { "print": "browser", "face": "screen", "start": 11.2, "show": { "ground": "dark", "lines": [{ "text": "SETTLEMENT · STORE 0417", "height": 0.2, "color": "slate", "weight": 800 }, { "text": "Loading ○●○○", "height": 0.26, "color": "ice", "weight": 800 }, { "text": "waiting for the settlement service", "height": 0.16, "color": "slate", "weight": 600 }] } },
+    { "act": "printer-b", "action": "chatter", "start": 11.6, "repeat": "once" },
+    { "print": "browser", "face": "screen", "start": 12.4, "show": { "ground": "dark", "lines": [{ "text": "SETTLEMENT · STORE 0417", "height": 0.2, "color": "slate", "weight": 800 }, { "text": "Loading ○○●○", "height": 0.26, "color": "ice", "weight": 800 }, { "text": "waiting for the settlement service", "height": 0.16, "color": "slate", "weight": 600 }] } },
+    { "act": "jules", "action": "react", "start": 13, "repeat": "once" },
+    { "print": "browser", "face": "screen", "start": 13.6, "show": { "ground": "dark", "lines": [{ "text": "SETTLEMENT · STORE 0417", "height": 0.2, "color": "slate", "weight": 800 }, { "text": "Loading ○○○●", "height": 0.26, "color": "ice", "weight": 800 }, { "text": "waiting for the settlement service", "height": 0.16, "color": "slate", "weight": 600 }] } },
+    { "print": "browser", "face": "screen", "start": 14.8, "show": { "ground": "dark", "lines": [{ "text": "SETTLEMENT · STORE 0417", "height": 0.2, "color": "slate", "weight": 800 }, { "text": "Loading ●○○○", "height": 0.26, "color": "ice", "weight": 800 }, { "text": "waiting for the settlement service", "height": 0.16, "color": "slate", "weight": 600 }] } },
+    { "act": "jules", "action": "run", "start": 15.4, "repeat": "loop" },
+    { "print": "browser", "face": "screen", "start": 16, "show": { "ground": "dark", "lines": [
+      { "text": "SETTLEMENT · STORE 0417", "height": 0.17, "color": "slate", "weight": 800 },
+      { "text": "REQUEST TIMED OUT", "height": 0.24, "color": "gold", "weight": 800 },
+      { "text": "Correction status could not be confirmed.", "height": 0.15, "color": "ice", "weight": 600 },
+      { "text": "Try again later or contact support.", "height": 0.14, "color": "ice", "weight": 400 }
+    ] } },
+    { "act": "avery", "action": "react", "start": 16.1, "repeat": "once" },
+    { "shot": ["browser"], "view": "screen", "start": 16.4, "fixed": true, "seconds": 5.2, "glide": 1.4, "zoom": 1.7 },
+    { "shot": ["shop-clock", "shop-wall"], "view": "clock", "start": 21.6, "fixed": true, "seconds": 2.8, "glide": 1.0, "zoom": 2.2 },
+    { "print": "shop-clock", "face": "face", "start": 22, "show": { "ground": "dark", "lines": [{ "text": "5:43 PM", "height": 0.8, "color": "gold", "weight": 800 }] } },
+    { "act": "avery", "action": "react", "start": 21.8, "repeat": "once" },
+    { "go": "avery", "to": [-1.75, 0, 1.6], "start": 24.4, "speed": 0.9, "action": "walk", "face": 178 },
+    { "shot": ["avery", "phone", "browser"], "view": "counter", "start": 24.4, "fixed": true, "seconds": 3.4, "zoom": 1.2 },
+    { "flow": ["call"], "start": 25.6, "seconds": 0.8 },
+    { "act": "avery", "action": "call", "start": 25.8, "repeat": "once" },
+    { "act": "phone", "action": "run", "start": 26.2, "repeat": "once" },
+    { "print": "phone", "face": "screen", "start": 26.2, "show": { "ground": "dark", "lines": [{ "text": "CALLING", "height": 0.24, "color": "gold", "weight": 800 }, { "text": "RETAIL", "height": 0.2, "color": "ice", "weight": 600 }, { "text": "SUPPORT", "height": 0.2, "color": "ice", "weight": 600 }] } },
+    { "say": "A customer needs this reconciliation, and I still can't tell whether we're ready to process it. Is the correction actually available?", "by": "Avery · store manager", "who": "avery", "start": 28, "seconds": 7.6 },
+    { "print": "phone", "face": "screen", "start": 35.8, "show": { "ground": "dark", "lines": [{ "text": "CONNECTED", "height": 0.24, "color": "ice", "weight": 800 }, { "text": "retail", "height": 0.2, "color": "slate", "weight": 600 }, { "text": "support", "height": 0.2, "color": "slate", "weight": 600 }] } },
+    { "say": "Retail support, this is Ren. Read me exactly what the screen says.", "by": "Ren · retail support, on the phone", "voice": "ren", "start": 36.2, "seconds": 4.2 },
+    { "say": "Request timed out. Correction status could not be confirmed.", "by": "Avery · store manager", "who": "avery", "start": 40.8, "seconds": 4 },
+    { "print": "shop-clock", "face": "face", "start": 45, "show": { "ground": "dark", "lines": [{ "text": "5:44 PM", "height": 0.8, "color": "gold", "weight": 800 }] } },
+    { "shot": ["browser", "printer-a", "avery", "shop-window"], "view": "counter", "start": 45, "fixed": true, "seconds": 11, "glide": 2.4, "zoom": 1.05, "orbit": 1.6 },
+    { "act": "printer-b", "action": "run", "start": 46, "repeat": "once" },
+    { "act": "rack-west", "action": "run", "start": 47, "repeat": "once" },
+    { "act": "avery", "action": "react", "start": 49, "repeat": "once" }
+  ],
+  "chapters": [
+    { "id": "closing", "title": "5:42 PM: one reconciliation left", "start": 0 },
+    { "id": "refresh", "title": "Refresh, loading, timed out", "start": 7 },
+    { "id": "call", "title": "Avery calls retail support", "start": 21.6 },
+    { "id": "waiting", "title": "The task stays unfinished", "start": 45 }
+  ],
+  "series": [
+    { "id": "minutes", "label": "Minutes until closing", "unit": "minutes", "values": [[0, 18], [22, 17], [45, 16]] },
+    { "id": "lookups", "label": "Settlement lookups tried", "unit": "count", "values": [[0, 1], [7.8, 2]] },
+    { "id": "confirmed", "label": "Confirmed settlement results", "unit": "count", "values": [[0, 0]] }
+  ],
+  "readout": { "title": "The customer's task · simulated", "series": ["minutes", "lookups", "confirmed"] },
+  "camera": { "view": "shop", "frame": ["shop-window", "browser", "register-2", "avery", "jules"] }
+}

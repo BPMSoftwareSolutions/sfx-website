@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-node-execution-declarative-value-port",
+  "description": "Plug on a cell, Node.js tab: it is a declarative value port.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.NodePlatform.Execution.DeclarativeValuePort",
+    "digest": "sha256:4dff85231b85581f7b540fea958800da9e2d945e6e6a75809565589cf63b6f67"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#4fa83d"
+      }
+    },
+    {
+      "motif": "glyph-plug",
+      "with": {
+        "light": "#d9f99d",
+        "ink": "#4fa83d",
+        "dark": "#1a4314"
+      }
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

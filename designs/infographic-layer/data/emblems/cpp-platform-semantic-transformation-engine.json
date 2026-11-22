@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "cpp-platform-semantic-transformation-engine",
+  "description": "Gear on a cell, C++ tab: it is the semantic transformation engine of the C++ kernel.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sda::platform::SemanticTransformationEngine",
+    "digest": "sha256:4dda8a321e4b3d8389cb7dfb1b33fb878e96f112490a50a6cb06ca8c3650a51d"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#db2777"
+      }
+    },
+    {
+      "motif": "glyph-gear",
+      "with": {
+        "light": "#fbcfe8",
+        "ink": "#db2777",
+        "dark": "#831843"
+      }
+    },
+    {
+      "motif": "tab-cpp"
+    }
+  ]
+}

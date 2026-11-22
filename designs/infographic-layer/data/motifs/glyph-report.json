@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-report",
+  "label": "Report",
+  "description": "A document page with a small bar chart and a pie wedge on it: an executive financial report.",
+  "params": {
+    "light": {"default":"#bbf7d0"},
+    "ink": {"default":"#16a34a"},
+    "dark": {"default":"#14532d"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"roundedRect","rect":[80,54,96,98],"radii":8,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"roundedRect","rect":[92,66,50,10],"radii":4,"fill":"@dark"}],
+    ["shape.create",{"kind":"roundedRect","rect":[92,114,11,26],"radii":2,"fill":"@dark"}],
+    ["shape.create",{"kind":"roundedRect","rect":[107,100,11,40],"radii":2,"fill":"@dark"}],
+    ["shape.create",{"kind":"roundedRect","rect":[122,86,11,54],"radii":2,"fill":"@dark"}],
+    ["shape.create",{"kind":"ellipse","rect":[138,100,26,26],"fill":"@light","stroke":{"width":3,"color":"@dark","cap":"round"}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[151,113],[151,100],{"anchor":[164,113],"in":[164,106]}]}]},"fill":"@dark"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

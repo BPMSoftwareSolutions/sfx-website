@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-node-effects-tooling-migration",
+  "description": "Migration on a cell, Node.js tab: it is a governed tooling migration.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.NodePlatform.Effects.GovernedToolingMigrationOperation",
+    "digest": "sha256:c00f3511df816d9a03924d3d78265922e127748a78a794f6cdd6d593c8c712ca"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#4fa83d"
+      }
+    },
+    {
+      "motif": "glyph-migrate",
+      "with": {
+        "light": "#d9f99d",
+        "ink": "#4fa83d",
+        "dark": "#1a4314"
+      }
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

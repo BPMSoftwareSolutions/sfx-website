@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-identity-database-read-flight-plan",
+  "description": "Flight plan on an observation chip, marked Read, C# tab: it reads a flight plan.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-identity-database-read-flight-plan",
+    "digest": "sha256:14a99f9cb34a1346253e68421f793622d74c85db435f9ffdcd318e815a6ad854"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#6366f1"
+      }
+    },
+    {
+      "motif": "glyph-plane"
+    },
+    {
+      "motif": "mark-eye"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

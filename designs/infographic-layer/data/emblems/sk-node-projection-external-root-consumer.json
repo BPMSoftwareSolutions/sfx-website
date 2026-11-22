@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-node-projection-external-root-consumer",
+  "description": "Projector on a cell, marked Carry, Node.js tab: it projects a governed external root to the consumer.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.NodePlatform.Projection.GovernedExternalRootConsumerProjection",
+    "digest": "sha256:6278ad9364e909c63a098abbfa67075ef0cabb1ed2ff57ca7402b5653988a379"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#4fa83d"
+      }
+    },
+    {
+      "motif": "glyph-projector",
+      "with": {
+        "light": "#d9f99d",
+        "ink": "#4fa83d",
+        "dark": "#1a4314"
+      }
+    },
+    {
+      "motif": "mark-carry"
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

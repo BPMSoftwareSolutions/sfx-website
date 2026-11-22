@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-node-execution-serial",
+  "description": "Steps on a cell, Node.js tab: it executes in governed series.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.NodePlatform.Execution.GovernedSerialExecution",
+    "digest": "sha256:daa7973f65ae870cff9dee36e1bb79cffcb289231aa4366348df3ae801b4b87e"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#4fa83d"
+      }
+    },
+    {
+      "motif": "glyph-dots",
+      "with": {
+        "light": "#d9f99d",
+        "ink": "#4fa83d",
+        "dark": "#1a4314"
+      }
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

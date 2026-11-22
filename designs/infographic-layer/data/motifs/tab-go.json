@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "tab-go",
+  "label": "Go",
+  "description": "A cyan tab with a double chevron: the provider runs in Go.",
+  "params": { "color": { "default": "#1fa9bd" } },
+  "ops": [
+    ["shape.create", { "kind": "roundedRect", "rect": [32, 204, 52, 22], "radii": 11, "fill": "@color", "stroke": { "width": 3, "color": "#0a1020", "align": "outside" }, "name": "tab" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": false, "knots": [[50, 209], [57, 215], [50, 221]] }, { "closed": false, "knots": [[59, 209], [66, 215], [59, 221]] }] }, "fill": null, "stroke": { "width": 3.5, "color": "#ffffff", "cap": "round", "join": "round" }, "name": "runtime" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 45, "distance": 2, "size": 4, "angle": 90 }]
+  ]
+}

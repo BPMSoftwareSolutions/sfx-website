@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "vrc-candidate-provider",
+  "description": "Candidate on an effect dashed stand-in, C#, Node.js and Python tab: it is a verification fixture that stands in for a candidate.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "vrc-candidate-provider",
+    "digest": "sha256:7fc1c83b8f8be7a7314c241fbc3ef607ee4f960163384da422e2ff7e914ff191"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-standin",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#10b981"
+      }
+    },
+    {
+      "motif": "glyph-star",
+      "with": {
+        "light": "#a7f3d0",
+        "ink": "#059669",
+        "dark": "#064e3b"
+      }
+    },
+    {
+      "motif": "tab-multi"
+    }
+  ]
+}

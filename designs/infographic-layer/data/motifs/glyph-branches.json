@@ -1,0 +1,24 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-branches",
+  "label": "Branches",
+  "description": "A vertical line of commit nodes with a branch curving off to one side and merging back: the facts of a repository.",
+  "params": {
+    "light": { "default": "#a7f3d0" }, "ink": { "default": "#059669" }, "dark": { "default": "#064e3b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[100,68],[100,168]]},{"closed":false,"knots":[{"anchor":[100,96],"out":[100,108]},{"anchor":[144,118],"in":[144,104],"out":[144,132]},{"anchor":[100,140],"in":[100,128]}]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":7,"color":"@light","cap":"round"},"name":"lines"}],
+    ["shape.create",{"kind":"ellipse","rect":[90,58,20,20],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"commit"}],
+    ["shape.create",{"kind":"ellipse","rect":[90,86,20,20],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"commit"}],
+    ["shape.create",{"kind":"ellipse","rect":[90,130,20,20],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"commit"}],
+    ["shape.create",{"kind":"ellipse","rect":[90,158,20,20],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"commit"}],
+    ["shape.create",{"kind":"ellipse","rect":[134,108,20,20],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"commit"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

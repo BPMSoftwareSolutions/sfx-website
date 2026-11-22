@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-node-execution-invocation-and-binding",
+  "description": "Bolt on a cell, marked Reference, Node.js tab: it invokes a projected capability and binds it.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.NodePlatform.Execution.ProjectedCapabilityInvocationAndBinding",
+    "digest": "sha256:98db9145f0e6fda4acc15713502e3625ab62ecdb5d01b5d84dfe358e02ac7027"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#4fa83d"
+      }
+    },
+    {
+      "motif": "glyph-bolt",
+      "with": {
+        "light": "#d9f99d",
+        "ink": "#4fa83d",
+        "dark": "#1a4314"
+      }
+    },
+    {
+      "motif": "mark-link"
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

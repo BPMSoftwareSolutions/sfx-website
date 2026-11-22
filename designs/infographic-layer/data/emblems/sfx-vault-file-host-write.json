@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-vault-file-host-write",
+  "description": "Vault file on an effect chip, marked Write, C# tab: it writes the host vault file.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-vault-file-host-write",
+    "digest": "sha256:7441e5590fab0309df510fad2169ba596abfa643aff516d35540d7a067148b00"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#f59e0b"
+      }
+    },
+    {
+      "motif": "glyph-vault-file"
+    },
+    {
+      "motif": "mark-pen"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

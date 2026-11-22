@@ -36,13 +36,15 @@ for (const id of Object.keys(L.scenes)) {
 }
 const otherPages = [reviewOf(L), refusedOf(L, Object.keys(L.scenes)[0], ['a finding']), ...L.collections.map((/** @type {any} */ c) => collectionOf(L, c))];
 
-// Nothing exists for a scene but its data: the design holds its contracts, its data, its tools and its stylesheet, and no page or page data; and the
-// clips its lines are spoken in, never committed, with their list, which names every clip there once and no other.
+// Nothing exists for a scene but its data: the design holds its contracts, its data, its tools, its stylesheet and the briefs scenes are written from
+// (prose a person wrote, longer than a scene's source can carry), and no page or page data; and the clips its lines are spoken in, never committed,
+// with their list, which names every clip there once and no other.
 const voiceDir = L.layer.voice.dir;
-const kept = new Set(['README.md', 'visual-art-scenes.md', '.gitignore', 'contracts', 'data', 'scripts', 'styles', voiceDir]);
+const kept = new Set(['README.md', 'visual-art-scenes.md', '.gitignore', 'briefs', 'contracts', 'data', 'scripts', 'styles', voiceDir]);
 const fileFindings = [];
 for (const name of fs.readdirSync(DESIGN)) if (!kept.has(name)) fileFindings.push(`${name}: the design keeps no page or page data; every page is built when it is asked for`);
 for (const name of fs.readdirSync(path.join(DESIGN, 'scripts'))) if (!/\.(mjs|js)$/.test(name)) fileFindings.push(`scripts/${name}: not a tool or the runtime`);
+if (fs.existsSync(path.join(DESIGN, 'briefs'))) for (const name of fs.readdirSync(path.join(DESIGN, 'briefs'))) if (!name.endsWith('.md')) fileFindings.push(`briefs/${name}: not a brief`);
 for (const dir of ['styles']) for (const name of fs.readdirSync(path.join(DESIGN, dir))) if (!name.endsWith('.css')) fileFindings.push(`${dir}/${name}: not a stylesheet`);
 if (fs.existsSync(path.join(DESIGN, voiceDir))) {
   const there = new Set(fs.readdirSync(path.join(DESIGN, voiceDir)).filter((n) => n !== 'clips.json')), listed = new Set();

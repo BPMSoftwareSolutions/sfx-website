@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "rapidapi-yahoo-finance15",
+  "description": "Bars on a portal: it is a market data API (finance15).",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "rapidapi/yahoo-finance15",
+    "digest": "sha256:2d44a40ac4d595250a5dfe901a609dc5c80604392bf99d73487cd4a8dd073732"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-portal",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#22c55e"
+      }
+    },
+    {
+      "motif": "glyph-bars"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-ui-provider-drilldown",
+  "description": "Explorer window on a chip, marked Find, Node.js tab: it prepares the provider drill-down view.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-ui-provider-drilldown",
+    "digest": "sha256:2ec6b3ef6195111f2d2ad7ca76cb284a97f0039f160365fabfad67bffdce3928"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#0ea5e9"
+      }
+    },
+    {
+      "motif": "glyph-window",
+      "with": {
+        "middle": "#fde047"
+      }
+    },
+    {
+      "motif": "mark-search"
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

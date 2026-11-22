@@ -10,7 +10,8 @@
  *     and, laid out as one infographic, every check above; its Spatial view the scene layer's own checks;
  *   - every type and look on its own, used or not: its contract, its faces and its rig;
  *   - nothing exists for an infographic but its data: no page, page data or other generated file sits in the design;
- *   - the artwork: every asset of the layer's catalog retained by a digest that holds, made from a recipe there is, and nothing else in data/artwork;
+ *   - the artwork: every asset of the layer's catalogs retained by a digest that holds, made from a recipe of its set whose motifs put in place hold the
+ *     recipe contract, nothing else in data/artwork, every motif used, and each emblem naming its estate object once, no two drawn the same;
  *   - the pages hold no inline style and no inline script (the app's CSP is style-src and script-src 'self');
  *   - the runtime (scripts/play.js) uses exactly the hooks data/hooks.json declares, read from its own text the way the app reads its scripts'
  *     (test/helpers/markup.js scriptHooks), and every selector it declares is found in the pages the layer builds;
@@ -23,8 +24,8 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT, loadLayer, problems, rigProblems, expand, timeOf, standingProblems, contracts, findings } from './layer.mjs';
-import { pageOf, sheetPageOf, flowPageOf, studioOf, refusedOf, reviewOf, stillOf, sheetStillOf } from './pages.mjs';
+import { DESIGN, ROOT, loadLayer, problems, rigProblems, expand, timeOf, standingProblems, contracts, findings, recipeOps } from './layer.mjs';
+import { pageOf, sheetPageOf, flowPageOf, studioOf, refusedOf, reviewOf, galleryOf, stillOf, sheetStillOf } from './pages.mjs';
 import { sceneOf } from './spatial.mjs';
 import { sheetOf, sheetProblems } from './sheet.mjs';
 import { withLayouts } from './layouts.mjs';
@@ -96,7 +97,8 @@ for (const T of L.layer.themes.list) {
   pages.push(pageOf(L, first, { theme: T.id }), ...(sheet ? [sheetPageOf(L, sheet, { theme: T.id })] : []));
 }
 report('themes', themeFindings, `${themed} drawings in a theme other than their look's, every token resolved, every number one, both views; pages in ${L.layer.themes.list.map((/** @type {any} */ t) => t.label).join(' and ')}`);
-const others = [...L.layer.themes.list.map((/** @type {any} */ t) => reviewOf(L, { theme: t.id })), refusedOf(L, Object.keys(L.infographics)[0], ['a finding'])];
+const galleries = L.layer.photocraft.sets.filter((/** @type {any} */ s) => s.gallery).map((/** @type {any} */ s) => s.gallery);
+const others = [...L.layer.themes.list.flatMap((/** @type {any} */ t) => [reviewOf(L, { theme: t.id }), ...galleries.map((/** @type {string} */ g) => galleryOf(L, g, { theme: t.id }))]), refusedOf(L, Object.keys(L.infographics)[0], ['a finding'])];
 
 // Every Reveal flow's layouts (scripts/layouts.mjs): the layouts' own data (each Reveal flow a diagram there is, the default and each sheet's from a
 // one-at-a-time layout); each layout its data names is checked above; each made from a layout's members is held here to the same checks, in both
@@ -158,25 +160,40 @@ const fileFindings = [];
 for (const name of fs.readdirSync(DESIGN)) if (!kept.has(name)) fileFindings.push(`${name}: the design keeps no page or page data; every page is built when it is asked for`);
 for (const name of fs.readdirSync(path.join(DESIGN, 'scripts'))) if (!/\.(mjs|js)$/.test(name)) fileFindings.push(`scripts/${name}: not a tool or the runtime`);
 for (const name of fs.readdirSync(path.join(DESIGN, 'styles'))) if (!name.endsWith('.css')) fileFindings.push(`styles/${name}: not a stylesheet`);
-const dataKept = new Set(['infographics', 'sheets', 'types', 'looks', 'recipes', 'artwork', 'layer.json', 'effects.json', 'hooks.json', 'artwork.json']);
+const dataKept = new Set(['infographics', 'sheets', 'types', 'looks', 'recipes', 'motifs', 'emblems', 'artwork', 'layer.json', 'effects.json', 'hooks.json', 'artwork.json', 'emblems.json']);
 for (const name of fs.readdirSync(path.join(DESIGN, 'data'))) if (!dataKept.has(name)) fileFindings.push(`data/${name}: no contract holds it`);
-for (const dir of ['infographics', 'sheets', 'types', 'looks', 'recipes']) for (const name of fs.readdirSync(path.join(DESIGN, 'data', dir))) if (!name.endsWith('.json')) fileFindings.push(`data/${dir}/${name}: not a JSON document under its contract`);
+for (const dir of ['infographics', 'sheets', 'types', 'looks', 'recipes', 'motifs', 'emblems']) for (const name of fs.readdirSync(path.join(DESIGN, 'data', dir))) if (!name.endsWith('.json')) fileFindings.push(`data/${dir}/${name}: not a JSON document under its contract`);
 report('files', fileFindings, 'nothing for an infographic but its data');
 
-// The layer's artwork: each asset retained once by a digest that holds, its recipe there; no other file in data/artwork; every recipe made.
-const own = Object.entries(L.artwork).filter(([, a]) => a.catalog === 'designs/infographic-layer/data/artwork.json');
+// The layer's artwork, in every set (data/layer.json photocraft sets): each asset retained once by a digest that holds, made from a recipe of its own
+// set; no other file in data/artwork; every recipe made, its commands what its motifs come to; every motif used. An emblem names an estate object
+// once, and no two are drawn the same.
+const sets = L.layer.photocraft.sets, catalogs = new Set(sets.map((/** @type {any} */ s) => s.catalog));
+const own = Object.entries(L.artwork).filter(([, a]) => catalogs.has(a.catalog));
 const artFindings = [];
 for (const [id, a] of own) {
   const file = path.join(a.dir, `${a.sha256}.png`);
   const bytes = fs.existsSync(file) ? fs.readFileSync(file) : null;
   if (!bytes) artFindings.push(`${id}: no retained PNG ${a.sha256}`);
   else if (bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' || createHash('sha256').update(bytes).digest('hex') !== a.sha256) artFindings.push(`${id}: its PNG is not what its digest says`);
-  if (a.recipe && !L.recipes[a.recipe]) artFindings.push(`${id}: its recipe data/recipes/${a.recipe}.json is not there`);
+  if (a.recipe && (!L.recipes[a.recipe] || L.recipeSet[a.recipe].catalog !== a.catalog)) artFindings.push(`${id}: its recipe ${a.recipe} is not in the set ${a.catalog} is made from`);
 }
 const digests = new Set(own.map(([, a]) => a.sha256));
-for (const name of fs.readdirSync(path.join(DESIGN, 'data/artwork'))) if (!name.endsWith('.png') || !digests.has(name.slice(0, -4))) artFindings.push(`data/artwork/${name}: outside the layer's artwork catalog`);
-for (const id of Object.keys(L.recipes)) if (!own.some(([, a]) => a.recipe === id)) artFindings.push(`data/recipes/${id}.json: not made yet (node designs/infographic-layer/scripts/art.mjs ${id})`);
-report('artwork', artFindings, `${own.length} PNGs made from recipes and held by digest`);
+for (const name of fs.readdirSync(path.join(DESIGN, 'data/artwork'))) if (!name.endsWith('.png') || !digests.has(name.slice(0, -4))) artFindings.push(`data/artwork/${name}: outside the layer's artwork catalogs`);
+const usedMotifs = new Set(), subjects = new Map(), drawnAs = new Map();
+for (const [id, r] of Object.entries(L.recipes)) {
+  const where = `${L.recipeSet[id].recipes}/${id}.json`;
+  if (!own.some(([, a]) => a.recipe === id)) artFindings.push(`${where}: not made yet (node designs/infographic-layer/scripts/art.mjs ${id})`);
+  for (const op of r.ops) if (!Array.isArray(op)) usedMotifs.add(op.motif);
+  artFindings.push(...recipeOps(L, r).found.map((f) => `${where} ${f}`));
+  if (!r.subject) continue;
+  const key = `${r.subject.kind} ${r.subject.namespace} ${r.subject.id}`;
+  if (subjects.has(key)) artFindings.push(`${where}: ${r.subject.id} already has an emblem, ${subjects.get(key)}`); else subjects.set(key, id);
+  const sha = L.artwork[id]?.sha256;
+  if (sha && drawnAs.has(sha)) artFindings.push(`${where}: drawn the same as ${drawnAs.get(sha)}`); else if (sha) drawnAs.set(sha, id);
+}
+for (const id of Object.keys(L.motifs)) if (!usedMotifs.has(id)) artFindings.push(`${L.layer.photocraft.motifs}/${id}.json: no recipe uses it`);
+report('artwork', artFindings, `${own.length} PNGs made from ${Object.keys(L.recipes).length} recipes of ${Object.keys(L.motifs).length} motifs and held by digest; ${subjects.size} estate objects, each drawn once and no two alike`);
 
 // The pages: no inline style and no inline script, as the app's CSP allows none.
 const cspFindings = [];

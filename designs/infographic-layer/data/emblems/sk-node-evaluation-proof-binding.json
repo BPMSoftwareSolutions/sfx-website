@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-node-evaluation-proof-binding",
+  "description": "Shield check on a cell, marked Reference, Node.js tab: it evaluates a profile-governed proof binding.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.NodePlatform.Evaluation.ProfileGovernedProofBinding",
+    "digest": "sha256:9a31f3b925f5186b3cac58c67c272f2fb24059d191be7e1b620b6d53877c0753"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#4fa83d"
+      }
+    },
+    {
+      "motif": "glyph-shield-check",
+      "with": {
+        "light": "#d9f99d",
+        "ink": "#4fa83d",
+        "dark": "#1a4314"
+      }
+    },
+    {
+      "motif": "mark-link"
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

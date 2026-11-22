@@ -1,0 +1,17 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "frame-standin",
+  "label": "Fixtures and simulated stand-ins",
+  "description": "A chip with a dashed rim, as a fixture or a simulation stands in for the real thing: a deep body, a faint glow of its family and no sheen.",
+  "params": {
+    "rim": { "default": "#94a3b8", "about": "its effect, or none declared" },
+    "glow": { "default": "#38bdf8", "about": "its family's color, glowing faintly behind the glyph" }
+  },
+  "ops": [
+    ["shape.create", { "kind": "roundedRect", "rect": [20, 20, 216, 216], "radii": 46, "fill": { "gradient": { "stops": [[0, "#0b1120"], [1, "#1c2740"]], "angle": 90, "style": "linear" } }, "name": "body" }],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 40, "distance": 5, "size": 10, "angle": 90 }],
+    ["shape.create", { "kind": "ellipse", "rect": [40, 30, 176, 176], "fill": { "gradient": { "stops": [[0, "@glow"], [1, "@glow"]], "opacityStops": [[0, 0.32], [1, 0]], "style": "radial" } }, "name": "glow" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [24, 24, 208, 208], "radii": 42, "fill": null, "stroke": { "width": 6, "color": "@rim", "align": "center", "dashes": [2.2, 1.6], "cap": "round" }, "name": "rim" }],
+    ["layer.layerStyle.outerGlow", { "color": "@rim", "opacity": 25, "size": 8 }]
+  ]
+}

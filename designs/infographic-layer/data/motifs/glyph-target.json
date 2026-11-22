@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-target",
+  "label": "Target",
+  "description": "A target with concentric rings and an arrow in the bullseye: an objective.",
+  "params": {
+    "light": {"default":"#fed7aa"}, "ink": {"default":"#ea580c"}, "dark": {"default":"#7c2d12"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"ellipse","rect":[72,62,112,112],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"outside"},"name":"ring"}],
+    ["shape.create",{"kind":"ellipse","rect":[86,76,84,84],"fill":"#ffffff","name":"ring"}],
+    ["shape.create",{"kind":"ellipse","rect":[99,89,58,58],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"name":"ring"}],
+    ["shape.create",{"kind":"ellipse","rect":[113,103,30,30],"fill":"#ffffff","stroke":{"width":3,"color":"@dark","align":"center"},"name":"ring"}],
+    ["shape.create",{"kind":"ellipse","rect":[122,112,12,12],"fill":"@dark","name":"eye"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[128,118],[180,66]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":7,"color":"@dark"},"name":"shaft"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[172,74],[157.9,65.5],[138.1,76.8],[159.3,81.1]]}]},"fill":"@dark","name":"fletch"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[172,74],[163.5,88.1],[174.8,107.9],[179.1,86.7]]}]},"fill":"@dark","name":"fletch"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

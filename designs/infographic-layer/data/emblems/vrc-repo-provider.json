@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "vrc-repo-provider",
+  "description": "Branches on an effect dashed stand-in, C#, Node.js and Python tab: it is a verification fixture that stands in for repository facts.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "vrc-repo-provider",
+    "digest": "sha256:f1875d1ccbd27c8a57e01eac14c62d6dcd40a945bceed42053e08c6def86e689"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-standin",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#10b981"
+      }
+    },
+    {
+      "motif": "glyph-branches",
+      "with": {
+        "light": "#a7f3d0",
+        "ink": "#059669",
+        "dark": "#064e3b"
+      }
+    },
+    {
+      "motif": "tab-multi"
+    }
+  ]
+}

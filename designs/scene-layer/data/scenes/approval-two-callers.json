@@ -1,0 +1,4878 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "approval-two-callers",
+  "title": "Two callers, one authorized session, one valid claim",
+  "about": "Two callers approve the same staged row at once under one authorized test session. Both pass security; the compare-and-set decides which claims. Switch schedules, or run a faulty candidate without the UPDATE's conditions. All evidence is simulated from one fixture.",
+  "source": {
+    "description": "## Scene 6 — Two callers, one authorized session, one valid claim\n\nThe test laboratory expands horizontally to reveal two independent callers.\n\nBoth use the same authorized test-session identity. This is a controlled concurrency fixture, not an endorsement of sharing personal credentials.\n\nCaller A is displayed on the left in cool blue. Caller B appears on the right in violet.\n\nTheir requests begin together, their execution tracks advancing concurrently rather than one artificially waiting for the other.\n\nBoth target the same staged row at version 7 with digest D.\n\nThe Spring security boundary permits both requests because both are authorized.\n\nNow follow each caller into WorkbenchService and the transaction boundary.\n\nBoth attempt a guarded compare-and-set operation against the same record.\n\nShow the database's concurrency behavior as a physically observable event. One eligible transaction acquires the successful claim, advances the row according to the fixture's declared transition, and commits. The competing operation discovers that the original version-and-digest condition no longer matches.\n\nIts affected-row count is zero.\n\nThe second caller cannot legitimately proceed as another successful approval merely because it passed security.\n\nThe winning route continues toward HostGateway. The losing route terminates with a clear conflict or already-claimed disposition.\n\nThe learner can switch between alternate simulated schedules to see how transaction timing affects the intermediate observations without changing the required invariant.\n\nAn animation highlights the critical difference:\n\n**Authorization allows a request to attempt approval. Compare-and-set determines whether that request successfully claims the current intent.**\n\nThe test should make incorrect double-claim behavior unmistakable if a faulty implementation permits it."
+  },
+  "lighting": {
+    "direction": [
+      1.2,
+      3,
+      1.8
+    ],
+    "ambient": 0.36,
+    "diffuse": 0.5
+  },
+  "objects": [
+    "studio-floor",
+    "observation-wall",
+    "approver-terminal",
+    "spring-proxy",
+    "workbench-service",
+    "transaction-template",
+    "transaction-scope",
+    "db-session",
+    "consumer-database",
+    "commit-marker",
+    "host-gateway",
+    "network-path",
+    "remote-enclosure",
+    "remote-host",
+    "engineering-desk",
+    "operator-chair",
+    "reliability-engineer",
+    "walking-engineer",
+    "evidence-plaque"
+  ],
+  "views": [
+    {
+      "id": "lab",
+      "tilt": 60,
+      "azimuth": -6
+    },
+    {
+      "id": "chain",
+      "tilt": 58,
+      "azimuth": -20
+    },
+    {
+      "id": "db",
+      "tilt": 56,
+      "azimuth": 14
+    },
+    {
+      "id": "host",
+      "tilt": 58,
+      "azimuth": 22
+    }
+  ],
+  "voices": [
+    {
+      "id": "elena",
+      "natural": "kokoro-aoede",
+      "basic": "basic-female"
+    },
+    {
+      "id": "marcus",
+      "natural": "kokoro-puck",
+      "basic": "basic-male"
+    },
+    {
+      "id": "priya",
+      "natural": "kokoro-bella",
+      "basic": "basic-female"
+    }
+  ],
+  "things": [
+    {
+      "id": "lab-floor",
+      "object": "studio-floor",
+      "at": [
+        0,
+        0.06,
+        0
+      ],
+      "scale": [
+        0.78,
+        1,
+        0.62
+      ],
+      "ground": true
+    },
+    {
+      "id": "wall-fixture",
+      "object": "observation-wall",
+      "at": [
+        -7.65,
+        0,
+        -5.2
+      ],
+      "ground": true,
+      "faces": {
+        "identity": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "FIXTURE · THE SAME FOR EVERY RUN",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "view": {
+          "ground": "dark",
+          "align": "start",
+          "inset": 0.04,
+          "lines": [
+            {
+              "text": "consumer_interaction 7f3a2c91: READY · version 7 · digest D",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "Callers A and B: one authorized test session (authority workbench)",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "A controlled concurrency fixture, not shared personal credentials",
+              "height": 0.1,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "A barrier holds both callers until both have read READY",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "Host: a stub the test controls; it counts requests",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "The real test runs on in-memory H2: evidence about that database",
+              "height": 0.09,
+              "color": "slate",
+              "weight": 400
+            },
+            {
+              "text": "Every value in this laboratory is simulated from the fixture",
+              "height": 0.09,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-invariant",
+      "object": "observation-wall",
+      "at": [
+        -2.55,
+        0,
+        -5.2
+      ],
+      "ground": true,
+      "faces": {
+        "identity": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "THE APPROVAL INVARIANT",
+              "height": 0.62,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        },
+        "view": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "Commit the reviewed claim before calling the Host.",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "If two callers try to approve the same row,",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "only the one that commits the claim can send.",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "If the service loses the reply or cannot save it, the next read",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "shows UNCERTAIN until there is evidence of what happened.",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "Spring Bootcamp · module 04",
+              "height": 0.08,
+              "color": "slate",
+              "weight": 400
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-aisle",
+      "object": "observation-wall",
+      "at": [
+        2.55,
+        0,
+        -5.2
+      ],
+      "ground": true,
+      "artwork": {
+        "view": {
+          "asset": "ops-server-aisle"
+        }
+      },
+      "faces": {
+        "identity": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "INTEGRATION LABORATORY · LESSON 04.2",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-acceptance",
+      "object": "observation-wall",
+      "at": [
+        7.65,
+        0,
+        -5.2
+      ],
+      "ground": true,
+      "faces": {
+        "identity": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "ACCEPTANCE CRITERIA · INC-204",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "view": {
+          "ground": "dark",
+          "align": "start",
+          "inset": 0.04,
+          "lines": [
+            {
+              "text": "1  The claim commits before the Host is called",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "2  Only one caller can claim the reviewed request",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "3  The Host is called at most once",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "4  A lost reply reads UNCERTAIN, never a second send",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "5  Flyway migrations own the schema",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "Proved with separate connections, not with annotations",
+              "height": 0.09,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "caller-a",
+      "object": "approver-terminal",
+      "at": [
+        -9,
+        0,
+        2.3
+      ],
+      "tint": "blue",
+      "label": "Caller A",
+      "faces": {
+        "screen": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "CALLER A · test session",
+              "height": 0.12,
+              "color": "blue",
+              "weight": 800
+            },
+            {
+              "text": "approve(7f3a2c91, 7, D)",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "waiting at the start line",
+              "height": 0.12,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Role",
+          "text": "One of two concurrent callers. Sends approve(7f3a2c91, version 7, digest D)."
+        },
+        {
+          "label": "Session",
+          "text": "The same authorized test session as Caller B: a controlled concurrency fixture, not a shared personal credential."
+        }
+      ]
+    },
+    {
+      "id": "caller-b",
+      "object": "approver-terminal",
+      "at": [
+        -6,
+        0,
+        3.4
+      ],
+      "tint": "violet",
+      "label": "Caller B",
+      "faces": {
+        "screen": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "CALLER B · test session",
+              "height": 0.12,
+              "color": "violet",
+              "weight": 800
+            },
+            {
+              "text": "approve(7f3a2c91, 7, D)",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "waiting at the start line",
+              "height": 0.12,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Role",
+          "text": "The competing caller. It sends the same approval at the same moment, for the same row, version and digest."
+        },
+        {
+          "label": "Session",
+          "text": "The same authorized test session as Caller A. Passing security lets it try; it does not let it claim."
+        }
+      ]
+    },
+    {
+      "id": "proxy",
+      "object": "spring-proxy",
+      "at": [
+        -7.6,
+        0,
+        0.9
+      ],
+      "tint": "ice",
+      "label": "Spring proxy",
+      "faces": {
+        "crest": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SPRING AOP PROXY · WorkbenchService",
+              "height": 0.5,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "calls from outside the bean enter through the collar",
+              "height": 0.3,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        },
+        "advice": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "advice at the collar, in order",
+              "height": 0.14,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "1 @PreAuthorize(\"hasAuthority('workbench')\")",
+              "height": 0.17,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "2 @Transactional(propagation = NOT_SUPPORTED)",
+              "height": 0.17,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "  both callers hold the authority",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "  so both are allowed to try",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 400
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Responsibility",
+          "text": "Runs the security and transaction advice for each outside call. Both callers hold the authority workbench, so both are admitted."
+        },
+        {
+          "label": "What it does not decide",
+          "text": "Security admits a caller to try the approval. Which caller claims the row is decided later, by the conditional UPDATE's row count."
+        }
+      ]
+    },
+    {
+      "id": "service",
+      "object": "workbench-service",
+      "on": "proxy",
+      "at": [
+        1.55,
+        0.1,
+        -0.05
+      ],
+      "tint": {
+        "mix": [
+          "dot",
+          "slate",
+          0.4
+        ]
+      },
+      "label": "WorkbenchService",
+      "faces": {
+        "title": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "WorkbenchService · the target object",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "approve": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "Stored stored = load(id, owner);",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "if (!\"READY\".equals(stored.status()) || …)",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "    throw conflict();",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "// a read decides nothing on its own",
+              "height": 0.08,
+              "color": "slate",
+              "weight": 400
+            },
+            {
+              "text": "transactions.executeWithoutResult(tx -> {",
+              "height": 0.08,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "  int changed = jdbc.sql(\"UPDATE …",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "    WHERE id=? AND owner_id=? AND version=?",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "    AND status='READY' AND request_digest=?\")",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "    .params(…).update();",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "  if (changed != 1) throw conflict();",
+              "height": 0.08,
+              "color": "gold",
+              "weight": 800
+            },
+            {
+              "text": "});",
+              "height": 0.08,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        },
+        "helper": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "compare-and-set",
+              "height": 0.16,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "the WHERE restates what was reviewed",
+              "height": 0.12,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "the row count decides the winner",
+              "height": 0.12,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        },
+        "state": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "waiting for calls",
+              "height": 0.42,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Responsibility",
+          "text": "approve() loads the row and checks READY, version and digest, then runs the claim UPDATE. Only a claim that changes exactly one row is followed by a Host call."
+        },
+        {
+          "label": "Conflict",
+          "text": "conflict() is an OptimisticLockingFailureException: \"The reviewed request changed or was already submitted. No additional admission was sent.\""
+        },
+        {
+          "label": "In the source",
+          "text": "Reading READY earlier decides nothing, because two callers can both get that far. Only the write's row count does."
+        }
+      ]
+    },
+    {
+      "id": "template",
+      "object": "transaction-template",
+      "at": [
+        -3.3,
+        0,
+        1
+      ],
+      "label": "TransactionTemplate",
+      "faces": {
+        "plate": {
+          "ground": "dark",
+          "font": "code",
+          "lines": [
+            {
+              "text": "TransactionTemplate · PROPAGATION_REQUIRES_NEW",
+              "height": 0.62,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        },
+        "readout": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "idle · no transaction",
+              "height": 0.42,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Two transactions",
+          "text": "One TransactionTemplate bean; each caller's thread runs its own transaction on its own connection."
+        },
+        {
+          "label": "Ending without a commit",
+          "text": "When the UPDATE changes anything but one row, conflict() is thrown inside executeWithoutResult and the transaction ends without a commit."
+        }
+      ]
+    },
+    {
+      "id": "conn-1",
+      "object": "db-session",
+      "at": [
+        -1.4,
+        0,
+        -0.8
+      ],
+      "tint": "blue",
+      "label": "Connection 1 · Caller A",
+      "faces": {
+        "id": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "CONNECTION 1",
+              "height": 0.2,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "Caller A's claim",
+              "height": 0.15,
+              "color": "blue",
+              "weight": 600
+            },
+            {
+              "text": "no statement yet",
+              "height": 0.16,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Identity",
+          "text": "Connection 1 carries Caller A's claim transaction."
+        }
+      ]
+    },
+    {
+      "id": "scope-1",
+      "object": "transaction-scope",
+      "on": "conn-1",
+      "at": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "conn-2",
+      "object": "db-session",
+      "at": [
+        -0.3,
+        0,
+        -0.8
+      ],
+      "tint": "violet",
+      "label": "Connection 3 · Caller B",
+      "faces": {
+        "id": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "CONNECTION 3",
+              "height": 0.2,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "Caller B's claim",
+              "height": 0.15,
+              "color": "violet",
+              "weight": 600
+            },
+            {
+              "text": "no statement yet",
+              "height": 0.16,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Identity",
+          "text": "Connection 3 carries Caller B's claim transaction, at the same time as Connection 1."
+        }
+      ]
+    },
+    {
+      "id": "scope-2",
+      "object": "transaction-scope",
+      "on": "conn-2",
+      "at": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "database",
+      "object": "consumer-database",
+      "at": [
+        1.1,
+        0,
+        -2.7
+      ],
+      "label": "Consumer database",
+      "faces": {
+        "row": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "consumer_interaction",
+              "height": 0.12,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "id              7f3a2c91",
+              "height": 0.12,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "status          READY",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "version         7",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "request_digest  D",
+              "height": 0.12,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "no open transaction on this row",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 400
+            }
+          ]
+        },
+        "schema": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "schema · Flyway migrations    access · JdbcClient",
+              "height": 0.6,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "The staged row",
+          "text": "consumer_interaction 7f3a2c91: READY, version 7, request_digest D."
+        },
+        {
+          "label": "Concurrency",
+          "text": "Depending on the database and its isolation level, a second UPDATE of the same row waits for the first to commit and then changes no rows, or fails with a serialization error. Either way it must not send."
+        },
+        {
+          "label": "Simulated",
+          "text": "The real test runs on an in-memory H2 database, so its result is evidence about that database. Another database needs its own run."
+        }
+      ]
+    },
+    {
+      "id": "marker",
+      "object": "commit-marker",
+      "on": "database",
+      "at": [
+        0.42,
+        2.28,
+        0.2
+      ],
+      "label": "Commit marker",
+      "faces": {
+        "seal": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "no commit",
+              "height": 0.6,
+              "color": "slate",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "What it marks",
+          "text": "Raised when a change to this row commits."
+        }
+      ]
+    },
+    {
+      "id": "conn-r",
+      "object": "db-session",
+      "at": [
+        2.7,
+        0,
+        -0.9
+      ],
+      "tint": "ice",
+      "label": "Connection 2 · independent reader",
+      "faces": {
+        "id": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "CONNECTION 2",
+              "height": 0.2,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "independent reader",
+              "height": 0.15,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "READ COMMITTED",
+              "height": 0.15,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "auto-commit ON",
+              "height": 0.15,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Isolation",
+          "text": "READ COMMITTED with auto-commit on: it sees a change only after that change commits."
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "object": "host-gateway",
+      "at": [
+        1.3,
+        0,
+        1.7
+      ],
+      "label": "HostGateway",
+      "faces": {
+        "plate": {
+          "ground": "dark",
+          "font": "code",
+          "lines": [
+            {
+              "text": "host.call(\"admitRun\", bearer, Map.of(), request, id)",
+              "height": 0.6,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        },
+        "counter": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SENT",
+              "height": 0.26,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "0",
+              "height": 0.5,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "status": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "idle",
+              "height": 0.3,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Responsibility",
+          "text": "Sends an admission once, with the interaction id as its idempotency key. Only a caller holding a committed claim reaches it."
+        }
+      ]
+    },
+    {
+      "id": "network",
+      "object": "network-path",
+      "at": [
+        4.6,
+        0,
+        1.7
+      ],
+      "label": "Network path",
+      "faces": {
+        "telemetry": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "LINK · app to Host",
+              "height": 0.22,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "requests 0 · replies 0",
+              "height": 0.2,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "enclosure",
+      "object": "remote-enclosure",
+      "at": [
+        8.85,
+        0,
+        1.2
+      ],
+      "tint": {
+        "mix": [
+          "orchid",
+          "blue",
+          0.3
+        ]
+      },
+      "ground": true,
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "HOST STUB · its own environment",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "host",
+      "object": "remote-host",
+      "on": "enclosure",
+      "at": [
+        0,
+        0.12,
+        -0.2
+      ],
+      "label": "Fake Host · test stub",
+      "faces": {
+        "name": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "FAKE HOST · the test controls it",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "window": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "observation window",
+              "height": 0.16,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "no request yet",
+              "height": 0.2,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        },
+        "log": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "stub log",
+              "height": 0.12,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "requests counted  0",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "What it is",
+          "text": "A stub the test controls. It counts every admitRun it receives; it cannot say what a real Host would deduplicate."
+        }
+      ]
+    },
+    {
+      "id": "reader-desk",
+      "object": "engineering-desk",
+      "at": [
+        4.6,
+        0,
+        -2.5
+      ],
+      "label": "Reader workstation",
+      "faces": {
+        "left": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "-- barrier: callers A and B",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 400
+            }
+          ]
+        },
+        "right": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "-- no result yet",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 400
+            }
+          ]
+        },
+        "laptop": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "isolation",
+              "height": 0.16,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "READ COMMITTED",
+              "height": 0.18,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "marcus-chair",
+      "object": "operator-chair",
+      "at": [
+        4.6,
+        0,
+        -1.72
+      ],
+      "facing": 180
+    },
+    {
+      "id": "marcus",
+      "object": "reliability-engineer",
+      "on": "marcus-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": {
+        "mix": [
+          "blue",
+          "slate",
+          0.45
+        ]
+      },
+      "label": "Marcus · SRE",
+      "voice": "marcus",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "SRE. Records the isolation level, the update counts and the Host stub's count, not the callers' timing."
+        }
+      ]
+    },
+    {
+      "id": "plaque-winner",
+      "object": "evidence-plaque",
+      "at": [
+        3.3,
+        0,
+        0.3
+      ],
+      "tint": "gold",
+      "label": "Single winner",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SINGLE WINNER",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "one UPDATE changes 1 row",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "every other changes 0",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "not yet observed",
+              "height": 0.12,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Proof obligation",
+          "text": "single-winner: of the callers approving the same request, one conditional write claims it and every other caller changes no rows."
+        }
+      ]
+    },
+    {
+      "id": "plaque-send",
+      "object": "evidence-plaque",
+      "at": [
+        6.6,
+        0,
+        -0.1
+      ],
+      "tint": "gold",
+      "label": "One send",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "ONE SEND",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "the Host stub counts",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "at most one request",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "not yet observed",
+              "height": 0.12,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Proof obligation",
+          "text": "one-send: a request is sent to the Host at most once, and a missing or unclear result never causes a second send."
+        }
+      ]
+    },
+    {
+      "id": "elena",
+      "object": "walking-engineer",
+      "at": [
+        -1.2,
+        0,
+        3.4
+      ],
+      "facing": -20,
+      "tint": {
+        "mix": [
+          "orchid",
+          "dark",
+          0.45
+        ]
+      },
+      "label": "Elena · principal engineer",
+      "voice": "elena",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "Principal engineer and the pull request's reviewer."
+        }
+      ]
+    },
+    {
+      "id": "priya",
+      "object": "walking-engineer",
+      "at": [
+        -7.6,
+        0,
+        4.4
+      ],
+      "facing": 20,
+      "tint": {
+        "mix": [
+          "teal",
+          "slate",
+          0.35
+        ]
+      },
+      "label": "Priya · developer",
+      "voice": "priya",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "Application developer. She built the barrier test so both callers read READY first."
+        }
+      ]
+    }
+  ],
+  "arrows": {
+    "show": "flowing",
+    "route": "arc"
+  },
+  "links": [
+    {
+      "id": "approve-a",
+      "from": "caller-a",
+      "to": "proxy",
+      "label": "Caller A: approve(7f3a2c91, 7, D)",
+      "tone": "blue"
+    },
+    {
+      "id": "approve-b",
+      "from": "caller-b",
+      "to": "proxy",
+      "label": "Caller B: approve(7f3a2c91, 7, D)",
+      "tone": "violet"
+    },
+    {
+      "id": "enter-a",
+      "from": "proxy",
+      "to": "service",
+      "label": "Caller A admitted",
+      "tone": "blue"
+    },
+    {
+      "id": "enter-b",
+      "from": "proxy",
+      "to": "service",
+      "label": "Caller B admitted",
+      "tone": "violet",
+      "route": "floor"
+    },
+    {
+      "id": "transact-a",
+      "from": "service",
+      "to": "template",
+      "label": "Caller A's claim transaction",
+      "tone": "blue"
+    },
+    {
+      "id": "transact-b",
+      "from": "service",
+      "to": "template",
+      "label": "Caller B's claim transaction",
+      "tone": "violet",
+      "route": "floor"
+    },
+    {
+      "id": "tx-a",
+      "from": "template",
+      "to": "conn-1",
+      "label": "begin on connection 1",
+      "tone": "blue"
+    },
+    {
+      "id": "tx-b",
+      "from": "template",
+      "to": "conn-2",
+      "label": "begin on connection 3",
+      "tone": "violet"
+    },
+    {
+      "id": "update-a",
+      "from": "conn-1",
+      "to": "database",
+      "label": "Caller A's conditional UPDATE",
+      "tone": "blue"
+    },
+    {
+      "id": "update-b",
+      "from": "conn-2",
+      "to": "database",
+      "label": "Caller B's conditional UPDATE",
+      "tone": "violet"
+    },
+    {
+      "id": "claimed-a",
+      "from": "template",
+      "to": "service",
+      "label": "Caller A's claim committed",
+      "tone": "blue"
+    },
+    {
+      "id": "claimed-b",
+      "from": "template",
+      "to": "service",
+      "label": "Caller B's claim committed",
+      "tone": "violet",
+      "route": "floor"
+    },
+    {
+      "id": "conflict-a",
+      "from": "service",
+      "to": "caller-a",
+      "label": "conflict: no additional admission sent",
+      "tone": "blue"
+    },
+    {
+      "id": "conflict-b",
+      "from": "service",
+      "to": "caller-b",
+      "label": "conflict: no additional admission sent",
+      "tone": "violet"
+    },
+    {
+      "id": "send-a",
+      "from": "service",
+      "to": "gateway",
+      "label": "Caller A's one send",
+      "tone": "blue"
+    },
+    {
+      "id": "send-b",
+      "from": "service",
+      "to": "gateway",
+      "label": "Caller B's send",
+      "tone": "violet",
+      "route": "floor"
+    },
+    {
+      "id": "wire",
+      "from": "gateway",
+      "to": "network",
+      "label": "admitRun, key 7f3a2c91"
+    },
+    {
+      "id": "deliver",
+      "from": "network",
+      "to": "host",
+      "label": "the request arrives"
+    },
+    {
+      "id": "query",
+      "from": "reader-desk",
+      "to": "conn-r",
+      "label": "SELECT on connection 2",
+      "tone": "ice"
+    },
+    {
+      "id": "read",
+      "from": "conn-r",
+      "to": "database",
+      "label": "read committed rows",
+      "tone": "ice"
+    },
+    {
+      "id": "result",
+      "from": "database",
+      "to": "conn-r",
+      "label": "the committed row",
+      "tone": "ice"
+    },
+    {
+      "id": "shown",
+      "from": "conn-r",
+      "to": "reader-desk",
+      "label": "status, version, digest",
+      "tone": "ice"
+    }
+  ],
+  "effects": [
+    {
+      "object": "remote-host",
+      "action": "hold",
+      "clip": "metal-latch",
+      "mode": "hit",
+      "gain": 0.34
+    },
+    {
+      "object": "evidence-plaque",
+      "action": "verify",
+      "clip": "system-confirm",
+      "mode": "hit",
+      "gain": 0.2
+    },
+    {
+      "object": "evidence-plaque",
+      "action": "violate",
+      "clip": "robot-fault",
+      "mode": "hit",
+      "gain": 0.16
+    },
+    {
+      "object": "approver-terminal",
+      "action": "run",
+      "clip": "system-signal",
+      "mode": "hit",
+      "gain": 0.1
+    },
+    {
+      "object": "host-gateway",
+      "action": "send",
+      "clip": "robot-servo",
+      "mode": "hit",
+      "gain": 0.16
+    },
+    {
+      "object": "consumer-database",
+      "action": "lock",
+      "clip": "metal-latch",
+      "mode": "hit",
+      "gain": 0.18
+    },
+    {
+      "object": "transaction-template",
+      "action": "commit",
+      "clip": "metal-latch",
+      "mode": "hit",
+      "gain": 0.12
+    },
+    {
+      "link": "conflict-a",
+      "clip": "robot-servo",
+      "gain": 0.14
+    },
+    {
+      "link": "conflict-b",
+      "clip": "robot-servo",
+      "gain": 0.14
+    },
+    {
+      "link": "shown",
+      "clip": "system-signal",
+      "gain": 0.2
+    },
+    {
+      "object": "engineering-desk",
+      "action": "type",
+      "clip": "keyboard-taps",
+      "mode": "loop",
+      "gain": 0.05
+    }
+  ],
+  "time": {
+    "seconds": 166,
+    "loop": false,
+    "autoplay": false
+  },
+  "tracks": [
+    {
+      "shot": [
+        "caller-a",
+        "caller-b",
+        "proxy",
+        "template",
+        "database",
+        "gateway",
+        "enclosure"
+      ],
+      "view": "lab",
+      "start": 0,
+      "fixed": true,
+      "seconds": 7,
+      "glide": 0,
+      "zoom": 0.95
+    },
+    {
+      "say": "Two callers, one authorized test session. That's a controlled concurrency fixture, not a way to share credentials.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 0.5,
+      "seconds": 6.4
+    },
+    {
+      "shot": [
+        "priya",
+        "caller-a",
+        "caller-b",
+        "proxy"
+      ],
+      "view": "chain",
+      "start": 7,
+      "fixed": true,
+      "seconds": 6,
+      "zoom": 1.05
+    },
+    {
+      "say": "Both of them read ready at version seven before either one writes. The barrier holds them until they have.",
+      "by": "Priya · developer",
+      "who": "priya",
+      "start": 7.1,
+      "seconds": 5.8
+    },
+    {
+      "act": "priya",
+      "action": "gesture",
+      "start": 7.2,
+      "repeat": "once"
+    },
+    {
+      "shot": [
+        "caller-a",
+        "caller-b",
+        "proxy",
+        "service"
+      ],
+      "view": "chain",
+      "start": 13,
+      "fixed": true,
+      "seconds": 10,
+      "zoom": 1
+    },
+    {
+      "act": "caller-a",
+      "action": "run",
+      "start": 13,
+      "repeat": "once"
+    },
+    {
+      "act": "caller-b",
+      "action": "run",
+      "start": 13,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "approve-a",
+        "approve-b"
+      ],
+      "start": 13,
+      "seconds": 1.3
+    },
+    {
+      "act": "proxy",
+      "action": "admit",
+      "start": 14.3,
+      "repeat": "once"
+    },
+    {
+      "print": "caller-a",
+      "face": "screen",
+      "start": 14.3,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "CALLER A · test session",
+            "height": 0.12,
+            "color": "blue",
+            "weight": 800
+          },
+          {
+            "text": "@PreAuthorize workbench  passed",
+            "height": 0.13,
+            "color": "ok",
+            "weight": 600
+          },
+          {
+            "text": "loaded READY · v7 · D",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "held at the barrier",
+            "height": 0.12,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "caller-b",
+      "face": "screen",
+      "start": 14.3,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "CALLER B · test session",
+            "height": 0.12,
+            "color": "violet",
+            "weight": 800
+          },
+          {
+            "text": "@PreAuthorize workbench  passed",
+            "height": 0.13,
+            "color": "ok",
+            "weight": 600
+          },
+          {
+            "text": "loaded READY · v7 · D",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "held at the barrier",
+            "height": 0.12,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "enter-a",
+        "enter-b"
+      ],
+      "start": 15.2,
+      "seconds": 1
+    },
+    {
+      "print": "service",
+      "face": "state",
+      "start": 16.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "two approve() calls · both read READY v7 D",
+            "height": 0.42,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "reader-desk",
+      "face": "left",
+      "start": 16.2,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "-- barrier test (simulated)",
+            "height": 0.09,
+            "color": "slate",
+            "weight": 400
+          },
+          {
+            "text": "caller A  read READY v7  waiting",
+            "height": 0.1,
+            "color": "blue",
+            "weight": 600
+          },
+          {
+            "text": "caller B  read READY v7  waiting",
+            "height": 0.1,
+            "color": "violet",
+            "weight": 600
+          },
+          {
+            "text": "barrier released: both UPDATEs run",
+            "height": 0.1,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "Security lets both of them in. They're both authorized. Authorization lets a request try the approval. It doesn't decide which one claims it.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 16.4,
+      "seconds": 7.4
+    },
+    {
+      "flow": [
+        "transact-a",
+        "transact-b"
+      ],
+      "start": 23,
+      "seconds": 0.9
+    },
+    {
+      "shot": [
+        "template",
+        "conn-1",
+        "conn-2",
+        "database"
+      ],
+      "view": "db",
+      "start": 23,
+      "fixed": true,
+      "seconds": 2,
+      "zoom": 1.05
+    },
+    {
+      "act": "template",
+      "action": "execute",
+      "start": 23.9,
+      "repeat": "once"
+    },
+    {
+      "print": "template",
+      "face": "readout",
+      "start": 23.9,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "two transactions ACTIVE · connections 1 and 3",
+            "height": 0.42,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "tx-a",
+        "tx-b"
+      ],
+      "start": 23.9,
+      "seconds": 0.8
+    },
+    {
+      "act": "scope-1",
+      "action": "open",
+      "start": 24.7,
+      "repeat": "once"
+    },
+    {
+      "act": "scope-2",
+      "action": "open",
+      "start": 24.7,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-1",
+      "action": "open",
+      "start": 24.7,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-2",
+      "action": "open",
+      "start": 24.7,
+      "repeat": "once"
+    },
+    {
+      "shot": [
+        "conn-1",
+        "conn-2",
+        "database",
+        "marker"
+      ],
+      "view": "db",
+      "start": 25,
+      "fixed": true,
+      "seconds": 12,
+      "zoom": 1.15
+    },
+    {
+      "flow": [
+        "update-a",
+        "update-b"
+      ],
+      "start": 25,
+      "seconds": 0.9
+    },
+    {
+      "act": "database",
+      "action": "lock",
+      "start": 25.9,
+      "repeat": "once"
+    },
+    {
+      "print": "database",
+      "face": "row",
+      "start": 25.9,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "consumer_interaction  7f3a2c91",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "row lock   connection 1 (Caller A)",
+            "height": 0.12,
+            "color": "blue",
+            "weight": 800
+          },
+          {
+            "text": "pending    SUBMITTING · version 8",
+            "height": 0.12,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "committed  READY · version 7 · D",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "connection 3 waits for the lock",
+            "height": 0.11,
+            "color": "violet",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 25.9,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE: 1 row changed",
+            "height": 0.16,
+            "color": "blue",
+            "weight": 800
+          },
+          {
+            "text": "not committed yet",
+            "height": 0.15,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-2",
+      "face": "id",
+      "start": 25.9,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 3",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE waiting",
+            "height": 0.16,
+            "color": "violet",
+            "weight": 800
+          },
+          {
+            "text": "on the row lock",
+            "height": 0.15,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "A's update got the row lock first. B's update is waiting on it, not failing.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 26.2,
+      "seconds": 4.4
+    },
+    {
+      "act": "template",
+      "action": "commit",
+      "start": 30.5,
+      "repeat": "once"
+    },
+    {
+      "act": "scope-1",
+      "action": "close",
+      "start": 30.5,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-1",
+      "action": "close",
+      "start": 30.5,
+      "repeat": "once"
+    },
+    {
+      "act": "database",
+      "action": "unlock",
+      "start": 30.5,
+      "repeat": "once"
+    },
+    {
+      "act": "marker",
+      "action": "set",
+      "start": 30.5,
+      "repeat": "once"
+    },
+    {
+      "print": "marker",
+      "face": "seal",
+      "start": 30.5,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMIT v8 · A",
+            "height": 0.62,
+            "color": "white",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "database",
+      "face": "row",
+      "start": 30.5,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "consumer_interaction  7f3a2c91",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "status     SUBMITTING",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "version    8",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "committed by connection 1 (Caller A)",
+            "height": 0.11,
+            "color": "blue",
+            "weight": 600
+          },
+          {
+            "text": "connection 3 re-checks its WHERE …",
+            "height": 0.11,
+            "color": "violet",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 30.5,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE: 1 row changed",
+            "height": 0.16,
+            "color": "blue",
+            "weight": 800
+          },
+          {
+            "text": "committed",
+            "height": 0.15,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-2",
+      "face": "id",
+      "start": 31.5,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 3",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE: 0 rows changed",
+            "height": 0.16,
+            "color": "violet",
+            "weight": 800
+          },
+          {
+            "text": "version is 8, not 7",
+            "height": 0.15,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "scope-2",
+      "action": "close",
+      "start": 32,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-2",
+      "action": "close",
+      "start": 32,
+      "repeat": "once"
+    },
+    {
+      "print": "service",
+      "face": "state",
+      "start": 32,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "A: changed = 1 · claim committed     B: changed = 0 · conflict()",
+            "height": 0.4,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "template",
+      "face": "readout",
+      "start": 32,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "A committed · B ended without a commit",
+            "height": 0.42,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "conflict-b",
+        "claimed-a"
+      ],
+      "start": 32.5,
+      "seconds": 1
+    },
+    {
+      "print": "caller-b",
+      "face": "screen",
+      "start": 33.5,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "CALLER B · conflict",
+            "height": 0.12,
+            "color": "violet",
+            "weight": 800
+          },
+          {
+            "text": "OptimisticLockingFailureException",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "The reviewed request changed or",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "was already submitted. No additional",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "admission was sent.",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "service",
+        "gateway",
+        "network",
+        "host"
+      ],
+      "view": "host",
+      "start": 33.5,
+      "fixed": true,
+      "seconds": 5.5
+    },
+    {
+      "flow": [
+        "send-a"
+      ],
+      "start": 33.5,
+      "seconds": 1.2
+    },
+    {
+      "act": "gateway",
+      "action": "send",
+      "start": 34.7,
+      "repeat": "once"
+    },
+    {
+      "print": "gateway",
+      "face": "counter",
+      "start": 34.7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SENT",
+            "height": 0.26,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "1",
+            "height": 0.5,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "gateway",
+      "face": "status",
+      "start": 34.7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "Caller A · key 7f3a2c91",
+            "height": 0.28,
+            "color": "blue",
+            "weight": 600
+          },
+          {
+            "text": "waiting for the reply",
+            "height": 0.26,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "wire"
+      ],
+      "start": 34.8,
+      "seconds": 0.8
+    },
+    {
+      "flow": [
+        "deliver"
+      ],
+      "start": 35.6,
+      "seconds": 0.8
+    },
+    {
+      "act": "host",
+      "action": "hold",
+      "start": 36.4,
+      "repeat": "once"
+    },
+    {
+      "print": "host",
+      "face": "window",
+      "start": 36.4,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "admitRun · key 7f3a2c91",
+            "height": 0.18,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "1 REQUEST · PARKED",
+            "height": 0.22,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "host",
+      "face": "log",
+      "start": 36.4,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "stub log",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "requests counted  1",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "B never reaches the gateway. Its update changed zero rows, so approve threw a conflict before any call.",
+      "by": "Priya · developer",
+      "who": "priya",
+      "start": 36.6,
+      "seconds": 5.6
+    },
+    {
+      "shot": [
+        "reader-desk",
+        "marcus",
+        "conn-r",
+        "plaque-winner",
+        "database"
+      ],
+      "view": "db",
+      "start": 42.3,
+      "fixed": true,
+      "seconds": 14.7,
+      "zoom": 1.05
+    },
+    {
+      "act": "marcus",
+      "action": "run",
+      "start": 42.3,
+      "repeat": "loop"
+    },
+    {
+      "flow": [
+        "query"
+      ],
+      "start": 42.5,
+      "seconds": 0.5
+    },
+    {
+      "flow": [
+        "read"
+      ],
+      "start": 43,
+      "seconds": 0.6
+    },
+    {
+      "flow": [
+        "result"
+      ],
+      "start": 43.6,
+      "seconds": 0.6
+    },
+    {
+      "flow": [
+        "shown"
+      ],
+      "start": 44.2,
+      "seconds": 0.5
+    },
+    {
+      "act": "marcus",
+      "action": "read",
+      "start": 44.7,
+      "repeat": "once"
+    },
+    {
+      "print": "reader-desk",
+      "face": "right",
+      "start": 44.7,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "update counts  A = 1   B = 0",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "row  SUBMITTING · version 8 · D",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "workbench.get()  UNCERTAIN",
+            "height": 0.1,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "disposition ADMISSION_UNCONFIRMED",
+            "height": 0.085,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "Host stub requests  1",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "plaque-winner",
+      "action": "verify",
+      "start": 45.2,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque-winner",
+      "face": "text",
+      "start": 45.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SINGLE WINNER",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "VERIFIED",
+            "height": 0.15,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "A: 1 row · B: 0 rows",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "B waited, then re-checked",
+            "height": 0.09,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "plaque-send",
+      "action": "verify",
+      "start": 45.6,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque-send",
+      "face": "text",
+      "start": 45.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "ONE SEND",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "VERIFIED",
+            "height": 0.15,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "stub counted 1 request",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "from Caller A",
+            "height": 0.09,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "One update count of one, one of zero. One request at the stub. And a read through the service while it's held says uncertain.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 46,
+      "seconds": 7.2
+    },
+    {
+      "shot": [
+        "conn-1",
+        "conn-2",
+        "database",
+        "marker"
+      ],
+      "view": "db",
+      "start": 57,
+      "fixed": true,
+      "seconds": 12,
+      "zoom": 1.15
+    },
+    {
+      "flow": [
+        "update-a",
+        "update-b"
+      ],
+      "start": 57,
+      "seconds": 0.9
+    },
+    {
+      "act": "database",
+      "action": "lock",
+      "start": 57.9,
+      "repeat": "once"
+    },
+    {
+      "print": "database",
+      "face": "row",
+      "start": 57.9,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "consumer_interaction  7f3a2c91",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "row lock   connection 3 (Caller B)",
+            "height": 0.12,
+            "color": "violet",
+            "weight": 800
+          },
+          {
+            "text": "pending    SUBMITTING · version 8",
+            "height": 0.12,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "committed  READY · version 7 · D",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "connection 1 waits for the lock",
+            "height": 0.11,
+            "color": "blue",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-2",
+      "face": "id",
+      "start": 57.9,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 3",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE: 1 row changed",
+            "height": 0.16,
+            "color": "violet",
+            "weight": 800
+          },
+          {
+            "text": "not committed yet",
+            "height": 0.15,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 57.9,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE waiting",
+            "height": 0.16,
+            "color": "blue",
+            "weight": 800
+          },
+          {
+            "text": "on the row lock",
+            "height": 0.15,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "This time B's update reached the row first. A waits.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 58.2,
+      "seconds": 3.4
+    },
+    {
+      "act": "template",
+      "action": "commit",
+      "start": 62.5,
+      "repeat": "once"
+    },
+    {
+      "act": "scope-2",
+      "action": "close",
+      "start": 62.5,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-2",
+      "action": "close",
+      "start": 62.5,
+      "repeat": "once"
+    },
+    {
+      "act": "database",
+      "action": "unlock",
+      "start": 62.5,
+      "repeat": "once"
+    },
+    {
+      "act": "marker",
+      "action": "set",
+      "start": 62.5,
+      "repeat": "once"
+    },
+    {
+      "print": "marker",
+      "face": "seal",
+      "start": 62.5,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMIT v8 · B",
+            "height": 0.62,
+            "color": "white",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "database",
+      "face": "row",
+      "start": 62.5,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "consumer_interaction  7f3a2c91",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "status     SUBMITTING",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "version    8",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "committed by connection 3 (Caller B)",
+            "height": 0.11,
+            "color": "violet",
+            "weight": 600
+          },
+          {
+            "text": "connection 1 re-checks its WHERE …",
+            "height": 0.11,
+            "color": "blue",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-2",
+      "face": "id",
+      "start": 62.5,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 3",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE: 1 row changed",
+            "height": 0.16,
+            "color": "violet",
+            "weight": 800
+          },
+          {
+            "text": "committed",
+            "height": 0.15,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 63.5,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE: 0 rows changed",
+            "height": 0.16,
+            "color": "blue",
+            "weight": 800
+          },
+          {
+            "text": "version is 8, not 7",
+            "height": 0.15,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "scope-1",
+      "action": "close",
+      "start": 64,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-1",
+      "action": "close",
+      "start": 64,
+      "repeat": "once"
+    },
+    {
+      "print": "service",
+      "face": "state",
+      "start": 64,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "B: changed = 1 · claim committed     A: changed = 0 · conflict()",
+            "height": 0.4,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "template",
+      "face": "readout",
+      "start": 64,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "B committed · A ended without a commit",
+            "height": 0.42,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "conflict-a",
+        "claimed-b"
+      ],
+      "start": 64.5,
+      "seconds": 1
+    },
+    {
+      "print": "caller-a",
+      "face": "screen",
+      "start": 65.5,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "CALLER A · conflict",
+            "height": 0.12,
+            "color": "blue",
+            "weight": 800
+          },
+          {
+            "text": "OptimisticLockingFailureException",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "The reviewed request changed or",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "was already submitted. No additional",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "admission was sent.",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "service",
+        "gateway",
+        "network",
+        "host"
+      ],
+      "view": "host",
+      "start": 65.5,
+      "fixed": true,
+      "seconds": 5.5
+    },
+    {
+      "flow": [
+        "send-b"
+      ],
+      "start": 65.5,
+      "seconds": 1.2
+    },
+    {
+      "act": "gateway",
+      "action": "send",
+      "start": 66.7,
+      "repeat": "once"
+    },
+    {
+      "print": "gateway",
+      "face": "counter",
+      "start": 66.7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SENT",
+            "height": 0.26,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "1",
+            "height": 0.5,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "gateway",
+      "face": "status",
+      "start": 66.7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "Caller B · key 7f3a2c91",
+            "height": 0.28,
+            "color": "violet",
+            "weight": 600
+          },
+          {
+            "text": "waiting for the reply",
+            "height": 0.26,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "wire"
+      ],
+      "start": 66.8,
+      "seconds": 0.8
+    },
+    {
+      "flow": [
+        "deliver"
+      ],
+      "start": 67.6,
+      "seconds": 0.8
+    },
+    {
+      "act": "host",
+      "action": "hold",
+      "start": 68.4,
+      "repeat": "once"
+    },
+    {
+      "print": "host",
+      "face": "window",
+      "start": 68.4,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "admitRun · key 7f3a2c91",
+            "height": 0.18,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "1 REQUEST · PARKED",
+            "height": 0.22,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "host",
+      "face": "log",
+      "start": 68.4,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "stub log",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "requests counted  1",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "So which caller wins can change from run to run. That exactly one wins can't.",
+      "by": "Priya · developer",
+      "who": "priya",
+      "start": 68.6,
+      "seconds": 4.6
+    },
+    {
+      "shot": [
+        "reader-desk",
+        "marcus",
+        "conn-r",
+        "plaque-winner",
+        "database"
+      ],
+      "view": "db",
+      "start": 74.3,
+      "fixed": true,
+      "seconds": 14.7,
+      "zoom": 1.05
+    },
+    {
+      "act": "marcus",
+      "action": "run",
+      "start": 74.3,
+      "repeat": "loop"
+    },
+    {
+      "flow": [
+        "query"
+      ],
+      "start": 74.5,
+      "seconds": 0.5
+    },
+    {
+      "flow": [
+        "read"
+      ],
+      "start": 75,
+      "seconds": 0.6
+    },
+    {
+      "flow": [
+        "result"
+      ],
+      "start": 75.6,
+      "seconds": 0.6
+    },
+    {
+      "flow": [
+        "shown"
+      ],
+      "start": 76.2,
+      "seconds": 0.5
+    },
+    {
+      "act": "marcus",
+      "action": "read",
+      "start": 76.7,
+      "repeat": "once"
+    },
+    {
+      "print": "reader-desk",
+      "face": "right",
+      "start": 76.7,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "update counts  B = 1   A = 0",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "row  SUBMITTING · version 8 · D",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "workbench.get()  UNCERTAIN",
+            "height": 0.1,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "disposition ADMISSION_UNCONFIRMED",
+            "height": 0.085,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "Host stub requests  1",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "plaque-winner",
+      "action": "verify",
+      "start": 77.2,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque-winner",
+      "face": "text",
+      "start": 77.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SINGLE WINNER",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "VERIFIED",
+            "height": 0.15,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "B: 1 row · A: 0 rows",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "the other schedule",
+            "height": 0.09,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "plaque-send",
+      "action": "verify",
+      "start": 77.6,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque-send",
+      "face": "text",
+      "start": 77.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "ONE SEND",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "VERIFIED",
+            "height": 0.15,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "stub counted 1 request",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "from Caller B",
+            "height": 0.09,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "Different winner, same evidence. One update count of one, one of zero, one request at the stub.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 78,
+      "seconds": 5.6
+    },
+    {
+      "shot": [
+        "conn-1",
+        "conn-2",
+        "database",
+        "marker"
+      ],
+      "view": "db",
+      "start": 89,
+      "fixed": true,
+      "seconds": 12,
+      "zoom": 1.15
+    },
+    {
+      "flow": [
+        "update-a",
+        "update-b"
+      ],
+      "start": 89,
+      "seconds": 0.9
+    },
+    {
+      "act": "database",
+      "action": "lock",
+      "start": 89.9,
+      "repeat": "once"
+    },
+    {
+      "print": "database",
+      "face": "row",
+      "start": 89.9,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "consumer_interaction  7f3a2c91",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "row lock   connection 1 (Caller A)",
+            "height": 0.12,
+            "color": "blue",
+            "weight": 800
+          },
+          {
+            "text": "pending    SUBMITTING · version 8",
+            "height": 0.12,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "committed  READY · version 7 · D",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "connection 3: serialization failure",
+            "height": 0.11,
+            "color": "violet",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 89.9,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE: 1 row changed",
+            "height": 0.16,
+            "color": "blue",
+            "weight": 800
+          },
+          {
+            "text": "not committed yet",
+            "height": 0.15,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-2",
+      "face": "id",
+      "start": 89.9,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 3",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "serialization error",
+            "height": 0.16,
+            "color": "violet",
+            "weight": 800
+          },
+          {
+            "text": "rolled back",
+            "height": 0.15,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "scope-2",
+      "action": "close",
+      "start": 90.6,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-2",
+      "action": "close",
+      "start": 90.6,
+      "repeat": "once"
+    },
+    {
+      "say": "Here the database refused B's update with a serialization error instead of making it wait. Different evidence, same outcome. B sends nothing.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 90.2,
+      "seconds": 7.4
+    },
+    {
+      "act": "template",
+      "action": "commit",
+      "start": 94.5,
+      "repeat": "once"
+    },
+    {
+      "act": "scope-1",
+      "action": "close",
+      "start": 94.5,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-1",
+      "action": "close",
+      "start": 94.5,
+      "repeat": "once"
+    },
+    {
+      "act": "database",
+      "action": "unlock",
+      "start": 94.5,
+      "repeat": "once"
+    },
+    {
+      "act": "marker",
+      "action": "set",
+      "start": 94.5,
+      "repeat": "once"
+    },
+    {
+      "print": "marker",
+      "face": "seal",
+      "start": 94.5,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMIT v8 · A",
+            "height": 0.62,
+            "color": "white",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "database",
+      "face": "row",
+      "start": 94.5,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "consumer_interaction  7f3a2c91",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "status     SUBMITTING",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "version    8",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "committed by connection 1 (Caller A)",
+            "height": 0.11,
+            "color": "blue",
+            "weight": 600
+          },
+          {
+            "text": "connection 3 rolled back: no change",
+            "height": 0.11,
+            "color": "violet",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 94.5,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE: 1 row changed",
+            "height": 0.16,
+            "color": "blue",
+            "weight": 800
+          },
+          {
+            "text": "committed",
+            "height": 0.15,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "service",
+      "face": "state",
+      "start": 96,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "A: claim committed     B: serialization error · no call",
+            "height": 0.4,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "template",
+      "face": "readout",
+      "start": 96,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "A committed · B rolled back by the database",
+            "height": 0.42,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "conflict-b",
+        "claimed-a"
+      ],
+      "start": 96.5,
+      "seconds": 1
+    },
+    {
+      "print": "caller-b",
+      "face": "screen",
+      "start": 97.5,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "CALLER B · failed",
+            "height": 0.12,
+            "color": "violet",
+            "weight": 800
+          },
+          {
+            "text": "serialization failure",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "transaction rolled back",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "no Host call was made",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "service",
+        "gateway",
+        "network",
+        "host"
+      ],
+      "view": "host",
+      "start": 97.5,
+      "fixed": true,
+      "seconds": 5.5
+    },
+    {
+      "flow": [
+        "send-a"
+      ],
+      "start": 97.5,
+      "seconds": 1.2
+    },
+    {
+      "act": "gateway",
+      "action": "send",
+      "start": 98.7,
+      "repeat": "once"
+    },
+    {
+      "print": "gateway",
+      "face": "counter",
+      "start": 98.7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SENT",
+            "height": 0.26,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "1",
+            "height": 0.5,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "gateway",
+      "face": "status",
+      "start": 98.7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "Caller A · key 7f3a2c91",
+            "height": 0.28,
+            "color": "blue",
+            "weight": 600
+          },
+          {
+            "text": "waiting for the reply",
+            "height": 0.26,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "wire"
+      ],
+      "start": 98.8,
+      "seconds": 0.8
+    },
+    {
+      "flow": [
+        "deliver"
+      ],
+      "start": 99.6,
+      "seconds": 0.8
+    },
+    {
+      "act": "host",
+      "action": "hold",
+      "start": 100.4,
+      "repeat": "once"
+    },
+    {
+      "print": "host",
+      "face": "window",
+      "start": 100.4,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "admitRun · key 7f3a2c91",
+            "height": 0.18,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "1 REQUEST · PARKED",
+            "height": 0.22,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "host",
+      "face": "log",
+      "start": 100.4,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "stub log",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "requests counted  1",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "reader-desk",
+        "marcus",
+        "elena",
+        "plaque-winner",
+        "database"
+      ],
+      "view": "db",
+      "start": 103,
+      "fixed": true,
+      "seconds": 18,
+      "zoom": 1
+    },
+    {
+      "act": "marcus",
+      "action": "run",
+      "start": 103,
+      "repeat": "loop"
+    },
+    {
+      "flow": [
+        "query"
+      ],
+      "start": 103.2,
+      "seconds": 0.5
+    },
+    {
+      "flow": [
+        "read"
+      ],
+      "start": 103.7,
+      "seconds": 0.6
+    },
+    {
+      "flow": [
+        "result"
+      ],
+      "start": 104.3,
+      "seconds": 0.6
+    },
+    {
+      "flow": [
+        "shown"
+      ],
+      "start": 104.9,
+      "seconds": 0.5
+    },
+    {
+      "act": "marcus",
+      "action": "read",
+      "start": 105.4,
+      "repeat": "once"
+    },
+    {
+      "print": "reader-desk",
+      "face": "right",
+      "start": 105.4,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "A = 1 row   B = serialization error",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "row  SUBMITTING · version 8 · D",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "workbench.get()  UNCERTAIN",
+            "height": 0.1,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "isolation recorded with the run",
+            "height": 0.085,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "Host stub requests  1",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "plaque-winner",
+      "action": "verify",
+      "start": 105.9,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque-winner",
+      "face": "text",
+      "start": 105.9,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SINGLE WINNER",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "VERIFIED",
+            "height": 0.15,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "A: 1 row · B: error",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "B rolled back, sent nothing",
+            "height": 0.09,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "plaque-send",
+      "action": "verify",
+      "start": 106.3,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque-send",
+      "face": "text",
+      "start": 106.3,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "ONE SEND",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "VERIFIED",
+            "height": 0.15,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "stub counted 1 request",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "from Caller A",
+            "height": 0.09,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "Record which one you saw: a wait and zero rows, or a serialization error. This test ran on in-memory H2, so it's evidence about H2. Another database needs its own run.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 106.8,
+      "seconds": 9.4
+    },
+    {
+      "print": "service",
+      "face": "approve",
+      "start": 121,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "// FAULTY CANDIDATE: conditions removed",
+            "height": 0.08,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "Stored stored = load(id, owner);",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "if (!\"READY\".equals(stored.status()) || …)",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "    throw conflict();",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "transactions.executeWithoutResult(tx -> {",
+            "height": 0.08,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "  int changed = jdbc.sql(\"UPDATE …",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "    SET status='SUBMITTING', version=version+1",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "    WHERE id=?\")  // nothing else checked",
+            "height": 0.08,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "    .params(…).update();",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "  if (changed != 1) throw conflict();",
+            "height": 0.08,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "});",
+            "height": 0.08,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "conn-1",
+        "conn-2",
+        "database",
+        "marker"
+      ],
+      "view": "db",
+      "start": 121,
+      "fixed": true,
+      "seconds": 12,
+      "zoom": 1.15
+    },
+    {
+      "flow": [
+        "update-a",
+        "update-b"
+      ],
+      "start": 121,
+      "seconds": 0.9
+    },
+    {
+      "act": "database",
+      "action": "lock",
+      "start": 121.9,
+      "repeat": "once"
+    },
+    {
+      "print": "database",
+      "face": "row",
+      "start": 121.9,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "consumer_interaction  7f3a2c91",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "row lock   connection 1 (Caller A)",
+            "height": 0.12,
+            "color": "blue",
+            "weight": 800
+          },
+          {
+            "text": "pending    SUBMITTING · version 8",
+            "height": 0.12,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "committed  READY · version 7 · D",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "connection 3 waits for the lock",
+            "height": 0.11,
+            "color": "violet",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 121.9,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE: 1 row changed",
+            "height": 0.16,
+            "color": "blue",
+            "weight": 800
+          },
+          {
+            "text": "not committed yet",
+            "height": 0.15,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-2",
+      "face": "id",
+      "start": 121.9,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 3",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE waiting",
+            "height": 0.16,
+            "color": "violet",
+            "weight": 800
+          },
+          {
+            "text": "on the row lock",
+            "height": 0.15,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "Same schedule, but this candidate's update only checks the id.",
+      "by": "Priya · developer",
+      "who": "priya",
+      "start": 122.2,
+      "seconds": 3.6
+    },
+    {
+      "act": "template",
+      "action": "commit",
+      "start": 126.5,
+      "repeat": "once"
+    },
+    {
+      "act": "scope-1",
+      "action": "close",
+      "start": 126.5,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-1",
+      "action": "close",
+      "start": 126.5,
+      "repeat": "once"
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 126.5,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE: 1 row changed",
+            "height": 0.16,
+            "color": "blue",
+            "weight": 800
+          },
+          {
+            "text": "committed",
+            "height": 0.15,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-2",
+      "face": "id",
+      "start": 127.5,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 3",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE: 1 row changed",
+            "height": 0.16,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "nothing re-checked",
+            "height": 0.15,
+            "color": "stop",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "template",
+      "action": "commit",
+      "start": 128.3,
+      "repeat": "once"
+    },
+    {
+      "act": "scope-2",
+      "action": "close",
+      "start": 128.3,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-2",
+      "action": "close",
+      "start": 128.3,
+      "repeat": "once"
+    },
+    {
+      "act": "database",
+      "action": "unlock",
+      "start": 128.3,
+      "repeat": "once"
+    },
+    {
+      "act": "marker",
+      "action": "set",
+      "start": 128.3,
+      "repeat": "once"
+    },
+    {
+      "print": "marker",
+      "face": "seal",
+      "start": 128.3,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMIT v9 · A, B",
+            "height": 0.62,
+            "color": "stop",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "database",
+      "face": "row",
+      "start": 128.3,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "consumer_interaction  7f3a2c91",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "status     SUBMITTING",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "version    9",
+            "height": 0.13,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "claimed by Caller A, then by Caller B",
+            "height": 0.11,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "two claims for one reviewed intent",
+            "height": 0.11,
+            "color": "stop",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "service",
+      "face": "state",
+      "start": 128.3,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "A: changed = 1     B: changed = 1     both proceed",
+            "height": 0.4,
+            "color": "stop",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "claimed-a",
+        "claimed-b"
+      ],
+      "start": 128.6,
+      "seconds": 0.9
+    },
+    {
+      "shot": [
+        "service",
+        "gateway",
+        "network",
+        "host",
+        "plaque-send"
+      ],
+      "view": "host",
+      "start": 129.5,
+      "fixed": true,
+      "seconds": 7
+    },
+    {
+      "flow": [
+        "send-a",
+        "send-b"
+      ],
+      "start": 129.5,
+      "seconds": 1.2
+    },
+    {
+      "act": "gateway",
+      "action": "send",
+      "start": 130.7,
+      "repeat": "once"
+    },
+    {
+      "print": "gateway",
+      "face": "counter",
+      "start": 130.7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SENT",
+            "height": 0.26,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "2",
+            "height": 0.5,
+            "color": "stop",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "gateway",
+      "face": "status",
+      "start": 130.7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "A and B · same key 7f3a2c91",
+            "height": 0.28,
+            "color": "stop",
+            "weight": 600
+          },
+          {
+            "text": "two admissions sent",
+            "height": 0.26,
+            "color": "stop",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "wire"
+      ],
+      "start": 130.8,
+      "seconds": 0.8
+    },
+    {
+      "flow": [
+        "deliver"
+      ],
+      "start": 131.6,
+      "seconds": 0.8
+    },
+    {
+      "act": "host",
+      "action": "hold",
+      "start": 132.4,
+      "repeat": "once"
+    },
+    {
+      "print": "host",
+      "face": "window",
+      "start": 132.4,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "admitRun · key 7f3a2c91",
+            "height": 0.18,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "2 REQUESTS",
+            "height": 0.22,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "what a real Host dedupes is its evidence",
+            "height": 0.13,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "host",
+      "face": "log",
+      "start": 132.4,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "stub log",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "requests counted  2",
+            "height": 0.13,
+            "color": "stop",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "act": "plaque-winner",
+      "action": "violate",
+      "start": 133.6,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque-winner",
+      "face": "text",
+      "start": 133.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SINGLE WINNER",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "FAILED",
+            "height": 0.16,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "A: 1 row · B: 1 row",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "faulty candidate",
+            "height": 0.09,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "plaque-send",
+      "action": "violate",
+      "start": 133.6,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque-send",
+      "face": "text",
+      "start": 133.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "ONE SEND",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "FAILED",
+            "height": 0.16,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "stub counted 2 requests",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "for one reviewed request",
+            "height": 0.09,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "Two update counts of one. Two requests at the stub.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 134,
+      "seconds": 3.4
+    },
+    {
+      "shot": [
+        "elena",
+        "priya",
+        "caller-a",
+        "caller-b",
+        "service"
+      ],
+      "view": "chain",
+      "start": 138,
+      "fixed": true,
+      "seconds": 15,
+      "zoom": 0.95
+    },
+    {
+      "say": "The earlier read told both callers ready. Without the conditions, nothing checks it again when they write. That's the double claim the test has to catch.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 138.2,
+      "seconds": 8.6
+    },
+    {
+      "act": "elena",
+      "action": "point",
+      "start": 138.3,
+      "repeat": "once"
+    },
+    {
+      "print": "wall-invariant",
+      "face": "view",
+      "start": 153,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "Authorization allows a request",
+            "height": 0.15,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "to attempt approval.",
+            "height": 0.15,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "Compare-and-set determines whether that request",
+            "height": 0.12,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "successfully claims the current intent.",
+            "height": 0.12,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "wall-invariant",
+        "caller-a",
+        "caller-b",
+        "proxy",
+        "database"
+      ],
+      "view": "lab",
+      "start": 153,
+      "fixed": true,
+      "seconds": 13,
+      "zoom": 1
+    },
+    {
+      "say": "Authorization lets a request attempt the approval. Compare-and-set decides whether it claims the intent the approver actually reviewed.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 153.3,
+      "seconds": 7.6
+    }
+  ],
+  "chapters": [
+    {
+      "id": "both-start",
+      "title": "Two callers start together; both pass security",
+      "start": 0
+    },
+    {
+      "id": "a-first",
+      "title": "Schedule: A's UPDATE first, B waits, then changes 0 rows",
+      "start": 25
+    },
+    {
+      "id": "b-first",
+      "title": "Schedule: B's UPDATE first, A waits, then changes 0 rows",
+      "start": 57
+    },
+    {
+      "id": "serialization",
+      "title": "Schedule: B fails with a serialization error",
+      "start": 89
+    },
+    {
+      "id": "faulty",
+      "title": "Faulty candidate: the UPDATE without its conditions",
+      "start": 121
+    },
+    {
+      "id": "difference",
+      "title": "Authorization attempts; compare-and-set claims",
+      "start": 153
+    }
+  ],
+  "choices": [
+    {
+      "id": "schedule",
+      "ask": "Both callers have read READY at version 7 and both transactions are open. Which schedule runs? The invariant stays the same; the evidence along the way changes.",
+      "stop": true,
+      "chosen": "a-first",
+      "options": [
+        {
+          "id": "a-first",
+          "label": "A's UPDATE reaches the row first; B waits on the lock",
+          "from": 25,
+          "to": 57
+        },
+        {
+          "id": "b-first",
+          "label": "B's UPDATE reaches the row first; A waits on the lock",
+          "from": 57,
+          "to": 89
+        },
+        {
+          "id": "serialization",
+          "label": "A first; the database refuses B with a serialization error",
+          "from": 89,
+          "to": 121
+        },
+        {
+          "id": "faulty",
+          "label": "Faulty candidate: the UPDATE checks only the id",
+          "from": 121,
+          "to": 153
+        }
+      ]
+    }
+  ],
+  "series": [
+    {
+      "id": "rows-a",
+      "label": "Rows Caller A's UPDATE changed",
+      "unit": "count",
+      "values": [
+        [
+          25.9,
+          1
+        ],
+        [
+          63.5,
+          0
+        ],
+        [
+          89.9,
+          1
+        ],
+        [
+          121.9,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "rows-b",
+      "label": "Rows Caller B's UPDATE changed",
+      "unit": "count",
+      "values": [
+        [
+          31.5,
+          0
+        ],
+        [
+          57.9,
+          1
+        ],
+        [
+          127.5,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "committed",
+      "label": "Claims committed",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          30.5,
+          1
+        ],
+        [
+          62.5,
+          1
+        ],
+        [
+          94.5,
+          1
+        ],
+        [
+          126.5,
+          1
+        ],
+        [
+          128.3,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "host-requests",
+      "label": "Requests the Host stub counted",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          36.4,
+          1
+        ],
+        [
+          68.4,
+          1
+        ],
+        [
+          100.4,
+          1
+        ],
+        [
+          132.4,
+          2
+        ]
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "rising": "host-requests"
+    },
+    {
+      "rising": "committed"
+    },
+    {
+      "atMost": [
+        "host-requests",
+        "committed"
+      ]
+    }
+  ],
+  "readout": {
+    "title": "Barrier test · simulated",
+    "series": [
+      "rows-a",
+      "rows-b",
+      "committed",
+      "host-requests"
+    ]
+  },
+  "camera": {
+    "view": "lab",
+    "frame": [
+      "caller-a",
+      "caller-b",
+      "proxy",
+      "template",
+      "database",
+      "gateway",
+      "enclosure"
+    ]
+  }
+}

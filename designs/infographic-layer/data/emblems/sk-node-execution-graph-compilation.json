@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-node-execution-graph-compilation",
+  "description": "Graph on a cell, marked Prepare, Node.js tab: it compiles a semantic execution graph.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.NodePlatform.Execution.SemanticExecutionGraphCompilation",
+    "digest": "sha256:880e85ce8769f9ffbb5f79821eedca1cd7508b4a1164460addb67eabfdaada14"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#4fa83d"
+      }
+    },
+    {
+      "motif": "glyph-graph",
+      "with": {
+        "light": "#d9f99d",
+        "ink": "#4fa83d",
+        "dark": "#1a4314"
+      }
+    },
+    {
+      "motif": "mark-gear"
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "tab-python",
+  "label": "Python",
+  "description": "A blue tab with a yellow and a white dot: the provider runs in Python.",
+  "params": { "color": { "default": "#3b82c4" } },
+  "ops": [
+    ["shape.create", { "kind": "roundedRect", "rect": [32, 204, 52, 22], "radii": 11, "fill": "@color", "stroke": { "width": 3, "color": "#0a1020", "align": "outside" }, "name": "tab" }],
+    ["shape.create", { "kind": "ellipse", "rect": [45, 209, 12, 12], "fill": "#ffd43b", "name": "runtime" }],
+    ["shape.create", { "kind": "ellipse", "rect": [59, 209, 12, 12], "fill": "#ffffff", "name": "runtime" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 45, "distance": 2, "size": 4, "angle": 90 }]
+  ]
+}

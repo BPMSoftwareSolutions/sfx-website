@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-puzzle",
+  "label": "Puzzle",
+  "description": "A single jigsaw piece with a knob on its top and right and a notch on its left and bottom: a module that fits its neighbours.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[76,86],{"anchor":[98,86],"out":[98,72]},{"anchor":[111,64],"in":[100,64],"out":[122,64]},{"anchor":[124,86],"in":[124,72]},[146,86],{"anchor":[146,98],"out":[160,98]},{"anchor":[168,111],"in":[168,100],"out":[168,122]},{"anchor":[146,124],"in":[160,124]},[146,156],{"anchor":[122,156],"out":[122,142]},{"anchor":[111,140],"in":[122,140],"out":[100,140]},{"anchor":[100,156],"in":[100,142]},[76,156],{"anchor":[76,132],"out":[92,132]},{"anchor":[98,121],"in":[98,130],"out":[98,112]},{"anchor":[76,110],"in":[92,110]}]}],"fillRule":"nonzero"},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"inside","join":"round"},"name":"piece"}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

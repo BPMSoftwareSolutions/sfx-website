@@ -1,0 +1,5061 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "approval-host-pause",
+  "title": "The database fixture and controlled Host pause",
+  "about": "In the integration laboratory, one staged row, a Host the test can park and a reader on its own connection. Choose the implementation and the auto-commit setting, then see whether the claim is committed before the send. All evidence is simulated from one fixture.",
+  "source": {
+    "description": "## Scene 5 — The database fixture and controlled Host pause\n\n**Location: Integration laboratory.**\n\nThe learner enters a sophisticated 3D testing environment where the components of the application are visible and independently inspectable.\n\nAt the center stands a detailed relational database representation: dark metal enclosure, storage modules, illuminated status indicators, and a close-up data inspection surface.\n\nThe database contains one staged row:\n\n- State: `READY`\n- Version: `7`\n- Digest: `D`\n\nFlyway owns the relational schema migrations. JdbcClient is the Spring-side database access mechanism. The row's durable state is the object of investigation.\n\nAn authorized approval request begins its path.\n\nThe Spring security check succeeds. WorkbenchService attempts the guarded claim. The execution progresses toward HostGateway.\n\nWhen the fake Host receives the request, everything pauses.\n\nA soft mechanical click marks the hold point. The Host request appears in a retained observation window. Its receipt does not automatically imply that the complete remote business effect has finished.\n\nA separate database-reader workstation illuminates. This reader uses a **different physical database connection**, `READ COMMITTED` isolation, and auto-commit enabled.\n\nThe learner can inspect the row through this connection while the Host remains paused.\n\nShow the exact SQL read, the connection identity, transaction isolation, returned state, version, and digest.\n\nPlace the sending transaction and reading connection side by side, each represented by its own visible session boundary.\n\nThe crucial observation is whether the committed approval claim is visible to this independent reader before the Host request is released.\n\nIf a candidate implementation fails to establish the required local commit, the display must expose that failure rather than showing a reassuring green success state.\n\nUse silence at the critical observation moment. The learner should hear a quiet keyboard tap followed by the simulated database response."
+  },
+  "lighting": {
+    "direction": [
+      1.2,
+      3,
+      1.8
+    ],
+    "ambient": 0.36,
+    "diffuse": 0.5
+  },
+  "objects": [
+    "studio-floor",
+    "observation-wall",
+    "approver-terminal",
+    "spring-proxy",
+    "workbench-service",
+    "transaction-template",
+    "transaction-scope",
+    "db-session",
+    "consumer-database",
+    "commit-marker",
+    "host-gateway",
+    "network-path",
+    "remote-enclosure",
+    "remote-host",
+    "engineering-desk",
+    "operator-chair",
+    "reliability-engineer",
+    "walking-engineer",
+    "evidence-plaque"
+  ],
+  "views": [
+    {
+      "id": "lab",
+      "tilt": 60,
+      "azimuth": -6
+    },
+    {
+      "id": "chain",
+      "tilt": 58,
+      "azimuth": -20
+    },
+    {
+      "id": "db",
+      "tilt": 56,
+      "azimuth": 14
+    },
+    {
+      "id": "host",
+      "tilt": 58,
+      "azimuth": 22
+    }
+  ],
+  "voices": [
+    {
+      "id": "elena",
+      "natural": "kokoro-aoede",
+      "basic": "basic-female"
+    },
+    {
+      "id": "marcus",
+      "natural": "kokoro-puck",
+      "basic": "basic-male"
+    },
+    {
+      "id": "priya",
+      "natural": "kokoro-bella",
+      "basic": "basic-female"
+    }
+  ],
+  "things": [
+    {
+      "id": "lab-floor",
+      "object": "studio-floor",
+      "at": [
+        0,
+        0.06,
+        0
+      ],
+      "scale": [
+        0.78,
+        1,
+        0.62
+      ],
+      "ground": true
+    },
+    {
+      "id": "wall-fixture",
+      "object": "observation-wall",
+      "at": [
+        -7.65,
+        0,
+        -5.2
+      ],
+      "ground": true,
+      "faces": {
+        "identity": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "FIXTURE · THE SAME FOR EVERY RUN",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "view": {
+          "ground": "dark",
+          "align": "start",
+          "inset": 0.04,
+          "lines": [
+            {
+              "text": "consumer_interaction 7f3a2c91: READY · version 7 · digest D",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "Approver: an authorized test session (authority workbench)",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "Host: a stub the test controls; it can park a request",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "Reader: its own connection, READ COMMITTED, auto-commit on",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "Schema: Flyway migrations · access: JdbcClient",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "The real test runs on in-memory H2: evidence about that database",
+              "height": 0.09,
+              "color": "slate",
+              "weight": 400
+            },
+            {
+              "text": "Every value in this laboratory is simulated from the fixture",
+              "height": 0.09,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-invariant",
+      "object": "observation-wall",
+      "at": [
+        -2.55,
+        0,
+        -5.2
+      ],
+      "ground": true,
+      "faces": {
+        "identity": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "THE APPROVAL INVARIANT",
+              "height": 0.62,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        },
+        "view": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "Commit the reviewed claim before calling the Host.",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "If two callers try to approve the same row,",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "only the one that commits the claim can send.",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "If the service loses the reply or cannot save it, the next read",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "shows UNCERTAIN until there is evidence of what happened.",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "Spring Bootcamp · module 04",
+              "height": 0.08,
+              "color": "slate",
+              "weight": 400
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-aisle",
+      "object": "observation-wall",
+      "at": [
+        2.55,
+        0,
+        -5.2
+      ],
+      "ground": true,
+      "artwork": {
+        "view": {
+          "asset": "ops-server-aisle"
+        }
+      },
+      "faces": {
+        "identity": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "INTEGRATION LABORATORY · LESSON 04.2",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-acceptance",
+      "object": "observation-wall",
+      "at": [
+        7.65,
+        0,
+        -5.2
+      ],
+      "ground": true,
+      "faces": {
+        "identity": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "ACCEPTANCE CRITERIA · INC-204",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "view": {
+          "ground": "dark",
+          "align": "start",
+          "inset": 0.04,
+          "lines": [
+            {
+              "text": "1  The claim commits before the Host is called",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "2  Only one caller can claim the reviewed request",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "3  The Host is called at most once",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "4  A lost reply reads UNCERTAIN, never a second send",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "5  Flyway migrations own the schema",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "Proved with separate connections, not with annotations",
+              "height": 0.09,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "caller-a",
+      "object": "approver-terminal",
+      "at": [
+        -9,
+        0,
+        2.3
+      ],
+      "tint": "blue",
+      "label": "Approver · test session",
+      "faces": {
+        "screen": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "test session · authority workbench",
+              "height": 0.11,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "approve(id = 7f3a2c91,",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "        expectedVersion = 7,",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "        digest = D)",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "ready to send",
+              "height": 0.12,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Role",
+          "text": "Sends approve(7f3a2c91, version 7, digest D) for the staged request, as the test's authorized session."
+        },
+        {
+          "label": "Session",
+          "text": "A test-session identity with the authority workbench. A controlled fixture, not a shared personal credential."
+        },
+        {
+          "label": "Evidence",
+          "text": "What the call returned, on its screen."
+        }
+      ]
+    },
+    {
+      "id": "proxy",
+      "object": "spring-proxy",
+      "at": [
+        -7.6,
+        0,
+        0.9
+      ],
+      "tint": "ice",
+      "label": "Spring proxy",
+      "faces": {
+        "crest": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SPRING AOP PROXY · WorkbenchService",
+              "height": 0.5,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "calls from outside the bean enter through the collar",
+              "height": 0.3,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        },
+        "advice": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "advice at the collar, in order",
+              "height": 0.14,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "1 @PreAuthorize(\"hasAuthority('workbench')\")",
+              "height": 0.17,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "2 @Transactional(propagation = NOT_SUPPORTED)",
+              "height": 0.17,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "  on approve(): a caller's transaction is suspended",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "  a call on this never reaches this collar",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 400
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Responsibility",
+          "text": "Spring wraps WorkbenchService in this proxy. A call from outside the bean enters through the collar, where its advice runs: method security (@PreAuthorize(\"hasAuthority('workbench')\") on the class), then the transaction policy."
+        },
+        {
+          "label": "Transaction context",
+          "text": "approve() is @Transactional(propagation = NOT_SUPPORTED): Spring suspends any caller transaction while it runs, and approve() opens its own short transactions."
+        },
+        {
+          "label": "What it cannot see",
+          "text": "A call one method of the bean makes on this, such as approve() calling a private claim(), never leaves the object. No advice runs for it, whatever annotation the private method carries."
+        }
+      ]
+    },
+    {
+      "id": "service",
+      "object": "workbench-service",
+      "on": "proxy",
+      "at": [
+        1.55,
+        0.1,
+        -0.05
+      ],
+      "tint": {
+        "mix": [
+          "dot",
+          "slate",
+          0.4
+        ]
+      },
+      "label": "WorkbenchService",
+      "faces": {
+        "title": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "WorkbenchService · the target object",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "approve": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "@Transactional(propagation = NOT_SUPPORTED)",
+              "height": 0.072,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "public Interaction approve(UUID id,",
+              "height": 0.072,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "    long expectedVersion, String digest) {",
+              "height": 0.072,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "  var session = identity.recheck();",
+              "height": 0.072,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "  // checks READY, version and digest",
+              "height": 0.072,
+              "color": "slate",
+              "weight": 400
+            },
+            {
+              "text": "  // This commits before network I/O.",
+              "height": 0.072,
+              "color": "slate",
+              "weight": 400
+            },
+            {
+              "text": "  transactions.executeWithoutResult(tx -> {",
+              "height": 0.072,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "    int changed = jdbc.sql(\"UPDATE …\")",
+              "height": 0.072,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "        .params(…).update();",
+              "height": 0.072,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "    if (changed != 1) throw conflict();",
+              "height": 0.072,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "  });",
+              "height": 0.072,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "  host.call(\"admitRun\", …, id.toString());",
+              "height": 0.072,
+              "color": "ice",
+              "weight": 400
+            }
+          ]
+        },
+        "helper": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "no private helper",
+              "height": 0.16,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "the claim runs inside",
+              "height": 0.13,
+              "color": "slate",
+              "weight": 400
+            },
+            {
+              "text": "transactions.executeWithoutResult",
+              "height": 0.13,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        },
+        "state": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "waiting for a call",
+              "height": 0.42,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Responsibility",
+          "text": "approve() checks the row is still READY at the reviewed version and digest, claims it, then calls the Host. Source: WorkbenchService.java in com.sidefx.consumer.workbench."
+        },
+        {
+          "label": "In the source",
+          "text": "\"A local transaction can never undo a remote admission.\" And before the claim: \"This commits before network I/O. A crash after this point remains uncertain, never retryable.\""
+        },
+        {
+          "label": "Statuses",
+          "text": "READY, SUBMITTING, ADMITTED, REFUSED, UNCERTAIN. A row still SUBMITTING reads as UNCERTAIN with the disposition ADMISSION_UNCONFIRMED."
+        }
+      ]
+    },
+    {
+      "id": "template",
+      "object": "transaction-template",
+      "at": [
+        -3.3,
+        0,
+        1
+      ],
+      "label": "TransactionTemplate",
+      "faces": {
+        "plate": {
+          "ground": "dark",
+          "font": "code",
+          "lines": [
+            {
+              "text": "TransactionTemplate · PROPAGATION_REQUIRES_NEW",
+              "height": 0.62,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        },
+        "readout": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "idle · no transaction",
+              "height": 0.42,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Responsibility",
+          "text": "Built in WorkbenchService's constructor and set to PROPAGATION_REQUIRES_NEW. executeWithoutResult opens a transaction, runs the claim UPDATE in it, and returns only after the transaction exits."
+        },
+        {
+          "label": "Order",
+          "text": "Because executeWithoutResult returns only after the commit, host.call(…) comes after a successful commit. If the UPDATE changes anything but one row, conflict() ends the transaction without a commit."
+        },
+        {
+          "label": "Second transaction",
+          "text": "After the Host answers, another transaction saves the result, changing the row only while it is still SUBMITTING."
+        }
+      ]
+    },
+    {
+      "id": "conn-1",
+      "object": "db-session",
+      "at": [
+        -1.4,
+        0,
+        -0.8
+      ],
+      "tint": "blue",
+      "label": "Connection 1 · the approval",
+      "faces": {
+        "id": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "CONNECTION 1",
+              "height": 0.2,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "the approval's claim",
+              "height": 0.15,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "no statement yet",
+              "height": 0.16,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Identity",
+          "text": "Connection 1: the physical connection the claim UPDATE runs on."
+        },
+        {
+          "label": "Transaction",
+          "text": "Under TransactionTemplate, Spring's transaction manager begins and commits a transaction on it. Under the private helper called on this, nobody begins or commits one: only the connection's auto-commit can."
+        }
+      ]
+    },
+    {
+      "id": "scope-1",
+      "object": "transaction-scope",
+      "on": "conn-1",
+      "at": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "database",
+      "object": "consumer-database",
+      "at": [
+        1.1,
+        0,
+        -2.7
+      ],
+      "label": "Consumer database",
+      "faces": {
+        "row": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "consumer_interaction",
+              "height": 0.12,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "id              7f3a2c91",
+              "height": 0.12,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "status          READY",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "version         7",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "request_digest  D",
+              "height": 0.12,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "no open transaction on this row",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 400
+            }
+          ]
+        },
+        "schema": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "schema · Flyway migrations    access · JdbcClient",
+              "height": 0.6,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "The staged row",
+          "text": "consumer_interaction 7f3a2c91: READY, version 7, request_digest D, the digest of the request the approver reviewed."
+        },
+        {
+          "label": "Schema and access",
+          "text": "Flyway migrations own the relational schema. The service reads and writes through Spring's JdbcClient."
+        },
+        {
+          "label": "The claim",
+          "text": "UPDATE consumer_interaction SET status='SUBMITTING', version=version+1, updated_at=? WHERE id=? AND owner_id=? AND version=? AND status='READY' AND request_digest=?"
+        },
+        {
+          "label": "Simulated",
+          "text": "The real test runs on an in-memory H2 database, so its result is evidence about that database. Another database needs its own run."
+        }
+      ]
+    },
+    {
+      "id": "marker",
+      "object": "commit-marker",
+      "on": "database",
+      "at": [
+        0.42,
+        2.28,
+        0.2
+      ],
+      "label": "Commit marker",
+      "faces": {
+        "seal": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "no commit",
+              "height": 0.6,
+              "color": "slate",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "What it marks",
+          "text": "Raised when a change to this row commits. It stays: a commit is durable."
+        }
+      ]
+    },
+    {
+      "id": "conn-r",
+      "object": "db-session",
+      "at": [
+        2.7,
+        0,
+        -0.9
+      ],
+      "tint": "ice",
+      "label": "Connection 2 · independent reader",
+      "faces": {
+        "id": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "CONNECTION 2",
+              "height": 0.2,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "independent reader",
+              "height": 0.15,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "READ COMMITTED",
+              "height": 0.15,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "auto-commit ON",
+              "height": 0.15,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Identity",
+          "text": "Connection 2: a different physical connection the test opens to read the row."
+        },
+        {
+          "label": "Isolation",
+          "text": "READ COMMITTED with auto-commit on. It sees another session's change only after that change commits."
+        },
+        {
+          "label": "The read",
+          "text": "SELECT status, version, request_digest FROM consumer_interaction WHERE id = '7f3a2c91' AND owner_id = :owner"
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "object": "host-gateway",
+      "at": [
+        1.3,
+        0,
+        1.7
+      ],
+      "label": "HostGateway",
+      "faces": {
+        "plate": {
+          "ground": "dark",
+          "font": "code",
+          "lines": [
+            {
+              "text": "host.call(\"admitRun\", bearer, Map.of(), request, id)",
+              "height": 0.6,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        },
+        "counter": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SENT",
+              "height": 0.26,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "0",
+              "height": 0.5,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "status": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "idle",
+              "height": 0.3,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Responsibility",
+          "text": "HostGateway.call(\"admitRun\", bearer, Map.of(), request, id.toString()): one send, with the interaction id as its idempotency key and no automatic replay."
+        },
+        {
+          "label": "Dispositions",
+          "text": "An answer is ADMITTED and a refusal is REFUSED. A timeout, a 5xx or an unreadable body on an admission is UNCERTAIN."
+        }
+      ]
+    },
+    {
+      "id": "network",
+      "object": "network-path",
+      "at": [
+        4.6,
+        0,
+        1.7
+      ],
+      "label": "Network path",
+      "faces": {
+        "telemetry": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "LINK · app to Host",
+              "height": 0.22,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "requests 0 · replies 0",
+              "height": 0.2,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "What crosses it",
+          "text": "The request and its reply both cross this link. Losing the reply does not unsend the request."
+        }
+      ]
+    },
+    {
+      "id": "enclosure",
+      "object": "remote-enclosure",
+      "at": [
+        8.85,
+        0,
+        1.2
+      ],
+      "tint": {
+        "mix": [
+          "orchid",
+          "blue",
+          0.3
+        ]
+      },
+      "ground": true,
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "HOST STUB · its own environment",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "host",
+      "object": "remote-host",
+      "on": "enclosure",
+      "at": [
+        0,
+        0.12,
+        -0.2
+      ],
+      "label": "Fake Host · test stub",
+      "faces": {
+        "name": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "FAKE HOST · the test controls it",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "window": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "observation window",
+              "height": 0.16,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "no request yet",
+              "height": 0.2,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        },
+        "log": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "stub log",
+              "height": 0.12,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "requests counted  0",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "What it is",
+          "text": "A stub the test controls: it counts requests and can park one until the test releases it."
+        },
+        {
+          "label": "Receipt is not completion",
+          "text": "Receiving a request is not the same as finishing the work it asks for."
+        }
+      ]
+    },
+    {
+      "id": "reader-desk",
+      "object": "engineering-desk",
+      "at": [
+        4.6,
+        0,
+        -2.5
+      ],
+      "label": "Reader workstation",
+      "faces": {
+        "left": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "-- connection 2 · waiting",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 400
+            }
+          ]
+        },
+        "right": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "-- no result yet",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 400
+            }
+          ]
+        },
+        "laptop": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "host stub",
+              "height": 0.16,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "parked: 0",
+              "height": 0.2,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Purpose",
+          "text": "Runs the read on Connection 2 while the Host stub holds the request."
+        }
+      ]
+    },
+    {
+      "id": "marcus-chair",
+      "object": "operator-chair",
+      "at": [
+        4.6,
+        0,
+        -1.72
+      ],
+      "facing": 180
+    },
+    {
+      "id": "marcus",
+      "object": "reliability-engineer",
+      "on": "marcus-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": {
+        "mix": [
+          "blue",
+          "slate",
+          0.45
+        ]
+      },
+      "label": "Marcus · SRE",
+      "voice": "marcus",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "SRE. Runs the independent read and keeps what was observed apart from what is only explained."
+        }
+      ]
+    },
+    {
+      "id": "plaque",
+      "object": "evidence-plaque",
+      "at": [
+        3.3,
+        0,
+        0.3
+      ],
+      "tint": "gold",
+      "label": "Commit before send",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "COMMIT BEFORE SEND",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "read on connection 2",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "while the Host is parked",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "not yet observed",
+              "height": 0.12,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Proof obligation",
+          "text": "commit-before-send: the claim is committed, and visible on a separate connection, before the Host is called."
+        }
+      ]
+    },
+    {
+      "id": "elena",
+      "object": "walking-engineer",
+      "at": [
+        -1.2,
+        0,
+        3.4
+      ],
+      "facing": -20,
+      "tint": {
+        "mix": [
+          "orchid",
+          "dark",
+          0.45
+        ]
+      },
+      "label": "Elena · principal engineer",
+      "voice": "elena",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "Principal engineer and the pull request's reviewer. She asks what the evidence shows, not what the code says."
+        }
+      ]
+    },
+    {
+      "id": "priya",
+      "object": "walking-engineer",
+      "at": [
+        -7.4,
+        0,
+        3.6
+      ],
+      "facing": 20,
+      "tint": {
+        "mix": [
+          "teal",
+          "slate",
+          0.35
+        ]
+      },
+      "label": "Priya · developer",
+      "voice": "priya",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "Application developer. Her pull request moves the claim into a private helper annotated REQUIRES_NEW."
+        }
+      ]
+    }
+  ],
+  "arrows": {
+    "show": "flowing",
+    "route": "arc"
+  },
+  "links": [
+    {
+      "id": "approve-a",
+      "from": "caller-a",
+      "to": "proxy",
+      "label": "approve(7f3a2c91, 7, D)",
+      "tone": "blue"
+    },
+    {
+      "id": "enter-a",
+      "from": "proxy",
+      "to": "service",
+      "label": "approve() after its advice",
+      "tone": "blue"
+    },
+    {
+      "id": "transact",
+      "from": "service",
+      "to": "template",
+      "label": "executeWithoutResult(tx -> claim)"
+    },
+    {
+      "id": "tx-a",
+      "from": "template",
+      "to": "conn-1",
+      "label": "begin the claim transaction",
+      "tone": "gold"
+    },
+    {
+      "id": "update-a",
+      "from": "conn-1",
+      "to": "database",
+      "label": "the guarded UPDATE",
+      "tone": "gold"
+    },
+    {
+      "id": "claimed",
+      "from": "template",
+      "to": "service",
+      "label": "returns after the commit"
+    },
+    {
+      "id": "helper-update",
+      "from": "service",
+      "to": "conn-1",
+      "label": "claim() on this runs the UPDATE"
+    },
+    {
+      "id": "would-intercept",
+      "from": "service",
+      "to": "proxy",
+      "label": "the advice a call on this never reaches",
+      "show": "always",
+      "tone": {
+        "mix": [
+          "slate",
+          "dark",
+          0.25
+        ]
+      }
+    },
+    {
+      "id": "send",
+      "from": "service",
+      "to": "gateway",
+      "label": "host.call(\"admitRun\", …)"
+    },
+    {
+      "id": "wire",
+      "from": "gateway",
+      "to": "network",
+      "label": "one request, key 7f3a2c91"
+    },
+    {
+      "id": "deliver",
+      "from": "network",
+      "to": "host",
+      "label": "the request arrives"
+    },
+    {
+      "id": "query",
+      "from": "reader-desk",
+      "to": "conn-r",
+      "label": "SELECT on connection 2",
+      "tone": "ice"
+    },
+    {
+      "id": "read",
+      "from": "conn-r",
+      "to": "database",
+      "label": "read committed rows",
+      "tone": "ice"
+    },
+    {
+      "id": "result",
+      "from": "database",
+      "to": "conn-r",
+      "label": "the committed row",
+      "tone": "ice"
+    },
+    {
+      "id": "shown",
+      "from": "conn-r",
+      "to": "reader-desk",
+      "label": "status, version, digest",
+      "tone": "ice"
+    }
+  ],
+  "effects": [
+    {
+      "object": "remote-host",
+      "action": "hold",
+      "clip": "metal-latch",
+      "mode": "hit",
+      "gain": 0.34
+    },
+    {
+      "object": "evidence-plaque",
+      "action": "verify",
+      "clip": "system-confirm",
+      "mode": "hit",
+      "gain": 0.2
+    },
+    {
+      "object": "evidence-plaque",
+      "action": "violate",
+      "clip": "robot-fault",
+      "mode": "hit",
+      "gain": 0.16
+    },
+    {
+      "object": "approver-terminal",
+      "action": "run",
+      "clip": "system-signal",
+      "mode": "hit",
+      "gain": 0.1
+    },
+    {
+      "object": "host-gateway",
+      "action": "send",
+      "clip": "robot-servo",
+      "mode": "hit",
+      "gain": 0.16
+    },
+    {
+      "object": "transaction-template",
+      "action": "commit",
+      "clip": "metal-latch",
+      "mode": "hit",
+      "gain": 0.12
+    },
+    {
+      "link": "shown",
+      "clip": "system-signal",
+      "gain": 0.2
+    },
+    {
+      "object": "engineering-desk",
+      "action": "type",
+      "clip": "keyboard-taps",
+      "mode": "loop",
+      "gain": 0.05
+    }
+  ],
+  "time": {
+    "seconds": 168,
+    "loop": false,
+    "autoplay": false
+  },
+  "tracks": [
+    {
+      "shot": [
+        "caller-a",
+        "proxy",
+        "template",
+        "database",
+        "gateway",
+        "enclosure"
+      ],
+      "view": "lab",
+      "start": 0,
+      "fixed": true,
+      "seconds": 7,
+      "glide": 0,
+      "zoom": 0.95
+    },
+    {
+      "say": "Same fixture for every run. One staged row: ready, version seven, digest D. And the Host is a stub this test controls.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 0.5,
+      "seconds": 6.5
+    },
+    {
+      "act": "elena",
+      "action": "gesture",
+      "start": 0.6,
+      "repeat": "once"
+    },
+    {
+      "shot": [
+        "database",
+        "conn-r",
+        "reader-desk",
+        "marcus"
+      ],
+      "view": "db",
+      "start": 7.5,
+      "fixed": true,
+      "seconds": 7,
+      "zoom": 1.05
+    },
+    {
+      "say": "The reader is its own connection. Read committed, auto-commit on. It can only see what another session has committed.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 7.5,
+      "seconds": 6.8
+    },
+    {
+      "act": "conn-r",
+      "action": "run",
+      "start": 8,
+      "repeat": "once"
+    },
+    {
+      "shot": [
+        "caller-a",
+        "priya",
+        "proxy",
+        "service"
+      ],
+      "view": "chain",
+      "start": 14.5,
+      "fixed": true,
+      "seconds": 4.5,
+      "zoom": 1.05
+    },
+    {
+      "say": "Same request every time. Approve seven-f-three-a, version seven, digest D.",
+      "by": "Priya · developer",
+      "who": "priya",
+      "start": 14.5,
+      "seconds": 4.3
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 19,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "TransactionTemplate",
+            "height": 0.15,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "auto-commit ON",
+            "height": 0.16,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "caller-a",
+        "proxy",
+        "service"
+      ],
+      "view": "chain",
+      "start": 19,
+      "fixed": true,
+      "seconds": 3.8,
+      "glide": 0.8,
+      "zoom": 1.05
+    },
+    {
+      "act": "caller-a",
+      "action": "run",
+      "start": 19,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "approve-a"
+      ],
+      "start": 19,
+      "seconds": 1.2
+    },
+    {
+      "act": "proxy",
+      "action": "admit",
+      "start": 20.3,
+      "repeat": "once"
+    },
+    {
+      "print": "caller-a",
+      "face": "screen",
+      "start": 20.3,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "approve(7f3a2c91, 7, D)",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "@PreAuthorize workbench  passed",
+            "height": 0.13,
+            "color": "ok",
+            "weight": 600
+          },
+          {
+            "text": "NOT_SUPPORTED · no caller tx",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "in WorkbenchService.approve()",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "enter-a"
+      ],
+      "start": 21.2,
+      "seconds": 1
+    },
+    {
+      "print": "service",
+      "face": "state",
+      "start": 22.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "approve(): READY · v7 · D match · claim next",
+            "height": 0.42,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "transact"
+      ],
+      "start": 22.8,
+      "seconds": 0.9
+    },
+    {
+      "shot": [
+        "service",
+        "template",
+        "conn-1",
+        "database"
+      ],
+      "view": "chain",
+      "start": 22.8,
+      "fixed": true,
+      "seconds": 6.2
+    },
+    {
+      "act": "template",
+      "action": "execute",
+      "start": 23.7,
+      "repeat": "once"
+    },
+    {
+      "print": "template",
+      "face": "readout",
+      "start": 23.7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "tx ACTIVE · REQUIRES_NEW · connection 1",
+            "height": 0.42,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "tx-a"
+      ],
+      "start": 23.7,
+      "seconds": 0.8
+    },
+    {
+      "act": "scope-1",
+      "action": "open",
+      "start": 24.5,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-1",
+      "action": "open",
+      "start": 24.5,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "update-a"
+      ],
+      "start": 24.6,
+      "seconds": 0.9
+    },
+    {
+      "act": "database",
+      "action": "lock",
+      "start": 25.5,
+      "repeat": "once"
+    },
+    {
+      "print": "database",
+      "face": "row",
+      "start": 25.5,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "consumer_interaction",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "id              7f3a2c91",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "status          READY",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "version         7",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "request_digest  D",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "connection 1 holds an uncommitted change",
+            "height": 0.1,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 25.5,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE: 1 row changed",
+            "height": 0.16,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "transaction open",
+            "height": 0.16,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "act": "template",
+      "action": "commit",
+      "start": 27,
+      "repeat": "once"
+    },
+    {
+      "act": "scope-1",
+      "action": "close",
+      "start": 27,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-1",
+      "action": "close",
+      "start": 27,
+      "repeat": "once"
+    },
+    {
+      "act": "database",
+      "action": "unlock",
+      "start": 27,
+      "repeat": "once"
+    },
+    {
+      "act": "marker",
+      "action": "set",
+      "start": 27,
+      "repeat": "once"
+    },
+    {
+      "print": "marker",
+      "face": "seal",
+      "start": 27,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMIT v8",
+            "height": 0.62,
+            "color": "white",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "template",
+      "face": "readout",
+      "start": 27,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMITTED · executeWithoutResult returned",
+            "height": 0.42,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 27,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE: 1 row changed",
+            "height": 0.16,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "committed",
+            "height": 0.16,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "database",
+      "face": "row",
+      "start": 27,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "consumer_interaction",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "id              7f3a2c91",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "status          SUBMITTING",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "version         8",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "request_digest  D",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "committed by connection 1",
+            "height": 0.1,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "claimed"
+      ],
+      "start": 28.2,
+      "seconds": 0.8
+    },
+    {
+      "flow": [
+        "send"
+      ],
+      "start": 29,
+      "seconds": 1.2
+    },
+    {
+      "shot": [
+        "service",
+        "gateway",
+        "network",
+        "host"
+      ],
+      "view": "host",
+      "start": 29,
+      "fixed": true,
+      "seconds": 4.5
+    },
+    {
+      "act": "gateway",
+      "action": "send",
+      "start": 30.2,
+      "repeat": "once"
+    },
+    {
+      "print": "gateway",
+      "face": "counter",
+      "start": 30.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SENT",
+            "height": 0.26,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "1",
+            "height": 0.5,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "gateway",
+      "face": "status",
+      "start": 30.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "admitRun · key 7f3a2c91",
+            "height": 0.28,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "waiting for the reply",
+            "height": 0.26,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "wire"
+      ],
+      "start": 30.3,
+      "seconds": 0.9
+    },
+    {
+      "flow": [
+        "deliver"
+      ],
+      "start": 31.2,
+      "seconds": 0.9
+    },
+    {
+      "act": "host",
+      "action": "hold",
+      "start": 32.1,
+      "repeat": "once"
+    },
+    {
+      "print": "host",
+      "face": "window",
+      "start": 32.1,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "admitRun received · key 7f3a2c91",
+            "height": 0.17,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "PARKED BY THE TEST",
+            "height": 0.22,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "received is not completed",
+            "height": 0.14,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "host",
+      "face": "log",
+      "start": 32.1,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "stub log",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "requests counted  1",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "request 1 parked",
+            "height": 0.13,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "reader-desk",
+        "marcus",
+        "conn-r",
+        "conn-1",
+        "database"
+      ],
+      "view": "db",
+      "start": 33.5,
+      "fixed": true,
+      "seconds": 11.5,
+      "zoom": 1.08
+    },
+    {
+      "act": "marcus",
+      "action": "run",
+      "start": 33.5,
+      "repeat": "loop"
+    },
+    {
+      "act": "reader-desk",
+      "action": "type",
+      "start": 33.5,
+      "repeat": "loop"
+    },
+    {
+      "print": "reader-desk",
+      "face": "left",
+      "start": 33.5,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "-- connection 2 · READ COMMITTED · auto-commit on",
+            "height": 0.085,
+            "color": "slate",
+            "weight": 400
+          },
+          {
+            "text": "SELECT status, version, request_digest",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "  FROM consumer_interaction",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": " WHERE id = '7f3a2c91'",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "   AND owner_id = :owner;",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "-- the Host stub is holding request 1",
+            "height": 0.085,
+            "color": "gold",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "print": "reader-desk",
+      "face": "laptop",
+      "start": 33.5,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "host stub",
+            "height": 0.16,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "parked: 1",
+            "height": 0.2,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "query"
+      ],
+      "start": 34.6,
+      "seconds": 0.5
+    },
+    {
+      "flow": [
+        "read"
+      ],
+      "start": 35.1,
+      "seconds": 0.6
+    },
+    {
+      "act": "conn-r",
+      "action": "open",
+      "start": 35.15,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "result"
+      ],
+      "start": 35.8,
+      "seconds": 0.6
+    },
+    {
+      "flow": [
+        "shown"
+      ],
+      "start": 36.4,
+      "seconds": 0.5
+    },
+    {
+      "act": "marcus",
+      "action": "read",
+      "start": 36.9,
+      "repeat": "once"
+    },
+    {
+      "act": "reader-desk",
+      "action": "run",
+      "start": 36.9,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-r",
+      "action": "close",
+      "start": 36.95,
+      "repeat": "once"
+    },
+    {
+      "print": "reader-desk",
+      "face": "right",
+      "start": 36.9,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "status          SUBMITTING",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "version         8",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "request_digest  D",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "1 row · read while the Host is parked",
+            "height": 0.085,
+            "color": "slate",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "act": "plaque",
+      "action": "verify",
+      "start": 37.6,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque",
+      "face": "text",
+      "start": 37.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMIT BEFORE SEND",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "VERIFIED",
+            "height": 0.15,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "reader saw SUBMITTING v8",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "while the Host was parked",
+            "height": 0.1,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "Submitting, version eight, on a separate connection, while the Host is still parked. The claim committed before the send.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 38.2,
+      "seconds": 6.5
+    },
+    {
+      "shot": [
+        "plaque",
+        "elena",
+        "template",
+        "conn-1"
+      ],
+      "view": "chain",
+      "start": 45,
+      "fixed": true,
+      "seconds": 8
+    },
+    {
+      "say": "That's the template doing its job. Execute-without-result returned only after the commit, and only then did approve call the Host.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 45.2,
+      "seconds": 6.8
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 53,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "TransactionTemplate",
+            "height": 0.15,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "auto-commit OFF",
+            "height": 0.16,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "caller-a",
+        "proxy",
+        "service"
+      ],
+      "view": "chain",
+      "start": 53,
+      "fixed": true,
+      "seconds": 3.8,
+      "glide": 0.8,
+      "zoom": 1.05
+    },
+    {
+      "act": "caller-a",
+      "action": "run",
+      "start": 53,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "approve-a"
+      ],
+      "start": 53,
+      "seconds": 1.2
+    },
+    {
+      "act": "proxy",
+      "action": "admit",
+      "start": 54.3,
+      "repeat": "once"
+    },
+    {
+      "print": "caller-a",
+      "face": "screen",
+      "start": 54.3,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "approve(7f3a2c91, 7, D)",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "@PreAuthorize workbench  passed",
+            "height": 0.13,
+            "color": "ok",
+            "weight": 600
+          },
+          {
+            "text": "NOT_SUPPORTED · no caller tx",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "in WorkbenchService.approve()",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "enter-a"
+      ],
+      "start": 55.2,
+      "seconds": 1
+    },
+    {
+      "print": "service",
+      "face": "state",
+      "start": 56.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "approve(): READY · v7 · D match · claim next",
+            "height": 0.42,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "transact"
+      ],
+      "start": 56.8,
+      "seconds": 0.9
+    },
+    {
+      "shot": [
+        "service",
+        "template",
+        "conn-1",
+        "database"
+      ],
+      "view": "chain",
+      "start": 56.8,
+      "fixed": true,
+      "seconds": 6.2
+    },
+    {
+      "act": "template",
+      "action": "execute",
+      "start": 57.7,
+      "repeat": "once"
+    },
+    {
+      "print": "template",
+      "face": "readout",
+      "start": 57.7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "tx ACTIVE · REQUIRES_NEW · connection 1",
+            "height": 0.42,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "tx-a"
+      ],
+      "start": 57.7,
+      "seconds": 0.8
+    },
+    {
+      "act": "scope-1",
+      "action": "open",
+      "start": 58.5,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-1",
+      "action": "open",
+      "start": 58.5,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "update-a"
+      ],
+      "start": 58.6,
+      "seconds": 0.9
+    },
+    {
+      "act": "database",
+      "action": "lock",
+      "start": 59.5,
+      "repeat": "once"
+    },
+    {
+      "print": "database",
+      "face": "row",
+      "start": 59.5,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "consumer_interaction",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "id              7f3a2c91",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "status          READY",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "version         7",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "request_digest  D",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "connection 1 holds an uncommitted change",
+            "height": 0.1,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 59.5,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE: 1 row changed",
+            "height": 0.16,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "transaction open",
+            "height": 0.16,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "act": "template",
+      "action": "commit",
+      "start": 61,
+      "repeat": "once"
+    },
+    {
+      "act": "scope-1",
+      "action": "close",
+      "start": 61,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-1",
+      "action": "close",
+      "start": 61,
+      "repeat": "once"
+    },
+    {
+      "act": "database",
+      "action": "unlock",
+      "start": 61,
+      "repeat": "once"
+    },
+    {
+      "act": "marker",
+      "action": "set",
+      "start": 61,
+      "repeat": "once"
+    },
+    {
+      "print": "marker",
+      "face": "seal",
+      "start": 61,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMIT v8",
+            "height": 0.62,
+            "color": "white",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "template",
+      "face": "readout",
+      "start": 61,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMITTED · explicit commit, auto-commit off",
+            "height": 0.42,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 61,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE: 1 row changed",
+            "height": 0.16,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "committed",
+            "height": 0.16,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "database",
+      "face": "row",
+      "start": 61,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "consumer_interaction",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "id              7f3a2c91",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "status          SUBMITTING",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "version         8",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "request_digest  D",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "committed by connection 1",
+            "height": 0.1,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "claimed"
+      ],
+      "start": 62.2,
+      "seconds": 0.8
+    },
+    {
+      "flow": [
+        "send"
+      ],
+      "start": 63,
+      "seconds": 1.2
+    },
+    {
+      "shot": [
+        "service",
+        "gateway",
+        "network",
+        "host"
+      ],
+      "view": "host",
+      "start": 63,
+      "fixed": true,
+      "seconds": 4.5
+    },
+    {
+      "act": "gateway",
+      "action": "send",
+      "start": 64.2,
+      "repeat": "once"
+    },
+    {
+      "print": "gateway",
+      "face": "counter",
+      "start": 64.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SENT",
+            "height": 0.26,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "1",
+            "height": 0.5,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "gateway",
+      "face": "status",
+      "start": 64.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "admitRun · key 7f3a2c91",
+            "height": 0.28,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "waiting for the reply",
+            "height": 0.26,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "wire"
+      ],
+      "start": 64.3,
+      "seconds": 0.9
+    },
+    {
+      "flow": [
+        "deliver"
+      ],
+      "start": 65.2,
+      "seconds": 0.9
+    },
+    {
+      "act": "host",
+      "action": "hold",
+      "start": 66.1,
+      "repeat": "once"
+    },
+    {
+      "print": "host",
+      "face": "window",
+      "start": 66.1,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "admitRun received · key 7f3a2c91",
+            "height": 0.17,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "PARKED BY THE TEST",
+            "height": 0.22,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "received is not completed",
+            "height": 0.14,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "host",
+      "face": "log",
+      "start": 66.1,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "stub log",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "requests counted  1",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "request 1 parked",
+            "height": 0.13,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "reader-desk",
+        "marcus",
+        "conn-r",
+        "conn-1",
+        "database"
+      ],
+      "view": "db",
+      "start": 67.5,
+      "fixed": true,
+      "seconds": 11.5,
+      "zoom": 1.08
+    },
+    {
+      "act": "marcus",
+      "action": "run",
+      "start": 67.5,
+      "repeat": "loop"
+    },
+    {
+      "act": "reader-desk",
+      "action": "type",
+      "start": 67.5,
+      "repeat": "loop"
+    },
+    {
+      "print": "reader-desk",
+      "face": "left",
+      "start": 67.5,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "-- connection 2 · READ COMMITTED · auto-commit on",
+            "height": 0.085,
+            "color": "slate",
+            "weight": 400
+          },
+          {
+            "text": "SELECT status, version, request_digest",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "  FROM consumer_interaction",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": " WHERE id = '7f3a2c91'",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "   AND owner_id = :owner;",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "-- the Host stub is holding request 1",
+            "height": 0.085,
+            "color": "gold",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "print": "reader-desk",
+      "face": "laptop",
+      "start": 67.5,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "host stub",
+            "height": 0.16,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "parked: 1",
+            "height": 0.2,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "query"
+      ],
+      "start": 68.6,
+      "seconds": 0.5
+    },
+    {
+      "flow": [
+        "read"
+      ],
+      "start": 69.1,
+      "seconds": 0.6
+    },
+    {
+      "act": "conn-r",
+      "action": "open",
+      "start": 69.15,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "result"
+      ],
+      "start": 69.8,
+      "seconds": 0.6
+    },
+    {
+      "flow": [
+        "shown"
+      ],
+      "start": 70.4,
+      "seconds": 0.5
+    },
+    {
+      "act": "marcus",
+      "action": "read",
+      "start": 70.9,
+      "repeat": "once"
+    },
+    {
+      "act": "reader-desk",
+      "action": "run",
+      "start": 70.9,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-r",
+      "action": "close",
+      "start": 70.95,
+      "repeat": "once"
+    },
+    {
+      "print": "reader-desk",
+      "face": "right",
+      "start": 70.9,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "status          SUBMITTING",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "version         8",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "request_digest  D",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "1 row · read while the Host is parked",
+            "height": 0.085,
+            "color": "slate",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "act": "plaque",
+      "action": "verify",
+      "start": 71.6,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque",
+      "face": "text",
+      "start": 71.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMIT BEFORE SEND",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "VERIFIED",
+            "height": 0.15,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "auto-commit off: still SUBMITTING v8",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "while the Host was parked",
+            "height": 0.1,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "Auto-commit off, and the reader still sees submitting, version eight. The template commits explicitly, so the setting doesn't matter.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 72.2,
+      "seconds": 6.8
+    },
+    {
+      "shot": [
+        "plaque",
+        "elena",
+        "template",
+        "conn-1"
+      ],
+      "view": "chain",
+      "start": 79,
+      "fixed": true,
+      "seconds": 8
+    },
+    {
+      "say": "Good. The order holds because the code commits, not because a pool happens to.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 79.2,
+      "seconds": 4.8
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 87,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "no Spring transaction",
+            "height": 0.15,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "auto-commit ON (pool)",
+            "height": 0.16,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "service",
+      "face": "approve",
+      "start": 87,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "@Transactional(propagation = NOT_SUPPORTED)",
+            "height": 0.08,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "public Interaction approve(UUID id,",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "    long expectedVersion, String digest) {",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "  var session = identity.recheck();",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "  // checks READY, version and digest",
+            "height": 0.08,
+            "color": "slate",
+            "weight": 400
+          },
+          {
+            "text": "  claim(id, session.principalId(),",
+            "height": 0.08,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "        expectedVersion, digest); // on this",
+            "height": 0.08,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "  host.call(\"admitRun\", …, id.toString());",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "}",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "print": "service",
+      "face": "helper",
+      "start": 87,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "@Transactional(propagation = REQUIRES_NEW)",
+            "height": 0.08,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "private void claim(UUID id, String owner,",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "    long expectedVersion, String digest) {",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "  int changed = jdbc.sql(\"UPDATE",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "      consumer_interaction SET",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "      status='SUBMITTING', version=version+1",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "      WHERE … status='READY' …\")",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "      .params(…).update();",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "  if (changed != 1) throw conflict();",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "}",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "print": "template",
+      "face": "readout",
+      "start": 87,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "not used for the claim in this candidate",
+            "height": 0.42,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "caller-a",
+        "proxy",
+        "service"
+      ],
+      "view": "chain",
+      "start": 87,
+      "fixed": true,
+      "seconds": 3.8,
+      "glide": 0.8,
+      "zoom": 1.05
+    },
+    {
+      "act": "caller-a",
+      "action": "run",
+      "start": 87,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "approve-a"
+      ],
+      "start": 87,
+      "seconds": 1.2
+    },
+    {
+      "act": "proxy",
+      "action": "admit",
+      "start": 88.3,
+      "repeat": "once"
+    },
+    {
+      "print": "caller-a",
+      "face": "screen",
+      "start": 88.3,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "approve(7f3a2c91, 7, D)",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "@PreAuthorize workbench  passed",
+            "height": 0.13,
+            "color": "ok",
+            "weight": 600
+          },
+          {
+            "text": "NOT_SUPPORTED · no caller tx",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "in WorkbenchService.approve()",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "enter-a"
+      ],
+      "start": 89.2,
+      "seconds": 1
+    },
+    {
+      "print": "service",
+      "face": "state",
+      "start": 90.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "approve() calls claim() on this: a plain method call",
+            "height": 0.42,
+            "color": "stop",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "proxy",
+        "service"
+      ],
+      "view": "chain",
+      "start": 90.8,
+      "fixed": true,
+      "seconds": 6.5,
+      "zoom": 1.35
+    },
+    {
+      "act": "service",
+      "action": "self-call",
+      "start": 90.8,
+      "repeat": "once"
+    },
+    {
+      "say": "Watch the call to claim. It never leaves the object, so the proxy's advice never runs for it.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 91,
+      "seconds": 5.6
+    },
+    {
+      "flow": [
+        "helper-update"
+      ],
+      "start": 96.8,
+      "seconds": 0.9
+    },
+    {
+      "shot": [
+        "service",
+        "conn-1",
+        "database"
+      ],
+      "view": "chain",
+      "start": 96.8,
+      "fixed": true,
+      "seconds": 3.4
+    },
+    {
+      "act": "conn-1",
+      "action": "open",
+      "start": 97.7,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "update-a"
+      ],
+      "start": 97.8,
+      "seconds": 0.9
+    },
+    {
+      "act": "marker",
+      "action": "set",
+      "start": 98.7,
+      "repeat": "once"
+    },
+    {
+      "print": "marker",
+      "face": "seal",
+      "start": 98.7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "AUTO v8",
+            "height": 0.62,
+            "color": "white",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "database",
+      "face": "row",
+      "start": 98.7,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "consumer_interaction",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "id              7f3a2c91",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "status          SUBMITTING",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "version         8",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "request_digest  D",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "committed by auto-commit, statement by statement",
+            "height": 0.1,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 98.7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE: 1 row changed",
+            "height": 0.16,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "auto-committed",
+            "height": 0.16,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "act": "conn-1",
+      "action": "close",
+      "start": 98.9,
+      "repeat": "once"
+    },
+    {
+      "act": "service",
+      "action": "return",
+      "start": 99,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "send"
+      ],
+      "start": 99.6,
+      "seconds": 1.2
+    },
+    {
+      "shot": [
+        "service",
+        "gateway",
+        "network",
+        "host"
+      ],
+      "view": "host",
+      "start": 99.6,
+      "fixed": true,
+      "seconds": 4.2
+    },
+    {
+      "act": "gateway",
+      "action": "send",
+      "start": 100.8,
+      "repeat": "once"
+    },
+    {
+      "print": "gateway",
+      "face": "counter",
+      "start": 100.8,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SENT",
+            "height": 0.26,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "1",
+            "height": 0.5,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "gateway",
+      "face": "status",
+      "start": 100.8,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "admitRun · key 7f3a2c91",
+            "height": 0.28,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "waiting for the reply",
+            "height": 0.26,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "wire"
+      ],
+      "start": 100.9,
+      "seconds": 0.9
+    },
+    {
+      "flow": [
+        "deliver"
+      ],
+      "start": 101.8,
+      "seconds": 0.9
+    },
+    {
+      "act": "host",
+      "action": "hold",
+      "start": 102.7,
+      "repeat": "once"
+    },
+    {
+      "print": "host",
+      "face": "window",
+      "start": 102.7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "admitRun received · key 7f3a2c91",
+            "height": 0.17,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "PARKED BY THE TEST",
+            "height": 0.22,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "received is not completed",
+            "height": 0.14,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "host",
+      "face": "log",
+      "start": 102.7,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "stub log",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "requests counted  1",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "request 1 parked",
+            "height": 0.13,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "reader-desk",
+        "marcus",
+        "conn-r",
+        "conn-1",
+        "database"
+      ],
+      "view": "db",
+      "start": 103.8,
+      "fixed": true,
+      "seconds": 10.2,
+      "zoom": 1.08
+    },
+    {
+      "act": "marcus",
+      "action": "run",
+      "start": 103.8,
+      "repeat": "loop"
+    },
+    {
+      "act": "reader-desk",
+      "action": "type",
+      "start": 103.8,
+      "repeat": "loop"
+    },
+    {
+      "print": "reader-desk",
+      "face": "left",
+      "start": 103.8,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "-- connection 2 · READ COMMITTED · auto-commit on",
+            "height": 0.085,
+            "color": "slate",
+            "weight": 400
+          },
+          {
+            "text": "SELECT status, version, request_digest",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "  FROM consumer_interaction",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": " WHERE id = '7f3a2c91'",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "   AND owner_id = :owner;",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "-- the Host stub is holding request 1",
+            "height": 0.085,
+            "color": "gold",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "print": "reader-desk",
+      "face": "laptop",
+      "start": 103.8,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "host stub",
+            "height": 0.16,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "parked: 1",
+            "height": 0.2,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "query"
+      ],
+      "start": 104.9,
+      "seconds": 0.5
+    },
+    {
+      "flow": [
+        "read"
+      ],
+      "start": 105.4,
+      "seconds": 0.6
+    },
+    {
+      "act": "conn-r",
+      "action": "open",
+      "start": 105.45,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "result"
+      ],
+      "start": 106.1,
+      "seconds": 0.6
+    },
+    {
+      "flow": [
+        "shown"
+      ],
+      "start": 106.7,
+      "seconds": 0.5
+    },
+    {
+      "act": "marcus",
+      "action": "read",
+      "start": 107.2,
+      "repeat": "once"
+    },
+    {
+      "act": "reader-desk",
+      "action": "run",
+      "start": 107.2,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-r",
+      "action": "close",
+      "start": 107.25,
+      "repeat": "once"
+    },
+    {
+      "print": "reader-desk",
+      "face": "right",
+      "start": 107.2,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "status          SUBMITTING",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "version         8",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "request_digest  D",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "1 row · read while the Host is parked",
+            "height": 0.085,
+            "color": "slate",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "act": "plaque",
+      "action": "pending",
+      "start": 107.9,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque",
+      "face": "text",
+      "start": 107.9,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMIT BEFORE SEND",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "NOT GUARANTEED",
+            "height": 0.14,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "seen only because",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "auto-commit is on",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "Submitting, version eight. So it passes.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 108.4,
+      "seconds": 2.8
+    },
+    {
+      "shot": [
+        "plaque",
+        "elena",
+        "priya",
+        "service"
+      ],
+      "view": "chain",
+      "start": 111.5,
+      "fixed": true,
+      "seconds": 9.5,
+      "zoom": 0.95
+    },
+    {
+      "say": "It passes because the pool commits every statement. The requires-new annotation on claim was never consulted. Turn auto-commit off and it's gone.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 111.6,
+      "seconds": 8
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 121,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "no Spring transaction",
+            "height": 0.15,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "auto-commit OFF",
+            "height": 0.16,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "service",
+      "face": "approve",
+      "start": 121,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "@Transactional(propagation = NOT_SUPPORTED)",
+            "height": 0.08,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "public Interaction approve(UUID id,",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "    long expectedVersion, String digest) {",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "  var session = identity.recheck();",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "  // checks READY, version and digest",
+            "height": 0.08,
+            "color": "slate",
+            "weight": 400
+          },
+          {
+            "text": "  claim(id, session.principalId(),",
+            "height": 0.08,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "        expectedVersion, digest); // on this",
+            "height": 0.08,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "  host.call(\"admitRun\", …, id.toString());",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "}",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "print": "service",
+      "face": "helper",
+      "start": 121,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "@Transactional(propagation = REQUIRES_NEW)",
+            "height": 0.08,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "private void claim(UUID id, String owner,",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "    long expectedVersion, String digest) {",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "  int changed = jdbc.sql(\"UPDATE",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "      consumer_interaction SET",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "      status='SUBMITTING', version=version+1",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "      WHERE … status='READY' …\")",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "      .params(…).update();",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "  if (changed != 1) throw conflict();",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "}",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "print": "template",
+      "face": "readout",
+      "start": 121,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "not used for the claim in this candidate",
+            "height": 0.42,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "caller-a",
+        "proxy",
+        "service"
+      ],
+      "view": "chain",
+      "start": 121,
+      "fixed": true,
+      "seconds": 3.8,
+      "glide": 0.8,
+      "zoom": 1.05
+    },
+    {
+      "act": "caller-a",
+      "action": "run",
+      "start": 121,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "approve-a"
+      ],
+      "start": 121,
+      "seconds": 1.2
+    },
+    {
+      "act": "proxy",
+      "action": "admit",
+      "start": 122.3,
+      "repeat": "once"
+    },
+    {
+      "print": "caller-a",
+      "face": "screen",
+      "start": 122.3,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "approve(7f3a2c91, 7, D)",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "@PreAuthorize workbench  passed",
+            "height": 0.13,
+            "color": "ok",
+            "weight": 600
+          },
+          {
+            "text": "NOT_SUPPORTED · no caller tx",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "in WorkbenchService.approve()",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "enter-a"
+      ],
+      "start": 123.2,
+      "seconds": 1
+    },
+    {
+      "print": "service",
+      "face": "state",
+      "start": 124.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "approve() calls claim() on this: a plain method call",
+            "height": 0.42,
+            "color": "stop",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "proxy",
+        "service"
+      ],
+      "view": "chain",
+      "start": 124.8,
+      "fixed": true,
+      "seconds": 6.5,
+      "zoom": 1.35
+    },
+    {
+      "act": "service",
+      "action": "self-call",
+      "start": 124.8,
+      "repeat": "once"
+    },
+    {
+      "say": "Same call, but now the pool won't commit for us. The collar stays dark again.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 125,
+      "seconds": 5
+    },
+    {
+      "flow": [
+        "helper-update"
+      ],
+      "start": 130.8,
+      "seconds": 0.9
+    },
+    {
+      "shot": [
+        "service",
+        "conn-1",
+        "database"
+      ],
+      "view": "chain",
+      "start": 130.8,
+      "fixed": true,
+      "seconds": 3.4
+    },
+    {
+      "act": "conn-1",
+      "action": "open",
+      "start": 131.7,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "update-a"
+      ],
+      "start": 131.8,
+      "seconds": 0.9
+    },
+    {
+      "print": "database",
+      "face": "row",
+      "start": 132.7,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "consumer_interaction",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "id              7f3a2c91",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "status          READY",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "version         7",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "request_digest  D",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "no committed change for this row",
+            "height": 0.1,
+            "color": "stop",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "conn-1",
+      "face": "id",
+      "start": 132.7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTION 1",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UPDATE ran: 1 row",
+            "height": 0.16,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "no commit issued",
+            "height": 0.16,
+            "color": "stop",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "act": "service",
+      "action": "return",
+      "start": 133,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "send"
+      ],
+      "start": 133.6,
+      "seconds": 1.2
+    },
+    {
+      "shot": [
+        "service",
+        "gateway",
+        "network",
+        "host"
+      ],
+      "view": "host",
+      "start": 133.6,
+      "fixed": true,
+      "seconds": 4.2
+    },
+    {
+      "act": "gateway",
+      "action": "send",
+      "start": 134.8,
+      "repeat": "once"
+    },
+    {
+      "print": "gateway",
+      "face": "counter",
+      "start": 134.8,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SENT",
+            "height": 0.26,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "1",
+            "height": 0.5,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "gateway",
+      "face": "status",
+      "start": 134.8,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "admitRun · key 7f3a2c91",
+            "height": 0.28,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "waiting for the reply",
+            "height": 0.26,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "wire"
+      ],
+      "start": 134.9,
+      "seconds": 0.9
+    },
+    {
+      "flow": [
+        "deliver"
+      ],
+      "start": 135.8,
+      "seconds": 0.9
+    },
+    {
+      "act": "host",
+      "action": "hold",
+      "start": 136.7,
+      "repeat": "once"
+    },
+    {
+      "print": "host",
+      "face": "window",
+      "start": 136.7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "admitRun received · key 7f3a2c91",
+            "height": 0.17,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "PARKED BY THE TEST",
+            "height": 0.22,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "received is not completed",
+            "height": 0.14,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "host",
+      "face": "log",
+      "start": 136.7,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "stub log",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "requests counted  1",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "request 1 parked",
+            "height": 0.13,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "reader-desk",
+        "marcus",
+        "conn-r",
+        "conn-1",
+        "database"
+      ],
+      "view": "db",
+      "start": 137.8,
+      "fixed": true,
+      "seconds": 10.2,
+      "zoom": 1.08
+    },
+    {
+      "act": "marcus",
+      "action": "run",
+      "start": 137.8,
+      "repeat": "loop"
+    },
+    {
+      "act": "reader-desk",
+      "action": "type",
+      "start": 137.8,
+      "repeat": "loop"
+    },
+    {
+      "print": "reader-desk",
+      "face": "left",
+      "start": 137.8,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "-- connection 2 · READ COMMITTED · auto-commit on",
+            "height": 0.085,
+            "color": "slate",
+            "weight": 400
+          },
+          {
+            "text": "SELECT status, version, request_digest",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "  FROM consumer_interaction",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": " WHERE id = '7f3a2c91'",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "   AND owner_id = :owner;",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "-- the Host stub is holding request 1",
+            "height": 0.085,
+            "color": "gold",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "print": "reader-desk",
+      "face": "laptop",
+      "start": 137.8,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "host stub",
+            "height": 0.16,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "parked: 1",
+            "height": 0.2,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "query"
+      ],
+      "start": 138.9,
+      "seconds": 0.5
+    },
+    {
+      "flow": [
+        "read"
+      ],
+      "start": 139.4,
+      "seconds": 0.6
+    },
+    {
+      "act": "conn-r",
+      "action": "open",
+      "start": 139.45,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "result"
+      ],
+      "start": 140.1,
+      "seconds": 0.6
+    },
+    {
+      "flow": [
+        "shown"
+      ],
+      "start": 140.7,
+      "seconds": 0.5
+    },
+    {
+      "act": "marcus",
+      "action": "read",
+      "start": 141.2,
+      "repeat": "once"
+    },
+    {
+      "act": "reader-desk",
+      "action": "run",
+      "start": 141.2,
+      "repeat": "once"
+    },
+    {
+      "act": "conn-r",
+      "action": "close",
+      "start": 141.25,
+      "repeat": "once"
+    },
+    {
+      "print": "reader-desk",
+      "face": "right",
+      "start": 141.2,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "status          READY",
+            "height": 0.11,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "version         7",
+            "height": 0.11,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "request_digest  D",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "1 row · read while the Host is parked",
+            "height": 0.085,
+            "color": "slate",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "act": "plaque",
+      "action": "violate",
+      "start": 141.9,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque",
+      "face": "text",
+      "start": 141.9,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMIT BEFORE SEND",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "FAILED",
+            "height": 0.16,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "reader saw READY v7",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "the Host already has it",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "Ready, version seven. The Host already has the request, and there's no committed claim.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 142.3,
+      "seconds": 5.2
+    },
+    {
+      "shot": [
+        "plaque",
+        "priya",
+        "elena",
+        "service"
+      ],
+      "view": "chain",
+      "start": 147.6,
+      "fixed": true,
+      "seconds": 7.4,
+      "zoom": 0.95
+    },
+    {
+      "say": "It's still ready? The helper says requires-new.",
+      "by": "Priya · developer",
+      "who": "priya",
+      "start": 147.7,
+      "seconds": 3
+    },
+    {
+      "say": "It says it. Nothing ran it. The call never crossed the proxy, so nothing began a transaction or committed one.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 150.8,
+      "seconds": 4.2
+    },
+    {
+      "shot": [
+        "proxy",
+        "service",
+        "template",
+        "conn-1",
+        "database",
+        "conn-r",
+        "gateway",
+        "host"
+      ],
+      "view": "lab",
+      "start": 155,
+      "fixed": true,
+      "seconds": 13,
+      "zoom": 0.95
+    },
+    {
+      "say": "Same row, same pause, same reader. Only the implementation and one setting changed. That's why the proof is a read on a separate connection, not the annotation.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 155.3,
+      "seconds": 9.5
+    },
+    {
+      "act": "elena",
+      "action": "point",
+      "start": 155.3,
+      "repeat": "once"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "fixture",
+      "title": "One staged row, one Host the test can park",
+      "start": 0
+    },
+    {
+      "id": "template-on",
+      "title": "TransactionTemplate · auto-commit on",
+      "start": 19
+    },
+    {
+      "id": "template-off",
+      "title": "TransactionTemplate · auto-commit off",
+      "start": 53
+    },
+    {
+      "id": "helper-on",
+      "title": "Private helper on this · auto-commit on",
+      "start": 87
+    },
+    {
+      "id": "helper-off",
+      "title": "Private helper on this · auto-commit off",
+      "start": 121
+    },
+    {
+      "id": "same-fixture",
+      "title": "Same fixture, different implementation",
+      "start": 155
+    }
+  ],
+  "choices": [
+    {
+      "id": "candidate",
+      "ask": "Which implementation and which auto-commit setting does this run use? The row, the Host pause and the reader stay the same.",
+      "stop": true,
+      "chosen": "helper-off",
+      "options": [
+        {
+          "id": "template-on",
+          "label": "TransactionTemplate, auto-commit on",
+          "from": 19,
+          "to": 53
+        },
+        {
+          "id": "template-off",
+          "label": "TransactionTemplate, auto-commit off",
+          "from": 53,
+          "to": 87
+        },
+        {
+          "id": "helper-on",
+          "label": "Private helper on this, auto-commit on",
+          "from": 87,
+          "to": 121
+        },
+        {
+          "id": "helper-off",
+          "label": "Private helper on this, auto-commit off",
+          "from": 121,
+          "to": 155
+        }
+      ]
+    }
+  ],
+  "series": [
+    {
+      "id": "rows-changed",
+      "label": "Rows the claim UPDATE changed",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          25.5,
+          1
+        ],
+        [
+          59.5,
+          1
+        ],
+        [
+          98.7,
+          1
+        ],
+        [
+          132.7,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "committed",
+      "label": "Committed claims before the send",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          27,
+          1
+        ],
+        [
+          61,
+          1
+        ],
+        [
+          98.7,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "host-requests",
+      "label": "Requests the Host stub counted",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          32.1,
+          1
+        ],
+        [
+          66.1,
+          1
+        ],
+        [
+          102.7,
+          1
+        ],
+        [
+          136.7,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "reader-version",
+      "label": "Version the reader sees",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          7
+        ],
+        [
+          36.9,
+          8
+        ],
+        [
+          70.9,
+          8
+        ],
+        [
+          107.2,
+          8
+        ],
+        [
+          141.2,
+          7
+        ]
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "rising": "host-requests"
+    },
+    {
+      "rising": "committed"
+    },
+    {
+      "atMost": [
+        "host-requests",
+        "rows-changed"
+      ]
+    }
+  ],
+  "readout": {
+    "title": "Test evidence · simulated",
+    "series": [
+      "rows-changed",
+      "committed",
+      "host-requests",
+      "reader-version"
+    ]
+  },
+  "camera": {
+    "view": "lab",
+    "frame": [
+      "caller-a",
+      "proxy",
+      "template",
+      "database",
+      "gateway",
+      "enclosure"
+    ]
+  }
+}

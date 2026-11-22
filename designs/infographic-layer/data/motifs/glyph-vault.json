@@ -1,0 +1,20 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-vault",
+  "label": "Vault",
+  "description": "A vault door with hinges, a dial and its spokes: what keeps a secret or a credential.",
+  "params": {
+    "light": { "default": "#ffe08a" }, "ink": { "default": "#c98a14" }, "dark": { "default": "#5c3a00" }
+  },
+  "ops": [
+    ["shape.create", { "kind": "roundedRect", "rect": [66, 82, 12, 20], "radii": 3, "fill": "@ink", "name": "hinge" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [66, 136, 12, 20], "radii": 3, "fill": "@ink", "name": "hinge" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [72, 64, 112, 108], "radii": 16, "fill": { "gradient": { "stops": [[0, "@ink"], [1, "@light"]], "angle": 90, "style": "linear" } }, "name": "door" }],
+    ["shape.create", { "kind": "ellipse", "rect": [96, 86, 64, 64], "fill": { "gradient": { "stops": [[0, "@dark"], [1, "@ink"]], "angle": 90, "style": "linear" } }, "name": "dial" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": false, "knots": [[128, 92], [128, 144]] }, { "closed": false, "knots": [[102, 118], [154, 118]] }] }, "fill": null, "stroke": { "width": 6, "color": "@light", "cap": "round" }, "name": "spokes" }],
+    ["shape.create", { "kind": "ellipse", "rect": [114, 104, 28, 28], "fill": "@light", "name": "hub" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}], ["layer.mergeDown", {}], ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.bevelEmboss", { "style": "inner", "technique": "smooth", "depth": 110, "size": 4, "soften": 2, "angle": 120, "altitude": 40 }],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 55, "distance": 4, "size": 8, "angle": 90 }]
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-squeeze",
+  "label": "Squeeze",
+  "description": "A block pressed between two arrows pointing in from left and right: compression.",
+  "params": {
+    "light": {"default":"#ccfbf1"}, "ink": {"default":"#14b8a6"}, "dark": {"default":"#134e4a"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"roundedRect","rect":[100,84,56,68],"radii":10,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"outside"},"name":"block"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[64,110],[80,110],[80,94],[98,118],[80,142],[80,126],[64,126]]}]},"fill":"@dark","stroke":{"width":3,"color":"@light","align":"outside"},"name":"left"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[192,110],[176,110],[176,94],[158,118],[176,142],[176,126],[192,126]]}]},"fill":"@dark","stroke":{"width":3,"color":"@light","align":"outside"},"name":"right"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-cs-consumer-embodiment-plan-invocation",
+  "description": "Blueprint on a chip, marked Run, C# tab: it invokes an embodiment plan, in C#.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.Adapters.Consumer.EmbodimentPlanInvocation",
+    "digest": "sha256:28ceb1540c53a7b539c162cbf0a86addaadb680b77cec709e5c7aad4f48562ad"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#9b6bd6"
+      }
+    },
+    {
+      "motif": "glyph-blueprint",
+      "with": {
+        "light": "#e9d5ff",
+        "ink": "#9b6bd6",
+        "dark": "#3b1d6e"
+      }
+    },
+    {
+      "motif": "mark-play"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

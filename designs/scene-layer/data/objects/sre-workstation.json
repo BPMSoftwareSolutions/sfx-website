@@ -90,7 +90,7 @@
         }
       },
       "faces": [
-        { "id": "screen", "at": [0, 1.459, -0.52], "size": [1.58, 0.804], "rotate": [-0.245, 0, 0], "joint": "lid" }
+        { "id": "screen", "at": [0, 1.459, -0.52], "size": [1.58, 0.804], "rotate": [-0.245, 0, 0], "joint": "lid", "density": 640 }
       ]
     },
     "reliability-engineer": {

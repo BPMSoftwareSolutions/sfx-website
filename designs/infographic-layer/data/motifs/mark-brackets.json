@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-brackets",
+  "label": "Bounded by contract",
+  "description": "A disc with a pair of square brackets on it: contracts and schemas, or a bound held.",
+  "params": { "color": { "default": "#94a3b8" }, "deep": { "default": "#334155" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": false, "knots": [[183, 173], [174, 173], [174, 211], [183, 211]] }, { "closed": false, "knots": [[201, 173], [210, 173], [210, 211], [201, 211]] }] }, "fill": null, "stroke": { "width": 6, "color": "#ffffff", "cap": "round", "join": "round" }, "name": "brackets" }],
+    ["shape.create", { "kind": "ellipse", "rect": [187, 187, 10, 10], "fill": "#ffffff", "name": "dot" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

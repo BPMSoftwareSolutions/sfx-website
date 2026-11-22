@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-grid",
+  "label": "Plan",
+  "description": "A disc with a small grid on it: the operation plans, laying out what would change.",
+  "params": { "color": { "default": "#60a5fa" }, "deep": { "default": "#1d4ed8" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": true, "knots": [[172, 172], [212, 172], [212, 212], [172, 212]] }, { "closed": false, "knots": [[185, 172], [185, 212]] }, { "closed": false, "knots": [[199, 172], [199, 212]] }, { "closed": false, "knots": [[172, 185], [212, 185]] }, { "closed": false, "knots": [[172, 199], [212, 199]] }] }, "fill": null, "stroke": { "width": 3.5, "color": "#ffffff", "cap": "round", "join": "round" }, "name": "grid" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

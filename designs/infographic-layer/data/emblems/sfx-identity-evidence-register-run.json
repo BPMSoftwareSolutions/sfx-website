@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-identity-evidence-register-run",
+  "description": "Trace on an effect chip, marked Add, C# tab: it registers a run's evidence.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-identity-evidence-register-run",
+    "digest": "sha256:d3c192e5369192ac6e2798b9523e9ad741715c53f58c74e6c9295058d8dccef4"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#6366f1"
+      }
+    },
+    {
+      "motif": "glyph-trace"
+    },
+    {
+      "motif": "mark-plus"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

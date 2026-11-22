@@ -1,0 +1,22 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-crate",
+  "label": "Crate",
+  "description": "An isometric crate, its lid lighter than its sides, with a band running over the lid and down one side: a store of artifacts.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[78,89],[128,114],[128,170],[78,145]]}],"fillRule":"nonzero"},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"inside"},"name":"left"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[128,114],[178,89],[178,145],[128,170]]}],"fillRule":"nonzero"},"fill":{"gradient":{"stops":[[0,"@dark"],[1,"@ink"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"inside"},"name":"right"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[128,64],[178,89],[128,114],[78,89]]}],"fillRule":"nonzero"},"fill":"@light","stroke":{"width":4,"color":"@dark","align":"inside"},"name":"top"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[98,79],[108,74],[158,99],[148,104]]}],"fillRule":"nonzero"},"fill":"@dark","name":"band-top"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[148,104],[158,99],[158,155],[148,160]]}],"fillRule":"nonzero"},"fill":"@light","name":"band-side"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

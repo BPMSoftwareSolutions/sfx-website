@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-doc",
+  "label": "Document",
+  "description": "A disc with a small page on it: the operation works from a written document, a feature or a source.",
+  "params": { "color": { "default": "#94a3b8" }, "deep": { "default": "#334155" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [177, 169, 30, 46], "radii": 4, "fill": "#ffffff", "name": "page" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": false, "knots": [[183, 181], [201, 181]] }, { "closed": false, "knots": [[183, 191], [201, 191]] }, { "closed": false, "knots": [[183, 201], [195, 201]] }] }, "fill": null, "stroke": { "width": 3.5, "color": "@deep", "cap": "round" }, "name": "lines" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

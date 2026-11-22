@@ -1,0 +1,21 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-window",
+  "label": "Explorer window",
+  "description": "The explorer's window with its header, left and right sidebars, middle and footer, each pane its own color, so the one a provider fills can be lit.",
+  "params": {
+    "light": { "default": "#bae6fd" }, "ink": { "default": "#0284c7" },
+    "header": { "default": "#1e293b" }, "left": { "default": "#1e293b" }, "middle": { "default": "#1e293b" }, "right": { "default": "#1e293b" }, "footer": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create", { "kind": "roundedRect", "rect": [64, 66, 128, 104], "radii": 12, "fill": { "gradient": { "stops": [[0, "@ink"], [1, "@light"]], "angle": 90, "style": "linear" } }, "name": "window" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [72, 74, 112, 16], "radii": 4, "fill": "@header", "name": "header" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [72, 95, 24, 54], "radii": 4, "fill": "@left", "name": "left" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [101, 95, 54, 54], "radii": 4, "fill": "@middle", "name": "middle" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [160, 95, 24, 54], "radii": 4, "fill": "@right", "name": "right" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [72, 154, 112, 9], "radii": 3, "fill": "@footer", "name": "footer" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}], ["layer.mergeDown", {}], ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.bevelEmboss", { "style": "inner", "technique": "smooth", "depth": 110, "size": 3, "soften": 2, "angle": 120, "altitude": 40 }],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 55, "distance": 4, "size": 8, "angle": 90 }]
+  ]
+}

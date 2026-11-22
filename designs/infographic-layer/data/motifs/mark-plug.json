@@ -1,0 +1,16 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-plug",
+  "label": "Port",
+  "description": "A disc with a plug on it: the operation connects through a port.",
+  "params": { "color": { "default": "#a3e635" }, "deep": { "default": "#4d7c0f" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "rect", "rect": [182, 170, 5, 14], "fill": "#ffffff", "name": "prong" }],
+    ["shape.create", { "kind": "rect", "rect": [197, 170, 5, 14], "fill": "#ffffff", "name": "prong" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [176, 182, 32, 20], "radii": [3, 3, 9, 9], "fill": "#ffffff", "name": "body" }],
+    ["shape.create", { "kind": "rect", "rect": [189, 200, 6, 14], "fill": "#ffffff", "name": "cable" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}], ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

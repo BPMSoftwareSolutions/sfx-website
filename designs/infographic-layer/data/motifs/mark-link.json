@@ -1,0 +1,16 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-link",
+  "label": "Reference",
+  "description": "A disc with two chain links on it: the operation works by reference, or binds.",
+  "params": { "color": { "default": "#22d3ee" }, "deep": { "default": "#0e7490" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [166, 184, 30, 17], "radii": 8.5, "fill": null, "stroke": { "width": 5, "color": "#ffffff", "align": "center" }, "name": "link" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [188, 184, 30, 17], "radii": 8.5, "fill": null, "stroke": { "width": 5, "color": "#ffffff", "align": "center" }, "name": "link" }],
+    ["layer.mergeDown", {}],
+    ["edit.transform", { "rotate": -40, "reference": "center" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

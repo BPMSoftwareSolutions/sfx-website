@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "google-gemini-argon",
+  "description": "Model on a portal, marked Digest: it is a hosted model overlay (Argon).",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "google/gemini-argon",
+    "digest": "sha256:97efea85f76d74071eb82021eb654eb23f4fbf2e6d9881903e2c5b6336cbbf9a"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-portal",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#d946ef"
+      }
+    },
+    {
+      "motif": "glyph-sparkle"
+    },
+    {
+      "motif": "mark-hash"
+    }
+  ]
+}

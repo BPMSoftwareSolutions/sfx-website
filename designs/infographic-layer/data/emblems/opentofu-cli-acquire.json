@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "opentofu-cli-acquire",
+  "description": "Infrastructure on an effect chip, marked Take in, C# tab: it acquires the OpenTofu CLI.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "opentofu-cli-acquire",
+    "digest": "sha256:12db312751d88ed8747e91c4d0f50e5514cceddecfc8a342f4f24bf00df7339b"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#a855f7"
+      }
+    },
+    {
+      "motif": "glyph-infra"
+    },
+    {
+      "motif": "mark-down"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

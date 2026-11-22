@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-authoring-altitude-08",
+  "description": "Altitude on a shield, marked Reference: it stands at authoring altitude 8, providers, bindings and overlays.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-authoring-altitude-08",
+    "digest": "sha256:6ebc281321ba60ebc44e5159ddf10a54a14b7de177eacbb7adfbc61a7e3a9398"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-shield",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-altitude",
+      "with": {
+        "y": 104,
+        "orb": [
+          172,
+          94,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "motif": "mark-link"
+    }
+  ]
+}

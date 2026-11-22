@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-node-observation-external-root",
+  "description": "Roots on a cell, marked Read, Node.js tab: it observes a governed external root.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.NodePlatform.Observation.GovernedExternalRoot",
+    "digest": "sha256:41d88b4a79f70741d3ce8716dc4c9c977dfc62d6e7e28b21cca38ecb4cc875a6"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#4fa83d"
+      }
+    },
+    {
+      "motif": "glyph-roots",
+      "with": {
+        "light": "#d9f99d",
+        "ink": "#4fa83d",
+        "dark": "#1a4314"
+      }
+    },
+    {
+      "motif": "mark-eye"
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

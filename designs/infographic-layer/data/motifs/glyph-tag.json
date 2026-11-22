@@ -1,0 +1,24 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-tag",
+  "label": "Version tag",
+  "description": "A label tag with a pointed left end, a round hole and a small branch mark: a version.",
+  "params": {
+    "light": {"default":"#ddd6fe"}, "ink": {"default":"#7c3aed"}, "dark": {"default":"#4c1d95"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[66,112],[98,78],[182,78],[182,146],[98,146]]}]},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"outside"},"name":"tag"}],
+    ["shape.create",{"kind":"ellipse","rect":[88,104,16,16],"fill":"@dark","name":"hole"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[134,96],[134,128]]},{"closed":false,"knots":[{"anchor":[134,122],"out":[134,108]},{"anchor":[162,100],"in":[148,100]}]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":5,"color":"#ffffff"},"name":"branch"}],
+    ["shape.create",{"kind":"ellipse","rect":[127,89,14,14],"fill":"#ffffff","name":"top"}],
+    ["shape.create",{"kind":"ellipse","rect":[127,121,14,14],"fill":"#ffffff","name":"bottom"}],
+    ["shape.create",{"kind":"ellipse","rect":[155,93,14,14],"fill":"#ffffff","name":"side"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

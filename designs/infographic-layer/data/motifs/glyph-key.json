@@ -1,0 +1,22 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-key",
+  "label": "Key",
+  "description": "A large key on a diagonal: ringed bow with a hole, a shaft and two teeth.",
+  "params": {
+    "light": {"default":"#ffe08a"}, "ink": {"default":"#c98a14"}, "dark": {"default":"#5c3a00"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[144.6,109.3],[83.8,170.1],[73.9,160.2],[134.7,99.4]]}]},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"center"},"name":"shaft"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[98.6,136.9],[90.1,145.4],[76,131.3],[84.5,122.8]]}]},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"center"},"name":"tooth"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[85.9,149.6],[78.8,156.7],[68.9,146.8],[76,139.7]]}]},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"center"},"name":"tooth"}],
+    ["shape.create",{"kind":"ellipse","rect":[128,56,60,60],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"outside"},"name":"bow"}],
+    ["shape.create",{"kind":"ellipse","rect":[147,75,22,22],"fill":"@dark","name":"hole"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

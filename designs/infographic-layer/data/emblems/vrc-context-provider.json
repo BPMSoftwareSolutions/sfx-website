@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "vrc-context-provider",
+  "description": "Layers on an effect dashed stand-in, C#, Node.js and Python tab: it is a verification fixture that stands in for context.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "vrc-context-provider",
+    "digest": "sha256:1ba58dae0b526ff0ffba220bed60ada000db3c48af4d45143e393c165412f292"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-standin",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#10b981"
+      }
+    },
+    {
+      "motif": "glyph-layers",
+      "with": {
+        "light": "#a7f3d0",
+        "ink": "#059669",
+        "dark": "#064e3b"
+      }
+    },
+    {
+      "motif": "tab-multi"
+    }
+  ]
+}

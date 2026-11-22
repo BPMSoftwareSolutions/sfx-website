@@ -1,0 +1,20 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-kernel",
+  "label": "Kernel",
+  "description": "Concentric hexagons closing on a glowing centre dot: the kernel itself, the small core everything else runs around.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"polygon","rect":[68,60,120,116],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"sides":6,"cornerRadius":6,"stroke":{"width":4,"color":"@dark","align":"inside"},"name":"outer"}],
+    ["shape.create",{"kind":"polygon","rect":[90,80,76,76],"fill":"@light","sides":6,"cornerRadius":4,"stroke":{"width":4,"color":"@dark","align":"inside"},"name":"middle"}],
+    ["shape.create",{"kind":"polygon","rect":[106,96,44,44],"fill":"@dark","sides":6,"cornerRadius":3,"stroke":{"width":3,"color":"@ink","align":"inside"},"name":"core"}],
+    ["shape.create",{"kind":"ellipse","rect":[117,107,22,22],"fill":{"gradient":{"stops":[[0,"#ffffff"],[1,"@light"]],"angle":0,"style":"radial"}},"name":"glow"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

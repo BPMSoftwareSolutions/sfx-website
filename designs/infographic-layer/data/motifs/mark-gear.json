@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-gear",
+  "label": "Prepare",
+  "description": "A disc with a gear on it: the operation prepares, compiles or shapes.",
+  "params": { "color": { "default": "#94a3b8" }, "deep": { "default": "#475569" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "star", "sides": 8, "starRatio": 0.72, "rect": [170, 170, 44, 44], "fill": "#ffffff", "name": "gear" }],
+    ["shape.create", { "kind": "ellipse", "rect": [185, 185, 14, 14], "fill": "@deep", "name": "hole" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

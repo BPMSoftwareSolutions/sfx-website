@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "ask-system-one",
+  "description": "Bubble on a medallion, marked Fast: it asks System One, the fast answer.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ask-system-one",
+    "digest": "sha256:e7eb2e709bfed7d2cf9853f1708c3592f3d825bb21a4d454638675522500202b"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-medallion",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#d946ef"
+      }
+    },
+    {
+      "motif": "glyph-bubble"
+    },
+    {
+      "motif": "mark-bolt"
+    }
+  ]
+}

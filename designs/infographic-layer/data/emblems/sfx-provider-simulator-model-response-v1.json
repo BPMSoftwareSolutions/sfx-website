@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-provider-simulator-model-response-v1",
+  "description": "Model on an effect dashed stand-in, C#, Node.js and Python tab: it simulates a governed model response.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-provider-simulator.model-response.v1",
+    "digest": "sha256:2055b0f73f1f25d34baef2a9761b84ff7d0866ce185dc321721f0501cf7e4479"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-standin",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#d946ef"
+      }
+    },
+    {
+      "motif": "glyph-sparkle"
+    },
+    {
+      "motif": "tab-multi"
+    }
+  ]
+}

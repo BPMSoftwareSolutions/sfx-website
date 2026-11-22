@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "fixture-rt1-provider",
+  "description": "Pulse on an effect dashed stand-in, C#, Node.js and Python tab: it stands in for a real-time summary.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "fixture-rt1-provider",
+    "digest": "sha256:d7d9bf0c0c80f5112acd949d4e28465de30d691652476de5e6c869ff7fda8c57"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-standin",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#22c55e"
+      }
+    },
+    {
+      "motif": "glyph-pulse"
+    },
+    {
+      "motif": "tab-multi"
+    }
+  ]
+}

@@ -25,6 +25,7 @@ This design proves the invariant those places are missing: **one scene contract,
 | Every selector, class, attribute and custom property the runtime uses | `data/hooks.json` | `contracts/hooks.draft.schema.json` (the app's hooks definitions) |
 | How an episode of the business world is carried over: where it is read and every choice of how it is written as a scene | `data/carry/business-world.json` | `contracts/carry.draft.schema.json` |
 | The clips the scenes' lines are spoken in, and their list: made again from the data by `scripts/voice.mjs`, never committed | `voice/clips.json` and `voice/<name>.wav` | `contracts/voice.draft.schema.json` |
+| The brief a person wrote for a collection, when it is longer than a scene's source can carry (each scene keeps its own section verbatim) | `briefs/<name>.md` | prose; the check holds that only briefs sit there |
 
 The runtime (`scripts/scene.js`, on the shared `public/js/spatial-engine.js`) and the time (`scripts/timeline.js`, a pure function of the scene, the clock and the choices made) name no scene. Every reference a scene makes (a thing's type, its holder, a link's ends, a path, an action of a thing's type, a face of its type, a view, a series, a choice's option) is declared in the contract (`x-ids`, `x-ref`, `x-ref-keys`) and resolved by one resolver (`scripts/layer.mjs`). A new member that names something is checked by declaring it, with no code.
 
@@ -91,6 +92,39 @@ The asset catalog owns the identities and SHA-256 digests. Each image is retaine
 
 > An empty contemporary data center photographed straight-on at eye level, ultra-wide 21:9 architectural photograph. Long parallel rows of graphite-black server cabinets with finely perforated metal doors, precise brushed-steel structure, ceiling cable trays, subdued cool blue-white strip lights, tiny muted teal and amber status lights. A central aisle recedes to a soft blue-gray vanishing point. Extremely elegant restrained composition, quiet editorial technology photography, tactile detail, realistic scale, cinematic depth, gently illuminated charcoal corners, medium-low exposure with visible cabinet detail. The entire frame is the interior of the empty data center. Unoccupied space, bare clean floor, empty aisle, wall-to-wall physical equipment. Full-bleed photograph with no border, no foreground glass or window frame. No people anywhere, no figurines, no lettering, no readable screens, no diagrams, no overlays.
 
+## Spring Bootcamp · Lesson 04.2: the Approval Boundary
+
+The `spring-approval-boundary` collection is the owner's brief (`briefs/Spring Bootcamp · Lesson 04.2 — The Approval Boundary.md`) built as ten scenes of this contract, one per scene of the brief, each carrying its section verbatim as its source. It teaches lesson 04.2 of Spring Bootcamp module 04 (`src/content/workbench-learning-modules/spring-bootcamp-04.json`) and follows one defect from Avery's shop to Avery's confirmation:
+
+| Scene | Where | What the learner does |
+|---|---|---|
+| `approval-incident` | Avery's shop, 5:42 PM | Watches a settlement lookup refresh, load and time out, reads the message over her shoulder, hears her call support. The window's street fades as the evening dims. |
+| `approval-support-ticket` | Support operations center | Watches Ren build INC-204 while Avery talks, the change's timeline (submitted, response not observed), and the escalation landing on the engineering incident board with correlation 7f3a2c91. |
+| `approval-pull-request` | Engineering workspace | Reads PR-318's side-by-side diff (the real `TransactionTemplate` block against a private helper annotated `REQUIRES_NEW` and called on `this`), green CI, Marcus's logs, Elena's question. |
+| `approval-proxy-boundary` | The same room, with the circuit as a model on the review table | Watches `approve()` enter through the proxy's collar, `claim()` stay inside the object with no transaction, then the template open an amber transaction on the connection, commit, leave a marker and only then send. |
+| `approval-host-pause` | Integration laboratory | Chooses the implementation and the auto-commit setting (four options), then reads the row on Connection 2 while the Host stub holds the request: verified, observed only because of auto-commit, or failed. |
+| `approval-two-callers` | Integration laboratory | Sends two callers (blue A, violet B) under one test session, then chooses the schedule: A first, B first, a serialization error, or a faulty candidate whose UPDATE checks only the id (two claims, two sends). |
+| `approval-remote-effect` | Integration laboratory and the Host's own environment | Chooses the Host's history (completed with the reply lost, or never received), sees the same three local facts either way, inspects the Host's own record, and watches a retry be refused as a conflict. |
+| `approval-correction` | Engineering workspace | Runs the obligations as tests against PR-318 as written (one exercise fails: auto-commit off), then against the correction (all six pass), and hears Elena's review question answered with evidence. |
+| `approval-release` | Production operations | Watches a controlled release; each step of the circuit lights only when telemetry matches, the Host's record establishes INC-204's admission, and the customer's result stays unresolved. |
+| `approval-resolution` | Avery's shop, the next business day, then the whole world | Sees the reconciliation match, Ren close INC-204 only after Avery's confirmation, the timeline connect, and the camera pull back to the circuit for Elena's last line. |
+
+**What is real and what is simulated.** The Java on the monitors is `WorkbenchService` and its tests as the Learning Studio pins them (`src/content/workbench-learning-sources.json`): `@PreAuthorize("hasAuthority('workbench')")` on the class, `approve()` with `@Transactional(propagation = NOT_SUPPORTED)`, the `TransactionTemplate` built with `PROPAGATION_REQUIRES_NEW`, the claim `UPDATE` and its `WHERE`, `conflict()`'s message, the second transaction that saves the outcome only while the row is `SUBMITTING`, and `SUBMITTING` reading as `UNCERTAIN` with `ADMISSION_UNCONFIRMED`. PR-318's private helper is the lesson's hypothetical refactor. Every run, row value, identifier (INC-204, 7f3a2c91, run 6f891600, PR-318), count, latency and record is a fixture of the simulation, and each scene says so. The claims the scenes make stay within the module: the helper commits only because auto-commit is on (with it off, the reader sees `READY` v7 while the Host holds the request); a second `UPDATE` waits and changes no rows or fails with a serialization error, depending on the database, and the real test runs on in-memory H2; a timeout fits two Host histories that only the Host's own evidence tells apart.
+
+**Color means one thing everywhere.** A link's `tone` colors its arrow and dots: Caller A's blue and Caller B's violet, a transaction's amber, the Host's reply in ice, the customer's confirmation in green, a path never taken dimmed. The amber transaction scope (`transaction-scope`) stands around the connection a transaction lives on while it is open and goes dark at its end; the commit marker (`commit-marker`) rises on the database when a change commits and stays. An evidence plaque (`evidence-plaque`) raises one lamp: amber while its evidence is missing, green only when its evidence is shown, red where a violation is demonstrated.
+
+**Its objects.** `data/objects/approval-circuit.json` holds the circuit, each part with its own identity: the approver terminal, the Spring proxy (a wrapper whose collar runs the advice; the service stands inside it, so a call on `this` visibly never reaches the collar), WorkbenchService (a shuttle carries the call on `this` inside the object), TransactionTemplate (a clamp and a commit lever), the transaction scope, the consumer database (storage modules, a row-lock bolt, an inspection surface), the commit marker, a database connection (its halo rises while it is busy), HostGateway (one cartridge, one hatch), the network path (its link segment breaks), the Host (an intake, a hold clamp the test closes, its own completion beacon and record) in its own environment, and the evidence plaque. `approval-workplace.json` holds the shop's receipt printers and garment racks and the support center's desks, support specialists with headsets, acoustic walls, glass partitions, plants and operations displays; `approval-studio.json` the engineering desks with ultrawide monitors and mechanical keyboards, the seated software engineer, the standing engineer with a coffee, the whiteboard and the inspection table.
+
+**Its people and voices.** Avery (kokoro-sarah) and Ren (kokoro-michael) keep their Lab 04 voices; Imani keeps hers (kokoro-nicole). Priya speaks in kokoro-bella, Elena in kokoro-aoede and Marcus in kokoro-puck, so he never sounds like Lab 04's Devon.
+
+**Sound.** Mechanical keyboards follow every desk's typing, support phones ring on their desks' `ring`, the acoustic walls' vents carry an air-handling hum, a quiet chime announces the review, and the network's failure drops out with a crackle (five clips `scripts/synth.mjs` makes). The existing clips do the rest: the label printer for receipt printers, the metal latch for the Host stub's hold and the template's commit lever, system tones for arrivals and verifications, the fault tone for a demonstrated violation. The shop has no air-handling object yet, so its hum is not heard.
+
+Open `/designs/scene-layer/collections/spring-approval-boundary` on the design server.
+
+## Printing code, and a face's density
+
+A print marked `"font": "code"` is set in the layer's code type (`data/layer.json` print.code): fixed-width, every line starting where the block starts, every line drawn at the one scale that fits the widest, and the space under a line a part of its own height, so a screen of fifteen lines of Java keeps its indentation and stays close. A face declares its own `density` (pixels a unit of its width prints at) when it is a screen meant to be read up close; the layer's maxPixels still bounds it. The ultrawide monitors print at 2,400, the shop's checkout screen at 1,100 and the SRE laptop at 640; a face that says nothing keeps the layer's 120.
+
 ## Binding artwork
 
 Export a PNG from the artwork tool and add its identity, description, producer and SHA-256 digest to `data/artwork.json`. Keep its bytes once as `data/artwork/<sha256>.png`. The local preview checks the digest before serving the PNG. A scene page carries only the artwork URLs it needs, and the player loads each distinct image once.
@@ -136,7 +170,7 @@ Give a scene an `effects` array to bind retained clips to an object's rig action
 
 The warehouse binds boots, motors, latches, packing equipment and system tones to its existing actions and links. **Sound effects** controls that mix independently of **Voice**. Playback and effects follow the same clock. The player pauses the effects with the scene, positions them in stereo across the view, and lowers them under dialogue.
 
-The 13 original clips total 392,892 bytes. A scene page carries one URL and duration per clip it uses. The browser loads and decodes each retained clip once after interaction, with zero estate reads or runs.
+`scripts/synth.mjs` makes the room-tone and device clips (keyboard taps, a phone ring, an air-handling hum, a notification chime, a link dropout) from recipes in the tool: deterministic, the same bytes on every run, each retained once by digest with its catalog entry (`--check` says whether they match and writes nothing). The 13 original clips total 392,892 bytes. A scene page carries one URL and duration per clip it uses. The browser loads and decodes each retained clip once after interaction, with zero estate reads or runs.
 
 ## Directing a scene: the camera and the pacing
 
@@ -206,6 +240,7 @@ Everything in a chapter (moves, actions, lines, flows) plays at its rate, and th
 **Arrows are declared.** A link's arrow is drawn as its own `show` and `route` say, else the scene's `arrows`, else the layer's (`data/layer.json` arrows: always, on an arc):
 - `show`: `always` (dim until something flows along it, bright while it flows and after), `flowing` (only while something flows along it) or `never`
 - `route`: `arc` (through the air) or `floor` (straight from the top of the ground under one end to the top of the ground under the other, `arrows.floor` above it; between two levels it slopes from one floor to the other)
+- `tone`: the color its arrow and its dots take, so a path's meaning reads the same wherever it runs (absent: the spatial policy's edge and dot colors)
 
 A flow's dots go the link's way whether its arrow shows or not, riding on it on the floor. **Arrows** beside Captions puts them all away and back (on a scene with links), and the viewer's choice is kept in their browser. The warehouse declares `"arrows": { "show": "flowing" }`.
 

@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "http-client",
+  "description": "Globe on an observation chip, C# tab: it is a native HTTP client.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "http-client",
+    "digest": "sha256:fdea4aa6bd5629886d919858ff729f0031617305b98cd9593dd6736ff038d7b0"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#06b6d4"
+      }
+    },
+    {
+      "motif": "glyph-globe"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

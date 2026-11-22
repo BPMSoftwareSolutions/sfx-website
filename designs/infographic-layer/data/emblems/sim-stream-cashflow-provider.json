@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sim-stream-cashflow-provider",
+  "description": "Cash flow on a dashed stand-in, marked Stream: it simulates a stream of cash flow.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sim-stream-cashflow-provider",
+    "digest": "sha256:94dd5b333f42f01b6290cfb15cf6b06f6b57f3b95ae0bdb26004824d287ad420"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-standin",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#22c55e"
+      }
+    },
+    {
+      "motif": "glyph-flow"
+    },
+    {
+      "motif": "mark-wave"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-check",
+  "label": "Complete",
+  "description": "A disc with a check mark on it: the operation completes, applies, validates or accepts.",
+  "params": { "color": { "default": "#34d399" }, "deep": { "default": "#047857" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.presets.place", { "preset": "Check Mark", "rect": [172, 175, 40, 34], "fill": "#ffffff", "name": "check" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

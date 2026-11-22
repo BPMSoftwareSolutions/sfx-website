@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-runtime-probe",
+  "description": "Layers on an observation chip, marked Find, C# tab: it probes each kernel language's runtime modules.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-runtime-probe",
+    "digest": "sha256:6797ea7dc5f36a961f1d0e4ed9e081afd9be8831ff65b94c81e390a5fc6bf6d8"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#64748b"
+      }
+    },
+    {
+      "motif": "glyph-layers"
+    },
+    {
+      "motif": "mark-search"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

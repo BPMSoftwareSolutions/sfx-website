@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-identity-evidence-append-trace-chunks",
+  "description": "Chunks on an effect chip, marked Add, C# tab: it appends chunks to a run's trace.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-identity-evidence-append-trace-chunks",
+    "digest": "sha256:3f02565e3d3a0538f63b4ac8effd257d30fced0720e3e8f4e61852178994c2ef"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#6366f1"
+      }
+    },
+    {
+      "motif": "glyph-chunks"
+    },
+    {
+      "motif": "mark-plus"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

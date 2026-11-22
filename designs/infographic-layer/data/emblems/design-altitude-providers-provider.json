@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "design-altitude-providers-provider",
+  "description": "Compass on a shield, marked Reference: it is the design altitude of providers and bindings.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "design-altitude-providers-provider",
+    "digest": "sha256:79b1ab856bce23dacc9eb6cc5f7f0d07f527712945c777bafb0a717782bb3222"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-shield",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-compass"
+    },
+    {
+      "motif": "mark-link"
+    }
+  ]
+}

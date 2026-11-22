@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "cpython-base64-bounded-v1",
+  "description": "Bits on an observation chip, C# tab: it encodes text as Base64 with a bounded CPython.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "cpython-base64-bounded-v1",
+    "digest": "sha256:dee58657f846bf485b99816cbc74bf9a2e0ddca8ac5d176d397d37f871ebfa59"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#f59e0b"
+      }
+    },
+    {
+      "motif": "glyph-bits"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

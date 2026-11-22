@@ -1,0 +1,587 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "engineering-desk": {
+      "label": "Engineering workstation",
+      "meaning": "A dark graphite desk with a curved ultrawide monitor, a mechanical keyboard, a mouse, a coffee mug, a notebook and a slim laptop on a stand.",
+      "labelHeight": 1.78,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.93, 0], "size": [1.9, 0.04, 0.85], "color": { "mix": ["dark", "slate", 0.3] } },
+        { "mesh": "box", "at": [0, 0.93, 0.4275], "size": [1.9, 0.036, 0.005], "color": { "mix": ["metal", "slate", 0.5] } },
+        { "mesh": "box", "at": [-0.9, 0.455, 0], "size": [0.05, 0.91, 0.72], "color": { "mix": ["slate", "dark", 0.5] }, "repeat": { "count": 2, "step": [1.8, 0, 0] } },
+        { "mesh": "box", "at": [0, 0.62, -0.385], "size": [1.74, 0.5, 0.02], "color": { "mix": ["slate", "dark", 0.4] } },
+        { "mesh": "box", "at": [0, 0.885, -0.2], "size": [1.75, 0.04, 0.05], "color": "dark" },
+        { "mesh": "box", "at": [0, 0.8, -0.3], "size": [1.4, 0.03, 0.12], "color": "metal" },
+        { "mesh": "cylinder", "at": [0, 0.822, -0.3], "size": [0.014, 1.3, 0.014], "rotate": [0, 0, 1.5708], "color": "dark" },
+        { "mesh": "box", "at": [-0.45, 0.826, -0.3], "size": [0.3, 0.025, 0.05], "color": "dark" },
+        { "mesh": "box", "at": [-0.55, 0.84, -0.3], "size": [0.012, 0.004, 0.012], "color": "ok", "glow": 0.9, "repeat": { "count": 3, "step": [0.06, 0, 0] } },
+        { "mesh": "cylinder", "at": [-0.9, 0.012, 0.3], "size": [0.03, 0.024, 0.03], "color": "metal", "repeat": { "count": 2, "step": [1.8, 0, 0] } },
+        { "mesh": "cylinder", "at": [-0.9, 0.012, -0.3], "size": [0.03, 0.024, 0.03], "color": "metal", "repeat": { "count": 2, "step": [1.8, 0, 0] } },
+        { "mesh": "box", "at": [0.62, 0.455, 0], "size": [0.4, 0.9, 0.66], "color": { "mix": ["dark", "slate", 0.45] } },
+        { "mesh": "box", "at": [0.62, 0.76, 0.335], "size": [0.36, 0.2, 0.01], "color": { "mix": ["slate", "metal", 0.2] }, "repeat": { "count": 3, "step": [0, -0.24, 0] } },
+        { "mesh": "box", "at": [0.62, 0.82, 0.345], "size": [0.14, 0.012, 0.012], "color": "metal", "repeat": { "count": 3, "step": [0, -0.24, 0] } },
+        { "mesh": "box", "at": [0, 0.956, -0.2], "size": [0.34, 0.012, 0.26], "color": "metal" },
+        { "mesh": "box", "at": [0, 1.06, -0.295], "size": [0.07, 0.22, 0.03], "color": { "mix": ["metal", "slate", 0.4] } },
+        { "mesh": "cylinder", "at": [0, 0.968, -0.295], "size": [0.05, 0.016, 0.05], "color": "slate" },
+        { "mesh": "cylinder", "at": [0, 1.0, -0.318], "size": [0.006, 0.12, 0.006], "color": "dark" },
+        { "mesh": "box", "at": [-0.02, 0.962, 0.3], "size": [0.42, 0.022, 0.15], "color": { "mix": ["slate", "dark", 0.5] } },
+        { "mesh": "box", "at": [-0.02, 0.974, 0.3], "size": [0.4, 0.004, 0.14], "color": "dark" },
+        { "mesh": "box", "at": [-0.02, 0.96, 0.377], "size": [0.4, 0.004, 0.004], "color": "tint", "glow": 0.85 },
+        { "mesh": "box", "at": [-0.02, 0.96, 0.4], "size": [0.42, 0.018, 0.048], "color": { "mix": ["dark", "slate", 0.35] } },
+        { "mesh": "cylinder", "at": [-0.02, 0.954, 0.15], "size": [0.004, 0.46, 0.004], "rotate": [1.5708, 0, 0], "color": "dark" },
+        { "mesh": "box", "at": [0.33, 0.953, 0.3], "size": [0.22, 0.006, 0.19], "color": { "mix": ["dark", "blue", 0.12] } },
+        { "mesh": "sphere", "at": [0.33, 0.968, 0.31], "size": [0.032, 0.017, 0.052], "color": { "mix": ["slate", "dark", 0.4] } },
+        { "mesh": "box", "at": [0.33, 0.9845, 0.287], "size": [0.002, 0.002, 0.026], "color": "dark" },
+        { "mesh": "cylinder", "at": [0.33, 0.9855, 0.292], "size": [0.005, 0.008, 0.005], "rotate": [0, 0, 1.5708], "color": "tint", "glow": 0.5 },
+        { "mesh": "cylinder", "at": [-0.52, 0.9535, 0.2], "size": [0.05, 0.007, 0.05], "color": "slate" },
+        { "mesh": "cylinder", "at": [-0.52, 1.002, 0.2], "size": [0.04, 0.09, 0.04], "color": { "mix": ["white", "ice", 0.12] } },
+        { "mesh": "cylinder", "at": [-0.52, 1.044, 0.2], "size": [0.036, 0.004, 0.036], "color": { "mix": ["gold", "dark", 0.82] } },
+        { "mesh": "ring", "at": [-0.473, 1.003, 0.2], "size": [0.025, 0.2, 0.025], "rotate": [1.5708, 0, 0], "color": { "mix": ["white", "ice", 0.12] } },
+        { "mesh": "box", "at": [-0.72, 0.953, 0.15], "size": [0.2, 0.006, 0.28], "rotate": [0, 0.15, 0], "color": { "mix": ["tint", "dark", 0.6] } },
+        { "mesh": "box", "at": [-0.72, 0.9605, 0.15], "size": [0.19, 0.012, 0.27], "rotate": [0, 0.15, 0], "color": { "mix": ["white", "ice", 0.2] } },
+        { "mesh": "box", "at": [-0.72, 0.968, 0.15], "size": [0.2, 0.006, 0.28], "rotate": [0, 0.15, 0], "color": { "mix": ["tint", "dark", 0.6] } },
+        { "mesh": "box", "at": [-0.8189, 0.9605, 0.1649], "size": [0.012, 0.02, 0.28], "rotate": [0, 0.15, 0], "color": "dark" },
+        { "mesh": "box", "at": [-0.6607, 0.9715, 0.141], "size": [0.01, 0.004, 0.28], "rotate": [0, 0.15, 0], "color": "dark" },
+        { "mesh": "cylinder", "at": [-0.69, 0.976, 0.15], "size": [0.005, 0.14, 0.005], "rotate": [1.5708, 0.5, 0], "color": { "mix": ["accent", "dark", 0.4] } },
+        { "mesh": "cone", "at": [-0.654, 0.976, 0.216], "size": [0.005, 0.02, 0.005], "taper": 0.2, "rotate": [1.5708, 0.5, 0], "color": "metal" },
+        { "mesh": "box", "at": [0.7477, 0.983, 0.0432], "size": [0.02, 0.054, 0.16], "rotate": [0, -0.35, 0], "color": "metal", "repeat": { "count": 2, "step": [-0.2254, 0, -0.0824] } },
+        { "mesh": "box", "at": [0.635, 1.016, 0.002], "size": [0.32, 0.012, 0.22], "rotate": [0, -0.35, 0], "color": { "mix": ["metal", "slate", 0.3] } },
+        { "mesh": "box", "at": [0.6419, 1.0225, -0.0168], "size": [0.27, 0.002, 0.09], "rotate": [0, -0.35, 0], "color": "dark" },
+        { "mesh": "box", "at": [0.5541, 1.0245, -0.0811], "size": [0.016, 0.003, 0.016], "rotate": [0, -0.35, 0], "color": "slate", "repeat": { "count": 12, "step": [0.01784, 0, 0.00652] } },
+        { "mesh": "box", "at": [0.5476, 1.0245, -0.0632], "size": [0.016, 0.003, 0.016], "rotate": [0, -0.35, 0], "color": "slate", "repeat": { "count": 12, "step": [0.01784, 0, 0.00652] } },
+        { "mesh": "box", "at": [0.5411, 1.0245, -0.0454], "size": [0.016, 0.003, 0.016], "rotate": [0, -0.35, 0], "color": "slate", "repeat": { "count": 12, "step": [0.01784, 0, 0.00652] } },
+        { "mesh": "box", "at": [0.611, 1.0225, 0.0677], "size": [0.1, 0.002, 0.06], "rotate": [0, -0.35, 0], "color": { "mix": ["slate", "metal", 0.3] } },
+        { "mesh": "box", "at": [0.673, 1.021, -0.101], "size": [0.3, 0.008, 0.012], "rotate": [0, -0.35, 0], "color": "dark" },
+        { "mesh": "box", "at": [0.6824, 1.1186, -0.1264], "size": [0.32, 0.2, 0.006], "rotate": [-0.2, -0.35, 0], "color": { "mix": ["dark", "blue", 0.28] }, "glow": 0.3 },
+        { "mesh": "box", "at": [0.6828, 1.1168, -0.1293], "size": [0.336, 0.216, 0.006], "rotate": [-0.2, -0.35, 0], "color": "dark" },
+        { "mesh": "box", "at": [0.685, 1.117, -0.1338], "size": [0.34, 0.22, 0.01], "rotate": [-0.2, -0.35, 0], "color": { "mix": ["metal", "slate", 0.3] } },
+        { "mesh": "sphere", "at": [0.6887, 1.2148, -0.1438], "size": [0.003, 0.003, 0.003], "color": "tint", "glow": 0.7 }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "display", "label": "Ultrawide monitor tilt", "type": "revolute", "axis": "x",
+            "at": [0, 1.16, -0.295], "min": -4, "max": 4, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [-0.215, 1.335, -0.222], "size": [0.43, 0.36, 0.006], "rotate": [0, 0.1, 0], "color": { "mix": ["dark", "blue", 0.28] }, "glow": 0.3 },
+              { "mesh": "box", "at": [0.215, 1.335, -0.222], "size": [0.43, 0.36, 0.006], "rotate": [0, -0.1, 0], "color": { "mix": ["dark", "blue", 0.28] }, "glow": 0.3 },
+              { "mesh": "box", "at": [-0.215, 1.521, -0.225], "size": [0.452, 0.012, 0.016], "rotate": [0, 0.1, 0], "color": "dark" },
+              { "mesh": "box", "at": [-0.215, 1.149, -0.225], "size": [0.452, 0.012, 0.016], "rotate": [0, 0.1, 0], "color": "dark" },
+              { "mesh": "box", "at": [-0.4358, 1.335, -0.2028], "size": [0.012, 0.384, 0.016], "rotate": [0, 0.1, 0], "color": "dark" },
+              { "mesh": "box", "at": [0.215, 1.521, -0.225], "size": [0.452, 0.012, 0.016], "rotate": [0, -0.1, 0], "color": "dark" },
+              { "mesh": "box", "at": [0.215, 1.149, -0.225], "size": [0.452, 0.012, 0.016], "rotate": [0, -0.1, 0], "color": "dark" },
+              { "mesh": "box", "at": [0.4358, 1.335, -0.2028], "size": [0.012, 0.384, 0.016], "rotate": [0, -0.1, 0], "color": "dark" },
+              { "mesh": "box", "at": [-0.215, 1.335, -0.24], "size": [0.43, 0.35, 0.03], "rotate": [0, 0.1, 0], "color": { "mix": ["slate", "dark", 0.5] } },
+              { "mesh": "box", "at": [0.215, 1.335, -0.24], "size": [0.43, 0.35, 0.03], "rotate": [0, -0.1, 0], "color": { "mix": ["slate", "dark", 0.5] } },
+              { "mesh": "box", "at": [0, 1.335, -0.268], "size": [0.1, 0.3, 0.04], "color": "slate" },
+              { "mesh": "box", "at": [0, 1.42, -0.29], "size": [0.07, 0.004, 0.004], "color": "dark", "repeat": { "count": 5, "step": [0, -0.03, 0] } },
+              { "mesh": "box", "at": [0, 1.2, -0.295], "size": [0.12, 0.12, 0.02], "color": "metal" },
+              { "mesh": "sphere", "at": [0.3, 1.149, -0.2145], "size": [0.004, 0.004, 0.003], "color": "tint", "glow": 0.9 }
+            ]
+          },
+          {
+            "id": "keys", "label": "Keycaps", "type": "prismatic", "axis": "y",
+            "at": [-0.02, 0.979, 0.3], "min": -0.008, "max": 0.001, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [-0.205, 0.981, 0.2465], "size": [0.026, 0.015, 0.026], "color": "tint" },
+              { "mesh": "box", "at": [-0.1765, 0.979, 0.2465], "size": [0.026, 0.012, 0.026], "color": { "mix": ["slate", "white", 0.3] }, "repeat": { "count": 13, "step": [0.0285, 0, 0] } },
+              { "mesh": "box", "at": [-0.205, 0.979, 0.275], "size": [0.026, 0.012, 0.026], "color": { "mix": ["slate", "white", 0.3] }, "repeat": { "count": 14, "step": [0.0285, 0, 0] } },
+              { "mesh": "box", "at": [-0.205, 0.979, 0.3035], "size": [0.026, 0.012, 0.026], "color": { "mix": ["slate", "white", 0.3] }, "repeat": { "count": 13, "step": [0.0285, 0, 0] } },
+              { "mesh": "box", "at": [0.1755, 0.981, 0.3035], "size": [0.03, 0.015, 0.026], "color": "tint" },
+              { "mesh": "box", "at": [-0.205, 0.979, 0.332], "size": [0.026, 0.012, 0.026], "color": { "mix": ["slate", "white", 0.3] }, "repeat": { "count": 13, "step": [0.0285, 0, 0] } },
+              { "mesh": "box", "at": [-0.188, 0.979, 0.3605], "size": [0.036, 0.012, 0.026], "color": { "mix": ["slate", "dark", 0.3] }, "repeat": { "count": 3, "step": [0.04, 0, 0] } },
+              { "mesh": "box", "at": [-0.01, 0.979, 0.3605], "size": [0.13, 0.012, 0.026], "color": { "mix": ["slate", "white", 0.3] } },
+              { "mesh": "box", "at": [0.08, 0.979, 0.3605], "size": [0.033, 0.012, 0.026], "color": { "mix": ["slate", "dark", 0.3] }, "repeat": { "count": 3, "step": [0.037, 0, 0] } }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Tilt the monitor and settle", "seconds": 1.4,
+            "keys": [
+              { "at": 0, "joints": { "display": 0, "keys": 0 } },
+              { "at": 0.3, "joints": { "display": 3.5, "keys": 0 } },
+              { "at": 0.6, "joints": { "display": -2, "keys": 0 } },
+              { "at": 0.82, "joints": { "display": 0.8, "keys": 0 } },
+              { "at": 1, "joints": { "display": 0, "keys": 0 } }
+            ]
+          },
+          "type": {
+            "label": "Press keys in rhythm", "seconds": 1.2,
+            "keys": [
+              { "at": 0, "joints": { "display": 0, "keys": 0 } },
+              { "at": 0.1, "joints": { "display": 0, "keys": -0.008 } },
+              { "at": 0.2, "joints": { "display": 0, "keys": 0 } },
+              { "at": 0.3, "joints": { "display": 0, "keys": -0.006 } },
+              { "at": 0.4, "joints": { "display": 0, "keys": 0 } },
+              { "at": 0.5, "joints": { "display": 0, "keys": -0.008 } },
+              { "at": 0.58, "joints": { "display": 0, "keys": -0.002 } },
+              { "at": 0.68, "joints": { "display": 0, "keys": -0.007 } },
+              { "at": 0.8, "joints": { "display": 0, "keys": 0 } },
+              { "at": 0.9, "joints": { "display": 0, "keys": -0.006 } },
+              { "at": 1, "joints": { "display": 0, "keys": 0 } }
+            ]
+          }
+        }
+      },
+      "faces": [
+        { "id": "left", "at": [-0.215, 1.335, -0.215], "size": [0.41, 0.33], "rotate": [0, 0.1, 0], "joint": "display", "density": 2400 },
+        { "id": "right", "at": [0.215, 1.335, -0.215], "size": [0.41, 0.33], "rotate": [0, -0.1, 0], "joint": "display", "density": 2400 },
+        { "id": "laptop", "at": [0.68, 1.12, -0.12], "size": [0.32, 0.2], "rotate": [-0.2, -0.35, 0], "density": 1800 }
+      ]
+    },
+    "software-engineer": {
+      "label": "Software engineer",
+      "meaning": "A seated engineer in a hooded sweatshirt with a lanyard badge, glasses and a bun, who types, talks, points, thinks and leans toward the screen.",
+      "labelHeight": 1.86,
+      "parts": [
+        { "mesh": "sphere", "at": [0, 0.653, 0.008], "size": [0.211, 0.103, 0.142], "color": { "mix": ["blue", "dark", 0.6] } },
+        { "mesh": "sphere", "at": [-0.115, 0.616, 0.172], "size": [0.091, 0.087, 0.278], "color": { "mix": ["blue", "dark", 0.6] }, "repeat": { "count": 2, "step": [0.23, 0, 0] } },
+        { "mesh": "cone", "at": [-0.115, 0.343, 0.395], "size": [0.055, 0.492, 0.066], "taper": 1, "rotate": [0.12, 0, 0], "color": { "mix": ["blue", "dark", 0.6] }, "repeat": { "count": 2, "step": [0.23, 0, 0] } },
+        { "mesh": "cylinder", "at": [-0.115, 0.115, 0.4], "size": [0.052, 0.03, 0.062], "color": { "mix": ["blue", "dark", 0.4] }, "repeat": { "count": 2, "step": [0.23, 0, 0] } },
+        { "mesh": "sphere", "at": [-0.115, 0.071, 0.418], "size": [0.077, 0.065, 0.149], "color": { "mix": ["white", "ice", 0.18] }, "repeat": { "count": 2, "step": [0.23, 0, 0] } },
+        { "mesh": "box", "at": [-0.115, 0.034, 0.426], "size": [0.088, 0.02, 0.2], "color": "white", "repeat": { "count": 2, "step": [0.23, 0, 0] } },
+        { "mesh": "box", "at": [-0.115, 0.103, 0.435], "size": [0.04, 0.006, 0.07], "rotate": [-0.45, 0, 0], "color": "slate", "repeat": { "count": 2, "step": [0.23, 0, 0] } }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "turn", "label": "Torso turn", "type": "revolute", "axis": "y",
+            "at": [0, 0.75, 0], "min": -30, "max": 30, "home": 0,
+            "parts": [
+              { "mesh": "sphere", "at": [0, 1.001, -0.021], "size": [0.217, 0.354, 0.144], "color": { "mix": ["tint", "dark", 0.4] } },
+              { "mesh": "sphere", "at": [0, 1.194, -0.013], "size": [0.254, 0.104, 0.142], "color": { "mix": ["tint", "dark", 0.4] } },
+              { "mesh": "cylinder", "at": [0, 0.745, -0.005], "size": [0.15, 0.05, 0.103], "color": { "mix": ["tint", "dark", 0.65] } },
+              { "mesh": "sphere", "at": [0, 1.272, -0.075], "size": [0.12, 0.06, 0.07], "color": { "mix": ["tint", "dark", 0.4] } },
+              { "mesh": "cylinder", "at": [0, 1.296, 0], "size": [0.064, 0.117, 0.067], "color": { "mix": ["gold", "slate", 0.27] } },
+              { "mesh": "sphere", "at": [0, 1.262, 0.052], "size": [0.07, 0.036, 0.045], "color": { "mix": ["white", "ice", 0.15] } },
+              { "mesh": "box", "at": [0, 1.12, 0.1155], "size": [0.014, 0.16, 0.008], "rotate": [-0.25, 0, 0], "color": "metal" },
+              { "mesh": "box", "at": [0, 0.89, 0.1157], "size": [0.014, 0.18, 0.008], "rotate": [0.25, 0, 0], "color": { "mix": ["metal", "tint", 0.4] } },
+              { "mesh": "box", "at": [0, 0.865, 0.113], "size": [0.2, 0.09, 0.012], "rotate": [0.15, 0, 0], "color": { "mix": ["tint", "dark", 0.55] } },
+              { "mesh": "box", "at": [-0.085, 0.875, 0.12], "size": [0.004, 0.07, 0.006], "rotate": [0.15, 0, 0.35], "color": "dark" },
+              { "mesh": "box", "at": [0.085, 0.875, 0.12], "size": [0.004, 0.07, 0.006], "rotate": [0.15, 0, -0.35], "color": "dark" },
+              { "mesh": "cylinder", "at": [-0.055, 1.13, 0.118], "size": [0.0035, 0.12, 0.0035], "color": "white", "repeat": { "count": 2, "step": [0.11, 0, 0] } },
+              { "mesh": "sphere", "at": [-0.055, 1.066, 0.123], "size": [0.006, 0.012, 0.006], "color": "metal", "repeat": { "count": 2, "step": [0.11, 0, 0] } },
+              { "mesh": "box", "at": [0.0275, 1.165, 0.092], "size": [0.012, 0.25, 0.004], "rotate": [-0.3, 0, -0.22], "color": "tint" },
+              { "mesh": "box", "at": [-0.0275, 1.165, 0.092], "size": [0.012, 0.25, 0.004], "rotate": [-0.3, 0, 0.22], "color": "tint" },
+              { "mesh": "box", "at": [0, 1.082, 0.126], "size": [0.016, 0.014, 0.006], "color": "metal" },
+              { "mesh": "box", "at": [0, 1.04, 0.1285], "size": [0.055, 0.08, 0.006], "color": { "mix": ["white", "ice", 0.2] } },
+              { "mesh": "box", "at": [0, 1.058, 0.1318], "size": [0.04, 0.018, 0.002], "color": "tint" },
+              { "mesh": "sphere", "at": [0, 1.034, 0.1318], "size": [0.012, 0.012, 0.002], "color": { "mix": ["gold", "slate", 0.27] } }
+            ]
+          },
+          {
+            "id": "head", "label": "Head", "parent": "turn", "type": "revolute", "axis": "-x",
+            "at": [0, 1.31, 0], "min": -19, "max": 25, "home": 0,
+            "parts": [
+              { "mesh": "sphere", "at": [0, 1.475, 0], "size": [0.151, 0.177, 0.148], "color": { "mix": ["gold", "slate", 0.27] } },
+              { "mesh": "sphere", "at": [0, 1.553, -0.036], "size": [0.154, 0.119, 0.145], "color": { "mix": ["stop", "dark", 0.78] } },
+              { "mesh": "sphere", "at": [0, 1.489, -0.091], "size": [0.138, 0.117, 0.069], "color": { "mix": ["stop", "dark", 0.78] } },
+              { "mesh": "sphere", "at": [0, 1.425, -0.1], "size": [0.115, 0.14, 0.05], "color": { "mix": ["stop", "dark", 0.78] } },
+              { "mesh": "sphere", "at": [0.02, 1.592, 0.05], "size": [0.115, 0.04, 0.085], "rotate": [0, 0, -0.15], "color": { "mix": ["stop", "dark", 0.78] } },
+              { "mesh": "sphere", "at": [0, 1.632, -0.09], "size": [0.052, 0.05, 0.052], "color": { "mix": ["stop", "dark", 0.78] } },
+              { "mesh": "ring", "at": [0, 1.6, -0.09], "size": [0.04, 0.5, 0.04], "color": "accent" },
+              { "mesh": "sphere", "at": [-0.12, 1.5, -0.02], "size": [0.03, 0.1, 0.07], "color": { "mix": ["stop", "dark", 0.78] }, "repeat": { "count": 2, "step": [0.24, 0, 0] } },
+              { "mesh": "sphere", "at": [-0.14, 1.474, 0.005], "size": [0.025, 0.043, 0.027], "color": { "mix": ["gold", "slate", 0.27] }, "repeat": { "count": 2, "step": [0.28, 0, 0] } },
+              { "mesh": "sphere", "at": [0, 1.48, 0.143], "size": [0.029, 0.035, 0.031], "color": { "mix": ["gold", "slate", 0.27] } },
+              { "mesh": "sphere", "at": [-0.062, 1.512, 0.132], "size": [0.026, 0.014, 0.014], "color": "dark", "repeat": { "count": 2, "step": [0.124, 0, 0] } },
+              { "mesh": "sphere", "at": [-0.062, 1.541, 0.128], "size": [0.03, 0.006, 0.01], "color": { "mix": ["stop", "dark", 0.78] }, "repeat": { "count": 2, "step": [0.124, 0, 0] } },
+              { "mesh": "ring", "at": [-0.062, 1.512, 0.142], "size": [0.032, 0.03, 0.032], "rotate": [1.5708, 0, 0], "color": "dark", "repeat": { "count": 2, "step": [0.124, 0, 0] } },
+              { "mesh": "box", "at": [0, 1.516, 0.142], "size": [0.03, 0.004, 0.004], "color": "dark" },
+              { "mesh": "box", "at": [-0.112, 1.512, 0.074], "size": [0.003, 0.003, 0.133], "rotate": [0, 0.274, 0], "color": "dark" },
+              { "mesh": "box", "at": [0.112, 1.512, 0.074], "size": [0.003, 0.003, 0.133], "rotate": [0, -0.274, 0], "color": "dark" },
+              { "mesh": "sphere", "at": [0, 1.405, 0.137], "size": [0.034, 0.012, 0.012], "color": "dark" }
+            ]
+          },
+          {
+            "id": "mouth", "label": "Mouth", "parent": "head", "type": "prismatic", "axis": "-y",
+            "at": [0, 1.401, 0.144], "min": 0, "max": 0.04, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [0, 1.401, 0.144], "size": [0.071, 0.018, 0.023], "color": { "mix": ["gold", "slate", 0.27] } },
+              { "mesh": "sphere", "at": [0, 1.4, 0.157], "size": [0.034, 0.006, 0.008], "color": { "mix": ["stop", "dark", 0.45] } }
+            ]
+          },
+          {
+            "id": "left", "label": "Left arm", "parent": "turn", "type": "revolute", "axis": "-x",
+            "at": [-0.25, 1.205, 0.021], "min": -12, "max": 48, "home": 0,
+            "parts": [
+              { "mesh": "sphere", "at": [-0.25, 1.205, 0.021], "size": [0.077, 0.077, 0.077], "color": { "mix": ["tint", "dark", 0.4] } },
+              { "mesh": "cone", "at": [-0.25, 1.114, 0.085], "size": [0.051, 0.247, 0.055], "taper": 1, "rotate": [-0.61, 0, 0], "color": { "mix": ["tint", "dark", 0.4] } },
+              { "mesh": "cone", "at": [-0.251, 1.028, 0.299], "size": [0.055, 0.325, 0.052], "taper": 0.67, "rotate": [-1.57, 0, 0], "color": { "mix": ["tint", "dark", 0.4] } },
+              { "mesh": "cylinder", "at": [-0.251, 1.03, 0.452], "size": [0.036, 0.03, 0.034], "rotate": [1.5708, 0, 0], "color": { "mix": ["tint", "dark", 0.65] } },
+              { "mesh": "sphere", "at": [-0.25, 1.031, 0.505], "size": [0.051, 0.032, 0.075], "color": { "mix": ["gold", "slate", 0.27] } },
+              { "mesh": "sphere", "at": [-0.222, 1.044, 0.49], "size": [0.014, 0.014, 0.035], "color": { "mix": ["gold", "slate", 0.27] } }
+            ]
+          },
+          {
+            "id": "right", "label": "Right arm", "parent": "turn", "type": "revolute", "axis": "-x",
+            "at": [0.25, 1.205, 0.021], "min": -12, "max": 48, "home": 0,
+            "parts": [
+              { "mesh": "sphere", "at": [0.25, 1.205, 0.021], "size": [0.077, 0.077, 0.077], "color": { "mix": ["tint", "dark", 0.4] } },
+              { "mesh": "cone", "at": [0.25, 1.114, 0.085], "size": [0.051, 0.247, 0.055], "taper": 1, "rotate": [-0.61, 0, 0], "color": { "mix": ["tint", "dark", 0.4] } },
+              { "mesh": "cone", "at": [0.251, 1.028, 0.299], "size": [0.055, 0.325, 0.052], "taper": 0.67, "rotate": [-1.57, 0, 0], "color": { "mix": ["tint", "dark", 0.4] } },
+              { "mesh": "cylinder", "at": [0.251, 1.03, 0.452], "size": [0.036, 0.03, 0.034], "rotate": [1.5708, 0, 0], "color": { "mix": ["tint", "dark", 0.65] } },
+              { "mesh": "sphere", "at": [0.25, 1.031, 0.505], "size": [0.051, 0.032, 0.075], "color": { "mix": ["gold", "slate", 0.27] } },
+              { "mesh": "sphere", "at": [0.222, 1.044, 0.49], "size": [0.014, 0.014, 0.035], "color": { "mix": ["gold", "slate", 0.27] } }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Type at the keyboard", "seconds": 1.28,
+            "keys": [
+              { "at": 0, "joints": { "head": -12, "left": 5, "right": 5 } },
+              { "at": 0.16, "joints": { "head": -10, "left": -2, "right": 6 } },
+              { "at": 0.32, "joints": { "head": -11, "left": 7, "right": -2 } },
+              { "at": 0.48, "joints": { "head": -13, "left": -2, "right": 6 } },
+              { "at": 0.64, "joints": { "head": -12, "left": 6, "right": -2 } },
+              { "at": 0.8, "joints": { "head": -10, "left": -2, "right": 6 } },
+              { "at": 1, "joints": { "head": -12, "left": 5, "right": 5 } }
+            ]
+          },
+          "type": {
+            "label": "Type steadily", "seconds": 0.96,
+            "keys": [
+              { "at": 0, "joints": { "head": -12, "left": 6, "right": -1 } },
+              { "at": 0.25, "joints": { "head": -11, "left": -1, "right": 7 } },
+              { "at": 0.5, "joints": { "head": -13, "left": 7, "right": -1 } },
+              { "at": 0.75, "joints": { "head": -11, "left": -1, "right": 6 } },
+              { "at": 1, "joints": { "head": -12, "left": 6, "right": -1 } }
+            ]
+          },
+          "talk": {
+            "label": "Talk", "seconds": 1.6,
+            "keys": [
+              { "at": 0, "joints": { "head": 0, "mouth": 0 } },
+              { "at": 0.13, "joints": { "head": 2, "mouth": 0.027 } },
+              { "at": 0.29, "joints": { "head": 3, "mouth": 0.008 } },
+              { "at": 0.44, "joints": { "head": 1, "mouth": 0.024 } },
+              { "at": 0.62, "joints": { "head": 0, "mouth": 0 } },
+              { "at": 0.79, "joints": { "head": -2, "mouth": 0.02 } },
+              { "at": 1, "joints": { "head": 0, "mouth": 0 } }
+            ]
+          },
+          "point": {
+            "label": "Point at the monitor", "seconds": 3,
+            "keys": [
+              { "at": 0, "joints": { "turn": 0, "head": 0, "left": 0, "right": 0 } },
+              { "at": 0.2, "joints": { "turn": -6, "head": 5, "left": 6, "right": 38 } },
+              { "at": 0.8, "joints": { "turn": -6, "head": 6, "left": 6, "right": 38 } },
+              { "at": 1, "joints": { "turn": 0, "head": 0, "left": 0, "right": 0 } }
+            ]
+          },
+          "think": {
+            "label": "Rest a hand at the chin", "seconds": 3.2,
+            "keys": [
+              { "at": 0, "joints": { "turn": 0, "head": 0, "left": 0, "right": 0 } },
+              { "at": 0.25, "joints": { "turn": 6, "head": 8, "left": 48, "right": 4 } },
+              { "at": 0.8, "joints": { "turn": 6, "head": 10, "left": 48, "right": 4 } },
+              { "at": 1, "joints": { "turn": 0, "head": 0, "left": 0, "right": 0 } }
+            ]
+          },
+          "glance": {
+            "label": "Glance at a neighbor", "seconds": 3,
+            "keys": [
+              { "at": 0, "joints": { "turn": 0, "head": 0 } },
+              { "at": 0.25, "joints": { "turn": 22, "head": 4 } },
+              { "at": 0.7, "joints": { "turn": 22, "head": 4 } },
+              { "at": 1, "joints": { "turn": 0, "head": 0 } }
+            ]
+          },
+          "lean": {
+            "label": "Lean toward the screen", "seconds": 2.4,
+            "keys": [
+              { "at": 0, "joints": { "turn": 0, "head": 0, "left": 0, "right": 0 } },
+              { "at": 0.3, "joints": { "turn": 0, "head": -16, "left": 20, "right": 20 } },
+              { "at": 0.8, "joints": { "turn": 0, "head": -16, "left": 20, "right": 20 } },
+              { "at": 1, "joints": { "turn": 0, "head": 0, "left": 0, "right": 0 } }
+            ]
+          }
+        }
+      }
+    },
+    "walking-engineer": {
+      "label": "Engineer",
+      "meaning": "A standing office engineer in a collared knit sweater and chinos who walks, talks, points and gestures, with a takeaway coffee in one hand.",
+      "labelHeight": 1.88,
+      "parts": [
+        { "mesh": "sphere", "at": [0, 0.88, 0], "size": [0.203, 0.155, 0.127], "color": { "mix": ["gold", "slate", 0.5] } },
+        { "mesh": "box", "at": [0, 0.905, 0.058], "size": [0.025, 0.02, 0.012], "color": "metal" }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "left-leg", "label": "Left leg", "type": "revolute", "axis": "-x",
+            "at": [0.108, 0.865, 0], "min": -24, "max": 24, "home": 0,
+            "parts": [
+              { "mesh": "cone", "at": [0.108, 0.465, 0], "size": [0.052, 0.78, 0.062], "taper": 1, "color": { "mix": ["gold", "slate", 0.5] } },
+              { "mesh": "cone", "at": [0.104, 0.676, 0], "size": [0.079, 0.38, 0.089], "taper": 1, "color": { "mix": ["gold", "slate", 0.48] } },
+              { "mesh": "cylinder", "at": [0.108, 0.14, 0], "size": [0.054, 0.03, 0.064], "color": { "mix": ["gold", "slate", 0.3] } },
+              { "mesh": "sphere", "at": [0.108, 0.061, 0.048], "size": [0.073, 0.058, 0.129], "color": { "mix": ["white", "ice", 0.2] } },
+              { "mesh": "box", "at": [0.108, 0.014, 0.05], "size": [0.084, 0.022, 0.21], "color": "white" },
+              { "mesh": "sphere", "at": [0.108, 0.04, 0.102], "size": [0.04, 0.03, 0.04], "color": "white" },
+              { "mesh": "box", "at": [0.1455, 0.065, 0.045], "size": [0.004, 0.03, 0.07], "color": "accent", "repeat": { "count": 2, "step": [-0.075, 0, 0] } },
+              { "mesh": "box", "at": [0.108, 0.098, 0.06], "size": [0.04, 0.006, 0.06], "rotate": [-0.5, 0, 0], "color": "slate" }
+            ]
+          },
+          {
+            "id": "right-leg", "label": "Right leg", "type": "revolute", "axis": "-x",
+            "at": [-0.108, 0.865, 0], "min": -24, "max": 24, "home": 0,
+            "parts": [
+              { "mesh": "cone", "at": [-0.108, 0.465, 0], "size": [0.052, 0.78, 0.062], "taper": 1, "color": { "mix": ["gold", "slate", 0.5] } },
+              { "mesh": "cone", "at": [-0.104, 0.676, 0], "size": [0.079, 0.38, 0.089], "taper": 1, "color": { "mix": ["gold", "slate", 0.48] } },
+              { "mesh": "cylinder", "at": [-0.108, 0.14, 0], "size": [0.054, 0.03, 0.064], "color": { "mix": ["gold", "slate", 0.3] } },
+              { "mesh": "sphere", "at": [-0.108, 0.061, 0.048], "size": [0.073, 0.058, 0.129], "color": { "mix": ["white", "ice", 0.2] } },
+              { "mesh": "box", "at": [-0.108, 0.014, 0.05], "size": [0.084, 0.022, 0.21], "color": "white" },
+              { "mesh": "sphere", "at": [-0.108, 0.04, 0.102], "size": [0.04, 0.03, 0.04], "color": "white" },
+              { "mesh": "box", "at": [-0.1455, 0.065, 0.045], "size": [0.004, 0.03, 0.07], "color": "accent", "repeat": { "count": 2, "step": [0.075, 0, 0] } },
+              { "mesh": "box", "at": [-0.108, 0.098, 0.06], "size": [0.04, 0.006, 0.06], "rotate": [-0.5, 0, 0], "color": "slate" }
+            ]
+          },
+          {
+            "id": "body", "label": "Torso", "type": "revolute", "axis": "-x",
+            "at": [0, 0.9, 0], "min": -10, "max": 18, "home": 0,
+            "parts": [
+              { "mesh": "sphere", "at": [0, 1.11, 0], "size": [0.217, 0.252, 0.135], "color": { "mix": ["tint", "slate", 0.3] } },
+              { "mesh": "sphere", "at": [0, 1.274, -0.005], "size": [0.25, 0.117, 0.133], "color": { "mix": ["tint", "slate", 0.3] } },
+              { "mesh": "cylinder", "at": [0, 0.905, 0], "size": [0.125, 0.04, 0.082], "color": { "mix": ["tint", "dark", 0.6] } },
+              { "mesh": "cylinder", "at": [0, 1.373, 0], "size": [0.066, 0.13, 0.063], "color": { "mix": ["gold", "stop", 0.22] } },
+              { "mesh": "cylinder", "at": [0, 1.352, 0], "size": [0.076, 0.045, 0.072], "color": { "mix": ["tint", "dark", 0.6] } },
+              { "mesh": "box", "at": [-0.03, 1.36, 0.058], "size": [0.045, 0.03, 0.01], "rotate": [0, 0.45, 0.15], "color": { "mix": ["white", "ice", 0.15] } },
+              { "mesh": "box", "at": [0.03, 1.36, 0.058], "size": [0.045, 0.03, 0.01], "rotate": [0, -0.45, -0.15], "color": { "mix": ["white", "ice", 0.15] } },
+              { "mesh": "box", "at": [-0.05, 1.11, 0.1305], "size": [0.007, 0.2, 0.006], "color": { "mix": ["tint", "dark", 0.7] }, "repeat": { "count": 2, "step": [0.1, 0, 0] } },
+              { "mesh": "box", "at": [-0.1, 1.1, 0.121], "size": [0.007, 0.2, 0.006], "color": { "mix": ["tint", "dark", 0.7] }, "repeat": { "count": 2, "step": [0.2, 0, 0] } }
+            ]
+          },
+          {
+            "id": "head", "label": "Head", "parent": "body", "type": "revolute", "axis": "x",
+            "at": [0, 1.399, 0], "min": -16, "max": 22, "home": 0,
+            "parts": [
+              { "mesh": "sphere", "at": [0, 1.525, 0], "size": [0.125, 0.16, 0.133], "color": { "mix": ["gold", "stop", 0.22] } },
+              { "mesh": "sphere", "at": [0, 1.478, 0.054], "size": [0.101, 0.092, 0.084], "color": { "mix": ["gold", "stop", 0.22] } },
+              { "mesh": "sphere", "at": [-0.004, 1.615, 0.004], "size": [0.13, 0.08, 0.14], "color": { "mix": ["gold", "dark", 0.88] } },
+              { "mesh": "sphere", "at": [0.012, 1.642, 0.055], "size": [0.1, 0.045, 0.075], "rotate": [0, 0, -0.2], "color": { "mix": ["gold", "dark", 0.88] } },
+              { "mesh": "sphere", "at": [0, 1.545, -0.095], "size": [0.115, 0.1, 0.06], "color": { "mix": ["gold", "dark", 0.88] } },
+              { "mesh": "sphere", "at": [-0.108, 1.568, -0.012], "size": [0.028, 0.07, 0.09], "color": { "mix": ["gold", "dark", 0.88] }, "repeat": { "count": 2, "step": [0.216, 0, 0] } },
+              { "mesh": "sphere", "at": [-0.126, 1.518, 0.005], "size": [0.023, 0.04, 0.023], "color": { "mix": ["gold", "stop", 0.26] }, "repeat": { "count": 2, "step": [0.252, 0, 0] } },
+              { "mesh": "sphere", "at": [0, 1.518, 0.132], "size": [0.026, 0.037, 0.037], "color": { "mix": ["gold", "stop", 0.25] } },
+              { "mesh": "sphere", "at": [-0.054, 1.557, 0.121], "size": [0.022, 0.01, 0.012], "color": "dark", "repeat": { "count": 2, "step": [0.108, 0, 0] } },
+              { "mesh": "sphere", "at": [-0.054, 1.58, 0.119], "size": [0.031, 0.007, 0.009], "color": { "mix": ["gold", "dark", 0.88] }, "repeat": { "count": 2, "step": [0.108, 0, 0] } },
+              { "mesh": "sphere", "at": [0, 1.462, 0.128], "size": [0.034, 0.008, 0.01], "color": "dark" }
+            ]
+          },
+          {
+            "id": "mouth", "label": "Speak", "parent": "head", "type": "prismatic", "axis": "-y",
+            "at": [0, 1.462, 0.132], "min": 0, "max": 0.015, "home": 0,
+            "parts": [
+              { "mesh": "sphere", "at": [0, 1.462, 0.133], "size": [0.038, 0.008, 0.011], "color": { "mix": ["stop", "dark", 0.47] } }
+            ]
+          },
+          {
+            "id": "left-arm", "label": "Left arm", "parent": "body", "type": "revolute", "axis": "-x",
+            "at": [0.222, 1.267, 0], "min": -14, "max": 36, "home": 0,
+            "parts": [
+              { "mesh": "sphere", "at": [0.236, 1.264, 0], "size": [0.081, 0.093, 0.085], "color": { "mix": ["tint", "slate", 0.3] } },
+              { "mesh": "cone", "at": [0.245, 1.192, 0.078], "size": [0.057, 0.237, 0.061], "taper": 0.95, "rotate": [-0.79, 0, 0], "color": { "mix": ["tint", "slate", 0.3] } },
+              { "mesh": "cone", "at": [0.225, 1.118, 0.286], "size": [0.051, 0.274, 0.052], "taper": 0.68, "rotate": [-1.57, 0, 0], "color": { "mix": ["tint", "slate", 0.3] } },
+              { "mesh": "cylinder", "at": [0.223, 1.117, 0.405], "size": [0.04, 0.03, 0.04], "rotate": [1.5708, 0, 0], "color": "dark" },
+              { "mesh": "box", "at": [0.223, 1.152, 0.405], "size": [0.032, 0.006, 0.032], "color": "ice", "glow": 0.5 },
+              { "mesh": "sphere", "at": [0.21, 1.115, 0.446], "size": [0.046, 0.03, 0.073], "color": { "mix": ["gold", "stop", 0.22] } }
+            ]
+          },
+          {
+            "id": "right-arm", "label": "Right arm and coffee", "parent": "body", "type": "revolute", "axis": "-x",
+            "at": [-0.222, 1.267, 0], "min": -14, "max": 36, "home": 0,
+            "parts": [
+              { "mesh": "sphere", "at": [-0.236, 1.264, 0], "size": [0.081, 0.093, 0.085], "color": { "mix": ["tint", "slate", 0.3] } },
+              { "mesh": "cone", "at": [-0.245, 1.192, 0.078], "size": [0.057, 0.237, 0.061], "taper": 0.95, "rotate": [-0.79, 0, 0], "color": { "mix": ["tint", "slate", 0.3] } },
+              { "mesh": "cone", "at": [-0.225, 1.118, 0.286], "size": [0.051, 0.274, 0.052], "taper": 0.68, "rotate": [-1.57, 0, 0], "color": { "mix": ["tint", "slate", 0.3] } },
+              { "mesh": "cylinder", "at": [-0.223, 1.117, 0.405], "size": [0.04, 0.03, 0.04], "rotate": [1.5708, 0, 0], "color": { "mix": ["tint", "dark", 0.6] } },
+              { "mesh": "sphere", "at": [-0.21, 1.115, 0.446], "size": [0.046, 0.03, 0.073], "color": { "mix": ["gold", "stop", 0.22] } },
+              { "mesh": "cone", "at": [-0.21, 1.17, 0.462], "size": [0.039, 0.115, 0.039], "taper": 0.74, "rotate": [3.14159, 0, 0], "color": { "mix": ["white", "ice", 0.1] } },
+              { "mesh": "cylinder", "at": [-0.21, 1.168, 0.462], "size": [0.036, 0.05, 0.036], "color": { "mix": ["gold", "stop", 0.5] } },
+              { "mesh": "cylinder", "at": [-0.21, 1.2275, 0.462], "size": [0.0405, 0.01, 0.0405], "color": "dark" },
+              { "mesh": "cylinder", "at": [-0.21, 1.235, 0.462], "size": [0.03, 0.006, 0.03], "color": "dark" },
+              { "mesh": "box", "at": [-0.21, 1.2385, 0.478], "size": [0.014, 0.004, 0.01], "color": "slate" }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Sip the coffee", "seconds": 2,
+            "keys": [
+              { "at": 0, "joints": { "body": 0, "head": 0, "right-arm": 0, "left-arm": 0 } },
+              { "at": 0.35, "joints": { "body": 10, "head": 10, "right-arm": 33, "left-arm": 3 } },
+              { "at": 0.6, "joints": { "body": 10, "head": 12, "right-arm": 35, "left-arm": 3 } },
+              { "at": 0.85, "joints": { "body": 3, "head": 2, "right-arm": 8, "left-arm": 0 } },
+              { "at": 1, "joints": { "body": 0, "head": 0, "right-arm": 0, "left-arm": 0 } }
+            ]
+          },
+          "walk": {
+            "label": "Walk", "seconds": 1.2,
+            "keys": [
+              { "at": 0, "joints": { "left-leg": 21, "right-leg": -21, "left-arm": -12, "right-arm": 8 } },
+              { "at": 0.25, "joints": { "left-leg": 0, "right-leg": 0, "left-arm": 0, "right-arm": 10 } },
+              { "at": 0.5, "joints": { "left-leg": -21, "right-leg": 21, "left-arm": 12, "right-arm": 12 } },
+              { "at": 0.75, "joints": { "left-leg": 0, "right-leg": 0, "left-arm": 0, "right-arm": 10 } },
+              { "at": 1, "joints": { "left-leg": 21, "right-leg": -21, "left-arm": -12, "right-arm": 8 } }
+            ]
+          },
+          "talk": {
+            "label": "Speak", "seconds": 1.4,
+            "keys": [
+              { "at": 0, "joints": { "mouth": 0 } },
+              { "at": 0.16, "joints": { "mouth": 0.014 } },
+              { "at": 0.29, "joints": { "mouth": 0.004 } },
+              { "at": 0.44, "joints": { "mouth": 0.012 } },
+              { "at": 0.63, "joints": { "mouth": 0.003 } },
+              { "at": 0.79, "joints": { "mouth": 0.015 } },
+              { "at": 1, "joints": { "mouth": 0 } }
+            ]
+          },
+          "point": {
+            "label": "Point ahead", "seconds": 3,
+            "keys": [
+              { "at": 0, "joints": { "body": 0, "head": 0, "left-arm": 0 } },
+              { "at": 0.2, "joints": { "body": 3, "head": 4, "left-arm": 32 } },
+              { "at": 0.8, "joints": { "body": 3, "head": 4, "left-arm": 32 } },
+              { "at": 1, "joints": { "body": 0, "head": 0, "left-arm": 0 } }
+            ]
+          },
+          "gesture": {
+            "label": "Explain with open hands", "seconds": 2.4,
+            "keys": [
+              { "at": 0, "joints": { "body": 0, "head": 0, "left-arm": 0, "right-arm": 0 } },
+              { "at": 0.25, "joints": { "body": 3, "head": 5, "left-arm": 22, "right-arm": 18 } },
+              { "at": 0.5, "joints": { "body": 2, "head": 3, "left-arm": 12, "right-arm": 10 } },
+              { "at": 0.75, "joints": { "body": 3, "head": 5, "left-arm": 24, "right-arm": 20 } },
+              { "at": 1, "joints": { "body": 0, "head": 0, "left-arm": 0, "right-arm": 0 } }
+            ]
+          }
+        }
+      }
+    },
+    "whiteboard": {
+      "label": "Mobile whiteboard",
+      "meaning": "A mobile whiteboard on an aluminum frame with locking casters, a marker tray with three markers and an eraser, and a board that rocks on side pins.",
+      "labelHeight": 2.15,
+      "parts": [
+        { "mesh": "box", "at": [-0.82, 1.05, -0.03], "size": [0.05, 1.8, 0.05], "color": { "mix": ["metal", "slate", 0.25] }, "repeat": { "count": 2, "step": [1.64, 0, 0] } },
+        { "mesh": "box", "at": [0, 1.925, -0.03], "size": [1.64, 0.05, 0.05], "color": { "mix": ["metal", "slate", 0.25] } },
+        { "mesh": "box", "at": [0, 0.18, -0.03], "size": [1.64, 0.05, 0.05], "color": { "mix": ["metal", "slate", 0.25] } },
+        { "mesh": "box", "at": [0, 0.86, -0.03], "size": [1.64, 0.04, 0.05], "color": { "mix": ["metal", "slate", 0.25] } },
+        { "mesh": "box", "at": [-0.82, 0.12, 0], "size": [0.05, 0.05, 0.64], "color": { "mix": ["metal", "slate", 0.25] }, "repeat": { "count": 2, "step": [1.64, 0, 0] } },
+        { "mesh": "box", "at": [0, 0.12, 0.3], "size": [1.64, 0.04, 0.04], "color": "metal" },
+        { "mesh": "box", "at": [0, 0.12, -0.3], "size": [1.64, 0.04, 0.04], "color": "metal" },
+        { "mesh": "box", "at": [-0.82, 0.105, 0.27], "size": [0.03, 0.03, 0.03], "color": "dark", "repeat": { "count": 2, "step": [1.64, 0, 0] } },
+        { "mesh": "box", "at": [-0.82, 0.105, -0.27], "size": [0.03, 0.03, 0.03], "color": "dark", "repeat": { "count": 2, "step": [1.64, 0, 0] } },
+        { "mesh": "cylinder", "at": [-0.82, 0.045, 0.27], "size": [0.045, 0.03, 0.045], "rotate": [0, 0, 1.5708], "color": "dark", "repeat": { "count": 2, "step": [1.64, 0, 0] } },
+        { "mesh": "cylinder", "at": [-0.82, 0.045, -0.27], "size": [0.045, 0.03, 0.045], "rotate": [0, 0, 1.5708], "color": "dark", "repeat": { "count": 2, "step": [1.64, 0, 0] } },
+        { "mesh": "box", "at": [-0.82, 0.075, 0.27], "size": [0.008, 0.02, 0.05], "color": "stop", "repeat": { "count": 2, "step": [1.64, 0, 0] } },
+        { "mesh": "box", "at": [-0.82, 1.05, -0.062], "size": [0.04, 1.7, 0.012], "color": "slate", "repeat": { "count": 2, "step": [1.64, 0, 0] } },
+        { "mesh": "cylinder", "at": [-0.82, 1.42, -0.03], "size": [0.03, 0.06, 0.03], "rotate": [0, 0, 1.5708], "color": "metal", "repeat": { "count": 2, "step": [1.64, 0, 0] } },
+        { "mesh": "box", "at": [0, 0.855, 0.058], "size": [1.2, 0.014, 0.126], "color": { "mix": ["metal", "slate", 0.25] } },
+        { "mesh": "box", "at": [0, 0.875, 0.115], "size": [1.2, 0.03, 0.012], "color": { "mix": ["metal", "slate", 0.25] } },
+        { "mesh": "box", "at": [-0.6, 0.875, 0.058], "size": [0.012, 0.04, 0.126], "color": "dark", "repeat": { "count": 2, "step": [1.2, 0, 0] } },
+        { "mesh": "cylinder", "at": [-0.43, 0.874, 0.07], "size": [0.011, 0.13, 0.011], "rotate": [0, 0, 1.5708], "color": "white" },
+        { "mesh": "cylinder", "at": [-0.352, 0.874, 0.07], "size": [0.012, 0.03, 0.012], "rotate": [0, 0, 1.5708], "color": "blue" },
+        { "mesh": "cylinder", "at": [-0.24, 0.874, 0.055], "size": [0.011, 0.13, 0.011], "rotate": [0, 0, 1.5708], "color": "white" },
+        { "mesh": "cylinder", "at": [-0.162, 0.874, 0.055], "size": [0.012, 0.03, 0.012], "rotate": [0, 0, 1.5708], "color": "stop" },
+        { "mesh": "cylinder", "at": [-0.05, 0.874, 0.075], "size": [0.011, 0.13, 0.011], "rotate": [0, 0, 1.5708], "color": "white" },
+        { "mesh": "cylinder", "at": [0.028, 0.874, 0.075], "size": [0.012, 0.03, 0.012], "rotate": [0, 0, 1.5708], "color": "ok" },
+        { "mesh": "box", "at": [0.38, 0.873, 0.065], "size": [0.1, 0.022, 0.045], "color": "dark" },
+        { "mesh": "box", "at": [0.38, 0.864, 0.065], "size": [0.1, 0.008, 0.045], "color": "warn" }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "board", "label": "Board on side pins", "type": "revolute", "axis": "x",
+            "at": [0, 1.42, -0.01], "min": -6, "max": 6, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [0, 1.42, 0.018], "size": [1.56, 0.92, 0.02], "color": { "mix": ["white", "ice", 0.12] } },
+              { "mesh": "box", "at": [0, 1.895, 0.015], "size": [1.64, 0.03, 0.03], "color": "metal" },
+              { "mesh": "box", "at": [0, 0.945, 0.015], "size": [1.64, 0.03, 0.03], "color": "metal" },
+              { "mesh": "box", "at": [-0.795, 1.42, 0.015], "size": [0.03, 0.98, 0.03], "color": "metal", "repeat": { "count": 2, "step": [1.59, 0, 0] } },
+              { "mesh": "box", "at": [-0.82, 1.42, 0], "size": [0.03, 0.08, 0.05], "color": "slate", "repeat": { "count": 2, "step": [1.64, 0, 0] } },
+              { "mesh": "cylinder", "at": [-0.848, 1.42, -0.01], "size": [0.016, 0.012, 0.016], "rotate": [0, 0, 1.5708], "color": "metal", "repeat": { "count": 2, "step": [1.696, 0, 0] } },
+              { "mesh": "box", "at": [-0.81, 1.905, 0.015], "size": [0.04, 0.04, 0.04], "color": "dark", "repeat": { "count": 2, "step": [1.62, 0, 0] } },
+              { "mesh": "box", "at": [-0.81, 0.935, 0.015], "size": [0.04, 0.04, 0.04], "color": "dark", "repeat": { "count": 2, "step": [1.62, 0, 0] } }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Rock on its pins and settle", "seconds": 1.8,
+            "keys": [
+              { "at": 0, "joints": { "board": 0 } },
+              { "at": 0.2, "joints": { "board": 4 } },
+              { "at": 0.45, "joints": { "board": -3.5 } },
+              { "at": 0.7, "joints": { "board": 1.8 } },
+              { "at": 0.88, "joints": { "board": -0.6 } },
+              { "at": 1, "joints": { "board": 0 } }
+            ]
+          }
+        }
+      },
+      "faces": [
+        { "id": "board", "at": [0, 1.42, 0.032], "size": [1.56, 0.92], "joint": "board", "density": 900 }
+      ]
+    },
+    "inspection-table": {
+      "label": "Inspection table",
+      "meaning": "A large graphite engineering review table with an inset glass inspection surface that glows faintly, a light strip, corner cable ports and a front edge plate.",
+      "labelHeight": 1.3,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.9, 0], "size": [4.2, 0.04, 1.8], "color": { "mix": ["dark", "slate", 0.3] } },
+        { "mesh": "box", "at": [0, 0.82, 0], "size": [3.9, 0.12, 1.7], "color": { "mix": ["dark", "slate", 0.2] } },
+        { "mesh": "box", "at": [0, 0.917, 0], "size": [3.8, 0.01, 1.4], "color": { "mix": ["ice", "dark", 0.7] }, "glow": 0.22 },
+        { "mesh": "box", "at": [-1.85, 0.9235, 0], "size": [0.004, 0.002, 1.36], "color": "ice", "glow": 0.5, "repeat": { "count": 11, "step": [0.37, 0, 0] } },
+        { "mesh": "box", "at": [0, 0.9235, -0.6], "size": [3.7, 0.002, 0.004], "color": "ice", "glow": 0.5, "repeat": { "count": 5, "step": [0, 0, 0.3] } },
+        { "mesh": "box", "at": [0, 0.921, -0.74], "size": [3.84, 0.003, 0.012], "color": "ice", "glow": 0.85, "repeat": { "count": 2, "step": [0, 0, 1.48] } },
+        { "mesh": "box", "at": [-1.92, 0.921, 0], "size": [0.012, 0.003, 1.48], "color": "ice", "glow": 0.85, "repeat": { "count": 2, "step": [3.84, 0, 0] } },
+        { "mesh": "box", "at": [0, 0.862, 0.855], "size": [3.9, 0.01, 0.01], "color": "teal", "glow": 0.7 },
+        { "mesh": "box", "at": [0, 0.86, 0.896], "size": [4, 0.12, 0.01], "color": { "mix": ["slate", "dark", 0.5] } },
+        { "mesh": "cylinder", "at": [-1.95, 0.86, 0.9], "size": [0.01, 0.004, 0.01], "rotate": [1.5708, 0, 0], "color": "metal", "repeat": { "count": 2, "step": [3.9, 0, 0] } },
+        { "mesh": "box", "at": [-1.8, 0.405, -0.7], "size": [0.12, 0.75, 0.12], "color": { "mix": ["slate", "dark", 0.5] }, "repeat": { "count": 2, "step": [3.6, 0, 0] } },
+        { "mesh": "box", "at": [-1.8, 0.405, 0.7], "size": [0.12, 0.75, 0.12], "color": { "mix": ["slate", "dark", 0.5] }, "repeat": { "count": 2, "step": [3.6, 0, 0] } },
+        { "mesh": "box", "at": [-1.8, 0.2, 0], "size": [0.06, 0.06, 1.4], "color": "slate", "repeat": { "count": 2, "step": [3.6, 0, 0] } },
+        { "mesh": "box", "at": [0, 0.2, 0], "size": [3.5, 0.04, 0.04], "color": "slate" },
+        { "mesh": "cylinder", "at": [-1.8, 0.012, -0.7], "size": [0.06, 0.024, 0.06], "color": "metal", "repeat": { "count": 2, "step": [3.6, 0, 0] } },
+        { "mesh": "cylinder", "at": [-1.8, 0.012, 0.7], "size": [0.06, 0.024, 0.06], "color": "metal", "repeat": { "count": 2, "step": [3.6, 0, 0] } },
+        { "mesh": "box", "at": [-2.0, 0.921, -0.82], "size": [0.12, 0.004, 0.1], "color": "dark", "repeat": { "count": 2, "step": [4, 0, 0] } },
+        { "mesh": "box", "at": [-2.0, 0.921, 0.82], "size": [0.12, 0.004, 0.1], "color": "dark", "repeat": { "count": 2, "step": [4, 0, 0] } },
+        { "mesh": "cylinder", "at": [-2.0, 0.9245, -0.82], "size": [0.03, 0.004, 0.03], "color": "slate", "repeat": { "count": 2, "step": [4, 0, 0] } },
+        { "mesh": "cylinder", "at": [-2.0, 0.9245, 0.82], "size": [0.03, 0.004, 0.03], "color": "slate", "repeat": { "count": 2, "step": [4, 0, 0] } },
+        { "mesh": "box", "at": [-2.0, 0.926, -0.86], "size": [0.02, 0.003, 0.008], "color": "ok", "glow": 0.9, "repeat": { "count": 2, "step": [4, 0, 0] } },
+        { "mesh": "box", "at": [-2.0, 0.926, 0.86], "size": [0.02, 0.003, 0.008], "color": "ok", "glow": 0.9, "repeat": { "count": 2, "step": [4, 0, 0] } },
+        { "mesh": "cylinder", "at": [-1.86, 0.45, -0.77], "size": [0.008, 0.9, 0.008], "color": "dark", "repeat": { "count": 2, "step": [3.72, 0, 0] } },
+        { "mesh": "cylinder", "at": [-1.86, 0.45, 0.77], "size": [0.008, 0.9, 0.008], "color": "dark", "repeat": { "count": 2, "step": [3.72, 0, 0] } }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "scan", "label": "Scan bar", "type": "prismatic", "axis": "x",
+            "at": [0, 0.925, 0], "min": -1.9, "max": 1.9, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [0, 0.926, 0], "size": [0.03, 0.004, 1.36], "color": "ice", "glow": 1 },
+              { "mesh": "box", "at": [0, 0.924, 0], "size": [0.16, 0.002, 1.36], "color": "ice", "glow": 0.3 }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Sweep the scan bar", "seconds": 3,
+            "keys": [
+              { "at": 0, "joints": { "scan": -1.9 } },
+              { "at": 0.5, "joints": { "scan": 1.9 } },
+              { "at": 1, "joints": { "scan": -1.9 } }
+            ]
+          }
+        }
+      },
+      "faces": [
+        { "id": "caption", "at": [0, 0.86, 0.905], "size": [3.9, 0.1], "density": 700 }
+      ]
+    }
+  }
+}

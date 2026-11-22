@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "read-identity-principal-runs",
+  "description": "Principal on a medallion, marked List: it reads a principal's runs from sfx-identity.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "read-identity-principal-runs",
+    "digest": "sha256:fcbc0bfcfe478fad5cb911c0f584177111e3445fb0d07cd0a4188d73741741ff"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-medallion",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#6366f1"
+      }
+    },
+    {
+      "motif": "glyph-person"
+    },
+    {
+      "motif": "mark-list"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-identity-flights",
+  "description": "Flight plan on a portal, marked List: it is the sfx-identity flight store, over HTTPS.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-identity/flights",
+    "digest": "sha256:1dc16b45f2e504acd6e42674f34caa3b223761b418586b69aaedd6d32e1625a0"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-portal",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#6366f1"
+      }
+    },
+    {
+      "motif": "glyph-plane"
+    },
+    {
+      "motif": "mark-list"
+    }
+  ]
+}

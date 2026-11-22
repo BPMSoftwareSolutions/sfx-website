@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sql-server-client-execute",
+  "description": "Database on an effect chip, marked List and Run, C# tab: it runs a SQL Server batch.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sql-server-client-execute",
+    "digest": "sha256:9a69bcd0f7e3a14a253a50f34cae736c75ad8d1186698b8b68203b10ba4970f1"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#3b82f6"
+      }
+    },
+    {
+      "motif": "glyph-cylinder"
+    },
+    {
+      "motif": "mark-list"
+    },
+    {
+      "motif": "at-top"
+    },
+    {
+      "motif": "mark-play"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

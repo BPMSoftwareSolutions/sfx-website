@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "vrc-invoke-provider",
+  "description": "Bolt on an effect dashed stand-in, C#, Node.js and Python tab: it is a verification fixture that stands in for an invocation check.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "vrc-invoke-provider",
+    "digest": "sha256:6646d6e53c1013f2c3cd1789c70d90d5df63ec80d43d9ac9714b81358fa3746c"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-standin",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#10b981"
+      }
+    },
+    {
+      "motif": "glyph-bolt",
+      "with": {
+        "light": "#a7f3d0",
+        "ink": "#059669",
+        "dark": "#064e3b"
+      }
+    },
+    {
+      "motif": "tab-multi"
+    }
+  ]
+}

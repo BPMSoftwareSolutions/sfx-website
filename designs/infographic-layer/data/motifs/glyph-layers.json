@@ -1,0 +1,24 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-layers",
+  "label": "Layers",
+  "description": "Three stacked isometric plates, each a little apart: context and layered things.",
+  "params": {
+    "light": {"default":"#e2e8f0"}, "ink": {"default":"#64748b"}, "dark": {"default":"#1e293b"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[72,132],[128,154],[184,132],[184,141],[128,163],[72,141]]}]},"fill":"@dark","name":"edge"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[128,110],[184,132],[128,154],[72,132]]}]},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"center"},"name":"plate"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[72,104],[128,126],[184,104],[184,113],[128,135],[72,113]]}]},"fill":"@dark","name":"edge"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[128,82],[184,104],[128,126],[72,104]]}]},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"center"},"name":"plate"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[72,76],[128,98],[184,76],[184,85],[128,107],[72,85]]}]},"fill":"@dark","name":"edge"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[128,54],[184,76],[128,98],[72,76]]}]},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"center"},"name":"plate"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

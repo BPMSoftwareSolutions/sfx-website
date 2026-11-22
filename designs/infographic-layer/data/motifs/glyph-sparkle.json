@@ -1,0 +1,17 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-sparkle",
+  "label": "Model",
+  "description": "A large four-pointed spark with a smaller one beside it: a model that generates.",
+  "params": {
+    "light": { "default": "#f5d0fe" }, "ink": { "default": "#c026d3" }, "dark": { "default": "#701a75" }
+  },
+  "ops": [
+    ["shape.create", { "kind": "star", "sides": 4, "starRatio": 0.32, "rect": [66, 64, 112, 112], "fill": { "gradient": { "stops": [[0, "@ink"], [1, "@light"]], "angle": 90, "style": "linear" } }, "name": "spark" }],
+    ["shape.create", { "kind": "star", "sides": 4, "starRatio": 0.36, "rect": [150, 58, 40, 40], "fill": { "gradient": { "stops": [[0, "@ink"], [1, "@light"]], "angle": 90, "style": "linear" } }, "name": "spark" }],
+    ["shape.create", { "kind": "ellipse", "rect": [114, 106, 28, 28], "fill": { "gradient": { "stops": [[0, "#ffffff"], [1, "#ffffff"]], "opacityStops": [[0, 0.9], [1, 0]], "style": "radial" } }, "name": "core" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.bevelEmboss", { "style": "inner", "technique": "smooth", "depth": 110, "size": 4, "soften": 2, "angle": 120, "altitude": 40 }],
+    ["layer.layerStyle.outerGlow", { "color": "@light", "opacity": 45, "size": 12 }]
+  ]
+}

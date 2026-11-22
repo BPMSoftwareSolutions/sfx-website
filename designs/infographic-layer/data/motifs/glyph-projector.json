@@ -1,0 +1,26 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-projector",
+  "label": "Projector",
+  "description": "A lamp on a stand at the left casting a widening, see-through beam onto a small panel at the right: a projection.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[112,100],[164,72],[164,150],[112,122]]}],"fillRule":"nonzero"},"fill":{"gradient":{"stops":[[0,"#ffffff"],[1,"@light"]],"opacityStops":[[0,0.8],[1,0.15]],"angle":0,"style":"linear"}},"name":"beam"}],
+    ["shape.create",{"kind":"roundedRect","rect":[164,70,18,82],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"radii":4,"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"panel"}],
+    ["shape.create",{"kind":"roundedRect","rect":[76,128,14,18],"fill":"@dark","radii":3,"name":"stand"}],
+    ["shape.create",{"kind":"roundedRect","rect":[66,142,34,8],"fill":"@ink","radii":4,"name":"base"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[96,98],[114,92],[114,130],[96,124]]}],"fillRule":"nonzero"},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside","join":"round"},"name":"hood"}],
+    ["shape.create",{"kind":"roundedRect","rect":[66,94,36,34],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"radii":8,"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"lamp"}],
+    ["shape.create",{"kind":"ellipse","rect":[74,103,16,16],"fill":"#ffffff","name":"bulb"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

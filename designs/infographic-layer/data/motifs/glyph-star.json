@@ -1,0 +1,18 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-star",
+  "label": "Candidate",
+  "description": "A five-point star with a small sparkle beside it: a candidate, something proposed that may be chosen.",
+  "params": {
+    "light": { "default": "#fde68a" }, "ink": { "default": "#f59e0b" }, "dark": { "default": "#78350f" }
+  },
+  "ops": [
+    ["shape.presets.place",{"preset":"Star","rect":[66,66,102,98],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"inside"},"name":"star"}],
+    ["shape.create",{"kind":"star","rect":[160,58,30,30],"fill":"@light","sides":4,"starRatio":0.32,"stroke":{"width":2,"color":"@dark","align":"inside"},"name":"sparkle"}],
+    ["shape.create",{"kind":"star","rect":[168,96,16,16],"fill":"@light","sides":4,"starRatio":0.32,"name":"sparkle-small"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "generate-executive-financial-report",
+  "description": "Report on a medallion: it generates an executive financial report.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "generate-executive-financial-report",
+    "digest": "sha256:b01a510b7e8b11e2119e4c5a53b31d54bd9b193d14349ab785478eb5fee7d307"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-medallion",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#22c55e"
+      }
+    },
+    {
+      "motif": "glyph-report"
+    }
+  ]
+}

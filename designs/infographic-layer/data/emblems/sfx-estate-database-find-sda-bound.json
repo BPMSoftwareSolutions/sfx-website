@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-estate-database-find-sda-bound",
+  "description": "Database on an observation chip, marked Find, C# tab: it finds the SDA-bound capabilities in the estate database.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-estate-database-find-sda-bound",
+    "digest": "sha256:41a07cc128064c88c212848d129cf479c3fce3dc82750e577e1f915f5a84e68c"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#14b8a6"
+      }
+    },
+    {
+      "motif": "glyph-cylinder",
+      "with": {
+        "light": "#99f6e4",
+        "ink": "#0d9488",
+        "dark": "#134e4a"
+      }
+    },
+    {
+      "motif": "mark-search"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

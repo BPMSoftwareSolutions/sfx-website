@@ -1,0 +1,30 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-migrate",
+  "label": "Migration",
+  "description": "Two small database drums with a bold arrow from the left one to the right one: a migration that moves data from one store to another.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"ellipse","rect":[66,126,46,18],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"name":"src-bottom"}],
+    ["shape.create",{"kind":"rect","rect":[66,76,46,58],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"name":"src-body"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[{"anchor":[66,106],"out":[66,116]},{"anchor":[112,106],"in":[112,116]}]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":3,"color":"@dark","cap":"round"},"name":"src-band"}],
+    ["shape.create",{"kind":"ellipse","rect":[66,66,46,20],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"src-top"}],
+    ["shape.create",{"kind":"ellipse","rect":[144,126,46,18],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"name":"dst-bottom"}],
+    ["shape.create",{"kind":"rect","rect":[144,76,46,58],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"name":"dst-body"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[{"anchor":[144,106],"out":[144,116]},{"anchor":[190,106],"in":[190,116]}]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":3,"color":"@dark","cap":"round"},"name":"dst-band"}],
+    ["shape.create",{"kind":"ellipse","rect":[144,66,46,20],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"dst-top"}],
+    ["shape.presets.place",{"preset":"Arrow Right","rect":[114,94,28,32],"fill":{"gradient":{"stops":[[0,"@light"],[1,"#ffffff"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"arrow"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

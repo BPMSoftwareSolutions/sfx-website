@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-cs-adapters-schema",
+  "description": "JSON on a cell, marked Complete, C# tab: it validates contracts by JSON Schema, in C#.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.Adapters.Schema",
+    "digest": "sha256:7f6e4bfc469414f4f8191541fd81552ab0fa0017616c8e7f006ebf250e15a2de"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#9b6bd6"
+      }
+    },
+    {
+      "motif": "glyph-braces",
+      "with": {
+        "light": "#e9d5ff",
+        "ink": "#9b6bd6",
+        "dark": "#3b1d6e"
+      }
+    },
+    {
+      "motif": "mark-check"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-person",
+  "label": "Principal",
+  "description": "A head and shoulders with no face: a principal, the identity a sign-in or a run belongs to.",
+  "params": {
+    "light": { "default": "#c7d2fe" }, "ink": { "default": "#4f46e5" }, "dark": { "default": "#312e81" }
+  },
+  "ops": [
+    ["shape.create", { "kind": "roundedRect", "rect": [78, 118, 100, 56], "radii": [50, 50, 12, 12], "fill": { "gradient": { "stops": [[0, "@ink"], [1, "@light"]], "angle": 90, "style": "linear" } }, "name": "shoulders" }],
+    ["shape.create", { "kind": "ellipse", "rect": [102, 60, 52, 56], "fill": { "gradient": { "stops": [[0, "@ink"], [1, "@light"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "@dark", "align": "outside" }, "name": "head" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.bevelEmboss", { "style": "inner", "technique": "smooth", "depth": 110, "size": 4, "soften": 2, "angle": 120, "altitude": 40 }],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 55, "distance": 4, "size": 8, "angle": 90 }]
+  ]
+}

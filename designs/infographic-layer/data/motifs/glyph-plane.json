@@ -1,0 +1,16 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-plane",
+  "label": "Flight plan",
+  "description": "An airplane seen from above, nose to the upper right, a dashed flight path trailing to the lower left: a flight plan.",
+  "params": {
+    "light": {"default":"#c7d2fe"}, "ink": {"default":"#4f46e5"}, "dark": {"default":"#312e81"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[{"anchor":[76,168],"out":[94,160]},{"anchor":[100,138],"in":[88,148],"out":[112,128]},{"anchor":[120,118],"in":[108,128]}]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":8,"color":"@light","dashes":[12,10]},"name":"path"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[180.4,59.6],[172.7,78.7],[159.4,92.1],[168.9,143.6],[159.4,153.2],[136.5,115],[126,123.6],[129.8,142.7],[125,147.5],[112.6,127.4],[92.5,115],[97.3,110.2],[116.4,114],[125,103.5],[86.8,80.6],[96.4,71.1],[147.9,80.6],[161.3,67.3]]}]},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"center"},"name":"plane"}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

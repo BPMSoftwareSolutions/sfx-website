@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "cpp-platform-admitted-consumer-platform",
+  "description": "Platform on a cell, C++ tab: it is the admitted consumer platform of the C++ kernel.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sda::platform::AdmittedConsumerPlatform",
+    "digest": "sha256:eb88dfa68bdf659414fa90d468ae0bd9415812ed58ff70c53f891e9b6baed1ae"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#db2777"
+      }
+    },
+    {
+      "motif": "glyph-platform",
+      "with": {
+        "light": "#fbcfe8",
+        "ink": "#db2777",
+        "dark": "#831843"
+      }
+    },
+    {
+      "motif": "tab-cpp"
+    }
+  ]
+}

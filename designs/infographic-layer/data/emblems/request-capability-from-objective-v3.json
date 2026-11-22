@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "request-capability-from-objective-v3",
+  "description": "Target on a medallion, marked Port: it requests a capability from an objective.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "request-capability-from-objective-v3",
+    "digest": "sha256:b50ac35c1a41eaffd5a7a5e15ccfb3e4df3ccdbf456ed6649103ba603d4b2b20"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-medallion",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#f97316"
+      }
+    },
+    {
+      "motif": "glyph-target"
+    },
+    {
+      "motif": "mark-plug"
+    }
+  ]
+}

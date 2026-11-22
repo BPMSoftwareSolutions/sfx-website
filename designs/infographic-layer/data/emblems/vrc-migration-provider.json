@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "vrc-migration-provider",
+  "description": "Migration on an effect dashed stand-in, C#, Node.js and Python tab: it is a verification fixture that stands in for a migration check.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "vrc-migration-provider",
+    "digest": "sha256:aa6ed8cde97ad1ea7ee253a1c97b98576bcb2f1960b702e334a0a1f2a70ea51d"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-standin",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#10b981"
+      }
+    },
+    {
+      "motif": "glyph-migrate",
+      "with": {
+        "light": "#a7f3d0",
+        "ink": "#059669",
+        "dark": "#064e3b"
+      }
+    },
+    {
+      "motif": "tab-multi"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-node-observation-governed-repository",
+  "description": "Branches on a cell, marked Read, Node.js tab: it observes a governed repository.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.NodePlatform.Observation.GovernedRepository",
+    "digest": "sha256:530e2638c126fdfef70a4a1303d9aa25b83826d9d7cbe6aefa5a101103a49ab9"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#4fa83d"
+      }
+    },
+    {
+      "motif": "glyph-branches",
+      "with": {
+        "light": "#d9f99d",
+        "ink": "#4fa83d",
+        "dark": "#1a4314"
+      }
+    },
+    {
+      "motif": "mark-eye"
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

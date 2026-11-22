@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "cpython-html-bounded-v1",
+  "description": "Angle brackets on an observation chip, C# tab: it escapes text for HTML with a bounded CPython.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "cpython-html-bounded-v1",
+    "digest": "sha256:803005c9cfc77d4aa82aa9952617e2b70a327f85574dc412ba0042d505083487"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#f59e0b"
+      }
+    },
+    {
+      "motif": "glyph-angle"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

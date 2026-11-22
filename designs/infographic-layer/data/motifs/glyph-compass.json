@@ -1,0 +1,26 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-compass",
+  "label": "Compass",
+  "description": "A drafting compass: a hinge on top, two spread legs and a drawn arc beneath: design.",
+  "params": {
+    "light": {"default":"#fecdd3"}, "ink": {"default":"#e11d48"}, "dark": {"default":"#881337"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[128,70],[98,150]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":20,"color":"@dark"},"name":"needle-edge"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[128,70],[152,146]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":20,"color":"@dark"},"name":"pencil-edge"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[128,70],[98,150]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":12,"color":"@ink"},"name":"needle"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[128,70],[152,146]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":12,"color":"@ink"},"name":"pencil"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[128,66],[128,50]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":8,"color":"@dark"},"name":"handle"}],
+    ["shape.create",{"kind":"ellipse","rect":[115,57,26,26],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"outside"},"name":"hinge"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[78,166],{"anchor":[112,176],"in":[96,176],"out":[128,176]},[150,164]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":6,"color":"@light","dashes":[12,8]},"name":"arc"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

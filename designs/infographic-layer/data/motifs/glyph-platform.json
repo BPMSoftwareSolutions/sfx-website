@@ -1,0 +1,26 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-platform",
+  "label": "Platform",
+  "description": "A wide isometric slab with three small blocks standing on its deck: a platform that hosts the things built on it.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[68,120],[128,90],[188,120],[188,136],[128,166],[68,136]]}],"fillRule":"nonzero"},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"inside"},"name":"slab"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[68,120],[128,90],[188,120],[128,150]]}],"fillRule":"nonzero"},"fill":"@light","stroke":{"width":4,"color":"@dark","align":"inside"},"name":"deck"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[68,120],[128,150],[188,120]]},{"closed":false,"knots":[[128,150],[128,166]]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":4,"color":"@dark","cap":"round"},"name":"edge"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[128,94],[140,100],[140,114],[128,120],[116,114],[116,100]]}],"fillRule":"nonzero"},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"block"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[100,106],[112,112],[112,126],[100,132],[88,126],[88,112]]}],"fillRule":"nonzero"},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"block"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[156,106],[168,112],[168,126],[156,132],[144,126],[144,112]]}],"fillRule":"nonzero"},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"block"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[116,100],[128,106],[140,100]]},{"closed":false,"knots":[[128,106],[128,120]]},{"closed":false,"knots":[[88,112],[100,118],[112,112]]},{"closed":false,"knots":[[100,118],[100,132]]},{"closed":false,"knots":[[144,112],[156,118],[168,112]]},{"closed":false,"knots":[[156,118],[156,132]]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":3,"color":"@dark","cap":"round"},"name":"block-edges"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

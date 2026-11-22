@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "py-adapters-json-document-mechanics",
+  "description": "JSON on a cell, marked Prepare, Python tab: it is the JSON document mechanics of the Python kernel.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "scenario_kernel.adapters.JsonDocumentMechanics",
+    "digest": "sha256:097c39b4644202adff26c0b6a85b4386946f8614a3cedabfa03b6281889685b0"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#3b82c4"
+      }
+    },
+    {
+      "motif": "glyph-braces",
+      "with": {
+        "light": "#bfdbfe",
+        "ink": "#3b82c4",
+        "dark": "#1e3a5f"
+      }
+    },
+    {
+      "motif": "mark-gear"
+    },
+    {
+      "motif": "tab-python"
+    }
+  ]
+}

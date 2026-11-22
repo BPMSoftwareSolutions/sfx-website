@@ -1,14 +1,24 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "A PhotoCraft recipe (designs/infographic-layer, draft)",
-  "description": "How one piece of artwork is made: a new document and the PhotoCraft commands run on it in order (photocraft-cli run --no-gpu, metadata stripped), exported as one PNG. Only commands that come out the same every run are allowed: every noise, cloud, fiber and diffuse names its seed, and no text is baked in (words are the renderer's, from data, so they stay crisp and never depend on the fonts a machine has). scripts/art.mjs makes each recipe's PNG, retains it under its digest and records it in data/artwork.json; run again, the same recipe makes the same bytes. The parameters are PhotoCraft 0.23.1's (photocraft-cli commands --json).",
+  "description": "How one piece of artwork is made: a new document and the PhotoCraft commands run on it in order (photocraft-cli run --no-gpu, metadata stripped), exported as one PNG. An op is a command, or a motif used by reference (data/motifs/<id>.json, contracts/motif.draft.schema.json): its commands with the values given put in place of its parameters, so a frame, a glyph or a mark is written once and composed into any number of pieces, never copied into them; the commands a recipe comes to are held to this contract too. Only commands that come out the same every run are allowed: every noise, cloud, fiber and diffuse names its seed, and no text is baked in (words are the renderer's, from data, so they stay crisp and never depend on the fonts a machine has). scripts/art.mjs makes each recipe's PNG, retains it under its digest and records it in data/artwork.json; run again, the same recipe makes the same bytes. The parameters are PhotoCraft 0.23.1's (photocraft-cli commands --json).",
   "type": "object",
   "additionalProperties": false,
   "required": ["$schema", "id", "description", "document", "ops"],
   "properties": {
     "$schema": { "const": "../../contracts/recipe.draft.schema.json" },
-    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "Its name: the file's own (data/recipes/<id>.json), and the artwork's." },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "Its name: the file's own (<its set's recipes folder>/<id>.json, data/layer.json photocraft sets), and the artwork's." },
     "description": { "type": "string", "minLength": 1, "maxLength": 240, "description": "What the artwork is, for the catalog." },
+    "subject": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "namespace", "id", "digest"],
+      "description": "The estate object the artwork stands for, named by its identity and the digest of the definition it was drawn from, never copied (docs/composition-by-reference.md). scripts/providers.mjs reads the estate and says which of its providers have a piece drawn from their current definition.",
+      "properties": {
+        "kind": { "enum": ["PROVIDER"] },
+        "namespace": { "type": "string", "pattern": "^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+      }
+    },
     "document": {
       "type": "object",
       "additionalProperties": false,
@@ -23,10 +33,15 @@
       "type": "array",
       "minItems": 1,
       "maxItems": 200,
-      "items": { "$ref": "#/$defs/op" }
+      "items": { "oneOf": [{ "$ref": "#/$defs/op" }, { "$ref": "#/$defs/use" }] }
     }
   },
   "$defs": {
+    "use": {
+      "type": "object", "additionalProperties": false, "required": ["motif"],
+      "description": "A motif used by reference: its commands, each \"@name\" in them the value given here for that parameter, else the parameter's default.",
+      "properties": { "motif": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$" }, "with": { "type": "object", "maxProperties": 16 } }
+    },
     "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
     "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
     "pair": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "minItems": 2, "maxItems": 2 },
@@ -79,12 +94,16 @@
         "angle": { "type": "number" }, "distance": { "type": "number", "minimum": 0 }, "position": { "enum": ["inside", "outside", "center"] }
       }
     },
+    "command": {
+      "description": "The PhotoCraft commands a recipe may run: each comes out the same every run (photocraft-cli commands --json has their parameters).",
+      "enum": ["shape.create", "shape.presets.place", "edit.fill", "edit.transform", "filter.noise.addNoise", "filter.blur.gaussianBlur", "filter.blur.motionBlur", "filter.render.clouds", "filter.render.fibers", "filter.stylize.diffuse", "filter.distort.ripple", "image.adjustments.threshold", "layer.rasterize.shape", "layer.setProps", "layer.new.layer", "layer.duplicate", "layer.translate", "layer.mergeDown", "layer.createClippingMask", "layer.layerStyle.outerGlow", "layer.layerStyle.innerGlow", "layer.layerStyle.dropShadow", "layer.layerStyle.innerShadow", "layer.layerStyle.bevelEmboss", "layer.layerStyle.stroke", "layer.layerStyle.colorOverlay"]
+    },
     "op": {
       "type": "array",
       "minItems": 2,
       "maxItems": 2,
       "prefixItems": [
-        { "enum": ["shape.create", "edit.fill", "filter.noise.addNoise", "filter.blur.gaussianBlur", "filter.blur.motionBlur", "filter.render.clouds", "filter.render.fibers", "filter.stylize.diffuse", "filter.distort.ripple", "image.adjustments.threshold", "layer.rasterize.shape", "layer.setProps", "layer.new.layer", "layer.duplicate", "layer.translate", "layer.mergeDown", "layer.layerStyle.outerGlow", "layer.layerStyle.innerGlow", "layer.layerStyle.dropShadow"] },
+        { "$ref": "#/$defs/command" },
         { "type": "object" }
       ],
       "allOf": [
@@ -112,7 +131,13 @@
         { "if": { "prefixItems": [{ "const": "layer.setProps" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "minProperties": 1, "properties": { "name": { "type": "string", "maxLength": 60 }, "visible": { "type": "boolean" }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 }, "fill": { "type": "number", "minimum": 0, "maximum": 1 }, "blend": { "$ref": "#/$defs/blend" } } }] } },
         { "if": { "prefixItems": [{ "const": "layer.new.layer" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "properties": { "name": { "type": "string", "maxLength": 60 }, "mode": { "$ref": "#/$defs/blend" }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 } } }] } },
         { "if": { "prefixItems": [{ "const": "layer.translate" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "required": ["dx", "dy"], "properties": { "dx": { "type": "integer" }, "dy": { "type": "integer" }, "wrap": { "type": "boolean" } } }] } },
-        { "if": { "prefixItems": [{ "enum": ["layer.layerStyle.outerGlow", "layer.layerStyle.innerGlow", "layer.layerStyle.dropShadow"] }] }, "then": { "prefixItems": [true, { "$ref": "#/$defs/style" }] } }
+        { "if": { "prefixItems": [{ "const": "shape.presets.place" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "required": ["preset", "rect"], "properties": { "preset": { "enum": ["Heart", "Star", "Six-Point Star", "Burst", "Check Mark", "Cross", "Plus", "Ring", "Lightning", "Diamond", "Arrow Right", "Arrow Left", "Arrow Up", "Arrow Down", "Double Arrow", "Chevron", "Curved Arrow", "Speech Bubble", "Round Bubble", "Thought Bubble", "Shout Bubble", "Leaf", "Sun", "Crescent Moon", "Cloud", "Raindrop", "Flower", "Tree", "Fish", "Cat", "Bird", "Butterfly", "Paw Print", "Rabbit"] }, "rect": { "$ref": "#/$defs/rect" }, "keepAspect": { "type": "boolean" }, "fill": { "$ref": "#/$defs/fill" }, "stroke": { "$ref": "#/$defs/stroke" }, "name": { "type": "string", "maxLength": 60 } } }] } },
+        { "if": { "prefixItems": [{ "const": "edit.transform" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "minProperties": 1, "properties": { "scaleX": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "scaleY": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "rotate": { "type": "number", "minimum": -360, "maximum": 360 }, "dx": { "type": "number" }, "dy": { "type": "number" }, "reference": { "oneOf": [{ "enum": ["center", "topLeft", "top", "topRight", "left", "right", "bottomLeft", "bottom", "bottomRight"] }, { "$ref": "#/$defs/pair" }] } } }] } },
+        { "if": { "prefixItems": [{ "const": "layer.createClippingMask" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "maxProperties": 0 }] } },
+        { "if": { "prefixItems": [{ "const": "layer.layerStyle.bevelEmboss" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "properties": { "style": { "enum": ["inner", "outer", "emboss", "pillow"] }, "technique": { "enum": ["smooth", "chiselHard", "chiselSoft"] }, "depth": { "type": "number", "minimum": 1, "maximum": 1000 }, "direction": { "enum": ["up", "down"] }, "size": { "type": "number", "minimum": 0, "maximum": 250 }, "soften": { "type": "number", "minimum": 0, "maximum": 16 }, "angle": { "type": "number" }, "altitude": { "type": "number", "minimum": 0, "maximum": 90 } } }] } },
+        { "if": { "prefixItems": [{ "const": "layer.layerStyle.stroke" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "required": ["size", "color"], "properties": { "size": { "type": "number", "exclusiveMinimum": 0, "maximum": 250 }, "position": { "enum": ["inside", "outside", "center"] }, "color": { "$ref": "#/$defs/hex" }, "opacity": { "type": "number", "minimum": 0, "maximum": 100 }, "blend": { "$ref": "#/$defs/blend" } } }] } },
+        { "if": { "prefixItems": [{ "const": "layer.layerStyle.colorOverlay" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "required": ["color"], "properties": { "color": { "$ref": "#/$defs/hex" }, "opacity": { "type": "number", "minimum": 0, "maximum": 100 }, "blend": { "$ref": "#/$defs/blend" } } }] } },
+        { "if": { "prefixItems": [{ "enum": ["layer.layerStyle.outerGlow", "layer.layerStyle.innerGlow", "layer.layerStyle.dropShadow", "layer.layerStyle.innerShadow"] }] }, "then": { "prefixItems": [true, { "$ref": "#/$defs/style" }] } }
       ]
     }
   }

@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-api-ingress-resolve",
+  "description": "Ingress on an observation chip, marked Resolve, C# tab: it resolves an HTTP request with the session digest of its carrier.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-api-ingress-resolve",
+    "digest": "sha256:13c047d6acd3b5c1dd6b4c356ebfa187932392490e232d58012959dc802b3999"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#06b6d4"
+      }
+    },
+    {
+      "motif": "glyph-ingress"
+    },
+    {
+      "motif": "mark-target"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

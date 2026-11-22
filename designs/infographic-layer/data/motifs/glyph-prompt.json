@@ -1,0 +1,20 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-prompt",
+  "label": "Prompt",
+  "description": "A terminal window, dark inside, with a bright green chevron and an underscore cursor: a command prompt.",
+  "params": {
+    "light": {"default":"#e2e8f0"}, "ink": {"default":"#475569"}, "dark": {"default":"#0f172a"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"roundedRect","rect":[68,62,120,108],"radii":12,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"outside"},"name":"window"}],
+    ["shape.create",{"kind":"roundedRect","rect":[76,70,104,92],"radii":7,"fill":"@dark","name":"screen"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[92,90],[114,110],[92,130]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":9,"color":"#4ade80"},"name":"chevron"}],
+    ["shape.create",{"kind":"roundedRect","rect":[124,128,30,8],"radii":4,"fill":"#4ade80","name":"cursor"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

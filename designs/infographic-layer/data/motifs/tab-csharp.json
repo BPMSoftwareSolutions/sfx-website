@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "tab-csharp",
+  "label": "C#",
+  "description": "A violet tab with a diamond: the provider runs in C#.",
+  "params": { "color": { "default": "#9b6bd6" } },
+  "ops": [
+    ["shape.create", { "kind": "roundedRect", "rect": [32, 204, 52, 22], "radii": 11, "fill": "@color", "stroke": { "width": 3, "color": "#0a1020", "align": "outside" }, "name": "tab" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": true, "knots": [[58, 207], [67, 215], [58, 223], [49, 215]] }] }, "fill": "#ffffff", "name": "runtime" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 45, "distance": 2, "size": 4, "angle": 90 }]
+  ]
+}

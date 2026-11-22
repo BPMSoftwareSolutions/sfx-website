@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "python-markdown-page-libraries-v1",
+  "description": "Page on an observation chip, marked Complete, Python tab: it renders a Markdown page and verifies it independently.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "python-markdown-page-libraries-v1",
+    "digest": "sha256:5a6636c9a8372cc4f57d46c3f8165978425bb1e24a60bb2432ed8e31d3f6aa2b"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#94a3b8"
+      }
+    },
+    {
+      "motif": "glyph-page"
+    },
+    {
+      "motif": "mark-check"
+    },
+    {
+      "motif": "tab-python"
+    }
+  ]
+}

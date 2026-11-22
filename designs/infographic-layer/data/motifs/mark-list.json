@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-list",
+  "label": "List",
+  "description": "A disc with three lines on it, the last shorter: the operation lists, or sums up.",
+  "params": { "color": { "default": "#94a3b8" }, "deep": { "default": "#334155" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": false, "knots": [[176, 180], [208, 180]] }, { "closed": false, "knots": [[176, 192], [208, 192]] }, { "closed": false, "knots": [[176, 204], [196, 204]] }] }, "fill": null, "stroke": { "width": 6, "color": "#ffffff", "cap": "round" }, "name": "lines" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

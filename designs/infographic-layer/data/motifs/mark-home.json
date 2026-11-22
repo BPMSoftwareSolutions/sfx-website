@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-home",
+  "label": "On the host",
+  "description": "A disc with a small house on it: the operation works on the host machine.",
+  "params": { "color": { "default": "#2dd4bf" }, "deep": { "default": "#0f766e" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": true, "knots": [[169, 194], [192, 172], [215, 194], [207, 194], [207, 212], [177, 212], [177, 194]] }] }, "fill": "#ffffff", "name": "house" }],
+    ["shape.create", { "kind": "rect", "rect": [187, 198, 10, 14], "fill": "@deep", "name": "door" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

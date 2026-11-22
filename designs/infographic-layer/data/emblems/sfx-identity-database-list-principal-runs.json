@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-identity-database-list-principal-runs",
+  "description": "Principal on an observation chip, marked List, C# tab: it lists a principal's runs.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-identity-database-list-principal-runs",
+    "digest": "sha256:b50e6c55a547f0690559987c8bffb3f5ab8d698cbf7189cb7c7a764c2049ea64"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#6366f1"
+      }
+    },
+    {
+      "motif": "glyph-person"
+    },
+    {
+      "motif": "mark-list"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

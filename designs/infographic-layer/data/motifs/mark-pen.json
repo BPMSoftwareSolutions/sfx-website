@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-pen",
+  "label": "Write",
+  "description": "A disc with a pen on it: the operation writes.",
+  "params": { "color": { "default": "#fb923c" }, "deep": { "default": "#c2410c" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": true, "knots": [[170, 214], [174, 200], [202, 172], [212, 182], [184, 210]] }] }, "fill": "#ffffff", "name": "pen" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": false, "knots": [[178, 196], [188, 206]] }] }, "fill": null, "stroke": { "width": 3, "color": "@deep", "cap": "round" }, "name": "band" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

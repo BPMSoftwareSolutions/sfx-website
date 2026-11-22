@@ -1,0 +1,2411 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "approval-correction",
+  "title": "The SDLC: correction, verification, and review",
+  "about": "Back in the engineering workspace, the experiments become tests. PR-318 as written fails the one exercise built to expose it; the correction keeps the TransactionTemplate and passes the same obligations. Elena reviews against the required behavior. Runs are simulated.",
+  "source": {
+    "description": "## Scene 8 — The SDLC: correction, verification, and review\n\nReturn to the software engineering workspace.\n\nThe atmosphere has changed from uncertain investigation to deliberate engineering.\n\nThe pull request now carries concrete findings from the controlled experiments.\n\nA large monitor displays the engineering lifecycle: incident, reproduction, diagnosis, correction, verification, review, release, and post-release observation.\n\nPriya revises the implementation to retain an explicitly executed `TransactionTemplate` for the short local claim. The Host call remains outside that transaction.\n\nThe original proposed private annotated helper is removed or revised so the code no longer depends on a self-invocation creating a transaction.\n\nElena reviews the change against the required behavior, not merely the number of lines removed.\n\nAutomated integration tests exercise the staged row, independent database connection, Host pause, competing approval requests, and lost-reply condition.\n\nA test console shows the observed schedule, affected-row counts, commit markers, invocation counts, and evidence identities.\n\nDo not make every test green automatically. Let the flawed implementation produce visible failures in the exercises designed to expose it. Show the corrected implementation satisfying those same obligations.\n\nThe CI environment is detailed and active: pipeline progress, test runners, source revision identity, failure reports, and review commentary are displayed on real workstation screens.\n\nThe team verifies that:\n\n- The approval's local claim is committed before the Host call.\n- The competing caller cannot successfully claim the same original intent.\n- The remote call is not accidentally executed twice.\n- The lost reply produces an honest uncertain state.\n- The relevant schema remains managed by Flyway.\n- Tests demonstrate the required ordering using separate database connections.\n\nA final review discussion occurs beside the code.\n\nElena asks:\n\n\"Are we proving the transaction boundary, or are we proving that the happy path happened to pass?\"\n\nThe engineer points to the independent database observation and the controlled Host timeline.\n\nThe answer is now supported by evidence."
+  },
+  "lighting": {
+    "direction": [
+      -1.2,
+      3.1,
+      2
+    ],
+    "ambient": 0.5,
+    "diffuse": 0.54
+  },
+  "objects": [
+    "studio-floor",
+    "acoustic-wall",
+    "office-plant",
+    "wall-display",
+    "engineering-desk",
+    "software-engineer",
+    "reliability-engineer",
+    "operator-chair",
+    "inspection-table",
+    "evidence-plaque"
+  ],
+  "views": [
+    {
+      "id": "room",
+      "tilt": 62,
+      "azimuth": -6
+    },
+    {
+      "id": "console",
+      "tilt": 70,
+      "azimuth": -28
+    },
+    {
+      "id": "lifecycle",
+      "tilt": 70,
+      "azimuth": 26
+    },
+    {
+      "id": "plaques",
+      "tilt": 58,
+      "azimuth": 0
+    },
+    {
+      "id": "side",
+      "tilt": 60,
+      "azimuth": 38
+    },
+    {
+      "id": "screen",
+      "tilt": 52,
+      "azimuth": 6
+    }
+  ],
+  "voices": [
+    {
+      "id": "priya",
+      "natural": "kokoro-bella",
+      "basic": "basic-female"
+    },
+    {
+      "id": "elena",
+      "natural": "kokoro-aoede",
+      "basic": "basic-female"
+    },
+    {
+      "id": "marcus",
+      "natural": "kokoro-puck",
+      "basic": "basic-male"
+    }
+  ],
+  "things": [
+    {
+      "id": "floor",
+      "object": "studio-floor",
+      "at": [
+        0,
+        0.06,
+        0
+      ],
+      "scale": [
+        0.55,
+        1,
+        0.5
+      ],
+      "ground": true
+    },
+    {
+      "id": "wall-west",
+      "object": "acoustic-wall",
+      "at": [
+        -4,
+        0,
+        -4.4
+      ],
+      "ground": true,
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "CONSUMER PLATFORM",
+              "height": 0.6,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-centre",
+      "object": "acoustic-wall",
+      "at": [
+        0,
+        0,
+        -4.4
+      ],
+      "ground": true,
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "APPLICATION ENGINEERING",
+              "height": 0.6,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-east",
+      "object": "acoustic-wall",
+      "at": [
+        4,
+        0,
+        -4.4
+      ],
+      "ground": true,
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SRE",
+              "height": 0.6,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "plant-west",
+      "object": "office-plant",
+      "at": [
+        -6.8,
+        0,
+        2.6
+      ],
+      "tint": "teal"
+    },
+    {
+      "id": "lifecycle",
+      "object": "wall-display",
+      "at": [
+        -4.9,
+        0,
+        -2.9
+      ],
+      "facing": 22,
+      "label": "Engineering lifecycle",
+      "faces": {
+        "main": {
+          "ground": "dark",
+          "align": "start",
+          "inset": 0.05,
+          "font": "code",
+          "lines": [
+            {
+              "text": "ENGINEERING LIFECYCLE · INC-204",
+              "height": 0.085,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "1 incident                    done",
+              "height": 0.07,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "2 reproduction                done · integration lab",
+              "height": 0.07,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "3 diagnosis                   done · call on this skips the proxy",
+              "height": 0.07,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "4 correction                  in progress",
+              "height": 0.07,
+              "color": "gold",
+              "weight": 800
+            },
+            {
+              "text": "5 verification",
+              "height": 0.07,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "6 review",
+              "height": 0.07,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "7 release",
+              "height": 0.07,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "8 post-release observation",
+              "height": 0.07,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        },
+        "ticker": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "INC-204 open · customer outcome not yet established",
+              "height": 0.7,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "What it shows",
+          "text": "Where INC-204 stands in the engineering lifecycle: incident, reproduction, diagnosis, correction, verification, review, release and post-release observation."
+        }
+      ]
+    },
+    {
+      "id": "console",
+      "object": "wall-display",
+      "at": [
+        4.9,
+        0,
+        -2.9
+      ],
+      "facing": -22,
+      "label": "Test console",
+      "faces": {
+        "main": {
+          "ground": "dark",
+          "align": "start",
+          "inset": 0.04,
+          "font": "code",
+          "lines": [
+            {
+              "text": "CI · PR-318 · rev 9b1d7c4 · integration suite",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "queued",
+              "height": 0.07,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        },
+        "ticker": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "fixture: 7f3a2c91 READY v7 D · H2 in-memory · simulated runs",
+              "height": 0.7,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "What it shows",
+          "text": "Each test's observed schedule, affected-row counts, commit markers, Host invocation counts and the evidence run's identity."
+        },
+        {
+          "label": "Simulated",
+          "text": "These runs are generated from the scenario fixture, not real CI results."
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "object": "inspection-table",
+      "at": [
+        0,
+        0,
+        2.7
+      ],
+      "label": "Review table",
+      "faces": {
+        "caption": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "PROOF OBLIGATIONS · same fixture, same criteria for every revision",
+              "height": 0.7,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "p-commit",
+      "object": "evidence-plaque",
+      "at": [
+        -2.75,
+        0,
+        4.4
+      ],
+      "tint": "gold",
+      "label": "Commit before send",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "COMMIT BEFORE SEND",
+              "height": 0.12,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "not run yet",
+              "height": 0.12,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Obligation",
+          "text": "The approval's local claim is committed, and visible on a separate connection, before the Host call."
+        }
+      ]
+    },
+    {
+      "id": "p-winner",
+      "object": "evidence-plaque",
+      "at": [
+        -1.65,
+        0,
+        4.4
+      ],
+      "tint": "gold",
+      "label": "Single winner",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SINGLE WINNER",
+              "height": 0.12,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "not run yet",
+              "height": 0.12,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Obligation",
+          "text": "The competing caller cannot claim the same original intent."
+        }
+      ]
+    },
+    {
+      "id": "p-send",
+      "object": "evidence-plaque",
+      "at": [
+        -0.55,
+        0,
+        4.4
+      ],
+      "tint": "gold",
+      "label": "One send",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "ONE SEND",
+              "height": 0.12,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "not run yet",
+              "height": 0.12,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Obligation",
+          "text": "The remote call is not executed twice."
+        }
+      ]
+    },
+    {
+      "id": "p-uncertain",
+      "object": "evidence-plaque",
+      "at": [
+        0.55,
+        0,
+        4.4
+      ],
+      "tint": "gold",
+      "label": "Honest uncertainty",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "HONEST UNCERTAINTY",
+              "height": 0.12,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "not run yet",
+              "height": 0.12,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Obligation",
+          "text": "A lost reply produces UNCERTAIN, never a second send."
+        }
+      ]
+    },
+    {
+      "id": "p-schema",
+      "object": "evidence-plaque",
+      "at": [
+        1.65,
+        0,
+        4.4
+      ],
+      "tint": "gold",
+      "label": "Schema by Flyway",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SCHEMA BY FLYWAY",
+              "height": 0.12,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "not run yet",
+              "height": 0.12,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Obligation",
+          "text": "The consumer_interaction schema stays managed by Flyway migrations."
+        }
+      ]
+    },
+    {
+      "id": "p-connections",
+      "object": "evidence-plaque",
+      "at": [
+        2.75,
+        0,
+        4.4
+      ],
+      "tint": "gold",
+      "label": "Separate connections",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SEPARATE CONNECTIONS",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "not run yet",
+              "height": 0.12,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Obligation",
+          "text": "The tests show the required ordering by reading the row on a separate database connection."
+        }
+      ]
+    },
+    {
+      "id": "priya-desk",
+      "object": "engineering-desk",
+      "at": [
+        -2.3,
+        0,
+        0
+      ],
+      "label": "Priya's IDE",
+      "faces": {
+        "left": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "WorkbenchService.java   PR-318 rev 1",
+              "height": 0.065,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "  claim(id, session.principalId(),",
+              "height": 0.065,
+              "color": "gold",
+              "weight": 800
+            },
+            {
+              "text": "        expectedVersion, digest);  // on this",
+              "height": 0.065,
+              "color": "gold",
+              "weight": 800
+            },
+            {
+              "text": "@Transactional(propagation = REQUIRES_NEW)",
+              "height": 0.065,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "private void claim(UUID id, String owner, …) {",
+              "height": 0.065,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "right": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "ApprovalBoundaryIT.java  (new)",
+              "height": 0.065,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "@ParameterizedTest @ValueSource(booleans={true,false})",
+              "height": 0.06,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "void claimIsVisibleOnSeparateConnection…(",
+              "height": 0.06,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "    boolean autoCommit) {",
+              "height": 0.06,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "  hostStub.parkNextRequest();",
+              "height": 0.06,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "  var reader = separateConnection(READ_COMMITTED);",
+              "height": 0.06,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "  assertThat(reader.status()).isEqualTo(\"SUBMITTING\");",
+              "height": 0.06,
+              "color": "ice",
+              "weight": 400
+            }
+          ]
+        },
+        "laptop": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "git: pr-318",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "rev 9b1d7c4",
+              "height": 0.13,
+              "color": "slate",
+              "weight": 400
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "priya-chair",
+      "object": "operator-chair",
+      "at": [
+        -2.3,
+        0,
+        0.85
+      ],
+      "facing": 180
+    },
+    {
+      "id": "priya",
+      "object": "software-engineer",
+      "on": "priya-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": {
+        "mix": [
+          "teal",
+          "slate",
+          0.35
+        ]
+      },
+      "label": "Priya · application developer",
+      "voice": "priya",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "Author of PR-318. She turns the lab's experiments into tests and revises the claim."
+        }
+      ]
+    },
+    {
+      "id": "elena-desk",
+      "object": "engineering-desk",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "label": "Elena's review",
+      "faces": {
+        "left": {
+          "ground": "dark",
+          "align": "start",
+          "lines": [
+            {
+              "text": "Review · PR-318",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "Checked against the required behavior:",
+              "height": 0.065,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "commit before send · single winner · one send",
+              "height": 0.065,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "honest uncertainty · Flyway schema",
+              "height": 0.065,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "proved on a separate connection",
+              "height": 0.065,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        },
+        "right": {
+          "ground": "dark",
+          "align": "start",
+          "lines": [
+            {
+              "text": "Comment · Elena",
+              "height": 0.07,
+              "color": "slate",
+              "weight": 800
+            },
+            {
+              "text": "Please run the ordering test with",
+              "height": 0.065,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "auto-commit on and off.",
+              "height": 0.065,
+              "color": "ice",
+              "weight": 400
+            }
+          ]
+        },
+        "laptop": {
+          "ground": "dark",
+          "align": "start",
+          "lines": [
+            {
+              "text": "PR-318",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "changes requested",
+              "height": 0.13,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "elena-chair",
+      "object": "operator-chair",
+      "at": [
+        0,
+        0,
+        0.85
+      ],
+      "facing": 180
+    },
+    {
+      "id": "elena",
+      "object": "software-engineer",
+      "on": "elena-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": {
+        "mix": [
+          "orchid",
+          "dark",
+          0.45
+        ]
+      },
+      "label": "Elena · principal engineer",
+      "voice": "elena",
+      "facts": [
+        {
+          "label": "How she reviews",
+          "text": "Against the behavior the approval owes, not the number of lines removed."
+        }
+      ]
+    },
+    {
+      "id": "marcus-desk",
+      "object": "engineering-desk",
+      "at": [
+        2.3,
+        0,
+        0
+      ],
+      "label": "Marcus's evidence",
+      "faces": {
+        "left": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "evidence runs",
+              "height": 0.08,
+              "color": "slate",
+              "weight": 800
+            },
+            {
+              "text": "waiting for CI",
+              "height": 0.07,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        },
+        "right": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "host stub timeline",
+              "height": 0.08,
+              "color": "slate",
+              "weight": 800
+            }
+          ]
+        },
+        "laptop": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "INC-204",
+              "height": 0.16,
+              "color": "gold",
+              "weight": 800
+            },
+            {
+              "text": "open",
+              "height": 0.13,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "marcus-chair",
+      "object": "operator-chair",
+      "at": [
+        2.3,
+        0,
+        0.85
+      ],
+      "facing": 180
+    },
+    {
+      "id": "marcus",
+      "object": "reliability-engineer",
+      "on": "marcus-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": {
+        "mix": [
+          "blue",
+          "slate",
+          0.45
+        ]
+      },
+      "label": "Marcus · SRE",
+      "voice": "marcus",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "Reads every run's evidence: schedule, row counts, commit markers and the Host stub's count."
+        }
+      ]
+    }
+  ],
+  "arrows": {
+    "show": "flowing",
+    "route": "arc"
+  },
+  "links": [
+    {
+      "id": "push-1",
+      "from": "priya-desk",
+      "to": "console",
+      "label": "run the suite on rev 9b1d7c4"
+    },
+    {
+      "id": "push-2",
+      "from": "priya-desk",
+      "to": "console",
+      "label": "run the suite on rev e52a0f8"
+    },
+    {
+      "id": "evidence-1",
+      "from": "console",
+      "to": "marcus-desk",
+      "label": "evidence run-0412"
+    },
+    {
+      "id": "evidence-2",
+      "from": "console",
+      "to": "marcus-desk",
+      "label": "evidence run-0413"
+    },
+    {
+      "id": "review",
+      "from": "elena-desk",
+      "to": "lifecycle",
+      "label": "review approved"
+    }
+  ],
+  "effects": [
+    {
+      "object": "evidence-plaque",
+      "action": "verify",
+      "clip": "system-confirm",
+      "mode": "hit",
+      "gain": 0.12
+    },
+    {
+      "object": "evidence-plaque",
+      "action": "violate",
+      "clip": "robot-fault",
+      "mode": "hit",
+      "gain": 0.16
+    },
+    {
+      "link": "push-1",
+      "clip": "system-signal",
+      "gain": 0.12
+    },
+    {
+      "link": "push-2",
+      "clip": "system-signal",
+      "gain": 0.12
+    },
+    {
+      "link": "review",
+      "clip": "system-confirm",
+      "gain": 0.16
+    },
+    {
+      "object": "engineering-desk",
+      "action": "type",
+      "clip": "keyboard-taps",
+      "mode": "loop",
+      "gain": 0.06
+    },
+    {
+      "object": "acoustic-wall",
+      "action": "run",
+      "clip": "hvac-hum",
+      "mode": "loop",
+      "gain": 0.06
+    }
+  ],
+  "time": {
+    "seconds": 104,
+    "loop": false,
+    "autoplay": false
+  },
+  "tracks": [
+    {
+      "shot": [
+        "lifecycle",
+        "console",
+        "priya-desk",
+        "elena-desk",
+        "marcus-desk",
+        "table"
+      ],
+      "view": "room",
+      "start": 0,
+      "fixed": true,
+      "seconds": 8,
+      "glide": 0,
+      "zoom": 0.95
+    },
+    {
+      "act": "wall-centre",
+      "action": "run",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "priya",
+      "action": "type",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "priya-desk",
+      "action": "type",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "marcus",
+      "action": "run",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "say": "We have the experiments. Let's write them down as tests and run them against PR-318 exactly as it is.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 1,
+      "seconds": 6.2
+    },
+    {
+      "act": "elena",
+      "action": "glance",
+      "start": 1.2,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "push-1"
+      ],
+      "start": 8,
+      "seconds": 1.2
+    },
+    {
+      "shot": [
+        "console",
+        "marcus-desk"
+      ],
+      "view": "console",
+      "start": 8,
+      "fixed": true,
+      "seconds": 14,
+      "glide": 1.2,
+      "zoom": 1.25
+    },
+    {
+      "print": "console",
+      "face": "main",
+      "start": 9.2,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.04,
+        "font": "code",
+        "lines": [
+          {
+            "text": "CI · PR-318 · rev 9b1d7c4 · integration suite",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "build                                   passed",
+            "height": 0.065,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "ApprovalBoundaryIT                      running …",
+            "height": 0.065,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "console",
+      "face": "main",
+      "start": 12.6,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.03,
+        "font": "code",
+        "lines": [
+          {
+            "text": "CI · PR-318 · rev 9b1d7c4 · ApprovalBoundaryIT · evidence run-0412",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "claimVisibleOnSeparateConnection [auto-commit ON ]  reader SUBMITTING v8   passed",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "claimVisibleOnSeparateConnection [auto-commit OFF]  reader READY v7        FAILED",
+            "height": 0.058,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "  expected SUBMITTING while the stub holds request 1; no commit before the send",
+            "height": 0.052,
+            "color": "stop",
+            "weight": 400
+          },
+          {
+            "text": "bothReadReadyThenOneClaimWins     schedule A→B   counts 1 / 0      passed",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "hostStubCountsOneRequest          invocations 1                    passed",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "lostReplyReadsUncertainNoResend   UNCERTAIN · sends 1              passed",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "flywayOwnsConsumerInteraction     migrations applied               passed",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "1 FAILED · 5 passed · commit markers: 1 of 2 ordering runs",
+            "height": 0.06,
+            "color": "stop",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "console",
+      "face": "ticker",
+      "start": 12.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "rev 9b1d7c4 · 1 failed · failure report attached to PR-318",
+            "height": 0.7,
+            "color": "stop",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "evidence-1"
+      ],
+      "start": 12.8,
+      "seconds": 1.2
+    },
+    {
+      "print": "marcus-desk",
+      "face": "left",
+      "start": 14,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "run-0412 · auto-commit OFF",
+            "height": 0.07,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "t+0  approve() via proxy",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "t+1  claim() on this · UPDATE 1 row",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "t+2  no commit issued",
+            "height": 0.062,
+            "color": "stop",
+            "weight": 600
+          },
+          {
+            "text": "t+3  host stub: request 1 parked",
+            "height": 0.062,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "t+4  conn 2 reads READY v7",
+            "height": 0.062,
+            "color": "stop",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "marcus-desk",
+      "face": "right",
+      "start": 14,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "host stub timeline · run-0412",
+            "height": 0.07,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "received  admitRun key 7f3a2c91",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "parked    while conn 2 reads",
+            "height": 0.062,
+            "color": "gold",
+            "weight": 400
+          },
+          {
+            "text": "released  after the read",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "count     1",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "p-commit",
+        "p-winner",
+        "p-send",
+        "p-uncertain",
+        "p-schema",
+        "p-connections"
+      ],
+      "view": "plaques",
+      "start": 14.5,
+      "fixed": true,
+      "seconds": 7.5,
+      "zoom": 1.1
+    },
+    {
+      "act": "p-connections",
+      "action": "verify",
+      "start": 15,
+      "repeat": "once"
+    },
+    {
+      "print": "p-connections",
+      "face": "text",
+      "start": 15,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SEPARATE CONNECTIONS",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "VERIFIED",
+            "height": 0.14,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "ordering read on conn 2",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "p-commit",
+      "action": "violate",
+      "start": 15.6,
+      "repeat": "once"
+    },
+    {
+      "print": "p-commit",
+      "face": "text",
+      "start": 15.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMIT BEFORE SEND",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "FAILED",
+            "height": 0.15,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "auto-commit off:",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "reader saw READY v7",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "p-winner",
+      "action": "verify",
+      "start": 16.2,
+      "repeat": "once"
+    },
+    {
+      "print": "p-winner",
+      "face": "text",
+      "start": 16.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SINGLE WINNER",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "VERIFIED",
+            "height": 0.14,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "barrier: counts 1 / 0",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "p-send",
+      "action": "verify",
+      "start": 16.8,
+      "repeat": "once"
+    },
+    {
+      "print": "p-send",
+      "face": "text",
+      "start": 16.8,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "ONE SEND",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "VERIFIED",
+            "height": 0.14,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "stub counted 1",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "p-uncertain",
+      "action": "verify",
+      "start": 17.4,
+      "repeat": "once"
+    },
+    {
+      "print": "p-uncertain",
+      "face": "text",
+      "start": 17.4,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "HONEST UNCERTAINTY",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "VERIFIED",
+            "height": 0.14,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "lost reply: UNCERTAIN",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "p-schema",
+      "action": "verify",
+      "start": 18,
+      "repeat": "once"
+    },
+    {
+      "print": "p-schema",
+      "face": "text",
+      "start": 18,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SCHEMA BY FLYWAY",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "VERIFIED",
+            "height": 0.14,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "migrations applied",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "marcus",
+        "marcus-desk",
+        "priya"
+      ],
+      "view": "side",
+      "start": 22,
+      "fixed": true,
+      "seconds": 14.8,
+      "zoom": 1.1
+    },
+    {
+      "act": "marcus",
+      "action": "point",
+      "start": 22.2,
+      "repeat": "once"
+    },
+    {
+      "say": "Auto-commit off: the reader saw ready, version seven, while the stub held the request. That's the failure this test was built to catch.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 22.4,
+      "seconds": 7.6
+    },
+    {
+      "act": "priya",
+      "action": "think",
+      "start": 30.4,
+      "repeat": "once"
+    },
+    {
+      "say": "So my green run only meant the pool committed for me.",
+      "by": "Priya · application developer",
+      "who": "priya",
+      "start": 30.6,
+      "seconds": 3.8
+    },
+    {
+      "print": "priya-desk",
+      "face": "left",
+      "start": 37,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "WorkbenchService.java   PR-318 rev 2",
+            "height": 0.062,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "private static final String CLAIM = \"UPDATE consumer_",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "  interaction SET status='SUBMITTING', version=version+1,",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "  updated_at=? WHERE id=? AND owner_id=? AND version=?",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "  AND status='READY' AND request_digest=?\";",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "// This commits before network I/O.",
+            "height": 0.058,
+            "color": "slate",
+            "weight": 400
+          },
+          {
+            "text": "transactions.executeWithoutResult(tx -> {",
+            "height": 0.058,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "  int changed = jdbc.sql(CLAIM).params(…).update();",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "  if (changed != 1) throw conflict();",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "});",
+            "height": 0.058,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "JsonNode admitted = host.call(\"admitRun\", …);  // outside the tx",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "- private void claim(…)   removed",
+            "height": 0.058,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "priya-desk",
+      "face": "laptop",
+      "start": 37,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "git: pr-318",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "rev e52a0f8",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "lifecycle",
+      "face": "main",
+      "start": 37,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.05,
+        "font": "code",
+        "lines": [
+          {
+            "text": "ENGINEERING LIFECYCLE · INC-204",
+            "height": 0.085,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "1 incident                    done",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "2 reproduction                done · integration lab",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "3 diagnosis                   done · call on this skips the proxy",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "4 correction                  rev e52a0f8 · template kept",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "5 verification                running",
+            "height": 0.07,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "6 review",
+            "height": 0.07,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "7 release",
+            "height": 0.07,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "8 post-release observation",
+            "height": 0.07,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "priya-desk",
+        "priya"
+      ],
+      "view": "screen",
+      "start": 37,
+      "fixed": true,
+      "seconds": 9,
+      "glide": 1.4,
+      "zoom": 1.5
+    },
+    {
+      "say": "The claim goes back inside the template. The helper's gone. The SQL stays readable as a constant, and the Host call stays outside the transaction.",
+      "by": "Priya · application developer",
+      "who": "priya",
+      "start": 37.4,
+      "seconds": 8
+    },
+    {
+      "flow": [
+        "push-2"
+      ],
+      "start": 46,
+      "seconds": 1.2
+    },
+    {
+      "act": "p-commit",
+      "action": "pending",
+      "start": 46,
+      "repeat": "once"
+    },
+    {
+      "print": "p-commit",
+      "face": "text",
+      "start": 46,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMIT BEFORE SEND",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "re-running",
+            "height": 0.13,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "console",
+        "marcus-desk"
+      ],
+      "view": "console",
+      "start": 46,
+      "fixed": true,
+      "seconds": 9,
+      "glide": 1.2,
+      "zoom": 1.25
+    },
+    {
+      "print": "console",
+      "face": "main",
+      "start": 47.2,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.04,
+        "font": "code",
+        "lines": [
+          {
+            "text": "CI · PR-318 · rev e52a0f8 · integration suite",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "build                                   passed",
+            "height": 0.065,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "ApprovalBoundaryIT                      running …",
+            "height": 0.065,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "console",
+      "face": "main",
+      "start": 50.6,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.03,
+        "font": "code",
+        "lines": [
+          {
+            "text": "CI · PR-318 · rev e52a0f8 · ApprovalBoundaryIT · evidence run-0413",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "claimVisibleOnSeparateConnection [auto-commit ON ]  reader SUBMITTING v8   passed",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "claimVisibleOnSeparateConnection [auto-commit OFF]  reader SUBMITTING v8   passed",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "  commit marker v8 before the stub received request 1, in both settings",
+            "height": 0.052,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "bothReadReadyThenOneClaimWins     schedule A→B   counts 1 / 0      passed",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "hostStubCountsOneRequest          invocations 1                    passed",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "lostReplyReadsUncertainNoResend   UNCERTAIN · sends 1              passed",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "flywayOwnsConsumerInteraction     migrations applied               passed",
+            "height": 0.058,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "0 failed · 6 passed · commit markers: 2 of 2 ordering runs",
+            "height": 0.06,
+            "color": "ok",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "console",
+      "face": "ticker",
+      "start": 50.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "rev e52a0f8 · all obligations passed · evidence run-0413",
+            "height": 0.7,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "evidence-2"
+      ],
+      "start": 50.8,
+      "seconds": 1.2
+    },
+    {
+      "print": "marcus-desk",
+      "face": "left",
+      "start": 52,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "run-0413 · auto-commit OFF",
+            "height": 0.07,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "t+0  approve() via proxy",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "t+1  template tx · UPDATE 1 row",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "t+2  COMMIT v8",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "t+3  host stub: request 1 parked",
+            "height": 0.062,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "t+4  conn 2 reads SUBMITTING v8",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "p-commit",
+        "p-winner",
+        "p-send",
+        "p-uncertain",
+        "p-schema",
+        "p-connections"
+      ],
+      "view": "plaques",
+      "start": 55,
+      "fixed": true,
+      "seconds": 7,
+      "zoom": 1.1
+    },
+    {
+      "act": "p-commit",
+      "action": "verify",
+      "start": 55.6,
+      "repeat": "once"
+    },
+    {
+      "print": "p-commit",
+      "face": "text",
+      "start": 55.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMIT BEFORE SEND",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "VERIFIED",
+            "height": 0.15,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "SUBMITTING v8 on conn 2",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "auto-commit on and off",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "lifecycle",
+      "face": "main",
+      "start": 58,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.05,
+        "font": "code",
+        "lines": [
+          {
+            "text": "ENGINEERING LIFECYCLE · INC-204",
+            "height": 0.085,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "1 incident                    done",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "2 reproduction                done · integration lab",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "3 diagnosis                   done · call on this skips the proxy",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "4 correction                  rev e52a0f8 · template kept",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "5 verification                run-0413 · 6 of 6 obligations",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "6 review                      in progress",
+            "height": 0.07,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "7 release",
+            "height": 0.07,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "8 post-release observation",
+            "height": 0.07,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "elena",
+        "elena-desk",
+        "priya",
+        "priya-desk"
+      ],
+      "view": "side",
+      "start": 62,
+      "fixed": true,
+      "seconds": 32,
+      "zoom": 1.05
+    },
+    {
+      "act": "elena",
+      "action": "glance",
+      "start": 62.2,
+      "repeat": "once"
+    },
+    {
+      "say": "Are we proving the transaction boundary, or are we proving that the happy path happened to pass?",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 62.6,
+      "seconds": 5.4
+    },
+    {
+      "act": "priya",
+      "action": "point",
+      "start": 68.6,
+      "repeat": "once"
+    },
+    {
+      "say": "The boundary. Connection two reads submitting, version eight, while the stub is still holding the request, with auto-commit off as well as on. And the Host timeline shows the request arrived after the commit, once.",
+      "by": "Priya · application developer",
+      "who": "priya",
+      "start": 68.8,
+      "seconds": 11
+    },
+    {
+      "print": "elena-desk",
+      "face": "right",
+      "start": 80.6,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "lines": [
+          {
+            "text": "Comment · Elena",
+            "height": 0.07,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "Approved rev e52a0f8. Ordering is proved on",
+            "height": 0.065,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "a separate connection with auto-commit on",
+            "height": 0.065,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "and off; one claim, one send, UNCERTAIN on a",
+            "height": 0.065,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "lost reply. Evidence: run-0413.",
+            "height": 0.065,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "Then it's the boundary. Approved.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 81,
+      "seconds": 2.6
+    },
+    {
+      "flow": [
+        "review"
+      ],
+      "start": 84,
+      "seconds": 1.4
+    },
+    {
+      "print": "elena-desk",
+      "face": "laptop",
+      "start": 84,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "lines": [
+          {
+            "text": "PR-318",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "approved · rev e52a0f8",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "lifecycle",
+      "face": "main",
+      "start": 85.4,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.05,
+        "font": "code",
+        "lines": [
+          {
+            "text": "ENGINEERING LIFECYCLE · INC-204",
+            "height": 0.085,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "1 incident                    done",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "2 reproduction                done · integration lab",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "3 diagnosis                   done · call on this skips the proxy",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "4 correction                  rev e52a0f8 · template kept",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "5 verification                run-0413 · 6 of 6 obligations",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "6 review                      approved by Elena",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "7 release                     next",
+            "height": 0.07,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "8 post-release observation",
+            "height": 0.07,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "lifecycle",
+      "face": "ticker",
+      "start": 85.4,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "INC-204 still open · release and Avery's result come next",
+            "height": 0.7,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "lifecycle",
+        "table",
+        "p-commit",
+        "p-connections"
+      ],
+      "view": "lifecycle",
+      "start": 94,
+      "fixed": true,
+      "seconds": 10,
+      "glide": 2,
+      "zoom": 1
+    }
+  ],
+  "chapters": [
+    {
+      "id": "deliberate",
+      "title": "From investigation to deliberate engineering",
+      "start": 0
+    },
+    {
+      "id": "as-written",
+      "title": "PR-318 as written: the exercise built to expose it fails",
+      "start": 8
+    },
+    {
+      "id": "correction",
+      "title": "The correction keeps the TransactionTemplate",
+      "start": 37
+    },
+    {
+      "id": "review",
+      "title": "Proving the boundary, not the happy path",
+      "start": 62
+    }
+  ],
+  "series": [
+    {
+      "id": "obligations",
+      "label": "Obligations verified",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          18,
+          5
+        ],
+        [
+          55.6,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "failures",
+      "label": "Obligations failed in the latest run",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          15.6,
+          1
+        ],
+        [
+          50.6,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "host-calls",
+      "label": "Host stub invocations per approval",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          12.6,
+          1
+        ]
+      ]
+    }
+  ],
+  "readout": {
+    "title": "Integration suite · simulated",
+    "series": [
+      "obligations",
+      "failures",
+      "host-calls"
+    ]
+  },
+  "camera": {
+    "view": "room",
+    "frame": [
+      "lifecycle",
+      "console",
+      "priya-desk",
+      "elena-desk",
+      "marcus-desk",
+      "table"
+    ]
+  }
+}

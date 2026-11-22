@@ -1,0 +1,19 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "frame-chip",
+  "label": "Declared dependency providers",
+  "description": "A rounded chip, as a packaged dependency is held: a deep body, a glow of its family behind the glyph, a glassy sheen and a bevelled rim in the color of its effect.",
+  "params": {
+    "rim": { "default": "#94a3b8", "about": "its effect: observation #5eead4, effect #fbbf24, pure #c4b5fd, none declared #94a3b8" },
+    "glow": { "default": "#38bdf8", "about": "its family's color, glowing behind the glyph" }
+  },
+  "ops": [
+    ["shape.create", { "kind": "roundedRect", "rect": [20, 20, 216, 216], "radii": 46, "fill": { "gradient": { "stops": [[0, "#080d1a"], [1, "#22304f"]], "angle": 90, "style": "linear" } }, "name": "body" }],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 6, "size": 12, "angle": 90 }],
+    ["shape.create", { "kind": "ellipse", "rect": [40, 30, 176, 176], "fill": { "gradient": { "stops": [[0, "@glow"], [1, "@glow"]], "opacityStops": [[0, 0.5], [1, 0]], "style": "radial" } }, "name": "glow" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [30, 28, 196, 92], "radii": [38, 38, 10, 10], "fill": { "gradient": { "stops": [[0, "#ffffff"], [1, "#ffffff"]], "opacityStops": [[0, 0], [1, 0.09]], "angle": 90, "style": "linear" } }, "name": "sheen" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [20, 20, 216, 216], "radii": 46, "fill": null, "stroke": { "width": 7, "color": "@rim", "align": "inside" }, "name": "rim" }],
+    ["layer.layerStyle.bevelEmboss", { "style": "inner", "technique": "smooth", "depth": 160, "size": 4, "soften": 1, "angle": 120, "altitude": 45 }],
+    ["layer.layerStyle.outerGlow", { "color": "@rim", "opacity": 30, "size": 10 }]
+  ]
+}

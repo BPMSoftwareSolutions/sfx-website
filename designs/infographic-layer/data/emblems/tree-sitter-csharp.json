@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "tree-sitter-csharp",
+  "description": "Syntax tree on an observation chip, C# tab: it parses C# source into a syntax tree.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "tree-sitter-csharp",
+    "digest": "sha256:1843c39e2d8e0f0b48eb313c1c6ef63a73ccc2414dda7e6d7754beb10e26e683"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#f59e0b"
+      }
+    },
+    {
+      "motif": "glyph-tree",
+      "with": {
+        "light": "#e9d5ff",
+        "ink": "#9b6bd6",
+        "dark": "#3b1d6e"
+      }
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

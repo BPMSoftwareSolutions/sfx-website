@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "fixture-fin15-provider",
+  "description": "Bars on an effect dashed stand-in, C#, Node.js and Python tab: it stands in for finance modules.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "fixture-fin15-provider",
+    "digest": "sha256:36482311942eea96aaa15da004d833e68747bcc2a885ec399a35d6cabca06d6a"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-standin",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#22c55e"
+      }
+    },
+    {
+      "motif": "glyph-bars"
+    },
+    {
+      "motif": "tab-multi"
+    }
+  ]
+}

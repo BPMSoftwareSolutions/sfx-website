@@ -6,7 +6,8 @@
  * tools (docs/contract-driven-spatial.md, a scene is data).
  *
  *   import { loadLayer, problems, expand, timeOf } from './layer.mjs';
- *   const L = loadLayer();        // the layer's settings and words, the types, looks, effects, artwork catalogs, hooks, recipes and every infographic
+ *   const L = loadLayer();        // the layer's settings and words, the types, looks, effects, artwork catalogs, hooks, motifs, recipes and every infographic
+ *   recipeOps(L, recipe)          // -> { ops, found }: the commands a recipe comes to, each motif it uses put in place with the values it gives
  *   problems(L, id)               // -> string[] (and .checked): every way the infographic breaks its contract, a reference it makes, a token it draws
  *                                 //    with, a rig rule of a type it uses, a rule of its time on any trace, or the geometry its structure is held to
  *   expand(L, id)                 // the infographic laid out: its things in their boxes, its links along their routes, its flows (a diagram read
@@ -37,7 +38,7 @@ await import(pathToFileURL(path.join(ROOT, 'designs/scene-layer/scripts/timeline
 const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
 
 /** The contracts the layer holds its data to, as their files stand, compiled again whenever one changes. */
-const DRAFTS = ['infographic', 'type', 'look', 'effects', 'layer', 'hooks', 'recipe', 'artwork', 'sheet', 'flow-layouts', 'flow-layouts-observed'];
+const DRAFTS = ['infographic', 'type', 'look', 'effects', 'layer', 'hooks', 'recipe', 'motif', 'artwork', 'sheet', 'flow-layouts', 'flow-layouts-observed'];
 const FILES = [...DRAFTS.map((n) => path.join(DESIGN, 'contracts', `${n}.draft.schema.json`)), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json'), path.join(ROOT, 'designs/scene-layer/contracts/artwork.draft.schema.json')];
 /** @type {{ stamp: string, SCHEMAS: Record<string, any>, validators: Record<string, import('ajv').ValidateFunction>, ajv: any }} */
 let compiled = { stamp: '', SCHEMAS: {}, validators: {}, ajv: null };
@@ -101,10 +102,25 @@ export function loadLayer() {
       artwork[id] = { ...asset, dir: path.join(path.dirname(path.join(ROOT, file)), 'artwork'), catalog: file };
     }
   }
-  const recipes = folder(path.join(DESIGN, 'data/recipes'));
-  for (const [id, r] of Object.entries(recipes)) {
-    if (!validators.recipe(r)) found.push(...said(`data/recipes/${id}.json`, validators.recipe.errors));
-    else if (r.id !== id) found.push(`data/recipes/${id}.json: its id is ${r.id}, not its file's name`);
+  // The motifs, and every set's recipes, each id one across the sets (an asset's is one across the catalogs).
+  const pc = layer.photocraft ?? {}, motifs = pc.motifs ? folder(path.join(ROOT, pc.motifs)) : {};
+  for (const [id, m] of Object.entries(motifs)) {
+    if (!validators.motif(m)) found.push(...said(`${pc.motifs}/${id}.json`, validators.motif.errors));
+    else if (m.id !== id) found.push(`${pc.motifs}/${id}.json: its id is ${m.id}, not its file's name`);
+  }
+  /** @type {Record<string, any>} */
+  const recipes = {};
+  /** @type {Record<string, { recipes: string, catalog: string, gallery?: string }>} */
+  const recipeSet = {};
+  for (const set of pc.sets ?? []) {
+    for (const [id, r] of Object.entries(folder(path.join(ROOT, set.recipes)))) {
+      if (recipes[id]) { found.push(`${set.recipes}/${id}.json: recipe ${id} is already in ${recipeSet[id].recipes}`); continue; }
+      if (!validators.recipe(r)) found.push(...said(`${set.recipes}/${id}.json`, validators.recipe.errors));
+      else if (r.id !== id) found.push(`${set.recipes}/${id}.json: its id is ${r.id}, not its file's name`);
+      recipes[id] = r;
+      recipeSet[id] = set;
+    }
+    if (!(layer.artwork ?? []).includes(set.catalog)) found.push(`data/layer.json photocraft sets: ${set.catalog} is none of the layer's artwork catalogs`);
   }
   const infographics = folder(path.join(DESIGN, 'data/infographics'));
   // The sheets, each held to its contract when it is checked (scripts/sheet.mjs sheetProblems), as an infographic is.
@@ -112,9 +128,42 @@ export function loadLayer() {
   const diagrams = new Set(fs.readdirSync(path.join(ROOT, layer.diagrams)).filter((n) => n.endsWith('.json')).map((n) => path.basename(n, '.json')));
   // The engine reads the files the data names through the layer (src/lib/infographic/engine.js), and serves its artwork from here.
   const read = (/** @type {string} */ p) => json(path.join(ROOT, p)), exists = (/** @type {string} */ p) => fs.existsSync(path.join(ROOT, p));
-  return { layer, words, types, looks, effects: effects.effects ?? {}, hooks, artwork, recipes, infographics, sheets, diagrams, found, read, exists, artworkPath: ARTWORK_PATH };
+  return { layer, words, types, looks, effects: effects.effects ?? {}, hooks, artwork, motifs, recipes, recipeSet, infographics, sheets, diagrams, found, read, exists, artworkPath: ARTWORK_PATH };
 }
 /** @typedef {ReturnType<typeof loadLayer>} Layer */
+
+/**
+ * The commands a recipe comes to: each command as it is, and each motif it uses put in place, every "@name" in the motif's commands the value the
+ * recipe gives for that parameter, else the parameter's default. What cannot be put in place is found: a motif there is not, a value for a parameter
+ * the motif does not take, a parameter given no value and with no default. The commands are then held to the recipe contract, as one recipe.
+ * @param {{ motifs: Record<string, any>, recipes?: any }} L @param {any} r
+ * @returns {{ ops: any[], found: string[] }}
+ */
+export function recipeOps(L, r) {
+  const found = [], ops = [];
+  for (const [i, item] of (r.ops ?? []).entries()) {
+    if (Array.isArray(item)) { ops.push(item); continue; }
+    const m = L.motifs[item.motif], given = item.with ?? {};
+    if (!m) { found.push(`ops/${i}: no motif ${item.motif}`); continue; }
+    const params = m.params ?? {};
+    for (const k of Object.keys(given)) if (!Object.hasOwn(params, k)) found.push(`ops/${i}: motif ${m.id} takes no ${k}`);
+    for (const [k, p] of Object.entries(params)) if (!Object.hasOwn(given, k) && !Object.hasOwn(/** @type {any} */ (p), 'default')) found.push(`ops/${i}: motif ${m.id} needs ${k}`);
+    /** @param {any} v @returns {any} */
+    const bind = (v) => {
+      if (typeof v === 'string' && v.startsWith('@')) {
+        const k = v.slice(1);
+        if (!Object.hasOwn(params, k)) { found.push(`ops/${i}: motif ${m.id} names ${v}, none of its parameters`); return v; }
+        return Object.hasOwn(given, k) ? given[k] : params[k].default;
+      }
+      if (Array.isArray(v)) return v.map(bind);
+      return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, bind(x)])) : v;
+    };
+    for (const op of m.ops) ops.push(bind(op));
+  }
+  const { validators } = contracts();
+  if (!found.length && !validators.recipe({ ...r, ops })) found.push(...said(`${r.id}, its commands put in place,`, validators.recipe.errors));
+  return { ops, found };
+}
 
 /** @typedef {import('../../../src/lib/infographic/engine.js').Expanded} Expanded */
 

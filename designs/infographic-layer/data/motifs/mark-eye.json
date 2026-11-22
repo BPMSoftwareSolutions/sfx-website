@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-eye",
+  "label": "Read",
+  "description": "A disc with an open eye on it: the operation reads.",
+  "params": { "color": { "default": "#38bdf8" }, "deep": { "default": "#0369a1" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": true, "knots": [{ "anchor": [168, 192], "in": [168, 192], "out": [180, 174] }, { "anchor": [216, 192], "in": [204, 174], "out": [204, 210] }, { "anchor": [168, 192], "in": [180, 210], "out": [168, 192] }] }] }, "fill": "#ffffff", "name": "eye" }],
+    ["shape.create", { "kind": "ellipse", "rect": [182, 182, 20, 20], "fill": "@deep", "name": "pupil" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

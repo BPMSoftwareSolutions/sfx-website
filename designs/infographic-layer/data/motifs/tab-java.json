@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "tab-java",
+  "label": "Java",
+  "description": "An orange tab with a triangle: the provider runs in Java.",
+  "params": { "color": { "default": "#e8711a" } },
+  "ops": [
+    ["shape.create", { "kind": "roundedRect", "rect": [32, 204, 52, 22], "radii": 11, "fill": "@color", "stroke": { "width": 3, "color": "#0a1020", "align": "outside" }, "name": "tab" }],
+    ["shape.create", { "kind": "polygon", "sides": 3, "rect": [49, 206, 18, 17], "fill": "#ffffff", "name": "runtime" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 45, "distance": 2, "size": 4, "angle": 90 }]
+  ]
+}

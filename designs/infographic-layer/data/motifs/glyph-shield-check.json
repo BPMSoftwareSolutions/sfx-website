@@ -1,0 +1,16 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-shield-check",
+  "label": "Shield check",
+  "description": "A shield with a bold white check mark: clearance and conformance.",
+  "params": {
+    "light": {"default":"#a7f3d0"}, "ink": {"default":"#059669"}, "dark": {"default":"#064e3b"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[76,68],[128,58],[180,68],{"anchor":[180,112],"out":[180,146]},{"anchor":[128,176],"in":[154,166],"out":[102,166]},{"anchor":[76,112],"in":[76,146]}]}]},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"outside"},"name":"shield"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[100,116],[122,138],[160,90]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":13,"color":"#ffffff"},"name":"check"}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

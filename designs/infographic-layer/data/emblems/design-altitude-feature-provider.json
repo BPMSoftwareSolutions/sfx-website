@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "design-altitude-feature-provider",
+  "description": "Compass on a shield, marked Document: it is the design altitude of the feature.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "design-altitude-feature-provider",
+    "digest": "sha256:0e42239bd5135fb96a2a7fe630bc5496d839f65a4248478726b027ba55e45c89"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-shield",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-compass"
+    },
+    {
+      "motif": "mark-doc"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "design-altitude-topology-provider",
+  "description": "Compass on a shield, marked Topology: it is the design altitude of topology and verification.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "design-altitude-topology-provider",
+    "digest": "sha256:08afc7ee6ddfe22e674b468b11311aa076becf574bc07eb3e2f91e9bd203aa55"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-shield",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-compass"
+    },
+    {
+      "motif": "mark-graph"
+    }
+  ]
+}

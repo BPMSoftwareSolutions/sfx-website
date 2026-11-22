@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-plus",
+  "label": "Add",
+  "description": "A disc with a plus on it: the operation adds, registers or records something new.",
+  "params": { "color": { "default": "#4ade80" }, "deep": { "default": "#15803d" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.presets.place", { "preset": "Plus", "rect": [175, 175, 34, 34], "fill": "#ffffff", "name": "plus" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

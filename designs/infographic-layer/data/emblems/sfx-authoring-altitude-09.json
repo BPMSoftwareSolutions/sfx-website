@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-authoring-altitude-09",
+  "description": "Altitude on a shield, marked Command line: it stands at authoring altitude 9, interface and CLI display.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-authoring-altitude-09",
+    "digest": "sha256:39ff88e75a7d6987108685bdef9531464b450886bc23235c5cfd19851b238e53"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-shield",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-altitude",
+      "with": {
+        "y": 96,
+        "orb": [
+          172,
+          86,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "motif": "mark-prompt"
+    }
+  ]
+}

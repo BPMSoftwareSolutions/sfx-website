@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-ui-explorer-region-header",
+  "description": "Explorer window on a chip, Node.js tab: it fills the explorer's header.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-ui-explorer-region-header",
+    "digest": "sha256:ed6a03e84710c4ffb23a459124aef3a7f20469638f92b0c25aa49d7ac9e20523"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#0ea5e9"
+      }
+    },
+    {
+      "motif": "glyph-window",
+      "with": {
+        "header": "#fde047"
+      }
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

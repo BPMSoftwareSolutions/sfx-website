@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "google-gemini",
+  "description": "Model on a portal: it is a hosted model.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "google/gemini",
+    "digest": "sha256:a746e22c6efa00516ea65a6cd18c868aec6736a918b40f7a967aa925b13fc601"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-portal",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#d946ef"
+      }
+    },
+    {
+      "motif": "glyph-sparkle"
+    }
+  ]
+}

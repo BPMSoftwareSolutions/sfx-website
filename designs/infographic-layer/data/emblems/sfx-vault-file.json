@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-vault-file",
+  "description": "Vault file on an observation chip, marked Read, C# tab: it reads the host vault file.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-vault-file",
+    "digest": "sha256:0121d9391da3c908cd08ebe70cd89207582f758f8d302c523d86289b350ae257"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#f59e0b"
+      }
+    },
+    {
+      "motif": "glyph-vault-file"
+    },
+    {
+      "motif": "mark-eye"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

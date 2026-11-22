@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-cs-scenario-kernel",
+  "description": "Kernel on a cell, C# tab: it is the C# scenario kernel.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel",
+    "digest": "sha256:14c66d8305db07e414b4c916ff896a9ba656c1c6fa15152310935796bd69eb84"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#9b6bd6"
+      }
+    },
+    {
+      "motif": "glyph-kernel",
+      "with": {
+        "light": "#e9d5ff",
+        "ink": "#9b6bd6",
+        "dark": "#3b1d6e"
+      }
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

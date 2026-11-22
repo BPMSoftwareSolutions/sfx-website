@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-identity-login-derive",
+  "description": "Fingerprint on an observation chip, marked Digest, C# tab: it derives an Argon2id tag.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-identity-login-derive",
+    "digest": "sha256:72ff143e53082536267527c5edeace7c49b9e8d0062639c4d65154abc207d894"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#6366f1"
+      }
+    },
+    {
+      "motif": "glyph-fingerprint"
+    },
+    {
+      "motif": "mark-hash"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-node-execution-authority-transformation",
+  "description": "Gear on a cell, marked By authority, Node.js tab: it transforms an authority's state.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.NodePlatform.Execution.AuthorityTransformation",
+    "digest": "sha256:072444dc56c742647751b047317ea38e387eb2d133105037afe2897b3a6c9bee"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#4fa83d"
+      }
+    },
+    {
+      "motif": "glyph-gear",
+      "with": {
+        "light": "#d9f99d",
+        "ink": "#4fa83d",
+        "dark": "#1a4314"
+      }
+    },
+    {
+      "motif": "mark-authority"
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

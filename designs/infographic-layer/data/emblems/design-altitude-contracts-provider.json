@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "design-altitude-contracts-provider",
+  "description": "Compass on a shield, marked Bounded by contract: it is the design altitude of scenario contracts.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "design-altitude-contracts-provider",
+    "digest": "sha256:6e7e4d592cc8f09edfcd73e2fd4e6b962081ae3323cdc63f67a7d39465e7eb24"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-shield",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-compass"
+    },
+    {
+      "motif": "mark-brackets"
+    }
+  ]
+}

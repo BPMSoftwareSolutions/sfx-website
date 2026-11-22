@@ -1,0 +1,2130 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "approval-resolution",
+  "title": "Back to the person who was waiting",
+  "about": "Another business day. Avery checks the settlement reconciliation against what she expected and calls Ren, who verifies every acceptance condition before closing INC-204. The camera pulls back through support and engineering to the connected circuit. Simulated records.",
+  "source": {
+    "description": "## Scene 10 — Back to the person who was waiting\n\nReturn to Avery's retail store.\n\nThe lighting now feels softer. It is another business day, and Avery is completing the settlement activity that originally triggered the support request.\n\nThe application displays a confirmed state supported by the relevant operational and settlement evidence. The screen should show the actual business result being verified, not merely an engineering deployment message.\n\nAvery checks the reconciliation result against the expected transaction information.\n\nThe camera moves from the application to Avery's face. The tension gives way to a small, believable expression of relief.\n\nAvery calls Ren:\n\n\"Okay. I can see the result now, and it matches what we're expecting.\"\n\nRen verifies the ticket's acceptance conditions and supporting evidence before recording resolution.\n\nThe incident timeline now connects the original report, support ticket, reproduction, pull request, integration tests, review, release, operational observations, and customer confirmation.\n\nUse a restrained, warm resolution soundtrack. Avoid exaggerated celebration; the emotional payoff is the restoration of confidence.\n\nThe scene ends with the engineering team returning to ordinary work while the retailer continues normal business.\n\nThe support ticket closes only after the customer-visible outcome has been established.\n\n(From the final learning outcome:) End with the camera slowly pulling back from Avery's resolved business task, through the support and engineering environments, revealing the connected spatial execution circuit.\n\nThe final spoken line, delivered by Elena with quiet confidence:\n\n**\"The approval was authorized. The claim was committed. The Host effect was verified. And the customer can finally complete the work. That's what we needed to prove.\"**"
+  },
+  "lighting": {
+    "direction": [
+      -2,
+      3.2,
+      2.6
+    ],
+    "ambient": 0.54,
+    "diffuse": 0.5
+  },
+  "objects": [
+    "retail-floor",
+    "retail-wall",
+    "retail-window",
+    "retail-shelf",
+    "retail-checkout",
+    "retail-clock",
+    "retail-phone",
+    "retail-clerk",
+    "shop-pendant",
+    "receipt-printer",
+    "clothing-rack",
+    "studio-floor",
+    "acoustic-wall",
+    "office-plant",
+    "wall-display",
+    "support-desk",
+    "support-agent",
+    "operator-chair",
+    "engineering-desk",
+    "software-engineer",
+    "reliability-engineer",
+    "inspection-table",
+    "approver-terminal",
+    "spring-proxy",
+    "workbench-service",
+    "transaction-template",
+    "transaction-scope",
+    "db-session",
+    "consumer-database",
+    "commit-marker",
+    "host-gateway",
+    "network-path",
+    "remote-enclosure",
+    "remote-host",
+    "evidence-plaque"
+  ],
+  "views": [
+    {
+      "id": "shop",
+      "tilt": 66,
+      "azimuth": -10
+    },
+    {
+      "id": "counter",
+      "tilt": 62,
+      "azimuth": -24
+    },
+    {
+      "id": "screen",
+      "tilt": 56,
+      "azimuth": 4
+    },
+    {
+      "id": "support",
+      "tilt": 58,
+      "azimuth": 18
+    },
+    {
+      "id": "circuit",
+      "tilt": 52,
+      "azimuth": -6
+    },
+    {
+      "id": "world",
+      "tilt": 38,
+      "azimuth": -14
+    }
+  ],
+  "voices": [
+    {
+      "id": "avery",
+      "natural": "kokoro-sarah",
+      "basic": "basic-female"
+    },
+    {
+      "id": "ren",
+      "natural": "kokoro-michael",
+      "basic": "basic-male"
+    },
+    {
+      "id": "elena",
+      "natural": "kokoro-aoede",
+      "basic": "basic-female"
+    }
+  ],
+  "things": [
+    {
+      "id": "shop-floor",
+      "object": "retail-floor",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "ground": true,
+      "artwork": {
+        "timber": {
+          "asset": "shop-oak",
+          "repeat": [
+            3.7,
+            2.15
+          ]
+        }
+      }
+    },
+    {
+      "id": "shop-wall",
+      "object": "retail-wall",
+      "at": [
+        -1.2,
+        0,
+        -4.9
+      ],
+      "ground": true
+    },
+    {
+      "id": "stock-wall",
+      "object": "retail-wall",
+      "at": [
+        3.3,
+        0,
+        -4.9
+      ],
+      "ground": true
+    },
+    {
+      "id": "shop-window",
+      "object": "retail-window",
+      "at": [
+        -5.4,
+        0,
+        -4.8
+      ],
+      "ground": true,
+      "artwork": {
+        "outside": {
+          "asset": "shop-dusk-street",
+          "opacity": 0.72
+        }
+      },
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "OPEN",
+              "height": 0.34,
+              "color": "gold",
+              "weight": 800
+            },
+            {
+              "text": "9 AM – 6 PM",
+              "height": 0.24,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shelf-left",
+      "object": "retail-shelf",
+      "at": [
+        -0.9,
+        0,
+        -3.85
+      ],
+      "tint": "teal"
+    },
+    {
+      "id": "shelf-right",
+      "object": "retail-shelf",
+      "at": [
+        3.1,
+        0,
+        -3.85
+      ],
+      "tint": "gold"
+    },
+    {
+      "id": "shop-clock",
+      "object": "retail-clock",
+      "at": [
+        -1.2,
+        2.45,
+        -4.65
+      ],
+      "ground": true,
+      "faces": {
+        "face": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "10:42 AM",
+              "height": 0.8,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "window-return-wall",
+      "object": "retail-wall",
+      "at": [
+        -7.18,
+        0,
+        -2.42
+      ],
+      "facing": 90,
+      "ground": true
+    },
+    {
+      "id": "stock-return-wall",
+      "object": "retail-wall",
+      "at": [
+        5.64,
+        0,
+        -2.57
+      ],
+      "facing": -90,
+      "ground": true
+    },
+    {
+      "id": "pendant-west",
+      "object": "shop-pendant",
+      "at": [
+        -3.17,
+        0,
+        -1.14
+      ],
+      "ground": true
+    },
+    {
+      "id": "pendant-east",
+      "object": "shop-pendant",
+      "at": [
+        2.42,
+        0,
+        -1.15
+      ],
+      "ground": true
+    },
+    {
+      "id": "rack-west",
+      "object": "clothing-rack",
+      "at": [
+        -5.4,
+        0,
+        0.6
+      ],
+      "facing": 70,
+      "tint": {
+        "mix": [
+          "gold",
+          "stop",
+          0.25
+        ]
+      }
+    },
+    {
+      "id": "rack-east",
+      "object": "clothing-rack",
+      "at": [
+        5,
+        0,
+        2.2
+      ],
+      "facing": -70,
+      "tint": "teal"
+    },
+    {
+      "id": "avery",
+      "object": "retail-clerk",
+      "at": [
+        -2.66,
+        0,
+        1.49
+      ],
+      "facing": 175,
+      "tint": {
+        "mix": [
+          "gold",
+          "teal",
+          0.32
+        ]
+      },
+      "label": "Avery · store manager",
+      "voice": "avery",
+      "facts": [
+        {
+          "label": "Objective",
+          "text": "Complete the settlement reconciliation that started INC-204."
+        },
+        {
+          "label": "Her evidence",
+          "text": "The reconciliation matches the expected transactions, and the screen shows the correction CHG-1182 applied."
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "object": "retail-checkout",
+      "at": [
+        -2.2,
+        0,
+        0.65
+      ],
+      "tint": "gold",
+      "label": "Avery's checkout",
+      "artwork": {
+        "countertop": {
+          "asset": "shop-oak"
+        }
+      },
+      "faces": {
+        "screen": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SETTLEMENT · STORE 0417",
+              "height": 0.2,
+              "color": "slate",
+              "weight": 800
+            },
+            {
+              "text": "Yesterday's card settlement",
+              "height": 0.2,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "Reconciliation ready to check",
+              "height": 0.18,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "What it shows",
+          "text": "The business result itself: the settlement and its reconciliation, not a deployment message."
+        }
+      ]
+    },
+    {
+      "id": "printer-a",
+      "object": "receipt-printer",
+      "on": "browser",
+      "at": [
+        0.55,
+        1.121,
+        0.18
+      ],
+      "label": "Receipt printer"
+    },
+    {
+      "id": "phone",
+      "object": "retail-phone",
+      "on": "browser",
+      "at": [
+        1.04,
+        1.13,
+        0.37
+      ],
+      "tint": "gold",
+      "label": "Store phone",
+      "faces": {
+        "screen": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "STORE",
+              "height": 0.3,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "PHONE",
+              "height": 0.3,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "register-2",
+      "object": "retail-checkout",
+      "at": [
+        3.2,
+        0,
+        -0.05
+      ],
+      "tint": "teal",
+      "label": "Second register",
+      "artwork": {
+        "countertop": {
+          "asset": "shop-oak"
+        }
+      },
+      "faces": {
+        "screen": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "REGISTER 2",
+              "height": 0.22,
+              "color": "slate",
+              "weight": 800
+            },
+            {
+              "text": "Sale · card approved",
+              "height": 0.2,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "printer-b",
+      "object": "receipt-printer",
+      "on": "register-2",
+      "at": [
+        0.55,
+        1.121,
+        0.15
+      ],
+      "label": "Receipt printer"
+    },
+    {
+      "id": "jules",
+      "object": "retail-clerk",
+      "at": [
+        2.99,
+        0,
+        0.79
+      ],
+      "facing": 184,
+      "tint": "teal",
+      "label": "Jules · register 2"
+    },
+    {
+      "id": "office-floor",
+      "object": "studio-floor",
+      "at": [
+        0,
+        0.06,
+        -12.4
+      ],
+      "scale": [
+        0.6,
+        1,
+        0.48
+      ],
+      "ground": true
+    },
+    {
+      "id": "office-wall-west",
+      "object": "acoustic-wall",
+      "at": [
+        -4.6,
+        0,
+        -17
+      ],
+      "ground": true,
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SUPPORT OPERATIONS",
+              "height": 0.6,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "office-wall-centre",
+      "object": "acoustic-wall",
+      "at": [
+        -0.6,
+        0,
+        -17
+      ],
+      "ground": true,
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "THE APPROVAL CIRCUIT",
+              "height": 0.6,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "office-wall-east",
+      "object": "acoustic-wall",
+      "at": [
+        3.4,
+        0,
+        -17
+      ],
+      "ground": true,
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "APPLICATION ENGINEERING · SRE",
+              "height": 0.6,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "plant-office",
+      "object": "office-plant",
+      "at": [
+        7.2,
+        0,
+        -15.8
+      ],
+      "tint": "teal"
+    },
+    {
+      "id": "timeline",
+      "object": "wall-display",
+      "at": [
+        -6.2,
+        0,
+        -14.6
+      ],
+      "facing": 22,
+      "label": "INC-204 timeline",
+      "faces": {
+        "main": {
+          "ground": "dark",
+          "align": "start",
+          "inset": 0.04,
+          "font": "code",
+          "lines": [
+            {
+              "text": "INC-204 · TIMELINE",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "day 1 17:44  report · Avery, Store 0417",
+              "height": 0.062,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "day 1 17:47  ticket opened, escalated · corr 7f3a2c91",
+              "height": 0.062,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "day 2 09:30  reproduction · integration laboratory",
+              "height": 0.062,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "day 2 11:05  pull request · PR-318",
+              "height": 0.062,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "day 2 14:20  integration tests · run-0413 · 6 of 6",
+              "height": 0.062,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "day 2 15:02  review · approved by Elena",
+              "height": 0.062,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "day 3 10:14  release · rollout 100%",
+              "height": 0.062,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "day 3 10:31  observations · Host record run 6f891600",
+              "height": 0.062,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "day 3        customer confirmation · waiting",
+              "height": 0.062,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        },
+        "ticker": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "INC-204 OPEN · closes only on the customer-visible outcome",
+              "height": 0.7,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "What it connects",
+          "text": "The original report, the support ticket, reproduction, pull request, integration tests, review, release, operational observations and the customer's confirmation."
+        }
+      ]
+    },
+    {
+      "id": "ren-desk",
+      "object": "support-desk",
+      "at": [
+        -4.4,
+        0,
+        -9.7
+      ],
+      "label": "Ren's workstation",
+      "faces": {
+        "console": {
+          "ground": "dark",
+          "align": "start",
+          "inset": 0.02,
+          "lines": [
+            {
+              "text": "INC-204 · OPEN",
+              "height": 0.1,
+              "color": "gold",
+              "weight": 800
+            },
+            {
+              "text": "Acceptance conditions",
+              "height": 0.085,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "1 claim committed before the Host call",
+              "height": 0.075,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "2 single winner · 3 one send · 4 honest outcomes",
+              "height": 0.075,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "5 Host's own record: run 6f891600 admitted",
+              "height": 0.075,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "6 customer-visible result: waiting",
+              "height": 0.075,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        },
+        "status": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "CHG-1182 · settlement correction",
+              "height": 0.09,
+              "color": "slate",
+              "weight": 800
+            },
+            {
+              "text": "applied · run 6f891600 (Host record)",
+              "height": 0.085,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "release rev e52a0f8 · 100%",
+              "height": 0.085,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ren-chair",
+      "object": "operator-chair",
+      "at": [
+        -4.4,
+        0,
+        -8.85
+      ],
+      "facing": 180
+    },
+    {
+      "id": "ren",
+      "object": "support-agent",
+      "on": "ren-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": {
+        "mix": [
+          "blue",
+          "slate",
+          0.5
+        ]
+      },
+      "label": "Ren · support liaison",
+      "voice": "ren",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "Owns INC-204. Records resolution only after every acceptance condition has its evidence, the customer's last."
+        }
+      ]
+    },
+    {
+      "id": "priya-desk",
+      "object": "engineering-desk",
+      "at": [
+        0.9,
+        0,
+        -9.7
+      ],
+      "label": "Priya's desk",
+      "faces": {
+        "left": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "next ticket · CAT-77",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "priya-chair",
+      "object": "operator-chair",
+      "at": [
+        0.9,
+        0,
+        -8.85
+      ],
+      "facing": 180
+    },
+    {
+      "id": "priya",
+      "object": "software-engineer",
+      "on": "priya-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": {
+        "mix": [
+          "teal",
+          "slate",
+          0.35
+        ]
+      },
+      "label": "Priya · developer"
+    },
+    {
+      "id": "elena-desk",
+      "object": "engineering-desk",
+      "at": [
+        3.2,
+        0,
+        -9.7
+      ],
+      "label": "Elena's desk",
+      "faces": {
+        "left": {
+          "ground": "dark",
+          "align": "start",
+          "lines": [
+            {
+              "text": "Reviews · 2 waiting",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "elena-chair",
+      "object": "operator-chair",
+      "at": [
+        3.2,
+        0,
+        -8.85
+      ],
+      "facing": 180
+    },
+    {
+      "id": "elena",
+      "object": "software-engineer",
+      "on": "elena-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": {
+        "mix": [
+          "orchid",
+          "dark",
+          0.45
+        ]
+      },
+      "label": "Elena · principal engineer",
+      "voice": "elena"
+    },
+    {
+      "id": "marcus-desk",
+      "object": "engineering-desk",
+      "at": [
+        5.5,
+        0,
+        -9.7
+      ],
+      "label": "Marcus's desk",
+      "faces": {
+        "left": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "claims 3,906 · Host requests 3,906 · resends 0",
+              "height": 0.07,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "marcus-chair",
+      "object": "operator-chair",
+      "at": [
+        5.5,
+        0,
+        -8.85
+      ],
+      "facing": 180
+    },
+    {
+      "id": "marcus",
+      "object": "reliability-engineer",
+      "on": "marcus-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": {
+        "mix": [
+          "blue",
+          "slate",
+          0.45
+        ]
+      },
+      "label": "Marcus · SRE"
+    },
+    {
+      "id": "table",
+      "object": "inspection-table",
+      "at": [
+        0.4,
+        0,
+        -14.4
+      ],
+      "scale": 1.3,
+      "label": "The approval circuit",
+      "faces": {
+        "caption": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "AUTHORIZED · CLAIMED · COMMITTED · SENT ONCE · HOST VERIFIED · CUSTOMER CONFIRMED",
+              "height": 0.7,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "m-approver",
+      "object": "approver-terminal",
+      "on": "table",
+      "at": [
+        -1.8,
+        0.93,
+        -0.1
+      ],
+      "scale": 0.2,
+      "tint": "blue",
+      "label": "Approver"
+    },
+    {
+      "id": "m-proxy",
+      "object": "spring-proxy",
+      "on": "table",
+      "at": [
+        -1.45,
+        0.93,
+        -0.1
+      ],
+      "scale": 0.2,
+      "tint": "ice",
+      "label": "Spring proxy"
+    },
+    {
+      "id": "m-service",
+      "object": "workbench-service",
+      "on": "m-proxy",
+      "at": [
+        1.55,
+        0.1,
+        -0.05
+      ],
+      "tint": {
+        "mix": [
+          "dot",
+          "slate",
+          0.4
+        ]
+      },
+      "label": "WorkbenchService"
+    },
+    {
+      "id": "m-template",
+      "object": "transaction-template",
+      "on": "table",
+      "at": [
+        -0.55,
+        0.93,
+        -0.1
+      ],
+      "scale": 0.2,
+      "label": "TransactionTemplate"
+    },
+    {
+      "id": "m-conn",
+      "object": "db-session",
+      "on": "table",
+      "at": [
+        -0.15,
+        0.93,
+        -0.35
+      ],
+      "scale": 0.2,
+      "tint": "blue",
+      "label": "Connection"
+    },
+    {
+      "id": "m-scope",
+      "object": "transaction-scope",
+      "on": "m-conn",
+      "at": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "m-db",
+      "object": "consumer-database",
+      "on": "table",
+      "at": [
+        0.25,
+        0.93,
+        -0.5
+      ],
+      "scale": 0.2,
+      "label": "Consumer database"
+    },
+    {
+      "id": "m-marker",
+      "object": "commit-marker",
+      "on": "m-db",
+      "at": [
+        0.42,
+        2.28,
+        0.2
+      ],
+      "label": "Commit marker",
+      "faces": {
+        "seal": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "COMMIT",
+              "height": 0.62,
+              "color": "white",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "m-gateway",
+      "object": "host-gateway",
+      "on": "table",
+      "at": [
+        0.45,
+        0.93,
+        0.25
+      ],
+      "scale": 0.2,
+      "label": "HostGateway"
+    },
+    {
+      "id": "m-network",
+      "object": "network-path",
+      "on": "table",
+      "at": [
+        1.1,
+        0.93,
+        0.25
+      ],
+      "scale": 0.2,
+      "label": "Network"
+    },
+    {
+      "id": "m-enclosure",
+      "object": "remote-enclosure",
+      "on": "table",
+      "at": [
+        1.62,
+        0.93,
+        0.15
+      ],
+      "scale": 0.2,
+      "tint": {
+        "mix": [
+          "orchid",
+          "blue",
+          0.3
+        ]
+      },
+      "label": "Host's environment"
+    },
+    {
+      "id": "m-host",
+      "object": "remote-host",
+      "on": "m-enclosure",
+      "at": [
+        0,
+        0.12,
+        -0.2
+      ],
+      "label": "Host"
+    },
+    {
+      "id": "s-authorized",
+      "object": "evidence-plaque",
+      "at": [
+        -2.7,
+        0,
+        -12.05
+      ],
+      "tint": "gold",
+      "label": "Authorized",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "AUTHORIZED",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "security passed",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s-committed",
+      "object": "evidence-plaque",
+      "at": [
+        -1.6,
+        0,
+        -12.05
+      ],
+      "tint": "gold",
+      "label": "Claim committed",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "CLAIM COMMITTED",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "before the send",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s-once",
+      "object": "evidence-plaque",
+      "at": [
+        -0.5,
+        0,
+        -12.05
+      ],
+      "tint": "gold",
+      "label": "Sent once",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SENT ONCE",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "no replay",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s-honest",
+      "object": "evidence-plaque",
+      "at": [
+        0.6,
+        0,
+        -12.05
+      ],
+      "tint": "gold",
+      "label": "Honest outcomes",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "HONEST OUTCOMES",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "UNCERTAIN until known",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s-host",
+      "object": "evidence-plaque",
+      "at": [
+        1.7,
+        0,
+        -12.05
+      ],
+      "tint": "gold",
+      "label": "Host effect verified",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "HOST EFFECT",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "its own record",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s-customer",
+      "object": "evidence-plaque",
+      "at": [
+        2.8,
+        0,
+        -12.05
+      ],
+      "tint": "gold",
+      "label": "Customer result",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "CUSTOMER RESULT",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "waiting for Avery",
+              "height": 0.1,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "arrows": {
+    "show": "flowing",
+    "route": "arc"
+  },
+  "links": [
+    {
+      "id": "call",
+      "from": "avery",
+      "to": "phone",
+      "label": "Avery calls Ren"
+    },
+    {
+      "id": "t-report",
+      "from": "avery",
+      "to": "ren-desk",
+      "label": "1 the original report",
+      "tone": "gold"
+    },
+    {
+      "id": "t-ticket",
+      "from": "ren-desk",
+      "to": "timeline",
+      "label": "2 the support ticket",
+      "tone": "gold"
+    },
+    {
+      "id": "t-reproduce",
+      "from": "timeline",
+      "to": "table",
+      "label": "3 reproduction in the laboratory"
+    },
+    {
+      "id": "t-pr",
+      "from": "table",
+      "to": "priya-desk",
+      "label": "4 the pull request"
+    },
+    {
+      "id": "t-tests",
+      "from": "priya-desk",
+      "to": "elena-desk",
+      "label": "5 integration tests and 6 review"
+    },
+    {
+      "id": "t-release",
+      "from": "elena-desk",
+      "to": "marcus-desk",
+      "label": "7 release"
+    },
+    {
+      "id": "t-observe",
+      "from": "marcus-desk",
+      "to": "table",
+      "label": "8 operational observations"
+    },
+    {
+      "id": "t-confirm",
+      "from": "avery",
+      "to": "s-customer",
+      "label": "9 customer confirmation",
+      "tone": "ok"
+    }
+  ],
+  "effects": [
+    {
+      "object": "receipt-printer",
+      "action": "run",
+      "clip": "label-printer",
+      "mode": "hit",
+      "gain": 0.2
+    },
+    {
+      "object": "retail-phone",
+      "action": "run",
+      "clip": "system-signal",
+      "mode": "hit",
+      "gain": 0.14
+    },
+    {
+      "object": "evidence-plaque",
+      "action": "verify",
+      "clip": "system-confirm",
+      "mode": "hit",
+      "gain": 0.12
+    },
+    {
+      "link": "t-confirm",
+      "clip": "system-confirm",
+      "gain": 0.18
+    },
+    {
+      "object": "support-desk",
+      "action": "type",
+      "clip": "keyboard-taps",
+      "mode": "loop",
+      "gain": 0.05
+    },
+    {
+      "object": "acoustic-wall",
+      "action": "run",
+      "clip": "hvac-hum",
+      "mode": "loop",
+      "gain": 0.05
+    }
+  ],
+  "time": {
+    "seconds": 100,
+    "loop": false,
+    "autoplay": false
+  },
+  "tracks": [
+    {
+      "act": "s-authorized",
+      "action": "verify",
+      "start": 0,
+      "repeat": "once"
+    },
+    {
+      "act": "office-wall-centre",
+      "action": "run",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "s-committed",
+      "action": "verify",
+      "start": 0,
+      "repeat": "once"
+    },
+    {
+      "act": "s-once",
+      "action": "verify",
+      "start": 0,
+      "repeat": "once"
+    },
+    {
+      "act": "s-honest",
+      "action": "verify",
+      "start": 0,
+      "repeat": "once"
+    },
+    {
+      "act": "s-host",
+      "action": "verify",
+      "start": 0,
+      "repeat": "once"
+    },
+    {
+      "act": "m-marker",
+      "action": "set",
+      "start": 0,
+      "repeat": "once"
+    },
+    {
+      "shot": [
+        "shop-window",
+        "browser",
+        "register-2",
+        "avery",
+        "jules",
+        "rack-west"
+      ],
+      "view": "shop",
+      "start": 0,
+      "fixed": true,
+      "seconds": 7,
+      "glide": 0,
+      "zoom": 0.92
+    },
+    {
+      "act": "shop-clock",
+      "action": "run",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "jules",
+      "action": "run",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "avery",
+      "action": "run",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "printer-b",
+      "action": "run",
+      "start": 2.2,
+      "repeat": "once"
+    },
+    {
+      "act": "priya",
+      "action": "type",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "marcus",
+      "action": "run",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "ren",
+      "action": "type",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "shot": [
+        "avery",
+        "browser",
+        "printer-a"
+      ],
+      "view": "counter",
+      "start": 7,
+      "fixed": true,
+      "seconds": 6,
+      "zoom": 1.15
+    },
+    {
+      "print": "browser",
+      "face": "screen",
+      "start": 7.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SETTLEMENT · STORE 0417 · yesterday",
+            "height": 0.15,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "Expected  1,284 card sales · $48,912.40",
+            "height": 0.15,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "Settled   1,284 card sales · $48,912.40",
+            "height": 0.15,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "RECONCILED · matches",
+            "height": 0.19,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "Correction CHG-1182 applied · run 6f891600",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "printer-a",
+      "action": "run",
+      "start": 8.4,
+      "repeat": "once"
+    },
+    {
+      "act": "avery",
+      "action": "react",
+      "start": 9.6,
+      "repeat": "once"
+    },
+    {
+      "shot": [
+        "browser"
+      ],
+      "view": "screen",
+      "start": 13,
+      "fixed": true,
+      "seconds": 5.6,
+      "glide": 1.4,
+      "zoom": 1.7
+    },
+    {
+      "act": "avery",
+      "action": "run",
+      "start": 12,
+      "repeat": "loop"
+    },
+    {
+      "act": "avery",
+      "action": "react",
+      "start": 18.4,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "call"
+      ],
+      "start": 19.6,
+      "seconds": 0.8
+    },
+    {
+      "act": "avery",
+      "action": "call",
+      "start": 19.8,
+      "repeat": "once"
+    },
+    {
+      "act": "phone",
+      "action": "run",
+      "start": 20.2,
+      "repeat": "once"
+    },
+    {
+      "print": "phone",
+      "face": "screen",
+      "start": 20.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CALLING",
+            "height": 0.24,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "REN",
+            "height": 0.24,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "phone",
+      "face": "screen",
+      "start": 22.4,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CONNECTED",
+            "height": 0.24,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "REN",
+            "height": 0.24,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "act": "ren",
+      "action": "listen",
+      "start": 22.4,
+      "repeat": "loop"
+    },
+    {
+      "say": "Okay. I can see the result now, and it matches what we're expecting.",
+      "by": "Avery · store manager",
+      "who": "avery",
+      "start": 23,
+      "seconds": 5
+    },
+    {
+      "flow": [
+        "t-confirm"
+      ],
+      "start": 28.4,
+      "seconds": 2
+    },
+    {
+      "shot": [
+        "ren",
+        "ren-desk"
+      ],
+      "view": "support",
+      "start": 28.4,
+      "fixed": true,
+      "seconds": 17,
+      "glide": 2.6,
+      "zoom": 1.15
+    },
+    {
+      "say": "Thank you. Before I close it, I'm checking each condition and its evidence: the claim, the Host's own record, and now your result.",
+      "by": "Ren · support liaison",
+      "who": "ren",
+      "start": 30.6,
+      "seconds": 7.4
+    },
+    {
+      "act": "s-customer",
+      "action": "verify",
+      "start": 32,
+      "repeat": "once"
+    },
+    {
+      "print": "s-customer",
+      "face": "text",
+      "start": 32,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "CUSTOMER RESULT",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "CONFIRMED",
+            "height": 0.13,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "Avery · Store 0417",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "ren",
+      "action": "type",
+      "start": 38.2,
+      "repeat": "loop"
+    },
+    {
+      "print": "ren-desk",
+      "face": "console",
+      "start": 38.6,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.02,
+        "lines": [
+          {
+            "text": "INC-204 · RESOLVED · 10:44",
+            "height": 0.1,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "Acceptance conditions · all with evidence",
+            "height": 0.085,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "1 claim committed before the Host call · run-0413",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "2 single winner · 3 one send · 4 honest outcomes",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "5 Host's own record: run 6f891600 admitted",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "6 customer result: confirmed by Avery, 10:44",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "say": "Everything we promised has its evidence now. I'm closing INC-204.",
+      "by": "Ren · support liaison",
+      "who": "ren",
+      "start": 38.8,
+      "seconds": 4.2
+    },
+    {
+      "say": "Thank you, Ren.",
+      "by": "Avery · store manager",
+      "who": "avery",
+      "start": 43.4,
+      "seconds": 1.6
+    },
+    {
+      "print": "timeline",
+      "face": "main",
+      "start": 45,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.04,
+        "font": "code",
+        "lines": [
+          {
+            "text": "INC-204 · TIMELINE · RESOLVED",
+            "height": 0.08,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "day 1 17:44  report · Avery, Store 0417",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "day 1 17:47  ticket opened, escalated · corr 7f3a2c91",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "day 2 09:30  reproduction · integration laboratory",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "day 2 11:05  pull request · PR-318",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "day 2 14:20  integration tests · run-0413 · 6 of 6",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "day 2 15:02  review · approved by Elena",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "day 3 10:14  release · rollout 100%",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "day 3 10:31  observations · Host record run 6f891600",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "day 3 10:44  customer confirmation · Avery",
+            "height": 0.062,
+            "color": "ok",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "timeline",
+      "face": "ticker",
+      "start": 45,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "INC-204 RESOLVED · closed on the customer-visible outcome",
+            "height": 0.7,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "ren-desk",
+        "timeline",
+        "priya-desk",
+        "elena-desk",
+        "marcus-desk",
+        "table"
+      ],
+      "view": "circuit",
+      "start": 45,
+      "fixed": true,
+      "seconds": 18,
+      "glide": 3.4,
+      "zoom": 1
+    },
+    {
+      "flow": [
+        "t-report"
+      ],
+      "start": 45.4,
+      "seconds": 1.6
+    },
+    {
+      "flow": [
+        "t-ticket"
+      ],
+      "start": 47,
+      "seconds": 1.4
+    },
+    {
+      "flow": [
+        "t-reproduce"
+      ],
+      "start": 48.4,
+      "seconds": 1.4
+    },
+    {
+      "flow": [
+        "t-pr"
+      ],
+      "start": 49.8,
+      "seconds": 1.4
+    },
+    {
+      "flow": [
+        "t-tests"
+      ],
+      "start": 51.2,
+      "seconds": 1.4
+    },
+    {
+      "flow": [
+        "t-release"
+      ],
+      "start": 52.6,
+      "seconds": 1.4
+    },
+    {
+      "flow": [
+        "t-observe"
+      ],
+      "start": 54,
+      "seconds": 1.4
+    },
+    {
+      "act": "elena",
+      "action": "glance",
+      "start": 55,
+      "repeat": "once"
+    },
+    {
+      "act": "priya",
+      "action": "think",
+      "start": 56,
+      "repeat": "once"
+    },
+    {
+      "act": "table",
+      "action": "run",
+      "start": 56.4,
+      "repeat": "loop"
+    },
+    {
+      "shot": [
+        "shop-floor",
+        "office-floor",
+        "table",
+        "timeline",
+        "ren-desk",
+        "marcus-desk",
+        "avery"
+      ],
+      "view": "world",
+      "start": 63,
+      "fixed": true,
+      "seconds": 37,
+      "glide": 7,
+      "zoom": 0.86,
+      "orbit": 0.8
+    },
+    {
+      "say": "The approval was authorized. The claim was committed. The Host effect was verified. And the customer can finally complete the work. That's what we needed to prove.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 66,
+      "seconds": 11
+    },
+    {
+      "act": "elena",
+      "action": "type",
+      "start": 78,
+      "repeat": "loop"
+    },
+    {
+      "act": "avery",
+      "action": "run",
+      "start": 64,
+      "repeat": "loop"
+    },
+    {
+      "act": "printer-a",
+      "action": "chatter",
+      "start": 70,
+      "repeat": "once"
+    },
+    {
+      "act": "printer-b",
+      "action": "run",
+      "start": 84,
+      "repeat": "once"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "another-day",
+      "title": "Another business day",
+      "start": 0
+    },
+    {
+      "id": "the-result",
+      "title": "Avery checks the result against what she expected",
+      "start": 7
+    },
+    {
+      "id": "confirmation",
+      "title": "Ren closes INC-204 only after Avery's confirmation",
+      "start": 19.6
+    },
+    {
+      "id": "timeline",
+      "title": "The incident timeline connects",
+      "start": 45
+    },
+    {
+      "id": "proved",
+      "title": "What we needed to prove",
+      "start": 63
+    }
+  ],
+  "series": [
+    {
+      "id": "criteria",
+      "label": "INC-204 criteria established",
+      "unit": "count",
+      "most": 6,
+      "values": [
+        [
+          0,
+          5
+        ],
+        [
+          32,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "open",
+      "label": "Open support cases for Store 0417",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          1
+        ],
+        [
+          38.6,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "reconciled",
+      "label": "Settlement reconciliations confirmed",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          7.6,
+          1
+        ]
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "rising": "criteria"
+    }
+  ],
+  "readout": {
+    "title": "INC-204 · simulated",
+    "series": [
+      "criteria",
+      "open",
+      "reconciled"
+    ]
+  },
+  "camera": {
+    "view": "shop",
+    "frame": [
+      "shop-window",
+      "browser",
+      "register-2",
+      "avery",
+      "jules"
+    ]
+  }
+}

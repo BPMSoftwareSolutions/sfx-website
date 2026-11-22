@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-authoring-altitude-01",
+  "description": "Altitude on a shield, marked Document: it stands at authoring altitude 1, feature parse.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-authoring-altitude-01",
+    "digest": "sha256:968e0d2f0e87f6807ae22f1f61145d5e6e8cce59e749c27536154bc70412f0ef"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-shield",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-altitude",
+      "with": {
+        "y": 166,
+        "orb": [
+          172,
+          156,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "motif": "mark-doc"
+    }
+  ]
+}

@@ -100,6 +100,30 @@ A page carries the URLs it uses, and the browser loads each digest once.
 
 **PhotoCraft sizes its working memory to what is free.** On this machine that swings with other applications. With about 500 MB free it refused every pixel filter; with about 1.2 GB free, every one ran. Its GPU and CPU paths made the same bytes. A refusal says to "wait for other jobs", so `art.mjs` waits and runs the recipe again from the start. How many times and how far apart are data (`data/layer.json` photocraft retries and wait). A recipe refused every time is reported in PhotoCraft's own words.
 
+## Provider emblems: one for every provider in the estate
+
+The owner, 2026-11-22: “Look up all the providers in the estate to understand their context, and then use photocraft to generate a tailored image for each provider.”
+
+Open `/designs/infographic-layer/emblems`: 199 emblems, one for each provider the estate keeps (`model.provider`), grouped by kind, in both themes.
+
+**Each emblem is a recipe that names its provider and composes motifs by reference.** A recipe (`data/emblems/<id>.json`, the recipe contract) has a `subject`: the provider's identity and the digest of the definition it was drawn from, never a copy of the definition. Its ops are motifs (`data/motifs/<id>.json`, `contracts/motif.draft.schema.json`): PhotoCraft commands whose values may be parameters (`"@rim"`), written once and used by any number of recipes. `layer.mjs recipeOps` puts each motif in place and holds what results to the recipe contract. An emblem reads in five parts:
+
+| Part | Says | Motifs |
+|---|---|---|
+| Frame | what kind of provider it is | `frame-chip` (a declared dependency), `frame-cell` (a kernel platform adapter), `frame-medallion` (a capability provider), `frame-portal` (a service over the network), `frame-standin` (a fixture or simulation), `frame-shield` (an authoring or design altitude) |
+| Rim | its effect | teal observation, amber effect, violet pure, slate none declared |
+| Glyph | what it does, in its family's colors | 71 glyphs; a kernel adapter's glyph takes its runtime's colors |
+| Mark | its operation | 37 marks (read, write, seal, run, digest...); `at-top` moves one up to qualify another (a vault-held credential beside a plan) |
+| Tab | its runtime | C#, Node.js, Python, Java, Go, C++, or all three admitted |
+
+The authoring altitudes climb: the marker on altitude 01 is at the foot of the peaks, on 11 at the top.
+
+**Read from the estate, kept nowhere.** `node designs/infographic-layer/scripts/providers.mjs [--context]` runs one read-only SELECT (`data/layer.json` photocraft providers) as your Azure CLI sign-in. It says for each provider whether an emblem names it at its current definition (drawn, stale or none) and, with `--context`, what the provider is: name, effect, role, the dependency and operation it binds, its runtime, the capabilities it implements. On 2026-11-22: 199 providers, 199 drawn from their current definition. The estate's own media store (`media.v_requirement`) holds 106 current `CARD` requirements for providers, none fulfilled; the emblems are not written there.
+
+**Made and checked like all the layer's artwork.** `data/layer.json` photocraft `sets` keeps two sets: the layer's artwork (`data/recipes`, `data/artwork.json`) and the emblems (`data/emblems`, `data/emblems.json`), their PNGs together in `data/artwork`. `art.mjs` makes either set. It also previews a recipe not in a set yet (`art.mjs <draft.json> --preview <dir> --sheet <columns>`), laid out on one contact sheet by PhotoCraft's own `file.automate.contactSheetII`. `check.mjs` holds every recipe's motifs, every motif used, each provider drawn once, and no two emblems alike. Re-making all 199 gives the same digests.
+
+**What it costs.** A recipe is 0.6 to 0.9 KB and a motif 0.4 to 4.6 KB. An emblem is a 256 px PNG of 28 to 60 KB, 41 KB on average, 8.2 MB for all 199. The frame is most of each emblem's bytes, and its glow about a third. A 192 px export saved a quarter and a flat wash in place of the glow less, both looking worse, so neither is used. Making all 199 takes about 35 seconds. The gallery loads each emblem lazily, as it scrolls into view. The estate costs one read per `providers.mjs`, about 0.7 MB. `scripts/infographic/promote.mjs` copies only `data/artwork.json`, so no emblem reaches the app until an infographic there binds one. A change to a motif makes every emblem that uses it again.
+
 ## Both views, one infographic
 
 One figure holds both views, and the Flat/Spatial switch shows either one in place, as the Learning Studio's does. The two views share one trace and one time:

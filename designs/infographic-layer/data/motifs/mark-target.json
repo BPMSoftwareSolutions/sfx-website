@@ -1,0 +1,15 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-target",
+  "label": "Resolve",
+  "description": "A disc with a small target on it: the operation resolves something to the one it means.",
+  "params": { "color": { "default": "#38bdf8" }, "deep": { "default": "#0369a1" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "ellipse", "rect": [170, 170, 44, 44], "fill": null, "stroke": { "width": 4, "color": "#ffffff", "align": "inside" }, "name": "ring" }],
+    ["shape.create", { "kind": "ellipse", "rect": [180, 180, 24, 24], "fill": null, "stroke": { "width": 4, "color": "#ffffff", "align": "inside" }, "name": "ring" }],
+    ["shape.create", { "kind": "ellipse", "rect": [188, 188, 8, 8], "fill": "#ffffff", "name": "bull" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

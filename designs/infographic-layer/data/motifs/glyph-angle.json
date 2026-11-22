@@ -1,0 +1,20 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-angle",
+  "label": "Angle brackets",
+  "description": "Bold angle brackets with a slash between them: HTML escaping.",
+  "params": {
+    "light": {"default":"#fde68a"},
+    "ink": {"default":"#d97706"},
+    "dark": {"default":"#78350f"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[100,58],[64,106],[100,154],[114,142],[88,106],[114,70]]}]},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[156,58],[192,106],[156,154],[142,142],[168,106],[142,70]]}]},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[133,62],[123,150]]}]},"fill":null,"stroke":{"width":8,"color":"@light","cap":"round"}}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

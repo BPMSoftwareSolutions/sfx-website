@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-authority",
+  "label": "By authority",
+  "description": "A disc with a small crown on it: the operation acts on, or under, an authority.",
+  "params": { "color": { "default": "#fbbf24" }, "deep": { "default": "#b45309" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": true, "knots": [[171, 208], [171, 180], [182, 192], [192, 172], [202, 192], [213, 180], [213, 208]] }] }, "fill": "#ffffff", "name": "crown" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

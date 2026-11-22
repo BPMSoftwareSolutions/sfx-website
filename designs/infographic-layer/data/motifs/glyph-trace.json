@@ -1,0 +1,26 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-trace",
+  "label": "Trace",
+  "description": "A polyline running left to right through five nodes, a filled start and a ringed end: the trace of a run.",
+  "params": {
+    "light": {"default":"#c7d2fe"}, "ink": {"default":"#4f46e5"}, "dark": {"default":"#312e81"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[84,138],[106,94],[130,126],[154,80],[176,112]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":9,"color":"@dark"},"name":"line"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[84,138],[106,94],[130,126],[154,80],[176,112]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":5,"color":"@light"},"name":"line"}],
+    ["shape.create",{"kind":"ellipse","rect":[95,83,22,22],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"outside"},"name":"node"}],
+    ["shape.create",{"kind":"ellipse","rect":[119,115,22,22],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"outside"},"name":"node"}],
+    ["shape.create",{"kind":"ellipse","rect":[143,69,22,22],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"outside"},"name":"node"}],
+    ["shape.create",{"kind":"ellipse","rect":[71,125,26,26],"fill":"@dark","stroke":{"width":4,"color":"@light","align":"outside"},"name":"start"}],
+    ["shape.create",{"kind":"ellipse","rect":[163,99,26,26],"fill":"@light","stroke":{"width":6,"color":"@dark","align":"inside"},"name":"end"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

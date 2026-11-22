@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-authoring-altitude-03",
+  "description": "Altitude on a shield, marked In and out: it stands at authoring altitude 3, scenario inputs, effects and outputs.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-authoring-altitude-03",
+    "digest": "sha256:126148efaed4d68bf3a2e71661d0b7fbe03f1ba8c4b5225ca06e69e5ae8b176f"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-shield",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-altitude",
+      "with": {
+        "y": 148,
+        "orb": [
+          172,
+          138,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "motif": "mark-io"
+    }
+  ]
+}

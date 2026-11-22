@@ -1,0 +1,24 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-dots",
+  "label": "Steps",
+  "description": "Four circles in a row, each joined to the next by a short arrow: serial execution, one step after another in order.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[89,118],[96,118]]},{"closed":false,"knots":[[125,118],[132,118]]},{"closed":false,"knots":[[161,118],[168,118]]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":4,"color":"@light","cap":"round"},"name":"links"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[98,118],[89,124],[89,112]]},{"closed":true,"knots":[[134,118],[125,124],[125,112]]},{"closed":true,"knots":[[170,118],[161,124],[161,112]]}],"fillRule":"nonzero"},"fill":"@light","name":"arrows"}],
+    ["shape.create",{"kind":"ellipse","rect":[63,105,26,26],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"step"}],
+    ["shape.create",{"kind":"ellipse","rect":[99,105,26,26],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"step"}],
+    ["shape.create",{"kind":"ellipse","rect":[135,105,26,26],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"step"}],
+    ["shape.create",{"kind":"ellipse","rect":[171,105,26,26],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"step"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

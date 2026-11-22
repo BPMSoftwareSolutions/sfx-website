@@ -1,0 +1,26 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-bars",
+  "label": "Bars",
+  "description": "An ascending bar chart: four bars rising on a baseline with a small up arrow: income.",
+  "params": {
+    "light": {"default":"#bbf7d0"},
+    "ink": {"default":"#16a34a"},
+    "dark": {"default":"#14532d"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"roundedRect","rect":[70,134,18,28],"radii":4,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"roundedRect","rect":[94,116,18,46],"radii":4,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"roundedRect","rect":[118,96,18,66],"radii":4,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"roundedRect","rect":[142,74,18,88],"radii":4,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"roundedRect","rect":[66,162,100,7],"radii":3,"fill":"@light"}],
+    ["shape.presets.place",{"preset":"Arrow Up","rect":[164,58,24,44],"fill":"@light"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

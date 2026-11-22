@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-node-schema-json-schema-admission",
+  "description": "JSON on a cell, marked Admit, Node.js tab: it admits contracts by JSON Schema, in Node.js.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.NodePlatform.Schema.JsonSchemaContractAdmission",
+    "digest": "sha256:c483649d5e97d7792c04abca26e93a2723c1c78a561eec201416a8cd755265dd"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#4fa83d"
+      }
+    },
+    {
+      "motif": "glyph-braces",
+      "with": {
+        "light": "#d9f99d",
+        "ink": "#4fa83d",
+        "dark": "#1a4314"
+      }
+    },
+    {
+      "motif": "mark-shield"
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

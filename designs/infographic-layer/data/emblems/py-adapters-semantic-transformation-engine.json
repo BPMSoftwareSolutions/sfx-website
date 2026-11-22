@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "py-adapters-semantic-transformation-engine",
+  "description": "Gear on a cell, Python tab: it is the semantic transformation engine of the Python kernel.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "scenario_kernel.adapters.SemanticTransformationEngine",
+    "digest": "sha256:900601fcc2f97c40b356ce10b8e84ad9701173b5372d0d5d2d0f77876f9dda19"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#3b82c4"
+      }
+    },
+    {
+      "motif": "glyph-gear",
+      "with": {
+        "light": "#bfdbfe",
+        "ink": "#3b82c4",
+        "dark": "#1e3a5f"
+      }
+    },
+    {
+      "motif": "tab-python"
+    }
+  ]
+}

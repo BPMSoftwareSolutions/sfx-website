@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-hash",
+  "label": "Digest",
+  "description": "A disc with a hash sign on it: the operation computes a digest.",
+  "params": { "color": { "default": "#a78bfa" }, "deep": { "default": "#6d28d9" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": false, "knots": [[186, 173], [181, 211]] }, { "closed": false, "knots": [[203, 173], [198, 211]] }, { "closed": false, "knots": [[173, 185], [212, 185]] }, { "closed": false, "knots": [[171, 199], [210, 199]] }] }, "fill": null, "stroke": { "width": 5, "color": "#ffffff", "cap": "round" }, "name": "hash" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

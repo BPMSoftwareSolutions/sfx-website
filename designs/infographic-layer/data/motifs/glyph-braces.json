@@ -1,0 +1,20 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-braces",
+  "label": "JSON",
+  "description": "Two bold curly braces facing each other with two dots between them: JSON, a document of data.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[{"anchor":[110,62],"out":[102,62]},{"anchor":[96,76],"in":[96,68]},{"anchor":[96,100],"out":[96,110]},{"anchor":[80,118],"in":[88,118],"out":[88,118]},{"anchor":[96,136],"in":[96,126]},{"anchor":[96,160],"out":[96,168]},{"anchor":[110,174],"in":[102,174]}]},{"closed":false,"knots":[{"anchor":[146,62],"out":[154,62]},{"anchor":[160,76],"in":[160,68]},{"anchor":[160,100],"out":[160,110]},{"anchor":[176,118],"in":[168,118],"out":[168,118]},{"anchor":[160,136],"in":[160,126]},{"anchor":[160,160],"out":[160,168]},{"anchor":[146,174],"in":[154,174]}]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":16,"color":"@dark","cap":"round","join":"round"},"name":"outline"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[{"anchor":[110,62],"out":[102,62]},{"anchor":[96,76],"in":[96,68]},{"anchor":[96,100],"out":[96,110]},{"anchor":[80,118],"in":[88,118],"out":[88,118]},{"anchor":[96,136],"in":[96,126]},{"anchor":[96,160],"out":[96,168]},{"anchor":[110,174],"in":[102,174]}]},{"closed":false,"knots":[{"anchor":[146,62],"out":[154,62]},{"anchor":[160,76],"in":[160,68]},{"anchor":[160,100],"out":[160,110]},{"anchor":[176,118],"in":[168,118],"out":[168,118]},{"anchor":[160,136],"in":[160,126]},{"anchor":[160,160],"out":[160,168]},{"anchor":[146,174],"in":[154,174]}]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":9,"color":"@light","cap":"round","join":"round"},"name":"braces"}],
+    ["shape.create",{"kind":"ellipse","rect":[107,106,18,24],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"dot"}],
+    ["shape.create",{"kind":"ellipse","rect":[131,106,18,24],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"dot"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

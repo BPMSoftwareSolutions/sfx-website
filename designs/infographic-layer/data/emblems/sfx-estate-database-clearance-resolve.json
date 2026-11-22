@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-estate-database-clearance-resolve",
+  "description": "Database on an observation chip, marked Admit, C# tab: it resolves a flight's clearance in the estate database.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-estate-database-clearance-resolve",
+    "digest": "sha256:07fcda40e621d21e76e406c5e8580ae7561fd26325bb33e24756497a42a63c6f"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#14b8a6"
+      }
+    },
+    {
+      "motif": "glyph-cylinder",
+      "with": {
+        "light": "#99f6e4",
+        "ink": "#0d9488",
+        "dark": "#134e4a"
+      }
+    },
+    {
+      "motif": "mark-shield"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

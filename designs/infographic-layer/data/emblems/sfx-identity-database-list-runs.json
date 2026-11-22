@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-identity-database-list-runs",
+  "description": "Trace on an observation chip, marked List, C# tab: it lists runs.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-identity-database-list-runs",
+    "digest": "sha256:a01174cfd45b304e8d0bb10709a50dbd1c78cef22a9030006736dd1f21360ebd"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#6366f1"
+      }
+    },
+    {
+      "motif": "glyph-trace"
+    },
+    {
+      "motif": "mark-list"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

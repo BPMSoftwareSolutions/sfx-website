@@ -1,0 +1,18 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-cylinder",
+  "label": "Database",
+  "description": "A database drum: a lit top, a rounded body with two bands, shaded at its sides: a store read or written by statement.",
+  "params": {
+    "light": { "default": "#bfdbfe" }, "ink": { "default": "#2563eb" }, "dark": { "default": "#1e3a8a" }
+  },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [78, 140, 100, 30], "fill": { "gradient": { "stops": [[0, "@light"], [1, "@ink"]], "angle": 0, "style": "reflected" } }, "name": "bottom" }],
+    ["shape.create", { "kind": "rect", "rect": [78, 74, 100, 82], "fill": { "gradient": { "stops": [[0, "@light"], [1, "@ink"]], "angle": 0, "style": "reflected" } }, "name": "body" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": false, "knots": [{ "anchor": [78, 102], "in": [78, 102], "out": [78, 118] }, { "anchor": [178, 102], "in": [178, 118], "out": [178, 102] }] }, { "closed": false, "knots": [{ "anchor": [78, 128], "in": [78, 128], "out": [78, 144] }, { "anchor": [178, 128], "in": [178, 144], "out": [178, 128] }] }] }, "fill": null, "stroke": { "width": 4, "color": "@dark", "cap": "round" }, "name": "bands" }],
+    ["shape.create", { "kind": "ellipse", "rect": [78, 58, 100, 32], "fill": { "gradient": { "stops": [[0, "@ink"], [1, "@light"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 3, "color": "@dark", "align": "inside" }, "name": "top" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.bevelEmboss", { "style": "inner", "technique": "smooth", "depth": 110, "size": 4, "soften": 2, "angle": 120, "altitude": 40 }],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 55, "distance": 4, "size": 8, "angle": 90 }]
+  ]
+}

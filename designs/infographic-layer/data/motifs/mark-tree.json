@@ -1,0 +1,16 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-tree",
+  "label": "Syntax tree",
+  "description": "A disc with a small tree of three nodes on it: a syntax tree.",
+  "params": { "color": { "default": "#94a3b8" }, "deep": { "default": "#334155" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": false, "knots": [[192, 178], [178, 204]] }, { "closed": false, "knots": [[192, 178], [206, 204]] }] }, "fill": null, "stroke": { "width": 4, "color": "#ffffff", "cap": "round" }, "name": "edges" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [184, 169, 16, 16], "radii": 4, "fill": "#ffffff", "name": "root" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [170, 198, 16, 16], "radii": 4, "fill": "#ffffff", "name": "child" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [198, 198, 16, 16], "radii": 4, "fill": "#ffffff", "name": "child" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}], ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

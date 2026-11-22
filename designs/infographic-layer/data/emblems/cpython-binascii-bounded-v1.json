@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "cpython-binascii-bounded-v1",
+  "description": "Checksum on an observation chip, C# tab: it takes the CRC-32 of Base64 bytes with a bounded CPython.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "cpython-binascii-bounded-v1",
+    "digest": "sha256:57ecd2a98758afab375b00378948dfbf754fae33f138a84904dfe79762b41a1d"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#f59e0b"
+      }
+    },
+    {
+      "motif": "glyph-crc"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

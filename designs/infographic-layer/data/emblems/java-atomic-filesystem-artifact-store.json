@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "java-atomic-filesystem-artifact-store",
+  "description": "Crate on a cell, Java tab: it is the atomic file-system artifact store of the Java kernel.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "scenario.kernel.adapters.AtomicFilesystemArtifactStore",
+    "digest": "sha256:f9258d55f401c0bd938df21067fbc0d3cf085b8a208da24846a349cf788bbb4f"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#e8711a"
+      }
+    },
+    {
+      "motif": "glyph-crate",
+      "with": {
+        "light": "#fed7aa",
+        "ink": "#e8711a",
+        "dark": "#7c2d12"
+      }
+    },
+    {
+      "motif": "tab-java"
+    }
+  ]
+}

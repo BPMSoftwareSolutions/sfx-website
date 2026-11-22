@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-key",
+  "label": "Key",
+  "description": "A disc with a key on it: the operation holds or uses a credential.",
+  "params": { "color": { "default": "#fcd34d" }, "deep": { "default": "#b45309" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "ellipse", "rect": [168, 180, 24, 24], "fill": null, "stroke": { "width": 6, "color": "#ffffff", "align": "inside" }, "name": "bow" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": true, "knots": [[190, 189], [216, 189], [216, 195], [212, 195], [212, 203], [206, 203], [206, 195], [201, 195], [201, 200], [196, 200], [196, 195], [190, 195]] }] }, "fill": "#ffffff", "name": "blade" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

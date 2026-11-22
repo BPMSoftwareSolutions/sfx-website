@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-envelope",
+  "label": "Envelope",
+  "description": "A disc with a closed envelope on it: a message, a response or an envelope of meaning.",
+  "params": { "color": { "default": "#94a3b8" }, "deep": { "default": "#334155" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "roundedRect", "rect": [170, 177, 44, 30], "radii": 4, "fill": "#ffffff", "name": "envelope" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": false, "knots": [[172, 180], [192, 195], [212, 180]] }] }, "fill": null, "stroke": { "width": 3.5, "color": "@deep", "cap": "round", "join": "round" }, "name": "flap" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-authoring-altitude-10",
+  "description": "Altitude on a shield, marked Complete: it stands at authoring altitude 10, fixtures and proof.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-authoring-altitude-10",
+    "digest": "sha256:51abd7180e4485381957bb7ed0becc1850410645a7b2bd8a95a4a417460f5916"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-shield",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-altitude",
+      "with": {
+        "y": 87,
+        "orb": [
+          172,
+          77,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "motif": "mark-check"
+    }
+  ]
+}

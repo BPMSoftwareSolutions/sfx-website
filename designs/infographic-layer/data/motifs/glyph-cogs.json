@@ -1,0 +1,22 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-cogs",
+  "label": "Cogs",
+  "description": "Two interlocking gears of different sizes, the small one turning against the big: mechanics, parts that drive one another.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"star","rect":[132,62,52,52],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"sides":8,"starRatio":0.78,"cornerRadius":2,"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"small-gear"}],
+    ["shape.create",{"kind":"ellipse","rect":[150,80,16,16],"fill":"@dark","name":"small-hole"}],
+    ["shape.create",{"kind":"star","rect":[66,80,80,80],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"sides":10,"starRatio":0.8,"cornerRadius":2,"stroke":{"width":4,"color":"@dark","align":"inside"},"name":"big-gear"}],
+    ["shape.create",{"kind":"ellipse","rect":[86,100,40,40],"fill":null,"stroke":{"width":4,"color":"@dark","align":"center"},"name":"ring"}],
+    ["shape.create",{"kind":"ellipse","rect":[96,110,20,20],"fill":"@dark","name":"big-hole"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

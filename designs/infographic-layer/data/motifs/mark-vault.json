@@ -1,0 +1,15 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-vault",
+  "label": "Vault-held",
+  "description": "A disc with a vault dial on it: what the operation uses is held in the vault.",
+  "params": { "color": { "default": "#fcd34d" }, "deep": { "default": "#b45309" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "ellipse", "rect": [171, 171, 42, 42], "fill": null, "stroke": { "width": 5, "color": "#ffffff", "align": "inside" }, "name": "dial" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": false, "knots": [[192, 178], [192, 206]] }, { "closed": false, "knots": [[178, 192], [206, 192]] }] }, "fill": null, "stroke": { "width": 4.5, "color": "#ffffff", "cap": "round" }, "name": "spokes" }],
+    ["shape.create", { "kind": "ellipse", "rect": [185, 185, 14, 14], "fill": "#ffffff", "name": "hub" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

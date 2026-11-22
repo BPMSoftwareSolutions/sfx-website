@@ -1,0 +1,22 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-altitude",
+  "label": "Altitude",
+  "description": "Two snow-capped peaks with a bright marker line at the height of an altitude and an orb at its end: how high a level of authoring stands.",
+  "params": {
+    "light": { "default": "#fecdd3" }, "ink": { "default": "#e11d48" },
+    "y": { "about": "the marker's height: 166 at the first altitude, 8.8 higher for each one after" },
+    "orb": { "about": "the orb's box at the marker's end: [172, y - 10, 20, 20]" }
+  },
+  "ops": [
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": true, "knots": [[64, 172], [106, 90], [124, 116], [148, 70], [192, 172]] }] }, "fill": { "gradient": { "stops": [[0, "@ink"], [1, "@light"]], "angle": 90, "style": "linear" } }, "name": "peaks" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": true, "knots": [[148, 70], [160, 94], [152, 90], [146, 98], [140, 90], [134, 96]] }, { "closed": true, "knots": [[106, 90], [116, 108], [108, 104], [102, 110], [96, 106]] }] }, "fill": "#ffffff", "name": "snow" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.bevelEmboss", { "style": "inner", "technique": "smooth", "depth": 110, "size": 4, "soften": 2, "angle": 120, "altitude": 40 }],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 55, "distance": 4, "size": 8, "angle": 90 }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": false, "knots": [[58, "@y"], [176, "@y"]] }] }, "fill": null, "stroke": { "width": 5, "color": "#fde047", "cap": "round", "dashes": [1.4, 1.2] }, "name": "marker" }],
+    ["shape.create", { "kind": "ellipse", "rect": "@orb", "fill": "#fde047", "stroke": { "width": 3, "color": "#ffffff", "align": "inside" }, "name": "orb" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.outerGlow", { "color": "#fde047", "opacity": 70, "size": 9 }]
+  ]
+}

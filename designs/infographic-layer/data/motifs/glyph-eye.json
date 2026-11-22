@@ -1,0 +1,20 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-eye",
+  "label": "Eye",
+  "description": "A large eye: almond white, iris, dark pupil and a bright highlight: an observer that watches what happens.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[{"anchor":[66,118],"in":[96,162],"out":[96,74]},{"anchor":[190,118],"in":[160,74],"out":[160,162]}]}],"fillRule":"nonzero"},"fill":{"gradient":{"stops":[[0,"@light"],[1,"#ffffff"]],"angle":90,"style":"linear"}},"stroke":{"width":5,"color":"@dark","align":"center"},"name":"white"}],
+    ["shape.create",{"kind":"ellipse","rect":[99,92,58,58],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"inside"},"name":"iris"}],
+    ["shape.create",{"kind":"ellipse","rect":[115,108,26,26],"fill":"@dark","name":"pupil"}],
+    ["shape.create",{"kind":"ellipse","rect":[117,104,11,11],"fill":"#ffffff","name":"highlight"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

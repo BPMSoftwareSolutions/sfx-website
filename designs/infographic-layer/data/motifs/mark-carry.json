@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-carry",
+  "label": "Carry",
+  "description": "A disc with an arrow pointing on to the right: the operation carries something on, or delivers it.",
+  "params": { "color": { "default": "#22d3ee" }, "deep": { "default": "#0e7490" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.presets.place", { "preset": "Arrow Right", "rect": [171, 176, 42, 32], "fill": "#ffffff", "name": "carry" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-node-extraction-carrier-graph",
+  "description": "Graph on a cell, marked Draw out, Node.js tab: it extracts a scenario's semantic carrier graph.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.NodePlatform.Extraction.ScenarioSemanticCarrierGraph",
+    "digest": "sha256:d8468a06c1680667602211dd8f5f874cbd8b7e537971132df8c52516ca40f5f2"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#4fa83d"
+      }
+    },
+    {
+      "motif": "glyph-graph",
+      "with": {
+        "light": "#d9f99d",
+        "ink": "#4fa83d",
+        "dark": "#1a4314"
+      }
+    },
+    {
+      "motif": "mark-up"
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

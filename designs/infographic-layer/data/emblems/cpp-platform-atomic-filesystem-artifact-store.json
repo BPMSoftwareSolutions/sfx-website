@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "cpp-platform-atomic-filesystem-artifact-store",
+  "description": "Crate on a cell, C++ tab: it is the atomic file-system artifact store of the C++ kernel.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sda::platform::AtomicFilesystemArtifactStore",
+    "digest": "sha256:3211df5070e3192f309c209e3ab74222c1e1adf6bd02f7ee518c2c09d6eb7bbc"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#db2777"
+      }
+    },
+    {
+      "motif": "glyph-crate",
+      "with": {
+        "light": "#fbcfe8",
+        "ink": "#db2777",
+        "dark": "#831843"
+      }
+    },
+    {
+      "motif": "tab-cpp"
+    }
+  ]
+}

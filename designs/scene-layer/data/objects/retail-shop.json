@@ -159,7 +159,7 @@
         }
       },
       "faces": [
-        { "id": "screen", "at": [-0.25, 1.594, -0.175], "size": [1, 0.45], "joint": "display" },
+        { "id": "screen", "at": [-0.25, 1.594, -0.175], "size": [1, 0.45], "joint": "display", "density": 1100 },
         { "id": "countertop", "at": [0, 1.121, 0], "size": [2.788, 1.108], "rotate": [-1.5707963268, 0, 0] }
       ]
     },
@@ -246,7 +246,7 @@
           ] }
         }
       },
-      "faces": [{ "id": "face", "at": [0, 0.23, 0.062], "size": [0.26, 0.086] }]
+      "faces": [{ "id": "face", "at": [0, 0.23, 0.062], "size": [0.26, 0.086], "density": 1200 }]
     },
     "retail-phone": {
       "label": "Counter phone",
@@ -278,7 +278,7 @@
           ] }
         }
       },
-      "faces": [{ "id": "screen", "at": [0, 0.165, 0.063], "size": [0.143, 0.197], "rotate": [-0.09, 0, 0], "joint": "handset" }]
+      "faces": [{ "id": "screen", "at": [0, 0.165, 0.063], "size": [0.143, 0.197], "rotate": [-0.09, 0, 0], "joint": "handset", "density": 1600 }]
     }
   }
 }

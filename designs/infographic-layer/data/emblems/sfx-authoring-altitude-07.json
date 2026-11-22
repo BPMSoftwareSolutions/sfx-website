@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-authoring-altitude-07",
+  "description": "Altitude on a shield, marked Port: it stands at authoring altitude 7, execution authorities and ports.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-authoring-altitude-07",
+    "digest": "sha256:7f3021835b5dc1f7b9ef498a031d3a42969febc769a13ef24df72aaeff2990fc"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-shield",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-altitude",
+      "with": {
+        "y": 113,
+        "orb": [
+          172,
+          103,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "motif": "mark-plug"
+    }
+  ]
+}

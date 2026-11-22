@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "google-gemini-select",
+  "description": "Model on a portal, marked Complete: it is a hosted model overlay that selects.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "google/gemini-select",
+    "digest": "sha256:6cc29f2dbc6ae7880c801ddb92d1261f3f1cd1001370e7cb300acf256734e7cc"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-portal",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#d946ef"
+      }
+    },
+    {
+      "motif": "glyph-sparkle"
+    },
+    {
+      "motif": "mark-check"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-graph",
+  "label": "Graph",
+  "description": "Five nodes joined by arrowed edges that split and rejoin, flowing left to right: an execution graph.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[83.9,109],[94.1,97.5]]},{"closed":false,"knots":[[83.9,127],[94.1,138.5]]},{"closed":false,"knots":[[114.7,92.2],[128.9,105.6]]},{"closed":false,"knots":[[114.7,143.8],[128.9,130.4]]},{"closed":false,"knots":[[154,118],[162,118]]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":4,"color":"@light","cap":"round"},"name":"edges"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[98.1,93],[95.6,104.1],[87.3,96.9]]},{"closed":true,"knots":[[98.1,143],[87.3,139.1],[95.6,131.9]]},{"closed":true,"knots":[[133.3,109.8],[122.2,106.9],[129.8,98.9]]},{"closed":true,"knots":[[133.3,126.2],[129.8,137.1],[122.2,129.1]]},{"closed":true,"knots":[[168,118],[158,123.5],[158,112.5]]}],"fillRule":"nonzero"},"fill":"@light","name":"heads"}],
+    ["shape.create",{"kind":"ellipse","rect":[65,107,22,22],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"node"}],
+    ["shape.create",{"kind":"ellipse","rect":[95,73,22,22],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"node"}],
+    ["shape.create",{"kind":"ellipse","rect":[95,141,22,22],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"node"}],
+    ["shape.create",{"kind":"ellipse","rect":[131,107,22,22],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"node"}],
+    ["shape.create",{"kind":"ellipse","rect":[169,107,22,22],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"node"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

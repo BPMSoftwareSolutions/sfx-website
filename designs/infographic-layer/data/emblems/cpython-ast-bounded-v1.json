@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "cpython-ast-bounded-v1",
+  "description": "Syntax tree on an observation chip, C# tab: it parses Python source into a flat syntax tree with a bounded CPython.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "cpython-ast-bounded-v1",
+    "digest": "sha256:90b73d757259d2bf56d745eb52f2d90c19e3b1d3cc91bbe49223c26896021196"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#f59e0b"
+      }
+    },
+    {
+      "motif": "glyph-tree"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

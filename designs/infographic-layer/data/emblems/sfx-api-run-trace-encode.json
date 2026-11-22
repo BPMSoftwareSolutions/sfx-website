@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-api-run-trace-encode",
+  "description": "Squeeze on an observation chip, marked Digest, C# tab: it brotli-compresses a run trace's chunk and takes its SHA-256.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-api-run-trace-encode",
+    "digest": "sha256:734aec2ad3816debe2ae87094c7288de1df5a39c4c7e280715925617d9009e6e"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#14b8a6"
+      }
+    },
+    {
+      "motif": "glyph-squeeze"
+    },
+    {
+      "motif": "mark-hash"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

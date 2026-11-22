@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "read-dsl-authoring-fingerprint",
+  "description": "Fingerprint on a medallion, marked Read: it reads the DSL authoring's fingerprint.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "read-dsl-authoring-fingerprint",
+    "digest": "sha256:a1d94d2323471569fd448b174dbe9e7440c3f011ec0fda87d7a03ba187bcc86f"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-medallion",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-fingerprint",
+      "with": {
+        "light": "#fecdd3",
+        "ink": "#e11d48",
+        "dark": "#881337"
+      }
+    },
+    {
+      "motif": "mark-eye"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "rapidapi-yahoo-finance166",
+  "description": "Candles on a portal: it is a market data API (finance166).",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "rapidapi/yahoo-finance166",
+    "digest": "sha256:eb824737cf854cece544f5261c8fc22b782de9b51d9dac52279ea09e94e2e475"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-portal",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#22c55e"
+      }
+    },
+    {
+      "motif": "glyph-candles"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-flight-foundation-compose-csharp",
+  "description": "Blueprint on a pure chip, marked Compose, C# tab: it composes a flight plan on the C# kernel.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-flight-foundation-compose-csharp",
+    "digest": "sha256:f7f37dbe71be453eff4cac38f90077b8c90fec6f63bb6c459624930817d71d01"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#c4b5fd",
+        "glow": "#3b82f6"
+      }
+    },
+    {
+      "motif": "glyph-blueprint"
+    },
+    {
+      "motif": "mark-merge"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-identity-database-clearance-plan",
+  "description": "Shield check on an observation chip, marked For a flight, C# tab: it plans a flight's clearance.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-identity-database-clearance-plan",
+    "digest": "sha256:e42442b668e0553cf30613248481da394ad09bf47cd290b047b6684dc9b75ecd"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#6366f1"
+      }
+    },
+    {
+      "motif": "glyph-shield-check",
+      "with": {
+        "light": "#c7d2fe",
+        "ink": "#4f46e5",
+        "dark": "#312e81"
+      }
+    },
+    {
+      "motif": "mark-plane"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

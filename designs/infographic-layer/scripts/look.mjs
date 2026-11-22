@@ -23,6 +23,8 @@
  *              drop-down. The id studio opens the Learning Studio's Reveal flows with their Layout drop-downs
  *   --spatial  opens the infographic's page on its Spatial view and looks after that many milliseconds; with --trace, on that trace, and with a
  *              moment, paused there
+ *   a gallery  a recipe set's own page by its name (data/layer.json photocraft sets, emblems): opened and looked at, with how many of its pieces
+ *              are drawn
  *   --parity   draws the diagram it reads twice at rest, by the studio's renderer and by this layer, each onto a canvas in Chrome, and prints how
  *              many pixels differ (a look at the renderer, once per change to it: docs/testing.md rule 9)
  */
@@ -44,7 +46,8 @@ if (!id || !out) { console.error('usage: look.mjs <infographic-or-sheet-id> <out
 /** Where its page is served: a sheet's under sheets/, an infographic's under infographics/; a sheet's panels say their steps on this face. */
 const LAYER = loadLayer(), kind = layout ? 'flows' : Object.hasOwn(LAYER.sheets, id) ? 'sheets' : 'infographics';
 /** The page's address under the layer: the Learning Studio's (studio), a Reveal flow's in a layout (--layout), a sheet's or an infographic's. */
-const where = id === 'studio' ? 'studio' : `${kind}/${encodeURIComponent(id)}`;
+const gallery = (LAYER.layer.photocraft.sets ?? []).some((/** @type {any} */ s) => s.gallery === id);
+const where = id === 'studio' || gallery ? id : `${kind}/${encodeURIComponent(id)}`;
 const saidFace = LAYER.types[LAYER.layer.sheet.types.caption].faces[0].id;
 fs.mkdirSync(out, { recursive: true });
 
@@ -54,7 +57,7 @@ const page = await browser.page({ width, height, reducedMotion: reduced });
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 /** What the page shows now, in the view that shows: Flat's clock, step, caption, dots and camera, or the Spatial scene's clock, chapter and caption. */
 const STATE = `(() => {
-  const f = document.querySelector('[data-ig-figure]'); if (!f) return JSON.stringify({ page: document.title, figure: false });
+  const f = document.querySelector('[data-ig-figure]'); if (!f) return JSON.stringify({ page: document.title, figure: false, theme: document.documentElement.getAttribute('data-theme'), images: [...document.images].filter((i) => i.complete && i.naturalWidth).length + ' of ' + document.images.length + ' drawn' });
   const cur = f.querySelector('[data-ig-trace][aria-current]'), trace = cur ? cur.textContent : null, sp = f.querySelector('[data-ig-spatial]'), theme = document.documentElement.getAttribute('data-theme');
   const text = (el) => (el && !el.hidden ? el.textContent : null);
   if (sp && !sp.hidden) {

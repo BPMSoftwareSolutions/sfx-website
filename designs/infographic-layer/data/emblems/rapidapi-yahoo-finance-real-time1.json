@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "rapidapi-yahoo-finance-real-time1",
+  "description": "Pulse on a portal: it is a real-time market data API.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "rapidapi/yahoo-finance-real-time1",
+    "digest": "sha256:399805853916b765997f1be7d1f58f2ca4def2e5f900b3db10c14646b5e2668d"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-portal",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#22c55e"
+      }
+    },
+    {
+      "motif": "glyph-pulse"
+    }
+  ]
+}

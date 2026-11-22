@@ -1,0 +1,18 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-roots",
+  "label": "Roots",
+  "description": "A short trunk at the top with roots branching and spreading downward: an external root, what everything above grows from.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[{"anchor":[124,98],"out":[122,116]},{"anchor":[88,130],"in":[104,122],"out":[80,136]},{"anchor":[76,170],"in":[78,152]}]},{"closed":false,"knots":[{"anchor":[94,125],"out":[84,122]},{"anchor":[68,112],"in":[76,116]}]},{"closed":false,"knots":[{"anchor":[132,98],"out":[134,114]},{"anchor":[164,124],"in":[150,118],"out":[172,128]},{"anchor":[180,148],"in":[178,136]}]},{"closed":false,"knots":[{"anchor":[152,119],"out":[156,134]},{"anchor":[144,150],"in":[150,142]}]},{"closed":false,"knots":[[128,94],[128,172]]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":19,"color":"@dark","cap":"round","join":"round"},"name":"roots-outline"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[{"anchor":[124,98],"out":[122,116]},{"anchor":[88,130],"in":[104,122],"out":[80,136]},{"anchor":[76,170],"in":[78,152]}]},{"closed":false,"knots":[{"anchor":[94,125],"out":[84,122]},{"anchor":[68,112],"in":[76,116]}]},{"closed":false,"knots":[{"anchor":[132,98],"out":[134,114]},{"anchor":[164,124],"in":[150,118],"out":[172,128]},{"anchor":[180,148],"in":[178,136]}]},{"closed":false,"knots":[{"anchor":[152,119],"out":[156,134]},{"anchor":[144,150],"in":[150,142]}]},{"closed":false,"knots":[[128,94],[128,172]]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":12,"color":"@ink","cap":"round","join":"round"},"name":"roots"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[110,58],[146,58],[146,86],[152,102],[104,102],[110,86]]}],"fillRule":"nonzero"},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"inside","join":"round"},"name":"trunk"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-cycle",
+  "label": "Lifecycle",
+  "description": "Two curved arrows chasing each other in a circle round a small box: a lifecycle that creates and disposes, again and again.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[{"anchor":[80.3,92.6],"out":[87.9,76.4]},{"anchor":[122,66],"in":[104.1,66],"out":[139.9,66]},{"anchor":[163.7,92.6],"in":[156.1,76.4]}]},{"closed":false,"knots":[{"anchor":[163.7,131.4],"out":[156.1,147.6]},{"anchor":[122,158],"in":[139.9,158],"out":[104.1,158]},{"anchor":[80.3,131.4],"in":[87.9,147.6]}]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":9,"color":"@light","cap":"round"},"name":"arcs"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[174.6,87.5],[170.5,107.1],[152.8,97.6]]}],"fillRule":"nonzero"},"fill":"@light","name":"head"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[69.4,136.5],[73.5,116.9],[91.2,126.4]]}],"fillRule":"nonzero"},"fill":"@light","name":"head"}],
+    ["shape.create",{"kind":"roundedRect","rect":[104,94,36,36],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"radii":6,"stroke":{"width":4,"color":"@dark","align":"inside"},"name":"box"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[104,108],[140,108]]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":4,"color":"@dark","cap":"butt"},"name":"lid"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

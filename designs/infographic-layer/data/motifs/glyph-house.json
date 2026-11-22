@@ -1,0 +1,22 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-house",
+  "label": "House",
+  "description": "A house with a roof, walls, a door and a window: real estate.",
+  "params": {
+    "light": {"default":"#bbf7d0"},
+    "ink": {"default":"#16a34a"},
+    "dark": {"default":"#14532d"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"roundedRect","rect":[78,90,100,62],"radii":6,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[64,96],[128,50],[192,96]]}]},"fill":{"gradient":{"stops":[[0,"@dark"],[1,"@ink"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@light","cap":"round"}}],
+    ["shape.create",{"kind":"roundedRect","rect":[114,112,28,40],"radii":[14,14,0,0],"fill":"@dark"}],
+    ["shape.create",{"kind":"roundedRect","rect":[88,106,18,18],"radii":3,"fill":"@light","stroke":{"width":3,"color":"@dark","cap":"round"}}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

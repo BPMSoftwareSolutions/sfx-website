@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-cs-consumer-declarative-consumer-mechanics",
+  "description": "Cogs on a cell, C# tab: it is the declarative consumer mechanics of the C# kernel.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.Adapters.Consumer.DeclarativeConsumerMechanics",
+    "digest": "sha256:b812385f5b8910db78856173c3dbd9f96de04fcf0321d5fbcc05dba358f382af"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#9b6bd6"
+      }
+    },
+    {
+      "motif": "glyph-cogs",
+      "with": {
+        "light": "#e9d5ff",
+        "ink": "#9b6bd6",
+        "dark": "#3b1d6e"
+      }
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

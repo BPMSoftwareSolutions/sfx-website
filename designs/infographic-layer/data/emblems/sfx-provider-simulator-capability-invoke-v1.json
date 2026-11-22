@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-provider-simulator-capability-invoke-v1",
+  "description": "Bolt on an effect dashed stand-in, C#, Node.js and Python tab: it simulates a capability invocation.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-provider-simulator.capability-invocation.v1",
+    "digest": "sha256:0e6ae0e9f0f9c3535f363102450c91599d15fe24b1e056161b3a43e0201efdbf"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-standin",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#d946ef"
+      }
+    },
+    {
+      "motif": "glyph-bolt"
+    },
+    {
+      "motif": "tab-multi"
+    }
+  ]
+}

@@ -913,7 +913,9 @@
         "version",
         "commit",
         "retries",
-        "wait"
+        "wait",
+        "motifs",
+        "sets"
       ],
       "properties": {
         "version": {
@@ -935,9 +937,44 @@
           "minimum": 0,
           "maximum": 60,
           "description": "Seconds waited before each of those runs."
+        },
+        "motifs": {
+          "$ref": "#/$defs/folder",
+          "description": "The folder of motifs (contracts/motif.draft.schema.json), one file each: the pieces recipes compose by reference."
+        },
+        "sets": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["recipes", "catalog"],
+            "properties": {
+              "recipes": { "$ref": "#/$defs/folder", "description": "The folder of its recipes, one file each." },
+              "catalog": { "$ref": "#/$defs/file", "description": "The artwork catalog its pieces are retained in (contracts/artwork.draft.schema.json), one of the layer's artwork catalogs; its PNGs beside it in artwork/." },
+              "gallery": { "$ref": "#/$defs/name", "description": "Its pieces have a page of their own at this name under the layer's address, grouped by the motif each stands on first, and the review page links to it instead of listing them." }
+            }
+          },
+          "description": "The layer's recipe sets: each a folder of recipes and the catalog its pieces are retained in. A recipe's id is unique across them, as an asset's is across the catalogs."
+        },
+        "providers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["statement"],
+          "properties": {
+            "statement": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000,
+              "pattern": "^SET NOCOUNT ON; DECLARE @model bigint = \\(SELECT [^;]*\\); SELECT [^;]*;$",
+              "description": "One read-only SELECT: each provider the estate keeps (model.provider), its selected definition's digest and text, the capabilities it implements, and the visuals the estate's media store requires of it."
+            }
+          },
+          "description": "The one read scripts/providers.mjs makes of the estate database (your Azure CLI sign-in, the database .env.proof names) to say which providers have an emblem drawn from their current definition, and the context an emblem is authored from. Nothing is written, and nothing read is kept."
         }
       },
-      "description": "The PhotoCraft release the recipes are made with (scripts/art.mjs checks the CLI is it), so the same recipe makes the same bytes."
+      "description": "The PhotoCraft release the recipes are made with (scripts/art.mjs checks the CLI is it), so the same recipe makes the same bytes; the motifs they compose, and the sets they are kept in."
     }
   },
   "$defs": {

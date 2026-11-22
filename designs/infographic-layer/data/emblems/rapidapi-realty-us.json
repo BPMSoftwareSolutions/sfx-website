@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "rapidapi-realty-us",
+  "description": "House on a portal: it is a real estate listings API.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "rapidapi/realty-us",
+    "digest": "sha256:c40620faa557a31bb1270726210e03983562de16a69592b80755eb464b533e88"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-portal",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#22c55e"
+      }
+    },
+    {
+      "motif": "glyph-house"
+    }
+  ]
+}

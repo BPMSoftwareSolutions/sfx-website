@@ -1,0 +1,24 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-exchange",
+  "label": "Exchange",
+  "description": "Two thick curved arrows chasing each other round a circle: request and response.",
+  "params": {
+    "light": {"default":"#a5f3fc"}, "ink": {"default":"#0891b2"}, "dark": {"default":"#164e63"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[89.4,107.6],[91.7,101.1],[95.2,95.1],[99.7,89.7],[105.1,85.2],[111.1,81.7],[117.6,79.4],[124.5,78.2],[131.5,78.2],[138.4,79.4],[144.9,81.7],[150.9,85.2],[156.3,89.7],[160.8,95.1]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":24,"color":"@dark"},"name":"a-edge"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[166.6,128.4],[164.3,134.9],[160.8,140.9],[156.3,146.3],[150.9,150.8],[144.9,154.3],[138.4,156.6],[131.5,157.8],[124.5,157.8],[117.6,156.6],[111.1,154.3],[105.1,150.8],[99.7,146.3],[95.2,140.9]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":24,"color":"@dark"},"name":"b-edge"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[89.4,107.6],[91.7,101.1],[95.2,95.1],[99.7,89.7],[105.1,85.2],[111.1,81.7],[117.6,79.4],[124.5,78.2],[131.5,78.2],[138.4,79.4],[144.9,81.7],[150.9,85.2],[156.3,89.7],[160.8,95.1]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":14,"color":"@ink"},"name":"a"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[166.6,128.4],[164.3,134.9],[160.8,140.9],[156.3,146.3],[150.9,150.8],[144.9,154.3],[138.4,156.6],[131.5,157.8],[124.5,157.8],[117.6,156.6],[111.1,154.3],[105.1,150.8],[99.7,146.3],[95.2,140.9]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":14,"color":"@light"},"name":"b"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[164.3,101.1],[170.9,73.7],[139,88.6]]}]},"fill":"@ink","stroke":{"width":4,"color":"@dark","align":"center"},"name":"a-head"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[91.7,134.9],[85.1,162.3],[117,147.4]]}]},"fill":"@light","stroke":{"width":4,"color":"@dark","align":"center"},"name":"b-head"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

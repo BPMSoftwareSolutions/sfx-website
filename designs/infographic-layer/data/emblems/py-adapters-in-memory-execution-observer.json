@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "py-adapters-in-memory-execution-observer",
+  "description": "Eye on a cell, Python tab: it observes execution in memory, in Python.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "scenario_kernel.adapters.InMemoryExecutionObserver",
+    "digest": "sha256:98c985d3ab79ab141291139bf7685529d219d076e48e09c22ad94b2be1ef7173"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#3b82c4"
+      }
+    },
+    {
+      "motif": "glyph-eye",
+      "with": {
+        "light": "#bfdbfe",
+        "ink": "#3b82c4",
+        "dark": "#1e3a5f"
+      }
+    },
+    {
+      "motif": "tab-python"
+    }
+  ]
+}

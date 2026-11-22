@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "opentofu-cli-plan-digest",
+  "description": "Infrastructure on an observation chip, marked Digest, C# tab: it takes a saved plan's digest.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "opentofu-cli-plan-digest",
+    "digest": "sha256:0fcbed19ec50ea250406a6c14fa961f6de58b2ca789ddb554a2aad4eec528cf6"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#a855f7"
+      }
+    },
+    {
+      "motif": "glyph-infra"
+    },
+    {
+      "motif": "mark-hash"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

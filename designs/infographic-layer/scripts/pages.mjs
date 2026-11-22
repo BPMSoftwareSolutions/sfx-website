@@ -342,7 +342,11 @@ export function reviewOf(L, options = {}) {
   const types = Object.values(L.types).map((/** @type {any} */ t) => `    <li><b>${esc(t.label)}</b> <code>${esc(t.id)}</code> · ${esc(t.kind)}<span>${esc(t.meaning)}</span></li>`).join('\n');
   const looks = Object.values(L.looks).map((/** @type {any} */ l) => `    <li><b>${esc(l.label)}</b> <code>${esc(l.id)}</code>${l.over ? ` · over <code>${esc(l.over)}</code>` : ''}<span>${esc(l.about)}</span></li>`).join('\n');
   const effects = Object.entries(L.effects).map(([k, e]) => `    <li><code>${esc(k)}</code><span>${esc(/** @type {any} */ (e).about)}</span></li>`).join('\n');
-  const art = Object.entries(L.artwork).map(([k, a]) => `    <li class="ig-art"><img src="${a.catalog.startsWith('designs/scene-layer') ? '/designs/scene-layer/artwork/' : ARTWORK_PATH}${a.sha256}.png" alt="" loading="lazy"><div><b><code>${esc(k)}</code></b><span>${esc(a.description)}</span><span class="ig-entry-facts">${esc(a.producer)}${a.recipe ? ` · recipe <code>data/recipes/${esc(a.recipe)}.json</code>` : ''} · ${esc(a.catalog)} · ${esc(a.sha256.slice(0, 12))}</span></div></li>`).join('\n');
+  // A set with a gallery of its own is linked, not listed.
+  const galleries = (L.layer.photocraft?.sets ?? []).filter((/** @type {any} */ s) => s.gallery);
+  const inGallery = new Set(galleries.map((/** @type {any} */ s) => s.catalog));
+  const linked = galleries.map((/** @type {any} */ s) => `    <li><b><a href="${BASE}${s.gallery}">${esc(W.galleries[s.gallery].title)}</a></b><span>${esc(fill(W.galleryLink, { n: Object.values(L.artwork).filter((/** @type {any} */ a) => a.catalog === s.catalog).length }))}</span></li>`);
+  const art = [...linked, ...Object.entries(L.artwork).filter(([, a]) => !inGallery.has(a.catalog)).map(([k, a]) => `    <li class="ig-art"><img src="${a.catalog.startsWith('designs/scene-layer') ? '/designs/scene-layer/artwork/' : ARTWORK_PATH}${a.sha256}.png" alt="" loading="lazy"><div><b><code>${esc(k)}</code></b><span>${esc(a.description)}</span><span class="ig-entry-facts">${esc(a.producer)}${a.recipe ? ` · recipe <code>${esc(`${L.recipeSet[a.recipe]?.recipes ?? ''}/${a.recipe}.json`.replace('designs/infographic-layer/', ''))}</code>` : ''} · ${esc(a.catalog)} · ${esc(a.sha256.slice(0, 12))}</span></div></li>`)].join('\n');
   return `${head(W.title, [], theme)}
 <body class="ig-page">
 <main class="ig-main ig-review">
@@ -376,6 +380,43 @@ ${effects}
   <ul class="ig-list ig-arts">
 ${art}
   </ul>
+</main>
+</body>
+</html>
+`;
+}
+
+/**
+ * A recipe set's own page (data/layer.json photocraft sets, its gallery): every piece of its catalog, grouped by the motif each stands on first (an
+ * emblem's frame, the kind of provider it is), the largest group first, each piece with the estate object it stands for and what it is. Built when
+ * asked for from the catalog, the recipes and the motifs; nothing is written for it.
+ * @param {any} L @param {string} gallery @param {{ theme?: string }} [options]
+ */
+export function galleryOf(L, gallery, options = {}) {
+  const W = L.words, theme = options.theme ?? L.layer.themes.default, set = L.layer.photocraft.sets.find((/** @type {any} */ s) => s.gallery === gallery);
+  const G = W.galleries[gallery], pieces = Object.entries(L.artwork).filter(([, a]) => a.catalog === set.catalog);
+  /** @type {Map<string, [string, any][]>} */
+  const groups = new Map();
+  const motifs = new Set();
+  let bytes = 0;
+  for (const [id, a] of pieces) {
+    const r = L.recipes[a.recipe] ?? { ops: [] };
+    for (const op of r.ops) if (!Array.isArray(op)) motifs.add(op.motif);
+    const lead = r.ops[0] && !Array.isArray(r.ops[0]) ? r.ops[0].motif : '';
+    if (!groups.has(lead)) groups.set(lead, []);
+    /** @type {[string, any][]} */ (groups.get(lead)).push([id, a]);
+    bytes += fs.statSync(path.join(a.dir, `${a.sha256}.png`)).size;
+  }
+  const sections = [...groups].sort((x, y) => y[1].length - x[1].length || x[0].localeCompare(y[0])).map(([lead, list]) => `  <h2>${esc(fill(W.galleryGroup, { label: L.motifs[lead]?.label ?? W.galleryOther, n: list.length }))}</h2>
+  <ul class="ig-emblems">
+${list.map(([id, a]) => `    <li class="ig-emblem"><img src="${ARTWORK_PATH}${a.sha256}.png" alt="" width="128" height="128" loading="lazy"><code>${esc(L.recipes[a.recipe]?.subject?.id ?? id)}</code><span>${esc(a.description)}</span></li>`).join('\n')}
+  </ul>`).join('\n');
+  return `${head(G.title, [], theme)}
+<body class="ig-page">
+<main class="ig-main ig-review">
+${header(W, G.title, G.about, true, themes(L, `${BASE}${gallery}`, theme))}
+  <p class="ig-note">${esc(fill(W.galleryCount, { n: pieces.length, kb: Math.round(bytes / 1024).toLocaleString('en-US'), motifs: motifs.size }))}</p>
+${sections}
 </main>
 </body>
 </html>

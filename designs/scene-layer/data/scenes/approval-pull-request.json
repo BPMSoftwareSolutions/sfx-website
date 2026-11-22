@@ -1,0 +1,1499 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "approval-pull-request",
+  "title": "The engineering investigation and pull request",
+  "about": "The next morning, the incident has produced PR-318: the guarded UPDATE moved into a private helper annotated REQUIRES_NEW. The tests are green. Elena reads the diff and asks where Spring intercepts the helper call. Code is from WorkbenchService; runs are simulated.",
+  "source": {
+    "description": "## Scene 3 — The engineering investigation and pull request\n\n**Location: Software engineering workspace, following morning.**\n\nThree engineers work at adjacent desks.\n\nPriya, the application developer, has a Spring Boot project open in an IDE. Elena, the principal engineer and pull-request reviewer, examines the proposed change on an ultrawide monitor. Marcus, the SRE, studies the application logs and database telemetry on a laptop.\n\nThe room feels actively occupied. Mechanical keyboards click. Terminal lines scroll. A CI pipeline updates. Someone walks behind the desks carrying coffee. A notification quietly announces that a code review is ready.\n\nThe incident has produced a pull request intended to simplify the approval implementation.\n\nThe developer has extracted the guarded database UPDATE into a private helper annotated with `@Transactional(propagation = REQUIRES_NEW)`. The public `approve()` method remains `@Transactional(propagation = NOT_SUPPORTED)` and calls the helper through `this`.\n\nThe author believes the annotation preserves the original transaction boundary.\n\nThe standard tests are green.\n\nOn the main monitor, show a readable side-by-side source diff with the original `TransactionTemplate` implementation and the proposed helper extraction. Highlight the public method, the private helper, the transaction annotations, and the self-invocation.\n\nPriya says confidently:\n\n\"The helper starts a new transaction. The tests passed, and the code is cleaner.\"\n\nElena studies the diff, pauses, then asks:\n\n\"Where does Spring actually intercept that helper call?\"\n\nThe soundtrack drops to a low atmospheric note.\n\nThe camera moves slowly toward the code while the characters continue small natural movements.\n\nThe lesson's investigation begins here."
+  },
+  "lighting": {
+    "direction": [
+      -1.2,
+      3.1,
+      2
+    ],
+    "ambient": 0.46,
+    "diffuse": 0.52
+  },
+  "objects": [
+    "studio-floor",
+    "acoustic-wall",
+    "office-plant",
+    "wall-display",
+    "whiteboard",
+    "engineering-desk",
+    "software-engineer",
+    "reliability-engineer",
+    "walking-engineer",
+    "operator-chair",
+    "inspection-table"
+  ],
+  "views": [
+    {
+      "id": "room",
+      "tilt": 62,
+      "azimuth": -6
+    },
+    {
+      "id": "side",
+      "tilt": 60,
+      "azimuth": 40
+    },
+    {
+      "id": "diff",
+      "tilt": 56,
+      "azimuth": 24
+    },
+    {
+      "id": "screen",
+      "tilt": 52,
+      "azimuth": 6
+    }
+  ],
+  "voices": [
+    {
+      "id": "priya",
+      "natural": "kokoro-bella",
+      "basic": "basic-female"
+    },
+    {
+      "id": "elena",
+      "natural": "kokoro-aoede",
+      "basic": "basic-female"
+    },
+    {
+      "id": "marcus",
+      "natural": "kokoro-puck",
+      "basic": "basic-male"
+    }
+  ],
+  "things": [
+    {
+      "id": "floor",
+      "object": "studio-floor",
+      "at": [
+        0,
+        0.06,
+        0
+      ],
+      "scale": [
+        0.55,
+        1,
+        0.46
+      ],
+      "ground": true
+    },
+    {
+      "id": "wall-west",
+      "object": "acoustic-wall",
+      "at": [
+        -4,
+        0,
+        -4.4
+      ],
+      "ground": true,
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "CONSUMER PLATFORM",
+              "height": 0.6,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-centre",
+      "object": "acoustic-wall",
+      "at": [
+        0,
+        0,
+        -4.4
+      ],
+      "ground": true,
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "APPLICATION ENGINEERING",
+              "height": 0.6,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-east",
+      "object": "acoustic-wall",
+      "at": [
+        4,
+        0,
+        -4.4
+      ],
+      "ground": true,
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SRE",
+              "height": 0.6,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "plant-east",
+      "object": "office-plant",
+      "at": [
+        6.6,
+        0,
+        -3.5
+      ],
+      "tint": "teal"
+    },
+    {
+      "id": "plant-west",
+      "object": "office-plant",
+      "at": [
+        -6.8,
+        0,
+        2.2
+      ],
+      "tint": "teal"
+    },
+    {
+      "id": "whiteboard",
+      "object": "whiteboard",
+      "at": [
+        -5.4,
+        0,
+        -2.7
+      ],
+      "facing": 28,
+      "label": "Whiteboard",
+      "faces": {
+        "board": {
+          "ground": "white",
+          "align": "start",
+          "inset": 0.05,
+          "lines": [
+            {
+              "text": "INC-204 · what do we actually know?",
+              "height": 0.13,
+              "color": "dark",
+              "weight": 800
+            },
+            {
+              "text": "approval attempted 17:31        yes",
+              "height": 0.1,
+              "color": "dark",
+              "weight": 600
+            },
+            {
+              "text": "claim committed before the Host call?   ?",
+              "height": 0.1,
+              "color": "dark",
+              "weight": 600
+            },
+            {
+              "text": "Host completed its work?        ?",
+              "height": 0.1,
+              "color": "dark",
+              "weight": 600
+            },
+            {
+              "text": "reply lost?                     ?",
+              "height": 0.1,
+              "color": "dark",
+              "weight": 600
+            },
+            {
+              "text": "PR-318: simplify approve()",
+              "height": 0.1,
+              "color": "blue",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ci",
+      "object": "wall-display",
+      "at": [
+        4.9,
+        0,
+        -2.9
+      ],
+      "facing": -22,
+      "label": "CI pipeline",
+      "faces": {
+        "main": {
+          "ground": "dark",
+          "align": "start",
+          "inset": 0.04,
+          "font": "code",
+          "lines": [
+            {
+              "text": "CI · PR-318 · \"Extract the claim into a helper\"",
+              "height": 0.085,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "build                       queued",
+              "height": 0.075,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        },
+        "ticker": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "main ← PR-318 · author Priya · reviewer Elena",
+              "height": 0.7,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "What it shows",
+          "text": "The pipeline for PR-318: build, unit and integration tests. A green run shows what happened under its conditions only."
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "object": "inspection-table",
+      "at": [
+        0,
+        0,
+        2.7
+      ],
+      "label": "Review table",
+      "faces": {
+        "caption": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "REVIEW TABLE · INC-204",
+              "height": 0.7,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "priya-desk",
+      "object": "engineering-desk",
+      "at": [
+        -2.3,
+        0,
+        0
+      ],
+      "label": "Priya's IDE",
+      "faces": {
+        "left": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "WorkbenchService.java   PR-318",
+              "height": 0.065,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "@Transactional(propagation = NOT_SUPPORTED)",
+              "height": 0.065,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "public Interaction approve(UUID id,",
+              "height": 0.065,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "    long expectedVersion, String digest) {",
+              "height": 0.065,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "  var session = identity.recheck();",
+              "height": 0.065,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "  // … checks READY, version and digest",
+              "height": 0.065,
+              "color": "slate",
+              "weight": 400
+            },
+            {
+              "text": "  claim(id, session.principalId(),",
+              "height": 0.065,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "        expectedVersion, digest);",
+              "height": 0.065,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "  JsonNode admitted = host.call(\"admitRun\", …);",
+              "height": 0.065,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "}",
+              "height": 0.065,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "@Transactional(propagation = REQUIRES_NEW)",
+              "height": 0.065,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "private void claim(UUID id, String owner, …) {",
+              "height": 0.065,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "right": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "$ ./mvnw test",
+              "height": 0.07,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "Running ConsumerPersistenceTest",
+              "height": 0.065,
+              "color": "ice",
+              "weight": 400
+            }
+          ]
+        },
+        "laptop": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "git: pr-318-claim-helper",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "3 files changed",
+              "height": 0.13,
+              "color": "slate",
+              "weight": 400
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "priya-chair",
+      "object": "operator-chair",
+      "at": [
+        -2.3,
+        0,
+        0.85
+      ],
+      "facing": 180
+    },
+    {
+      "id": "priya",
+      "object": "software-engineer",
+      "on": "priya-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": {
+        "mix": [
+          "teal",
+          "slate",
+          0.35
+        ]
+      },
+      "label": "Priya · application developer",
+      "voice": "priya",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "Application developer. Author of PR-318, which moves the claim UPDATE into a private helper."
+        },
+        {
+          "label": "Her reasoning",
+          "text": "The helper is annotated REQUIRES_NEW, so she expects it to run in a new transaction, as the TransactionTemplate did."
+        }
+      ]
+    },
+    {
+      "id": "elena-desk",
+      "object": "engineering-desk",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "label": "Elena's review",
+      "faces": {
+        "left": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "--- WorkbenchService.java   main",
+              "height": 0.062,
+              "color": "slate",
+              "weight": 800
+            },
+            {
+              "text": " @Transactional(propagation = NOT_SUPPORTED)",
+              "height": 0.06,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": " public Interaction approve(UUID id, …) {",
+              "height": 0.06,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "   // This commits before network I/O. A crash",
+              "height": 0.06,
+              "color": "slate",
+              "weight": 400
+            },
+            {
+              "text": "   // after this point remains uncertain.",
+              "height": 0.06,
+              "color": "slate",
+              "weight": 400
+            },
+            {
+              "text": "-  transactions.executeWithoutResult(tx -> {",
+              "height": 0.06,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "-    int changed = jdbc.sql(\"UPDATE consumer_",
+              "height": 0.06,
+              "color": "slate",
+              "weight": 400
+            },
+            {
+              "text": "-      interaction SET status='SUBMITTING', …\")",
+              "height": 0.06,
+              "color": "slate",
+              "weight": 400
+            },
+            {
+              "text": "-        .params(…).update();",
+              "height": 0.06,
+              "color": "slate",
+              "weight": 400
+            },
+            {
+              "text": "-    if (changed != 1) throw conflict();",
+              "height": 0.06,
+              "color": "slate",
+              "weight": 400
+            },
+            {
+              "text": "-  });",
+              "height": 0.06,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "   JsonNode admitted = host.call(\"admitRun\", …);",
+              "height": 0.06,
+              "color": "ice",
+              "weight": 400
+            }
+          ]
+        },
+        "right": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "+++ WorkbenchService.java   PR-318",
+              "height": 0.062,
+              "color": "slate",
+              "weight": 800
+            },
+            {
+              "text": " @Transactional(propagation = NOT_SUPPORTED)",
+              "height": 0.06,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": " public Interaction approve(UUID id, …) {",
+              "height": 0.06,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "+  claim(id, session.principalId(),",
+              "height": 0.06,
+              "color": "blue",
+              "weight": 600
+            },
+            {
+              "text": "+        expectedVersion, digest);",
+              "height": 0.06,
+              "color": "blue",
+              "weight": 600
+            },
+            {
+              "text": "   JsonNode admitted = host.call(\"admitRun\", …);",
+              "height": 0.06,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": " }",
+              "height": 0.06,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "+@Transactional(propagation = REQUIRES_NEW)",
+              "height": 0.06,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "+private void claim(UUID id, String owner,",
+              "height": 0.06,
+              "color": "blue",
+              "weight": 800
+            },
+            {
+              "text": "+    long expectedVersion, String digest) {",
+              "height": 0.06,
+              "color": "blue",
+              "weight": 600
+            },
+            {
+              "text": "+  int changed = jdbc.sql(\"UPDATE …\")…update();",
+              "height": 0.06,
+              "color": "blue",
+              "weight": 400
+            },
+            {
+              "text": "+  if (changed != 1) throw conflict();",
+              "height": 0.06,
+              "color": "blue",
+              "weight": 400
+            },
+            {
+              "text": "+}",
+              "height": 0.06,
+              "color": "blue",
+              "weight": 400
+            }
+          ]
+        },
+        "laptop": {
+          "ground": "dark",
+          "align": "start",
+          "lines": [
+            {
+              "text": "Reviews",
+              "height": 0.14,
+              "color": "slate",
+              "weight": 800
+            },
+            {
+              "text": "nothing waiting",
+              "height": 0.13,
+              "color": "slate",
+              "weight": 400
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "elena-chair",
+      "object": "operator-chair",
+      "at": [
+        0,
+        0,
+        0.85
+      ],
+      "facing": 180
+    },
+    {
+      "id": "elena",
+      "object": "software-engineer",
+      "on": "elena-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": {
+        "mix": [
+          "orchid",
+          "dark",
+          0.45
+        ]
+      },
+      "label": "Elena · principal engineer",
+      "voice": "elena",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "Principal engineer and the reviewer of PR-318."
+        },
+        {
+          "label": "How she reviews",
+          "text": "Against the behavior the approval owes, not the number of lines removed."
+        }
+      ]
+    },
+    {
+      "id": "marcus-desk",
+      "object": "engineering-desk",
+      "at": [
+        2.3,
+        0,
+        0
+      ],
+      "label": "Marcus's telemetry",
+      "faces": {
+        "left": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "app logs · corr 7f3a2c91",
+              "height": 0.07,
+              "color": "slate",
+              "weight": 800
+            },
+            {
+              "text": "17:31:08.114 approve() id=7f3a2c91 v=7",
+              "height": 0.062,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "17:31:08.131 host.call admitRun key=7f3a2c91",
+              "height": 0.062,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "17:31:38.140 HostException UNCERTAIN",
+              "height": 0.062,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        },
+        "right": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "db telemetry · consumer_interaction",
+              "height": 0.07,
+              "color": "slate",
+              "weight": 800
+            },
+            {
+              "text": "row 7f3a2c91  status UNCERTAIN  v9",
+              "height": 0.062,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "disposition   UNCERTAIN",
+              "height": 0.062,
+              "color": "gold",
+              "weight": 400
+            },
+            {
+              "text": "run_id        (none)",
+              "height": 0.062,
+              "color": "slate",
+              "weight": 400
+            }
+          ]
+        },
+        "laptop": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "INC-204",
+              "height": 0.16,
+              "color": "gold",
+              "weight": 800
+            },
+            {
+              "text": "corr 7f3a2c91",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "marcus-chair",
+      "object": "operator-chair",
+      "at": [
+        2.3,
+        0,
+        0.85
+      ],
+      "facing": 180
+    },
+    {
+      "id": "marcus",
+      "object": "reliability-engineer",
+      "on": "marcus-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": {
+        "mix": [
+          "blue",
+          "slate",
+          0.45
+        ]
+      },
+      "label": "Marcus · SRE",
+      "voice": "marcus",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "SRE on INC-204. Reads the application logs and database telemetry, and keeps observed facts apart from explanations."
+        }
+      ]
+    },
+    {
+      "id": "sam",
+      "object": "walking-engineer",
+      "at": [
+        -6.6,
+        0,
+        -1.95
+      ],
+      "facing": 90,
+      "tint": {
+        "mix": [
+          "gold",
+          "slate",
+          0.45
+        ]
+      },
+      "label": "Sam · platform engineer",
+      "facts": [
+        {
+          "label": "Passing through",
+          "text": "A colleague from the platform team on the way back from the kitchen."
+        }
+      ]
+    }
+  ],
+  "arrows": {
+    "show": "flowing",
+    "route": "arc"
+  },
+  "links": [
+    {
+      "id": "review",
+      "from": "priya-desk",
+      "to": "elena-desk",
+      "label": "review requested: PR-318"
+    },
+    {
+      "id": "pipeline",
+      "from": "priya-desk",
+      "to": "ci",
+      "label": "push PR-318"
+    }
+  ],
+  "effects": [
+    {
+      "link": "review",
+      "clip": "notify-chime",
+      "gain": 0.2
+    },
+    {
+      "link": "pipeline",
+      "clip": "system-signal",
+      "gain": 0.1
+    },
+    {
+      "object": "walking-engineer",
+      "action": "walk",
+      "clip": "boot-steps",
+      "mode": "cycle",
+      "gain": 0.16
+    },
+    {
+      "object": "engineering-desk",
+      "action": "type",
+      "clip": "keyboard-taps",
+      "mode": "loop",
+      "gain": 0.06
+    },
+    {
+      "object": "acoustic-wall",
+      "action": "run",
+      "clip": "hvac-hum",
+      "mode": "loop",
+      "gain": 0.06
+    }
+  ],
+  "time": {
+    "seconds": 50,
+    "loop": false,
+    "autoplay": false
+  },
+  "tracks": [
+    {
+      "shot": [
+        "priya-desk",
+        "elena-desk",
+        "marcus-desk",
+        "ci",
+        "whiteboard",
+        "table"
+      ],
+      "view": "room",
+      "start": 0,
+      "fixed": true,
+      "seconds": 5.2,
+      "glide": 0,
+      "zoom": 0.95
+    },
+    {
+      "act": "wall-centre",
+      "action": "run",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "priya",
+      "action": "type",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "priya-desk",
+      "action": "type",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "marcus",
+      "action": "run",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "marcus-desk",
+      "action": "type",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "elena",
+      "action": "lean",
+      "start": 0,
+      "repeat": "once"
+    },
+    {
+      "go": "sam",
+      "to": [
+        6.4,
+        0,
+        -1.95
+      ],
+      "start": 0.6,
+      "speed": 0.95,
+      "action": "walk",
+      "face": 90
+    },
+    {
+      "flow": [
+        "pipeline"
+      ],
+      "start": 0.4,
+      "seconds": 1.2
+    },
+    {
+      "print": "ci",
+      "face": "main",
+      "start": 1.6,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.04,
+        "font": "code",
+        "lines": [
+          {
+            "text": "CI · PR-318 · \"Extract the claim into a helper\"",
+            "height": 0.085,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "build                       running …",
+            "height": 0.075,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "priya-desk",
+      "face": "right",
+      "start": 1.6,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "$ ./mvnw test",
+            "height": 0.07,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "Running ConsumerPersistenceTest",
+            "height": 0.065,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "Running HostGatewayTest",
+            "height": 0.065,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "Running WorkbenchControllerTest",
+            "height": 0.065,
+            "color": "ice",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "print": "ci",
+      "face": "main",
+      "start": 3.4,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.04,
+        "font": "code",
+        "lines": [
+          {
+            "text": "CI · PR-318 · \"Extract the claim into a helper\"",
+            "height": 0.085,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "build                       passed",
+            "height": 0.075,
+            "color": "ok",
+            "weight": 600
+          },
+          {
+            "text": "unit tests                  passed",
+            "height": 0.075,
+            "color": "ok",
+            "weight": 600
+          },
+          {
+            "text": "ConsumerPersistenceTest     passed",
+            "height": 0.075,
+            "color": "ok",
+            "weight": 600
+          },
+          {
+            "text": "HostGatewayTest             passed",
+            "height": 0.075,
+            "color": "ok",
+            "weight": 600
+          },
+          {
+            "text": "datasource: in-memory H2 · default pool",
+            "height": 0.07,
+            "color": "slate",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "print": "priya-desk",
+      "face": "right",
+      "start": 3.4,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "$ ./mvnw test",
+            "height": 0.07,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "ConsumerPersistenceTest      passed",
+            "height": 0.065,
+            "color": "ok",
+            "weight": 400
+          },
+          {
+            "text": "HostGatewayTest              passed",
+            "height": 0.065,
+            "color": "ok",
+            "weight": 400
+          },
+          {
+            "text": "WorkbenchControllerTest      passed",
+            "height": 0.065,
+            "color": "ok",
+            "weight": 400
+          },
+          {
+            "text": "BUILD SUCCESS",
+            "height": 0.07,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "(simulated run)",
+            "height": 0.06,
+            "color": "slate",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "review"
+      ],
+      "start": 4.4,
+      "seconds": 0.9
+    },
+    {
+      "print": "elena-desk",
+      "face": "laptop",
+      "start": 5.3,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "lines": [
+          {
+            "text": "Review requested",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "PR-318 · Priya",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "checks: all passed",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "marcus",
+        "marcus-desk"
+      ],
+      "view": "side",
+      "start": 5.2,
+      "fixed": true,
+      "seconds": 7.6,
+      "zoom": 1.15
+    },
+    {
+      "say": "From the incident: the approval reached the service at five thirty-one, and the call went out. The row reads uncertain. Nothing shows a reply.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 5.6,
+      "seconds": 7.2
+    },
+    {
+      "act": "elena",
+      "action": "glance",
+      "start": 12.6,
+      "repeat": "once"
+    },
+    {
+      "shot": [
+        "elena",
+        "elena-desk",
+        "priya",
+        "priya-desk"
+      ],
+      "view": "diff",
+      "start": 12.8,
+      "fixed": true,
+      "seconds": 9.6,
+      "zoom": 1.1
+    },
+    {
+      "say": "PR three-eighteen. You moved the claim into a helper?",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 13,
+      "seconds": 3.4
+    },
+    {
+      "act": "priya",
+      "action": "glance",
+      "start": 16.2,
+      "repeat": "once"
+    },
+    {
+      "say": "The helper starts a new transaction. The tests passed, and the code is cleaner.",
+      "by": "Priya · application developer",
+      "who": "priya",
+      "start": 16.6,
+      "seconds": 5.2
+    },
+    {
+      "act": "priya",
+      "action": "type",
+      "start": 21.9,
+      "repeat": "loop"
+    },
+    {
+      "shot": [
+        "elena-desk"
+      ],
+      "view": "screen",
+      "start": 22.4,
+      "fixed": true,
+      "seconds": 7,
+      "glide": 1.6,
+      "zoom": 1.55
+    },
+    {
+      "act": "elena",
+      "action": "lean",
+      "start": 22.6,
+      "repeat": "once"
+    },
+    {
+      "print": "elena-desk",
+      "face": "right",
+      "start": 24,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "+++ WorkbenchService.java   PR-318",
+            "height": 0.062,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": " @Transactional(propagation = NOT_SUPPORTED)",
+            "height": 0.06,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": " public Interaction approve(UUID id, …) {",
+            "height": 0.06,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "+  claim(id, session.principalId(),   ◀ this.",
+            "height": 0.06,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "+        expectedVersion, digest);",
+            "height": 0.06,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "   JsonNode admitted = host.call(\"admitRun\", …);",
+            "height": 0.06,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": " }",
+            "height": 0.06,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "+@Transactional(propagation = REQUIRES_NEW)",
+            "height": 0.06,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "+private void claim(UUID id, String owner,",
+            "height": 0.06,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "+    long expectedVersion, String digest) {",
+            "height": 0.06,
+            "color": "blue",
+            "weight": 600
+          },
+          {
+            "text": "+  int changed = jdbc.sql(\"UPDATE …\")…update();",
+            "height": 0.06,
+            "color": "blue",
+            "weight": 400
+          },
+          {
+            "text": "+  if (changed != 1) throw conflict();",
+            "height": 0.06,
+            "color": "blue",
+            "weight": 400
+          },
+          {
+            "text": "+}",
+            "height": 0.06,
+            "color": "blue",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "act": "elena",
+      "action": "think",
+      "start": 25.6,
+      "repeat": "once"
+    },
+    {
+      "say": "Where does Spring actually intercept that helper call?",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 27.2,
+      "seconds": 3.6
+    },
+    {
+      "act": "priya",
+      "action": "think",
+      "start": 31,
+      "repeat": "once"
+    },
+    {
+      "act": "marcus",
+      "action": "read",
+      "start": 31.4,
+      "repeat": "once"
+    },
+    {
+      "shot": [
+        "elena-desk"
+      ],
+      "view": "screen",
+      "start": 31,
+      "fixed": true,
+      "seconds": 19,
+      "glide": 9,
+      "zoom": 2.4,
+      "orbit": 0.8
+    },
+    {
+      "print": "whiteboard",
+      "face": "board",
+      "start": 33,
+      "show": {
+        "ground": "white",
+        "align": "start",
+        "inset": 0.05,
+        "lines": [
+          {
+            "text": "INC-204 · what do we actually know?",
+            "height": 0.13,
+            "color": "dark",
+            "weight": 800
+          },
+          {
+            "text": "approval attempted 17:31        yes",
+            "height": 0.1,
+            "color": "dark",
+            "weight": 600
+          },
+          {
+            "text": "claim committed before the Host call?   ?",
+            "height": 0.1,
+            "color": "dark",
+            "weight": 600
+          },
+          {
+            "text": "Host completed its work?        ?",
+            "height": 0.1,
+            "color": "dark",
+            "weight": 600
+          },
+          {
+            "text": "reply lost?                     ?",
+            "height": 0.1,
+            "color": "dark",
+            "weight": 600
+          },
+          {
+            "text": "Where does Spring intercept claim()?",
+            "height": 0.11,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    }
+  ],
+  "chapters": [
+    {
+      "id": "morning",
+      "title": "The following morning: three engineers, one incident",
+      "start": 0
+    },
+    {
+      "id": "pull-request",
+      "title": "PR-318: the claim moves into a private helper",
+      "start": 12.8
+    },
+    {
+      "id": "question",
+      "title": "Where does Spring intercept that call?",
+      "start": 22.4
+    }
+  ],
+  "series": [
+    {
+      "id": "checks",
+      "label": "CI checks passed",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          3.4,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "boundary",
+      "label": "Checks that read the claim on a separate connection",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "readout": {
+    "title": "PR-318 · simulated",
+    "series": [
+      "checks",
+      "boundary"
+    ]
+  },
+  "camera": {
+    "view": "room",
+    "frame": [
+      "priya-desk",
+      "elena-desk",
+      "marcus-desk",
+      "ci",
+      "whiteboard",
+      "table"
+    ]
+  }
+}

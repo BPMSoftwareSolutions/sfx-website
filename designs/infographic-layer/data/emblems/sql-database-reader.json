@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sql-database-reader",
+  "description": "Database on a medallion, marked Find: it is the SQL database reader capability.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sql-database-reader",
+    "digest": "sha256:3ff89846d85215b1353caad4fb0f3d5ce2e90321a04daec57d6abe52e2b5b645"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-medallion",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#3b82f6"
+      }
+    },
+    {
+      "motif": "glyph-cylinder"
+    },
+    {
+      "motif": "mark-search"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "tab-multi",
+  "label": "C#, Node.js and Python",
+  "description": "A slate tab with a violet, a green and a blue dot: the provider is admitted on three runtimes, C#, Node.js and Python.",
+  "ops": [
+    ["shape.create", { "kind": "roundedRect", "rect": [32, 204, 52, 22], "radii": 11, "fill": "#334155", "stroke": { "width": 3, "color": "#0a1020", "align": "outside" }, "name": "tab" }],
+    ["shape.create", { "kind": "ellipse", "rect": [39, 210, 10, 10], "fill": "#b48ae6", "name": "csharp" }],
+    ["shape.create", { "kind": "ellipse", "rect": [53, 210, 10, 10], "fill": "#6cc24a", "name": "node" }],
+    ["shape.create", { "kind": "ellipse", "rect": [67, 210, 10, 10], "fill": "#5ea8e8", "name": "python" }],
+    ["layer.mergeDown", {}], ["layer.mergeDown", {}], ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 45, "distance": 2, "size": 4, "angle": 90 }]
+  ]
+}

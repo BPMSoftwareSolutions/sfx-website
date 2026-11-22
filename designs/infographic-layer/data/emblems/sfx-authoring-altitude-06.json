@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-authoring-altitude-06",
+  "description": "Altitude on a shield, marked Syntax tree: it stands at authoring altitude 6, transformation syntax tree.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-authoring-altitude-06",
+    "digest": "sha256:08658210a09ff79b0453b77b85226f66936ac326103bf3a8147ad0dba78c395d"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-shield",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-altitude",
+      "with": {
+        "y": 122,
+        "orb": [
+          172,
+          112,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "motif": "mark-tree"
+    }
+  ]
+}

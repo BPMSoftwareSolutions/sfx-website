@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-shield",
+  "label": "Admit",
+  "description": "A disc with a small shield on it: the operation admits, clears or guards.",
+  "params": { "color": { "default": "#34d399" }, "deep": { "default": "#047857" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": true, "knots": [{ "anchor": [192, 170], "in": [192, 170], "out": [200, 175] }, { "anchor": [210, 176], "in": [205, 176], "out": [210, 176] }, { "anchor": [210, 192], "in": [210, 192], "out": [210, 204] }, { "anchor": [192, 214], "in": [204, 210], "out": [180, 210] }, { "anchor": [174, 192], "in": [174, 204], "out": [174, 192] }, { "anchor": [174, 176], "in": [174, 176], "out": [179, 176] }] }] }, "fill": "#ffffff", "name": "shield" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

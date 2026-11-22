@@ -1,0 +1,22 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-hash",
+  "label": "Hash",
+  "description": "A bold hash sign of four thick strokes, slightly slanted: a hash digest.",
+  "params": {
+    "light": {"default":"#fde68a"},
+    "ink": {"default":"#d97706"},
+    "dark": {"default":"#78350f"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[103.6,57.2],[91.6,151.2],[104.4,152.8],[116.4,58.8]]}]},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[143.6,57.2],[131.6,151.2],[144.4,152.8],[156.4,58.8]]}]},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"roundedRect","rect":[68,88,120,13],"radii":6,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"roundedRect","rect":[68,118,120,13],"radii":6,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

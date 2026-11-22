@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-identity-database-upsert-flight-plan",
+  "description": "Flight plan on an effect chip, marked Write, C# tab: it upserts a flight plan.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-identity-database-upsert-flight-plan",
+    "digest": "sha256:6847cde8913fc8a954d50401ed3ebc19b62f53225cf65fec38cd570cc9e4ca85"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#6366f1"
+      }
+    },
+    {
+      "motif": "glyph-plane"
+    },
+    {
+      "motif": "mark-pen"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

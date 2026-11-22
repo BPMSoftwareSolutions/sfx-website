@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "http-exchange",
+  "description": "Exchange on a medallion: it is a declared HTTP exchange.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "http-exchange",
+    "digest": "sha256:e5a018ee6a15a7cf1aad2ffbbef32dbe96ce706e3e91a9540ae1831175d51183"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-medallion",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#06b6d4"
+      }
+    },
+    {
+      "motif": "glyph-exchange"
+    }
+  ]
+}

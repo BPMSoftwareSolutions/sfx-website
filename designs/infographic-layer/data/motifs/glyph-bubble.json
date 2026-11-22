@@ -1,0 +1,22 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-bubble",
+  "label": "Bubble",
+  "description": "A speech bubble with three dots inside: asking.",
+  "params": {
+    "light": {"default":"#f5d0fe"}, "ink": {"default":"#c026d3"}, "dark": {"default":"#701a75"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[92,138],[84,172],[124,146]]}]},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"outside"},"name":"tail"}],
+    ["shape.create",{"kind":"roundedRect","rect":[68,62,120,86],"radii":26,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"outside"},"name":"bubble"}],
+    ["shape.create",{"kind":"ellipse","rect":[89.5,96.5,17,17],"fill":"@dark","name":"dot"}],
+    ["shape.create",{"kind":"ellipse","rect":[119.5,96.5,17,17],"fill":"@dark","name":"dot"}],
+    ["shape.create",{"kind":"ellipse","rect":[149.5,96.5,17,17],"fill":"@dark","name":"dot"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

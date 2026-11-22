@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "opentofu-cli-plan-vault-google",
+  "description": "Infrastructure on an effect chip, marked Vault-held and Plan, C# tab: it plans infrastructure with a vault-held cloud credential.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "opentofu-cli-plan-vault-google",
+    "digest": "sha256:a1d25aa242cd00ef4bae9fc768439f892e1404071838b082df9ff013268a0c74"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#a855f7"
+      }
+    },
+    {
+      "motif": "glyph-infra"
+    },
+    {
+      "motif": "mark-vault"
+    },
+    {
+      "motif": "at-top"
+    },
+    {
+      "motif": "mark-grid"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-crown",
+  "label": "Crown",
+  "description": "A crown with three points, a gem set on the tip of each and studs along its band: authority.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[80,132],[76,82],[102,108],[128,72],[154,108],[180,82],[176,132]]}],"fillRule":"nonzero"},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"inside","join":"round"},"name":"crown"}],
+    ["shape.create",{"kind":"roundedRect","rect":[76,128,104,22],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"radii":6,"stroke":{"width":4,"color":"@dark","align":"inside"},"name":"band"}],
+    ["shape.create",{"kind":"ellipse","rect":[67,71,18,18],"fill":"@dark","stroke":{"width":3,"color":"#ffffff","align":"inside"},"name":"gem"}],
+    ["shape.create",{"kind":"ellipse","rect":[119,59,18,18],"fill":"@dark","stroke":{"width":3,"color":"#ffffff","align":"inside"},"name":"gem"}],
+    ["shape.create",{"kind":"ellipse","rect":[171,71,18,18],"fill":"@dark","stroke":{"width":3,"color":"#ffffff","align":"inside"},"name":"gem"}],
+    ["shape.create",{"kind":"ellipse","rect":[95,134,10,10],"fill":"@dark","name":"stud"}],
+    ["shape.create",{"kind":"ellipse","rect":[123,134,10,10],"fill":"@dark","name":"stud"}],
+    ["shape.create",{"kind":"ellipse","rect":[151,134,10,10],"fill":"@dark","name":"stud"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

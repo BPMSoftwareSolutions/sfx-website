@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "google-gemini-summary",
+  "description": "Model on a portal, marked List: it is a hosted model overlay that summarizes.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "google/gemini-summary",
+    "digest": "sha256:bde3ffa5e47367615ab0979b9a0cc29d9e2931005363641e7d6706bc8c648e75"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-portal",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#d946ef"
+      }
+    },
+    {
+      "motif": "glyph-sparkle"
+    },
+    {
+      "motif": "mark-list"
+    }
+  ]
+}

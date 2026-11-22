@@ -20,7 +20,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DESIGN, ROOT, BASE, ARTWORK_PATH, loadLayer, problems, themeOf } from './layer.mjs';
-import { pageOf, sheetPageOf, flowPageOf, studioOf, refusedOf, reviewOf, stillOf, sheetStillOf, todayOf } from './pages.mjs';
+import { pageOf, sheetPageOf, flowPageOf, studioOf, refusedOf, reviewOf, galleryOf, stillOf, sheetStillOf, todayOf } from './pages.mjs';
 import { sheetProblems } from './sheet.mjs';
 import { withLayouts } from './layouts.mjs';
 
@@ -115,6 +115,11 @@ async function answer(req, res) {
     const found = y.kind === 'sheet' ? sheetProblems(L, y.id) : problems(L, y.id);
     if (found.length) return send(res, 422, HTML, refusedOf(L, y.id, found, undefined, theme), remember);
     return send(res, 200, HTML, flowPageOf(L, diagram, y.layout, { trace: url.searchParams.get('trace') ?? undefined, theme, embed: url.searchParams.has('embed') }), remember);
+  }
+  // A recipe set's own page (data/layer.json photocraft sets, its gallery): every piece of its catalog, built when asked for.
+  if (/^[a-z][a-z0-9-]*$/.test(p.slice(BASE.length)) && p.startsWith(BASE)) {
+    const L = loadLayer(), gallery = p.slice(BASE.length);
+    if ((L.layer.photocraft.sets ?? []).some((/** @type {any} */ s) => s.gallery === gallery)) { const { theme, remember } = themeFor(L, url, req); return send(res, 200, HTML, galleryOf(L, gallery, { theme }), remember); }
   }
   // Retained artwork, by digest, from this layer's catalog and the scene layer's: only an asset a catalog lists, only bytes that are what it says.
   for (const [prefix, ext] of [[ARTWORK_PATH, '.png'], ['/designs/scene-layer/artwork/', '.png'], ['/designs/scene-layer/sound/', '.wav']]) {

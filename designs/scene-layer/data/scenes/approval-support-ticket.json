@@ -1,0 +1,1204 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "approval-support-ticket",
+  "title": "The support ticket",
+  "about": "In the enterprise support center, Ren takes Avery's call, opens INC-204 while she talks, and escalates it to application engineering and an SRE without promising an outcome. Times and records are simulated.",
+  "source": {
+    "description": "## Scene 2 — The support ticket\n\n**Location: Enterprise support operations center.**\n\nTransition from Avery's phone to Ren, the support liaison, answering at a workstation in a busy but controlled operations room.\n\nRen has two monitors. One shows the support console; the other shows application status, recent deployment activity, and an incident timeline.\n\nA realistic support ticket opens.\n\n**INC-204 — Settlement correction approval status uncertain**\n\nThe ticket contains the customer report, affected retail operation, timestamps, attempted actions, business impact, responsible teams, associated change request, and known evidence.\n\nRen enters Avery's report while speaking with her. The microphone indicator pulses. Ticket activity appears as real interface updates rather than decorative text.\n\nA timeline shows a corrective change waiting for approval. The approval request was submitted, but its response was not observed.\n\nThe engineering team can find evidence that the request reached the system. What is not yet established is whether the local claim was committed before the remote Host call, whether the Host completed its work, and whether the caller simply lost the reply.\n\nRen escalates the ticket to the application engineering team and an SRE.\n\nThe support case remains open.\n\nRen explains:\n\n\"We know the approval was attempted. That doesn't tell us what committed or what the Host actually did.\"\n\nUse a measured, reassuring support voice. Ren remains calm, specific, and careful not to promise an outcome without evidence.\n\nThe camera follows the escalation as the ticket's correlation identity appears on a shared engineering incident board."
+  },
+  "lighting": {
+    "direction": [
+      1.6,
+      3.2,
+      1.2
+    ],
+    "ambient": 0.5,
+    "diffuse": 0.5
+  },
+  "objects": [
+    "studio-floor",
+    "acoustic-wall",
+    "glass-partition",
+    "office-plant",
+    "wall-display",
+    "support-desk",
+    "support-agent",
+    "operator-chair"
+  ],
+  "views": [
+    {
+      "id": "room",
+      "tilt": 64,
+      "azimuth": -8
+    },
+    {
+      "id": "desk",
+      "tilt": 62,
+      "azimuth": -22
+    },
+    {
+      "id": "screen",
+      "tilt": 44,
+      "azimuth": 14
+    },
+    {
+      "id": "board",
+      "tilt": 70,
+      "azimuth": 4
+    }
+  ],
+  "voices": [
+    {
+      "id": "ren",
+      "natural": "kokoro-michael",
+      "basic": "basic-male"
+    },
+    {
+      "id": "avery",
+      "natural": "kokoro-sarah",
+      "basic": "basic-female"
+    }
+  ],
+  "things": [
+    {
+      "id": "floor",
+      "object": "studio-floor",
+      "at": [
+        0,
+        0.06,
+        0
+      ],
+      "scale": [
+        0.5,
+        1,
+        0.42
+      ],
+      "ground": true
+    },
+    {
+      "id": "wall-west",
+      "object": "acoustic-wall",
+      "at": [
+        -4,
+        0,
+        -4.3
+      ],
+      "ground": true,
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "RETAIL SUPPORT",
+              "height": 0.6,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-centre",
+      "object": "acoustic-wall",
+      "at": [
+        0,
+        0,
+        -4.3
+      ],
+      "ground": true,
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SUPPORT OPERATIONS",
+              "height": 0.6,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-east",
+      "object": "acoustic-wall",
+      "at": [
+        4,
+        0,
+        -4.3
+      ],
+      "ground": true,
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "ESCALATIONS",
+              "height": 0.6,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "glass-north",
+      "object": "glass-partition",
+      "at": [
+        6.3,
+        0,
+        -2.2
+      ],
+      "facing": -90,
+      "ground": true,
+      "faces": {
+        "band": {
+          "ground": "white",
+          "lines": [
+            {
+              "text": "SUPPORT OPERATIONS · QUIET ZONE",
+              "height": 0.7,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "glass-south",
+      "object": "glass-partition",
+      "at": [
+        6.3,
+        0,
+        0.3
+      ],
+      "facing": -90,
+      "ground": true
+    },
+    {
+      "id": "plant-west",
+      "object": "office-plant",
+      "at": [
+        -6.1,
+        0,
+        -3.4
+      ],
+      "tint": "teal"
+    },
+    {
+      "id": "plant-east",
+      "object": "office-plant",
+      "at": [
+        5.4,
+        0,
+        -3.4
+      ],
+      "tint": "teal"
+    },
+    {
+      "id": "plant-front",
+      "object": "office-plant",
+      "at": [
+        -6.1,
+        0,
+        2.6
+      ],
+      "tint": "teal"
+    },
+    {
+      "id": "board",
+      "object": "wall-display",
+      "at": [
+        -1.8,
+        0,
+        -3.3
+      ],
+      "label": "Engineering incident board",
+      "faces": {
+        "main": {
+          "ground": "dark",
+          "align": "start",
+          "inset": 0.04,
+          "lines": [
+            {
+              "text": "ENGINEERING INCIDENT BOARD",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "no open escalations",
+              "height": 0.08,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        },
+        "ticker": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "shared by support, application engineering and SRE",
+              "height": 0.7,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "What it shows",
+          "text": "Escalated incidents with their correlation identity, shared by support, application engineering and SRE."
+        }
+      ]
+    },
+    {
+      "id": "status-board",
+      "object": "wall-display",
+      "at": [
+        1.8,
+        0,
+        -3.3
+      ],
+      "label": "Operations status",
+      "faces": {
+        "main": {
+          "ground": "dark",
+          "align": "start",
+          "inset": 0.04,
+          "lines": [
+            {
+              "text": "OPERATIONS STATUS",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "settlement service · responding",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "last deployment · settlement service · yesterday 16:05",
+              "height": 0.07,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "CHG-1182 settlement correction · approval UNCERTAIN",
+              "height": 0.08,
+              "color": "gold",
+              "weight": 800
+            },
+            {
+              "text": "approval attempted 17:31 · Host outcome not confirmed",
+              "height": 0.07,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        },
+        "ticker": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "simulated operations data",
+              "height": 0.7,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ren-desk",
+      "object": "support-desk",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "label": "Ren's workstation",
+      "faces": {
+        "console": {
+          "ground": "dark",
+          "align": "start",
+          "inset": 0.02,
+          "lines": [
+            {
+              "text": "SUPPORT CONSOLE",
+              "height": 0.12,
+              "color": "slate",
+              "weight": 800
+            },
+            {
+              "text": "incoming call · Store 0417 · 17:44",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        },
+        "status": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "APPLICATION STATUS",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 800
+            },
+            {
+              "text": "settlement service   responding",
+              "height": 0.09,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "recent deployments   settlement 2.14 · yesterday",
+              "height": 0.09,
+              "color": "ice",
+              "weight": 400
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Two monitors",
+          "text": "Left: the support console with the ticket. Right: application status, recent deployments and the change's timeline."
+        }
+      ]
+    },
+    {
+      "id": "ren-chair",
+      "object": "operator-chair",
+      "at": [
+        0,
+        0,
+        0.85
+      ],
+      "facing": 180
+    },
+    {
+      "id": "ren",
+      "object": "support-agent",
+      "on": "ren-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": {
+        "mix": [
+          "blue",
+          "slate",
+          0.5
+        ]
+      },
+      "label": "Ren · support liaison",
+      "voice": "ren",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "Support liaison for retail customers. Owns INC-204 until the customer's outcome is established."
+        },
+        {
+          "label": "Promise",
+          "text": "Calm, specific, and no promise of an outcome without evidence."
+        }
+      ]
+    },
+    {
+      "id": "west-desk",
+      "object": "support-desk",
+      "at": [
+        -3.2,
+        0,
+        0.4
+      ],
+      "faces": {
+        "console": {
+          "ground": "dark",
+          "align": "start",
+          "lines": [
+            {
+              "text": "INC-198 · password reset · solved",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        },
+        "status": {
+          "ground": "dark",
+          "align": "start",
+          "lines": [
+            {
+              "text": "queue · 6 waiting · 2 min",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "west-chair",
+      "object": "operator-chair",
+      "at": [
+        -3.2,
+        0,
+        1.25
+      ],
+      "facing": 180
+    },
+    {
+      "id": "west-agent",
+      "object": "support-agent",
+      "on": "west-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": "teal",
+      "label": "Support specialist"
+    },
+    {
+      "id": "east-desk",
+      "object": "support-desk",
+      "at": [
+        3.2,
+        0,
+        0.4
+      ],
+      "faces": {
+        "console": {
+          "ground": "dark",
+          "align": "start",
+          "lines": [
+            {
+              "text": "INC-201 · receipt reprint · in progress",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        },
+        "status": {
+          "ground": "dark",
+          "align": "start",
+          "lines": [
+            {
+              "text": "call 03:12 · store 0388",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "east-chair",
+      "object": "operator-chair",
+      "at": [
+        3.2,
+        0,
+        1.25
+      ],
+      "facing": 180
+    },
+    {
+      "id": "east-agent",
+      "object": "support-agent",
+      "on": "east-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": "gold",
+      "label": "Support specialist"
+    }
+  ],
+  "arrows": {
+    "show": "flowing",
+    "route": "arc"
+  },
+  "links": [
+    {
+      "id": "escalate",
+      "from": "ren-desk",
+      "to": "board",
+      "label": "INC-204 escalated · correlation 7f3a2c91"
+    },
+    {
+      "id": "status-link",
+      "from": "status-board",
+      "to": "ren-desk",
+      "label": "CHG-1182 timeline"
+    }
+  ],
+  "effects": [
+    {
+      "link": "escalate",
+      "clip": "system-confirm",
+      "gain": 0.16
+    },
+    {
+      "link": "status-link",
+      "clip": "system-signal",
+      "gain": 0.1
+    },
+    {
+      "object": "support-desk",
+      "action": "ring",
+      "clip": "phone-ring",
+      "mode": "cycle",
+      "gain": 0.1
+    },
+    {
+      "object": "support-desk",
+      "action": "type",
+      "clip": "keyboard-taps",
+      "mode": "loop",
+      "gain": 0.06
+    },
+    {
+      "object": "acoustic-wall",
+      "action": "run",
+      "clip": "hvac-hum",
+      "mode": "loop",
+      "gain": 0.07
+    }
+  ],
+  "time": {
+    "seconds": 58,
+    "loop": false,
+    "autoplay": false
+  },
+  "tracks": [
+    {
+      "shot": [
+        "board",
+        "status-board",
+        "ren-desk",
+        "west-desk",
+        "east-desk",
+        "ren"
+      ],
+      "view": "room",
+      "start": 0,
+      "fixed": true,
+      "seconds": 3,
+      "glide": 0,
+      "zoom": 0.95
+    },
+    {
+      "act": "west-agent",
+      "action": "type",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "west-desk",
+      "action": "type",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "east-agent",
+      "action": "listen",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "east-desk",
+      "action": "ring",
+      "start": 0.6,
+      "repeat": "loop"
+    },
+    {
+      "act": "wall-centre",
+      "action": "run",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "ren",
+      "action": "listen",
+      "start": 0.4,
+      "repeat": "loop"
+    },
+    {
+      "act": "east-desk",
+      "action": "type",
+      "start": 4,
+      "repeat": "loop"
+    },
+    {
+      "shot": [
+        "ren",
+        "ren-desk"
+      ],
+      "view": "desk",
+      "start": 3,
+      "fixed": true,
+      "seconds": 13,
+      "zoom": 1.1
+    },
+    {
+      "say": "It says the request timed out, and the correction status couldn't be confirmed. I have a customer waiting on this reconciliation.",
+      "by": "Avery · on the phone",
+      "voice": "avery",
+      "start": 3.2,
+      "seconds": 7.2
+    },
+    {
+      "print": "ren-desk",
+      "face": "console",
+      "start": 6,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.02,
+        "lines": [
+          {
+            "text": "INC-204 · NEW",
+            "height": 0.12,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "Settlement correction approval status uncertain",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "Customer  Avery, store manager · Store 0417",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "ren-desk",
+      "action": "type",
+      "start": 6,
+      "repeat": "loop"
+    },
+    {
+      "say": "Understood. I'm opening a ticket now with your store, the time, and exactly what you saw.",
+      "by": "Ren · support liaison",
+      "who": "ren",
+      "start": 10.8,
+      "seconds": 5.2
+    },
+    {
+      "act": "ren",
+      "action": "type",
+      "start": 16.1,
+      "repeat": "loop"
+    },
+    {
+      "print": "ren-desk",
+      "face": "console",
+      "start": 14,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.02,
+        "lines": [
+          {
+            "text": "INC-204 · NEW",
+            "height": 0.1,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "Settlement correction approval status uncertain",
+            "height": 0.085,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "Customer   Avery, store manager · Store 0417",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "Operation  end-of-day card settlement reconciliation",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "Reported   17:44 · lookup timed out at 17:42",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "Tried      refresh, then lookup again: timed out",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "ren-desk"
+      ],
+      "view": "screen",
+      "start": 16,
+      "fixed": true,
+      "seconds": 11,
+      "glide": 1.2,
+      "zoom": 1.45
+    },
+    {
+      "say": "Is the correction approved or not?",
+      "by": "Avery · on the phone",
+      "voice": "avery",
+      "start": 16.6,
+      "seconds": 2.4
+    },
+    {
+      "flow": [
+        "status-link"
+      ],
+      "start": 17.6,
+      "seconds": 1.2
+    },
+    {
+      "print": "ren-desk",
+      "face": "status",
+      "start": 18.8,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "CHG-1182 · settlement correction",
+            "height": 0.085,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "17:31:08  approval request submitted",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "17:31:08  request reached the service",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "17:31:38  response: not observed",
+            "height": 0.08,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "17:42     store 0417 lookup timed out",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "status    UNCERTAIN · disposition UNCERTAIN",
+            "height": 0.08,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "The change shows the approval was submitted at five thirty-one. Its response was never observed. I can't tell you yet whether it went through.",
+      "by": "Ren · support liaison",
+      "who": "ren",
+      "start": 19.4,
+      "seconds": 7.6
+    },
+    {
+      "print": "ren-desk",
+      "face": "console",
+      "start": 24,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.02,
+        "lines": [
+          {
+            "text": "INC-204 · OPEN · priority high",
+            "height": 0.09,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "Settlement correction approval status uncertain",
+            "height": 0.075,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "Customer  Avery · Store 0417 · end-of-day settlement",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "Reported  17:44 · lookup timed out 17:42 · retried once",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "Impact    customer reconciliation blocked before close",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "Change    CHG-1182 settlement correction · approval",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "Teams     application engineering · SRE",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "Known     approval attempted · request reached the service",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "Unknown   commit before the Host call? Host done? reply lost?",
+            "height": 0.062,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "ren",
+        "ren-desk"
+      ],
+      "view": "desk",
+      "start": 27,
+      "fixed": true,
+      "seconds": 13,
+      "zoom": 1.15
+    },
+    {
+      "act": "ren",
+      "action": "point",
+      "start": 27.2,
+      "repeat": "once"
+    },
+    {
+      "say": "We know the approval was attempted. That doesn't tell us what committed or what the Host actually did.",
+      "by": "Ren · support liaison",
+      "who": "ren",
+      "start": 27.4,
+      "seconds": 5.8
+    },
+    {
+      "say": "I'm escalating this to application engineering and an SRE now. Your case stays open until we can show you the result.",
+      "by": "Ren · support liaison",
+      "who": "ren",
+      "start": 33.6,
+      "seconds": 6.6
+    },
+    {
+      "act": "ren",
+      "action": "type",
+      "start": 40.3,
+      "repeat": "loop"
+    },
+    {
+      "flow": [
+        "escalate"
+      ],
+      "start": 36.4,
+      "seconds": 1.6
+    },
+    {
+      "act": "board",
+      "action": "run",
+      "start": 38.1,
+      "repeat": "once"
+    },
+    {
+      "print": "board",
+      "face": "main",
+      "start": 38,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.04,
+        "lines": [
+          {
+            "text": "ENGINEERING INCIDENT BOARD",
+            "height": 0.08,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "INC-204 · correlation 7f3a2c91",
+            "height": 0.12,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "Settlement correction approval status uncertain",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "Assigned  application engineering · SRE",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "Known  approval attempted 17:31:08 · reached the service",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "Not established  claim committed before the Host call?",
+            "height": 0.07,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "Host completed its work?   the reply simply lost?",
+            "height": 0.07,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "Customer waiting · Store 0417 · ticket OPEN",
+            "height": 0.07,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "board",
+      "face": "ticker",
+      "start": 38,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "17:47 INC-204 escalated by support · status OPEN · no outcome promised",
+            "height": 0.7,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "ren-desk",
+      "face": "console",
+      "start": 38,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.02,
+        "lines": [
+          {
+            "text": "INC-204 · OPEN · ESCALATED",
+            "height": 0.1,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "→ application engineering · → SRE",
+            "height": 0.085,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "correlation 7f3a2c91 · linked to CHG-1182",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "Customer told: under investigation, no promise",
+            "height": 0.075,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "Next update: when there is evidence",
+            "height": 0.075,
+            "color": "slate",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "board",
+        "ren",
+        "ren-desk"
+      ],
+      "view": "board",
+      "start": 40.4,
+      "fixed": true,
+      "seconds": 7,
+      "glide": 1.4,
+      "zoom": 1.05
+    },
+    {
+      "say": "Okay. Please call me as soon as you know anything.",
+      "by": "Avery · on the phone",
+      "voice": "avery",
+      "start": 41,
+      "seconds": 3.2
+    },
+    {
+      "say": "I will. And I'll tell you what we know, not what we hope.",
+      "by": "Ren · support liaison",
+      "who": "ren",
+      "start": 44.6,
+      "seconds": 3.6
+    },
+    {
+      "shot": [
+        "board"
+      ],
+      "view": "board",
+      "start": 48.4,
+      "fixed": true,
+      "seconds": 9.6,
+      "glide": 1.6,
+      "zoom": 1.5,
+      "orbit": 1.2
+    }
+  ],
+  "chapters": [
+    {
+      "id": "call",
+      "title": "Ren takes Avery's call",
+      "start": 0
+    },
+    {
+      "id": "ticket",
+      "title": "INC-204 opens as Ren types",
+      "start": 6
+    },
+    {
+      "id": "timeline",
+      "title": "Submitted, but no response observed",
+      "start": 16
+    },
+    {
+      "id": "escalate",
+      "title": "Escalated to engineering and SRE; the case stays open",
+      "start": 33.6
+    }
+  ],
+  "series": [
+    {
+      "id": "open",
+      "label": "Open support cases for Store 0417",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          6,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "teams",
+      "label": "Teams engaged",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          38,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "promised",
+      "label": "Outcomes promised without evidence",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ]
+      ]
+    }
+  ],
+  "readout": {
+    "title": "INC-204 · simulated",
+    "series": [
+      "open",
+      "teams",
+      "promised"
+    ]
+  },
+  "camera": {
+    "view": "room",
+    "frame": [
+      "board",
+      "status-board",
+      "ren-desk",
+      "west-desk",
+      "east-desk",
+      "ren"
+    ]
+  }
+}

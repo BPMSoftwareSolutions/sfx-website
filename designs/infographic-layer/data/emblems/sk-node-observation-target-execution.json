@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-node-observation-target-execution",
+  "description": "Target on a cell, marked Read, Node.js tab: it observes a governed target's execution.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.NodePlatform.Observation.GovernedTargetExecution",
+    "digest": "sha256:6580c1ebb385c30901f14cd7b07a355d98f26023faa2ca8238f6e615b8092370"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#4fa83d"
+      }
+    },
+    {
+      "motif": "glyph-target",
+      "with": {
+        "light": "#d9f99d",
+        "ink": "#4fa83d",
+        "dark": "#1a4314"
+      }
+    },
+    {
+      "motif": "mark-eye"
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

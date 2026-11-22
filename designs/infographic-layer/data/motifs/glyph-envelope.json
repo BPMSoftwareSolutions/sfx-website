@@ -1,0 +1,18 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-envelope",
+  "label": "Envelope",
+  "description": "A closed envelope with its flap lines: an email address.",
+  "params": {
+    "light": {"default":"#ddd6fe"}, "ink": {"default":"#7c3aed"}, "dark": {"default":"#4c1d95"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"roundedRect","rect":[68,78,120,88],"radii":10,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":4,"color":"@dark","align":"outside"},"name":"body"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[74,88],[128,128],[182,88]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":5,"color":"@dark"},"name":"flap"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[76,158],[112,118]]},{"closed":false,"knots":[[180,158],[144,118]]}]},"fill":null,"stroke":{"cap":"round","join":"round","width":4,"color":"@dark"},"name":"fold"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

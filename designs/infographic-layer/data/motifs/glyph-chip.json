@@ -1,0 +1,20 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-chip",
+  "label": "Chip",
+  "description": "A microchip: a square body with four pins on each side and an inner die: execution that runs in memory.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[100,62],[100,82]]},{"closed":false,"knots":[[100,154],[100,174]]},{"closed":false,"knots":[[118,62],[118,82]]},{"closed":false,"knots":[[118,154],[118,174]]},{"closed":false,"knots":[[136,62],[136,82]]},{"closed":false,"knots":[[136,154],[136,174]]},{"closed":false,"knots":[[154,62],[154,82]]},{"closed":false,"knots":[[154,154],[154,174]]},{"closed":false,"knots":[[68,99],[88,99]]},{"closed":false,"knots":[[168,99],[188,99]]},{"closed":false,"knots":[[68,117],[88,117]]},{"closed":false,"knots":[[168,117],[188,117]]},{"closed":false,"knots":[[68,135],[88,135]]},{"closed":false,"knots":[[168,135],[188,135]]},{"closed":false,"knots":[[68,153],[88,153]]},{"closed":false,"knots":[[168,153],[188,153]]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":8,"color":"@light","cap":"butt"},"name":"pins"}],
+    ["shape.create",{"kind":"roundedRect","rect":[88,80,80,76],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"radii":10,"stroke":{"width":4,"color":"@dark","align":"inside"},"name":"body"}],
+    ["shape.create",{"kind":"roundedRect","rect":[106,96,44,44],"fill":"@dark","radii":6,"stroke":{"width":3,"color":"@light","align":"inside"},"name":"die"}],
+    ["shape.create",{"kind":"ellipse","rect":[120,110,16,16],"fill":"@light","name":"spot"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

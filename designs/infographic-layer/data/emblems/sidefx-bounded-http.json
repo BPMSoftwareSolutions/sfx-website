@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sidefx-bounded-http",
+  "description": "Globe on a portal, marked Bounded by contract, Node.js tab: it is an HTTP exchange held to its bounds.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sidefx/bounded-http",
+    "digest": "sha256:7605370de76bc9d1714479256ce06b52015332ac3ee467b12c2cfd9f7c5f668b"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-portal",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#06b6d4"
+      }
+    },
+    {
+      "motif": "glyph-globe"
+    },
+    {
+      "motif": "mark-brackets"
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

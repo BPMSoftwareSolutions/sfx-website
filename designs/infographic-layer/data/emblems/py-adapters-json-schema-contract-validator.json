@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "py-adapters-json-schema-contract-validator",
+  "description": "JSON on a cell, marked Admit, Python tab: it admits contracts by JSON Schema, in Python.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "scenario_kernel.adapters.JsonSchemaContractValidator",
+    "digest": "sha256:9ee4bd2316ef9a580ac79581eece281c061d5bdadf354b41358a9b632ee5b35e"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#3b82c4"
+      }
+    },
+    {
+      "motif": "glyph-braces",
+      "with": {
+        "light": "#bfdbfe",
+        "ink": "#3b82c4",
+        "dark": "#1e3a5f"
+      }
+    },
+    {
+      "motif": "mark-shield"
+    },
+    {
+      "motif": "tab-python"
+    }
+  ]
+}

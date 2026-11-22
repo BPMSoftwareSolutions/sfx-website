@@ -1,0 +1,9 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "at-top",
+  "label": "Qualifier",
+  "description": "Moves the mark just drawn from the lower corner to the upper one and makes it smaller, so a second mark qualifies the first (a vault-held credential beside a plan, say).",
+  "ops": [
+    ["edit.transform", { "scaleX": 78, "scaleY": 78, "dy": -124, "reference": "center" }]
+  ]
+}

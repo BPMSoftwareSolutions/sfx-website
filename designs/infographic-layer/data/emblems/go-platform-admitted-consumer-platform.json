@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "go-platform-admitted-consumer-platform",
+  "description": "Platform on a cell, Go tab: it is the admitted consumer platform of the Go kernel.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "platform.AdmittedConsumerPlatform",
+    "digest": "sha256:1b9fc5ee526d66076a35f42e0b10d46fc618df3bcc519ec2a4105b45edd7a247"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#1fa9bd"
+      }
+    },
+    {
+      "motif": "glyph-platform",
+      "with": {
+        "light": "#a5f3fc",
+        "ink": "#1fa9bd",
+        "dark": "#0e4f5c"
+      }
+    },
+    {
+      "motif": "tab-go"
+    }
+  ]
+}

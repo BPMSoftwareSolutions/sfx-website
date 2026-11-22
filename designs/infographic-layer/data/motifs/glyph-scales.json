@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-scales",
+  "label": "Scales",
+  "description": "Balance scales: a centre post on a foot, a beam and two pans hanging level: a balance sheet.",
+  "params": {
+    "light": {"default":"#bbf7d0"},
+    "ink": {"default":"#16a34a"},
+    "dark": {"default":"#14532d"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[84,88],[66,128]]}]},"fill":null,"stroke":{"width":4,"color":"@light","cap":"round"}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[84,88],[102,128]]}]},"fill":null,"stroke":{"width":4,"color":"@light","cap":"round"}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[172,88],[154,128]]}]},"fill":null,"stroke":{"width":4,"color":"@light","cap":"round"}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[172,88],[190,128]]}]},"fill":null,"stroke":{"width":4,"color":"@light","cap":"round"}}],
+    ["shape.create",{"kind":"roundedRect","rect":[70,80,116,10],"radii":5,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"roundedRect","rect":[124,84,8,74],"radii":2,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"roundedRect","rect":[92,154,64,10],"radii":5,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"ellipse","rect":[118,68,20,20],"fill":"@dark"}],
+    ["shape.create",{"kind":"roundedRect","rect":[62,126,44,18],"radii":[0,0,22,22],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"roundedRect","rect":[150,126,44,18],"radii":[0,0,22,22],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

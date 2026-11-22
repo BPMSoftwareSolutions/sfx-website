@@ -1,0 +1,30 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-pulse",
+  "label": "Pulse",
+  "description": "A real-time price line: a jagged line across a faint grid, ending in a bright live dot with a glow ring: a real-time feed.",
+  "params": {
+    "light": {"default":"#bbf7d0"},
+    "ink": {"default":"#16a34a"},
+    "dark": {"default":"#14532d"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"roundedRect","rect":[66,64,124,84],"radii":12,"fill":"@dark","stroke":{"width":4,"color":"@ink","cap":"round"}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[96,70],[96,142]]}]},"fill":null,"stroke":{"width":4,"color":"@ink","cap":"round"}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[126,70],[126,142]]}]},"fill":null,"stroke":{"width":4,"color":"@ink","cap":"round"}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[72,92],[184,92]]}]},"fill":null,"stroke":{"width":4,"color":"@ink","cap":"round"}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[72,120],[184,120]]}]},"fill":null,"stroke":{"width":4,"color":"@ink","cap":"round"}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[76,126],[94,106],[108,118],[124,84],[138,112],[152,96],[166,100]]}]},"fill":null,"stroke":{"width":6,"color":"@light","cap":"round"}}],
+    ["shape.create",{"kind":"ellipse","rect":[152,86,28,28],"fill":null,"stroke":{"width":4,"color":"@light","cap":"round"}}],
+    ["shape.create",{"kind":"ellipse","rect":[160,94,12,12],"fill":"#ffffff"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "py-adapters-atomic-filesystem-artifact-store",
+  "description": "Crate on a cell, Python tab: it is the atomic file-system artifact store of the Python kernel.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "scenario_kernel.adapters.AtomicFilesystemArtifactStore",
+    "digest": "sha256:4c936c624323a8deb96b4d40bcc0d42affd84918f5a26fece996502ff6ff95d9"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#3b82c4"
+      }
+    },
+    {
+      "motif": "glyph-crate",
+      "with": {
+        "light": "#bfdbfe",
+        "ink": "#3b82c4",
+        "dark": "#1e3a5f"
+      }
+    },
+    {
+      "motif": "tab-python"
+    }
+  ]
+}

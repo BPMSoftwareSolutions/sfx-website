@@ -1,0 +1,18 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "frame-cell",
+  "label": "Platform adapters of the kernel",
+  "description": "A hexagonal cell, as one adapter of the scenario kernel's platform sits beside the others: a deep body, a glow of its runtime behind the glyph and a bevelled rim.",
+  "params": {
+    "rim": { "default": "#94a3b8", "about": "its effect, or none declared" },
+    "glow": { "default": "#38bdf8", "about": "its runtime's color, glowing behind the glyph" }
+  },
+  "ops": [
+    ["shape.create", { "kind": "polygon", "sides": 6, "rect": [14, 14, 228, 228], "cornerRadius": 18, "fill": { "gradient": { "stops": [[0, "#080d1a"], [1, "#22304f"]], "angle": 90, "style": "linear" } }, "name": "body" }],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 6, "size": 12, "angle": 90 }],
+    ["shape.create", { "kind": "ellipse", "rect": [40, 30, 176, 176], "fill": { "gradient": { "stops": [[0, "@glow"], [1, "@glow"]], "opacityStops": [[0, 0.5], [1, 0]], "style": "radial" } }, "name": "glow" }],
+    ["shape.create", { "kind": "polygon", "sides": 6, "rect": [14, 14, 228, 228], "cornerRadius": 18, "fill": null, "stroke": { "width": 7, "color": "@rim", "align": "inside" }, "name": "rim" }],
+    ["layer.layerStyle.bevelEmboss", { "style": "inner", "technique": "smooth", "depth": 160, "size": 4, "soften": 1, "angle": 120, "altitude": 45 }],
+    ["layer.layerStyle.outerGlow", { "color": "@rim", "opacity": 30, "size": 10 }]
+  ]
+}

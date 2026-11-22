@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sim-stream-income-provider",
+  "description": "Bars on a dashed stand-in, marked Stream: it simulates a stream of an income statement.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sim-stream-income-provider",
+    "digest": "sha256:89a16118ed117ccac2e77419a111d024ec0d8b4205d6341f6e05a956aadaf053"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-standin",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#22c55e"
+      }
+    },
+    {
+      "motif": "glyph-bars"
+    },
+    {
+      "motif": "mark-wave"
+    }
+  ]
+}

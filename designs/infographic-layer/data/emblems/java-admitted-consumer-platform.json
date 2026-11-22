@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "java-admitted-consumer-platform",
+  "description": "Platform on a cell, Java tab: it is the admitted consumer platform of the Java kernel.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "scenario.kernel.platform.AdmittedConsumerPlatform",
+    "digest": "sha256:8eec8e3d26c9619a35803b56e1c452a97f17e5e23b247954745091952726ddeb"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#e8711a"
+      }
+    },
+    {
+      "motif": "glyph-platform",
+      "with": {
+        "light": "#fed7aa",
+        "ink": "#e8711a",
+        "dark": "#7c2d12"
+      }
+    },
+    {
+      "motif": "tab-java"
+    }
+  ]
+}

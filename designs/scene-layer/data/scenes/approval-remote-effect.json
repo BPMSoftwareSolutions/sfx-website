@@ -1,0 +1,3000 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "approval-remote-effect",
+  "title": "The remote effect that cannot be rolled back",
+  "about": "The winning approval crosses into the Host's own environment. The reply is lost on the way back. Choose which history happened at the Host: the app's evidence is the same either way, and only the Host's own record tells them apart. All evidence is simulated.",
+  "source": {
+    "description": "## Scene 7 — The remote effect that cannot be rolled back\n\nThe camera follows the winning approval from WorkbenchService to HostGateway and then across the remote boundary to Host.\n\nThis boundary looks physically different from the local transaction. The local database remains inside the application's transactional domain. The Host appears in an independently operating environment connected through a network path.\n\nHostGateway sends the authorized request once.\n\nInside the remote environment, the fake Host receives the request. In this controlled branch, the Host performs its simulated remote operation and emits an internal completion observation.\n\nThe response begins traveling back.\n\nThen the network connection fails.\n\nThe response disappears from the caller's reachable path.\n\nUse a subtle audio interruption, a flicker across the network telemetry, and a sudden disappearance of the returning response signal.\n\nDo not erase the Host's earlier activity.\n\nThe local database transaction cannot roll back an already completed remote effect.\n\nThe caller now faces an ambiguous result.\n\nShow three separate statements of evidence: the local approval claim committed, the Host request was transmitted, and the reply was not received. Host-side completion is visible only when its own evidence is inspected.\n\nA response timeout must not be represented as proof that the Host did nothing.\n\nMarcus says:\n\n\"If the reply never came back, we don't get to pretend the send never happened.\"\n\nThe learner investigates how the system can use retained evidence and authorized status or reconciliation mechanisms to establish what is known without blindly replaying the remote request.\n\nThe support ticket remains unresolved until sufficient evidence exists."
+  },
+  "lighting": {
+    "direction": [
+      1.2,
+      3,
+      1.8
+    ],
+    "ambient": 0.34,
+    "diffuse": 0.5
+  },
+  "objects": [
+    "studio-floor",
+    "observation-wall",
+    "approver-terminal",
+    "spring-proxy",
+    "workbench-service",
+    "transaction-template",
+    "transaction-scope",
+    "db-session",
+    "consumer-database",
+    "commit-marker",
+    "host-gateway",
+    "network-path",
+    "remote-enclosure",
+    "remote-host",
+    "engineering-desk",
+    "operator-chair",
+    "reliability-engineer",
+    "walking-engineer",
+    "evidence-plaque"
+  ],
+  "views": [
+    {
+      "id": "lab",
+      "tilt": 60,
+      "azimuth": -6
+    },
+    {
+      "id": "chain",
+      "tilt": 58,
+      "azimuth": -20
+    },
+    {
+      "id": "remote",
+      "tilt": 56,
+      "azimuth": 18
+    },
+    {
+      "id": "evidence",
+      "tilt": 52,
+      "azimuth": 4
+    }
+  ],
+  "voices": [
+    {
+      "id": "elena",
+      "natural": "kokoro-aoede",
+      "basic": "basic-female"
+    },
+    {
+      "id": "marcus",
+      "natural": "kokoro-puck",
+      "basic": "basic-male"
+    },
+    {
+      "id": "priya",
+      "natural": "kokoro-bella",
+      "basic": "basic-female"
+    }
+  ],
+  "things": [
+    {
+      "id": "lab-floor",
+      "object": "studio-floor",
+      "at": [
+        0,
+        0.06,
+        0
+      ],
+      "scale": [
+        0.78,
+        1,
+        0.62
+      ],
+      "ground": true
+    },
+    {
+      "id": "wall-fixture",
+      "object": "observation-wall",
+      "at": [
+        -7.65,
+        0,
+        -5.2
+      ],
+      "ground": true,
+      "faces": {
+        "identity": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "TWO HISTORIES · ONE LOCAL TIMEOUT",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "view": {
+          "ground": "dark",
+          "align": "start",
+          "inset": 0.04,
+          "lines": [
+            {
+              "text": "History 1: the Host accepted the request; the reply was lost",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "History 2: the request never reached the Host",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "In both, the app sees the same thing: no reply by the deadline",
+              "height": 0.1,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "Only the Host's own evidence tells them apart",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "One send, no automatic replay, and UNCERTAIN until then",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "Every value in this laboratory is simulated from the fixture",
+              "height": 0.09,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-invariant",
+      "object": "observation-wall",
+      "at": [
+        -2.55,
+        0,
+        -5.2
+      ],
+      "ground": true,
+      "faces": {
+        "identity": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "THE APPROVAL INVARIANT",
+              "height": 0.62,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        },
+        "view": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "A local transaction can never undo a remote admission.",
+              "height": 0.12,
+              "color": "gold",
+              "weight": 800
+            },
+            {
+              "text": "Claimed: the claim committed in the app's database.",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "Sent: the app made its one call.",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "Admitted: the Host's answer arrived and was retained.",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "UNCERTAIN: claimed, with no evidence of what the Host did.",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "Not a failure, and not permission to send again.",
+              "height": 0.1,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-aisle",
+      "object": "observation-wall",
+      "at": [
+        2.55,
+        0,
+        -5.2
+      ],
+      "ground": true,
+      "artwork": {
+        "view": {
+          "asset": "ops-server-aisle"
+        }
+      },
+      "faces": {
+        "identity": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "INTEGRATION LABORATORY · LESSON 04.2",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-acceptance",
+      "object": "observation-wall",
+      "at": [
+        7.65,
+        0,
+        -5.2
+      ],
+      "ground": true,
+      "faces": {
+        "identity": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "ACCEPTANCE CRITERIA · INC-204",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "view": {
+          "ground": "dark",
+          "align": "start",
+          "inset": 0.04,
+          "lines": [
+            {
+              "text": "1  The claim commits before the Host is called",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "2  Only one caller can claim the reviewed request",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "3  The Host is called at most once",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "4  A lost reply reads UNCERTAIN, never a second send",
+              "height": 0.11,
+              "color": "gold",
+              "weight": 800
+            },
+            {
+              "text": "5  Flyway migrations own the schema",
+              "height": 0.11,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "INC-204 stays open until the evidence is in",
+              "height": 0.09,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "caller-a",
+      "object": "approver-terminal",
+      "at": [
+        -9,
+        0,
+        2.3
+      ],
+      "tint": "blue",
+      "label": "Caller A",
+      "faces": {
+        "screen": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "CALLER A · test session",
+              "height": 0.12,
+              "color": "blue",
+              "weight": 800
+            },
+            {
+              "text": "approve(7f3a2c91, 7, D)",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "claim committed · calling the Host",
+              "height": 0.12,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Role",
+          "text": "The caller whose claim won. It is waiting for the outcome of the one Host call."
+        }
+      ]
+    },
+    {
+      "id": "proxy",
+      "object": "spring-proxy",
+      "at": [
+        -7.6,
+        0,
+        0.9
+      ],
+      "tint": "ice",
+      "label": "Spring proxy",
+      "faces": {
+        "crest": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SPRING AOP PROXY · WorkbenchService",
+              "height": 0.5,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "calls from outside the bean enter through the collar",
+              "height": 0.3,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        },
+        "advice": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "advice at the collar, in order",
+              "height": 0.14,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "1 @PreAuthorize(\"hasAuthority('workbench')\")",
+              "height": 0.17,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "2 @Transactional(propagation = NOT_SUPPORTED)",
+              "height": 0.17,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Responsibility",
+          "text": "Runs security and transaction advice for each outside call, a retry included. It does not decide whether a retry may send."
+        }
+      ]
+    },
+    {
+      "id": "service",
+      "object": "workbench-service",
+      "on": "proxy",
+      "at": [
+        1.55,
+        0.1,
+        -0.05
+      ],
+      "tint": {
+        "mix": [
+          "dot",
+          "slate",
+          0.4
+        ]
+      },
+      "label": "WorkbenchService",
+      "faces": {
+        "title": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "WorkbenchService · the target object",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "approve": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "try {",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "  JsonNode admitted = host.call(\"admitRun\",",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "      session.bearer(), Map.of(),",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "      pending.request(), id.toString());",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "  finalStatus = \"ADMITTED\";",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "} catch (HostException failure) {",
+              "height": 0.08,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "  finalStatus = failure.disposition() == REFUSED",
+              "height": 0.08,
+              "color": "gold",
+              "weight": 400
+            },
+            {
+              "text": "      ? \"REFUSED\" : \"UNCERTAIN\";",
+              "height": 0.08,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "} catch (RuntimeException failure) {",
+              "height": 0.08,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "  finalStatus = \"UNCERTAIN\";",
+              "height": 0.08,
+              "color": "gold",
+              "weight": 400
+            },
+            {
+              "text": "  disposition = \"ADMISSION_UNCONFIRMED\"; }",
+              "height": 0.08,
+              "color": "gold",
+              "weight": 400
+            }
+          ]
+        },
+        "helper": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "// second transaction: save the outcome",
+              "height": 0.09,
+              "color": "slate",
+              "weight": 400
+            },
+            {
+              "text": "UPDATE consumer_interaction",
+              "height": 0.09,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "  SET status=?, run_id=?, disposition=?,",
+              "height": 0.09,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "      version=version+1, updated_at=?",
+              "height": 0.09,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "  WHERE id=? AND owner_id=?",
+              "height": 0.09,
+              "color": "ice",
+              "weight": 400
+            },
+            {
+              "text": "    AND status='SUBMITTING'",
+              "height": 0.09,
+              "color": "gold",
+              "weight": 800
+            },
+            {
+              "text": "// changed != 1: \"do not resubmit\"",
+              "height": 0.09,
+              "color": "slate",
+              "weight": 400
+            }
+          ]
+        },
+        "state": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "claim committed · calling the Host",
+              "height": 0.42,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Outcome rules",
+          "text": "An answer is ADMITTED, a refusal REFUSED. A HostException that is not a refusal, and any other runtime failure, ends as UNCERTAIN."
+        },
+        {
+          "label": "Saving it",
+          "text": "The outcome is saved in a second transaction that changes the row only while its status is still SUBMITTING. If that save fails, the row stays SUBMITTING and the next read shows UNCERTAIN with ADMISSION_UNCONFIRMED."
+        },
+        {
+          "label": "A retry",
+          "text": "Approving a row that is not READY is refused as a conflict before any Host call."
+        }
+      ]
+    },
+    {
+      "id": "template",
+      "object": "transaction-template",
+      "at": [
+        -3.3,
+        0,
+        1
+      ],
+      "label": "TransactionTemplate",
+      "faces": {
+        "plate": {
+          "ground": "dark",
+          "font": "code",
+          "lines": [
+            {
+              "text": "TransactionTemplate · PROPAGATION_REQUIRES_NEW",
+              "height": 0.62,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        },
+        "readout": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "claim COMMITTED · idle",
+              "height": 0.42,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "What it cannot do",
+          "text": "Its transactions are local. Nothing it commits or rolls back reaches into the Host's environment."
+        }
+      ]
+    },
+    {
+      "id": "conn-1",
+      "object": "db-session",
+      "at": [
+        -1.4,
+        0,
+        -0.8
+      ],
+      "tint": "blue",
+      "label": "Connection 1 · the approval",
+      "faces": {
+        "id": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "CONNECTION 1",
+              "height": 0.2,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "claim committed",
+              "height": 0.16,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scope-1",
+      "object": "transaction-scope",
+      "on": "conn-1",
+      "at": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "database",
+      "object": "consumer-database",
+      "at": [
+        1.1,
+        0,
+        -2.7
+      ],
+      "label": "Consumer database",
+      "faces": {
+        "row": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "consumer_interaction",
+              "height": 0.12,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "id              7f3a2c91",
+              "height": 0.12,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "status          SUBMITTING",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "version         8",
+              "height": 0.14,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "request_digest  D",
+              "height": 0.12,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "claim committed before the send",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        },
+        "schema": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "the application's transactional domain",
+              "height": 0.6,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Its domain",
+          "text": "Local transactions make this database's rows durable together. Its domain ends here: it cannot roll back what the Host already did."
+        },
+        {
+          "label": "Simulated",
+          "text": "Values come from the scenario fixture."
+        }
+      ]
+    },
+    {
+      "id": "marker",
+      "object": "commit-marker",
+      "on": "database",
+      "at": [
+        0.42,
+        2.28,
+        0.2
+      ],
+      "label": "Commit marker",
+      "faces": {
+        "seal": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "COMMIT v8",
+              "height": 0.62,
+              "color": "white",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gateway",
+      "object": "host-gateway",
+      "at": [
+        1.3,
+        0,
+        1.7
+      ],
+      "label": "HostGateway",
+      "faces": {
+        "plate": {
+          "ground": "dark",
+          "font": "code",
+          "lines": [
+            {
+              "text": "host.call(\"admitRun\", bearer, Map.of(), request, id)",
+              "height": 0.6,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        },
+        "counter": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SENT",
+              "height": 0.26,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "0",
+              "height": 0.5,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "status": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "ready to send",
+              "height": 0.3,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "One send",
+          "text": "An admission is sent once, with the interaction id as its idempotency key, and never replayed automatically."
+        },
+        {
+          "label": "Deadline",
+          "text": "Spring's timeout bounds the headers and the complete body. A deadline that expires before the reply arrives makes an admission UNCERTAIN."
+        },
+        {
+          "label": "In the tests",
+          "text": "HostGatewayTest: unknownAdmissionIsNeverRetried and fullBodyDeadlineStopsSlowResponseAndAdmissionStaysUncertain each expect UNCERTAIN after exactly one request."
+        }
+      ]
+    },
+    {
+      "id": "network",
+      "object": "network-path",
+      "at": [
+        4.6,
+        0,
+        1.7
+      ],
+      "label": "Network path",
+      "faces": {
+        "telemetry": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "LINK · app to Host",
+              "height": 0.22,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "requests 0 · replies 0",
+              "height": 0.2,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "What crosses it",
+          "text": "The request and its reply both cross this link. When the reply is lost, the request is still sent."
+        }
+      ]
+    },
+    {
+      "id": "enclosure",
+      "object": "remote-enclosure",
+      "at": [
+        8.85,
+        0,
+        1.2
+      ],
+      "tint": {
+        "mix": [
+          "orchid",
+          "blue",
+          0.3
+        ]
+      },
+      "ground": true,
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "HOST · ITS OWN ENVIRONMENT",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "host",
+      "object": "remote-host",
+      "on": "enclosure",
+      "at": [
+        0,
+        0.12,
+        -0.2
+      ],
+      "label": "Host (test stub)",
+      "faces": {
+        "name": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "HOST · outside the app's transaction",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "window": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "observation window",
+              "height": 0.16,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "no request yet",
+              "height": 0.2,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        },
+        "log": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "host record",
+              "height": 0.12,
+              "color": "slate",
+              "weight": 600
+            },
+            {
+              "text": "no entries",
+              "height": 0.13,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Its own environment",
+          "text": "The Host runs outside the application's process and its database transaction. It owns what it did with a request."
+        },
+        {
+          "label": "Its evidence",
+          "text": "What it recorded about key 7f3a2c91 is on its log face: the only place its completion, or the absence of a request, can be seen."
+        }
+      ]
+    },
+    {
+      "id": "reader-desk",
+      "object": "engineering-desk",
+      "at": [
+        4.6,
+        0,
+        -2.5
+      ],
+      "label": "Operations workstation",
+      "faces": {
+        "left": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "-- INC-204 evidence",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 400
+            }
+          ]
+        },
+        "right": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "-- waiting",
+              "height": 0.1,
+              "color": "slate",
+              "weight": 400
+            }
+          ]
+        },
+        "laptop": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "INC-204",
+              "height": 0.18,
+              "color": "gold",
+              "weight": 800
+            },
+            {
+              "text": "open",
+              "height": 0.18,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "marcus-chair",
+      "object": "operator-chair",
+      "at": [
+        4.6,
+        0,
+        -1.72
+      ],
+      "facing": 180
+    },
+    {
+      "id": "marcus",
+      "object": "reliability-engineer",
+      "on": "marcus-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": {
+        "mix": [
+          "blue",
+          "slate",
+          0.45
+        ]
+      },
+      "label": "Marcus · SRE",
+      "voice": "marcus",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "SRE. Separates what the app observed from what only the Host can say."
+        }
+      ]
+    },
+    {
+      "id": "plaque-claim",
+      "object": "evidence-plaque",
+      "at": [
+        0.6,
+        0,
+        3.4
+      ],
+      "tint": "gold",
+      "label": "1 · Claim committed",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "1 · LOCAL CLAIM",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "not yet stated",
+              "height": 0.12,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Evidence",
+          "text": "The committed SUBMITTING claim, seen earlier on a separate connection while the Host was held."
+        }
+      ]
+    },
+    {
+      "id": "plaque-sent",
+      "object": "evidence-plaque",
+      "at": [
+        1.9,
+        0,
+        3.4
+      ],
+      "tint": "gold",
+      "label": "2 · Request transmitted",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "2 · HOST REQUEST",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "not yet stated",
+              "height": 0.12,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Evidence",
+          "text": "HostGateway's own count of one send. It shows the app made its call, not that the Host accepted it."
+        }
+      ]
+    },
+    {
+      "id": "plaque-reply",
+      "object": "evidence-plaque",
+      "at": [
+        3.2,
+        0,
+        3.4
+      ],
+      "tint": "gold",
+      "label": "3 · Reply not received",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "3 · THE REPLY",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "not yet stated",
+              "height": 0.12,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Evidence",
+          "text": "The read deadline expired with no reply. A timeout is not proof that the Host did nothing."
+        }
+      ]
+    },
+    {
+      "id": "plaque-host",
+      "object": "evidence-plaque",
+      "at": [
+        8.4,
+        0,
+        3.6
+      ],
+      "tint": "gold",
+      "label": "Host's own evidence",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "HOST EFFECT",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "not inspected",
+              "height": 0.12,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Evidence",
+          "text": "Only the Host's own record can show whether it completed the operation for key 7f3a2c91."
+        }
+      ]
+    },
+    {
+      "id": "elena",
+      "object": "walking-engineer",
+      "at": [
+        -1.4,
+        0,
+        3.6
+      ],
+      "facing": -20,
+      "tint": {
+        "mix": [
+          "orchid",
+          "dark",
+          0.45
+        ]
+      },
+      "label": "Elena · principal engineer",
+      "voice": "elena",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "Principal engineer and the pull request's reviewer."
+        }
+      ]
+    },
+    {
+      "id": "priya",
+      "object": "walking-engineer",
+      "at": [
+        -7.4,
+        0,
+        3.6
+      ],
+      "facing": 20,
+      "tint": {
+        "mix": [
+          "teal",
+          "slate",
+          0.35
+        ]
+      },
+      "label": "Priya · developer",
+      "voice": "priya",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "Application developer."
+        }
+      ]
+    }
+  ],
+  "arrows": {
+    "show": "flowing",
+    "route": "arc"
+  },
+  "links": [
+    {
+      "id": "send",
+      "from": "service",
+      "to": "gateway",
+      "label": "host.call(\"admitRun\", …)",
+      "tone": "blue"
+    },
+    {
+      "id": "wire",
+      "from": "gateway",
+      "to": "network",
+      "label": "one request, key 7f3a2c91"
+    },
+    {
+      "id": "deliver",
+      "from": "network",
+      "to": "host",
+      "label": "the request arrives"
+    },
+    {
+      "id": "reply",
+      "from": "host",
+      "to": "network",
+      "label": "the Host's reply",
+      "tone": "ice"
+    },
+    {
+      "id": "reply-path",
+      "from": "network",
+      "to": "gateway",
+      "label": "the reply's way back: it never arrives",
+      "show": "always",
+      "tone": {
+        "mix": [
+          "stop",
+          "dark",
+          0.55
+        ]
+      }
+    },
+    {
+      "id": "outcome",
+      "from": "gateway",
+      "to": "service",
+      "label": "HostException(UNCERTAIN)",
+      "tone": "gold"
+    },
+    {
+      "id": "save",
+      "from": "service",
+      "to": "template",
+      "label": "save the outcome in a second transaction",
+      "tone": "gold"
+    },
+    {
+      "id": "tx-a",
+      "from": "template",
+      "to": "conn-1",
+      "label": "begin the result transaction",
+      "tone": "gold"
+    },
+    {
+      "id": "update-a",
+      "from": "conn-1",
+      "to": "database",
+      "label": "UPDATE … WHERE status='SUBMITTING'",
+      "tone": "gold"
+    },
+    {
+      "id": "approve-a",
+      "from": "caller-a",
+      "to": "proxy",
+      "label": "approve again?",
+      "tone": "blue"
+    },
+    {
+      "id": "enter-a",
+      "from": "proxy",
+      "to": "service",
+      "label": "approve() after its advice",
+      "tone": "blue"
+    },
+    {
+      "id": "conflict-a",
+      "from": "service",
+      "to": "caller-a",
+      "label": "conflict: no additional admission sent",
+      "tone": "blue"
+    }
+  ],
+  "effects": [
+    {
+      "object": "network-path",
+      "action": "fail",
+      "clip": "link-drop",
+      "mode": "hit",
+      "gain": 0.2
+    },
+    {
+      "object": "network-path",
+      "action": "flicker",
+      "clip": "robot-servo",
+      "mode": "hit",
+      "gain": 0.1
+    },
+    {
+      "object": "remote-host",
+      "action": "complete",
+      "clip": "system-signal",
+      "mode": "hit",
+      "gain": 0.14
+    },
+    {
+      "object": "evidence-plaque",
+      "action": "verify",
+      "clip": "system-confirm",
+      "mode": "hit",
+      "gain": 0.18
+    },
+    {
+      "object": "host-gateway",
+      "action": "send",
+      "clip": "robot-servo",
+      "mode": "hit",
+      "gain": 0.16
+    },
+    {
+      "object": "transaction-template",
+      "action": "commit",
+      "clip": "metal-latch",
+      "mode": "hit",
+      "gain": 0.12
+    },
+    {
+      "object": "approver-terminal",
+      "action": "run",
+      "clip": "system-signal",
+      "mode": "hit",
+      "gain": 0.1
+    },
+    {
+      "link": "conflict-a",
+      "clip": "robot-servo",
+      "gain": 0.14
+    },
+    {
+      "object": "engineering-desk",
+      "action": "type",
+      "clip": "keyboard-taps",
+      "mode": "loop",
+      "gain": 0.05
+    }
+  ],
+  "time": {
+    "seconds": 101,
+    "loop": false,
+    "autoplay": false
+  },
+  "tracks": [
+    {
+      "act": "marker",
+      "action": "set",
+      "start": 0,
+      "repeat": "once"
+    },
+    {
+      "shot": [
+        "service",
+        "gateway",
+        "network",
+        "enclosure"
+      ],
+      "view": "chain",
+      "start": 0,
+      "fixed": true,
+      "seconds": 6,
+      "glide": 0,
+      "zoom": 1
+    },
+    {
+      "say": "The claim is committed. Now follow the winner across a boundary we don't own.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 0.3,
+      "seconds": 4.8
+    },
+    {
+      "flow": [
+        "send"
+      ],
+      "start": 1,
+      "seconds": 1.2
+    },
+    {
+      "print": "service",
+      "face": "state",
+      "start": 1,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "host.call(\"admitRun\", …, \"7f3a2c91\")",
+            "height": 0.42,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "gateway",
+      "action": "send",
+      "start": 2.2,
+      "repeat": "once"
+    },
+    {
+      "print": "gateway",
+      "face": "counter",
+      "start": 2.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SENT",
+            "height": 0.26,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "1",
+            "height": 0.5,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "gateway",
+      "face": "status",
+      "start": 2.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "admitRun · key 7f3a2c91",
+            "height": 0.28,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "read deadline running",
+            "height": 0.26,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "wire"
+      ],
+      "start": 2.3,
+      "seconds": 1
+    },
+    {
+      "print": "network",
+      "face": "telemetry",
+      "start": 3.3,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "LINK · app to Host",
+            "height": 0.22,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "requests 1 · replies 0",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "network",
+        "enclosure",
+        "host"
+      ],
+      "view": "remote",
+      "start": 3.3,
+      "fixed": true,
+      "seconds": 2.7,
+      "zoom": 1
+    },
+    {
+      "shot": [
+        "network",
+        "enclosure",
+        "host"
+      ],
+      "view": "remote",
+      "start": 6,
+      "fixed": true,
+      "seconds": 5,
+      "zoom": 1.05
+    },
+    {
+      "flow": [
+        "deliver"
+      ],
+      "start": 6,
+      "seconds": 1
+    },
+    {
+      "print": "host",
+      "face": "window",
+      "start": 7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "admitRun received · key 7f3a2c91",
+            "height": 0.17,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "REMOTE OPERATION RUNNING",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "act": "host",
+      "action": "complete",
+      "start": 7.2,
+      "repeat": "once"
+    },
+    {
+      "print": "host",
+      "face": "log",
+      "start": 9,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "host record (simulated)",
+            "height": 0.11,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "admitRun  key 7f3a2c91",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "admitted  run 6f891600",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "operation completed",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "reply sent",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "host",
+      "face": "window",
+      "start": 9,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "admitRun · key 7f3a2c91",
+            "height": 0.17,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "COMPLETED · REPLY SENT",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "reply"
+      ],
+      "start": 9.4,
+      "seconds": 1.4
+    },
+    {
+      "shot": [
+        "gateway",
+        "network",
+        "host"
+      ],
+      "view": "remote",
+      "start": 9.4,
+      "fixed": true,
+      "seconds": 5.6,
+      "zoom": 1
+    },
+    {
+      "act": "network",
+      "action": "fail",
+      "start": 10.4,
+      "repeat": "once"
+    },
+    {
+      "print": "network",
+      "face": "telemetry",
+      "start": 10.5,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "LINK INTERRUPTED",
+            "height": 0.24,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "requests 1 · replies 0",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "gateway",
+      "face": "status",
+      "start": 13,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "read deadline expired",
+            "height": 0.26,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "HostException UNCERTAIN",
+            "height": 0.26,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "gateway",
+      "action": "close",
+      "start": 13,
+      "repeat": "once"
+    },
+    {
+      "say": "The Host finished and answered. The answer just never made it back.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 11.2,
+      "seconds": 4.2
+    },
+    {
+      "act": "network",
+      "action": "flicker",
+      "start": 15.5,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "outcome"
+      ],
+      "start": 15.6,
+      "seconds": 1
+    },
+    {
+      "print": "service",
+      "face": "state",
+      "start": 16.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "caught HostException(UNCERTAIN) · finalStatus UNCERTAIN",
+            "height": 0.4,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "service",
+        "template",
+        "conn-1",
+        "database"
+      ],
+      "view": "chain",
+      "start": 16.6,
+      "fixed": true,
+      "seconds": 5.6
+    },
+    {
+      "flow": [
+        "save"
+      ],
+      "start": 16.8,
+      "seconds": 0.8
+    },
+    {
+      "act": "template",
+      "action": "execute",
+      "start": 17.6,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "tx-a"
+      ],
+      "start": 17.6,
+      "seconds": 0.6
+    },
+    {
+      "act": "scope-1",
+      "action": "open",
+      "start": 18.2,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "update-a"
+      ],
+      "start": 18.3,
+      "seconds": 0.7
+    },
+    {
+      "act": "template",
+      "action": "commit",
+      "start": 19.6,
+      "repeat": "once"
+    },
+    {
+      "act": "scope-1",
+      "action": "close",
+      "start": 19.6,
+      "repeat": "once"
+    },
+    {
+      "print": "marker",
+      "face": "seal",
+      "start": 19.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMIT v9",
+            "height": 0.62,
+            "color": "white",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "database",
+      "face": "row",
+      "start": 19.6,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "consumer_interaction",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "id              7f3a2c91",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "status          UNCERTAIN",
+            "height": 0.14,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "version         9",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "disposition     UNCERTAIN",
+            "height": 0.12,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "run_id          (none)",
+            "height": 0.1,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "template",
+      "face": "readout",
+      "start": 19.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "outcome saved · UNCERTAIN · nothing undone at the Host",
+            "height": 0.4,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "plaque-claim",
+        "plaque-sent",
+        "plaque-reply",
+        "elena",
+        "gateway"
+      ],
+      "view": "evidence",
+      "start": 22.4,
+      "fixed": true,
+      "seconds": 11.6,
+      "zoom": 1.1
+    },
+    {
+      "act": "plaque-claim",
+      "action": "verify",
+      "start": 22.6,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque-claim",
+      "face": "text",
+      "start": 22.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "1 · LOCAL CLAIM",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "COMMITTED",
+            "height": 0.15,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "SUBMITTING v8 seen on",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "a separate connection",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "plaque-sent",
+      "action": "verify",
+      "start": 23.4,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque-sent",
+      "face": "text",
+      "start": 23.4,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "2 · HOST REQUEST",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "TRANSMITTED",
+            "height": 0.15,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "HostGateway sent 1",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "accepted? not known",
+            "height": 0.1,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "plaque-reply",
+      "action": "pending",
+      "start": 24.2,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque-reply",
+      "face": "text",
+      "start": 24.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "3 · THE REPLY",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "NOT RECEIVED",
+            "height": 0.15,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "deadline expired",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "outcome UNCERTAIN",
+            "height": 0.1,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "Three facts, and only three. The claim committed. The request was sent. The reply never came. A timeout isn't proof the Host did nothing.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 24.6,
+      "seconds": 8.6
+    },
+    {
+      "shot": [
+        "plaque-host",
+        "host",
+        "enclosure"
+      ],
+      "view": "remote",
+      "start": 34,
+      "fixed": true,
+      "seconds": 9,
+      "zoom": 1.25
+    },
+    {
+      "act": "plaque-host",
+      "action": "verify",
+      "start": 34.5,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque-host",
+      "face": "text",
+      "start": 34.5,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "HOST EFFECT",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "COMPLETED",
+            "height": 0.15,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "its own record: run",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "6f891600 admitted",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "And the Host did finish. We only know that because we read its own record, not ours. Nothing in our database can take that back.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 34.7,
+      "seconds": 7.6
+    },
+    {
+      "shot": [
+        "network",
+        "enclosure",
+        "host"
+      ],
+      "view": "remote",
+      "start": 43,
+      "fixed": true,
+      "seconds": 5,
+      "zoom": 1.05
+    },
+    {
+      "act": "network",
+      "action": "fail",
+      "start": 43.2,
+      "repeat": "once"
+    },
+    {
+      "print": "network",
+      "face": "telemetry",
+      "start": 43.4,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "LINK INTERRUPTED",
+            "height": 0.24,
+            "color": "stop",
+            "weight": 800
+          },
+          {
+            "text": "request lost before the Host",
+            "height": 0.18,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "host",
+      "face": "window",
+      "start": 44,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "observation window",
+            "height": 0.16,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "nothing received",
+            "height": 0.2,
+            "color": "slate",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "host",
+      "face": "log",
+      "start": 44,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "host record (simulated)",
+            "height": 0.11,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "no admitRun for",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "key 7f3a2c91",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "no run admitted",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "say": "This time the request never got there. Watch what the app sees.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 44.4,
+      "seconds": 3.6
+    },
+    {
+      "print": "gateway",
+      "face": "status",
+      "start": 48,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "read deadline expired",
+            "height": 0.26,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "HostException UNCERTAIN",
+            "height": 0.26,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "gateway",
+      "action": "close",
+      "start": 48,
+      "repeat": "once"
+    },
+    {
+      "act": "network",
+      "action": "flicker",
+      "start": 48.2,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "outcome"
+      ],
+      "start": 48.4,
+      "seconds": 1
+    },
+    {
+      "print": "service",
+      "face": "state",
+      "start": 49.4,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "caught HostException(UNCERTAIN) · finalStatus UNCERTAIN",
+            "height": 0.4,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "service",
+        "template",
+        "conn-1",
+        "database"
+      ],
+      "view": "chain",
+      "start": 49.4,
+      "fixed": true,
+      "seconds": 5
+    },
+    {
+      "flow": [
+        "save"
+      ],
+      "start": 49.6,
+      "seconds": 0.8
+    },
+    {
+      "act": "template",
+      "action": "execute",
+      "start": 50.4,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "tx-a"
+      ],
+      "start": 50.4,
+      "seconds": 0.6
+    },
+    {
+      "act": "scope-1",
+      "action": "open",
+      "start": 51,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "update-a"
+      ],
+      "start": 51.1,
+      "seconds": 0.7
+    },
+    {
+      "act": "template",
+      "action": "commit",
+      "start": 52.4,
+      "repeat": "once"
+    },
+    {
+      "act": "scope-1",
+      "action": "close",
+      "start": 52.4,
+      "repeat": "once"
+    },
+    {
+      "print": "marker",
+      "face": "seal",
+      "start": 52.4,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "COMMIT v9",
+            "height": 0.62,
+            "color": "white",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "database",
+      "face": "row",
+      "start": 52.4,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "consumer_interaction",
+            "height": 0.12,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "id              7f3a2c91",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "status          UNCERTAIN",
+            "height": 0.14,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "version         9",
+            "height": 0.14,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "disposition     UNCERTAIN",
+            "height": 0.12,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "run_id          (none)",
+            "height": 0.1,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "print": "template",
+      "face": "readout",
+      "start": 52.4,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "outcome saved · UNCERTAIN",
+            "height": 0.42,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "plaque-claim",
+        "plaque-sent",
+        "plaque-reply",
+        "elena",
+        "gateway"
+      ],
+      "view": "evidence",
+      "start": 54.4,
+      "fixed": true,
+      "seconds": 8.6,
+      "zoom": 1.1
+    },
+    {
+      "act": "plaque-claim",
+      "action": "verify",
+      "start": 54.6,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque-claim",
+      "face": "text",
+      "start": 54.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "1 · LOCAL CLAIM",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "COMMITTED",
+            "height": 0.15,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "SUBMITTING v8 seen on",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "a separate connection",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "plaque-sent",
+      "action": "verify",
+      "start": 55.2,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque-sent",
+      "face": "text",
+      "start": 55.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "2 · HOST REQUEST",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "TRANSMITTED",
+            "height": 0.15,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "HostGateway sent 1",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "accepted? not known",
+            "height": 0.1,
+            "color": "slate",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "plaque-reply",
+      "action": "pending",
+      "start": 55.8,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque-reply",
+      "face": "text",
+      "start": 55.8,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "3 · THE REPLY",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "NOT RECEIVED",
+            "height": 0.15,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "deadline expired",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "outcome UNCERTAIN",
+            "height": 0.1,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "The same three facts as before, word for word. From our side, these two histories look identical.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 56.2,
+      "seconds": 5.8
+    },
+    {
+      "act": "plaque-host",
+      "action": "verify",
+      "start": 61.5,
+      "repeat": "once"
+    },
+    {
+      "print": "plaque-host",
+      "face": "text",
+      "start": 61.5,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "HOST EFFECT",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "NONE",
+            "height": 0.15,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "its own record: no",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "request for 7f3a2c91",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "marcus",
+        "reader-desk",
+        "plaque-reply",
+        "plaque-host"
+      ],
+      "view": "evidence",
+      "start": 63,
+      "fixed": true,
+      "seconds": 7,
+      "zoom": 1.05
+    },
+    {
+      "act": "marcus",
+      "action": "point",
+      "start": 63.1,
+      "repeat": "once"
+    },
+    {
+      "say": "If the reply never came back, we don't get to pretend the send never happened.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 63.2,
+      "seconds": 4.8
+    },
+    {
+      "print": "reader-desk",
+      "face": "left",
+      "start": 63.2,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "-- INC-204 · what we know",
+            "height": 0.09,
+            "color": "slate",
+            "weight": 400
+          },
+          {
+            "text": "claim     committed  (reader, v8)",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "send      1 request  (HostGateway)",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "reply     none by the deadline",
+            "height": 0.1,
+            "color": "gold",
+            "weight": 600
+          },
+          {
+            "text": "host      its own record only",
+            "height": 0.1,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "priya",
+        "caller-a",
+        "proxy",
+        "service"
+      ],
+      "view": "chain",
+      "start": 70,
+      "fixed": true,
+      "seconds": 13,
+      "zoom": 1
+    },
+    {
+      "say": "Can't we just approve it again? The caller never got an answer.",
+      "by": "Priya · developer",
+      "who": "priya",
+      "start": 70.1,
+      "seconds": 3.6
+    },
+    {
+      "act": "caller-a",
+      "action": "run",
+      "start": 74,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "approve-a"
+      ],
+      "start": 74,
+      "seconds": 1.1
+    },
+    {
+      "act": "proxy",
+      "action": "admit",
+      "start": 75.1,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "enter-a"
+      ],
+      "start": 75.9,
+      "seconds": 0.9
+    },
+    {
+      "print": "service",
+      "face": "state",
+      "start": 76.8,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "load(): status UNCERTAIN, not READY · conflict() · no call",
+            "height": 0.4,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "conflict-a"
+      ],
+      "start": 77.3,
+      "seconds": 1.1
+    },
+    {
+      "print": "caller-a",
+      "face": "screen",
+      "start": 78.4,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "CALLER A · approve again",
+            "height": 0.12,
+            "color": "blue",
+            "weight": 800
+          },
+          {
+            "text": "OptimisticLockingFailureException",
+            "height": 0.12,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "The reviewed request changed or",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "was already submitted. No additional",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "admission was sent.",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "say": "Watch what the service does with that. The row isn't ready any more, so approve refuses before any call. A missing answer never turns into a second send.",
+      "by": "Elena · principal engineer",
+      "who": "elena",
+      "start": 78.6,
+      "seconds": 8.6
+    },
+    {
+      "shot": [
+        "gateway",
+        "plaque-sent",
+        "marcus",
+        "reader-desk"
+      ],
+      "view": "evidence",
+      "start": 88,
+      "fixed": true,
+      "seconds": 13,
+      "zoom": 1
+    },
+    {
+      "print": "reader-desk",
+      "face": "right",
+      "start": 88,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "HostGateway sends   1",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "automatic replays   0",
+            "height": 0.11,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "row status          UNCERTAIN",
+            "height": 0.11,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "INC-204             OPEN",
+            "height": 0.11,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "say": "Support keeps INC-204 open. The Host's record settles what the Host did. Avery still has to see the result before anyone calls it fixed.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 88.3,
+      "seconds": 8.4
+    }
+  ],
+  "chapters": [
+    {
+      "id": "send",
+      "title": "One send across the remote boundary",
+      "start": 0
+    },
+    {
+      "id": "accepted",
+      "title": "History 1: the Host completes; the reply is lost",
+      "start": 6
+    },
+    {
+      "id": "never-received",
+      "title": "History 2: the request never reaches the Host",
+      "start": 43
+    },
+    {
+      "id": "no-pretending",
+      "title": "We don't get to pretend the send never happened",
+      "start": 63
+    },
+    {
+      "id": "no-replay",
+      "title": "Approving again is refused, not replayed",
+      "start": 70
+    }
+  ],
+  "choices": [
+    {
+      "id": "history",
+      "ask": "The request is on its way. Which history happens at the Host? Watch what the app can tell from its own side.",
+      "stop": true,
+      "chosen": "accepted",
+      "options": [
+        {
+          "id": "accepted",
+          "label": "The Host completes the operation; its reply is lost",
+          "from": 6,
+          "to": 43
+        },
+        {
+          "id": "never-received",
+          "label": "The request is lost before the Host receives it",
+          "from": 43,
+          "to": 63
+        }
+      ]
+    }
+  ],
+  "series": [
+    {
+      "id": "sent",
+      "label": "Requests HostGateway sent",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          2.2,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "received",
+      "label": "Requests the Host received",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          7,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "replies",
+      "label": "Replies the app received",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "version",
+      "label": "Row version",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          8
+        ],
+        [
+          19.6,
+          9
+        ],
+        [
+          52.4,
+          9
+        ]
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "rising": "sent"
+    },
+    {
+      "atMost": [
+        "replies",
+        "sent"
+      ]
+    }
+  ],
+  "readout": {
+    "title": "What each side recorded · simulated",
+    "series": [
+      "sent",
+      "received",
+      "replies",
+      "version"
+    ]
+  },
+  "camera": {
+    "view": "lab",
+    "frame": [
+      "caller-a",
+      "proxy",
+      "template",
+      "database",
+      "gateway",
+      "enclosure",
+      "plaque-claim"
+    ]
+  }
+}

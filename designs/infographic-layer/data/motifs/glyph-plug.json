@@ -1,0 +1,22 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-plug",
+  "label": "Plug",
+  "description": "An electric plug with two prongs, a rounded body and a cable curving away: a port that something connects to.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[{"anchor":[128,136],"out":[128,164]},{"anchor":[96,168],"in":[114,168],"out":[78,168]},{"anchor":[68,144],"in":[68,160]}]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":15,"color":"@dark","cap":"round","join":"round"},"name":"cable-outline"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[{"anchor":[128,136],"out":[128,164]},{"anchor":[96,168],"in":[114,168],"out":[78,168]},{"anchor":[68,144],"in":[68,160]}]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":9,"color":"@ink","cap":"round"},"name":"cable"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[106,60],[116,60],[116,90],[106,90]]},{"closed":true,"knots":[[140,60],[150,60],[150,90],[140,90]]}],"fillRule":"nonzero"},"fill":"@light","stroke":{"width":3,"color":"@dark","align":"inside"},"name":"prongs"}],
+    ["shape.create",{"kind":"roundedRect","rect":[94,84,68,54],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"radii":[8,8,20,20],"stroke":{"width":4,"color":"@dark","align":"inside"},"name":"body"}],
+    ["shape.create",{"kind":"roundedRect","rect":[114,130,28,16],"fill":{"gradient":{"stops":[[0,"@dark"],[1,"@ink"]],"angle":90,"style":"linear"}},"radii":4,"name":"relief"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

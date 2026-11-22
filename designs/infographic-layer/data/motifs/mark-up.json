@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-up",
+  "label": "Draw out",
+  "description": "A disc with an arrow pointing up on it: the operation extracts.",
+  "params": { "color": { "default": "#22d3ee" }, "deep": { "default": "#0e7490" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.presets.place", { "preset": "Arrow Up", "rect": [176, 171, 32, 42], "fill": "#ffffff", "name": "up" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}

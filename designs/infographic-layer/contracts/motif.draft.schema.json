@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A PhotoCraft motif (designs/infographic-layer, draft)",
+  "description": "A named piece of a recipe, used by reference: PhotoCraft commands in the recipe grammar whose values may name the motif's parameters (a string \"@name\" stands for the whole value). A recipe uses it as one of its ops ({\"motif\", \"with\"}); scripts/layer.mjs recipeOps puts the value given, or the parameter's default, in place of each \"@name\" and holds the commands that result to the recipe contract. A frame, a glyph or a mark is written once and composed into any number of pieces, never copied into them (docs/composition-by-reference.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "label", "description", "ops"],
+  "properties": {
+    "$schema": { "const": "../../contracts/motif.draft.schema.json" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "Its name: the file's own (data/motifs/<id>.json)." },
+    "label": { "type": "string", "minLength": 1, "maxLength": 60, "description": "What it is in a few words, as a gallery heads the pieces that stand on it." },
+    "description": { "type": "string", "minLength": 1, "maxLength": 240, "description": "What it draws and what it stands for." },
+    "params": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9]{0,23}$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "default": { "description": "The value used when a recipe gives none; a parameter with no default must be given." },
+          "about": { "type": "string", "maxLength": 120 }
+        }
+      },
+      "description": "The values a recipe may give it, each named by \"@name\" in its commands."
+    },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 120,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "prefixItems": [{ "$ref": "recipe.draft.schema.json#/$defs/command" }, { "type": "object" }]
+      },
+      "description": "Its commands, in order. A motif uses no other motif."
+    }
+  }
+}

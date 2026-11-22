@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sk-node-effects-tooling-binding-transaction",
+  "description": "Chain on a cell, marked Complete, Node.js tab: it is a governed tooling binding transaction.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ScenarioKernel.NodePlatform.Effects.GovernedToolingBindingTransaction",
+    "digest": "sha256:a7a38c1c056c57fc145be6a942ae668a85edae0e6eb6d0ecf519481df67fbc96"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-cell",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#4fa83d"
+      }
+    },
+    {
+      "motif": "glyph-chain",
+      "with": {
+        "light": "#d9f99d",
+        "ink": "#4fa83d",
+        "dark": "#1a4314"
+      }
+    },
+    {
+      "motif": "mark-check"
+    },
+    {
+      "motif": "tab-node"
+    }
+  ]
+}

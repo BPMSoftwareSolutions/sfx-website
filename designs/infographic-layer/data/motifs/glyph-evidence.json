@@ -1,0 +1,22 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-evidence",
+  "label": "Evidence",
+  "description": "A document page with lines of text and a magnifying glass held over it: evidence, a record looked at closely.",
+  "params": {
+    "light": { "default": "#a7f3d0" }, "ink": { "default": "#059669" }, "dark": { "default": "#064e3b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"roundedRect","rect":[70,58,66,88],"fill":{"gradient":{"stops":[[0,"@light"],[1,"#ffffff"]],"angle":90,"style":"linear"}},"radii":8,"stroke":{"width":4,"color":"@dark","align":"inside"},"name":"page"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[82,78],[124,78]]},{"closed":false,"knots":[[82,94],[124,94]]},{"closed":false,"knots":[[82,110],[124,110]]},{"closed":false,"knots":[[82,126],[106,126]]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":5,"color":"@ink","cap":"round"},"name":"text"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[156,132],[172,150]]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":13,"color":"@dark","cap":"round"},"name":"handle"}],
+    ["shape.create",{"kind":"ellipse","rect":[108,84,56,56],"fill":{"gradient":{"stops":[[0,"#ffffff"],[1,"#ffffff"]],"opacityStops":[[0,0.55],[1,0.55]],"angle":90,"style":"linear"}},"stroke":{"width":9,"color":"@ink","align":"center"},"name":"lens"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[{"anchor":[119.1,105.8],"out":[121.3,99.8]},{"anchor":[132.9,94.3],"in":[126.5,95.4]}]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":4,"color":"#ffffff","cap":"round"},"name":"glint"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

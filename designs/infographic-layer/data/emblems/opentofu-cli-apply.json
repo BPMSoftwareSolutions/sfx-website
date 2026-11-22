@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "opentofu-cli-apply",
+  "description": "Infrastructure on an effect chip, marked Complete, C# tab: it applies a plan.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "opentofu-cli-apply",
+    "digest": "sha256:7131c4814c375f0d80169708b0e55574095d7d4f1e746a614055b93aa4648281"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#fbbf24",
+        "glow": "#a855f7"
+      }
+    },
+    {
+      "motif": "glyph-infra"
+    },
+    {
+      "motif": "mark-check"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

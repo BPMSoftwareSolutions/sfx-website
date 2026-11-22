@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-authoring-altitude-05",
+  "description": "Altitude on a shield, marked Envelope: it stands at authoring altitude 5, semantic authority envelope.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-authoring-altitude-05",
+    "digest": "sha256:127cba53bba441ceb5c4cd951d822ce65cd315a4f764454531f40b7a2a5cd1e0"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-shield",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-altitude",
+      "with": {
+        "y": 131,
+        "orb": [
+          172,
+          121,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "motif": "mark-envelope"
+    }
+  ]
+}

@@ -13,6 +13,19 @@
         "revision": "15f0249b0cac7b2afc105d3b37118cb536dcc1f9",
         "path": "src/content/workbench-learning-labs/jvm-slo-incident-diagnosis.json"
       }
+    },
+    {
+      "id": "spring-approval-boundary",
+      "label": "Spring Bootcamp · Lesson 04.2",
+      "title": "The Approval Boundary",
+      "about": "Follow one defect through the lifecycle: Avery's blocked reconciliation, Ren's ticket, a pull request that moves the claim into a private helper, the Spring proxy boundary, the integration laboratory (a staged row, a paused Host, two callers, a lost reply), the correction and its review, the release, and Avery's confirmation. The code on the monitors is WorkbenchService as it is; every run, record and measurement is simulated from one fixture.",
+      "scenes": ["approval-incident", "approval-support-ticket", "approval-pull-request", "approval-proxy-boundary", "approval-host-pause", "approval-two-callers", "approval-remote-effect", "approval-correction", "approval-release", "approval-resolution"],
+      "source": {
+        "label": "Spring Bootcamp module 04 · lesson 04.2",
+        "url": "https://www.sidefx.io/admin/workbench/p/learning-studio/learning/courses/spring-bootcamp/lessons/04.2",
+        "revision": "24ec9ee5c7b126d917188b2f393dc720946b2924",
+        "path": "src/content/workbench-learning-modules/spring-bootcamp-04.json"
+      }
     }
   ]
 }

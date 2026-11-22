@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-bolt",
+  "label": "Bolt",
+  "description": "A big lightning bolt: an invocation.",
+  "params": {
+    "light": {"default":"#fde68a"}, "ink": {"default":"#f59e0b"}, "dark": {"default":"#78350f"}
+  },
+  "ops": [
+    ["shape.presets.place",{"preset":"Lightning","rect":[82,56,92,122],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":5,"color":"@dark","align":"outside"},"name":"bolt"}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

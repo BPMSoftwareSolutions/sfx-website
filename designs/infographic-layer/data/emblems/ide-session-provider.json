@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "ide-session-provider",
+  "description": "Editor on a medallion, marked Reference, C# tab: it establishes an IDE session.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ide-session-provider",
+    "digest": "sha256:aed011b4f7224c498339a46f4e4fc61dc08efbcc0593d05d2294f94c5934e771"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-medallion",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#0ea5e9"
+      }
+    },
+    {
+      "motif": "glyph-editor"
+    },
+    {
+      "motif": "mark-link"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

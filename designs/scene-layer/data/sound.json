@@ -65,6 +65,31 @@
       "sha256": "9221ff95e999529dd6a8149b29189f3acaf0e753991c0300b621ff18ecbc0029",
       "seconds": 0.42,
       "description": "Two light ascending tones for confirmed operational events."
+    },
+    "keyboard-taps": {
+      "sha256": "634f57913a45df033873313fa5f452f4ceb251897f9b7c9530db009a68950985",
+      "seconds": 1.2,
+      "description": "Mechanical keyboard: eight key strikes, each a short switch click over a low keycap thock."
+    },
+    "phone-ring": {
+      "sha256": "db50fffc44a2793120b362befefce3f15c2d82e1d014ee11b29b3bfa83a310f6",
+      "seconds": 1.6,
+      "description": "A desk phone ringing twice: 440 and 480 hertz together, warbling at 20 hertz."
+    },
+    "hvac-hum": {
+      "sha256": "570332796d032ef8e75655f1212acb621b800b9b632365b6cb3f1b3576a4fe83",
+      "seconds": 2,
+      "description": "Air handling: a soft low rush of moving air with a faint mains hum, seamless when looped."
+    },
+    "notify-chime": {
+      "sha256": "b39c6c55a9339cc4bcc3b802bad8d08adda04453eda69d5d7f44a06bfc5b1851",
+      "seconds": 0.6,
+      "description": "A quiet two-note notification chime, a review or a message arriving."
+    },
+    "link-drop": {
+      "sha256": "fe0770614a6226bc9125965bea2c29117f3a0a90b06fa1609c00dc8e49e00bf4",
+      "seconds": 0.5,
+      "description": "A network link dropping: a short burst of crackle that cuts to silence."
     }
   }
 }

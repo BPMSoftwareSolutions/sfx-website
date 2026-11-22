@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-estate-database-run-statement",
+  "description": "Database on an observation chip, marked Run, C# tab: it runs a port binding's statement in the estate database.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-estate-database-run-statement",
+    "digest": "sha256:6f861c338bde0626e0fff608bef35f87e807019826ba22d2ae7521e9ceb7548e"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#14b8a6"
+      }
+    },
+    {
+      "motif": "glyph-cylinder",
+      "with": {
+        "light": "#99f6e4",
+        "ink": "#0d9488",
+        "dark": "#134e4a"
+      }
+    },
+    {
+      "motif": "mark-play"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

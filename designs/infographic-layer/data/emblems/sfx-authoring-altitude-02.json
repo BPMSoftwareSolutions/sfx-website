@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sfx-authoring-altitude-02",
+  "description": "Altitude on a shield, marked By a model: it stands at authoring altitude 2, capability meaning.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sfx-authoring-altitude-02",
+    "digest": "sha256:d7dad1c1fe4d28df3f76f4920b8d5e6718f9317373d7249a1a44ce7bb4ca3b10"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-shield",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#fb7185"
+      }
+    },
+    {
+      "motif": "glyph-altitude",
+      "with": {
+        "y": 157,
+        "orb": [
+          172,
+          147,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "motif": "mark-sparkle"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "author-workspace-file",
+  "description": "File on a medallion, marked Write: it authors a workspace file.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "author-workspace-file",
+    "digest": "sha256:36144d92d01131947061a16f2b097a47c758a8f1d8f8ed3448f8775bdbce1f1b"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-medallion",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#0ea5e9"
+      }
+    },
+    {
+      "motif": "glyph-file"
+    },
+    {
+      "motif": "mark-pen"
+    }
+  ]
+}

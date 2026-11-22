@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "sim-stream-quote-provider",
+  "description": "Candles on a dashed stand-in, marked Stream: it simulates a stream of quotes.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "sim-stream-quote-provider",
+    "digest": "sha256:f4c867f7ba946e8a7c31a36e915528cdc3aecf3f751f5e8a1dbcbf81161cde39"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-standin",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#22c55e"
+      }
+    },
+    {
+      "motif": "glyph-candles"
+    },
+    {
+      "motif": "mark-wave"
+    }
+  ]
+}

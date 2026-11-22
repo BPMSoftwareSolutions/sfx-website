@@ -1,0 +1,20 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-bell",
+  "label": "Bell curve",
+  "description": "A bell curve (normal distribution) as a filled area on a baseline with a centre line: statistics.",
+  "params": {
+    "light": {"default":"#bbf7d0"},
+    "ink": {"default":"#16a34a"},
+    "dark": {"default":"#14532d"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[{"anchor":[70,146],"out":[104,146]},{"anchor":[128,66],"in":[108,66],"out":[148,66]},{"anchor":[186,146],"in":[152,146]}]}]},"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[128,70],[128,146]]}]},"fill":null,"stroke":{"width":4,"color":"@light","cap":"round"}}],
+    ["shape.create",{"kind":"roundedRect","rect":[64,142,128,9],"radii":4,"fill":"@light"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

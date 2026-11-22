@@ -1,0 +1,24 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-gear",
+  "label": "Gear",
+  "description": "A toothed gear with a centre hole and two curved arrows turning around it: a transformation engine that turns one thing into another.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[{"anchor":[69.1,94.2],"out":[79,67.2]},{"anchor":[135.8,63.1],"in":[108.8,53.3]}]},{"closed":false,"knots":[{"anchor":[166.9,129.8],"out":[157,156.8]},{"anchor":[100.2,160.9],"in":[127.2,170.7]}]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":8,"color":"@light","cap":"round"},"name":"arcs"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[139.5,52.8],[149.9,68.3],[132,73.5]]}],"fillRule":"nonzero"},"fill":"@light","name":"head"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":true,"knots":[[96.5,171.2],[86.1,155.7],[104,150.5]]}],"fillRule":"nonzero"},"fill":"@light","name":"head"}],
+    ["shape.create",{"kind":"star","rect":[78,72,80,80],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"sides":12,"starRatio":0.8,"cornerRadius":2,"stroke":{"width":4,"color":"@dark","align":"inside"},"name":"gear"}],
+    ["shape.create",{"kind":"ellipse","rect":[96,90,44,44],"fill":null,"stroke":{"width":4,"color":"@dark","align":"center"},"name":"ring"}],
+    ["shape.create",{"kind":"ellipse","rect":[105,99,26,26],"fill":"@dark","name":"hole"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

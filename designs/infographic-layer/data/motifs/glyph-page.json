@@ -1,0 +1,30 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-page",
+  "label": "Page",
+  "description": "A page with a bold heading bar, paragraph lines and a short bullet list: a rendered Markdown page.",
+  "params": {
+    "light": {"default":"#f1f5f9"},
+    "ink": {"default":"#94a3b8"},
+    "dark": {"default":"#334155"}
+  },
+  "ops": [
+    ["shape.create",{"kind":"roundedRect","rect":[78,54,96,98],"radii":8,"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}}}],
+    ["shape.create",{"kind":"roundedRect","rect":[90,66,52,12],"radii":4,"fill":"@dark"}],
+    ["shape.create",{"kind":"roundedRect","rect":[90,87,72,6],"radii":3,"fill":"@dark"}],
+    ["shape.create",{"kind":"roundedRect","rect":[90,98,58,6],"radii":3,"fill":"@dark"}],
+    ["shape.create",{"kind":"ellipse","rect":[90,115,8,8],"fill":"@dark"}],
+    ["shape.create",{"kind":"roundedRect","rect":[104,115,44,6],"radii":3,"fill":"@dark"}],
+    ["shape.create",{"kind":"ellipse","rect":[90,130,8,8],"fill":"@dark"}],
+    ["shape.create",{"kind":"roundedRect","rect":[104,130,36,6],"radii":3,"fill":"@dark"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

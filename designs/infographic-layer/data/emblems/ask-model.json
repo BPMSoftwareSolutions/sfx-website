@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "ask-model",
+  "description": "Bubble on a medallion, marked By a model: it asks a model.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "ask-model",
+    "digest": "sha256:90ee4a1ddfefe24364e27f141298c5f6d6a897cdcc4f963762bd24b8e2e5db48"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-medallion",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#d946ef"
+      }
+    },
+    {
+      "motif": "glyph-bubble"
+    },
+    {
+      "motif": "mark-sparkle"
+    }
+  ]
+}

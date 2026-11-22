@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "cpython-textwrap-bounded-v1",
+  "description": "Wrap on an observation chip, C# tab: it wraps a paragraph to a bounded width with a bounded CPython.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "cpython-textwrap-bounded-v1",
+    "digest": "sha256:5795ddcfc5a79885d89224c83de38f27ad2ffc1104ed41391e2610a9910f3b61"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-chip",
+      "with": {
+        "rim": "#5eead4",
+        "glow": "#f59e0b"
+      }
+    },
+    {
+      "motif": "glyph-wrap"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

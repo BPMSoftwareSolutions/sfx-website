@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "identity-principal-provider",
+  "description": "Principal on a medallion, marked Add, C# tab: it resolves and provisions an identity principal.",
+  "subject": {
+    "kind": "PROVIDER",
+    "namespace": "sidefx:providers",
+    "id": "identity-principal-provider",
+    "digest": "sha256:3d87db417dcfb5ab3151c7c5f0fd1fa623ae9398bd37810e03f4967516ca2cad"
+  },
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    {
+      "motif": "frame-medallion",
+      "with": {
+        "rim": "#94a3b8",
+        "glow": "#6366f1"
+      }
+    },
+    {
+      "motif": "glyph-person"
+    },
+    {
+      "motif": "mark-plus"
+    },
+    {
+      "motif": "tab-csharp"
+    }
+  ]
+}

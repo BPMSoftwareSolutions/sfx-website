@@ -1,0 +1,18 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-check-badge",
+  "label": "Accepted",
+  "description": "A round scalloped badge with a bold white check mark in a ring: acceptance, a claim checked and passed.",
+  "params": {
+    "light": { "default": "#a7f3d0" }, "ink": { "default": "#059669" }, "dark": { "default": "#064e3b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"star","rect":[68,60,120,116],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"sides":24,"starRatio":0.9,"stroke":{"width":4,"color":"@dark","align":"inside"},"name":"badge"}],
+    ["shape.create",{"kind":"ellipse","rect":[86,78,84,80],"fill":null,"stroke":{"width":3,"color":"#ffffff","align":"center"},"name":"ring"}],
+    ["shape.presets.place",{"preset":"Check Mark","rect":[98,98,60,42],"fill":"#ffffff","stroke":{"width":3,"color":"@dark","align":"outside"},"name":"check"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

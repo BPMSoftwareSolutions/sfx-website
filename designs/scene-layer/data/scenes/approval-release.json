@@ -1,0 +1,2136 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "approval-release",
+  "title": "Release and operational verification",
+  "about": "The corrected change goes out under a controlled release. Marcus and Imani compare live telemetry with what the lab proved; each step on the circuit lights only when an observation matches, and what has no evidence yet stays unresolved. All operational data is simulated.",
+  "source": {
+    "description": "## Scene 9 — Release and operational verification\n\n**Location: Production operations center.**\n\nThe corrected change enters a controlled release sequence after its required checks and approvals.\n\nThe scene shows realistic deployment and application-observability surfaces, but does not invent a successful outcome before the evidence is available.\n\nSREs work actively at laptops, comparing the candidate's verified behavior with operational observations.\n\nTelemetry scrolls continuously through structured application logs, transaction observations, guarded UPDATE results, HostGateway request records, latency measurements, error classifications, and correlation identifiers.\n\nThe screens are physically part of detailed 3D laptop objects. Characters type, scroll, move their hands across trackpads, and discuss the changing results.\n\nOne engineer examines approval claim latency. Another checks the relationship between committed local claims and outbound Host requests.\n\nWhen an operational observation matches the expected sequence, the corresponding step illuminates along the same spatial circuit used during the integration test.\n\nWhen evidence is missing, the step remains visibly unresolved.\n\nNo HTTP response, deployment status, green pipeline indicator, or successful Host send is allowed to substitute for confirmation of the actual promised result.\n\nThe release is evaluated against the incident's acceptance criteria."
+  },
+  "lighting": {
+    "direction": [
+      1.4,
+      3.2,
+      -0.9
+    ],
+    "ambient": 0.44,
+    "diffuse": 0.5
+  },
+  "objects": [
+    "studio-floor",
+    "observation-wall",
+    "wall-display",
+    "sre-laptop-desk",
+    "reliability-engineer",
+    "operator-chair",
+    "task-lamp",
+    "inspection-table",
+    "approver-terminal",
+    "spring-proxy",
+    "workbench-service",
+    "transaction-template",
+    "transaction-scope",
+    "db-session",
+    "consumer-database",
+    "commit-marker",
+    "host-gateway",
+    "network-path",
+    "remote-enclosure",
+    "remote-host",
+    "evidence-plaque"
+  ],
+  "views": [
+    {
+      "id": "room",
+      "tilt": 62,
+      "azimuth": -6
+    },
+    {
+      "id": "laptops",
+      "tilt": 56,
+      "azimuth": 30
+    },
+    {
+      "id": "model",
+      "tilt": 52,
+      "azimuth": -8
+    },
+    {
+      "id": "plaques",
+      "tilt": 60,
+      "azimuth": 0
+    },
+    {
+      "id": "board",
+      "tilt": 72,
+      "azimuth": 20
+    }
+  ],
+  "voices": [
+    {
+      "id": "marcus",
+      "natural": "kokoro-puck",
+      "basic": "basic-male"
+    },
+    {
+      "id": "imani",
+      "natural": "kokoro-nicole",
+      "basic": "basic-female"
+    }
+  ],
+  "things": [
+    {
+      "id": "floor",
+      "object": "studio-floor",
+      "at": [
+        0,
+        0.06,
+        0
+      ],
+      "scale": [
+        0.55,
+        1,
+        0.56
+      ],
+      "ground": true
+    },
+    {
+      "id": "wall-west",
+      "object": "observation-wall",
+      "at": [
+        -5.1,
+        0,
+        -4.4
+      ],
+      "ground": true,
+      "faces": {
+        "identity": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "PRODUCTION OPERATIONS",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "view": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "No HTTP response, deployment status,",
+              "height": 0.12,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "green pipeline or successful Host send",
+              "height": 0.12,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "confirms the promised result.",
+              "height": 0.12,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "Only the evidence for each boundary does.",
+              "height": 0.11,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-centre",
+      "object": "observation-wall",
+      "at": [
+        0,
+        0,
+        -4.4
+      ],
+      "ground": true,
+      "artwork": {
+        "view": {
+          "asset": "ops-server-aisle"
+        }
+      },
+      "faces": {
+        "identity": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "RELEASE · CHG-1182 · PR-318 rev e52a0f8",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wall-east",
+      "object": "observation-wall",
+      "at": [
+        5.1,
+        0,
+        -4.4
+      ],
+      "ground": true,
+      "faces": {
+        "identity": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "ACCEPTANCE CRITERIA · INC-204",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        },
+        "view": {
+          "ground": "dark",
+          "align": "start",
+          "inset": 0.04,
+          "lines": [
+            {
+              "text": "1  Claim: one row changed, committed",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "2  Commit before the Host call",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "3  One Host request per approval",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "4  Outcomes recorded honestly, none resent",
+              "height": 0.1,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "5  INC-204's approval: the Host's own record",
+              "height": 0.1,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "6  The customer sees the verified result",
+              "height": 0.1,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "simulated operations data",
+              "height": 0.08,
+              "color": "slate",
+              "weight": 400
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "release",
+      "object": "wall-display",
+      "at": [
+        -4.7,
+        0,
+        -2.2
+      ],
+      "facing": 26,
+      "label": "Release board",
+      "faces": {
+        "main": {
+          "ground": "dark",
+          "align": "start",
+          "inset": 0.04,
+          "font": "code",
+          "lines": [
+            {
+              "text": "RELEASE · CHG-1182 settlement correction",
+              "height": 0.08,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "artifact   PR-318 rev e52a0f8",
+              "height": 0.068,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "checks     passed · evidence run-0413",
+              "height": 0.068,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "approvals  review: Elena · change board",
+              "height": 0.068,
+              "color": "ice",
+              "weight": 600
+            },
+            {
+              "text": "canary     10% · observing",
+              "height": 0.068,
+              "color": "gold",
+              "weight": 800
+            },
+            {
+              "text": "outcome    not established",
+              "height": 0.068,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        },
+        "ticker": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "a green pipeline is not the promised result",
+              "height": 0.7,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "What it shows",
+          "text": "The controlled release: artifact, checks, approvals, rollout stage, and an outcome line that stays unestablished until the evidence is in."
+        },
+        {
+          "label": "Simulated",
+          "text": "Release data is generated from the scenario fixture."
+        }
+      ]
+    },
+    {
+      "id": "marcus-laptop",
+      "object": "sre-laptop-desk",
+      "at": [
+        -2,
+        0,
+        0
+      ],
+      "tint": "blue",
+      "label": "Marcus's laptop",
+      "faces": {
+        "screen": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "claims ↔ Host requests · by correlation",
+              "height": 0.09,
+              "color": "slate",
+              "weight": 800
+            },
+            {
+              "text": "waiting for canary traffic",
+              "height": 0.08,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "What Marcus checks",
+          "text": "That every outbound Host request has a committed local claim before it, and exactly one request follows each committed claim."
+        }
+      ]
+    },
+    {
+      "id": "marcus-lamp",
+      "object": "task-lamp",
+      "on": "marcus-laptop",
+      "at": [
+        -0.99,
+        0.967,
+        -0.36
+      ],
+      "facing": 20
+    },
+    {
+      "id": "marcus-chair",
+      "object": "operator-chair",
+      "at": [
+        -2,
+        0,
+        0.9
+      ],
+      "facing": 180
+    },
+    {
+      "id": "marcus",
+      "object": "reliability-engineer",
+      "on": "marcus-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": {
+        "mix": [
+          "blue",
+          "slate",
+          0.45
+        ]
+      },
+      "label": "Marcus · SRE",
+      "voice": "marcus",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "SRE on INC-204. Compares the candidate's verified behavior with what production shows."
+        }
+      ]
+    },
+    {
+      "id": "imani-laptop",
+      "object": "sre-laptop-desk",
+      "at": [
+        2,
+        0,
+        0
+      ],
+      "tint": "violet",
+      "label": "Imani's laptop",
+      "faces": {
+        "screen": {
+          "ground": "dark",
+          "font": "code",
+          "align": "start",
+          "lines": [
+            {
+              "text": "approval claim latency · canary",
+              "height": 0.09,
+              "color": "slate",
+              "weight": 800
+            },
+            {
+              "text": "waiting for canary traffic",
+              "height": 0.08,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "What Imani checks",
+          "text": "How long the claim transaction takes, and the error classifications around the Host call."
+        }
+      ]
+    },
+    {
+      "id": "imani-lamp",
+      "object": "task-lamp",
+      "on": "imani-laptop",
+      "at": [
+        0.99,
+        0.967,
+        -0.36
+      ],
+      "facing": -20
+    },
+    {
+      "id": "imani-chair",
+      "object": "operator-chair",
+      "at": [
+        2,
+        0,
+        0.9
+      ],
+      "facing": 180
+    },
+    {
+      "id": "imani",
+      "object": "reliability-engineer",
+      "on": "imani-chair",
+      "at": [
+        0,
+        0,
+        0.02
+      ],
+      "tint": {
+        "mix": [
+          "violet",
+          "slate",
+          0.45
+        ]
+      },
+      "label": "Imani · SRE",
+      "voice": "imani",
+      "facts": [
+        {
+          "label": "Role",
+          "text": "SRE. Watches the claim's latency and the error classes, and says what they do not show."
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "object": "inspection-table",
+      "at": [
+        0,
+        0,
+        2.95
+      ],
+      "label": "The approval circuit",
+      "faces": {
+        "caption": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "THE SAME CIRCUIT AS THE INTEGRATION TEST · lit only by matching observations",
+              "height": 0.7,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "m-approver",
+      "object": "approver-terminal",
+      "on": "table",
+      "at": [
+        -1.8,
+        0.93,
+        -0.1
+      ],
+      "scale": 0.2,
+      "tint": "blue",
+      "label": "Approver",
+      "faces": {
+        "screen": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "production approvals",
+              "height": 0.3,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "m-proxy",
+      "object": "spring-proxy",
+      "on": "table",
+      "at": [
+        -1.45,
+        0.93,
+        -0.1
+      ],
+      "scale": 0.2,
+      "tint": "ice",
+      "label": "Spring proxy",
+      "faces": {
+        "crest": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SPRING PROXY",
+              "height": 0.6,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "m-service",
+      "object": "workbench-service",
+      "on": "m-proxy",
+      "at": [
+        1.55,
+        0.1,
+        -0.05
+      ],
+      "tint": {
+        "mix": [
+          "dot",
+          "slate",
+          0.4
+        ]
+      },
+      "label": "WorkbenchService",
+      "faces": {
+        "title": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "WorkbenchService · rev e52a0f8",
+              "height": 0.62,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "m-template",
+      "object": "transaction-template",
+      "on": "table",
+      "at": [
+        -0.55,
+        0.93,
+        -0.1
+      ],
+      "scale": 0.2,
+      "label": "TransactionTemplate",
+      "faces": {
+        "plate": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "TransactionTemplate",
+              "height": 0.62,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "m-conn",
+      "object": "db-session",
+      "on": "table",
+      "at": [
+        -0.15,
+        0.93,
+        -0.35
+      ],
+      "scale": 0.2,
+      "tint": "blue",
+      "label": "Connection"
+    },
+    {
+      "id": "m-scope",
+      "object": "transaction-scope",
+      "on": "m-conn",
+      "at": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "m-db",
+      "object": "consumer-database",
+      "on": "table",
+      "at": [
+        0.25,
+        0.93,
+        -0.5
+      ],
+      "scale": 0.2,
+      "label": "Consumer database",
+      "faces": {
+        "row": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "production rows",
+              "height": 0.3,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "m-marker",
+      "object": "commit-marker",
+      "on": "m-db",
+      "at": [
+        0.42,
+        2.28,
+        0.2
+      ],
+      "label": "Commit marker"
+    },
+    {
+      "id": "m-gateway",
+      "object": "host-gateway",
+      "on": "table",
+      "at": [
+        0.45,
+        0.93,
+        0.25
+      ],
+      "scale": 0.2,
+      "label": "HostGateway"
+    },
+    {
+      "id": "m-network",
+      "object": "network-path",
+      "on": "table",
+      "at": [
+        1.1,
+        0.93,
+        0.25
+      ],
+      "scale": 0.2,
+      "label": "Network"
+    },
+    {
+      "id": "m-enclosure",
+      "object": "remote-enclosure",
+      "on": "table",
+      "at": [
+        1.62,
+        0.93,
+        0.15
+      ],
+      "scale": 0.2,
+      "tint": {
+        "mix": [
+          "orchid",
+          "blue",
+          0.3
+        ]
+      },
+      "label": "Host's environment"
+    },
+    {
+      "id": "m-host",
+      "object": "remote-host",
+      "on": "m-enclosure",
+      "at": [
+        0,
+        0.12,
+        -0.2
+      ],
+      "label": "Host",
+      "faces": {
+        "log": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "its own record",
+              "height": 0.25,
+              "color": "slate",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s-claim",
+      "object": "evidence-plaque",
+      "at": [
+        -2.75,
+        0,
+        4.75
+      ],
+      "tint": "gold",
+      "label": "1 · Claim committed",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "1 · CLAIM",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "no observation yet",
+              "height": 0.1,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s-order",
+      "object": "evidence-plaque",
+      "at": [
+        -1.65,
+        0,
+        4.75
+      ],
+      "tint": "gold",
+      "label": "2 · Commit before send",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "2 · ORDER",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "no observation yet",
+              "height": 0.1,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s-send",
+      "object": "evidence-plaque",
+      "at": [
+        -0.55,
+        0,
+        4.75
+      ],
+      "tint": "gold",
+      "label": "3 · One request each",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "3 · ONE SEND",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "no observation yet",
+              "height": 0.1,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s-outcome",
+      "object": "evidence-plaque",
+      "at": [
+        0.55,
+        0,
+        4.75
+      ],
+      "tint": "gold",
+      "label": "4 · Honest outcomes",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "4 · OUTCOMES",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "no observation yet",
+              "height": 0.1,
+              "color": "gold",
+              "weight": 800
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s-host",
+      "object": "evidence-plaque",
+      "at": [
+        1.65,
+        0,
+        4.75
+      ],
+      "tint": "gold",
+      "label": "5 · INC-204 at the Host",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "5 · INC-204 HOST",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "needs the Host's",
+              "height": 0.1,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "own record",
+              "height": 0.1,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Evidence it needs",
+          "text": "The Host's own record of what it did with key 7f3a2c91. No local log can stand in for it."
+        }
+      ]
+    },
+    {
+      "id": "s-customer",
+      "object": "evidence-plaque",
+      "at": [
+        2.75,
+        0,
+        4.75
+      ],
+      "tint": "gold",
+      "label": "6 · Customer-visible result",
+      "faces": {
+        "text": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "6 · CUSTOMER",
+              "height": 0.13,
+              "color": "ice",
+              "weight": 800
+            },
+            {
+              "text": "needs Avery to see",
+              "height": 0.1,
+              "color": "gold",
+              "weight": 600
+            },
+            {
+              "text": "the verified result",
+              "height": 0.1,
+              "color": "gold",
+              "weight": 600
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Evidence it needs",
+          "text": "Avery seeing the settlement reconciliation match what she expected, in the store."
+        }
+      ]
+    }
+  ],
+  "arrows": {
+    "show": "flowing",
+    "route": "arc"
+  },
+  "links": [
+    {
+      "id": "m-approve",
+      "from": "m-approver",
+      "to": "m-proxy",
+      "label": "a production approval",
+      "tone": "blue"
+    },
+    {
+      "id": "m-enter",
+      "from": "m-proxy",
+      "to": "m-service",
+      "label": "approve()",
+      "tone": "blue"
+    },
+    {
+      "id": "m-transact",
+      "from": "m-service",
+      "to": "m-template",
+      "label": "executeWithoutResult"
+    },
+    {
+      "id": "m-tx",
+      "from": "m-template",
+      "to": "m-conn",
+      "label": "claim transaction",
+      "tone": "gold"
+    },
+    {
+      "id": "m-update",
+      "from": "m-conn",
+      "to": "m-db",
+      "label": "UPDATE: 1 row",
+      "tone": "gold"
+    },
+    {
+      "id": "m-claimed",
+      "from": "m-template",
+      "to": "m-service",
+      "label": "committed"
+    },
+    {
+      "id": "m-send",
+      "from": "m-service",
+      "to": "m-gateway",
+      "label": "host.call"
+    },
+    {
+      "id": "m-wire",
+      "from": "m-gateway",
+      "to": "m-network",
+      "label": "one request"
+    },
+    {
+      "id": "m-deliver",
+      "from": "m-network",
+      "to": "m-host",
+      "label": "admitRun"
+    },
+    {
+      "id": "m-reply",
+      "from": "m-host",
+      "to": "m-network",
+      "label": "the reply",
+      "tone": "ice"
+    },
+    {
+      "id": "m-answer",
+      "from": "m-network",
+      "to": "m-gateway",
+      "label": "ADMITTED",
+      "tone": "ice"
+    },
+    {
+      "id": "telemetry-a",
+      "from": "m-db",
+      "to": "marcus-laptop",
+      "label": "claim commits by correlation"
+    },
+    {
+      "id": "telemetry-b",
+      "from": "m-gateway",
+      "to": "imani-laptop",
+      "label": "request records and latency"
+    },
+    {
+      "id": "host-record",
+      "from": "m-host",
+      "to": "marcus-laptop",
+      "label": "Host operations' record for key 7f3a2c91",
+      "tone": "ok"
+    }
+  ],
+  "effects": [
+    {
+      "object": "evidence-plaque",
+      "action": "verify",
+      "clip": "system-confirm",
+      "mode": "hit",
+      "gain": 0.12
+    },
+    {
+      "link": "host-record",
+      "clip": "system-signal",
+      "gain": 0.18
+    },
+    {
+      "object": "commit-marker",
+      "action": "set",
+      "clip": "system-signal",
+      "mode": "hit",
+      "gain": 0.1
+    },
+    {
+      "object": "sre-laptop-desk",
+      "action": "type",
+      "clip": "keyboard-taps",
+      "mode": "loop",
+      "gain": 0.05
+    }
+  ],
+  "time": {
+    "seconds": 92,
+    "loop": false,
+    "autoplay": false
+  },
+  "tracks": [
+    {
+      "shot": [
+        "release",
+        "marcus-laptop",
+        "imani-laptop",
+        "table",
+        "wall-west",
+        "wall-east"
+      ],
+      "view": "room",
+      "start": 0,
+      "fixed": true,
+      "seconds": 8,
+      "glide": 0,
+      "zoom": 0.95
+    },
+    {
+      "act": "marcus",
+      "action": "run",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "marcus-laptop",
+      "action": "type",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "imani",
+      "action": "run",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "imani-laptop",
+      "action": "type",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "act": "table",
+      "action": "run",
+      "start": 0.5,
+      "repeat": "once"
+    },
+    {
+      "say": "Canary's at ten percent. Nothing counts until production shows the same sequence the lab did.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 1,
+      "seconds": 6
+    },
+    {
+      "shot": [
+        "marcus-laptop",
+        "imani-laptop",
+        "marcus",
+        "imani"
+      ],
+      "view": "laptops",
+      "start": 8,
+      "fixed": true,
+      "seconds": 9,
+      "zoom": 1.05
+    },
+    {
+      "print": "marcus-laptop",
+      "face": "screen",
+      "start": 8.5,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "claims ↔ Host requests · canary · by correlation",
+            "height": 0.075,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "10:02:11.204 corr 91c0e7a2 UPDATE rows=1 COMMIT v8",
+            "height": 0.066,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "10:02:11.231 corr 91c0e7a2 HostGateway admitRun sent=1",
+            "height": 0.066,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "10:02:11.912 corr 91c0e7a2 reply ADMITTED run 3d77…",
+            "height": 0.066,
+            "color": "ice",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "print": "imani-laptop",
+      "face": "screen",
+      "start": 8.5,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "approval claim latency · canary",
+            "height": 0.075,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "claim tx      p50  4.1 ms   p95  9.8 ms",
+            "height": 0.066,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "commit→send   p50 26 ms    p95 41 ms",
+            "height": 0.066,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "errors        none classified",
+            "height": 0.066,
+            "color": "ice",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "m-approver",
+        "m-proxy",
+        "m-template",
+        "m-db",
+        "m-gateway",
+        "m-enclosure"
+      ],
+      "view": "model",
+      "start": 10.5,
+      "fixed": true,
+      "seconds": 14,
+      "zoom": 1.05
+    },
+    {
+      "flow": [
+        "m-approve"
+      ],
+      "start": 10.6,
+      "seconds": 0.9
+    },
+    {
+      "flow": [
+        "m-enter"
+      ],
+      "start": 11.5,
+      "seconds": 0.8
+    },
+    {
+      "flow": [
+        "m-transact"
+      ],
+      "start": 12.3,
+      "seconds": 0.7
+    },
+    {
+      "act": "m-template",
+      "action": "execute",
+      "start": 13,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "m-tx"
+      ],
+      "start": 13,
+      "seconds": 0.6
+    },
+    {
+      "act": "m-scope",
+      "action": "open",
+      "start": 13.6,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "m-update"
+      ],
+      "start": 13.7,
+      "seconds": 0.7
+    },
+    {
+      "act": "m-template",
+      "action": "commit",
+      "start": 14.8,
+      "repeat": "once"
+    },
+    {
+      "act": "m-scope",
+      "action": "close",
+      "start": 14.8,
+      "repeat": "once"
+    },
+    {
+      "act": "m-marker",
+      "action": "set",
+      "start": 14.9,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "telemetry-a"
+      ],
+      "start": 15,
+      "seconds": 1.2
+    },
+    {
+      "act": "s-claim",
+      "action": "verify",
+      "start": 16.2,
+      "repeat": "once"
+    },
+    {
+      "print": "s-claim",
+      "face": "text",
+      "start": 16.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "1 · CLAIM",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "OBSERVED",
+            "height": 0.14,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "rows=1 · COMMIT v8",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "m-claimed"
+      ],
+      "start": 15.2,
+      "seconds": 0.6
+    },
+    {
+      "flow": [
+        "m-send"
+      ],
+      "start": 15.8,
+      "seconds": 0.8
+    },
+    {
+      "act": "m-gateway",
+      "action": "send",
+      "start": 16.6,
+      "repeat": "once"
+    },
+    {
+      "flow": [
+        "m-wire"
+      ],
+      "start": 16.7,
+      "seconds": 0.7
+    },
+    {
+      "flow": [
+        "m-deliver"
+      ],
+      "start": 17.4,
+      "seconds": 0.7
+    },
+    {
+      "act": "s-order",
+      "action": "verify",
+      "start": 17.6,
+      "repeat": "once"
+    },
+    {
+      "print": "s-order",
+      "face": "text",
+      "start": 17.6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "2 · ORDER",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "OBSERVED",
+            "height": 0.14,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "commit 27 ms before send",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "m-reply"
+      ],
+      "start": 18.6,
+      "seconds": 0.7
+    },
+    {
+      "flow": [
+        "m-answer"
+      ],
+      "start": 19.3,
+      "seconds": 0.7
+    },
+    {
+      "flow": [
+        "telemetry-b"
+      ],
+      "start": 20,
+      "seconds": 1.2
+    },
+    {
+      "act": "s-send",
+      "action": "verify",
+      "start": 21.2,
+      "repeat": "once"
+    },
+    {
+      "print": "s-send",
+      "face": "text",
+      "start": 21.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "3 · ONE SEND",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "OBSERVED",
+            "height": 0.14,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "1 request per claim",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "act": "s-outcome",
+      "action": "verify",
+      "start": 22,
+      "repeat": "once"
+    },
+    {
+      "print": "s-outcome",
+      "face": "text",
+      "start": 22,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "4 · OUTCOMES",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "OBSERVED",
+            "height": 0.14,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "ADMITTED · none resent",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "imani",
+        "imani-laptop"
+      ],
+      "view": "laptops",
+      "start": 24.5,
+      "fixed": true,
+      "seconds": 7.5,
+      "zoom": 1.25
+    },
+    {
+      "print": "imani-laptop",
+      "face": "screen",
+      "start": 24.5,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "approval claim latency · canary · 214 approvals",
+            "height": 0.075,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "claim tx      p50  4.0 ms   p95  9.6 ms",
+            "height": 0.066,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "commit→send   p50 25 ms    p95 40 ms   min 11 ms",
+            "height": 0.066,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "send→reply    p50 0.68 s   p95 1.9 s",
+            "height": 0.066,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "conflicts     2 stale digests · nothing sent",
+            "height": 0.066,
+            "color": "ice",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "act": "imani",
+      "action": "point",
+      "start": 24.8,
+      "repeat": "once"
+    },
+    {
+      "say": "Claim latency's steady. The claim commits in a few milliseconds, and the send never comes before it.",
+      "by": "Imani · SRE",
+      "who": "imani",
+      "start": 25,
+      "seconds": 6
+    },
+    {
+      "shot": [
+        "marcus",
+        "marcus-laptop"
+      ],
+      "view": "laptops",
+      "start": 32,
+      "fixed": true,
+      "seconds": 8,
+      "zoom": 1.25
+    },
+    {
+      "print": "marcus-laptop",
+      "face": "screen",
+      "start": 32,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "claims ↔ Host requests · canary · 214 approvals",
+            "height": 0.075,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "10:06:42.118 corr 5be1a904 COMMIT v8 → sent=1 → ADMITTED",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "10:06:43.570 corr 0f2d6c11 COMMIT v8 → sent=1 → ADMITTED",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "10:06:44.009 corr a7c3e5b2 conflict rows=0 → sent=0",
+            "height": 0.062,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "committed claims 212 · Host requests 212 · resends 0",
+            "height": 0.066,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "say": "Two hundred and twelve committed claims, two hundred and twelve Host requests, and every request has its commit in front of it.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 32.4,
+      "seconds": 7.4
+    },
+    {
+      "print": "release",
+      "face": "main",
+      "start": 40.5,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.04,
+        "font": "code",
+        "lines": [
+          {
+            "text": "RELEASE · CHG-1182 settlement correction",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "artifact   PR-318 rev e52a0f8",
+            "height": 0.068,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "checks     passed · evidence run-0413",
+            "height": 0.068,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "approvals  review: Elena · change board",
+            "height": 0.068,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "rollout    100% · 10:14",
+            "height": 0.068,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "outcome    not established: criteria 5 and 6 open",
+            "height": 0.068,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "release",
+      "face": "ticker",
+      "start": 40.5,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "rollout complete · INC-204 still open",
+            "height": 0.7,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "release",
+        "s-host",
+        "s-customer",
+        "imani"
+      ],
+      "view": "board",
+      "start": 40.5,
+      "fixed": true,
+      "seconds": 9.5,
+      "glide": 1.4,
+      "zoom": 1
+    },
+    {
+      "say": "The pipeline's green and the rollout's done. That still doesn't tell us Avery's settlement is right.",
+      "by": "Imani · SRE",
+      "who": "imani",
+      "start": 41,
+      "seconds": 5.6
+    },
+    {
+      "shot": [
+        "m-enclosure",
+        "m-host",
+        "marcus-laptop",
+        "marcus"
+      ],
+      "view": "laptops",
+      "start": 50,
+      "fixed": true,
+      "seconds": 13,
+      "zoom": 1
+    },
+    {
+      "flow": [
+        "host-record"
+      ],
+      "start": 50.4,
+      "seconds": 1.6
+    },
+    {
+      "print": "m-host",
+      "face": "log",
+      "start": 50.4,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "key 7f3a2c91",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "run 6f891600",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "admitted",
+            "height": 0.2,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "marcus-laptop",
+      "face": "screen",
+      "start": 52,
+      "show": {
+        "ground": "dark",
+        "font": "code",
+        "align": "start",
+        "lines": [
+          {
+            "text": "Host operations · admission record (simulated)",
+            "height": 0.075,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "idempotency key   7f3a2c91",
+            "height": 0.066,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "received          17:31:08",
+            "height": 0.066,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "admitted          run 6f891600",
+            "height": 0.066,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "operation         completed · settlement correction",
+            "height": 0.066,
+            "color": "ice",
+            "weight": 400
+          },
+          {
+            "text": "reply             sent; not received by the app",
+            "height": 0.066,
+            "color": "gold",
+            "weight": 400
+          }
+        ]
+      }
+    },
+    {
+      "act": "marcus",
+      "action": "point",
+      "start": 52.2,
+      "repeat": "once"
+    },
+    {
+      "say": "Host operations sent their record. The original approval was admitted, and the correction ran. We know that from them, not from a retry.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 52.6,
+      "seconds": 7.6
+    },
+    {
+      "act": "s-host",
+      "action": "verify",
+      "start": 55,
+      "repeat": "once"
+    },
+    {
+      "print": "s-host",
+      "face": "text",
+      "start": 55,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "5 · INC-204 HOST",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "ESTABLISHED",
+            "height": 0.13,
+            "color": "ok",
+            "weight": 800
+          },
+          {
+            "text": "Host's record: run",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "6f891600 admitted",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "s-claim",
+        "s-order",
+        "s-send",
+        "s-outcome",
+        "s-host",
+        "s-customer"
+      ],
+      "view": "plaques",
+      "start": 63,
+      "fixed": true,
+      "seconds": 11,
+      "zoom": 1.05
+    },
+    {
+      "act": "s-customer",
+      "action": "pending",
+      "start": 63.2,
+      "repeat": "once"
+    },
+    {
+      "print": "s-customer",
+      "face": "text",
+      "start": 63.2,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "6 · CUSTOMER",
+            "height": 0.13,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "UNRESOLVED",
+            "height": 0.13,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "Avery has not seen",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "the result yet",
+            "height": 0.1,
+            "color": "ice",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "say": "Five of six. The last one isn't ours to mark. It's Avery's.",
+      "by": "Imani · SRE",
+      "who": "imani",
+      "start": 63.6,
+      "seconds": 4.2
+    },
+    {
+      "say": "Support's calling her now. INC-204 stays open until she sees it.",
+      "by": "Marcus · SRE",
+      "who": "marcus",
+      "start": 68.4,
+      "seconds": 4.2
+    },
+    {
+      "print": "release",
+      "face": "main",
+      "start": 73,
+      "show": {
+        "ground": "dark",
+        "align": "start",
+        "inset": 0.04,
+        "font": "code",
+        "lines": [
+          {
+            "text": "RELEASE · CHG-1182 settlement correction",
+            "height": 0.08,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "rollout    100% · 10:14",
+            "height": 0.068,
+            "color": "ice",
+            "weight": 600
+          },
+          {
+            "text": "INC-204 acceptance  5 of 6 established",
+            "height": 0.068,
+            "color": "ice",
+            "weight": 800
+          },
+          {
+            "text": "open       6 · customer-visible result",
+            "height": 0.068,
+            "color": "gold",
+            "weight": 800
+          },
+          {
+            "text": "next       support confirms with Store 0417",
+            "height": 0.068,
+            "color": "gold",
+            "weight": 600
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "release",
+        "table",
+        "s-customer",
+        "marcus",
+        "imani"
+      ],
+      "view": "room",
+      "start": 74,
+      "fixed": true,
+      "seconds": 18,
+      "glide": 3,
+      "zoom": 0.98,
+      "orbit": 1.2
+    }
+  ],
+  "chapters": [
+    {
+      "id": "controlled",
+      "title": "A controlled release after checks and approvals",
+      "start": 0
+    },
+    {
+      "id": "observations",
+      "title": "Steps light only when observations match",
+      "start": 8
+    },
+    {
+      "id": "not-the-result",
+      "title": "Rollout complete is not the promised result",
+      "start": 40.5
+    },
+    {
+      "id": "host-record",
+      "title": "The Host's own record for INC-204",
+      "start": 50
+    },
+    {
+      "id": "unresolved",
+      "title": "What still needs evidence stays unresolved",
+      "start": 63
+    }
+  ],
+  "series": [
+    {
+      "id": "claims",
+      "label": "Committed claims (canary)",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          16.2,
+          1
+        ],
+        [
+          32,
+          212
+        ]
+      ]
+    },
+    {
+      "id": "requests",
+      "label": "Host requests (canary)",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          17.6,
+          1
+        ],
+        [
+          32,
+          212
+        ]
+      ]
+    },
+    {
+      "id": "resends",
+      "label": "Resends",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "criteria",
+      "label": "INC-204 criteria established",
+      "unit": "count",
+      "most": 6,
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          16.2,
+          1
+        ],
+        [
+          17.6,
+          2
+        ],
+        [
+          21.2,
+          3
+        ],
+        [
+          22,
+          4
+        ],
+        [
+          55,
+          5
+        ]
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "atMost": [
+        "requests",
+        "claims"
+      ]
+    },
+    {
+      "rising": "criteria"
+    }
+  ],
+  "readout": {
+    "title": "Release evidence · simulated",
+    "series": [
+      "claims",
+      "requests",
+      "resends",
+      "criteria"
+    ]
+  },
+  "camera": {
+    "view": "room",
+    "frame": [
+      "release",
+      "marcus-laptop",
+      "imani-laptop",
+      "table",
+      "wall-west",
+      "wall-east"
+    ]
+  }
+}

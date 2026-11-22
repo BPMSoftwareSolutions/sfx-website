@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "glyph-constellation",
+  "label": "Constellation",
+  "description": "Seven star dots of different sizes joined by thin lines into one cluster: a vector index, where recall finds what lies near.",
+  "params": {
+    "light": { "default": "#e2e8f0" }, "ink": { "default": "#64748b" }, "dark": { "default": "#1e293b" }
+  },
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[80,136],[98,88]]},{"closed":false,"knots":[[98,88],[140,68]]},{"closed":false,"knots":[[98,88],[130,118]]},{"closed":false,"knots":[[140,68],[130,118]]},{"closed":false,"knots":[[130,118],[178,94]]},{"closed":false,"knots":[[140,68],[178,94]]},{"closed":false,"knots":[[130,118],[166,140]]},{"closed":false,"knots":[[130,118],[104,164]]},{"closed":false,"knots":[[80,136],[104,164]]}],"fillRule":"nonzero"},"fill":null,"stroke":{"width":4,"color":"@light","cap":"round"},"name":"links"}],
+    ["shape.create",{"kind":"ellipse","rect":[73,129,14,14],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"star"}],
+    ["shape.create",{"kind":"ellipse","rect":[89,79,18,18],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"star"}],
+    ["shape.create",{"kind":"ellipse","rect":[134,62,12,12],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"star"}],
+    ["shape.create",{"kind":"ellipse","rect":[118,106,24,24],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"star"}],
+    ["shape.create",{"kind":"ellipse","rect":[171,87,14,14],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"star"}],
+    ["shape.create",{"kind":"ellipse","rect":[160,134,12,12],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"star"}],
+    ["shape.create",{"kind":"ellipse","rect":[98,158,12,12],"fill":{"gradient":{"stops":[[0,"@ink"],[1,"@light"]],"angle":90,"style":"linear"}},"stroke":{"width":3,"color":"@dark","align":"inside"},"name":"star"}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.mergeDown",{}],
+    ["layer.layerStyle.bevelEmboss",{"style":"inner","technique":"smooth","depth":110,"size":4,"soften":2,"angle":120,"altitude":40}],
+    ["layer.layerStyle.dropShadow",{"color":"#000000","opacity":55,"distance":4,"size":8,"angle":90}]
+  ]
+}

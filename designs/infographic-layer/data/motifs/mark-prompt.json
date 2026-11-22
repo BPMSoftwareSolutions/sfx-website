@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "mark-prompt",
+  "label": "Command line",
+  "description": "A disc with a prompt chevron and cursor on it: the command line, or the operating system's environment.",
+  "params": { "color": { "default": "#64748b" }, "deep": { "default": "#1e293b" } },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": [158, 158, 68, 68], "fill": { "gradient": { "stops": [[0, "@deep"], [1, "@color"]], "angle": 90, "style": "linear" } }, "stroke": { "width": 4, "color": "#0a1020", "align": "outside" }, "name": "mark" }],
+    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": false, "knots": [[173, 178], [187, 192], [173, 206]] }, { "closed": false, "knots": [[192, 207], [211, 207]] }] }, "fill": null, "stroke": { "width": 6, "color": "#4ade80", "cap": "round", "join": "round" }, "name": "prompt" }],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 3, "size": 6, "angle": 90 }]
+  ]
+}
