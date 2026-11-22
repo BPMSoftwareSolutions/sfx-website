@@ -1,0 +1,415 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The scene layer's settings and words",
+  "description": "What every scene's page shares (data/layer.json): where the catalog of object types is, the controls with their glyphs and words, what picking a thing and a flow's arrival play, how things turn and the camera follows, how many labels show, how faces are printed, how values are written and every word the page draws that is not a scene's own. Draft: a design never ships.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "catalog",
+    "controls",
+    "glyphs",
+    "pick",
+    "flow",
+    "motion",
+    "follow",
+    "labels",
+    "print",
+    "words"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/layer.draft.schema.json"
+    },
+    "catalog": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "held"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9/._-]*$",
+            "description": "A folder or a file, from the repository's root, whose files hold object types under a member named types."
+          },
+          "held": {
+            "enum": [
+              "file",
+              "types"
+            ],
+            "description": "file: each file is the layer's own, held whole to contracts/objects.draft.schema.json. types: each file is held by its own contract elsewhere, and each of its types is held here to the draft's type, read where it is (by reference, never copied)."
+          }
+        }
+      },
+      "description": "Where the object types every scene draws from are, in order; a type declared twice is a finding."
+    },
+    "controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "camera",
+        "time"
+      ],
+      "properties": {
+        "camera": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/control"
+          },
+          "description": "The camera's tools, in the order every Spatial diagram shows them."
+        },
+        "time": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/control"
+          },
+          "description": "The scene's time controls, after the camera's. Previous and Next show only on a scene with chapters."
+        }
+      }
+    },
+    "glyphs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "close",
+        "follow"
+      ],
+      "properties": {
+        "close": {
+          "type": "string",
+          "x-ref": "glyphs",
+          "description": "The card's and the choice's close button's icon."
+        },
+        "follow": {
+          "type": "string",
+          "x-ref": "glyphs",
+          "description": "The card's Follow button's icon."
+        }
+      },
+      "description": "The icons the page shows that are not a control's."
+    },
+    "pick": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/name",
+          "description": "The action a thing plays when it is picked. Every type a scene uses declares it."
+        }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arrive",
+        "dwell"
+      ],
+      "properties": {
+        "arrive": {
+          "$ref": "#/$defs/name",
+          "description": "The action a link's end plays when what passes along the link arrives. Every type a scene uses declares it."
+        },
+        "dwell": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "How long a dot stays at its link's end after it arrives, in seconds."
+        }
+      }
+    },
+    "motion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "turnSeconds"
+      ],
+      "properties": {
+        "turnSeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10,
+          "description": "How long a thing that has gone somewhere takes to turn to the way it faces there."
+        }
+      }
+    },
+    "follow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "smoothing",
+        "toolMs"
+      ],
+      "properties": {
+        "smoothing": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "How much of the way to a moving frame the camera goes in each painted frame."
+        },
+        "toolMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000,
+          "description": "How long a camera tool's move takes, in milliseconds (none with reduced motion)."
+        }
+      }
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "budget"
+      ],
+      "properties": {
+        "budget": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "description": "The most labels shown at once: a scene with no more labels shows them all; otherwise the things a shot frames show theirs, with the one picked."
+        }
+      }
+    },
+    "print": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pixelsPerUnit",
+        "maxPixels",
+        "gap",
+        "fill",
+        "pad"
+      ],
+      "properties": {
+        "pixelsPerUnit": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 1024,
+          "description": "How many image pixels a face's unit of width prints at."
+        },
+        "maxPixels": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 4096,
+          "description": "The most pixels across or down a face's image."
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5,
+          "description": "The space between two lines, as a part of the face's height."
+        },
+        "fill": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "How much of its line's height a line's letters take."
+        },
+        "pad": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.4,
+          "description": "The margin kept clear around the lines, as a part of the face's width."
+        }
+      }
+    },
+    "words": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "about",
+        "design",
+        "scene",
+        "camera",
+        "time",
+        "hint",
+        "clock",
+        "close",
+        "kind",
+        "now",
+        "idle",
+        "takesIn",
+        "sendsOut",
+        "link",
+        "follow",
+        "following",
+        "said",
+        "chapter",
+        "choose",
+        "units",
+        "scenes",
+        "proves"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/words",
+          "description": "The review page's title."
+        },
+        "about": {
+          "$ref": "#/$defs/words",
+          "description": "One line under the review page's title."
+        },
+        "design": {
+          "$ref": "#/$defs/words",
+          "description": "The badge every design page carries."
+        },
+        "scene": {
+          "$ref": "#/$defs/words",
+          "description": "The canvas's accessible name."
+        },
+        "camera": {
+          "$ref": "#/$defs/words",
+          "description": "The camera toolbar's accessible name."
+        },
+        "time": {
+          "$ref": "#/$defs/words",
+          "description": "The time controls' accessible name."
+        },
+        "hint": {
+          "$ref": "#/$defs/words",
+          "description": "How to move the camera, under the scene."
+        },
+        "clock": {
+          "$ref": "#/$defs/words",
+          "description": "The clock, with {now} and {total} in seconds."
+        },
+        "close": {
+          "$ref": "#/$defs/words",
+          "description": "A close button's words."
+        },
+        "kind": {
+          "$ref": "#/$defs/words",
+          "description": "The card's line naming a thing's type, with {kind}."
+        },
+        "now": {
+          "$ref": "#/$defs/words",
+          "description": "The card's label for what a thing is doing now."
+        },
+        "idle": {
+          "$ref": "#/$defs/words",
+          "description": "What a thing playing nothing is doing."
+        },
+        "takesIn": {
+          "$ref": "#/$defs/words",
+          "description": "The card's label for the links into a thing."
+        },
+        "sendsOut": {
+          "$ref": "#/$defs/words",
+          "description": "The card's label for the links out of a thing."
+        },
+        "link": {
+          "$ref": "#/$defs/words",
+          "description": "A link on a card, with {thing} (the other end) and {label} (what it carries)."
+        },
+        "follow": {
+          "$ref": "#/$defs/words",
+          "description": "The card's Follow button."
+        },
+        "following": {
+          "$ref": "#/$defs/words",
+          "description": "The Follow button while the camera follows."
+        },
+        "said": {
+          "$ref": "#/$defs/words",
+          "description": "A caption, with {by} and {text}."
+        },
+        "chapter": {
+          "$ref": "#/$defs/words",
+          "description": "The chapter line, with {k}, {n} and {title}."
+        },
+        "choose": {
+          "$ref": "#/$defs/words",
+          "description": "The button that plays on with the option chosen."
+        },
+        "units": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/words"
+          },
+          "description": "How a value of each unit is written, with {value}."
+        },
+        "scenes": {
+          "$ref": "#/$defs/words",
+          "description": "The review page's heading over its scenes."
+        },
+        "proves": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/words"
+          },
+          "description": "What the design proves, one sentence a line, on the review page."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+    },
+    "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "glyph",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "top",
+            "tilted",
+            "zoom-out",
+            "zoom-in",
+            "fit",
+            "expand",
+            "previous",
+            "play",
+            "next",
+            "restart"
+          ],
+          "description": "The runtime's tool it runs."
+        },
+        "glyph": {
+          "type": "string",
+          "x-ref": "glyphs",
+          "description": "Its icon: one of the app's glyphs (src/views/workbench/icons.js)."
+        },
+        "label": {
+          "$ref": "#/$defs/words"
+        },
+        "pressedGlyph": {
+          "type": "string",
+          "x-ref": "glyphs",
+          "description": "Its icon while pressed (Pause for Play). Absent: the same."
+        },
+        "pressedLabel": {
+          "$ref": "#/$defs/words",
+          "description": "Its words while pressed. Absent: the same."
+        }
+      }
+    }
+  }
+}

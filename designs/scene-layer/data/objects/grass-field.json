@@ -1,0 +1,30 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "grass-field": {
+      "label": "Grass field",
+      "meaning": "A flat field of grass with low shrubs and tufts: the ground a roadside scene stands on.",
+      "labelHeight": 1.2,
+      "parts": [
+        { "mesh": "box", "at": [0, -0.06, 0], "size": [52, 0.12, 36], "color": { "mix": ["ok", "dark", 0.58] } },
+        { "mesh": "sphere", "at": [-22, 0.5, -15.5], "size": [1.4, 0.9, 1.2], "color": { "mix": ["ok", "dark", 0.3] }, "repeat": { "count": 6, "step": [8.8, 0, 0] } },
+        { "mesh": "sphere", "at": [-19, 0.45, 14.5], "size": [1.2, 0.8, 1.1], "color": { "mix": ["ok", "dark", 0.28] }, "repeat": { "count": 5, "step": [9.5, 0, 0] } }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "tufts", "label": "Grass tufts", "type": "revolute", "axis": "z", "at": [-9, 0, 11], "min": -12, "max": 12, "home": 0,
+            "parts": [
+              { "mesh": "cone", "at": [-9.6, 0.22, 10.5], "size": [0.12, 0.44, 0.12], "color": { "mix": ["ok", "dark", 0.2] }, "taper": 0, "repeat": { "count": 4, "step": [0.38, 0, 0.1] } },
+              { "mesh": "cone", "at": [-9.4, 0.26, 11], "size": [0.12, 0.52, 0.12], "color": { "mix": ["ok", "dark", 0.1] }, "taper": 0, "repeat": { "count": 4, "step": [0.36, 0, -0.06] } },
+              { "mesh": "cone", "at": [-9.7, 0.2, 11.45], "size": [0.11, 0.4, 0.11], "color": { "mix": ["ok", "dark", 0.25] }, "taper": 0, "repeat": { "count": 4, "step": [0.4, 0, 0.08] } }
+            ]
+          }
+        ],
+        "actions": {
+          "run": { "label": "Grass sways", "seconds": 2.4, "keys": [ { "at": 0, "joints": { "tufts": 0 } }, { "at": 0.5, "joints": { "tufts": 8 } }, { "at": 1, "joints": { "tufts": 0 } } ] }
+        }
+      }
+    }
+  }
+}

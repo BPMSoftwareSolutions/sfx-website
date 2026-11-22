@@ -1,0 +1,147 @@
+{
+  "$schema": "../contracts/layer.draft.schema.json",
+  "catalog": [
+    {
+      "path": "designs/scene-layer/data/objects",
+      "held": "file"
+    },
+    {
+      "path": "src/content/workbench-learning-objects.json",
+      "held": "types"
+    },
+    {
+      "path": "designs/business-world/data/objects/cast.json",
+      "held": "types"
+    },
+    {
+      "path": "designs/business-world/data/objects/people",
+      "held": "types"
+    },
+    {
+      "path": "designs/business-world/data/objects/world",
+      "held": "types"
+    }
+  ],
+  "controls": {
+    "camera": [
+      {
+        "id": "top",
+        "glyph": "viewpoint",
+        "label": "Top view"
+      },
+      {
+        "id": "tilted",
+        "glyph": "cube",
+        "label": "Tilted view"
+      },
+      {
+        "id": "zoom-out",
+        "glyph": "zoom-out",
+        "label": "Zoom out"
+      },
+      {
+        "id": "zoom-in",
+        "glyph": "zoom-in",
+        "label": "Zoom in"
+      },
+      {
+        "id": "fit",
+        "glyph": "fit",
+        "label": "Fit"
+      },
+      {
+        "id": "expand",
+        "glyph": "expand",
+        "label": "Expand"
+      }
+    ],
+    "time": [
+      {
+        "id": "previous",
+        "glyph": "step-back",
+        "label": "Previous chapter"
+      },
+      {
+        "id": "play",
+        "glyph": "play",
+        "label": "Play",
+        "pressedGlyph": "pause",
+        "pressedLabel": "Pause"
+      },
+      {
+        "id": "next",
+        "glyph": "step-fwd",
+        "label": "Next chapter"
+      },
+      {
+        "id": "restart",
+        "glyph": "restart",
+        "label": "Restart"
+      }
+    ]
+  },
+  "glyphs": {
+    "close": "x",
+    "follow": "target"
+  },
+  "pick": {
+    "action": "run"
+  },
+  "flow": {
+    "arrive": "run",
+    "dwell": 0.3
+  },
+  "motion": {
+    "turnSeconds": 0.45
+  },
+  "follow": {
+    "smoothing": 0.08,
+    "toolMs": 700
+  },
+  "labels": {
+    "budget": 7
+  },
+  "print": {
+    "pixelsPerUnit": 120,
+    "maxPixels": 2048,
+    "gap": 0.05,
+    "fill": 0.8,
+    "pad": 0.04
+  },
+  "words": {
+    "title": "The scene layer",
+    "about": "One contract and one runtime for every scene: building a scene writes data only.",
+    "design": "Design · never ships",
+    "scene": "The scene in 3D",
+    "camera": "Camera",
+    "time": "Time",
+    "hint": "Drag to turn, shift-drag or right-drag to pan, wheel or pinch to zoom. Pick a thing to see its card and watch it move.",
+    "clock": "{now} / {total} s",
+    "close": "Close",
+    "kind": "Kind: {kind}",
+    "now": "Now",
+    "idle": "waiting",
+    "takesIn": "Takes in",
+    "sendsOut": "Sends out",
+    "link": "{thing}: {label}",
+    "follow": "Follow",
+    "following": "Following",
+    "said": "{by}: {text}",
+    "chapter": "{k} of {n} · {title}",
+    "choose": "Play on",
+    "units": {
+      "count": "{value}",
+      "percent": "{value}%",
+      "minutes": "{value} min",
+      "hours": "{value} h"
+    },
+    "scenes": "Scenes",
+    "proves": [
+      "A scene is one document under one contract (contracts/scene.draft.schema.json), and one runtime (scripts/scene.js) plays every scene. The runtime names no scene.",
+      "Building a scene writes data only: its object types (data/objects) and the scene (data/scenes). If a scene needs code, the layer is missing a piece, and the piece goes into the layer for every scene.",
+      "Every reference a scene makes (a thing's type, what it stands on, a link's ends, a path, an action, a face, a view, a series, a choice's option) is declared in the contract and checked by one resolver, and every object holds the one rig grammar's rules.",
+      "A story, a decision, a tally and a part's card are layers of the same data, not kinds of scene: the warehouse plays on the runtime the billboard plays on.",
+      "Those checks (scripts/check.mjs) are the tools the consumer's agent loop will hold a model's scene to, so an agent and the loop build scenes the same way."
+    ]
+  }
+}

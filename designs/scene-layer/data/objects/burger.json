@@ -1,0 +1,42 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "burger": {
+      "label": "Burger",
+      "meaning": "A burger: a sesame bun, a beef patty, a slice of cheese, lettuce and tomato.",
+      "labelHeight": 0.14,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.012, 0], "size": [0.062, 0.024, 0.062], "color": { "mix": ["gold", "stop", 0.35] } },
+        { "mesh": "cylinder", "at": [0, 0.034, 0], "size": [0.065, 0.02, 0.065], "color": { "mix": ["dark", "stop", 0.25] } },
+        { "mesh": "box", "at": [0, 0.0465, 0], "size": [0.118, 0.005, 0.118], "color": "gold", "rotate": [0, 0.7854, 0] },
+        { "mesh": "cylinder", "at": [0, 0.0515, 0], "size": [0.069, 0.006, 0.069], "color": "ok" },
+        { "mesh": "cylinder", "at": [0, 0.0585, 0], "size": [0.057, 0.008, 0.057], "color": "stop" }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "top-bun", "label": "Top bun", "type": "prismatic", "axis": "y", "at": [0, 0.064, 0], "min": 0, "max": 0.04, "home": 0,
+            "parts": [
+              { "mesh": "sphere", "at": [0, 0.064, 0], "size": [0.063, 0.036, 0.063], "color": { "mix": ["gold", "stop", 0.35] } },
+              { "mesh": "sphere", "at": [-0.02, 0.0975, 0.012], "size": [0.005, 0.0025, 0.003], "color": "core", "repeat": { "count": 3, "step": [0.02, 0, 0] } },
+              { "mesh": "sphere", "at": [-0.012, 0.0975, -0.016], "size": [0.005, 0.0025, 0.003], "color": "core", "repeat": { "count": 2, "step": [0.024, 0, 0] } }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Top bun hops",
+            "seconds": 1.2,
+            "keys": [
+              { "at": 0, "joints": { "top-bun": 0 } },
+              { "at": 0.3, "joints": { "top-bun": 0.04 } },
+              { "at": 0.55, "joints": { "top-bun": 0 } },
+              { "at": 0.75, "joints": { "top-bun": 0.012 } },
+              { "at": 1, "joints": { "top-bun": 0 } }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

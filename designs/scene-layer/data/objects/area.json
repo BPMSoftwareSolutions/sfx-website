@@ -1,0 +1,26 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "area": {
+      "label": "Area",
+      "meaning": "A place on the floor: a tinted plate with a low wall behind it and one at each side, open to the viewer. Stretched to the floor it covers.",
+      "labelHeight": 0.6,
+      "parts": [
+        { "mesh": "box", "at": [0, -0.03, 0], "size": [1, 0.06, 1], "color": { "mix": ["dark", "tint", 0.07] } },
+        { "mesh": "box", "at": [0, 0.15, -0.5], "size": [1, 0.3, 0.012], "color": "slate" },
+        { "mesh": "box", "at": [-0.5, 0.15, 0], "size": [0.008, 0.3, 1], "color": "slate", "repeat": { "count": 2, "step": [1, 0, 0] } }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "glow", "label": "Wall light", "type": "prismatic", "axis": "y", "at": [0, 0.3, -0.5], "min": 0, "max": 0.06, "home": 0,
+            "parts": [ { "mesh": "box", "at": [0, 0.31, -0.5], "size": [1, 0.02, 0.016], "color": "tint", "glow": 0.6 } ]
+          }
+        ],
+        "actions": {
+          "run": { "label": "The area lights up", "seconds": 1.2, "keys": [ { "at": 0, "joints": { "glow": 0 } }, { "at": 0.5, "joints": { "glow": 0.06 } }, { "at": 1, "joints": { "glow": 0 } } ] }
+        }
+      }
+    }
+  }
+}

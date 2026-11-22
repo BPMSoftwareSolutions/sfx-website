@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "sign": {
+      "label": "Sign",
+      "meaning": "A sign on a wall that names a place, lit by a small lamp over it.",
+      "labelHeight": 0.6,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.2, 0], "size": [2.2, 0.38, 0.05], "color": { "mix": ["dark", "metal", 0.5] } },
+        { "mesh": "box", "at": [0, 0.42, 0.04], "size": [0.04, 0.06, 0.08], "color": "metal" }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "lamp", "label": "Sign lamp", "type": "revolute", "axis": "x", "at": [0, 0.44, 0.08], "min": -40, "max": 40, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [0, 0.46, 0.1], "size": [0.34, 0.05, 0.1], "color": "metal" },
+              { "mesh": "box", "at": [0, 0.44, 0.1], "size": [0.3, 0.012, 0.08], "color": "white", "glow": 0.8 }
+            ]
+          }
+        ],
+        "actions": {
+          "run": { "label": "The lamp turns to the sign", "seconds": 1.6, "keys": [ { "at": 0, "joints": { "lamp": 0 } }, { "at": 0.5, "joints": { "lamp": 25 } }, { "at": 1, "joints": { "lamp": 0 } } ] }
+        }
+      },
+      "faces": [
+        { "id": "name", "at": [0, 0.2, 0.03], "size": [2.1, 0.3] }
+      ]
+    }
+  }
+}

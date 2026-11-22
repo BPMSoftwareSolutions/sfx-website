@@ -79,7 +79,7 @@ Each was written into this repository the same day ([AGENTS.md](../AGENTS.md) ru
 
 ## A new kind of scene gets its own contract, not borrowed limits
 
-The owner, 2026-11-21, on a warehouse floor drawn under the Learning Studio's teaching-diagram limits: “I'm not sure why we would have these limits during our exploration phase: 24 edges and six flows per diagram, with 40-character node labels.” Those limits keep a lesson's diagram readable (three to nine cards, three rows of four); the Studio's layout and renderer have none. A floor the story moves through is another kind of scene, so it has its own draft contract (`designs/business-world/contracts/floor.draft.schema.json`) with no borrowed limit, drawn by the same engine. The teaching diagram keeps its lint.
+The owner, 2026-11-21, on a warehouse floor drawn under the Learning Studio's teaching-diagram limits: “I'm not sure why we would have these limits during our exploration phase: 24 edges and six flows per diagram, with 40-character node labels.” Those limits keep a lesson's diagram readable (three to nine cards, three rows of four); the Studio's layout and renderer have none. A floor the story moves through is another kind of scene, so it has its own draft contract (`designs/business-world/contracts/floor.draft.schema.json`) with no borrowed limit, drawn by the same engine. The teaching diagram keeps its lint. A new kind of scene's own bounds are data; it gets no code of its own ([a scene is data](#a-scene-is-data-building-one-writes-no-code)).
 
 ## A generated scene is measured for noise before it lands
 
@@ -95,8 +95,21 @@ What the layout can mend it mends (spacing cells and marks by footprint); what o
 
 The consumer measures generated geometry with `src/lib/learning-scene-noise.js` against the bounds in `src/policy/learning-world-noise.json`, and the words of every finding it sends back are that policy's too (`findings`), never code. World landing resolves each selected kit component, arranges the floor, and checks the opening shot, the story and its decision branches before retaining the episode. The player uses the resulting positions, focus and active links. A finding identifies the affected object, label, link or shot so the plan station can revise it.
 
+## A scene is data: building one writes no code
+
+The owner, 2026-11-21, after comparing how a coding agent builds a new scene with how the consumer's agent loop builds one: “If a coding agent needs to write additional code to build a new scene then we are missing tooling that enables the process to be data-driven. If you have to write new code to build a scene then the consumer agent will have a limitation.” And: “that means we're missing the foundational invariant that the architecture requires for this level of variability.”
+
+Objects already hold to this: a new mechanic or entity type is its parts and rig in JSON, with no code change ([below](#how-to-extend-it)). Scenes do not. Each kind of scene is its own code: a teaching pattern, a capability estate and a living business each have their own assembler and player. When a description asks for something a player cannot do yet, an agent writes player code. The warehouse episode is the record (5077941): following a robot, a part's card, the population's tally and the path a choice takes were written into the business world's story, stage and episode scripts. A coding agent can do that. The consumer's agent loop makes data, so it can only recast the kinds of scene that exist, from a fixed kit. Asked for a billboard beside a freeway with a car driving past, it has no billboard, no road and no way to drive a car along one.
+
+The rule, for every agent:
+
+- **A scene is data under one scene contract, played by one engine** ([the target model](architecture.md#3-target-model-invariant-core-variability-shell)). What varies from scene to scene is data: what stands where, what moves and when, what is said, measured or taught. A story, a decision, a tally or a lesson is a layer of that data, not a kind of scene with code of its own.
+- **Building a scene writes data only.** If an agent has to write code to build one, the invariant is missing a piece. The piece is added to the invariant once, for every scene, under a contract version, and never written for the one scene.
+- **Parity.** An agent builds a scene with the same tools the consumer's agent loop has. Whatever the agent needed that the loop lacks is the gap to close first.
+
 ## How to extend it
 
+- **A new scene:** data only. If it needs code, the scene invariant is missing a piece ([above](#a-scene-is-data-building-one-writes-no-code)).
 - **A new mechanic or entity type:** add its parts and rig to its family's JSON, then run `node scripts/spatial/check-rigs.mjs estate <family>` or `learning <family>`. The data tests hold the rest, and no code changes.
 - **A new movement for an existing object:** move parts from its fixed list into a joint and declare the action. The checker proves it still looks the same at rest.
 - **A new control:** a policy tool and its word, its handler in the script, and its hooks declared.

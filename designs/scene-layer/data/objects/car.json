@@ -1,0 +1,64 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "car": {
+      "label": "Car",
+      "meaning": "A four-door car with headlights and taillights; its wheels roll as it drives.",
+      "labelHeight": 2,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.6, 0], "size": [1.8, 0.6, 4.3], "color": "tint" },
+        { "mesh": "box", "at": [0, 1.12, -0.2], "size": [1.62, 0.46, 2.3], "color": { "mix": ["ice", "dark", 0.62] } },
+        { "mesh": "box", "at": [0, 1.38, -0.25], "size": [1.64, 0.08, 2.1], "color": "tint" },
+        { "mesh": "box", "at": [0, 0.42, 2.18], "size": [1.84, 0.2, 0.16], "color": "dark", "repeat": { "count": 2, "step": [0, 0, -4.36] } },
+        { "mesh": "box", "at": [-0.6, 0.72, 2.16], "size": [0.36, 0.13, 0.04], "color": "white", "glow": 0.9, "repeat": { "count": 2, "step": [1.2, 0, 0] } },
+        { "mesh": "box", "at": [-0.6, 0.74, -2.16], "size": [0.36, 0.12, 0.04], "color": "stop", "glow": 0.7, "repeat": { "count": 2, "step": [1.2, 0, 0] } }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "front-a", "label": "Front wheel", "type": "revolute", "axis": "x", "at": [0.85, 0.34, 1.35], "min": -360, "max": 360, "home": 0,
+            "parts": [
+              { "mesh": "cylinder", "at": [0.85, 0.34, 1.35], "size": [0.34, 0.26, 0.34], "color": "dark", "rotate": [0, 0, 1.5708] },
+              { "mesh": "box", "at": [0.85, 0.34, 1.35], "size": [0.27, 0.06, 0.5], "color": { "mix": ["metal", "white", 0.5] } },
+              { "mesh": "box", "at": [0.85, 0.34, 1.35], "size": [0.27, 0.5, 0.06], "color": { "mix": ["metal", "white", 0.5] } }
+            ]
+          },
+          {
+            "id": "front-b", "label": "Front wheel", "type": "revolute", "axis": "x", "at": [-0.85, 0.34, 1.35], "min": -360, "max": 360, "home": 0,
+            "parts": [
+              { "mesh": "cylinder", "at": [-0.85, 0.34, 1.35], "size": [0.34, 0.26, 0.34], "color": "dark", "rotate": [0, 0, 1.5708] },
+              { "mesh": "box", "at": [-0.85, 0.34, 1.35], "size": [0.27, 0.06, 0.5], "color": { "mix": ["metal", "white", 0.5] } },
+              { "mesh": "box", "at": [-0.85, 0.34, 1.35], "size": [0.27, 0.5, 0.06], "color": { "mix": ["metal", "white", 0.5] } }
+            ]
+          },
+          {
+            "id": "rear-a", "label": "Rear wheel", "type": "revolute", "axis": "x", "at": [0.85, 0.34, -1.35], "min": -360, "max": 360, "home": 0,
+            "parts": [
+              { "mesh": "cylinder", "at": [0.85, 0.34, -1.35], "size": [0.34, 0.26, 0.34], "color": "dark", "rotate": [0, 0, 1.5708] },
+              { "mesh": "box", "at": [0.85, 0.34, -1.35], "size": [0.27, 0.06, 0.5], "color": { "mix": ["metal", "white", 0.5] } },
+              { "mesh": "box", "at": [0.85, 0.34, -1.35], "size": [0.27, 0.5, 0.06], "color": { "mix": ["metal", "white", 0.5] } }
+            ]
+          },
+          {
+            "id": "rear-b", "label": "Rear wheel", "type": "revolute", "axis": "x", "at": [-0.85, 0.34, -1.35], "min": -360, "max": 360, "home": 0,
+            "parts": [
+              { "mesh": "cylinder", "at": [-0.85, 0.34, -1.35], "size": [0.34, 0.26, 0.34], "color": "dark", "rotate": [0, 0, 1.5708] },
+              { "mesh": "box", "at": [-0.85, 0.34, -1.35], "size": [0.27, 0.06, 0.5], "color": { "mix": ["metal", "white", 0.5] } },
+              { "mesh": "box", "at": [-0.85, 0.34, -1.35], "size": [0.27, 0.5, 0.06], "color": { "mix": ["metal", "white", 0.5] } }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Wheels roll",
+            "seconds": 0.5,
+            "keys": [
+              { "at": 0, "joints": { "front-a": 0, "front-b": 0, "rear-a": 0, "rear-b": 0 } },
+              { "at": 1, "joints": { "front-a": 360, "front-b": 360, "rear-a": 360, "rear-b": 360 } }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "pedestal": {
+      "label": "Pedestal",
+      "meaning": "The disc and hexagonal pedestal a Learning Studio object stands on, as every Spatial diagram draws it.",
+      "labelHeight": 0.4,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.025, 0], "size": [0.94, 0.04, 0.94], "color": { "mix": ["dark", "shadow", 0.8] } },
+        { "mesh": "hex", "at": [0, 0.07, 0], "size": [0.94, 0.09, 0.94], "color": { "mix": ["dark", "tint", 0.11] } }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "ring", "label": "Ring", "type": "prismatic", "axis": "y", "at": [0, 0.115, 0], "min": 0, "max": 0.08, "home": 0,
+            "parts": [ { "mesh": "ring", "at": [0, 0.12, 0], "size": [0.98, 0.14, 0.98], "color": { "mix": ["dark", "tint", 0.45] } } ]
+          }
+        ],
+        "actions": {
+          "run": { "label": "The ring lifts", "seconds": 1, "keys": [ { "at": 0, "joints": { "ring": 0 } }, { "at": 0.5, "joints": { "ring": 0.08 } }, { "at": 1, "joints": { "ring": 0 } } ] }
+        }
+      }
+    }
+  }
+}

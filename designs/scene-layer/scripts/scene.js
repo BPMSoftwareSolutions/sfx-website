@@ -1,0 +1,447 @@
+/* The scene layer's one runtime (designs/scene-layer/scripts/scene.js): it plays any scene under contracts/scene.draft.schema.json on the shared engine
+ * (public/js/spatial-engine.js) and names no scene. What stands where, what is printed on it, what passes along which link, what moves and when, what
+ * is said, what is measured, where the time branches and what the camera frames all come from the page's data (window.SFXSceneData, written by
+ * scripts/render.mjs: the scene, the object types it uses, the spatial settings and the layer's), and its time from scripts/timeline.js. It holds no
+ * color, word or setting of its own, builds no markup (the labels, toolbar, cards, captions, readout and choices are render.mjs's), and sets styles only
+ * through custom properties and hidden.
+ *
+ * Two pieces here are the engine's own and move into public/js/spatial-engine.js when the layer is promoted: the camera's hand (gestures) and printing
+ * an image on a square. They are written once here for every scene; the business world's stage and the estate's view each hold a copy today.
+ *
+ *   <page>?t=<seconds>   opens paused at that moment of play (for a look or a still)      <page>?play   plays as it opens, whatever the scene says
+ *   <page>?choose=<choice>:<option>,...   opens on the path those choices take
+ */
+(function () {
+'use strict';
+const GL = window.SFXSpatialEngine, { clamp, scale, add, sub, dot, cross, norm, blend, rgb, mul, xform, model } = GL.math;
+const { expand, meshParameter } = GL.parts;
+const D = window.SFXSceneData, SC = D.scene, TY = D.types, SP = D.spatial, LY = D.layer, P = SP.palette, W = LY.words;
+const TIME = window.SFXTimeline.make(SC, { turnSeconds: LY.motion.turnSeconds, dwell: LY.flow.dwell, arrive: LY.flow.arrive });
+const VIEWS = Object.assign({}, SP.camera.presets, Object.fromEntries((SC.views || []).map((v) => [v.id, { tilt: v.tilt, azimuth: v.azimuth }])));
+const RAD = Math.PI / 180;
+const reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+const calm = () => reduced.matches;
+const free = (t) => !(t && t.closest && t.closest('button, a, input, select, textarea, label'));
+const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const linear = (t) => t;
+const sizeOf = (s) => (Array.isArray(s) ? s : [s || 1, s || 1, s || 1]);
+
+/* ---------------------------------------------------------------- colors, parts and a type's box */
+const colorOf = (ref, tint) => (typeof ref === 'string' ? (ref === 'tint' ? tint : P[ref]) : blend(colorOf(ref.mix[0], tint), colorOf(ref.mix[1], tint), ref.mix[2]));
+/* How far a part reaches from its middle along x, y and z; a turned part, as far as its farthest reach every way. */
+const halfOf = (p) => {
+	const h = p.mesh === 'box' || p.mesh === 'wedge' ? scale(p.size, 0.5) : p.mesh === 'sphere' ? p.size.slice() : [p.size[0], p.size[1] / 2, p.size[2]];
+	if (p.rotate && p.rotate.some(Boolean)) { const m = Math.max(h[0], h[1], h[2]); return [m, m, m]; }
+	return h;
+};
+/* A type's box at home: every part, every joint's parts, every copy. */
+const boundsOf = (type) => {
+	const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+	for (const p of [...expand(type.parts), ...type.rig.joints.flatMap((j) => expand(j.parts))]) {
+		const h = halfOf(p);
+		for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p.at[i] - h[i]); hi[i] = Math.max(hi[i], p.at[i] + h[i]); }
+	}
+	return { lo, hi };
+};
+const cornersOf = (b) => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => [k & 1 ? b.hi[0] : b.lo[0], k & 2 ? b.hi[1] : b.lo[1], k & 4 ? b.hi[2] : b.lo[2]]);
+const middleOf = (pts) => [0, 1, 2].map((i) => (Math.min(...pts.map((p) => p[i])) + Math.max(...pts.map((p) => p[i]))) / 2);
+
+/* ---------------------------------------------------------------- printing on a face: an image on a square (the engine's, on promotion) */
+const VS_IMAGE = 'attribute vec3 aPosition;attribute vec2 aUV;uniform mat4 uMVP;varying vec2 vUV;void main(){gl_Position=uMVP*vec4(aPosition,1.0);vUV=aUV;}';
+const FS_IMAGE = 'precision mediump float;varying vec2 vUV;uniform sampler2D uImage;void main(){vec4 c=texture2D(uImage,vUV);if(c.a<0.01)discard;gl_FragColor=c;}';
+const SQUARE = { positions: [-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], uv: [0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0] };
+/* What a face shows, drawn once: the ground, then the lines, the block standing where the print says and centered on the face's height, a line too
+ * wide drawn smaller. Sizes are the layer's print settings; the type is the page's. */
+const printed = (print, face, tint, font) => {
+	const R = LY.print, w = face.size[0] * R.pixelsPerUnit, h = face.size[1] * R.pixelsPerUnit, k = Math.min(1, R.maxPixels / Math.max(w, h));
+	const cv = document.createElement('canvas');
+	cv.width = Math.max(8, Math.round(w * k)); cv.height = Math.max(8, Math.round(h * k));
+	const g = cv.getContext('2d'), X = cv.width, Y = cv.height, pad = R.pad * X, inset = (print.inset || 0) * X, align = print.align || 'center';
+	g.fillStyle = rgb(colorOf(print.ground, tint)); g.fillRect(0, 0, X, Y);
+	const x0 = (align === 'end' ? inset : 0) + pad, x1 = X - (align === 'start' ? inset : 0) - pad, room = x1 - x0, cx = (x0 + x1) / 2;
+	const tall = print.lines.map((l) => l.height * Y), space = R.gap * Y, total = tall.reduce((a, b) => a + b, 0) + space * (print.lines.length - 1);
+	let y = (Y - total) / 2;
+	g.textAlign = 'center'; g.textBaseline = 'middle';
+	print.lines.forEach((l, i) => {
+		let px = tall[i] * R.fill;
+		const set = () => { g.font = (l.weight || 600) + ' ' + px.toFixed(1) + 'px ' + font; };
+		set();
+		const wide = g.measureText(l.text).width;
+		if (wide > room) { px *= room / wide; set(); }
+		g.fillStyle = rgb(colorOf(l.color, tint));
+		g.fillText(l.text, cx, y + tall[i] / 2);
+		y += tall[i] + space;
+	});
+	return cv;
+};
+
+/* ---------------------------------------------------------------- the camera's hand (the engine's, on promotion): a drag turns, shift or the right button
+ * pans, the wheel and a pinch zoom; a tap that does not move picks. */
+const gestures = (engine, host, touched, tapped) => {
+	const K = engine.controls, canvas = engine.canvas, ptrs = new Map();
+	let g = null;
+	canvas.style.setProperty('touch-action', 'none');
+	const rel = (x, y) => { const b = canvas.getBoundingClientRect(); return [x - b.left - b.width / 2, y - b.top - b.height / 2]; };
+	const two = () => { const [a, b] = [...ptrs.values()]; return [...rel((a.x + b.x) / 2, (a.y + b.y) / 2), Math.hypot(a.x - b.x, a.y - b.y)]; };
+	host.addEventListener('contextmenu', (e) => { if (free(e.target)) e.preventDefault(); });
+	host.addEventListener('pointerdown', (e) => {
+		if (!free(e.target) || (e.pointerType === 'mouse' && e.button > 2)) return;
+		ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+		try { host.setPointerCapture(e.pointerId); } catch (err) { /* already released */ }
+		const c = engine.cam;
+		if (ptrs.size === 1) g = { kind: e.button > 0 || e.shiftKey ? 'pan' : 'turn', x: e.clientX, y: e.clientY, az: c.az, tilt: c.tilt, px: c.px, py: c.py, moved: false };
+		else if (ptrs.size === 2) { const [mx, my, dist] = two(); g = { kind: 'pinch', dist, mx, my, d: c.dist, px: c.px, py: c.py, moved: true, told: false }; }
+	});
+	host.addEventListener('pointermove', (e) => {
+		if (!ptrs.has(e.pointerId) || !g) return;
+		ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+		if (g.kind === 'pinch') {
+			if (ptrs.size < 2) return;
+			if (!g.told) { g.told = true; touched(); }
+			const [cx, cy, dist] = two(), k = dist / Math.max(1, g.dist);
+			engine.setCamera({ dist: g.d / k, px: cx - (g.mx - g.px) * k, py: cy - (g.my - g.py) * k });
+			return;
+		}
+		const dx = e.clientX - g.x, dy = e.clientY - g.y;
+		if (!g.moved && Math.hypot(dx, dy) < 4) return;
+		if (!g.moved) { g.moved = true; touched(); }
+		if (g.kind === 'turn') engine.setCamera({ az: g.az - dx * K.turn, tilt: g.tilt - dy * K.tilt }); else engine.setCamera({ px: g.px + dx, py: g.py + dy });
+	});
+	const up = (e) => {
+		if (!ptrs.delete(e.pointerId)) return;
+		const tap = g && g.kind === 'turn' && !g.moved && !ptrs.size;
+		g = null;
+		if (tap) { const b = canvas.getBoundingClientRect(); tapped(e.clientX - b.left, e.clientY - b.top); }
+	};
+	host.addEventListener('pointerup', up); host.addEventListener('pointercancel', (e) => { ptrs.delete(e.pointerId); g = null; });
+	host.addEventListener('wheel', (e) => {
+		e.preventDefault(); touched();
+		const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1), [mx, my] = rel(e.clientX, e.clientY);
+		engine.zoomAt(Math.exp(-dy * (e.ctrlKey ? K.wheelPinch : K.wheel)), mx, my);
+	}, { passive: false });
+};
+
+/* ---------------------------------------------------------------- the scene */
+class Scene extends GL {
+	constructor(canvas, host, hooks) {
+		super(canvas, host, { palette: P, lighting: SP.lighting, camera: SP.camera, controls: SP.controls }, { onLost: hooks.onLost });
+		this.hooks = hooks;
+		this.things = new Map(SC.things.map((t) => [t.id, t]));
+		this.links = new Map((SC.links || []).map((l) => [l.id, l]));
+		this.boxes = new Map(Object.entries(TY).map(([id, type]) => [id, boundsOf(type)]));
+		this.kits = new Map(); this.prints = new Map(); this.font = window.getComputedStyle(document.body).fontFamily;
+		this.labels = new Map($$('[data-sl-label]', host).map((e) => [e.getAttribute('data-sl-label'), e]));
+		this.made = {}; this.path = TIME.path(this.made); this.p = 0; this.state = this.path.at(this.path.authored(0));
+		this.picked = null; this.selected = null; this.followId = null; this.chosen = null; this.opens = SC.camera.view; this.following = true; this.settled = false;
+		const opening = this.pointsOf(SC.camera.frame, this.state);
+		this.frame(opening, middleOf(opening));
+		this.ready = true; this.live = true;
+		this.resize();
+		this.setCamera(this.fitView(this.opens));
+		gestures(this, host, () => { this.stop(); this.following = false; this.followId = null; hooks.onManual(); }, (x, y) => this.pickAt(x, y));
+	}
+	onResize() { if (this.following) this.aim(true); }
+	/* The camera of a view framing the opening things. */
+	fitView(view) { const K = VIEWS[view]; return this.fit(K.tilt, K.azimuth); }
+	/* The scene at a moment of play, on the path the choices made take. */
+	at(p) { this.p = clamp(p, 0, this.path.seconds); this.state = this.path.at(this.path.authored(this.p)); this.settled = false; this.request(); }
+	/* A choice made: the path changes from where the scene is. */
+	choose(choice, option) { this.made = Object.assign({}, this.made, { [choice]: option }); this.path = TIME.path(this.made); this.at(this.p); }
+	reset() { this.made = {}; this.path = TIME.path(this.made); this.at(0); }
+
+	/* A thing's matrix, from its holder's when it is on one: where it stands (or where its track has it), its turn and its size. */
+	worldOf(id, state, cache) {
+		if (cache.has(id)) return cache.get(id);
+		const t = this.things.get(id), placed = state.place[id];
+		let m = model(placed ? placed.at : t.at, sizeOf(t.scale), [0, (placed ? placed.facing : t.facing || 0) * RAD, 0]);
+		if (t.on) m = mul(this.worldOf(t.on, state, cache), m);
+		cache.set(id, m);
+		return m;
+	}
+	/* The corners of some things' boxes, where they stand in a state. */
+	pointsOf(ids, state) {
+		const cache = new Map();
+		return ids.flatMap((id) => { const m = this.worldOf(id, state, cache); return cornersOf(this.boxes.get(this.things.get(id).object)).map((c) => xform(m, c)); });
+	}
+	/* A type's parts compiled for a tint: the shape, the matrix and the color of each, the fixed ones and each joint's. */
+	kitOf(id, tintRef) {
+		const key = id + '|' + JSON.stringify(tintRef || null);
+		if (!this.kits.has(key)) {
+			const type = TY[id], tint = colorOf(tintRef || SP.tints[0], P[SP.tints[0]]);
+			const compile = (list) => expand(list).map((p) => ({ mesh: this.mesh(p.mesh, meshParameter(p)), m: model(p.at, p.size, p.rotate), color: colorOf(p.color, tint), glow: p.glow || 0 }));
+			this.kits.set(key, { tint, parts: compile(type.parts), joints: new Map(type.rig.joints.map((j) => [j.id, compile(j.parts)])) });
+		}
+		return this.kits.get(key);
+	}
+	/* The action a thing plays now: the one its pick plays while it runs, else the one its tracks have it play. */
+	actionOf(t) {
+		const type = TY[t.object];
+		if (this.picked && this.picked.id === t.id) {
+			const a = type.rig.actions[this.picked.action], run = (performance.now() - this.picked.t0) / 1000;
+			if (a && run < a.seconds) return { action: this.picked.action, elapsed: run, loop: false };
+			this.picked = null;
+		}
+		const p = this.state.pose[t.id];
+		return p && type.rig.actions[p.action] ? p : null;
+	}
+	/* The joint values a thing stands at now, or none (home). */
+	poseOf(t) {
+		const p = this.actionOf(t), a = p && TY[t.object].rig.actions[p.action];
+		if (!a) return null;
+		return GL.keysAt(p.loop ? linear : this.ease, a.keys, p.loop ? (p.elapsed / a.seconds) % 1 : clamp(p.elapsed / a.seconds, 0, 1));
+	}
+	/* Where a link's arc is, a share t of the way: from its start's foot to its end's, lifted at the policy's anchor, arched by its length. */
+	arcPoint(l, t, feet) {
+		const E = SP.edges, p = add(feet.get(l.from), [0, E.anchor, 0]), q = add(feet.get(l.to), [0, E.anchor, 0]), len = Math.hypot(q[0] - p[0], q[2] - p[2]);
+		return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t + Math.sin(t * Math.PI) * Math.min(E.liftMax, len * E.lift), p[2] + (q[2] - p[2]) * t];
+	}
+	paint() {
+		const cache = new Map(), st = this.state;
+		for (const under of [true, false]) {
+			this.behind = under;
+			for (const t of SC.things) {
+				if (!!t.ground !== under) continue;
+				const type = TY[t.object], m = this.worldOf(t.id, st, cache), kit = this.kitOf(t.object, t.tint), values = this.poseOf(t);
+				for (const p of kit.parts) this.draw(p.mesh, mul(m, p.m), p.color, p.glow);
+				for (const j of type.rig.joints) {
+					const jm = mul(m, this.chainOf(type.rig, values, j.id));
+					for (const p of kit.joints.get(j.id)) this.draw(p.mesh, mul(jm, p.m), p.color, p.glow);
+				}
+				if (t.faces) for (const f of type.faces || []) {
+					if (!t.faces[f.id]) continue;
+					const key = t.id + '|' + f.id;
+					if (!this.prints.has(key)) this.prints.set(key, printed(t.faces[f.id], f, kit.tint, this.font));
+					this.image(key, this.prints.get(key), mul(m, model(f.at, [f.size[0], f.size[1], 1], f.rotate)));
+				}
+			}
+		}
+		this.behind = false;
+		if (!this.links.size) return;
+		const E = SP.edges, col = P[E.color], feet = new Map();
+		for (const l of this.links.values()) for (const id of [l.from, l.to]) if (!feet.has(id)) feet.set(id, xform(this.worldOf(id, st, cache), [0, 0, 0]));
+		for (const l of this.links.values()) {
+			const s = E.states[st.active.has(l.id) ? 'active' : st.reached.has(l.id) ? 'reached' : 'dim'];
+			let prev = this.arcPoint(l, 0, feet);
+			for (let i = 1; i <= E.segments; i++) { const p = this.arcPoint(l, i / E.segments, feet); this.tube(prev, p, s.width, col, s.opacity); prev = p; }
+			const tip = this.arcPoint(l, E.arrow.at, feet), before = this.arcPoint(l, E.arrow.before, feet), dir = norm(sub(tip, before)), side = norm(cross(dir, [0, 1, 0])), base = sub(tip, scale(dir, E.arrow.length));
+			for (const k of [1, -1]) this.tube(add(base, scale(side, E.arrow.half * k)), tip, s.width, col, s.arrow);
+		}
+		const Dt = SP.dot;
+		for (const d of st.dots) {
+			const p = this.arcPoint(this.links.get(d.link), clamp(d.u, 0, 1), feet), s = Dt.radius, c = s * Dt.coreScale;
+			this.draw('sphere', model(p, [s, s, s]), P[Dt.color], 0.7);
+			this.draw('sphere', model(p, [c, c, c]), P[Dt.core], 1);
+		}
+	}
+	/* The labels shown: all of them when there are no more than the layer's budget, else the things the shot frames with the one picked and the one
+	 * followed, up to the budget; each over its thing at its type's label height, hidden off the canvas. */
+	afterPaint() {
+		const cache = new Map(), B = LY.labels.budget, shot = this.state.shot;
+		let shown = null;
+		if (this.labels.size > B) {
+			shown = new Set([this.selected, this.followId].filter(Boolean));
+			for (const id of shot ? shot.frame : SC.camera.frame) { if (shown.size >= B) break; if (this.labels.has(id)) shown.add(id); }
+		}
+		for (const [id, el] of this.labels) {
+			const t = this.things.get(id);
+			const p = shown && !shown.has(id) ? null : this.project(xform(this.worldOf(id, this.state, cache), [0, TY[t.object].labelHeight, 0]));
+			const off = !p || p.x < 0 || p.y < 0 || p.x > this.width || p.y > this.height;
+			if (el.hidden !== off) el.hidden = off;
+			if (off) continue;
+			el.style.setProperty('--sl-x', p.x.toFixed(1)); el.style.setProperty('--sl-y', p.y.toFixed(1)); el.style.setProperty('--sl-z', String(Math.max(1, Math.round(10000 - p.depth * 10))));
+		}
+	}
+	/* An image on the unit square facing +z, placed by its matrix, uploaded once under its key; the software painter draws it over the square's corners
+	 * when it faces the eye. */
+	image(key, source, m) {
+		if (this.soft) {
+			const corners = [[-0.5, 0.5, 0], [0.5, 0.5, 0], [-0.5, -0.5, 0]].map((c) => xform(m, c)), facing = cross(sub(corners[2], corners[0]), sub(corners[1], corners[0])), screen = corners.map((c) => this.project(c));
+			if (dot(facing, sub(this.eye, corners[0])) <= 0 || !screen.every(Boolean)) return;
+			const [a, b, c] = screen, w = source.width, h = source.height, r = this.dpr;
+			(this.behind ? this.back : this.faces).push({ depth: (a.depth + b.depth + c.depth) / 3, draw: (ctx) => { ctx.save(); ctx.setTransform(r * (b.x - a.x) / w, r * (b.y - a.y) / w, r * (c.x - a.x) / h, r * (c.y - a.y) / h, r * a.x, r * a.y); ctx.drawImage(source, 0, 0); ctx.restore(); } });
+			return;
+		}
+		const gl = this.gl;
+		if (!this.images) {
+			const prog = gl.createProgram();
+			const compile = (kind, source) => { const s = gl.createShader(kind); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+			gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS_IMAGE)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS_IMAGE)); gl.linkProgram(prog);
+			if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+			const position = gl.createBuffer(), uv = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, position); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(SQUARE.positions), gl.STATIC_DRAW);
+			gl.bindBuffer(gl.ARRAY_BUFFER, uv); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(SQUARE.uv), gl.STATIC_DRAW);
+			this.images = { prog, position, uv, textures: new Map(), loc: { uMVP: gl.getUniformLocation(prog, 'uMVP'), uImage: gl.getUniformLocation(prog, 'uImage'), aPosition: gl.getAttribLocation(prog, 'aPosition'), aUV: gl.getAttribLocation(prog, 'aUV') } };
+		}
+		const im = this.images;
+		let tex = im.textures.get(key);
+		gl.useProgram(im.prog);
+		gl.activeTexture(gl.TEXTURE0);
+		if (!tex) {
+			tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+			im.textures.set(key, tex);
+		} else gl.bindTexture(gl.TEXTURE_2D, tex);
+		gl.uniform1i(im.loc.uImage, 0); gl.uniformMatrix4fv(im.loc.uMVP, false, mul(this.vp, m));
+		gl.enableVertexAttribArray(im.loc.aPosition); gl.enableVertexAttribArray(im.loc.aUV);
+		gl.bindBuffer(gl.ARRAY_BUFFER, im.position); gl.vertexAttribPointer(im.loc.aPosition, 3, gl.FLOAT, false, 0, 0);
+		gl.bindBuffer(gl.ARRAY_BUFFER, im.uv); gl.vertexAttribPointer(im.loc.aUV, 2, gl.FLOAT, false, 0, 0);
+		gl.drawArrays(gl.TRIANGLES, 0, 6);
+		gl.disableVertexAttribArray(im.loc.aUV);
+		gl.useProgram(this.prog);
+		gl.enableVertexAttribArray(this.loc.aPosition); gl.enableVertexAttribArray(this.loc.aNormal);
+	}
+
+	/* The camera: the thing followed, else the latest shot's things from its view, else the opening frame, from the view the person chose when they
+	 * chose one; gliding toward a frame that moves, or straight there (snap, or reduced motion). Says whether it has arrived. */
+	aim(snap) {
+		const shot = this.state.shot, ids = this.followId ? [this.followId] : shot ? shot.frame : SC.camera.frame;
+		const K = VIEWS[this.chosen || (shot && !this.followId ? shot.view : this.opens)], c = this.fitOn(this.pointsOf(ids, this.state), K.tilt, K.azimuth);
+		if (snap || calm()) { this.setCamera(c); return true; }
+		const k = LY.follow.smoothing, cam = this.cam, step = (a, b) => a + (b - a) * k;
+		this.setCamera({ tilt: step(cam.tilt, c.tilt), az: step(cam.az, c.az), dist: step(cam.dist, c.dist), px: step(cam.px, c.px), py: step(cam.py, c.py), target: this.target.map((v, i) => step(v, c.target[i])) });
+		return Math.abs(cam.dist - c.dist) < c.dist * 1e-3 && Math.abs(cam.tilt - c.tilt) < 0.05 && Math.abs(cam.az - c.az) < 0.05 && Math.abs(cam.px - c.px) < 0.5 && Math.abs(cam.py - c.py) < 0.5;
+	}
+	/* A tap: the thing nearest it, by the middle of its box, picked; the ground is never picked. */
+	pickAt(x, y) {
+		const cache = new Map(), items = SC.things.filter((t) => !t.ground).map((t) => ({ id: t.id, at: xform(this.worldOf(t.id, this.state, cache), middleOf([this.boxes.get(t.object).lo, this.boxes.get(t.object).hi])) }));
+		this.hooks.onPick(this.pick(items, x, y));
+	}
+	/* A thing picked plays the action every type declares for a pick. */
+	play(id) { this.selected = id; this.picked = id ? { id, action: LY.pick.action, t0: performance.now() } : null; this.request(); }
+	busy() { return !!this.picked || (this.following && !this.settled); }
+}
+
+/* ---------------------------------------------------------------- the page */
+const figure = $('[data-sl-figure]'), host = $('[data-sl-host]'), canvas = $('canvas[data-sl-canvas]');
+const clock = $('[data-sl-clock]'), chapterEl = $('[data-sl-chapter]'), captionEl = $('[data-sl-caption]'), card = $('[data-sl-card]');
+const tools = $$('[data-sl-tool]'), playBtn = $('[data-sl-time="play"]');
+const parts = new Map($$('[data-sl-part]').map((e) => [e.getAttribute('data-sl-part'), e]));
+const rows = $$('[data-sl-series]').map((e) => ({ el: e, series: SC.series.find((s) => s.id === e.getAttribute('data-sl-series')), value: $('[data-sl-value]', e), meter: $('[data-sl-meter]', e) }));
+const panels = new Map($$('[data-sl-choice]').map((e) => [e.getAttribute('data-sl-choice'), e]));
+let scene = null, playing = false, last = 0, raf = 0, waiting = null;
+const answered = new Set();
+try { scene = new Scene(canvas, host, { onLost: () => { playing = false; }, onManual: () => { press(); showFollow(); }, onPick: (id) => pickThing(id) }); } catch (err) { figure.setAttribute('data-sl-failed', ''); throw err; }
+
+const press = () => { for (const b of tools) if (b.hasAttribute('aria-pressed') && b.getAttribute('data-sl-tool') !== 'expand') b.setAttribute('aria-pressed', String(scene.following && (scene.chosen || scene.opens) === b.getAttribute('data-sl-tool'))); };
+const setLabel = (b, on) => { const label = b.getAttribute(on ? 'data-sl-on' : 'data-sl-off'); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label); b.setAttribute('title', label); const word = $('[data-sl-word]', b); if (word) word.textContent = label; };
+const showFollow = () => { for (const b of $$('[data-sl-follow]')) setLabel(b, scene.followId === b.getAttribute('data-sl-follow')); };
+const round = (v) => Math.round(v * 10) / 10;
+/* Everything over the canvas that the moment says: the clock, the chapter, the caption, the readout and the card's Now. */
+const show = () => {
+	const st = scene.state;
+	if (clock) clock.textContent = fill(W.clock, { now: scene.p.toFixed(1), total: round(scene.path.seconds) });
+	if (chapterEl) {
+		const k = st.chapter ? scene.path.chapters.findIndex((c) => c.id === st.chapter.id) : -1;
+		chapterEl.hidden = k < 0;
+		if (k >= 0) chapterEl.textContent = fill(W.chapter, { k: k + 1, n: scene.path.chapters.length, title: st.chapter.title });
+	}
+	if (captionEl) { captionEl.hidden = !st.caption; if (st.caption) captionEl.textContent = fill(W.said, { by: st.caption.by, text: st.caption.text }); }
+	for (const r of rows) {
+		const v = st.values[r.series.id];
+		r.value.textContent = v === undefined ? '' : fill(W.units[r.series.unit], { value: round(v) });
+		if (r.meter) r.meter.style.setProperty('--sl-share', String(v === undefined ? 0 : clamp(v / r.series.most, 0, 1)));
+	}
+	if (scene.selected && parts.has(scene.selected)) {
+		const now = $('[data-sl-now]', parts.get(scene.selected)), t = scene.things.get(scene.selected), a = scene.actionOf(t);
+		if (now) now.textContent = a ? TY[t.object].rig.actions[a.action].label : W.idle;
+	}
+};
+const setPlaying = (on) => { playing = on; if (playBtn) setLabel(playBtn, on); wake(); };
+/* A choice put on the way from one moment to the next, not yet answered in this play: where it is put. */
+const stopBetween = (from, to) => scene.path.stops.find((s) => s.choice.stop && !answered.has(s.choice.id) && s.at > from + 1e-6 && s.at <= to + 1e-6);
+const ask = (stop) => {
+	waiting = stop.choice.id;
+	setPlaying(false);
+	const panel = panels.get(waiting);
+	if (!panel) return;
+	const chosen = scene.made[waiting] || stop.choice.chosen;
+	for (const input of $$('input[type="radio"]', panel)) input.checked = input.value === chosen;
+	panel.hidden = false;
+	const first = $('input[type="radio"]:checked', panel);
+	if (first) first.focus();
+};
+for (const [id, panel] of panels) panel.addEventListener('submit', (e) => {
+	e.preventDefault();
+	const input = $('input[type="radio"]:checked', panel);
+	if (input) scene.choose(id, input.value);
+	answered.add(id); panel.hidden = true; waiting = null;
+	setPlaying(true);
+});
+const loop = (now) => {
+	raf = 0;
+	const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+	last = now;
+	if (playing) {
+		let p = scene.p + dt;
+		const stop = stopBetween(scene.p, p);
+		// A choice is put at the moment before its options start: what the scene shows then is what led to it, none of an option's own.
+		if (stop) { scene.at(Math.max(0, stop.at - 1e-3)); ask(stop); }
+		else {
+			if (p >= scene.path.seconds) { if (TIME.loop) { p = 0; answered.clear(); scene.reset(); } else { p = scene.path.seconds; setPlaying(false); } }
+			scene.at(p);
+		}
+	}
+	if (scene.following) scene.settled = scene.aim(false) && !playing; else scene.settled = true;
+	scene.request();
+	show();
+	if (playing || scene.busy()) raf = window.requestAnimationFrame(loop); else last = 0;
+};
+const wake = () => { if (!raf) { last = 0; raf = window.requestAnimationFrame(loop); } };
+
+/* The card of a picked thing: its section shows, and the thing plays the action a pick plays. */
+const pickThing = (id) => {
+	if (card) card.hidden = !id || !parts.has(id);
+	for (const [key, el] of parts) el.hidden = key !== id;
+	for (const [key, el] of scene.labels) el.setAttribute('aria-pressed', String(key === id));
+	scene.play(id || null);
+	show();
+	wake();
+};
+for (const [id, el] of scene.labels) el.addEventListener('click', () => pickThing(el.getAttribute('aria-pressed') === 'true' ? null : id));
+for (const b of $$('[data-sl-card-close]')) b.addEventListener('click', () => pickThing(null));
+for (const b of $$('[data-sl-follow]')) b.addEventListener('click', () => {
+	const id = b.getAttribute('data-sl-follow');
+	scene.followId = scene.followId === id ? null : id;
+	scene.following = true; scene.settled = false;
+	showFollow(); press(); wake();
+});
+
+/* The camera's tools, then the time's. */
+const ms = () => (calm() ? 0 : LY.follow.toolMs);
+for (const b of tools) b.addEventListener('click', () => {
+	const id = b.getAttribute('data-sl-tool');
+	if (id === 'expand') { const on = !figure.classList.contains('is-expanded'); figure.classList.toggle('is-expanded', on); b.setAttribute('aria-pressed', String(on)); return; }
+	if (id === 'zoom-in' || id === 'zoom-out') { scene.following = false; scene.zoomAt(id === 'zoom-in' ? SP.controls.zoomTool : 1 / SP.controls.zoomTool, 0, 0); press(); return; }
+	if (id === 'top' || id === 'tilted') scene.chosen = id;
+	scene.following = true;
+	const shot = scene.state.shot, ids = scene.followId ? [scene.followId] : shot ? shot.frame : SC.camera.frame, K = VIEWS[scene.chosen || (shot && !scene.followId ? shot.view : scene.opens)];
+	scene.animateTo(scene.fitOn(scene.pointsOf(ids, scene.state), K.tilt, K.azimuth), ms()).then(wake);
+	press();
+});
+const jump = (p) => { scene.at(p); for (const s of scene.path.stops) if (s.at > p + 1e-6) answered.delete(s.choice.id); scene.following = true; press(); show(); wake(); };
+const timeBtn = (id) => $('[data-sl-time="' + id + '"]');
+if (playBtn) playBtn.addEventListener('click', () => { if (waiting) return; setPlaying(!playing); });
+if (timeBtn('restart')) timeBtn('restart').addEventListener('click', () => { for (const panel of panels.values()) panel.hidden = true; waiting = null; answered.clear(); scene.reset(); scene.following = true; press(); setPlaying(true); });
+if (timeBtn('next')) timeBtn('next').addEventListener('click', () => { const c = scene.path.chapters.find((x) => x.start > scene.p + 0.05); if (c) jump(c.start); });
+if (timeBtn('previous')) timeBtn('previous').addEventListener('click', () => { const back = scene.path.chapters.filter((x) => x.start < scene.p - 0.5); jump(back.length ? back[back.length - 1].start : 0); });
+document.addEventListener('keydown', (e) => {
+	if (e.key === 'Escape') { if (card && !card.hidden) pickThing(null); else if (figure.classList.contains('is-expanded')) $('[data-sl-tool="expand"]').click(); return; }
+	if ((e.key === ' ' || e.key === 'k') && free(e.target) && !e.altKey && !e.ctrlKey && !e.metaKey && !waiting) { e.preventDefault(); setPlaying(!playing); }
+});
+if (reduced.addEventListener) reduced.addEventListener('change', () => { if (calm()) setPlaying(false); });
+
+/* Where the page opens: the choices asked for in the address, then a moment asked for, paused; else the scene's start, playing when the scene says so
+ * and motion is welcome. */
+const asked = new URLSearchParams(window.location.search);
+for (const pair of (asked.get('choose') || '').split(',').filter(Boolean)) { const [c, o] = pair.split(':'); if (TIME.choices.some((x) => x.id === c && x.options.some((y) => y.id === o))) { scene.choose(c, o); answered.add(c); } }
+const opening = asked.has('t') ? clamp(Number(asked.get('t')) || 0, 0, scene.path.seconds) : 0;
+for (const s of scene.path.stops) if (s.at <= opening + 1e-6) answered.add(s.choice.id);
+scene.at(opening);
+scene.aim(true);
+press(); showFollow(); show();
+setPlaying(!asked.has('t') && (asked.has('play') || (SC.time.autoplay && !calm())));
+figure.setAttribute('data-sl-ready', '');
+})();

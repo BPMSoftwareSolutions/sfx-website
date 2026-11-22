@@ -1,0 +1,41 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "billboard",
+  "title": "A burger billboard by the freeway",
+  "about": "A billboard beside a freeway advertises a burger on sale, and a car drives past it.",
+  "source": { "description": "Create a build board with a McDonald's Burger on sale and a freeway with a car driving pass it" },
+  "objects": ["grass-field", "freeway", "billboard", "burger", "car"],
+  "things": [
+    { "id": "field", "object": "grass-field", "at": [0, 0, 0], "ground": true },
+    { "id": "freeway", "object": "freeway", "at": [0, 0, 0], "label": "Freeway" },
+    {
+      "id": "billboard", "object": "billboard", "at": [5, 0, -10.5], "facing": -12, "label": "Billboard",
+      "faces": {
+        "panel": {
+          "ground": "white",
+          "align": "end",
+          "inset": 0.4,
+          "lines": [
+            { "text": "McDonald's", "height": 0.18, "color": { "mix": ["stop", "dark", 0.35] }, "weight": 800 },
+            { "text": "BURGER", "height": 0.32, "color": "dark", "weight": 800 },
+            { "text": "ON SALE", "height": 0.2, "color": { "mix": ["stop", "dark", 0.35] }, "weight": 800 }
+          ]
+        }
+      }
+    },
+    { "id": "burger", "object": "burger", "on": "billboard", "at": [-2.65, 6.35, 0.45], "scale": 24 },
+    { "id": "car", "object": "car", "at": [-25, 0.08, 5.4], "facing": 90, "tint": "blue", "label": "Car" }
+  ],
+  "paths": [
+    { "id": "east-lane", "points": [[-25, 0.08, 5.4], [25, 0.08, 5.4]] }
+  ],
+  "time": { "seconds": 7, "loop": true, "autoplay": true },
+  "tracks": [
+    { "act": "field", "action": "run", "start": 0, "repeat": "loop" },
+    { "act": "freeway", "action": "run", "start": 0, "repeat": "loop" },
+    { "move": "car", "path": "east-lane", "start": 0, "seconds": 6, "action": "run" },
+    { "act": "billboard", "action": "run", "start": 2.6, "repeat": "once" },
+    { "act": "burger", "action": "run", "start": 3.4, "repeat": "once" }
+  ],
+  "camera": { "view": "tilted", "frame": ["freeway", "billboard"] }
+}

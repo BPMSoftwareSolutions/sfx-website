@@ -1,0 +1,37 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "freeway": {
+      "label": "Freeway",
+      "meaning": "A four-lane divided freeway with a median barrier, guardrails and a traffic camera over its lanes.",
+      "labelHeight": 7,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.04, 0], "size": [50, 0.08, 15], "color": { "mix": ["dark", "metal", 0.6] } },
+        { "mesh": "box", "at": [0, 0.43, 0], "size": [50, 0.7, 0.5], "color": { "mix": ["metal", "white", 0.45] } },
+        { "mesh": "box", "at": [0, 0.085, 0.55], "size": [50, 0.01, 0.14], "color": "gold", "repeat": { "count": 2, "step": [0, 0, -1.1] } },
+        { "mesh": "box", "at": [0, 0.085, 7], "size": [50, 0.01, 0.14], "color": "white", "repeat": { "count": 2, "step": [0, 0, -14] } },
+        { "mesh": "box", "at": [-23.5, 0.085, 3.8], "size": [3, 0.01, 0.14], "color": "white", "repeat": { "count": 6, "step": [9.4, 0, 0] } },
+        { "mesh": "box", "at": [-23.5, 0.085, -3.8], "size": [3, 0.01, 0.14], "color": "white", "repeat": { "count": 6, "step": [9.4, 0, 0] } },
+        { "mesh": "box", "at": [0, 0.62, 7.75], "size": [50, 0.14, 0.08], "color": { "mix": ["metal", "white", 0.3] }, "repeat": { "count": 2, "step": [0, 0, -15.5] } },
+        { "mesh": "box", "at": [-24.5, 0.32, 7.75], "size": [0.12, 0.64, 0.12], "color": "metal", "repeat": { "count": 17, "step": [3.0625, 0, 0] } },
+        { "mesh": "box", "at": [-24.5, 0.32, -7.75], "size": [0.12, 0.64, 0.12], "color": "metal", "repeat": { "count": 17, "step": [3.0625, 0, 0] } },
+        { "mesh": "cylinder", "at": [-9, 3.4, 0], "size": [0.09, 6, 0.09], "color": "metal" },
+        { "mesh": "box", "at": [-9, 6.32, 0.75], "size": [0.1, 0.1, 1.5], "color": "metal" }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "camera", "label": "Traffic camera", "type": "revolute", "axis": "y", "at": [-9, 6.28, 1.45], "min": -60, "max": 60, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [-9, 6.12, 1.45], "size": [0.34, 0.24, 0.62], "color": "dark" },
+              { "mesh": "box", "at": [-9, 6.12, 1.77], "size": [0.14, 0.14, 0.04], "color": "ice", "glow": 0.6 }
+            ]
+          }
+        ],
+        "actions": {
+          "run": { "label": "Traffic camera pans", "seconds": 4, "keys": [ { "at": 0, "joints": { "camera": 0 } }, { "at": 0.3, "joints": { "camera": 40 } }, { "at": 0.7, "joints": { "camera": -40 } }, { "at": 1, "joints": { "camera": 0 } } ] }
+        }
+      }
+    }
+  }
+}

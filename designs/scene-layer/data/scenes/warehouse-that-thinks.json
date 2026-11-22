@@ -1,0 +1,3438 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "warehouse-that-thinks",
+ "title": "The Warehouse That Thinks — Fulfill 100 Customer Orders",
+ "about": "Maya, the warehouse coordinator, must get 100 customer orders out accurately, on time, and without shipping inventory that is not on the shelf — and when a robot breaks down with an urgent order on board, she has to decide who finishes the job.",
+ "source": {
+  "description": "Create an interactive 3D simulation titled **\"The Warehouse That Thinks — Fulfill 100 Customer Orders.\"**\n\nBuild a realistic, bustling fulfillment center with warehouse workers, autonomous mobile robots, forklifts, conveyor belts, inventory shelves, packing stations, loading docks, and delivery trucks.\n\n**Business objective:** Fulfill 100 customer orders accurately, on time, and without shipping unavailable inventory.\n\nA warehouse manager is the main character. She receives 100 new customer orders on her operations dashboard and must coordinate the warehouse to fulfill them.\n\nAnimate the complete business process:\n\n1. **Orders arrive:** Customer orders appear on the dashboard. Watch order data travel into the warehouse management system.\n2. **Inventory reservation:** The inventory system checks stock levels and reserves available products. Show successful reservations and out-of-stock exceptions.\n3. **Robot dispatch:** Autonomous robots receive picking assignments. Watch robots travel between shelves, collect products, and deliver them to packing stations.\n4. **Human collaboration:** Warehouse employees verify items, pack boxes, print shipping labels, and resolve exceptions.\n5. **Unexpected disruption:** A robot breaks down in an aisle while carrying an urgent order. The manager receives an alert and must decide whether to assign another robot, send a human worker, or delay the order.\n6. **Recovery:** Animate the chosen response. Show how affected orders are rerouted while independent warehouse operations continue.\n7. **Shipping:** Completed packages move along conveyors to loading docks. Workers load delivery trucks and confirm carrier handoffs.\n8. **Business outcome:** Display orders fulfilled, delayed orders, inventory accuracy, processing time, and actual shipping confirmations.\n\n**Make the entire environment interactive.**\n\nAllow the user to walk through the warehouse, orbit the camera, follow individual robots, select employees, inspect inventory shelves, and enter the control room.\n\nClicking any machine, robot, workstation, or software system should reveal its operating responsibility, input/output ports, provider bindings, current execution state, and observable results.\n\nLet the user pause execution, inspect the failure, select a recovery option, resume operations, and replay what happened.\n\nShow information flowing between the customer ordering system, warehouse management system, robot fleet controller, inventory database, and shipping provider as animated connections.\n\n**Governing rule:** An accepted order is not a fulfilled order. Fulfillment requires verified inventory allocation, successful picking and packing, and confirmed carrier handoff.\n\nEnd with a live operations dashboard showing which orders were genuinely fulfilled, which remain unresolved, and the evidence supporting each result.\n\nMake this feel like a living business with people, machines, decisions, movement, consequences, and measurable outcomes—not a static architecture diagram.",
+  "from": "designs/business-world/screens-warehouse-that-thinks/world-data-episode.js"
+ },
+ "objects": [
+  "studio-floor",
+  "area",
+  "sign",
+  "pedestal",
+  "service",
+  "database",
+  "partner",
+  "dashboard",
+  "shelf-rack",
+  "packing-station",
+  "conveyor",
+  "loading-dock",
+  "label-printer",
+  "warehouse-coordinator",
+  "datacenter-operator",
+  "warehouse-picker",
+  "packing-operator",
+  "dock-loader",
+  "mobile-robot",
+  "forklift",
+  "delivery-truck",
+  "parcel"
+ ],
+ "views": [
+  {
+   "id": "wide",
+   "tilt": 52,
+   "azimuth": 10
+  },
+  {
+   "id": "tilted",
+   "tilt": 56,
+   "azimuth": 8
+  },
+  {
+   "id": "close",
+   "tilt": 36,
+   "azimuth": 16
+  },
+  {
+   "id": "two",
+   "tilt": 30,
+   "azimuth": -14
+  }
+ ],
+ "things": [
+  {
+   "id": "studio-floor",
+   "object": "studio-floor",
+   "at": [
+    0,
+    0,
+    0.122
+   ],
+   "scale": [
+    0.783,
+    1,
+    0.726
+   ],
+   "ground": true
+  },
+  {
+   "id": "control-room",
+   "object": "area",
+   "at": [
+    -0.009,
+    1.6,
+    -0.804
+   ],
+   "scale": [
+    4.252,
+    1,
+    1.617
+   ],
+   "tint": "violet",
+   "ground": true
+  },
+  {
+   "id": "control-room-sign",
+   "object": "sign",
+   "at": [
+    -0.009,
+    1.9,
+    -1.613
+   ],
+   "ground": true,
+   "faces": {
+    "name": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "Control room",
+       "height": 0.62,
+       "color": "white",
+       "weight": 600
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "floor",
+   "object": "area",
+   "at": [
+    0,
+    0.8,
+    1.383
+   ],
+   "scale": [
+    15.922,
+    1,
+    1.626
+   ],
+   "tint": "blue",
+   "ground": true
+  },
+  {
+   "id": "floor-sign",
+   "object": "sign",
+   "at": [
+    0,
+    1.1,
+    0.57
+   ],
+   "ground": true,
+   "faces": {
+    "name": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "Warehouse floor",
+       "height": 0.62,
+       "color": "white",
+       "weight": 600
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "data-center",
+   "object": "area",
+   "at": [
+    0,
+    2.4000000000000004,
+    -3.326
+   ],
+   "scale": [
+    15.922,
+    1,
+    1.617
+   ],
+   "tint": "teal",
+   "ground": true
+  },
+  {
+   "id": "data-center-sign",
+   "object": "sign",
+   "at": [
+    0,
+    2.7,
+    -4.135
+   ],
+   "ground": true,
+   "faces": {
+    "name": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "Data center",
+       "height": 0.62,
+       "color": "white",
+       "weight": 600
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "dock",
+   "object": "area",
+   "at": [
+    -0.013,
+    0,
+    3.57
+   ],
+   "scale": [
+    4.522,
+    1,
+    1.617
+   ],
+   "tint": "gold",
+   "ground": true
+  },
+  {
+   "id": "dock-sign",
+   "object": "sign",
+   "at": [
+    -0.013,
+    0.3,
+    2.761
+   ],
+   "ground": true,
+   "faces": {
+    "name": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "Loading docks",
+       "height": 0.62,
+       "color": "white",
+       "weight": 600
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "ordering-system-base",
+   "object": "pedestal",
+   "at": [
+    -6.196,
+    2.4,
+    -3.27
+   ],
+   "tint": "teal",
+   "ground": true
+  },
+  {
+   "id": "ordering-system",
+   "object": "service",
+   "at": [
+    -6.196,
+    2.4,
+    -3.27
+   ],
+   "tint": "teal",
+   "label": "Customer ordering system",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Receives customer orders and sends them to the warehouse management system."
+    },
+    {
+     "label": "Where",
+     "text": "Data center"
+    }
+   ]
+  },
+  {
+   "id": "wms-base",
+   "object": "pedestal",
+   "at": [
+    -2.652,
+    2.4,
+    -3.27
+   ],
+   "tint": "teal",
+   "ground": true
+  },
+  {
+   "id": "wms",
+   "object": "service",
+   "at": [
+    -2.652,
+    2.4,
+    -3.27
+   ],
+   "tint": "teal",
+   "label": "Warehouse management system",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Accepts orders, requests inventory, issues picking assignments, records packing, labels, handoffs and exceptions, and publishes counts."
+    },
+    {
+     "label": "Where",
+     "text": "Data center"
+    }
+   ]
+  },
+  {
+   "id": "inventory-db-base",
+   "object": "pedestal",
+   "at": [
+    0.622,
+    2.4,
+    -3.27
+   ],
+   "tint": "teal",
+   "ground": true
+  },
+  {
+   "id": "inventory-db",
+   "object": "database",
+   "at": [
+    0.622,
+    2.4,
+    -3.27
+   ],
+   "tint": "teal",
+   "label": "Inventory database",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Checks stock levels, reserves products, and returns reservations or out-of-stock exceptions."
+    },
+    {
+     "label": "Where",
+     "text": "Data center"
+    }
+   ]
+  },
+  {
+   "id": "fleet-controller-base",
+   "object": "pedestal",
+   "at": [
+    3.617,
+    2.4,
+    -3.27
+   ],
+   "tint": "teal",
+   "ground": true
+  },
+  {
+   "id": "fleet-controller",
+   "object": "service",
+   "at": [
+    3.617,
+    2.4,
+    -3.27
+   ],
+   "tint": "teal",
+   "label": "Robot fleet controller",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Sends pick tasks to robots, tracks positions and picks, raises fault alerts and acknowledges reroutes."
+    },
+    {
+     "label": "Where",
+     "text": "Data center"
+    }
+   ]
+  },
+  {
+   "id": "shipping-provider-base",
+   "object": "pedestal",
+   "at": [
+    6.539,
+    2.4,
+    -3.27
+   ],
+   "tint": "teal",
+   "ground": true
+  },
+  {
+   "id": "shipping-provider",
+   "object": "partner",
+   "at": [
+    6.539,
+    2.4,
+    -3.27
+   ],
+   "tint": "teal",
+   "label": "Shipping provider",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Receives handoff confirmations and tracking numbers and confirms what actually shipped."
+    },
+    {
+     "label": "Where",
+     "text": "Data center"
+    }
+   ]
+  },
+  {
+   "id": "ops-dashboard-base",
+   "object": "pedestal",
+   "at": [
+    0.622,
+    1.6,
+    -0.748
+   ],
+   "tint": "violet",
+   "ground": true
+  },
+  {
+   "id": "ops-dashboard",
+   "object": "dashboard",
+   "at": [
+    0.622,
+    1.6,
+    -0.748
+   ],
+   "tint": "violet",
+   "label": "Operations dashboard",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Shows order counts, reservation exceptions, fleet alerts, reroute acks, unresolved counts and closing results."
+    },
+    {
+     "label": "Where",
+     "text": "Control room"
+    }
+   ]
+  },
+  {
+   "id": "shelves-base",
+   "object": "pedestal",
+   "at": [
+    3.617,
+    0.8,
+    1.439
+   ],
+   "tint": "blue",
+   "ground": true
+  },
+  {
+   "id": "shelves",
+   "object": "shelf-rack",
+   "at": [
+    3.617,
+    0.8,
+    1.439
+   ],
+   "tint": "blue",
+   "label": "Inventory shelves",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Holds products until a robot or a worker takes them for a pick."
+    },
+    {
+     "label": "Where",
+     "text": "Warehouse floor"
+    }
+   ]
+  },
+  {
+   "id": "packing-a-base",
+   "object": "pedestal",
+   "at": [
+    -2.652,
+    0.8,
+    1.439
+   ],
+   "tint": "blue",
+   "ground": true
+  },
+  {
+   "id": "packing-a",
+   "object": "packing-station",
+   "at": [
+    -2.652,
+    0.8,
+    1.439
+   ],
+   "tint": "blue",
+   "label": "Packing station A",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Verifies items, packs boxes and reports completion to the warehouse management system."
+    },
+    {
+     "label": "Where",
+     "text": "Warehouse floor"
+    }
+   ]
+  },
+  {
+   "id": "packing-b-base",
+   "object": "pedestal",
+   "at": [
+    0.622,
+    0.8,
+    1.439
+   ],
+   "tint": "blue",
+   "ground": true
+  },
+  {
+   "id": "packing-b",
+   "object": "packing-station",
+   "at": [
+    0.622,
+    0.8,
+    1.439
+   ],
+   "tint": "blue",
+   "label": "Packing station B",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Verifies items, packs boxes and reports completion to the warehouse management system."
+    },
+    {
+     "label": "Where",
+     "text": "Warehouse floor"
+    }
+   ]
+  },
+  {
+   "id": "conveyors-base",
+   "object": "pedestal",
+   "at": [
+    6.539,
+    0.8,
+    1.439
+   ],
+   "tint": "blue",
+   "ground": true
+  },
+  {
+   "id": "conveyors",
+   "object": "conveyor",
+   "at": [
+    6.539,
+    0.8,
+    1.439
+   ],
+   "tint": "blue",
+   "label": "Conveyor belts",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Moves packed parcels from packing stations to the two dock doors."
+    },
+    {
+     "label": "Where",
+     "text": "Warehouse floor"
+    }
+   ]
+  },
+  {
+   "id": "loading-docks-base",
+   "object": "pedestal",
+   "at": [
+    0.622,
+    0,
+    3.626
+   ],
+   "tint": "gold",
+   "ground": true
+  },
+  {
+   "id": "loading-docks",
+   "object": "loading-dock",
+   "at": [
+    0.622,
+    0,
+    3.626
+   ],
+   "tint": "gold",
+   "label": "Loading docks",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Loads parcels onto trucks and sends handoff confirmations to the warehouse management system."
+    },
+    {
+     "label": "Where",
+     "text": "Loading docks"
+    }
+   ]
+  },
+  {
+   "id": "printer-3-base",
+   "object": "pedestal",
+   "at": [
+    -6.196,
+    0.8,
+    1.439
+   ],
+   "tint": "blue",
+   "ground": true
+  },
+  {
+   "id": "printer-3",
+   "object": "label-printer",
+   "at": [
+    -6.196,
+    0.8,
+    1.439
+   ],
+   "tint": "blue",
+   "label": "Label printer 3",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Prints shipping labels and reports each printed label to the warehouse management system."
+    },
+    {
+     "label": "Where",
+     "text": "Warehouse floor"
+    }
+   ]
+  },
+  {
+   "id": "maya",
+   "object": "warehouse-coordinator",
+   "at": [
+    1.542,
+    1.6,
+    0.172
+   ],
+   "facing": -135,
+   "tint": "gold",
+   "label": "Maya",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Maya coordinates a warehouse."
+    },
+    {
+     "label": "Where",
+     "text": "Warehouse"
+    }
+   ]
+  },
+  {
+   "id": "priya",
+   "object": "datacenter-operator",
+   "at": [
+    -5.246,
+    2.4,
+    -2.32
+   ],
+   "facing": -135,
+   "tint": "violet",
+   "label": "Priya",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Keeps the machines the services run on powered, connected and reporting."
+    },
+    {
+     "label": "Where",
+     "text": "Data center"
+    }
+   ]
+  },
+  {
+   "id": "jorge",
+   "object": "warehouse-picker",
+   "at": [
+    4.457,
+    0.8,
+    2.279
+   ],
+   "facing": -135,
+   "tint": "blue",
+   "label": "Jorge",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Walks the aisles, verifies items at the packing stations and retrieves orders by hand when a robot cannot."
+    },
+    {
+     "label": "Where",
+     "text": "Warehouse floor"
+    }
+   ]
+  },
+  {
+   "id": "lena",
+   "object": "packing-operator",
+   "at": [
+    2.777,
+    0.8,
+    2.279
+   ],
+   "facing": 135,
+   "tint": "teal",
+   "label": "Lena",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Checks items against orders, packs boxes and runs the label printers at both packing stations."
+    },
+    {
+     "label": "Where",
+     "text": "Warehouse floor"
+    }
+   ]
+  },
+  {
+   "id": "derek",
+   "object": "dock-loader",
+   "at": [
+    1.652,
+    0,
+    4.656
+   ],
+   "facing": -135,
+   "tint": "gold",
+   "label": "Derek",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Loads delivery trucks at dock doors 2 and 3 and confirms each carrier handoff."
+    },
+    {
+     "label": "Where",
+     "text": "Loading docks"
+    }
+   ]
+  },
+  {
+   "id": "robot-7",
+   "object": "mobile-robot",
+   "at": [
+    4.997,
+    0.8,
+    1.439
+   ],
+   "facing": -90,
+   "tint": "violet",
+   "label": "Robot AMR-07",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Carries picking assignments between the shelves and the packing stations."
+    }
+   ]
+  },
+  {
+   "id": "robot-12",
+   "object": "mobile-robot",
+   "at": [
+    2.237,
+    0.8,
+    1.439
+   ],
+   "facing": 90,
+   "tint": "blue",
+   "label": "Robot AMR-12",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Runs the aisle assignments until it is sent to take over the urgent order."
+    }
+   ]
+  },
+  {
+   "id": "robot-4",
+   "object": "mobile-robot",
+   "at": [
+    4.597,
+    0.8,
+    0.459
+   ],
+   "facing": -45,
+   "tint": "teal",
+   "label": "Robot AMR-04",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Keeps running the aisles alongside the other robots."
+    }
+   ]
+  },
+  {
+   "id": "forklift-2",
+   "object": "forklift",
+   "at": [
+    2.697,
+    0.8,
+    0.519
+   ],
+   "facing": 45,
+   "tint": "gold",
+   "label": "Forklift 2",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Replenishes shelf stock from the back reserve."
+    }
+   ]
+  },
+  {
+   "id": "conveyor-line-a",
+   "object": "conveyor",
+   "at": [
+    8.149,
+    0.8,
+    3.049
+   ],
+   "facing": -135,
+   "tint": "violet",
+   "label": "Conveyor Line A",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Carries packed parcels to the loading docks."
+    }
+   ]
+  },
+  {
+   "id": "truck-1",
+   "object": "delivery-truck",
+   "at": [
+    -0.818,
+    0,
+    5.066
+   ],
+   "facing": 135,
+   "tint": "blue",
+   "label": "Delivery truck 1",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Takes loaded parcels out for the carrier."
+    }
+   ]
+  },
+  {
+   "id": "truck-2",
+   "object": "delivery-truck",
+   "at": [
+    2.652,
+    0,
+    3.626
+   ],
+   "facing": -90,
+   "tint": "teal",
+   "label": "Delivery truck 2",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Takes a second load out for the carrier."
+    }
+   ]
+  },
+  {
+   "id": "urgent-parcel",
+   "object": "parcel",
+   "at": [
+    3.617,
+    0.8,
+    2.699
+   ],
+   "facing": -180,
+   "tint": "gold",
+   "label": "Urgent order parcel",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Rides the broken robot and is handed off during recovery."
+    }
+   ]
+  },
+  {
+   "id": "packed-parcel",
+   "object": "parcel",
+   "at": [
+    -1.662,
+    0.8,
+    2.429
+   ],
+   "facing": -135,
+   "tint": "violet",
+   "label": "Packed parcel",
+   "facts": [
+    {
+     "label": "Responsible for",
+     "text": "Rides the conveyor from packing to the loading dock."
+    }
+   ]
+  }
+ ],
+ "links": [
+  {
+   "id": "order-feed",
+   "from": "ordering-system",
+   "to": "wms",
+   "label": "an event"
+  },
+  {
+   "id": "order-count",
+   "from": "wms",
+   "to": "ops-dashboard",
+   "label": "an event"
+  },
+  {
+   "id": "stock-check",
+   "from": "wms",
+   "to": "inventory-db",
+   "label": "a call"
+  },
+  {
+   "id": "reservation",
+   "from": "inventory-db",
+   "to": "wms",
+   "label": "an answer"
+  },
+  {
+   "id": "stock-confirm",
+   "from": "inventory-db",
+   "to": "ops-dashboard",
+   "label": "an answer"
+  },
+  {
+   "id": "fleet-status",
+   "from": "fleet-controller",
+   "to": "ops-dashboard",
+   "label": "an event"
+  },
+  {
+   "id": "pick-task",
+   "from": "wms",
+   "to": "fleet-controller",
+   "label": "a call"
+  },
+  {
+   "id": "pick-report",
+   "from": "fleet-controller",
+   "to": "wms",
+   "label": "an answer"
+  },
+  {
+   "id": "label-report",
+   "from": "printer-3",
+   "to": "wms",
+   "label": "an event"
+  },
+  {
+   "id": "pack-report",
+   "from": "packing-a",
+   "to": "wms",
+   "label": "an event"
+  },
+  {
+   "id": "pack-report-b",
+   "from": "packing-b",
+   "to": "wms",
+   "label": "an event"
+  },
+  {
+   "id": "reroute-order",
+   "from": "ops-dashboard",
+   "to": "wms",
+   "label": "a call"
+  },
+  {
+   "id": "handoff-confirm",
+   "from": "loading-docks",
+   "to": "wms",
+   "label": "evidence"
+  },
+  {
+   "id": "ship-notice",
+   "from": "wms",
+   "to": "shipping-provider",
+   "label": "an event"
+  },
+  {
+   "id": "provider-confirm",
+   "from": "shipping-provider",
+   "to": "wms",
+   "label": "an answer"
+  },
+  {
+   "id": "final-results",
+   "from": "shipping-provider",
+   "to": "ops-dashboard",
+   "label": "evidence"
+  }
+ ],
+ "time": {
+  "seconds": 356,
+  "loop": false,
+  "autoplay": true
+ },
+ "tracks": [
+  {
+   "shot": [
+    "control-room",
+    "floor",
+    "data-center",
+    "dock"
+   ],
+   "view": "wide",
+   "start": 0
+  },
+  {
+   "say": "At 08:05, 100 new customer orders arrive from the ordering system.",
+   "by": "Narrator",
+   "start": 0.8,
+   "seconds": 5.08
+  },
+  {
+   "say": "One hundred new orders. Floor is already moving — let's get them accepted and stocked.",
+   "by": "Maya",
+   "who": "maya",
+   "start": 5.88,
+   "seconds": 6.6
+  },
+  {
+   "say": "Order feed is clean, Maya. All hundred are in the WMS.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 12.48,
+   "seconds": 6.52
+  },
+  {
+   "act": "maya",
+   "action": "run",
+   "start": 1,
+   "repeat": "once"
+  },
+  {
+   "act": "priya",
+   "action": "run",
+   "start": 1.3,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-7",
+   "action": "run",
+   "start": 1.6,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-4",
+   "action": "run",
+   "start": 1.9,
+   "repeat": "once"
+  },
+  {
+   "act": "forklift-2",
+   "action": "run",
+   "start": 2.2,
+   "repeat": "once"
+  },
+  {
+   "act": "lena",
+   "action": "run",
+   "start": 3.6,
+   "repeat": "once"
+  },
+  {
+   "act": "derek",
+   "action": "run",
+   "start": 2.8,
+   "repeat": "once"
+  },
+  {
+   "act": "conveyor-line-a",
+   "action": "run",
+   "start": 3.2,
+   "repeat": "once"
+  },
+  {
+   "flow": [
+    "order-feed"
+   ],
+   "start": 0.8,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "order-count"
+   ],
+   "start": 2.7,
+   "seconds": 1.6
+  },
+  {
+   "go": "lena",
+   "to": [
+    1.572,
+    0.8,
+    2.389
+   ],
+   "start": 0.4,
+   "speed": 1.1,
+   "action": "walk",
+   "face": -135
+  },
+  {
+   "go": "derek",
+   "to": [
+    1.652,
+    0,
+    4.656
+   ],
+   "start": 0.4,
+   "speed": 1.1,
+   "action": "walk",
+   "face": -135
+  },
+  {
+   "go": "conveyor-line-a",
+   "to": [
+    8.149,
+    0.8,
+    3.049
+   ],
+   "start": 0.4,
+   "speed": 1.6,
+   "face": -135
+  },
+  {
+   "shot": [
+    "priya",
+    "wms",
+    "ordering-system",
+    "ops-dashboard"
+   ],
+   "view": "two",
+   "start": 19
+  },
+  {
+   "say": "The order feed is landing in the WMS one by one. Hundred of a hundred received.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 19.8,
+   "seconds": 6.98
+  },
+  {
+   "say": "Logging them in. Now I'll start the stock check.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 26.78,
+   "seconds": 4.32
+  },
+  {
+   "say": "I see them on my board. Good.",
+   "by": "Maya",
+   "who": "maya",
+   "start": 31.1,
+   "seconds": 4.9
+  },
+  {
+   "act": "priya",
+   "action": "run",
+   "start": 20,
+   "repeat": "once"
+  },
+  {
+   "act": "maya",
+   "action": "point",
+   "start": 20.3,
+   "repeat": "once"
+  },
+  {
+   "flow": [
+    "order-feed"
+   ],
+   "start": 19.8,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "order-count"
+   ],
+   "start": 21.7,
+   "seconds": 1.6
+  },
+  {
+   "shot": [
+    "inventory-db",
+    "wms",
+    "ops-dashboard",
+    "shelves",
+    "priya",
+    "maya"
+   ],
+   "view": "two",
+   "start": 36
+  },
+  {
+   "say": "Inventory is answering. Ninety-seven reserve clean.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 36.8,
+   "seconds": 3.18
+  },
+  {
+   "say": "Three lines come back out of stock. O-1045 is one of them. I'm routing all three to Maya's board.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 39.98,
+   "seconds": 8.12
+  },
+  {
+   "say": "That's the stock results and the exceptions on the control room screen.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 48.1,
+   "seconds": 5.46
+  },
+  {
+   "say": "I have them. The three out-of-stock orders go to backorder. I won't ship what isn't on the shelf.",
+   "by": "Maya",
+   "who": "maya",
+   "start": 53.56,
+   "seconds": 9.44
+  },
+  {
+   "act": "priya",
+   "action": "run",
+   "start": 37,
+   "repeat": "once"
+  },
+  {
+   "act": "maya",
+   "action": "point",
+   "start": 37.3,
+   "repeat": "once"
+  },
+  {
+   "act": "jorge",
+   "action": "run",
+   "start": 37.6,
+   "repeat": "once"
+  },
+  {
+   "flow": [
+    "stock-check"
+   ],
+   "start": 36.8,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "reservation"
+   ],
+   "start": 38.7,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "order-count"
+   ],
+   "start": 40.6,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "stock-confirm"
+   ],
+   "start": 42.5,
+   "seconds": 1.6
+  },
+  {
+   "shot": [
+    "shelves",
+    "jorge",
+    "priya",
+    "inventory-db",
+    "forklift-2"
+   ],
+   "view": "two",
+   "start": 63
+  },
+  {
+   "say": "I'm pulling SKU 4812's record up against the shelf count. The database says 42.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 63.8,
+   "seconds": 6.22
+  },
+  {
+   "say": "Aisle 6, shelf two. Counting now. I count 42.",
+   "by": "Jorge",
+   "who": "jorge",
+   "start": 70.02,
+   "seconds": 4.32
+  },
+  {
+   "say": "Record matches. That shelf's accuracy goes green on the dashboard.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 74.34,
+   "seconds": 4.7
+  },
+  {
+   "say": "Forklift's bringing a pallet up for the low lines.",
+   "by": "Jorge",
+   "who": "jorge",
+   "start": 79.04,
+   "seconds": 5.96
+  },
+  {
+   "act": "jorge",
+   "action": "run",
+   "start": 64,
+   "repeat": "once"
+  },
+  {
+   "act": "priya",
+   "action": "run",
+   "start": 64.3,
+   "repeat": "once"
+  },
+  {
+   "act": "forklift-2",
+   "action": "run",
+   "start": 64.7,
+   "repeat": "once"
+  },
+  {
+   "act": "maya",
+   "action": "point",
+   "start": 64.9,
+   "repeat": "once"
+  },
+  {
+   "flow": [
+    "reservation"
+   ],
+   "start": 63.8,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "stock-confirm"
+   ],
+   "start": 65.7,
+   "seconds": 1.6
+  },
+  {
+   "go": "jorge",
+   "to": [
+    4.457,
+    0.8,
+    2.279
+   ],
+   "start": 63.4,
+   "speed": 1.1,
+   "action": "walk",
+   "face": -135
+  },
+  {
+   "go": "forklift-2",
+   "to": [
+    2.697,
+    0.8,
+    0.519
+   ],
+   "start": 63.4,
+   "speed": 1.6,
+   "action": "move",
+   "face": 45
+  },
+  {
+   "shot": [
+    "fleet-controller",
+    "ops-dashboard",
+    "maya",
+    "shelves",
+    "robot-7",
+    "robot-12",
+    "packing-a"
+   ],
+   "view": "two",
+   "start": 85
+  },
+  {
+   "say": "Fleet control, release the pick tasks. Keep the aisles clear for the forklift.",
+   "by": "Maya",
+   "who": "maya",
+   "start": 85.8,
+   "seconds": 5.84
+  },
+  {
+   "say": "Fleet screen's up here in the control room — I can see the board lighting up.",
+   "by": "Maya",
+   "who": "maya",
+   "start": 91.64,
+   "seconds": 6.98
+  },
+  {
+   "say": "Assignments sent. AMR-07, AMR-04 and AMR-12 are rolling to the shelves.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 98.62,
+   "seconds": 5.08
+  },
+  {
+   "say": "I'll take the exception tickets at the packing bench.",
+   "by": "Jorge",
+   "who": "jorge",
+   "start": 103.7,
+   "seconds": 5.8
+  },
+  {
+   "act": "robot-7",
+   "action": "run",
+   "start": 86.1,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-4",
+   "action": "run",
+   "start": 86.4,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-12",
+   "action": "run",
+   "start": 86.7,
+   "repeat": "once"
+  },
+  {
+   "act": "jorge",
+   "action": "run",
+   "start": 92.2,
+   "repeat": "once"
+  },
+  {
+   "act": "forklift-2",
+   "action": "run",
+   "start": 87.2,
+   "repeat": "once"
+  },
+  {
+   "act": "lena",
+   "action": "run",
+   "start": 87.5,
+   "repeat": "once"
+  },
+  {
+   "flow": [
+    "pick-task"
+   ],
+   "start": 85.8,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "fleet-status"
+   ],
+   "start": 87.7,
+   "seconds": 1.6
+  },
+  {
+   "go": "robot-7",
+   "to": [
+    4.997,
+    0.8,
+    1.439
+   ],
+   "start": 85.4,
+   "speed": 1.6,
+   "action": "move",
+   "face": -90
+  },
+  {
+   "go": "robot-4",
+   "to": [
+    4.597,
+    0.8,
+    0.459
+   ],
+   "start": 85.4,
+   "speed": 1.6,
+   "action": "move",
+   "face": -45
+  },
+  {
+   "go": "robot-12",
+   "to": [
+    2.237,
+    0.8,
+    1.439
+   ],
+   "start": 85.4,
+   "speed": 1.6,
+   "action": "move",
+   "face": 90
+  },
+  {
+   "go": "jorge",
+   "to": [
+    -1.312,
+    0.8,
+    1.439
+   ],
+   "start": 85.4,
+   "speed": 1.1,
+   "action": "walk",
+   "face": -90
+  },
+  {
+   "shot": [
+    "robot-7",
+    "robot-4",
+    "robot-12",
+    "shelves",
+    "packing-a",
+    "packing-b",
+    "fleet-controller"
+   ],
+   "view": "two",
+   "start": 109.5
+  },
+  {
+   "say": "AMR-07 reports a completed pick and is rolling to packing A.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 110.3,
+   "seconds": 5.08
+  },
+  {
+   "say": "AMR-12 picked two lines. Its SKU wasn't allocated — it stopped and asked me.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 115.38,
+   "seconds": 6.22
+  },
+  {
+   "say": "That's the unallocated one. Hold it, don't let it go to packing.",
+   "by": "Jorge",
+   "who": "jorge",
+   "start": 121.6,
+   "seconds": 6.9
+  },
+  {
+   "act": "robot-7",
+   "action": "run",
+   "start": 116.33,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-4",
+   "action": "run",
+   "start": 114.31,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-12",
+   "action": "run",
+   "start": 111.1,
+   "repeat": "once"
+  },
+  {
+   "act": "jorge",
+   "action": "run",
+   "start": 111.4,
+   "repeat": "once"
+  },
+  {
+   "act": "lena",
+   "action": "run",
+   "start": 111.7,
+   "repeat": "once"
+  },
+  {
+   "flow": [
+    "pick-report"
+   ],
+   "start": 110.3,
+   "seconds": 1.6
+  },
+  {
+   "go": "robot-7",
+   "to": [
+    -4.182,
+    0.8,
+    1.439
+   ],
+   "start": 109.9,
+   "speed": 1.6,
+   "action": "move",
+   "face": 90
+  },
+  {
+   "go": "robot-4",
+   "to": [
+    -0.458,
+    0,
+    2.519
+   ],
+   "start": 109.9,
+   "speed": 1.6,
+   "action": "move",
+   "face": 135
+  },
+  {
+   "shot": [
+    "packing-a",
+    "packing-b",
+    "lena",
+    "jorge",
+    "inventory-db"
+   ],
+   "view": "two",
+   "start": 128.5
+  },
+  {
+   "say": "Unallocated order is going back to inventory for a reservation. Not shipping without one.",
+   "by": "Jorge",
+   "who": "jorge",
+   "start": 129.3,
+   "seconds": 6.22
+  },
+  {
+   "say": "Reservation made. That pick can move now.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 135.52,
+   "seconds": 3.56
+  },
+  {
+   "say": "Both benches are clear. Ready to receive.",
+   "by": "Lena",
+   "who": "lena",
+   "start": 139.08,
+   "seconds": 4.92
+  },
+  {
+   "act": "jorge",
+   "action": "run",
+   "start": 129.5,
+   "repeat": "once"
+  },
+  {
+   "act": "priya",
+   "action": "run",
+   "start": 129.8,
+   "repeat": "once"
+  },
+  {
+   "act": "lena",
+   "action": "run",
+   "start": 130.1,
+   "repeat": "once"
+  },
+  {
+   "flow": [
+    "stock-check"
+   ],
+   "start": 129.3,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "reservation"
+   ],
+   "start": 131.2,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "pick-report"
+   ],
+   "start": 133.1,
+   "seconds": 1.6
+  },
+  {
+   "go": "robot-12",
+   "to": [
+    -1.572,
+    0.8,
+    0.359
+   ],
+   "start": 128.9,
+   "speed": 1.6,
+   "action": "move",
+   "face": -45
+  },
+  {
+   "shot": [
+    "packing-a",
+    "packing-b",
+    "lena",
+    "jorge",
+    "printer-3",
+    "wms",
+    "ops-dashboard"
+   ],
+   "view": "two",
+   "start": 144
+  },
+  {
+   "say": "Station A: items match on this one. Packing and printing the label.",
+   "by": "Lena",
+   "who": "lena",
+   "start": 144.8,
+   "seconds": 5.46
+  },
+  {
+   "say": "Label 3 is out — it confirms back to the WMS.",
+   "by": "Lena",
+   "who": "lena",
+   "start": 150.26,
+   "seconds": 5.08
+  },
+  {
+   "say": "Station A had a mismatched pick. I've logged it as an exception to the WMS.",
+   "by": "Jorge",
+   "who": "jorge",
+   "start": 155.34,
+   "seconds": 6.6
+  },
+  {
+   "say": "Exception's on Maya's board. I'll confirm the fix and close it.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 161.94,
+   "seconds": 5.08
+  },
+  {
+   "say": "I see the exception and the resolution. Good.",
+   "by": "Maya",
+   "who": "maya",
+   "start": 167.02,
+   "seconds": 5.48
+  },
+  {
+   "act": "lena",
+   "action": "run",
+   "start": 145,
+   "repeat": "once"
+  },
+  {
+   "act": "jorge",
+   "action": "run",
+   "start": 145.3,
+   "repeat": "once"
+  },
+  {
+   "act": "printer-3",
+   "action": "run",
+   "start": 145.6,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-7",
+   "action": "run",
+   "start": 145.9,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-4",
+   "action": "run",
+   "start": 146.2,
+   "repeat": "once"
+  },
+  {
+   "flow": [
+    "label-report"
+   ],
+   "start": 144.8,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "pack-report"
+   ],
+   "start": 146.7,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "order-count"
+   ],
+   "start": 148.6,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "pack-report"
+   ],
+   "start": 150.5,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "pack-report-b"
+   ],
+   "start": 152.4,
+   "seconds": 1.6
+  },
+  {
+   "go": "lena",
+   "to": [
+    1.572,
+    0.8,
+    2.389
+   ],
+   "start": 144.4,
+   "speed": 1.1,
+   "action": "walk",
+   "face": -135
+  },
+  {
+   "shot": [
+    "robot-7",
+    "urgent-parcel",
+    "ops-dashboard",
+    "maya",
+    "fleet-controller"
+   ],
+   "view": "two",
+   "start": 172.5
+  },
+  {
+   "say": "Fault on AMR-07. It's stopped in aisle 4 with order O-1043 still on it.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 173.3,
+   "seconds": 6.22
+  },
+  {
+   "say": "Fleet screen shows it stopped. That one has a 14:00 deadline. Give me the alert on my board.",
+   "by": "Maya",
+   "who": "maya",
+   "start": 179.52,
+   "seconds": 7.74
+  },
+  {
+   "say": "Order O-1043 is the first followed order to lose its robot.",
+   "by": "Narrator",
+   "start": 187.26,
+   "seconds": 6.74
+  },
+  {
+   "act": "robot-7",
+   "action": "fault",
+   "start": 173.5,
+   "repeat": "once"
+  },
+  {
+   "act": "priya",
+   "action": "react",
+   "start": 173.8,
+   "repeat": "once"
+  },
+  {
+   "act": "maya",
+   "action": "point",
+   "start": 174.1,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-4",
+   "action": "run",
+   "start": 174.4,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-12",
+   "action": "run",
+   "start": 174.7,
+   "repeat": "once"
+  },
+  {
+   "act": "forklift-2",
+   "action": "run",
+   "start": 175,
+   "repeat": "once"
+  },
+  {
+   "act": "conveyor-line-a",
+   "action": "run",
+   "start": 175.3,
+   "repeat": "once"
+  },
+  {
+   "flow": [
+    "fleet-status"
+   ],
+   "start": 173.3,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "fleet-status"
+   ],
+   "start": 175.2,
+   "seconds": 1.6
+  },
+  {
+   "shot": [
+    "robot-12",
+    "shelves",
+    "packing-a",
+    "robot-7",
+    "robot-4",
+    "forklift-2",
+    "conveyor-line-a"
+   ],
+   "view": "two",
+   "start": 194
+  },
+  {
+   "say": "Reroute acknowledged by fleet control. AMR-12 is going to aisle 4.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 194.8,
+   "seconds": 5.08
+  },
+  {
+   "say": "It collected O-1043 from AMR-07 and is rolling to packing A.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 199.88,
+   "seconds": 5.08
+  },
+  {
+   "say": "AMR-04 and the forklift are still going, belt's still running. Keep AMR-07 out of service until maintenance signs it off.",
+   "by": "Maya",
+   "who": "maya",
+   "start": 204.96,
+   "seconds": 10.04
+  },
+  {
+   "act": "robot-12",
+   "action": "run",
+   "start": 195.1,
+   "repeat": "once"
+  },
+  {
+   "act": "jorge",
+   "action": "run",
+   "start": 195.3,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-7",
+   "action": "fault",
+   "start": 195.6,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-4",
+   "action": "run",
+   "start": 195.9,
+   "repeat": "once"
+  },
+  {
+   "act": "forklift-2",
+   "action": "run",
+   "start": 196.2,
+   "repeat": "once"
+  },
+  {
+   "act": "conveyor-line-a",
+   "action": "run",
+   "start": 196.5,
+   "repeat": "once"
+  },
+  {
+   "flow": [
+    "reroute-order"
+   ],
+   "start": 194.8,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "pick-task"
+   ],
+   "start": 196.7,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "fleet-status"
+   ],
+   "start": 198.6,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "pick-report"
+   ],
+   "start": 200.5,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "pack-report"
+   ],
+   "start": 202.4,
+   "seconds": 1.6
+  },
+  {
+   "go": "robot-12",
+   "to": [
+    -1.572,
+    0.8,
+    0.359
+   ],
+   "start": 194.4,
+   "speed": 1.6,
+   "action": "move",
+   "face": -45
+  },
+  {
+   "shot": [
+    "jorge",
+    "shelves",
+    "robot-7",
+    "packing-a",
+    "robot-4",
+    "forklift-2"
+   ],
+   "view": "two",
+   "start": 215
+  },
+  {
+   "say": "Reroute acknowledged. Fleet control has released AMR-07's bin to Jorge at aisle 4.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 215.8,
+   "seconds": 5.84
+  },
+  {
+   "say": "I'm at aisle 4. I've got the bin off AMR-07 and I'm walking it to packing A.",
+   "by": "Jorge",
+   "who": "jorge",
+   "start": 221.64,
+   "seconds": 7.36
+  },
+  {
+   "say": "Thank you. AMR-04 and the belt keep running — hold AMR-07 where it is.",
+   "by": "Maya",
+   "who": "maya",
+   "start": 229,
+   "seconds": 7.5
+  },
+  {
+   "act": "jorge",
+   "action": "run",
+   "start": 216,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-7",
+   "action": "fault",
+   "start": 216.3,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-12",
+   "action": "run",
+   "start": 216.6,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-4",
+   "action": "run",
+   "start": 216.9,
+   "repeat": "once"
+  },
+  {
+   "act": "forklift-2",
+   "action": "run",
+   "start": 217.2,
+   "repeat": "once"
+  },
+  {
+   "act": "conveyor-line-a",
+   "action": "run",
+   "start": 217.5,
+   "repeat": "once"
+  },
+  {
+   "flow": [
+    "reroute-order"
+   ],
+   "start": 215.8,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "pick-task"
+   ],
+   "start": 217.7,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "fleet-status"
+   ],
+   "start": 219.6,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "pack-report"
+   ],
+   "start": 221.5,
+   "seconds": 1.6
+  },
+  {
+   "go": "jorge",
+   "to": [
+    -1.312,
+    0.8,
+    1.439
+   ],
+   "start": 215.4,
+   "speed": 1.1,
+   "action": "walk",
+   "face": -90
+  },
+  {
+   "shot": [
+    "robot-7",
+    "urgent-parcel",
+    "ops-dashboard",
+    "shelves",
+    "maya"
+   ],
+   "view": "two",
+   "start": 236.5
+  },
+  {
+   "say": "14:00. O-1043 is still sitting on AMR-07 in aisle 4. It's missed its deadline.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 237.3,
+   "seconds": 6.22
+  },
+  {
+   "say": "No reroute. Log it as delayed. Keep the rest of the floor moving.",
+   "by": "Maya",
+   "who": "maya",
+   "start": 243.52,
+   "seconds": 5.84
+  },
+  {
+   "say": "Delayed count is up on the dashboard.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 249.36,
+   "seconds": 5.14
+  },
+  {
+   "act": "robot-7",
+   "action": "fault",
+   "start": 237.5,
+   "repeat": "once"
+  },
+  {
+   "act": "urgent-parcel",
+   "action": "run",
+   "start": 237.8,
+   "repeat": "once"
+  },
+  {
+   "act": "maya",
+   "action": "react",
+   "start": 238.1,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-12",
+   "action": "run",
+   "start": 238.4,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-4",
+   "action": "run",
+   "start": 238.7,
+   "repeat": "once"
+  },
+  {
+   "act": "forklift-2",
+   "action": "run",
+   "start": 239,
+   "repeat": "once"
+  },
+  {
+   "act": "conveyor-line-a",
+   "action": "run",
+   "start": 239.3,
+   "repeat": "once"
+  },
+  {
+   "flow": [
+    "fleet-status"
+   ],
+   "start": 237.3,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "order-count"
+   ],
+   "start": 239.2,
+   "seconds": 1.6
+  },
+  {
+   "shot": [
+    "robot-4",
+    "shelves",
+    "packing-a",
+    "robot-7",
+    "ops-dashboard"
+   ],
+   "view": "two",
+   "start": 254.5
+  },
+  {
+   "say": "AMR-04 cleared aisle 4 and picked up O-1043. Handoff confirmed at 16:20.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 255.3,
+   "seconds": 5.46
+  },
+  {
+   "say": "That's the delayed close, then. Not fulfilled on time — late.",
+   "by": "Maya",
+   "who": "maya",
+   "start": 260.76,
+   "seconds": 6.74
+  },
+  {
+   "act": "robot-4",
+   "action": "run",
+   "start": 258.05,
+   "repeat": "once"
+  },
+  {
+   "act": "jorge",
+   "action": "run",
+   "start": 255.8,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-7",
+   "action": "fault",
+   "start": 256.1,
+   "repeat": "once"
+  },
+  {
+   "flow": [
+    "pick-report"
+   ],
+   "start": 255.3,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "pack-report"
+   ],
+   "start": 257.2,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "handoff-confirm"
+   ],
+   "start": 259.1,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "order-count"
+   ],
+   "start": 261,
+   "seconds": 1.6
+  },
+  {
+   "go": "robot-4",
+   "to": [
+    -3.732,
+    0.8,
+    0.359
+   ],
+   "start": 254.9,
+   "speed": 1.6,
+   "action": "move",
+   "face": 45
+  },
+  {
+   "shot": [
+    "packing-a",
+    "packing-b",
+    "conveyors",
+    "loading-docks",
+    "truck-1",
+    "truck-2",
+    "shipping-provider"
+   ],
+   "view": "two",
+   "start": 267.5
+  },
+  {
+   "say": "Truck 1 at door 3, Truck 2 at door 2. Both open, loading both.",
+   "by": "Derek",
+   "who": "derek",
+   "start": 268.3,
+   "seconds": 6.22
+  },
+  {
+   "say": "Door 3 handoff scanned. Carrier has it.",
+   "by": "Derek",
+   "who": "derek",
+   "start": 274.52,
+   "seconds": 3.56
+  },
+  {
+   "say": "Door 2 handoff scanned. Truck 2 is loaded and pulling out.",
+   "by": "Derek",
+   "who": "derek",
+   "start": 278.08,
+   "seconds": 5.08
+  },
+  {
+   "say": "Truck 1 is loaded and pulling out of door 3.",
+   "by": "Derek",
+   "who": "derek",
+   "start": 283.16,
+   "seconds": 4.7
+  },
+  {
+   "say": "O-1043 is boxed and labelled — it's on the belt now.",
+   "by": "Lena",
+   "who": "lena",
+   "start": 287.86,
+   "seconds": 6.64
+  },
+  {
+   "act": "derek",
+   "action": "run",
+   "start": 268.5,
+   "repeat": "once"
+  },
+  {
+   "act": "conveyor-line-a",
+   "action": "run",
+   "start": 268.8,
+   "repeat": "once"
+  },
+  {
+   "act": "truck-1",
+   "action": "run",
+   "start": 269.2,
+   "repeat": "once"
+  },
+  {
+   "act": "truck-2",
+   "action": "run",
+   "start": 269.5,
+   "repeat": "once"
+  },
+  {
+   "act": "lena",
+   "action": "run",
+   "start": 269.7,
+   "repeat": "once"
+  },
+  {
+   "flow": [
+    "label-report"
+   ],
+   "start": 268.3,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "pack-report"
+   ],
+   "start": 270.2,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "handoff-confirm"
+   ],
+   "start": 272.1,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "ship-notice"
+   ],
+   "start": 274,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "provider-confirm"
+   ],
+   "start": 275.9,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "order-count"
+   ],
+   "start": 277.8,
+   "seconds": 1.6
+  },
+  {
+   "go": "packed-parcel",
+   "to": [
+    -0.908,
+    0,
+    3.626
+   ],
+   "start": 267.9,
+   "speed": 1.6,
+   "face": 90
+  },
+  {
+   "go": "derek",
+   "to": [
+    1.652,
+    0,
+    4.656
+   ],
+   "start": 267.9,
+   "speed": 1.1,
+   "action": "walk",
+   "face": -135
+  },
+  {
+   "go": "truck-1",
+   "to": [
+    -0.818,
+    0,
+    5.066
+   ],
+   "start": 267.9,
+   "speed": 1.6,
+   "action": "move",
+   "face": 135
+  },
+  {
+   "go": "truck-2",
+   "to": [
+    2.652,
+    0,
+    3.626
+   ],
+   "start": 267.9,
+   "speed": 1.6,
+   "action": "move",
+   "face": -90
+  },
+  {
+   "shot": [
+    "maya",
+    "ops-dashboard",
+    "shipping-provider",
+    "wms",
+    "inventory-db",
+    "control-room"
+   ],
+   "view": "two",
+   "start": 294.5
+  },
+  {
+   "say": "By the close, 94 orders have a confirmed handoff — the 72 from the 12:20 truck load plus 22 more confirmed through the afternoon.",
+   "by": "Narrator",
+   "start": 295.3,
+   "seconds": 10.02
+  },
+  {
+   "say": "Three orders are out of stock, including O-1045, which never got an allocation and stays unresolved. One — O-1043 — closes late at 16:20 on the delayed path. Two are still unresolved.",
+   "by": "Narrator",
+   "start": 305.32,
+   "seconds": 13.06
+  },
+  {
+   "say": "Let me take this in the control room. Ninety-four shipped with proof of handoff. The other six I will not count as fulfilled.",
+   "by": "Maya",
+   "who": "maya",
+   "start": 318.38,
+   "seconds": 9.64
+  },
+  {
+   "say": "Inventory accuracy is 99.2. Processing time is 505 minutes. Unresolved count is on the board.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 328.02,
+   "seconds": 7.98
+  },
+  {
+   "act": "maya",
+   "action": "run",
+   "start": 295.5,
+   "repeat": "once"
+  },
+  {
+   "act": "priya",
+   "action": "run",
+   "start": 295.8,
+   "repeat": "once"
+  },
+  {
+   "act": "derek",
+   "action": "run",
+   "start": 296.1,
+   "repeat": "once"
+  },
+  {
+   "act": "lena",
+   "action": "run",
+   "start": 296.4,
+   "repeat": "once"
+  },
+  {
+   "flow": [
+    "provider-confirm"
+   ],
+   "start": 295.3,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "final-results"
+   ],
+   "start": 297.2,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "order-count"
+   ],
+   "start": 299.1,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "stock-confirm"
+   ],
+   "start": 301,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "order-count"
+   ],
+   "start": 302.9,
+   "seconds": 1.6
+  },
+  {
+   "go": "maya",
+   "to": [
+    1.542,
+    1.6,
+    0.172
+   ],
+   "start": 294.9,
+   "speed": 1.1,
+   "action": "walk",
+   "face": -135
+  },
+  {
+   "shot": [
+    "priya",
+    "wms",
+    "inventory-db",
+    "ops-dashboard",
+    "maya"
+   ],
+   "view": "two",
+   "start": 336
+  },
+  {
+   "say": "O-1045 never got an allocation. It's an out-of-stock order, not a shipping one.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 336.8,
+   "seconds": 5.84
+  },
+  {
+   "say": "Filed it against the exception list with the shelf count as evidence.",
+   "by": "Priya",
+   "who": "priya",
+   "start": 342.64,
+   "seconds": 5.46
+  },
+  {
+   "say": "Then it ships when we restock. Hold it as out of stock, not fulfilled.",
+   "by": "Maya",
+   "who": "maya",
+   "start": 348.1,
+   "seconds": 7.9
+  },
+  {
+   "act": "priya",
+   "action": "run",
+   "start": 337,
+   "repeat": "once"
+  },
+  {
+   "act": "maya",
+   "action": "run",
+   "start": 337.3,
+   "repeat": "once"
+  },
+  {
+   "flow": [
+    "stock-check"
+   ],
+   "start": 336.8,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "order-count"
+   ],
+   "start": 338.7,
+   "seconds": 1.6
+  },
+  {
+   "flow": [
+    "order-count"
+   ],
+   "start": 340.6,
+   "seconds": 1.6
+  }
+ ],
+ "chapters": [
+  {
+   "id": "orders-arrive",
+   "title": "100 orders land on the dashboard",
+   "start": 0
+  },
+  {
+   "id": "order-feed-lands",
+   "title": "Priya watches the orders land in the WMS",
+   "start": 19
+  },
+  {
+   "id": "reserve-stock",
+   "title": "Inventory checks and reservations",
+   "start": 36
+  },
+  {
+   "id": "check-shelves",
+   "title": "Priya and Jorge inspect the shelves",
+   "start": 63
+  },
+  {
+   "id": "dispatch-robots",
+   "title": "Robots take their pick tasks",
+   "start": 85
+  },
+  {
+   "id": "robots-carry-picks",
+   "title": "Robots collect and carry to packing",
+   "start": 109.5
+  },
+  {
+   "id": "pick-allocated",
+   "title": "Only allocated picks go through",
+   "start": 128.5
+  },
+  {
+   "id": "pack-and-label",
+   "title": "People verify, pack and label",
+   "start": 144
+  },
+  {
+   "id": "robot-breaks-down",
+   "title": "AMR-07 stops in aisle 4",
+   "start": 172.5
+  },
+  {
+   "id": "another-robot-fixes",
+   "title": "AMR-12 brings the urgent order in",
+   "start": 194
+  },
+  {
+   "id": "human-retrieves",
+   "title": "Jorge carries the urgent order out by hand",
+   "start": 215
+  },
+  {
+   "id": "order-waits",
+   "title": "O-1043 waits past its deadline behind the broken robot",
+   "start": 236.5
+  },
+  {
+   "id": "aisle-cleared",
+   "title": "A later robot clears the aisle",
+   "start": 254.5
+  },
+  {
+   "id": "ship-and-confirm",
+   "title": "Parcels ride the belt to the dock",
+   "start": 267.5
+  },
+  {
+   "id": "final-dashboard",
+   "title": "The live operations dashboard",
+   "start": 294.5
+  },
+  {
+   "id": "o-1045-closes",
+   "title": "O-1045 is filed out of stock",
+   "start": 336
+  }
+ ],
+ "choices": [
+  {
+   "id": "recover-robot",
+   "ask": "A robot has broken down in an aisle while carrying an urgent order. What should the warehouse manager do?",
+   "stop": true,
+   "chosen": "use-another-robot",
+   "options": [
+    {
+     "id": "use-another-robot",
+     "label": "Assign another robot",
+     "from": 194,
+     "to": 215
+    },
+    {
+     "id": "send-a-person",
+     "label": "Send a human worker",
+     "from": 215,
+     "to": 236.5
+    },
+    {
+     "id": "delay-the-order",
+     "label": "Delay the order",
+     "from": 236.5,
+     "to": 267.5
+    }
+   ]
+  }
+ ],
+ "series": [
+  {
+   "id": "accepted",
+   "label": "Accepted",
+   "unit": "count",
+   "most": 100,
+   "values": [
+    [
+     0,
+     100
+    ],
+    [
+     19,
+     100
+    ],
+    [
+     36,
+     100
+    ],
+    [
+     63,
+     100
+    ],
+    [
+     85,
+     100
+    ],
+    [
+     109.5,
+     100
+    ],
+    [
+     128.5,
+     100
+    ],
+    [
+     144,
+     100
+    ],
+    [
+     172.5,
+     100
+    ],
+    [
+     194,
+     100
+    ],
+    [
+     215,
+     100
+    ],
+    [
+     236.5,
+     100
+    ],
+    [
+     254.5,
+     100
+    ],
+    [
+     267.5,
+     100
+    ],
+    [
+     294.5,
+     100
+    ],
+    [
+     336,
+     100
+    ]
+   ]
+  },
+  {
+   "id": "reserved",
+   "label": "Inventory reserved",
+   "unit": "count",
+   "most": 100,
+   "values": [
+    [
+     0,
+     0
+    ],
+    [
+     19,
+     0
+    ],
+    [
+     36,
+     97
+    ],
+    [
+     63,
+     97
+    ],
+    [
+     85,
+     97
+    ],
+    [
+     109.5,
+     97
+    ],
+    [
+     128.5,
+     97
+    ],
+    [
+     144,
+     97
+    ],
+    [
+     172.5,
+     97
+    ],
+    [
+     194,
+     97
+    ],
+    [
+     215,
+     97
+    ],
+    [
+     236.5,
+     97
+    ],
+    [
+     254.5,
+     97
+    ],
+    [
+     267.5,
+     97
+    ],
+    [
+     294.5,
+     97
+    ],
+    [
+     336,
+     97
+    ]
+   ]
+  },
+  {
+   "id": "picked",
+   "label": "Picked by robot",
+   "unit": "count",
+   "most": 100,
+   "values": [
+    [
+     0,
+     0
+    ],
+    [
+     19,
+     0
+    ],
+    [
+     36,
+     0
+    ],
+    [
+     63,
+     0
+    ],
+    [
+     85,
+     0
+    ],
+    [
+     109.5,
+     58
+    ],
+    [
+     128.5,
+     66
+    ],
+    [
+     144,
+     88
+    ],
+    [
+     172.5,
+     88
+    ],
+    [
+     194,
+     95
+    ],
+    [
+     215,
+     94
+    ],
+    [
+     236.5,
+     92
+    ],
+    [
+     254.5,
+     94
+    ],
+    [
+     267.5,
+     95
+    ],
+    [
+     294.5,
+     96
+    ],
+    [
+     336,
+     96
+    ]
+   ]
+  },
+  {
+   "id": "packed",
+   "label": "Packed and labelled",
+   "unit": "count",
+   "most": 100,
+   "values": [
+    [
+     0,
+     0
+    ],
+    [
+     19,
+     0
+    ],
+    [
+     36,
+     0
+    ],
+    [
+     63,
+     0
+    ],
+    [
+     85,
+     0
+    ],
+    [
+     109.5,
+     0
+    ],
+    [
+     128.5,
+     0
+    ],
+    [
+     144,
+     64
+    ],
+    [
+     172.5,
+     64
+    ],
+    [
+     194,
+     92
+    ],
+    [
+     215,
+     92
+    ],
+    [
+     236.5,
+     90
+    ],
+    [
+     254.5,
+     92
+    ],
+    [
+     267.5,
+     92
+    ],
+    [
+     294.5,
+     94
+    ],
+    [
+     336,
+     94
+    ]
+   ]
+  },
+  {
+   "id": "fulfilled",
+   "label": "Fulfilled with handoff confirmed",
+   "unit": "count",
+   "most": 100,
+   "values": [
+    [
+     0,
+     0
+    ],
+    [
+     19,
+     0
+    ],
+    [
+     36,
+     0
+    ],
+    [
+     63,
+     0
+    ],
+    [
+     85,
+     0
+    ],
+    [
+     109.5,
+     0
+    ],
+    [
+     128.5,
+     0
+    ],
+    [
+     144,
+     0
+    ],
+    [
+     172.5,
+     0
+    ],
+    [
+     194,
+     80
+    ],
+    [
+     215,
+     78
+    ],
+    [
+     236.5,
+     70
+    ],
+    [
+     254.5,
+     71
+    ],
+    [
+     267.5,
+     80
+    ],
+    [
+     294.5,
+     94
+    ],
+    [
+     336,
+     94
+    ]
+   ]
+  },
+  {
+   "id": "backordered",
+   "label": "Out of stock",
+   "unit": "count",
+   "most": 100,
+   "values": [
+    [
+     0,
+     0
+    ],
+    [
+     19,
+     0
+    ],
+    [
+     36,
+     3
+    ],
+    [
+     63,
+     3
+    ],
+    [
+     85,
+     3
+    ],
+    [
+     109.5,
+     3
+    ],
+    [
+     128.5,
+     3
+    ],
+    [
+     144,
+     3
+    ],
+    [
+     172.5,
+     3
+    ],
+    [
+     194,
+     3
+    ],
+    [
+     215,
+     3
+    ],
+    [
+     236.5,
+     3
+    ],
+    [
+     254.5,
+     3
+    ],
+    [
+     267.5,
+     3
+    ],
+    [
+     294.5,
+     3
+    ],
+    [
+     336,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "delayed",
+   "label": "Delayed",
+   "unit": "count",
+   "most": 100,
+   "values": [
+    [
+     0,
+     0
+    ],
+    [
+     19,
+     0
+    ],
+    [
+     36,
+     0
+    ],
+    [
+     63,
+     0
+    ],
+    [
+     85,
+     0
+    ],
+    [
+     109.5,
+     0
+    ],
+    [
+     128.5,
+     0
+    ],
+    [
+     144,
+     0
+    ],
+    [
+     172.5,
+     0
+    ],
+    [
+     194,
+     0
+    ],
+    [
+     215,
+     0
+    ],
+    [
+     236.5,
+     1
+    ],
+    [
+     254.5,
+     1
+    ],
+    [
+     267.5,
+     1
+    ],
+    [
+     294.5,
+     1
+    ],
+    [
+     336,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "orders-fulfilled",
+   "label": "Orders fulfilled",
+   "unit": "count",
+   "values": [
+    [
+     194,
+     80
+    ],
+    [
+     215,
+     78
+    ],
+    [
+     236.5,
+     70
+    ],
+    [
+     254.5,
+     71
+    ],
+    [
+     267.5,
+     72
+    ],
+    [
+     294.5,
+     94
+    ],
+    [
+     336,
+     94
+    ]
+   ]
+  },
+  {
+   "id": "delayed-orders",
+   "label": "Delayed orders",
+   "unit": "count",
+   "values": [
+    [
+     236.5,
+     1
+    ],
+    [
+     254.5,
+     1
+    ],
+    [
+     294.5,
+     1
+    ],
+    [
+     336,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "inventory-accuracy",
+   "label": "Inventory accuracy",
+   "unit": "percent",
+   "values": [
+    [
+     36,
+     99.2
+    ],
+    [
+     63,
+     99.2
+    ],
+    [
+     128.5,
+     99.2
+    ],
+    [
+     144,
+     99.2
+    ],
+    [
+     294.5,
+     99.2
+    ],
+    [
+     336,
+     99.2
+    ]
+   ]
+  },
+  {
+   "id": "processing-time",
+   "label": "Processing time",
+   "unit": "minutes",
+   "values": [
+    [
+     215,
+     300
+    ],
+    [
+     267.5,
+     214
+    ],
+    [
+     294.5,
+     505
+    ],
+    [
+     336,
+     505
+    ]
+   ]
+  },
+  {
+   "id": "shipping-confirmations",
+   "label": "Actual shipping confirmations",
+   "unit": "count",
+   "values": [
+    [
+     194,
+     80
+    ],
+    [
+     254.5,
+     71
+    ],
+    [
+     267.5,
+     72
+    ],
+    [
+     294.5,
+     94
+    ],
+    [
+     336,
+     94
+    ]
+   ]
+  }
+ ],
+ "readout": {
+  "title": "Operations",
+  "series": [
+   "accepted",
+   "reserved",
+   "picked",
+   "packed",
+   "fulfilled",
+   "backordered",
+   "delayed",
+   "orders-fulfilled",
+   "delayed-orders",
+   "inventory-accuracy",
+   "processing-time",
+   "shipping-confirmations"
+  ]
+ },
+ "rules": [
+  {
+   "atMost": [
+    "fulfilled",
+    "accepted"
+   ]
+  },
+  {
+   "rising": "accepted"
+  },
+  {
+   "rising": "reserved"
+  },
+  {
+   "rising": "picked"
+  },
+  {
+   "rising": "packed"
+  },
+  {
+   "rising": "fulfilled"
+  },
+  {
+   "rising": "backordered"
+  },
+  {
+   "rising": "delayed"
+  }
+ ],
+ "camera": {
+  "view": "wide",
+  "frame": [
+   "control-room",
+   "floor",
+   "data-center",
+   "dock"
+  ]
+ }
+}
