@@ -4,8 +4,10 @@
  * the scene's data and the object types where they live, held to every check first (scripts/layer.mjs). Nothing is written for a scene: a scene is its
  * data, and a new one is a new data/scenes/<id>.json, seen on the next request. A scene that breaks a check is answered with what was found, not drawn.
  * The files it serves as they are: the app's public folder, and the layer's runtime, its time and its stylesheet; nothing else. Ctrl+C stops it.
+ * Nothing needs a restart: the data, the runtime and the stylesheet are read on every request, the contracts again whenever one changes on disk
+ * (layer.mjs), and under --watch Node restarts the server itself when the layer's own code changes (this file, layer.mjs, pages.mjs, timeline.js).
  *
- *   node designs/scene-layer/scripts/serve.mjs [--port <port>]          then open the address it prints
+ *   node --watch designs/scene-layer/scripts/serve.mjs [--port <port>]  then open the address it prints
  *
  *   import { start } from './serve.mjs';                                 a server on a port of its own (0: any free one), as look.mjs uses it
  *   const s = await start(0); s.url; await s.close();

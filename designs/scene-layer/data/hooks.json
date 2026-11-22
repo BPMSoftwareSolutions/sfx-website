@@ -59,6 +59,10 @@
       "purpose": "The words inside a button that change with its state."
     },
     {
+      "selector": "[data-sl-readout]",
+      "purpose": "The readout, whose place beside the scene the camera frames clear of."
+    },
+    {
       "selector": "[data-sl-series]",
       "purpose": "A row of the readout."
     },
@@ -101,6 +105,10 @@
     {
       "selector": "[data-sl-time=\"next\"]",
       "purpose": "Next chapter, on a scene with chapters."
+    },
+    {
+      "selector": "[data-sl-time=\"speed\"]",
+      "purpose": "Speed: the layer's speeds in turn, and the word saying which."
     },
     {
       "selector": "[data-sl-time=\"restart\"]",

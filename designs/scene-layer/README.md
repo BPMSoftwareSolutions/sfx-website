@@ -1,6 +1,6 @@
 # The scene layer (design)
 
-**2026-11-21 · a design: it never ships.** Start it with `node designs/scene-layer/scripts/serve.mjs` and open the address it prints (http://127.0.0.1:4180/designs/scene-layer/): the review page, and the two scenes, the billboard and the warehouse. Ctrl+C stops it.
+**2026-11-21 · a design: it never ships.** Start it with `node --watch designs/scene-layer/scripts/serve.mjs` and open the address it prints (http://127.0.0.1:4180/designs/scene-layer/): the review page, and the two scenes, the billboard and the warehouse. Ctrl+C stops it. Nothing needs a restart: data, the runtime and the stylesheet are read on every request, the contracts again when one changes, and `--watch` restarts the server when the layer's own code changes. A server started before a contract changed once refused the warehouse's new layer data against the old contract.
 
 **A scene is its data, and nothing else exists for it.** Its page is built when it is asked for, from `data/scenes/<id>.json` and the object types it names where they live, after every check. No page, page data or other file is ever written for a scene. The owner, 2026-11-21, on the page and page-data files written for each scene: “So I'm still confused and very concerned about these bespoke files that the scenes depend on”; “the models can't generate html and js code”. A model writes a scene's JSON, and that is all a scene is.
 
@@ -34,7 +34,7 @@ The catalog is read by reference: the layer's own types (`data/objects`), the Le
 
 ```
 node designs/scene-layer/scripts/check.mjs
-node designs/scene-layer/scripts/serve.mjs [--port <port>]
+node --watch designs/scene-layer/scripts/serve.mjs [--port <port>]
 node designs/scene-layer/scripts/look.mjs <scene-id> <out-dir> [seconds ... | --live] [--pick <thing>] [--choose <choice>:<option>,...] [--play <ms>] [--press <control>,... [--every <ms>]] [--width <px>] [--height <px>]
 ```
 
@@ -46,6 +46,63 @@ node designs/scene-layer/scripts/look.mjs <scene-id> <out-dir> [seconds ... | --
 `serve.mjs` answers on this machine only (127.0.0.1). It builds a scene's page (`scripts/pages.mjs`) only from data that holds every check. The page carries the data its runtime plays, and a scene that breaks a check is answered with what was found, not drawn. It serves the app's public folder and the layer's runtime and stylesheet, and none of the layer's data or tools. `look.mjs` opens pages through a server of its own on a free port, closed when it ends, and writes screenshots to a folder you name (throwaway). It opens at a moment (paused), or as a person does (`--live`), and can press the page's controls in turn by their ids (`--press next,next,...`). Beside each screenshot it reports what the page shows, any label whose place is not a number, and how much the canvas holds (a blank canvas holds almost nothing).
 
 **If a scene needs code, the layer is missing a piece.** Add the piece to the layer for every scene (a contract member and the runtime, once), never for the one scene. **When something escapes the invariant, bring it under as data and checks, and keep everything it does** ([the rule](../../docs/contract-driven-spatial.md#a-scene-is-data-building-one-writes-no-code)).
+
+## Directing a scene: the camera and the pacing
+
+All of it is data in the scene, over the layer's house defaults (`data/layer.json`). A scene that says nothing gets the house's.
+
+**The camera follows the direction.** The house direction turns the camera, in order:
+1. to a flow under way, framed by its two ends (AGENTS.md rule 6: a scene that plays an execution follows it)
+2. to a line said by a person or a thing, from in front of them (`front`), so their face shows as they talk
+3. to a person or a machine going somewhere
+
+It holds on each for a moment after it ends so it does not hop, and glides between them. A scene's own `direction` replaces the house's:
+
+```json
+"direction": {
+  "rules": [
+    { "on": "say", "listener": true, "view": "two", "zoom": 1.2 },
+    { "on": "flow", "also": ["ops-dashboard"], "glide": 0.6 },
+    { "on": "go", "orbit": 8 }
+  ],
+  "glide": 0.9,
+  "hold": 1.2
+}
+```
+
+A rule says:
+- `on`: what it turns to (`say`, `flow`, `go` or `act`)
+- `listener`: frame the one spoken to as well (the last other person who spoke in the chapter)
+- `front`: come round to the front of the one it turns to (a line's speaker): the view's azimuth is measured from the way that thing faces. The camera takes the short way round. In the warehouse everyone faces their station, away from every view the scene declares, so without it a line shows the back of the speaker's head
+- `also`: things kept in frame with it
+- `view`: the view it frames from
+- `zoom`: closer (over 1) or wider (under 1)
+- `orbit`: degrees a second the camera turns round them
+- `glide`: seconds to come there, 0 to cut
+- `hold`: seconds to stay after it ends
+
+**Shots are the director's.** A shot (`{ "shot": [things], "view", "start" }`) also takes:
+- `seconds`: how long it holds
+- `glide`, `zoom` and `orbit`, as a rule's
+- `fixed`: lock it, so the rules leave it alone while it holds
+
+The chapters' shots frame what no rule is turning to.
+
+**People talk.** While a line's caption shows, the person saying it plays the layer's talk (`data/layer.json` say) over whatever else they are doing: the joints the talk moves (the head nodding, the mouth opening and closing) take its motion, and the rest keep theirs, so a person walking or pointing still does that. A line can name another action of its speaker instead (`"action": "react"`). Every type a scene has say a line declares the talk, and the checks hold it. The business world's people each have a mouth: a lip on the head and a `mouth` joint under it, with a dark inside that shows as it slides open (`designs/business-world/data/objects/people/AUTHORING.md`).
+
+**Size.** A thing's `scale` stands it that many times its type's size: one number, or one each along x, y and z. A truck at `"scale": 2` stands twice its type's height. What stands near it is placed for the size it had, so it may need to move too: its `at`, and the `to` of the tracks that bring it there.
+
+**Pacing.** A scene's `pacing` sets:
+- `pace`: the whole scene's speed (1 as written, 1.5 faster)
+- `chapters`: a chapter's own `pace`, or a `limit` in seconds it is fitted to, as in `{ "reserve-stock": { "limit": 20 } }`
+- `chapterMax`: a cap every other chapter keeps
+- `lines`: the least and most a line's caption shows, as played (the house keeps 1.2 to 12 seconds)
+
+Everything in a chapter (moves, actions, lines, flows) plays at its rate, and the clock, the chapters and the choice's stop move with it. The checks resolve every chapter a pacing names and every thing and view a rule names, and hold every moment of every path, paced, to a number.
+
+**Viewers** have Speed beside Play: the layer's speeds in turn (1×, 1.5×, 2×, 0.5×).
+
+**The camera frames clear of the panels:** the toolbar and chapter at the top, the caption and clock at the bottom, and, on a wide canvas, the readout beside it (`data/layer.json` layout clear).
 
 ## The first scene: a billboard by a freeway
 

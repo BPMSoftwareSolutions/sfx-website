@@ -1,21 +1,29 @@
-/* The scene layer's time (designs/scene-layer/scripts/timeline.js): what every thing of a scene does at a moment, as a pure function of the scene's
- * data, the time and the choices made, with no page and no engine, so the runtime plays it and a check reads it alike. window.SFXTimeline in a page,
- * globalThis.SFXTimeline in Node (import it for its side effect).
+/* The scene layer's time (designs/scene-layer/scripts/timeline.js): what every thing of a scene does at a moment, and where the camera looks, as a pure
+ * function of the scene's data, the layer's house settings, the time and the choices made, with no page and no engine, so the runtime plays it and a
+ * check reads it alike. window.SFXTimeline in a page, globalThis.SFXTimeline in Node (import it for its side effect).
  *
- *   const T = SFXTimeline.make(scene, { turnSeconds, dwell, arrive });   // the layer's motion and flow settings
+ *   const T = SFXTimeline.make(scene, { turnSeconds, dwell, arrive, say, direction, pacing });   // the layer's motion, flow, line, house direction, pacing
  *   const P = T.path({ [choice]: option });     // the path a set of choices takes (a choice not given goes the way the scene says)
- *   P.seconds                                   // how long it plays: the scene's time less the options it skips
- *   P.authored(p), P.played(a)                  // a moment of play as a moment of the scene's time, and back
- *   P.at(a) -> { place, pose, dots, lit, reached, active, caption, chapter, shot, values }
- *   P.chapters -> [{ id, title, start (play) }]  P.stops -> [{ choice, at (play) }]  T.choices (the scene's)
+ *   P.seconds                                   // how long it plays, as played: the scene's time less the options it skips, at its pacing
+ *   P.authored(q), P.played(a)                  // a moment as played as a moment of the scene's written time, and back
+ *   P.at(a) -> { place, pose, over, dots, lit, reached, active, caption, chapter, focus, values, now }
+ *   P.chapters -> [{ id, title, start (played) }]  P.stops -> [{ choice, at (played) }]  T.choices (the scene's)
  *
  * The scene's time lays every option of every choice out in turn; a path skips the options it does not take, with their tracks, chapters and values.
+ * The pacing then sets how fast each stretch plays: a chapter at its own pace over the scene's, and as fast as it must to fit its limit, or the cap
+ * every chapter keeps (scene.pacing over the layer's); everything in it, the moves, the actions, the lines, plays at that rate.
  * A move puts its thing on its path at the share its time has run, facing the way the path goes, holding the end; a go takes its thing in a straight
  * line, at its speed, from where it stands when the go starts on the path, then turns it to its face; either plays its action, looping, on the way.
  * An act plays its action from its start, once (holding its last key) or looping. A flow moves a dot along each of its links in step; at the end each
- * link's end plays the arrival action, and the dot stays a moment (dwell). A say shows its caption for its seconds; the latest chapter and shot
- * started are the ones in force, and each series holds its last value. Of two tracks on one thing, the later started decides. Nothing here knows what
- * a thing is.
+ * link's end plays the arrival action, and the dot stays a moment (dwell). A line's caption shows from its start for its seconds as played, kept within
+ * the pacing's least and most, and while it shows the thing that says it plays the line's action (its own, else the layer's say), looping, over what
+ * it is doing (over: the joints that action moves take its motion, the rest keep their pose's). The latest chapter started is the one in force, and
+ * each series holds its last value.
+ * The camera's focus is the direction's (scene.direction over the layer's): a fixed shot holds; otherwise the first rule with something under way
+ * (a line said by a thing, framed with the one it is said to; a flow, framed by its ends; a thing going somewhere; a thing acting), held a while after
+ * it ends so the camera does not hop; otherwise the chapter's latest shot. A rule that comes to the front names the first thing it frames (focus.front),
+ * whose facing the camera's azimuth is measured from. Of two tracks on one thing, the later started decides. Nothing here knows
+ * what a thing is.
  */
 (function (root) {
 'use strict';
@@ -23,6 +31,7 @@ const DEG = 180 / Math.PI, EPS = 1e-9;
 const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const lerp = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
 const heading = (a, b) => Math.atan2(b[0] - a[0], b[2] - a[2]) * DEG;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 /* The shorter way round from one heading to another, a share u of the way. */
 const turnTo = (a, b, u) => { const d = ((((b - a) % 360) + 540) % 360) - 180; return a + d * Math.min(1, Math.max(0, u)); };
 /* A path measured once: its points and how far along it each one stands. */
@@ -39,9 +48,13 @@ const along = (path, s) => {
 	const a = P[i - 1], b = P[i], seg = L[i] - L[i - 1], k = seg ? (d - L[i - 1]) / seg : 0;
 	return { at: lerp(a, b, k), facing: heading(a, b) };
 };
+const unique = (list) => Array.from(new Set(list));
 
 function make(scene, settings) {
-	const S = settings || {}, turnSeconds = S.turnSeconds || 0.45, dwell = S.dwell || 0, arrive = S.arrive || null;
+	const S = settings || {}, turnSeconds = S.turnSeconds || 0.45, dwell = S.dwell || 0, arrive = S.arrive || null, lineAction = (S.say && S.say.action) || null;
+	// The scene's own direction and pacing, member by member over the layer's house ones.
+	const direction = Object.assign({ rules: [], glide: 0.9, hold: 0.6 }, S.direction || {}, scene.direction || {});
+	const pacing = Object.assign({ pace: 1, chapters: {}, chapterMax: null, lines: null }, S.pacing || {}, scene.pacing || {});
 	const paths = new Map((scene.paths || []).map((p) => [p.id, prepare(p.points)]));
 	const links = new Map((scene.links || []).map((l) => [l.id, l]));
 	const tracks = scene.tracks.map((x, i) => Object.assign({ i }, x)).sort((a, b) => a.start - b.start || a.i - b.i);
@@ -56,9 +69,30 @@ function make(scene, settings) {
 		if (kept.has(key)) return kept.get(key);
 		const skips = choices.flatMap((c) => c.options.filter((o) => o.id !== chosen[c.id]).map((o) => [o.from, o.to])).sort((a, b) => a[0] - b[0]);
 		const off = (a) => skips.some(([f, t]) => a >= f - EPS && a < t - EPS);
-		const authored = (p) => { let a = p; for (const [f, t] of skips) { if (f <= a + EPS) a += t - f; else break; } return a; };
-		const played = (a) => { let p = a; for (const [f, t] of skips) { if (t <= a + EPS) p -= t - f; else if (f < a) p -= a - f; } return p; };
+		// The path's own time: the scene's written time less the options it skips.
+		const onPath = (a) => { let p = a; for (const [f, t] of skips) { if (t <= a + EPS) p -= t - f; else if (f < a) p -= a - f; } return p; };
+		const offPath = (p) => { let a = p; for (const [f, t] of skips) { if (f <= a + EPS) a += t - f; else break; } return a; };
+		const length = onPath(scene.time.seconds);
 		const on = tracks.filter((x) => !off(x.start));
+		const chaptersOn = chapters.filter((c) => !off(c.start));
+		// The pacing: each stretch of the path plays at its rate, the time before the first chapter at the scene's pace.
+		const stretches = [];
+		let q = 0;
+		const starts = chaptersOn.map((c) => onPath(c.start));
+		for (let k = -1; k < chaptersOn.length; k++) {
+			const p0 = k < 0 ? 0 : starts[k], p1 = k + 1 < chaptersOn.length ? starts[k + 1] : length;
+			if (p1 - p0 <= EPS) continue;
+			const own = k < 0 ? {} : pacing.chapters[chaptersOn[k].id] || {}, limit = k < 0 ? null : own.limit || pacing.chapterMax;
+			let rate = pacing.pace * (own.pace || 1);
+			if (limit && (p1 - p0) / rate > limit) rate = (p1 - p0) / limit;
+			stretches.push({ p0, p1, q0: q, q1: q + (p1 - p0) / rate, rate });
+			q += (p1 - p0) / rate;
+		}
+		const total = q;
+		const toPlay = (p) => { for (const s of stretches) if (p <= s.p1 + EPS) return s.q0 + (clamp(p, s.p0, s.p1) - s.p0) / s.rate; return total; };
+		const toPath = (v) => { for (const s of stretches) if (v <= s.q1 + EPS) return s.p0 + (clamp(v, s.q0, s.q1) - s.q0) * s.rate; return length; };
+		const played = (a) => toPlay(onPath(a));
+		const authored = (v) => offPath(toPath(v));
 		// Where each thing stands as each go starts on this path, and so how long the go takes: walked through once, in order.
 		const where = new Map(scene.things.map((t) => [t.id, { at: t.at, facing: t.facing || 0 }]));
 		const legs = new Map();
@@ -69,16 +103,54 @@ function make(scene, settings) {
 				where.set(x.go, { at: x.to, facing: x.face === undefined ? travel : x.face });
 			} else if (x.move !== undefined) { const p = paths.get(x.path); where.set(x.move, along(p, p.total)); }
 		}
+		// Each line said: when it shows and for how long, as played, within the pacing's bounds; and the one it is said to, the last other thing that
+		// spoke in its chapter.
+		const chapterOf = (a) => { let c = null; for (const x of chaptersOn) if (x.start <= a + EPS) c = x; return c ? c.id : ''; };
+		const lines = new Map(), heard = new Map();
+		for (const x of on) {
+			if (x.say === undefined) continue;
+			const q0 = played(x.start), long = played(x.start + x.seconds) - q0, ch = chapterOf(x.start), before = heard.get(ch) || [];
+			const listener = x.who ? before.slice().reverse().find((w) => w !== x.who) || null : null;
+			lines.set(x, { q0, shows: pacing.lines ? clamp(long, pacing.lines.min, pacing.lines.max) : long, listener });
+			if (x.who) heard.set(ch, before.concat(x.who));
+		}
+		// The shots, and what each rule of the direction turns the camera to, as played: when it starts, until when it holds, and what it frames.
+		const shots = on.filter((x) => x.shot !== undefined).map((x) => ({ x, q0: played(x.start), q1: x.seconds ? played(x.start + x.seconds) : Infinity, key: 'shot:' + x.i }));
+		const events = direction.rules.map((r, n) => {
+			const hold = r.hold === undefined ? direction.hold : r.hold, also = r.also || [], out = [];
+			for (const x of on) {
+				let q0, q1, frame;
+				if (r.on === 'say' && x.say !== undefined && x.who) { const L = lines.get(x); q0 = L.q0; q1 = L.q0 + L.shows; frame = [x.who].concat(r.listener && L.listener ? [L.listener] : []); }
+				else if (r.on === 'flow' && x.flow !== undefined) { q0 = played(x.start); q1 = played(x.start + x.seconds + dwell); frame = x.flow.flatMap((id) => [links.get(id).from, links.get(id).to]); }
+				else if (r.on === 'go' && x.go !== undefined) { q0 = played(x.start); q1 = played(x.start + legs.get(x).seconds); frame = [x.go]; }
+				else if (r.on === 'act' && x.act !== undefined) { q0 = played(x.start); q1 = q0; frame = [x.act]; }
+				else continue;
+				out.push({ q0, q1: q1 + hold, frame: unique(frame.concat(also)), key: 'rule:' + n + ':' + x.i });
+			}
+			return { rule: r, list: out };
+		});
+		const focusAt = (v) => {
+			let shot = null;
+			for (const s of shots) if (s.q0 <= v + EPS && v < s.q1) shot = s;
+			const fromShot = shot ? { frame: shot.x.shot, view: shot.x.view, zoom: shot.x.zoom || 1, orbit: shot.x.orbit || 0, glide: shot.x.glide === undefined ? direction.glide : shot.x.glide, since: shot.q0, key: shot.key, front: null } : null;
+			if (shot && shot.x.fixed) return fromShot;
+			for (const { rule, list } of events) {
+				let ev = null;
+				for (const e of list) if (e.q0 <= v + EPS && v < e.q1 && (!ev || e.q0 >= ev.q0)) ev = e;
+				if (ev) return { frame: ev.frame, view: rule.view || (shot ? shot.x.view : null), zoom: rule.zoom || 1, orbit: rule.orbit || 0, glide: rule.glide === undefined ? direction.glide : rule.glide, since: ev.q0, key: ev.key, front: rule.front ? ev.frame[0] : null };
+			}
+			return fromShot;
+		};
 		const P = {
 			chosen,
-			seconds: played(scene.time.seconds),
+			seconds: total,
 			authored,
 			played,
-			chapters: chapters.filter((c) => !off(c.start)).map((c) => ({ id: c.id, title: c.title, start: played(c.start) })),
+			chapters: chaptersOn.map((c) => ({ id: c.id, title: c.title, start: played(c.start) })),
 			stops: choices.map((c) => ({ choice: c, at: played(Math.min(...c.options.map((o) => o.from))) })),
 			at(a) {
-				const place = {}, pose = {}, dots = [], lit = new Set(), reached = new Set(), active = new Set(), values = {};
-				let caption = null, shot = null, chapter = null;
+				const place = {}, pose = {}, over = {}, dots = [], lit = new Set(), reached = new Set(), active = new Set(), values = {}, now = played(a);
+				let caption = null, chapter = null, said = -Infinity;
 				for (const x of on) {
 					if (x.start > a + EPS) break;
 					// A moment a hair before a start (where a played clock's sums land) counts as the start: never a time before it, which a move that goes
@@ -107,18 +179,21 @@ function make(scene, settings) {
 							if (u >= 1) { lit.add(l.to); reached.add(id); if (arrive) pose[l.to] = { action: arrive, elapsed: run - x.seconds, loop: false }; }
 							if (run <= x.seconds + dwell) { dots.push({ link: id, u }); active.add(id); }
 						}
-					} else if (x.say !== undefined) { if (run < x.seconds) caption = { by: x.by, text: x.say, who: x.who || null }; }
-					else if (x.shot !== undefined) shot = { frame: x.shot, view: x.view };
+					} else if (x.say !== undefined) {
+						const L = lines.get(x), showing = now < L.q0 + L.shows, action = x.action || lineAction;
+						if (showing && L.q0 >= said) { caption = { by: x.by, text: x.say, who: x.who || null }; said = L.q0; }
+						if (showing && x.who && action) over[x.who] = { action, elapsed: run, loop: true };
+					}
 				}
-				for (const c of chapters) if (c.start <= a + EPS && !off(c.start)) chapter = c;
+				for (const c of chaptersOn) if (c.start <= a + EPS) chapter = c;
 				for (const s of series) for (const [t, v] of s.values) { if (t > a + EPS) break; if (!off(t)) values[s.id] = v; }
-				return { place, pose, dots, lit, reached, active, caption, chapter, shot, values };
+				return { place, pose, over, dots, lit, reached, active, caption, chapter, focus: focusAt(now), values, now };
 			},
 		};
 		kept.set(key, P);
 		return P;
 	}
-	return { seconds: scene.time.seconds, loop: scene.time.loop, choices, path };
+	return { seconds: scene.time.seconds, loop: scene.time.loop, choices, direction, pacing, path };
 }
 root.SFXTimeline = { make, prepare, along, turnTo };
 })(typeof window === 'undefined' ? globalThis : window);

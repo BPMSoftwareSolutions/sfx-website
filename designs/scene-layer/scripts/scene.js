@@ -17,7 +17,7 @@
 const GL = window.SFXSpatialEngine, { clamp, scale, add, sub, dot, cross, norm, blend, rgb, mul, xform, model } = GL.math;
 const { expand, meshParameter } = GL.parts;
 const D = JSON.parse(document.querySelector('script[data-sl-data]').textContent), SC = D.scene, TY = D.types, SP = D.spatial, LY = D.layer, P = SP.palette, W = LY.words;
-const TIME = window.SFXTimeline.make(SC, { turnSeconds: LY.motion.turnSeconds, dwell: LY.flow.dwell, arrive: LY.flow.arrive });
+const TIME = window.SFXTimeline.make(SC, { turnSeconds: LY.motion.turnSeconds, dwell: LY.flow.dwell, arrive: LY.flow.arrive, say: LY.say, direction: LY.direction, pacing: LY.pacing });
 const VIEWS = Object.assign({}, SP.camera.presets, Object.fromEntries((SC.views || []).map((v) => [v.id, { tilt: v.tilt, azimuth: v.azimuth }])));
 const RAD = Math.PI / 180;
 const reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -133,6 +133,7 @@ class Scene extends GL {
 		this.boxes = new Map(Object.entries(TY).map(([id, type]) => [id, boundsOf(type)]));
 		this.kits = new Map(); this.prints = new Map(); this.font = window.getComputedStyle(document.body).fontFamily;
 		this.labels = new Map($$('[data-sl-label]', host).map((e) => [e.getAttribute('data-sl-label'), e]));
+		this.readout = $('[data-sl-readout]', host);
 		this.made = {}; this.path = TIME.path(this.made); this.p = 0; this.state = this.path.at(this.path.authored(0));
 		this.picked = null; this.selected = null; this.followId = null; this.chosen = null; this.opens = SC.camera.view; this.following = true; this.settled = false;
 		const opening = this.pointsOf(SC.camera.frame, this.state);
@@ -142,7 +143,14 @@ class Scene extends GL {
 		this.setCamera(this.fitView(this.opens));
 		gestures(this, host, () => { this.stop(); this.following = false; this.followId = null; hooks.onManual(); }, (x, y) => this.pickAt(x, y));
 	}
-	onResize() { if (this.following) this.aim(true); }
+	onResize() { this.measureRoom(); if (this.following) this.aim(true); }
+	/* The room the panels over the canvas leave the camera: the layer's room at the top, the bottom and the sides, and, on a canvas wide enough, the
+	 * room left of the readout, where it stands. */
+	measureRoom() {
+		const C = LY.layout.clear, box = this.host.getBoundingClientRect(), r = this.readout && !this.readout.hidden ? this.readout.getBoundingClientRect() : null;
+		const right = r && this.width >= C.readoutFrom && r.left > box.left + this.width / 2 ? r.left - box.left - C.side : this.width - C.side;
+		this.room = { x0: C.side, x1: Math.max(C.side + 1, right), y0: C.top, y1: Math.max(C.top + 1, this.height - C.bottom) };
+	}
 	/* The camera of a view framing the opening things. */
 	fitView(view) { const K = VIEWS[view]; return this.fit(K.tilt, K.azimuth); }
 	/* The scene at a moment of play, on the path the choices made take. */
@@ -159,6 +167,11 @@ class Scene extends GL {
 		if (t.on) m = mul(this.worldOf(t.on, state, cache), m);
 		cache.set(id, m);
 		return m;
+	}
+	/* The way a thing faces now, in degrees about y (0 faces +z): where its track has it, else its own, turned with what it stands on. */
+	facingOf(id) {
+		const t = this.things.get(id), placed = this.state.place[id], own = placed ? placed.facing : t.facing || 0;
+		return t.on ? own + this.facingOf(t.on) : own;
 	}
 	/* The corners of some things' boxes, where they stand in a state. */
 	pointsOf(ids, state) {
@@ -186,11 +199,15 @@ class Scene extends GL {
 		const p = this.state.pose[t.id];
 		return p && type.rig.actions[p.action] ? p : null;
 	}
-	/* The joint values a thing stands at now, or none (home). */
+	/* The joint values a thing stands at now, or none (home): its action's, with the action of a line it is saying laid over them (the joints that
+	 * action moves take its motion, the rest keep theirs). */
 	poseOf(t) {
-		const p = this.actionOf(t), a = p && TY[t.object].rig.actions[p.action];
-		if (!a) return null;
-		return GL.keysAt(p.loop ? linear : this.ease, a.keys, p.loop ? (p.elapsed / a.seconds) % 1 : clamp(p.elapsed / a.seconds, 0, 1));
+		const rig = TY[t.object].rig, valuesOf = (p) => {
+			const a = p && rig.actions[p.action];
+			return a ? GL.keysAt(p.loop ? linear : this.ease, a.keys, p.loop ? (p.elapsed / a.seconds) % 1 : clamp(p.elapsed / a.seconds, 0, 1)) : null;
+		};
+		const own = valuesOf(this.actionOf(t)), saying = valuesOf(this.state.over[t.id]);
+		return saying ? Object.assign(own || {}, saying) : own;
 	}
 	/* Where a link's arc is, a share t of the way: from its start's foot to its end's, lifted at the policy's anchor, arched by its length. */
 	arcPoint(l, t, feet) {
@@ -235,14 +252,14 @@ class Scene extends GL {
 			this.draw('sphere', model(p, [c, c, c]), P[Dt.core], LY.dots.coreGlow);
 		}
 	}
-	/* The labels shown: all of them when there are no more than the layer's budget, else the things the shot frames with the one picked and the one
-	 * followed, up to the budget; each over its thing at its type's label height, hidden off the canvas. */
+	/* The labels shown: all of them when there are no more than the layer's budget, else the things the camera's focus frames with the one picked and
+	 * the one followed, up to the budget; each over its thing at its type's label height, hidden off the canvas. */
 	afterPaint() {
-		const cache = new Map(), B = LY.labels.budget, shot = this.state.shot;
+		const cache = new Map(), B = LY.labels.budget, focus = this.state.focus;
 		let shown = null;
 		if (this.labels.size > B) {
 			shown = new Set([this.selected, this.followId].filter(Boolean));
-			for (const id of shot ? shot.frame : SC.camera.frame) { if (shown.size >= B) break; if (this.labels.has(id)) shown.add(id); }
+			for (const id of focus ? focus.frame : SC.camera.frame) { if (shown.size >= B) break; if (this.labels.has(id)) shown.add(id); }
 		}
 		for (const [id, el] of this.labels) {
 			const t = this.things.get(id);
@@ -295,15 +312,35 @@ class Scene extends GL {
 		gl.enableVertexAttribArray(this.loc.aPosition); gl.enableVertexAttribArray(this.loc.aNormal);
 	}
 
-	/* The camera: the thing followed, else the latest shot's things from its view, else the opening frame, from the view the person chose when they
-	 * chose one; gliding toward a frame that moves, or straight there (snap, or reduced motion). Says whether it has arrived. */
+	/* What the camera frames now, and as what: the thing the person follows; else the direction's focus (its things, from its view, closer by its zoom,
+	 * turned by its orbit since it began, and round to the front of the thing it comes to the front of); else the opening frame. A view the person chose
+	 * wins over the focus's. The camera turns the short way round to it. */
+	looking() {
+		const f = this.followId ? null : this.state.focus;
+		const ids = this.followId ? [this.followId] : f ? f.frame : SC.camera.frame;
+		const K = VIEWS[this.chosen || (f && f.view) || this.opens], turn = f ? f.orbit * Math.max(0, this.state.now - f.since) : 0;
+		const around = f && f.front && !this.chosen ? this.facingOf(f.front) : 0, az = K.azimuth + around + turn;
+		const c = this.fitOn(this.pointsOf(ids, this.state), K.tilt, az + 360 * Math.round((this.cam.az - az) / 360));
+		if (f && f.zoom !== 1) c.dist /= f.zoom;
+		// Framed clear of the panels over the canvas: the frame shrinks into the room they leave, and its middle moves to that room's middle.
+		const A = this.room || { x0: 0, x1: this.width, y0: 0, y1: this.height }, s = Math.min(1, (A.x1 - A.x0) / this.width, (A.y1 - A.y0) / this.height);
+		if (s < 1) { c.dist /= s; c.px = (A.x0 + A.x1) / 2 - this.width / 2 + s * c.px; c.py = (A.y0 + A.y1) / 2 - this.height / 2 + s * c.py; }
+		return { c, key: (this.followId ? 'follow:' + this.followId : f ? f.key : 'opening') + '|' + (this.chosen || ''), glide: f ? f.glide : LY.direction.glide };
+	}
+	/* A tool asked the camera back to what it frames, over its own time. */
+	retarget(ms) { this.focusKey = null; this.toolMs = ms; this.settled = false; }
+	/* The camera: when what it frames changes, it comes there from where it is over the focus's glide (a cut at 0, with reduced motion, or on snap),
+	 * then stays with it as it moves. Says whether it has arrived. */
 	aim(snap) {
-		const shot = this.state.shot, ids = this.followId ? [this.followId] : shot ? shot.frame : SC.camera.frame;
-		const K = VIEWS[this.chosen || (shot && !this.followId ? shot.view : this.opens)], c = this.fitOn(this.pointsOf(ids, this.state), K.tilt, K.azimuth);
-		if (snap || calm()) { this.setCamera(c); return true; }
-		const k = LY.follow.smoothing, cam = this.cam, step = (a, b) => a + (b - a) * k;
-		this.setCamera({ tilt: step(cam.tilt, c.tilt), az: step(cam.az, c.az), dist: step(cam.dist, c.dist), px: step(cam.px, c.px), py: step(cam.py, c.py), target: this.target.map((v, i) => step(v, c.target[i])) });
-		return Math.abs(cam.dist - c.dist) < c.dist * 1e-3 && Math.abs(cam.tilt - c.tilt) < 0.05 && Math.abs(cam.az - c.az) < 0.05 && Math.abs(cam.px - c.px) < 0.5 && Math.abs(cam.py - c.py) < 0.5;
+		const { c, key, glide } = this.looking(), cam = this.cam;
+		if (key !== this.focusKey) {
+			this.focusKey = key;
+			this.from = { tilt: cam.tilt, az: cam.az, dist: cam.dist, px: cam.px, py: cam.py, target: this.target.slice() };
+			this.t0 = performance.now(); this.glideMs = this.toolMs !== undefined ? this.toolMs : glide * 1000; this.toolMs = undefined;
+		}
+		const k = snap || calm() || !this.glideMs ? 1 : clamp((performance.now() - this.t0) / this.glideMs, 0, 1), e = this.ease(k), F = this.from, mix = (a, b) => a + (b - a) * e;
+		this.setCamera(k >= 1 ? c : { tilt: mix(F.tilt, c.tilt), az: mix(F.az, c.az), dist: mix(F.dist, c.dist), px: mix(F.px, c.px), py: mix(F.py, c.py), target: F.target.map((v, i) => mix(v, c.target[i])) });
+		return k >= 1;
 	}
 	/* A tap: the thing nearest it, by the middle of its box, picked; the ground is never picked. */
 	pickAt(x, y) {
@@ -322,7 +359,7 @@ const tools = $$('[data-sl-tool]'), playBtn = $('[data-sl-time="play"]');
 const parts = new Map($$('[data-sl-part]').map((e) => [e.getAttribute('data-sl-part'), e]));
 const rows = $$('[data-sl-series]').map((e) => ({ el: e, series: SC.series.find((s) => s.id === e.getAttribute('data-sl-series')), value: $('[data-sl-value]', e), meter: $('[data-sl-meter]', e) }));
 const panels = new Map($$('[data-sl-choice]').map((e) => [e.getAttribute('data-sl-choice'), e]));
-let scene = null, playing = false, last = 0, raf = 0, waiting = null;
+let scene = null, playing = false, last = 0, raf = 0, waiting = null, rate = LY.time.speeds[0];
 const answered = new Set();
 /* The sizes of what sits over the canvas, from the layer's data, for the stylesheet to read. */
 figure.style.setProperty('--sl-readout-width', LY.layout.readout + 'px');
@@ -381,7 +418,7 @@ const loop = (now) => {
 	const dt = last ? Math.min(LY.time.frameCap, (now - last) / 1000) : 0;
 	last = now;
 	if (playing) {
-		let p = scene.p + dt;
+		let p = scene.p + dt * rate;
 		const stop = stopBetween(scene.p, p);
 		// A choice is put at the moment before its options start: what the scene shows then is what led to it, none of an option's own.
 		if (stop) { scene.at(Math.max(0, stop.at - 1e-3)); ask(stop); }
@@ -423,12 +460,14 @@ for (const b of tools) b.addEventListener('click', () => {
 	if (id === 'zoom-in' || id === 'zoom-out') { scene.following = false; scene.zoomAt(id === 'zoom-in' ? SP.controls.zoomTool : 1 / SP.controls.zoomTool, 0, 0); press(); return; }
 	if (id === 'top' || id === 'tilted') scene.chosen = id;
 	scene.following = true;
-	const shot = scene.state.shot, ids = scene.followId ? [scene.followId] : shot ? shot.frame : SC.camera.frame, K = VIEWS[scene.chosen || (shot && !scene.followId ? shot.view : scene.opens)];
-	scene.animateTo(scene.fitOn(scene.pointsOf(ids, scene.state), K.tilt, K.azimuth), ms()).then(wake);
-	press();
+	scene.retarget(ms());
+	press(); wake();
 });
 const jump = (p) => { scene.at(p); for (const s of scene.path.stops) if (s.at > p + 1e-6) answered.delete(s.choice.id); scene.following = true; press(); show(); wake(); };
-const restartBtn = $('[data-sl-time="restart"]'), nextBtn = $('[data-sl-time="next"]'), previousBtn = $('[data-sl-time="previous"]');
+const restartBtn = $('[data-sl-time="restart"]'), nextBtn = $('[data-sl-time="next"]'), previousBtn = $('[data-sl-time="previous"]'), speedBtn = $('[data-sl-time="speed"]');
+/* Speed: the layer's speeds in turn, the scene's time played that many times as fast; the button says which. */
+const showSpeed = () => { const word = speedBtn && $('[data-sl-word]', speedBtn); if (word) word.textContent = fill(W.speed, { speed: rate }); };
+if (speedBtn) speedBtn.addEventListener('click', () => { const list = LY.time.speeds; rate = list[(list.indexOf(rate) + 1) % list.length]; showSpeed(); });
 if (playBtn) playBtn.addEventListener('click', () => { if (waiting) return; setPlaying(!playing); });
 if (restartBtn) restartBtn.addEventListener('click', () => { for (const panel of panels.values()) panel.hidden = true; waiting = null; answered.clear(); scene.reset(); scene.following = true; press(); setPlaying(true); });
 if (nextBtn) nextBtn.addEventListener('click', () => { const c = scene.path.chapters.find((x) => x.start > scene.p + 1e-3); if (c) jump(c.start); });
@@ -447,7 +486,7 @@ const opening = asked.has('t') ? clamp(Number(asked.get('t')) || 0, 0, scene.pat
 for (const s of scene.path.stops) if (s.at <= opening + 1e-6) answered.add(s.choice.id);
 scene.at(opening);
 scene.aim(true);
-press(); showFollow(); show();
+press(); showFollow(); showSpeed(); show();
 setPlaying(!asked.has('t') && (asked.has('play') || (SC.time.autoplay && !calm())));
 figure.setAttribute('data-sl-ready', '');
 })();

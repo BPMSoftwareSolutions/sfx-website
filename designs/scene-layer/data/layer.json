@@ -80,6 +80,12 @@
         "needs": "chapters"
       },
       {
+        "id": "speed",
+        "glyph": "gauge",
+        "label": "Speed",
+        "shows": "speed"
+      },
+      {
         "id": "restart",
         "glyph": "restart",
         "label": "Restart"
@@ -97,13 +103,44 @@
     "arrive": "run",
     "dwell": 0.3
   },
+  "say": {
+    "action": "talk"
+  },
   "motion": {
     "turnSeconds": 0.45
+  },
+  "direction": {
+    "rules": [
+      {
+        "on": "flow"
+      },
+      {
+        "on": "say",
+        "front": true
+      },
+      {
+        "on": "go"
+      }
+    ],
+    "glide": 0.9,
+    "hold": 0.8
+  },
+  "pacing": {
+    "lines": {
+      "min": 1.2,
+      "max": 12
+    }
   },
   "time": {
     "backWithin": 0.5,
     "decimals": 1,
-    "frameCap": 0.1
+    "frameCap": 0.1,
+    "speeds": [
+      1,
+      1.5,
+      2,
+      0.5
+    ]
   },
   "dots": {
     "glow": 0.7,
@@ -120,7 +157,13 @@
     "readout": 250,
     "card": 330,
     "caption": 640,
-    "choice": 460
+    "choice": 460,
+    "clear": {
+      "top": 56,
+      "bottom": 96,
+      "side": 12,
+      "readoutFrom": 700
+    }
   },
   "print": {
     "pixelsPerUnit": 120,
@@ -164,6 +207,7 @@
       "A story, a decision, a tally and a part's card are layers of the same data, not kinds of scene: the warehouse plays on the runtime the billboard plays on.",
       "Those checks (scripts/check.mjs) are the tools the consumer's agent loop will hold a model's scene to, so an agent and the loop build scenes the same way."
     ],
-    "refused": "This scene breaks {n} of its checks, so it is not drawn. What was found:"
+    "refused": "This scene breaks {n} of its checks, so it is not drawn. What was found:",
+    "speed": "{speed}×"
   }
 }

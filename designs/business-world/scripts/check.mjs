@@ -5,7 +5,8 @@
 //   node designs/business-world/scripts/check.mjs --write                 also write data/retained/<episode>-simulated.json
 //   BW_EPISODE=<id> node designs/business-world/scripts/check.mjs         that episode only; with no BW_EPISODE every episode is checked, each in its own process
 //
-// What it holds: the data against its draft contracts (and the character objects against the Learning Studio's own objects contract),
+// What it holds: the data against its draft contracts (the world's machines against the Learning Studio's own objects contract, and the
+// characters, people who talk, against the scene layer's object type),
 // every word against its source, every id against its declaration, the beats against the flow, the records against the simulation,
 // the rigs against the rig rules every Spatial object keeps (test/helpers/rigs.js), the proposed diagrams against the Learning Studio's
 // diagram lint, and the browser scripts against the rules a shipped script keeps. Node only; nothing here starts a server or a browser.
@@ -97,14 +98,21 @@ const checks = {
       const v = ajv.getSchema(`${contract}.draft.schema.json`);
       if (!v(readDesign(file))) out.push(`${file}: ${errorsOf(v).join('; ')}`);
     }
-    // The characters are Learning Studio entity types: the whole objects file, with them in it, passes its own contract.
+    // The world's machines and places (data/objects/world/) are Learning Studio entity types: the whole objects file, with them in it, passes its
+    // own contract. The characters are people of a scene, who talk: each holds the scene layer's object type (the same grammar, every Spatial
+    // object's), which borrows no bound of a diagram's objects (AGENTS.md rule 13), since a mouth and a talk take a person past eight joints and four
+    // actions.
     if (!W.objects) out.push('data/objects/cast.json is missing: no character has an object yet');
     else {
       const bundle = readRoot('contracts/editor/content/workbench-learning-objects.schema.json');
       const v = new Ajv({ allErrors: true, strict: false }).compile(bundle);
-      // The world's machines and places beside them (data/objects/world/), held to the same contract.
-      const merged = asContent(bundle, { ...W.appObjects, types: { ...W.appObjects.types, ...objectTypes, ...W.world.types } });
-      if (!v(merged)) out.push(`the Learning Studio's objects with the characters and the world's machines in them: ${errorsOf(v).join('; ')}`);
+      const merged = asContent(bundle, { ...W.appObjects, types: { ...W.appObjects.types, ...W.world.types } });
+      if (!v(merged)) out.push(`the Learning Studio's objects with the world's machines in them: ${errorsOf(v).join('; ')}`);
+      const people = new Ajv({ allErrors: true, strict: false });
+      people.addSchema(bundle, 'objects');
+      people.addSchema(readRoot('designs/scene-layer/contracts/objects.draft.schema.json'), 'objects-draft');
+      const vt = people.compile({ $ref: 'objects-draft#/$defs/type' });
+      for (const [id, type] of Object.entries(objectTypes)) if (!vt(type)) out.push(`character object ${id}: ${errorsOf(vt).join('; ')}`);
       for (const id of [...Object.keys(objectTypes), ...Object.keys(W.world.types)]) if (id in W.appObjects.types) out.push(`${id} is already a Learning Studio type`);
       for (const id of Object.keys(W.world.types)) if (id in objectTypes) out.push(`${id} is both a character's object and a machine of the world`);
     }

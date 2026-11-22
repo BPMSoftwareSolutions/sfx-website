@@ -12,9 +12,9 @@
  * References are the contract's: an array marked x-ids names a collection (its strings, or its items' ids, each once; added to a collection given
  * under the same name); a value marked x-ref names a member of one ("catalog", "views" and "units" are given: the catalog's types, the spatial
  * policy's camera presets and the layer's units; "glyphs" the app's icons, for the layer's own file), or, as { actionOfThing: <member> }, an action of
- * the type of the thing its sibling member names, or, as { idOf: <member> }, the id of an item of its sibling array; an object marked x-ref-keys
- * { faceOfObject: <member> } takes as keys the faces of the type its sibling member names. A new member that names something is checked by declaring
- * it in the contract.
+ * the type of the thing its sibling member names, or, as { idOf: <member> }, the id of an item of its sibling array; an object marked x-ref-keys takes
+ * as keys the members of a collection (a string, its name) or, as { faceOfObject: <member> }, the faces of the type its sibling member names. A new
+ * member that names something is checked by declaring it in the contract.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,29 +33,42 @@ await import(pathToFileURL(path.join(DESIGN, 'scripts/timeline.js')).href);
 /** @type {any} */
 const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
 
-const ajv = new Ajv2020({ allErrors: true, strict: false });
-for (const keyword of ['x-ids', 'x-ref', 'x-ref-keys']) ajv.addKeyword({ keyword });
-ajv.addKeyword({ keyword: 'x-uniqueBy' });
-ajv.addSchema(json(path.join(ROOT, 'contracts/editor/content/workbench-learning-objects.schema.json')), 'objects');
-ajv.addSchema(json(path.join(ROOT, 'contracts/editor/ui/hooks.schema.json')), 'hooks');
-/** @type {Record<string, any>} */
-const SCHEMAS = Object.fromEntries(['scene', 'objects', 'layer', 'hooks', 'carry'].map((name) => [name, json(path.join(DESIGN, 'contracts', `${name}.draft.schema.json`))]));
-ajv.addSchema(SCHEMAS.objects, 'objects-draft');
-const validators = {
-  scene: ajv.compile(SCHEMAS.scene),
-  layer: ajv.compile(SCHEMAS.layer),
-  hooks: ajv.compile(SCHEMAS.hooks),
-  carry: ajv.compile(SCHEMAS.carry),
-  objects: /** @type {import('ajv').ValidateFunction} */ (ajv.getSchema('objects-draft')),
-  type: ajv.compile({ $ref: 'objects-draft#/$defs/type' }),
+/** The contracts the layer holds its data to: its drafts, then the shipped ones they name. */
+const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry'];
+const CONTRACT_FILES = [...DRAFTS.map((name) => path.join(DESIGN, 'contracts', `${name}.draft.schema.json`)),
+  path.join(ROOT, 'contracts/editor/content/workbench-learning-objects.schema.json'), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json')];
+/** @type {{ stamp: string, SCHEMAS: Record<string, any>, validators: Record<string, import('ajv').ValidateFunction> }} */
+let compiled = { stamp: '', SCHEMAS: {}, validators: {} };
+/** The contracts compiled as their files stand, again whenever one changes, so a running server holds the data to the contracts on disk. */
+const contracts = () => {
+  const stamp = CONTRACT_FILES.map((f) => fs.statSync(f).mtimeMs).join(' ');
+  if (stamp === compiled.stamp) return compiled;
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  for (const keyword of ['x-ids', 'x-ref', 'x-ref-keys', 'x-uniqueBy']) ajv.addKeyword({ keyword });
+  ajv.addSchema(json(CONTRACT_FILES[DRAFTS.length]), 'objects');
+  ajv.addSchema(json(CONTRACT_FILES[DRAFTS.length + 1]), 'hooks');
+  /** @type {Record<string, any>} */
+  const SCHEMAS = Object.fromEntries(DRAFTS.map((name, i) => [name, json(CONTRACT_FILES[i])]));
+  ajv.addSchema(SCHEMAS.objects, 'objects-draft');
+  const validators = {
+    scene: ajv.compile(SCHEMAS.scene),
+    layer: ajv.compile(SCHEMAS.layer),
+    hooks: ajv.compile(SCHEMAS.hooks),
+    carry: ajv.compile(SCHEMAS.carry),
+    objects: /** @type {import('ajv').ValidateFunction} */ (ajv.getSchema('objects-draft')),
+    type: ajv.compile({ $ref: 'objects-draft#/$defs/type' }),
+  };
+  compiled = { stamp, SCHEMAS, validators };
+  return compiled;
 };
 /** What the layer's hooks file breaks of its contract; [] when it holds. @param {any} hooks @returns {string[]} */
-export const holdHooks = (hooks) => (validators.hooks(hooks) ? [] : said('data/hooks.json', validators.hooks.errors));
+export const holdHooks = (hooks) => { const { validators: v } = contracts(); return v.hooks(hooks) ? [] : said('data/hooks.json', v.hooks.errors); };
 /** What a carry profile breaks of its contract or of the catalog it names objects from; [] when it holds.
  * @param {any} profile @param {string} file @param {Record<string, any>} catalog @returns {string[]} */
-export const holdCarry = (profile, file, catalog) => (validators.carry(profile)
-  ? references(SCHEMAS.carry, profile, { catalog: new Set(Object.keys(catalog)) }, catalog).map((p) => `${file} ${p}`)
-  : said(file, validators.carry.errors));
+export const holdCarry = (profile, file, catalog) => {
+  const { validators: v, SCHEMAS } = contracts();
+  return v.carry(profile) ? references(SCHEMAS.carry, profile, { catalog: new Set(Object.keys(catalog)) }, catalog).map((p) => `${file} ${p}`) : said(file, v.carry.errors);
+};
 
 /** What a validator found, one sentence each, by where. @param {string} subject @param {any[] | null | undefined} errors */
 const said = (subject, errors) => (errors ?? []).map((e) => {
@@ -142,7 +155,10 @@ export function references(root, doc, given, catalog) {
       }
     }
     const keys = s['x-ref-keys'];
-    if (keys?.faceOfObject && value && typeof value === 'object') {
+    if (typeof keys === 'string' && value && typeof value === 'object') {
+      const set = sets.get(keys);
+      for (const k of Object.keys(value)) { checked += 1; if (!set) out.push(`${at}: the contract names ${keys}, which nothing declares`); else if (!set.has(k)) out.push(`${at}/${k}: ${k} is none of the ${keys}`); }
+    } else if (keys?.faceOfObject && value && typeof value === 'object') {
       const type = catalog[owner[keys.faceOfObject]], faces = new Set((type?.faces ?? []).map((/** @type {any} */ f) => f.id));
       for (const k of Object.keys(value)) { checked += 1; if (!faces.has(k)) out.push(`${at}/${k}: ${owner[keys.faceOfObject]} has no face ${k}${faces.size ? ` (${[...faces].join(', ')})` : ''}`); }
     }
@@ -158,7 +174,7 @@ const filesOf = (p) => {
 
 /** The layer's settings, its catalog, the spatial settings and every scene, as they stand on disk, with what loading them found. */
 export function loadLayer() {
-  const found = [];
+  const found = [], { validators, SCHEMAS } = contracts();
   const layer = json(path.join(DESIGN, 'data/layer.json'));
   if (!validators.layer(layer)) found.push(...said('data/layer.json', validators.layer.errors));
   else found.push(...references(SCHEMAS.layer, layer, { glyphs: new Set(iconNames) }, {}).map((p) => `data/layer.json ${p}`));
@@ -194,7 +210,7 @@ const everyPath = (choices) => choices.reduce((/** @type {Record<string, string>
 export function problems(L, id) {
   const scene = L.scenes[id], file = `data/scenes/${id}.json`;
   if (!scene) return Object.assign([`${file}: there is no such scene`], { checked: 0 });
-  const out = [...L.found];
+  const out = [...L.found], { validators, SCHEMAS } = contracts();
   if (!validators.scene(scene)) return Object.assign([...out, ...said(file, validators.scene.errors)], { checked: 0 });
   if (scene.id !== id) out.push(`${file}: its id is ${scene.id}, not its file's name`);
   const given = { catalog: new Set(Object.keys(L.catalog)), views: new Set(Object.keys(L.spatial.camera.presets)), units: new Set(Object.keys(L.layer.words.units)) };
@@ -224,7 +240,7 @@ export function problems(L, id) {
   for (const s of scene.series ?? []) s.values.forEach((/** @type {number[]} */ v, /** @type {number} */ i) => { if (i && v[0] < s.values[i - 1][0]) out.push(`${file} series ${s.id}: its values are not in time order at ${i}`); });
   // Every moment of every path the choices can take is a number: where each thing stands, how it is posed and where each dot is, at every track's
   // start and end and a hair either side of them, where time sums of a played clock land.
-  const timeline = TIMELINE.make(scene, { turnSeconds: L.layer.motion.turnSeconds, dwell: L.layer.flow.dwell, arrive: L.layer.flow.arrive });
+  const timeline = TIMELINE.make(scene, { turnSeconds: L.layer.motion.turnSeconds, dwell: L.layer.flow.dwell, arrive: L.layer.flow.arrive, say: L.layer.say, direction: L.layer.direction, pacing: L.layer.pacing });
   if (!out.length) {
     const finite = (/** @type {any} */ v) => (Array.isArray(v) ? v.every(finite) : typeof v === 'number' ? Number.isFinite(v) : v && typeof v === 'object' ? Object.values(v).every(finite) : true);
     const edges = [...new Set(scene.tracks.flatMap((/** @type {any} */ x) => [x.start, x.start + (x.seconds ?? 0)]).concat([0, T]))];
@@ -233,8 +249,10 @@ export function problems(L, id) {
       const P = timeline.path(picked), name = Object.values(picked).join(', ') || 'its one path', wrong = [];
       for (const m of moments) {
         const st = P.at(m);
-        for (const [thing, v] of [...Object.entries(st.place), ...Object.entries(st.pose)]) if (!finite(v)) wrong.push(`${thing} at ${m} s`);
+        for (const [thing, v] of [...Object.entries(st.place), ...Object.entries(st.pose), ...Object.entries(st.over)]) if (!finite(v)) wrong.push(`${thing} at ${m} s`);
         for (const d of st.dots) if (!finite(d.u)) wrong.push(`a dot on ${d.link} at ${m} s`);
+        if (st.focus && !finite([st.focus.zoom, st.focus.orbit, st.focus.glide, st.focus.since])) wrong.push(`the camera's focus at ${m} s`);
+        if (!finite(st.now)) wrong.push(`the time as played at ${m} s`);
       }
       if (wrong.length) out.push(`${file} on ${name}: ${wrong.length} moments are not numbers, the first ${[...new Set(wrong)].slice(0, 3).join('; ')}`);
     }
@@ -256,11 +274,14 @@ export function problems(L, id) {
       }
     }
   }
-  // Every type the scene uses holds the rig rules, with the actions a pick and an arrival play.
+  // Every type the scene uses holds the rig rules, with the actions a pick and an arrival play, and a type that says a line without naming its own
+  // action the one a line plays.
   const wanted = [...new Set([L.layer.pick.action, L.layer.flow.arrive])];
+  const speakers = new Set(scene.tracks.filter((/** @type {any} */ x) => x.say !== undefined && x.who && !x.action).map((/** @type {any} */ x) => things.get(x.who).object));
   for (const objectId of scene.objects) {
     const type = L.catalog[objectId];
-    if (type) out.push(...rigProblems(objectId, type.parts, type.rig, { wanted }).map((/** @type {string} */ p) => `${L.sourceOf[objectId]}: ${p}`));
+    const its = speakers.has(objectId) ? [...new Set([...wanted, L.layer.say.action])] : wanted;
+    if (type) out.push(...rigProblems(objectId, type.parts, type.rig, { wanted: its }).map((/** @type {string} */ p) => `${L.sourceOf[objectId]}: ${p}`));
   }
   return Object.assign(out, { checked: refs.checked });
 }

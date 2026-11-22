@@ -11,6 +11,7 @@
     "glyphs",
     "pick",
     "flow",
+    "say",
     "motion",
     "follow",
     "labels",
@@ -18,7 +19,9 @@
     "words",
     "time",
     "dots",
-    "layout"
+    "layout",
+    "direction",
+    "pacing"
   ],
   "properties": {
     "$schema": {
@@ -131,6 +134,19 @@
         }
       }
     },
+    "say": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/name",
+          "description": "The action a thing that says a line plays, looping, over what it is doing while the line shows (a talk: the head and the mouth), unless the line names its own. Every type a scene has say a line declares it."
+        }
+      }
+    },
     "motion": {
       "type": "object",
       "additionalProperties": false,
@@ -145,6 +161,75 @@
           "description": "How long a thing that has gone somewhere takes to turn to the way it faces there."
         }
       }
+    },
+    "direction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rules",
+        "glide",
+        "hold"
+      ],
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/houseRule"
+          },
+          "description": "What the camera turns to between a chapter's shots, first rule first."
+        },
+        "glide": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "How long the camera takes to come to a new frame, in seconds; 0 cuts."
+        },
+        "hold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "How long the camera stays on what a rule turned it to after it ends, so it does not hop."
+        }
+      },
+      "description": "The house direction every scene's camera follows, unless a scene gives its own (contracts/scene.draft.schema.json direction)."
+    },
+    "pacing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lines"
+      ],
+      "properties": {
+        "lines": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min",
+            "max"
+          ],
+          "properties": {
+            "min": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60,
+              "description": "The least a line shows, in seconds as played."
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 600,
+              "description": "The most a line shows, in seconds as played."
+            }
+          }
+        },
+        "chapterMax": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3600,
+          "description": "The most any chapter may take, in seconds, where a scene sets no limit. Absent: none."
+        }
+      },
+      "description": "The house pacing every scene keeps, unless a scene gives its own (contracts/scene.draft.schema.json pacing)."
     },
     "follow": {
       "type": "object",
@@ -253,7 +338,8 @@
         "units",
         "scenes",
         "proves",
-        "refused"
+        "refused",
+        "speed"
       ],
       "properties": {
         "title": {
@@ -362,6 +448,10 @@
         "refused": {
           "$ref": "#/$defs/words",
           "description": "What the page of a scene that breaks its checks says, with {n}: the scene is not drawn, and what was found is listed."
+        },
+        "speed": {
+          "$ref": "#/$defs/words",
+          "description": "The Speed control's words, with {speed}."
         }
       }
     },
@@ -371,7 +461,8 @@
       "required": [
         "backWithin",
         "decimals",
-        "frameCap"
+        "frameCap",
+        "speeds"
       ],
       "properties": {
         "backWithin": {
@@ -391,6 +482,17 @@
           "minimum": 0.01,
           "maximum": 1,
           "description": "The most a painted frame moves the scene's time on, in seconds, so a page coming back to the front does not jump."
+        },
+        "speeds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 10
+          },
+          "description": "The speeds the Speed control steps through, the first the one a scene opens at."
         }
       },
       "description": "How the scene's time is stepped and written."
@@ -425,7 +527,8 @@
         "readout",
         "card",
         "caption",
-        "choice"
+        "choice",
+        "clear"
       ],
       "properties": {
         "readout": {
@@ -451,6 +554,43 @@
           "minimum": 200,
           "maximum": 800,
           "description": "The choice panel's width, in pixels."
+        },
+        "clear": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "top",
+            "bottom",
+            "side",
+            "readoutFrom"
+          ],
+          "properties": {
+            "top": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 400,
+              "description": "The pixels at the canvas's top the camera keeps what it frames clear of: the toolbar and the chapter."
+            },
+            "bottom": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 400,
+              "description": "The pixels at its bottom it keeps clear: the caption and the clock."
+            },
+            "side": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 200,
+              "description": "The margin it keeps at each side, and beside the readout."
+            },
+            "readoutFrom": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4000,
+              "description": "The canvas width, in pixels, from which the camera frames clear of the readout beside it as well; a narrower canvas lays the readout over the scene's corner."
+            }
+          },
+          "description": "The room the panels over the canvas take, which the camera frames its things clear of."
         }
       },
       "description": "The sizes of what sits over the canvas, set on the page as custom properties (--sl-*-width) the stylesheet reads."
@@ -486,7 +626,8 @@
             "previous",
             "play",
             "next",
-            "restart"
+            "restart",
+            "speed"
           ],
           "description": "The runtime's tool it runs."
         },
@@ -516,8 +657,65 @@
             "chapters"
           ],
           "description": "The layer a scene must have for the control to show (Previous and Next step between chapters). Absent: every scene."
+        },
+        "shows": {
+          "enum": [
+            "speed"
+          ],
+          "description": "What the control shows beside its glyph, in the layer's words: the speed the scene plays at (words.speed). Absent: its glyph alone."
         }
       }
+    },
+    "houseRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on"
+      ],
+      "properties": {
+        "on": {
+          "enum": [
+            "say",
+            "flow",
+            "go",
+            "act"
+          ],
+          "description": "What the camera turns to: a line said by a thing, something passing along links, a thing going somewhere, a thing acting."
+        },
+        "listener": {
+          "type": "boolean",
+          "description": "A line: frame the one spoken to as well, the last other thing that spoke in the chapter."
+        },
+        "front": {
+          "type": "boolean",
+          "description": "The camera comes round to the front of the one it turns to (a line's speaker, the thing going or acting, a flow's first start): the view's azimuth is measured from the way that thing faces, so 0 looks it in the face. Absent: the view's own azimuth."
+        },
+        "zoom": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 5,
+          "description": "How much closer than a frame of its things the camera comes."
+        },
+        "orbit": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90,
+          "description": "How fast the camera turns round them, in degrees a second."
+        },
+        "glide": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "How long the camera takes to come to it."
+        },
+        "hold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "How long it stays on it after it ends."
+        }
+      },
+      "description": "A house rule of the direction, for every scene: what the camera turns to, framed from the chapter's view. A scene's own rules name views and things; a house rule names none, so it fits any scene."
     }
   }
 }

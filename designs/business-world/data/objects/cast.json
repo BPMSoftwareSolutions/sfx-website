@@ -383,6 +383,26 @@
                 ],
                 "color": "tint",
                 "glow": 0.6
+              },
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  1.425,
+                  0.136
+                ],
+                "size": [
+                  0.09,
+                  0.016,
+                  0.02
+                ],
+                "color": {
+                  "mix": [
+                    "dark",
+                    "stop",
+                    0.45
+                  ]
+                }
               }
             ]
           },
@@ -830,6 +850,43 @@
                 "color": "white"
               }
             ]
+          },
+          {
+            "id": "mouth",
+            "label": "Mouth open",
+            "type": "prismatic",
+            "axis": "-y",
+            "parent": "head",
+            "at": [
+              0,
+              1.425,
+              0.136
+            ],
+            "min": 0,
+            "max": 0.018,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  1.425,
+                  0.133
+                ],
+                "size": [
+                  0.07,
+                  0.02,
+                  0.02
+                ],
+                "color": {
+                  "mix": [
+                    "dark",
+                    "stop",
+                    0.2
+                  ]
+                }
+              }
+            ]
           }
         ],
         "actions": {
@@ -1178,6 +1235,75 @@
                   "fore-l": 50,
                   "leg-r": 0,
                   "leg-l": 0
+                }
+              }
+            ]
+          },
+          "talk": {
+            "label": "Talk",
+            "seconds": 1.6,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "head": 0,
+                  "mouth": 0
+                }
+              },
+              {
+                "at": 0.1,
+                "joints": {
+                  "head": 3,
+                  "mouth": 0.016
+                }
+              },
+              {
+                "at": 0.2,
+                "joints": {
+                  "head": 1,
+                  "mouth": 0.004
+                }
+              },
+              {
+                "at": 0.32,
+                "joints": {
+                  "head": 5,
+                  "mouth": 0.018
+                }
+              },
+              {
+                "at": 0.44,
+                "joints": {
+                  "head": 2,
+                  "mouth": 0.003
+                }
+              },
+              {
+                "at": 0.58,
+                "joints": {
+                  "head": -3,
+                  "mouth": 0.014
+                }
+              },
+              {
+                "at": 0.7,
+                "joints": {
+                  "head": -1,
+                  "mouth": 0
+                }
+              },
+              {
+                "at": 0.84,
+                "joints": {
+                  "head": 4,
+                  "mouth": 0.017
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "head": 0,
+                  "mouth": 0
                 }
               }
             ]
@@ -1550,6 +1676,26 @@
                     "dark",
                     "orchid",
                     0.2
+                  ]
+                }
+              },
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  1.425,
+                  0.136
+                ],
+                "size": [
+                  0.09,
+                  0.016,
+                  0.02
+                ],
+                "color": {
+                  "mix": [
+                    "dark",
+                    "stop",
+                    0.45
                   ]
                 }
               }
@@ -1981,6 +2127,43 @@
                 "color": "dark"
               }
             ]
+          },
+          {
+            "id": "mouth",
+            "label": "Mouth open",
+            "type": "prismatic",
+            "axis": "-y",
+            "parent": "head",
+            "at": [
+              0,
+              1.425,
+              0.136
+            ],
+            "min": 0,
+            "max": 0.018,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  1.425,
+                  0.133
+                ],
+                "size": [
+                  0.07,
+                  0.02,
+                  0.02
+                ],
+                "color": {
+                  "mix": [
+                    "dark",
+                    "stop",
+                    0.2
+                  ]
+                }
+              }
+            ]
           }
         ],
         "actions": {
@@ -2342,6 +2525,75 @@
                   "fore-l": 50,
                   "leg-r": 0,
                   "leg-l": 0
+                }
+              }
+            ]
+          },
+          "talk": {
+            "label": "Talk",
+            "seconds": 1.6,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "head": 0,
+                  "mouth": 0
+                }
+              },
+              {
+                "at": 0.1,
+                "joints": {
+                  "head": 3,
+                  "mouth": 0.016
+                }
+              },
+              {
+                "at": 0.2,
+                "joints": {
+                  "head": 1,
+                  "mouth": 0.004
+                }
+              },
+              {
+                "at": 0.32,
+                "joints": {
+                  "head": 5,
+                  "mouth": 0.018
+                }
+              },
+              {
+                "at": 0.44,
+                "joints": {
+                  "head": 2,
+                  "mouth": 0.003
+                }
+              },
+              {
+                "at": 0.58,
+                "joints": {
+                  "head": -3,
+                  "mouth": 0.014
+                }
+              },
+              {
+                "at": 0.7,
+                "joints": {
+                  "head": -1,
+                  "mouth": 0
+                }
+              },
+              {
+                "at": 0.84,
+                "joints": {
+                  "head": 4,
+                  "mouth": 0.017
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "head": 0,
+                  "mouth": 0
                 }
               }
             ]
@@ -2727,6 +2979,26 @@
                 ],
                 "color": "accent",
                 "glow": 0.7
+              },
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  1.425,
+                  0.136
+                ],
+                "size": [
+                  0.09,
+                  0.016,
+                  0.02
+                ],
+                "color": {
+                  "mix": [
+                    "dark",
+                    "stop",
+                    0.45
+                  ]
+                }
               }
             ]
           },
@@ -3174,6 +3446,43 @@
                 "color": "dark"
               }
             ]
+          },
+          {
+            "id": "mouth",
+            "label": "Mouth open",
+            "type": "prismatic",
+            "axis": "-y",
+            "parent": "head",
+            "at": [
+              0,
+              1.425,
+              0.136
+            ],
+            "min": 0,
+            "max": 0.018,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  1.425,
+                  0.133
+                ],
+                "size": [
+                  0.07,
+                  0.02,
+                  0.02
+                ],
+                "color": {
+                  "mix": [
+                    "dark",
+                    "stop",
+                    0.2
+                  ]
+                }
+              }
+            ]
           }
         ],
         "actions": {
@@ -3525,6 +3834,75 @@
                 }
               }
             ]
+          },
+          "talk": {
+            "label": "Talk",
+            "seconds": 1.6,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "head": 0,
+                  "mouth": 0
+                }
+              },
+              {
+                "at": 0.1,
+                "joints": {
+                  "head": 3,
+                  "mouth": 0.016
+                }
+              },
+              {
+                "at": 0.2,
+                "joints": {
+                  "head": 1,
+                  "mouth": 0.004
+                }
+              },
+              {
+                "at": 0.32,
+                "joints": {
+                  "head": 5,
+                  "mouth": 0.018
+                }
+              },
+              {
+                "at": 0.44,
+                "joints": {
+                  "head": 2,
+                  "mouth": 0.003
+                }
+              },
+              {
+                "at": 0.58,
+                "joints": {
+                  "head": -3,
+                  "mouth": 0.014
+                }
+              },
+              {
+                "at": 0.7,
+                "joints": {
+                  "head": -1,
+                  "mouth": 0
+                }
+              },
+              {
+                "at": 0.84,
+                "joints": {
+                  "head": 4,
+                  "mouth": 0.017
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "head": 0,
+                  "mouth": 0
+                }
+              }
+            ]
           }
         }
       }
@@ -3841,6 +4219,26 @@
                   0
                 ],
                 "taper": 0.4
+              },
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  1.425,
+                  0.136
+                ],
+                "size": [
+                  0.09,
+                  0.016,
+                  0.02
+                ],
+                "color": {
+                  "mix": [
+                    "dark",
+                    "stop",
+                    0.45
+                  ]
+                }
               }
             ]
           },
@@ -4273,6 +4671,43 @@
                 }
               }
             ]
+          },
+          {
+            "id": "mouth",
+            "label": "Mouth open",
+            "type": "prismatic",
+            "axis": "-y",
+            "parent": "head",
+            "at": [
+              0,
+              1.425,
+              0.136
+            ],
+            "min": 0,
+            "max": 0.018,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  1.425,
+                  0.133
+                ],
+                "size": [
+                  0.07,
+                  0.02,
+                  0.02
+                ],
+                "color": {
+                  "mix": [
+                    "dark",
+                    "stop",
+                    0.2
+                  ]
+                }
+              }
+            ]
           }
         ],
         "actions": {
@@ -4598,6 +5033,75 @@
                 }
               }
             ]
+          },
+          "talk": {
+            "label": "Talk",
+            "seconds": 1.6,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "head": 0,
+                  "mouth": 0
+                }
+              },
+              {
+                "at": 0.1,
+                "joints": {
+                  "head": 3,
+                  "mouth": 0.016
+                }
+              },
+              {
+                "at": 0.2,
+                "joints": {
+                  "head": 1,
+                  "mouth": 0.004
+                }
+              },
+              {
+                "at": 0.32,
+                "joints": {
+                  "head": 5,
+                  "mouth": 0.018
+                }
+              },
+              {
+                "at": 0.44,
+                "joints": {
+                  "head": 2,
+                  "mouth": 0.003
+                }
+              },
+              {
+                "at": 0.58,
+                "joints": {
+                  "head": -3,
+                  "mouth": 0.014
+                }
+              },
+              {
+                "at": 0.7,
+                "joints": {
+                  "head": -1,
+                  "mouth": 0
+                }
+              },
+              {
+                "at": 0.84,
+                "joints": {
+                  "head": 4,
+                  "mouth": 0.017
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "head": 0,
+                  "mouth": 0
+                }
+              }
+            ]
           }
         }
       }
@@ -4913,6 +5417,26 @@
                   0.065
                 ],
                 "color": "dark"
+              },
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  1.425,
+                  0.136
+                ],
+                "size": [
+                  0.09,
+                  0.016,
+                  0.02
+                ],
+                "color": {
+                  "mix": [
+                    "dark",
+                    "stop",
+                    0.45
+                  ]
+                }
               }
             ]
           },
@@ -5328,6 +5852,43 @@
                 "color": "slate"
               }
             ]
+          },
+          {
+            "id": "mouth",
+            "label": "Mouth open",
+            "type": "prismatic",
+            "axis": "-y",
+            "parent": "head",
+            "at": [
+              0,
+              1.425,
+              0.136
+            ],
+            "min": 0,
+            "max": 0.018,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  1.425,
+                  0.133
+                ],
+                "size": [
+                  0.07,
+                  0.02,
+                  0.02
+                ],
+                "color": {
+                  "mix": [
+                    "dark",
+                    "stop",
+                    0.2
+                  ]
+                }
+              }
+            ]
           }
         ],
         "actions": {
@@ -5663,6 +6224,75 @@
                   "fore-l": 50,
                   "leg-r": 0,
                   "leg-l": 0
+                }
+              }
+            ]
+          },
+          "talk": {
+            "label": "Talk",
+            "seconds": 1.6,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "head": 0,
+                  "mouth": 0
+                }
+              },
+              {
+                "at": 0.1,
+                "joints": {
+                  "head": 3,
+                  "mouth": 0.016
+                }
+              },
+              {
+                "at": 0.2,
+                "joints": {
+                  "head": 1,
+                  "mouth": 0.004
+                }
+              },
+              {
+                "at": 0.32,
+                "joints": {
+                  "head": 5,
+                  "mouth": 0.018
+                }
+              },
+              {
+                "at": 0.44,
+                "joints": {
+                  "head": 2,
+                  "mouth": 0.003
+                }
+              },
+              {
+                "at": 0.58,
+                "joints": {
+                  "head": -3,
+                  "mouth": 0.014
+                }
+              },
+              {
+                "at": 0.7,
+                "joints": {
+                  "head": -1,
+                  "mouth": 0
+                }
+              },
+              {
+                "at": 0.84,
+                "joints": {
+                  "head": 4,
+                  "mouth": 0.017
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "head": 0,
+                  "mouth": 0
                 }
               }
             ]

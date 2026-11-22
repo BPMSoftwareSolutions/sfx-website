@@ -71,6 +71,19 @@ if (!hookFindings.length) {
 }
 report('hooks', hookFindings, `${hooks.selectors.length} selectors, ${hooks.customProperties.length} custom properties, each used and found`);
 
+// The runtime on the shared engine: a method of its own takes no name the engine uses unless it is an override the engine declares, and a property
+// of its own takes no name of an engine method (twice a name shadowed the engine's, and the scene went blank: view, then framing).
+const engineText = read(path.join(ROOT, 'public/js/spatial-engine.js')), runtimeText = read(path.join(DESIGN, 'scripts/scene.js'));
+const classBody = (/** @type {string} */ text, /** @type {string} */ name) => { const at = text.indexOf(`class ${name}`); return at < 0 ? '' : text.slice(at, text.indexOf('\n}', at)); };
+const methodsOf = (/** @type {string} */ body) => new Set([...body.matchAll(/^\t(\w+)\(/gm)].map((m) => m[1]).filter((n) => n !== 'constructor'));
+const propsOf = (/** @type {string} */ body) => new Set([...body.matchAll(/this\.(\w+)\s*=(?!=)/g)].map((m) => m[1]));
+const engineBody = classBody(engineText, 'SFXSpatialEngine'), runtimeBody = classBody(runtimeText, 'Scene');
+const engineMethods = methodsOf(engineBody), engineProps = propsOf(engineBody), overrides = new Set(['paint', 'afterPaint', 'onResize', 'onLost']);
+const runtimeFindings = [];
+for (const m of methodsOf(runtimeBody)) if ((engineMethods.has(m) || engineProps.has(m)) && !overrides.has(m)) runtimeFindings.push(`scripts/scene.js: its method ${m} takes a name the engine uses`);
+for (const p of propsOf(runtimeBody)) if (engineMethods.has(p)) runtimeFindings.push(`scripts/scene.js: its property ${p} takes the name of an engine method`);
+report('runtime', runtimeFindings, `${methodsOf(runtimeBody).size} methods and ${propsOf(runtimeBody).size} properties, none shadowing the engine`);
+
 // The stylesheet: every class it styles is drawn or toggled, and every class drawn is styled by it or the app's own stylesheets.
 const cssClasses = (/** @type {string} */ css) => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]));
 const own = cssClasses(read(path.join(DESIGN, 'styles/scene.css')));

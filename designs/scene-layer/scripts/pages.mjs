@@ -47,7 +47,7 @@ export function pageOf(L, id) {
   /** A time control: one with a pressed glyph (Play) shows it, and its pressed words, while pressed. @param {any} c */
   const timeControl = (c) => c.pressedGlyph
     ? `<button type="button" class="wb-icon-btn sl-tool" data-sl-time="${c.id}"${c.toggle ? ' aria-pressed="false"' : ''} aria-label="${esc(c.label)}" title="${esc(c.label)}" data-sl-off="${esc(c.label)}" data-sl-on="${esc(c.pressedLabel ?? c.label)}">${str(icon(c.glyph, 'wb-i-sm sl-when-off'))}${str(icon(c.pressedGlyph, 'wb-i-sm sl-when-on'))}</button>`
-    : `<button type="button" class="wb-icon-btn sl-tool" data-sl-time="${c.id}"${c.toggle ? ' aria-pressed="false"' : ''} aria-label="${esc(c.label)}" title="${esc(c.label)}">${str(icon(c.glyph, 'wb-i-sm'))}</button>`;
+    : `<button type="button" class="wb-icon-btn sl-tool" data-sl-time="${c.id}"${c.toggle ? ' aria-pressed="false"' : ''} aria-label="${esc(c.label)}" title="${esc(c.label)}">${str(icon(c.glyph, 'wb-i-sm'))}${c.shows === 'speed' ? `<span class="sl-word" data-sl-word>${esc(fill(W.speed, { speed: L.layer.time.speeds[0] }))}</span>` : ''}</button>`;
   const things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t]));
   const nameOf = (/** @type {string} */ tid) => { const t = things.get(tid); return t.label ?? L.catalog[t.object].label; };
   const links = scene.links ?? [];
@@ -83,8 +83,8 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
       </form>
 `).join('');
   const types = Object.fromEntries(scene.objects.map((/** @type {string} */ o) => [o, L.catalog[o]]));
-  const { pick, flow, motion, follow, labels, print, time, dots, layout } = L.layer;
-  const data = { scene, types, spatial: L.spatial, layer: { pick, flow, motion, follow, labels, print, time, dots, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units } } };
+  const { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, layout } = L.layer;
+  const data = { scene, types, spatial: L.spatial, layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };
   const labeled = scene.things.filter((/** @type {any} */ t) => t.label);
   const says = scene.tracks.some((/** @type {any} */ x) => x.say !== undefined);
   const timeControls = L.layer.controls.time.filter((/** @type {any} */ c) => !c.needs || (scene[c.needs] ?? []).length > 0);
