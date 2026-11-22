@@ -15,14 +15,15 @@
  *              --every milliseconds apart (default 1200)
  *   --settle   milliseconds a page opened at a moment is left before the screenshot, so the camera's glide ends (default 1300)
  *   --reduced  asks for less motion, as a person's device can
- *   --spatial  opens the infographic's Spatial view (the scene layer's page of it) and looks after that many milliseconds
+ *   --spatial  opens the infographic's Spatial view (the scene layer's page of it) and looks after that many milliseconds; with --trace, on that
+ *              trace (the trace choice made), and with a moment, paused there
  *   --parity   draws the diagram it reads twice at rest, by the studio's renderer and by this layer, each onto a canvas in Chrome, and prints how
  *              many pixels differ (a look at the renderer, once per change to it: docs/testing.md rule 9)
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT } from './layer.mjs';
+import { ROOT, loadLayer } from './layer.mjs';
 import { start } from './serve.mjs';
 
 const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-learning-studio-spatial-v05/scripts/chrome-pipe.mjs')).href);
@@ -72,7 +73,8 @@ if (parity) {
   await page.goto(`${server.url}today/${id}.svg`); await page.screenshot(path.join(out, `${id}-today.png`));
   await page.goto(`${server.url}stills/${id}.svg`); await page.screenshot(path.join(out, `${id}-layer.png`));
 } else if (spatial) {
-  await page.goto(`${server.url}spatial/${id}`);
+  const q = [trace ? `choose=${loadLayer().layer.flow.choice}:${encodeURIComponent(trace)}` : '', moments.length ? `t=${moments[0]}` : ''].filter(Boolean).join('&');
+  await page.goto(`${server.url}spatial/${id}${q ? `?${q}` : ''}`);
   await page.until('document.querySelector("[data-sl-figure][data-sl-ready]") || document.querySelector("[data-sl-failed]") || document.querySelector(".ig-found")', 30000).catch(() => null);
   await sleep(Number(spatial));
   const file = path.join(out, `${id}-spatial-${width}.png`);

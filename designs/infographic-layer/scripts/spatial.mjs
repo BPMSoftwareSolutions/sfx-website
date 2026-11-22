@@ -53,13 +53,18 @@ export function sceneOf(L, X, time, catalog, artwork) {
   }
   // The artwork: the backdrop on a panel far behind; a face the profile names (the seal) on a panel by its thing, shown as each flow arrives there.
   const flatOnly = new Set(), shows = (/** @type {string} */ asset) => (Object.hasOwn(artwork, asset) ? true : (flatOnly.add(asset), false));
-  const A = P.art, faceWidth = (/** @type {string} */ object, /** @type {string} */ face) => catalog[object].faces.find((/** @type {any} */ x) => x.id === face).size[0];
-  if (X.ig.backdrop && shows(X.ig.backdrop.asset)) things.push({ id: 'backdrop', object: A.backdrop.object, at: A.backdrop.at, scale: A.backdrop.scale, ground: true, artwork: { [A.backdrop.face]: { asset: X.ig.backdrop.asset } } });
+  // An artwork stands width units wide on its object's face and as tall as its own proportions make it (its catalog's size, else the face's).
+  const A = P.art, faceOf = (/** @type {string} */ object, /** @type {string} */ face) => catalog[object].faces.find((/** @type {any} */ x) => x.id === face);
+  const scaled = (/** @type {any} */ rule, /** @type {string} */ asset) => {
+    const [fw, fh] = faceOf(rule.object, rule.face).size, [aw, ah] = artwork[asset].size ?? [fw, fh], w = rule.width, h = (w * ah) / aw;
+    return [Number((w / fw).toFixed(4)), Number((h / fh).toFixed(4)), 1];
+  };
+  if (X.ig.backdrop && shows(X.ig.backdrop.asset)) things.push({ id: 'backdrop', object: A.backdrop.object, at: A.backdrop.at, scale: scaled(A.backdrop, X.ig.backdrop.asset), ground: true, artwork: { [A.backdrop.face]: { asset: X.ig.backdrop.asset } } });
   for (const t of X.things) for (const [face, bound] of Object.entries(t.artwork ?? {})) {
     const rule = A.faces[face], stand = things.find((x) => x.id === t.id);
     if (!rule || !stand || !shows(/** @type {any} */ (bound).asset)) continue;
-    const id = `${t.id}-${face}`, k = Number((rule.width / faceWidth(rule.object, rule.face)).toFixed(4));
-    things.push({ id, object: rule.object, at: [stand.at[0], rule.lift, Number((stand.at[2] - rule.behind).toFixed(3))], scale: [k, k, 1], artwork: { [rule.face]: { asset: /** @type {any} */ (bound).asset } } });
+    const id = `${t.id}-${face}`, asset = /** @type {any} */ (bound).asset;
+    things.push({ id, object: rule.object, at: [stand.at[0], rule.lift, Number((stand.at[2] - rule.behind).toFixed(3))], scale: scaled(rule, asset), artwork: { [rule.face]: { asset } } });
     tracks.push({ fade: id, face: rule.face, start: 0, seconds: 0.001, from: 0, to: 0, easing: 'linear' });
     for (const x of time.scene.tracks) if (x.flow && x.flow.some((/** @type {string} */ lid) => X.links.find((/** @type {any} */ l) => l.id === lid)?.to === t.id)) {
       tracks.push({ fade: id, face: rule.face, start: Number(Math.max(0, x.start + x.seconds - shift).toFixed(4)), seconds: rule.seconds, from: 0, to: 1, easing: 'smooth' });

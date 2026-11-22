@@ -508,7 +508,7 @@
                 "object",
                 "face",
                 "at",
-                "scale"
+                "width"
               ],
               "properties": {
                 "object": {
@@ -525,13 +525,10 @@
                   "minItems": 3,
                   "maxItems": 3
                 },
-                "scale": {
-                  "type": "array",
-                  "items": {
-                    "type": "number"
-                  },
-                  "minItems": 3,
-                  "maxItems": 3
+                "width": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "How many world units wide it stands; its height keeps the artwork's own proportions."
                 }
               },
               "description": "The scene layer's object an infographic's backdrop stands on, far behind everything, and where."
@@ -562,7 +559,8 @@
                   },
                   "width": {
                     "type": "number",
-                    "exclusiveMinimum": 0
+                    "exclusiveMinimum": 0,
+                    "description": "How many world units wide the artwork stands; its height keeps its own proportions."
                   },
                   "lift": {
                     "type": "number"
@@ -589,7 +587,9 @@
       "additionalProperties": false,
       "required": [
         "version",
-        "commit"
+        "commit",
+        "retries",
+        "wait"
       ],
       "properties": {
         "version": {
@@ -599,6 +599,18 @@
         "commit": {
           "type": "string",
           "pattern": "^[0-9a-f]{7,40}$"
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "How many more times a recipe is run when PhotoCraft refuses it for want of working memory."
+        },
+        "wait": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "Seconds waited before each of those runs."
         }
       },
       "description": "The PhotoCraft release the recipes are made with (scripts/art.mjs checks the CLI is it), so the same recipe makes the same bytes."

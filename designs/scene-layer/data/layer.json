@@ -1,5 +1,6 @@
 {
   "$schema": "../contracts/layer.draft.schema.json",
+  "artwork": ["designs/scene-layer/data/artwork.json", "designs/infographic-layer/data/artwork.json"],
   "catalog": [
     {
       "path": "designs/scene-layer/data/objects",

@@ -1,52 +1,60 @@
 {
+  "repository": "BPMSoftwareSolutions/sfx-website",
   "baseCommit": "af745596455746271b8329f3a3bb9b93d7184922",
-  "scope": "designs/scene-layer only",
-  "sceneContractChecks": {
-    "settlement-customer-wait": {
-      "findings": 0,
-      "resolvedReferences": 142
+  "scope": "Lab 04 design scenes and retained OpenArt artwork",
+  "date": "2026-11-22",
+  "sceneChecks": [
+    {"scene": "settlement-customer-wait", "references": 144, "findings": []},
+    {"scene": "settlement-support-investigation", "references": 447, "findings": []}
+  ],
+  "catalogFindings": [],
+  "artwork": [
+    {
+      "id": "shop-dusk-street",
+      "producer": "OpenArt / Nano Banana 2",
+      "export": "Full-screen Copy PNG at original resolution",
+      "width": 2752,
+      "height": 1536,
+      "bytes": 8335647,
+      "sha256": "d9792ee1c1a49d8f136b4d78ae116e13ae7111e7049a87ba2d1836e8e956d18f",
+      "httpStatus": 200,
+      "servedDigestMatches": true
     },
-    "settlement-support-investigation": {
-      "findings": 0,
-      "resolvedReferences": 442
+    {
+      "id": "ops-server-aisle",
+      "producer": "OpenArt / Nano Banana 2",
+      "export": "Full-screen Copy PNG at original resolution",
+      "width": 3168,
+      "height": 1344,
+      "bytes": 8001247,
+      "sha256": "0271d6c7f93f3dfa496e6e82e03f6ee99d947f2accd493777cce4436d32dd1a8",
+      "httpStatus": 200,
+      "servedDigestMatches": true
     }
+  ],
+  "scenePages": {
+    "settlement-customer-wait": {"httpStatus": 200, "expectedArtworkBound": true},
+    "settlement-support-investigation": {"httpStatus": 200, "expectedArtworkBound": true}
   },
-  "catalogFindings": 0,
-  "patchAppliesToBaseline": true,
-  "postApplyBytesMatch": true,
-  "visualWalk": "Not completed for the revised source: the connected browser serves the original files on the user computer. Container Chromium is blocked by Unix-socket permissions.",
-  "productionIntegration": "Not performed",
-  "incidentEvidence": "Authored simulation; no production telemetry or incident execution is claimed.",
-  "files": [
-    {
-      "path": "designs/scene-layer/README.md",
-      "bytes": 31274,
-      "sha256": "bb54f0487bcd5a290aef786dc5a9ce9880eb037289296646cdc066646d9eca2d"
-    },
-    {
-      "path": "designs/scene-layer/data/collections.json",
-      "bytes": 1220,
-      "sha256": "1a4712ae7c8212381a7cca53c07e0d290c3adee0f4bb593509089e98a6bf9656"
-    },
-    {
-      "path": "designs/scene-layer/data/scenes/settlement-customer-wait.json",
-      "bytes": 19555,
-      "sha256": "2a8a8a71bfa429f3b48c565207a0f39349b4fd26e5a6e39b0b4bb36d6edc8b32"
-    },
-    {
-      "path": "designs/scene-layer/data/scenes/settlement-support-investigation.json",
-      "bytes": 57356,
-      "sha256": "f4bdfc9641cf6df489a430b5c44f7524c13dcc64d391985820a36bd834c3fb89"
-    },
-    {
-      "path": "designs/scene-layer/data/objects/retail-shop.json",
-      "bytes": 19298,
-      "sha256": "c7c3e6dc5f0c9cba16cd3f6cc47439827bc96052ef936100b94e0c29e1677a9b"
-    },
-    {
-      "path": "designs/scene-layer/data/objects/sre-workstation.json",
-      "bytes": 11032,
-      "sha256": "b73490deda33760f09de4bd015fe3d99d671bdb8f6d7e535d7bc580be34b3c26"
-    }
-  ]
+  "sourceSha256": {
+    "designs/scene-layer/README.md": "c95eb3ce7fff0377085877539fdf92f4504fab1ddff7d06f8eb3e7d91a08e650",
+    "designs/scene-layer/data/collections.json": "99296ac83c1d2a0131e372045929aa179fe9369154601407115c2f69a662543e",
+    "designs/scene-layer/data/artwork.json": "cc73c0a707a3c41001b750d65fde2a8bdf40bf90c0fbab1a6877cb05f7873dd4",
+    "designs/scene-layer/data/scenes/settlement-customer-wait.json": "5dbc9791165a60dc39e25ec95ee5749f9b195cd7d2dbda2034d909150f7965b8",
+    "designs/scene-layer/data/scenes/settlement-support-investigation.json": "e79c127bf090ce0d2ca19b1a95fc614b93e4e290ba5b97e9b9226bc6f3cbc138",
+    "designs/scene-layer/data/objects/retail-shop.json": "46e6a3e92fdc36cc805f53815528d6f9de9836842891afa83b32771299cf57b5",
+    "designs/scene-layer/data/objects/sre-workstation.json": "b73490deda33760f09de4bd015fe3d99d671bdb8f6d7e535d7bc580be34b3c26",
+    "designs/scene-layer/data/objects/observation-wall.json": "1783401b65a5bf8535f1937aaf21187343cdd82f4429dc2368f26435cf7d7de9"
+  },
+  "visualInspection": {
+    "selectedArtwork": "Inspected in OpenArt",
+    "composedScenes": "Not visually verified in this workspace"
+  },
+  "delivery": {
+    "ownerCheckoutUpdated": false,
+    "pushed": false,
+    "deployed": false,
+    "sourcePatchChoices": ["lab04-complete-source.patch", "lab04-openart-only.patch"],
+    "commonAssetPatch": "lab04-artwork.patch"
+  }
 }

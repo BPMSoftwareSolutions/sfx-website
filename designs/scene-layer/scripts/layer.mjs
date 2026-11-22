@@ -323,19 +323,46 @@ const filesOf = (p) => {
 
 export const ARTWORK_DIR = path.join(DESIGN, 'data/artwork');
 const artworkCatalog = path.join(DESIGN, 'data/artwork.json');
+/** Other layers' artwork contracts, compiled once each, by file. @type {Map<string, import('ajv').ValidateFunction>} */
+const otherArtworkContracts = new Map();
 
-/** The catalog is small metadata. Image bytes are read only for the integrity check or an image request. */
+/**
+ * The artwork scenes can bind: every asset of the catalogs data/layer.json lists (artwork; absent, the layer's own alone), each held to the contract its
+ * $schema names (this layer's, or another layer's: the infographic layer's catalog keeps the recipe each asset is made from), each asset's PNG in the
+ * artwork folder beside its catalog, and each named once across them all. The catalogs are small metadata. Image bytes are read only for the integrity
+ * check or an image request.
+ */
 export function loadArtwork() {
-  const doc = json(artworkCatalog), validator = contracts().validators.artwork;
-  const found = validator(doc) ? [] : said('data/artwork.json', validator.errors);
-  /** @type {Record<string, {sha256: string, description: string, producer: string}>} */
-  const assets = found.length ? {} : doc.assets;
+  const files = json(path.join(DESIGN, 'data/layer.json')).artwork ?? [path.relative(ROOT, artworkCatalog).replaceAll('\\', '/')];
+  /** @type {string[]} */
+  const found = [];
+  /** @type {Record<string, {sha256: string, description: string, producer: string, dir: string}>} */
+  const assets = {};
+  for (const file of files) {
+    const full = path.join(ROOT, file);
+    if (!fs.existsSync(full)) { found.push(`data/layer.json artwork: ${file} is not there`); continue; }
+    const doc = json(full), contract = path.resolve(path.dirname(full), doc.$schema ?? '');
+    let validator = contract === path.join(DESIGN, 'contracts/artwork.draft.schema.json') ? contracts().validators.artwork : otherArtworkContracts.get(contract);
+    if (!validator && fs.existsSync(contract)) {
+      const ajv = new Ajv2020({ allErrors: true, strict: false });
+      for (const keyword of ['x-ids', 'x-ref', 'x-ref-keys', 'x-uniqueBy']) ajv.addKeyword({ keyword });
+      validator = ajv.compile(json(contract));
+      otherArtworkContracts.set(contract, validator);
+    }
+    if (!validator) { found.push(`${file}: its $schema names no contract there is`); continue; }
+    if (!validator(doc)) { found.push(...said(file, validator.errors)); continue; }
+    for (const [id, asset] of Object.entries(doc.assets)) {
+      if (assets[id]) { found.push(`${file}: artwork ${id} is already declared in another catalog`); continue; }
+      assets[id] = { ...asset, dir: path.join(path.dirname(full), 'artwork') };
+    }
+  }
   return { assets, found };
 }
 
-/** @param {string} digest */
+/** A retained PNG's bytes, from the folder beside the catalog that lists it, only when they are what its digest says. @param {string} digest */
 export function artworkBytes(digest) {
-  const file = path.join(ARTWORK_DIR, `${digest}.png`);
+  const asset = Object.values(loadArtwork().assets).find((a) => a.sha256 === digest);
+  const file = path.join(asset?.dir ?? ARTWORK_DIR, `${digest}.png`);
   if (!fs.existsSync(file)) return null;
   const bytes = fs.readFileSync(file);
   const signature = '89504e470d0a1a0a';
@@ -437,7 +464,7 @@ export function problems(L, id) {
   if (refs.length) return Object.assign(out, { checked: refs.checked });
   for (const asset of artworkUsed(scene)) {
     const digest = L.artwork[asset].sha256;
-    if (!fs.existsSync(path.join(ARTWORK_DIR, `${digest}.png`))) out.push(`${file}: no retained PNG for ${asset} (${digest})`);
+    if (!fs.existsSync(path.join(L.artwork[asset].dir ?? ARTWORK_DIR, `${digest}.png`))) out.push(`${file}: no retained PNG for ${asset} (${digest})`);
   }
   const T = scene.time.seconds;
   for (const [id, clip] of Object.entries(effectsOf(L, scene))) {

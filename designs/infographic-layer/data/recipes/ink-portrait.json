@@ -1,13 +1,176 @@
-{"$schema":"../../contracts/recipe.draft.schema.json","id":"ink-portrait","description":"An ink-wash bust silhouette with no face, a blue wash fading lighter toward the bottom, for the cards of people in a diagram.","document":{"width":256,"height":256,"background":"transparent"},"ops":[["shape.create",{"kind":"ellipse","rect":[38,150,180,150],"fill":{"gradient":{"stops":[[0,"#1e3a6e"],
-[1,"#4a78c0"]],"opacityStops":[[0,1],
-[1,0.55]],"angle":90,"reverse":true,"style":"linear","scale":100}},"name":"shoulders"}],
-["shape.create",{"kind":"ellipse","rect":[82,40,92,104],"fill":{"gradient":{"stops":[[0,"#1e3a6e"],
-[1,"#4a78c0"]],"opacityStops":[[0,1],
-[1,0.8]],"angle":90,"reverse":true,"style":"linear","scale":100}},"name":"head"}],
-["shape.create",{"kind":"ellipse","rect":[92,48,44,50],"fill":{"gradient":{"stops":[[0,"#ffffff"],
-[1,"#ffffff"]],"opacityStops":[[0,0.35],
-[1,0]],"style":"radial","scale":100}},"name":"highlight"}],
-["layer.rasterize.shape",{}],
-["layer.mergeDown",{}],
-["layer.mergeDown",{}],
-["layer.layerStyle.outerGlow",{"color":"#1e3a6e","opacity":35,"size":3,"spread":10}]]}
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "ink-portrait",
+  "description": "An ink-wash bust standing for a person, with no face: its wash fading lighter downward, a soft highlight on the head, diffused edges and a fine grain, as ink on paper.",
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          38,
+          150,
+          180,
+          150
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#1e3a6e"
+              ],
+              [
+                1,
+                "#4a78c0"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0.55
+              ]
+            ],
+            "angle": 90,
+            "reverse": true,
+            "style": "linear",
+            "scale": 100
+          }
+        },
+        "name": "shoulders"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          82,
+          40,
+          92,
+          104
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#1e3a6e"
+              ],
+              [
+                1,
+                "#4a78c0"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0.8
+              ]
+            ],
+            "angle": 90,
+            "reverse": true,
+            "style": "linear",
+            "scale": 100
+          }
+        },
+        "name": "head"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          92,
+          48,
+          44,
+          50
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#ffffff"
+              ],
+              [
+                1,
+                "#ffffff"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "style": "radial",
+            "scale": 100
+          }
+        },
+        "name": "highlight"
+      }
+    ],
+    [
+      "layer.rasterize.shape",
+      {}
+    ],
+    [
+      "layer.mergeDown",
+      {}
+    ],
+    [
+      "layer.mergeDown",
+      {}
+    ],
+    [
+      "filter.stylize.diffuse",
+      {
+        "mode": "normal",
+        "seed": 6
+      }
+    ],
+    [
+      "filter.noise.addNoise",
+      {
+        "amount": 5,
+        "seed": 14,
+        "monochromatic": true,
+        "distribution": "gaussian"
+      }
+    ],
+    [
+      "filter.blur.gaussianBlur",
+      {
+        "radius": 0.6
+      }
+    ],
+    [
+      "layer.layerStyle.outerGlow",
+      {
+        "color": "#1e3a6e",
+        "opacity": 35,
+        "size": 3,
+        "spread": 10
+      }
+    ]
+  ]
+}

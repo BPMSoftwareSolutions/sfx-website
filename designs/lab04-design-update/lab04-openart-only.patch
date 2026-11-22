@@ -1,0 +1,222 @@
+diff --git a/designs/scene-layer/README.md b/designs/scene-layer/README.md
+index 64b48d5..b3bd560 100644
+--- a/designs/scene-layer/README.md
++++ b/designs/scene-layer/README.md
+@@ -61,12 +61,35 @@ The owner, 2026-11-22: “The customer's experience scene should look very diffe
+ - **The customer’s wait** stays inside Avery’s shop at closing time: timber floor, cream walls, merchandise, checkout counters, a clock and a support phone. Avery needs to reconcile the store. Jules finishes a separate lookup while Avery waits, leaves the portal without a result, and calls Ren. Ren is heard remotely; the technical investigation takes place in the next scene.
+ - **Where the time went** is the reliability operations room. Ren brings the correlated case to Devon and Imani. Both SREs work at laptops: their hands type, they read and point, and their screens scroll through request-specific evidence. Devon examines the JVM window; Imani compares the trace, connection checkout and remote span. The team observes the bounded replay and verifies the customer-visible record before closing the case.
+ 
+-The fixtures are reusable object data in `data/objects/retail-shop.json` and `data/objects/sre-workstation.json`. The scenes use the shared page builder, rig grammar and runtime without new per-scene code. Laptop scrolling is a sequence of `print` tracks: older rows move upward and the next evidence row appears. Each row, its time, the SRE's action and the camera shot are declared in the scene.
++The fixtures are reusable object data in `data/objects/retail-shop.json`, `data/objects/sre-workstation.json` and `data/objects/observation-wall.json`. The scenes use the shared page builder, rig grammar and runtime without new per-scene code. Laptop scrolling is a sequence of `print` tracks: older rows move upward and the next evidence row appears. Each row, its time, the SRE's action and the camera shot are declared in the scene.
+ 
+ The measurements remain simulated, correlated to R-104. A remote span locates the wait but does not establish the partner's internal cause. The replay bounds the client wait; it does not prove that the partner stopped working or that production recovered. The learner still has to identify the dominant interval, weigh a competing explanation and state what customer evidence would support closure.
+ 
+ Open `/designs/scene-layer/collections/jvm-slo-incident-diagnosis` on the design server. The two scene files are `data/scenes/settlement-customer-wait.json` and `data/scenes/settlement-support-investigation.json`.
+ 
++### OpenArt visual layer
++
++The owner, 2026-11-22: “integrate some sophisticated OpenArt visuals in the scenes that can illustrate the customer experience and the technology.” Two images were generated in OpenArt with **Nano Banana 2**, using its 2K output setting. OpenArt's full-screen Copy control exported PNG pixels at the dimensions below. The retained images have not been cropped, resized or retouched.
++
++| Artwork identity | Retained PNG | Scene placement |
++| --- | --- | --- |
++| `shop-dusk-street` | 2752 × 1536; 8,335,647 bytes | `shop-window.outside`: amber-lit neighborhood shops at dusk, behind the timber mullions and closing-time sign. The opening shot already frames this window with Avery and the two checkouts. |
++| `ops-server-aisle` | 3168 × 1344; 8,001,247 bytes | `investigation-wall.view`: a cool server aisle in a recessed steel observation wall, behind Devon, Imani and the physical evidence objects. The opening shot includes the wall. Its incident label is a separate printed face. |
++
++Each face matches its image's actual aspect ratio. The images establish place and atmosphere; the people, actions, request evidence, changing screens and learner decisions remain scene data. In particular, the server image asserts no topology, timing or cause. The SRE laptops retain their authored telemetry and scrolling `print` tracks.
++
++The asset catalog owns the identities and SHA-256 digests. Each image is retained once and requested once by the scene that uses it. This addition retains 16,336,894 bytes of original-resolution PNG artwork across both scenes. The support scene also retains its existing concrete texture. No generation service is called during playback. Product delivery can prepare lighter exports through the same artwork binding after this design is reviewed; these are the full-fidelity design originals.
++
++**Generation prompts (2026-11-22).** The first prompt used the 16:9 setting; the second used 21:9. OpenArt's exported dimensions are recorded above rather than assuming those ratios are exact.
++
++`shop-dusk-street`:
++
++> A cinematic architectural photograph of a quiet neighborhood shopping street at blue hour, photographed OUTDOORS from the sidewalk. Full-bleed panoramic 16:9 image. Beautiful tactile red-brick and cream-painted shop facades, modest tree on the pavement, honey-amber light glowing from shop interiors, copper sunset near the horizon, slate indigo evening sky, lightly wet stone pavement reflecting the warm light. Human-scale intimate street, shops closing for the evening, patient stillness. Carefully composed fine architectural detail with a softly atmospheric distance, premium editorial photography and natural materials, gentle warm lighting. The camera is outside in the open street: uninterrupted view all the way to the four image edges, no object between the camera and the street. A few plain awnings without lettering; no readable signs, no people, no cars, no branding, no screen, no border, no overlay, no foreground bars or mullions, no window frame.
++
++`ops-server-aisle`:
++
++> An empty contemporary data center photographed straight-on at eye level, ultra-wide 21:9 architectural photograph. Long parallel rows of graphite-black server cabinets with finely perforated metal doors, precise brushed-steel structure, ceiling cable trays, subdued cool blue-white strip lights, tiny muted teal and amber status lights. A central aisle recedes to a soft blue-gray vanishing point. Extremely elegant restrained composition, quiet editorial technology photography, tactile detail, realistic scale, cinematic depth, gently illuminated charcoal corners, medium-low exposure with visible cabinet detail. The entire frame is the interior of the empty data center. Unoccupied space, bare clean floor, empty aisle, wall-to-wall physical equipment. Full-bleed photograph with no border, no foreground glass or window frame. No people anywhere, no figurines, no lettering, no readable screens, no diagrams, no overlays.
++
+ ## Binding artwork
+ 
+ Export a PNG from the artwork tool and add its identity, description, producer and SHA-256 digest to `data/artwork.json`. Keep its bytes once as `data/artwork/<sha256>.png`. The local preview checks the digest before serving the PNG. A scene page carries only the artwork URLs it needs, and the player loads each distinct image once.
+@@ -220,4 +243,3 @@ node scripts/proof/cli-session.mjs | node designs/scene-layer/scripts/loop.mjs -
+ 
+ 1. **The owner tries both pages.** Nothing more is built until the owner confirms (AGENTS.md rule 7).
+ 2. **The consumer's loop gets the same tools.** Built: `scripts/loop.mjs`, above, run live; its stations write a scene under these contracts and `problems()` is the harness's check. Its live verification plan was stated before it was built ([sdlc.md](../../docs/sdlc.md#who-does-what)): the declared contracts read first, one probe run, then each request end to end, each run named in the owner's run table.
+-
+diff --git a/designs/scene-layer/data/artwork.json b/designs/scene-layer/data/artwork.json
+index be9c898..9a6347a 100644
+--- a/designs/scene-layer/data/artwork.json
++++ b/designs/scene-layer/data/artwork.json
+@@ -21,6 +21,16 @@
+       "description": "Amber dispatch panel that marks the urgent shipment route.",
+       "producer": "PhotoCraft CLI 0.23.1 (45066c482)"
+     },
++    "shop-dusk-street": {
++      "sha256": "d9792ee1c1a49d8f136b4d78ae116e13ae7111e7049a87ba2d1836e8e956d18f",
++      "description": "A quiet retail street at closing time, with warm shop windows, brick facades and evening light reflected on the pavement.",
++      "producer": "OpenArt · Nano Banana 2 · original-resolution PNG export"
++    },
++    "ops-server-aisle": {
++      "sha256": "0271d6c7f93f3dfa496e6e82e03f6ee99d947f2accd493777cce4436d32dd1a8",
++      "description": "An empty server aisle with graphite cabinets, cable trays and restrained cool lighting; environmental context, not incident evidence.",
++      "producer": "OpenArt · Nano Banana 2 · original-resolution PNG export"
++    },
+     "foothills-at-dusk": {
+       "sha256": "6c0d772496731b0cc2fe954b47d6727a3ef9398f0a77c413d401b9cb442247df",
+       "description": "A roadside horizon with a warm dusk sky and overlapping foothills, painted as a distant backdrop.",
+diff --git a/designs/scene-layer/data/collections.json b/designs/scene-layer/data/collections.json
+index c8ae1ee..f3f6928 100644
+--- a/designs/scene-layer/data/collections.json
++++ b/designs/scene-layer/data/collections.json
+@@ -16,4 +16,3 @@
+     }
+   ]
+ }
+-
+diff --git a/designs/scene-layer/data/objects/observation-wall.json b/designs/scene-layer/data/objects/observation-wall.json
+new file mode 100644
+index 0000000..85c6cb6
+--- /dev/null
++++ b/designs/scene-layer/data/objects/observation-wall.json
+@@ -0,0 +1,48 @@
++{
++  "$schema": "../../contracts/objects.draft.schema.json",
++  "types": {
++    "observation-wall": {
++      "label": "Observation wall",
++      "meaning": "A steel wall bay with recessed observation glazing, an overhead sign, and a lower ventilation damper.",
++      "labelHeight": 3.28,
++      "parts": [
++        { "mesh": "box", "at": [0, 1.55, -0.035], "size": [5.1, 3.1, 0.27], "color": { "mix": ["slate", "metal", 0.36] } },
++        { "mesh": "box", "at": [0, 0.055, 0.042], "size": [5.1, 0.11, 0.356], "color": { "mix": ["metal", "dark", 0.36] } },
++        { "mesh": "box", "at": [0, 0.3, 0.122], "size": [4.82, 0.4, 0.071], "color": { "mix": ["metal", "slate", 0.3] } },
++        { "mesh": "box", "at": [0, 1.55, 0.174], "size": [4.76, 2.06, 0.104], "color": { "mix": ["dark", "blue", 0.12] } },
++        { "mesh": "box", "at": [-2.453, 1.55, 0.179], "size": [0.194, 3.1, 0.218], "color": { "mix": ["metal", "slate", 0.24] }, "repeat": { "count": 2, "step": [4.906, 0, 0] } },
++        { "mesh": "box", "at": [0, 0.508, 0.198], "size": [4.72, 0.078, 0.18], "color": "metal" },
++        { "mesh": "box", "at": [0, 2.592, 0.198], "size": [4.72, 0.078, 0.18], "color": "metal" },
++        { "mesh": "box", "at": [0, 0.474, 0.282], "size": [4.72, 0.012, 0.015], "color": { "mix": ["slate", "ice", 0.24] } },
++        { "mesh": "box", "at": [0, 2.84, 0.146], "size": [4.72, 0.418, 0.14], "color": { "mix": ["dark", "blue", 0.14] } },
++        { "mesh": "box", "at": [0, 3.052, 0.161], "size": [4.72, 0.096, 0.228], "color": { "mix": ["metal", "slate", 0.24] } },
++        { "mesh": "box", "at": [0, 0.27, 0.162], "size": [0.87, 0.19, 0.037], "color": "dark" },
++        { "mesh": "box", "at": [0, 0.333, 0.187], "size": [0.81, 0.023, 0.037], "color": "slate" }
++      ],
++      "rig": {
++        "joints": [
++          {
++            "id": "damper", "label": "Ventilation damper", "type": "revolute", "axis": "-x",
++            "at": [0, 0.333, 0.187], "min": 0, "max": 27, "home": 0,
++            "parts": [
++              { "mesh": "box", "at": [0, 0.265, 0.19], "size": [0.8, 0.12, 0.026], "color": "metal" },
++              { "mesh": "box", "at": [0, 0.23, 0.205], "size": [0.72, 0.016, 0.018], "color": "slate", "repeat": { "count": 3, "step": [0, 0.032, 0] } }
++            ]
++          }
++        ],
++        "actions": {
++          "run": { "label": "The ventilation damper cycles", "seconds": 17, "keys": [
++            { "at": 0, "joints": { "damper": 0 } },
++            { "at": 0.34, "joints": { "damper": 25 } },
++            { "at": 0.66, "joints": { "damper": 25 } },
++            { "at": 1, "joints": { "damper": 0 } }
++          ] }
++        }
++      },
++      "faces": [
++        { "id": "view", "at": [0, 1.55, 0.23], "size": [4.72, 2.0024242424242424] },
++        { "id": "identity", "at": [0, 2.84, 0.22], "size": [4.16, 0.33] }
++      ]
++    }
++  }
++}
+diff --git a/designs/scene-layer/data/objects/retail-shop.json b/designs/scene-layer/data/objects/retail-shop.json
+index 8d7c8ba..3202a75 100644
+--- a/designs/scene-layer/data/objects/retail-shop.json
++++ b/designs/scene-layer/data/objects/retail-shop.json
+@@ -198,7 +198,10 @@
+           ] }
+         }
+       },
+-      "faces": [{ "id": "sign", "at": [0.64, 1.824, 0.239], "size": [0.82, 0.35], "joint": "hours-sign" }]
++      "faces": [
++        { "id": "outside", "at": [0, 1.815, -0.02], "size": [3.38, 1.8865116279069767] },
++        { "id": "sign", "at": [0.64, 1.824, 0.239], "size": [0.82, 0.35], "joint": "hours-sign" }
++      ]
+     },
+     "retail-clock": {
+       "label": "Shop clock",
+diff --git a/designs/scene-layer/data/scenes/settlement-customer-wait.json b/designs/scene-layer/data/scenes/settlement-customer-wait.json
+index c8b8e98..5e4eee6 100644
+--- a/designs/scene-layer/data/scenes/settlement-customer-wait.json
++++ b/designs/scene-layer/data/scenes/settlement-customer-wait.json
+@@ -92,6 +92,11 @@
+         -4.8
+       ],
+       "ground": true,
++      "artwork": {
++        "outside": {
++          "asset": "shop-dusk-street"
++        }
++      },
+       "faces": {
+         "sign": {
+           "ground": "dark",
+@@ -893,4 +898,3 @@
+     ]
+   }
+ }
+-
+diff --git a/designs/scene-layer/data/scenes/settlement-support-investigation.json b/designs/scene-layer/data/scenes/settlement-support-investigation.json
+index 1e751d1..fefb10d 100644
+--- a/designs/scene-layer/data/scenes/settlement-support-investigation.json
++++ b/designs/scene-layer/data/scenes/settlement-support-investigation.json
+@@ -23,7 +23,8 @@
+   "browser",
+   "record",
+   "sre-laptop-desk",
+-  "reliability-engineer"
++  "reliability-engineer",
++  "observation-wall"
+  ],
+  "views": [
+   {
+@@ -131,18 +132,18 @@
+   },
+   {
+    "id": "investigation-wall",
+-   "object": "industrial-wall-bay",
++   "object": "observation-wall",
+    "at": [
+     -0.95,
+     -0.07,
+     -5.72
+    ],
+    "ground": true,
+-   "scale": [
+-    1.18,
+-    0.58,
+-    1
+-   ],
++   "artwork": {
++    "view": {
++     "asset": "ops-server-aisle"
++    }
++   },
+    "faces": {
+     "identity": {
+      "ground": {
+@@ -997,6 +998,7 @@
+  "tracks": [
+   {
+    "shot": [
++    "investigation-wall",
+     "support-case",
+     "ren",
+     "jvm",
+@@ -3305,6 +3307,7 @@
+  "camera": {
+   "view": "stage",
+   "frame": [
++   "investigation-wall",
+    "support-case",
+    "ren",
+    "jvm",

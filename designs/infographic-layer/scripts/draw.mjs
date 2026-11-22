@@ -385,7 +385,7 @@ export function drawSvg(X, options) {
   const layers = X.layers.map((/** @type {string} */ layer) => {
     let out = '';
     for (const t of X.things) {
-      const type = X.types[t.object], parts = type.parts.filter((/** @type {any} */ p) => (p.layer ?? type.layer) === layer && (!p.when || hasFace(t, p.when)));
+      const type = X.types[t.object], parts = type.parts.filter((/** @type {any} */ p) => (p.layer ?? type.layer) === layer && drawn(p, t, look));
       if (!parts.length) continue;
       out += `<g data-ig-thing="${esc(t.id)}"${offOn(t.on)}><g data-ig-body="">${partsIn(parts, type, (p) => partSvg(p, t, type), t)}</g></g>`;
     }
@@ -419,6 +419,15 @@ export function drawSvg(X, options) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${X.W} ${X.H}" width="${num(X.W * scale)}" height="${num(X.H * scale)}" role="img" aria-labelledby="${P}-title ${P}-desc" class="ig" data-ig-svg="" font-family="${esc(tokenAt(T, look.font))}">`
     + `<title id="${P}-title">${esc(X.title)}</title><desc id="${P}-desc">${esc(X.description)}</desc>`
     + `<defs>${defs.join('')}${routes}${masks}</defs>${layers}</svg>`;
+}
+
+/**
+ * Whether a part is drawn: one that says when is drawn only when the thing has something on that face, or, as @<paint>, when its look declares that
+ * paint. @param {any} p @param {Thing} t @param {any} look
+ */
+export function drawn(p, t, look) {
+  if (!p.when) return true;
+  return p.when.startsWith('@') ? Object.hasOwn(look.paints, p.when.slice(1)) : hasFace(t, p.when);
 }
 
 /** Whether a thing has something on a face: words, a glyph or bound artwork. @param {Thing} t @param {string} face */

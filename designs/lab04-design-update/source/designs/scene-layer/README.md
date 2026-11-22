@@ -61,11 +61,34 @@ The owner, 2026-11-22: “The customer's experience scene should look very diffe
 - **The customer’s wait** stays inside Avery’s shop at closing time: timber floor, cream walls, merchandise, checkout counters, a clock and a support phone. Avery needs to reconcile the store. Jules finishes a separate lookup while Avery waits, leaves the portal without a result, and calls Ren. Ren is heard remotely; the technical investigation takes place in the next scene.
 - **Where the time went** is the reliability operations room. Ren brings the correlated case to Devon and Imani. Both SREs work at laptops: their hands type, they read and point, and their screens scroll through request-specific evidence. Devon examines the JVM window; Imani compares the trace, connection checkout and remote span. The team observes the bounded replay and verifies the customer-visible record before closing the case.
 
-The fixtures are reusable object data in `data/objects/retail-shop.json` and `data/objects/sre-workstation.json`. The scenes use the shared page builder, rig grammar and runtime without new per-scene code. Laptop scrolling is a sequence of `print` tracks: older rows move upward and the next evidence row appears. Each row, its time, the SRE's action and the camera shot are declared in the scene.
+The fixtures are reusable object data in `data/objects/retail-shop.json`, `data/objects/sre-workstation.json` and `data/objects/observation-wall.json`. The scenes use the shared page builder, rig grammar and runtime without new per-scene code. Laptop scrolling is a sequence of `print` tracks: older rows move upward and the next evidence row appears. Each row, its time, the SRE's action and the camera shot are declared in the scene.
 
 The measurements remain simulated, correlated to R-104. A remote span locates the wait but does not establish the partner's internal cause. The replay bounds the client wait; it does not prove that the partner stopped working or that production recovered. The learner still has to identify the dominant interval, weigh a competing explanation and state what customer evidence would support closure.
 
 Open `/designs/scene-layer/collections/jvm-slo-incident-diagnosis` on the design server. The two scene files are `data/scenes/settlement-customer-wait.json` and `data/scenes/settlement-support-investigation.json`.
+
+### OpenArt visual layer
+
+The owner, 2026-11-22: “integrate some sophisticated OpenArt visuals in the scenes that can illustrate the customer experience and the technology.” Two images were generated in OpenArt with **Nano Banana 2**, using its 2K output setting. OpenArt's full-screen Copy control exported PNG pixels at the dimensions below. The retained images have not been cropped, resized or retouched.
+
+| Artwork identity | Retained PNG | Scene placement |
+| --- | --- | --- |
+| `shop-dusk-street` | 2752 × 1536; 8,335,647 bytes | `shop-window.outside`: amber-lit neighborhood shops at dusk, behind the timber mullions and closing-time sign. The opening shot already frames this window with Avery and the two checkouts. |
+| `ops-server-aisle` | 3168 × 1344; 8,001,247 bytes | `investigation-wall.view`: a cool server aisle in a recessed steel observation wall, behind Devon, Imani and the physical evidence objects. The opening shot includes the wall. Its incident label is a separate printed face. |
+
+Each face matches its image's actual aspect ratio. The images establish place and atmosphere; the people, actions, request evidence, changing screens and learner decisions remain scene data. In particular, the server image asserts no topology, timing or cause. The SRE laptops retain their authored telemetry and scrolling `print` tracks.
+
+The asset catalog owns the identities and SHA-256 digests. Each image is retained once and requested once by the scene that uses it. This addition retains 16,336,894 bytes of original-resolution PNG artwork across both scenes. The support scene also retains its existing concrete texture. No generation service is called during playback. Product delivery can prepare lighter exports through the same artwork binding after this design is reviewed; these are the full-fidelity design originals.
+
+**Generation prompts (2026-11-22).** The first prompt used the 16:9 setting; the second used 21:9. OpenArt's exported dimensions are recorded above rather than assuming those ratios are exact.
+
+`shop-dusk-street`:
+
+> A cinematic architectural photograph of a quiet neighborhood shopping street at blue hour, photographed OUTDOORS from the sidewalk. Full-bleed panoramic 16:9 image. Beautiful tactile red-brick and cream-painted shop facades, modest tree on the pavement, honey-amber light glowing from shop interiors, copper sunset near the horizon, slate indigo evening sky, lightly wet stone pavement reflecting the warm light. Human-scale intimate street, shops closing for the evening, patient stillness. Carefully composed fine architectural detail with a softly atmospheric distance, premium editorial photography and natural materials, gentle warm lighting. The camera is outside in the open street: uninterrupted view all the way to the four image edges, no object between the camera and the street. A few plain awnings without lettering; no readable signs, no people, no cars, no branding, no screen, no border, no overlay, no foreground bars or mullions, no window frame.
+
+`ops-server-aisle`:
+
+> An empty contemporary data center photographed straight-on at eye level, ultra-wide 21:9 architectural photograph. Long parallel rows of graphite-black server cabinets with finely perforated metal doors, precise brushed-steel structure, ceiling cable trays, subdued cool blue-white strip lights, tiny muted teal and amber status lights. A central aisle recedes to a soft blue-gray vanishing point. Extremely elegant restrained composition, quiet editorial technology photography, tactile detail, realistic scale, cinematic depth, gently illuminated charcoal corners, medium-low exposure with visible cabinet detail. The entire frame is the interior of the empty data center. Unoccupied space, bare clean floor, empty aisle, wall-to-wall physical equipment. Full-bleed photograph with no border, no foreground glass or window frame. No people anywhere, no figurines, no lettering, no readable screens, no diagrams, no overlays.
 
 ## Binding artwork
 
@@ -220,4 +243,3 @@ node scripts/proof/cli-session.mjs | node designs/scene-layer/scripts/loop.mjs -
 
 1. **The owner tries both pages.** Nothing more is built until the owner confirms (AGENTS.md rule 7).
 2. **The consumer's loop gets the same tools.** Built: `scripts/loop.mjs`, above, run live; its stations write a scene under these contracts and `problems()` is the harness's check. Its live verification plan was stated before it was built ([sdlc.md](../../docs/sdlc.md#who-does-what)): the declared contracts read first, one probe run, then each request end to end, each run named in the owner's run table.
-

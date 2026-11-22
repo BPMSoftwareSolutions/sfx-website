@@ -13,8 +13,10 @@
 .ig-head a{color:var(--accent-light)}
 
 /* The figure: what it is and its views, its traces, the drawing with its controls, caption and step, the stop control and the text version. */
-.ig-figure{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0;min-width:0}
-.ig-figure.is-expanded{position:fixed;inset:0;z-index:50;background:var(--bg);padding:12px;overflow:auto;align-content:start}
+/* The figure fills the window below the page's header, its drawing the room the rest leaves, so the caption, the step and the controls over it are
+ * always on screen; the drawing fits its frame and the camera frames in the frame's own shape. */
+.ig-figure{display:flex;flex-direction:column;gap:10px;margin:0;min-width:0;flex:1}
+.ig-figure.is-expanded{position:fixed;inset:0;z-index:50;background:var(--bg);padding:12px;overflow:auto}
 .ig-cap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}
 .ig-tag{padding:2px 8px;border:1px solid var(--line-2);border-radius:999px;color:var(--muted);font-size:12px}
 .ig-title{font-weight:600}
@@ -29,14 +31,12 @@
 .ig-trace:hover{border-color:var(--accent-light)}
 .ig-trace[aria-current]{border-color:var(--accent);background:rgba(var(--accent-rgb),.18)}
 .ig-trace:focus-visible,.ig-view:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.ig-frame{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);min-width:0}
+.ig-frame{position:relative;flex:1 1 0;min-height:min(440px,62vh);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);min-width:0}
 .ig-frame:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.ig-figure.is-expanded .ig-frame{max-height:calc(100vh - 160px)}
 
 /* The drawing: its type; a part off the picked trace dims (the look's dim, set by the runtime; the studio's .3 without it); the motion hides when the
  * person stops it or asks for less motion. */
-.ig{display:block;width:100%;height:auto;max-height:calc(100vh - 120px);touch-action:none;cursor:grab;user-select:none}
-.ig-figure.is-expanded .ig{max-height:calc(100vh - 180px)}
+.ig{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
 .ig:active{cursor:grabbing}
 .ig text{font-kerning:normal;text-rendering:geometricPrecision}
 .ig-part{transition:opacity .3s}
@@ -55,10 +55,11 @@
 .ig-when-on{display:none}
 .ig-tool[aria-pressed="true"] .ig-when-on{display:block}
 .ig-tool[aria-pressed="true"] .ig-when-off{display:none}
-.ig-step{position:absolute;top:16px;left:16px;margin:0;color:var(--muted);font-size:12.5px;pointer-events:none}
-.ig-caption{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;padding:8px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:14px;line-height:1.4;text-align:center;pointer-events:none}
+.ig-step{position:absolute;top:12px;left:12px;margin:0;padding:3px 9px;border-radius:8px;background:rgba(var(--bg-rgb),.78);color:var(--muted);font-size:12.5px;pointer-events:none}
+.ig-step:empty{display:none}
+.ig-caption{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;padding:8px 14px;border-radius:12px;background:rgba(var(--bg-rgb),.92);backdrop-filter:blur(8px);border:1px solid var(--line-2);box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:14px;line-height:1.4;text-align:center;pointer-events:none}
 .ig-caption[hidden]{display:none}
-@media (max-width:767px){.ig-toolbar{position:static;margin:8px;max-width:none}.ig-step{position:static;margin:0 8px 8px}.ig-caption{position:static;transform:none;width:auto;margin:0 8px 8px}.ig-views{margin-left:0}}
+@media (max-width:767px){.ig-toolbar{top:6px;right:6px;left:6px;justify-content:flex-end}.ig-step{top:auto;bottom:62px;left:12px}.ig-caption{bottom:8px;font-size:13px}.ig-views{margin-left:0}}
 
 .ig-tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
 .ig-still{display:inline-flex;align-items:center;gap:7px;font-size:13px;cursor:pointer}

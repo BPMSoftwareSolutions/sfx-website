@@ -45,7 +45,7 @@ Most of it is read where it lives and copied nowhere:
 | spring-module-04 | 2,025,405 | 0 |
 | case-who-depends | 1,810,350 | 0 |
 
-The look at the renderer is spent once per change to it (docs/testing.md rule 9). While `scripts/draw.mjs` has sha256 `739942bf728514d7b8f727ac641b33195d7030673c33324f4205e039bdd1d96c`, the eight studio types (`canvas`, `title-block`, `frame`, `card`, `note`, `pill`, `arrow`, `dot`) hash to `9daf53b234c1fc38655f2baf311fac3c02d20abf92db9dcbd2b4e3808c7be2d0`, and the theme and the app's renderer are unchanged, any of the 73 Reveal flows drawn here in the studio look needs no look: its data and the app's own lint hold it.
+The look at the renderer is spent once per change to it (docs/testing.md rule 9). While `scripts/draw.mjs` has sha256 `589386549f3106b9f61d8e7a64dde09a2bad5c02f36ac6133362e7785da675da`, the eight studio types (`canvas`, `title-block`, `frame`, `card`, `note`, `pill`, `arrow`, `dot`) hash to `61e51a8cccfcf0ce1556bca062f4811ca8cdc5a930707d916bd73ed9c1353253`, and the theme and the app's renderer are unchanged, any of the 73 Reveal flows drawn here in the studio look needs no look: its data and the app's own lint hold it.
 
 ## Transforming one by data alone
 
@@ -83,9 +83,21 @@ PHOTOCRAFT_CLI=<photocraft-cli.exe> node designs/infographic-layer/scripts/art.m
 
 The CLI is checked against the release `data/layer.json` names (0.23.1, 45066c482). On this machine it is the portable one at `C:\Users\Sidney Jones\AppData\Local\Temp\sfx-photocraft-0.23.1\photocraft-cli.exe`.
 
-The four pieces are `deep-field`, `seal-ring`, `ledger-paper` and `ink-portrait`: 404,718 bytes in all, each made again byte for byte by `--check`. A page carries the URLs it uses, and the browser loads each digest once.
+There are five pieces, 820,772 bytes in all, each made again byte for byte by `--check`:
 
-While they were made, the machine had about 500 MB free, and PhotoCraft refused every pixel filter (blur, noise, clouds, fibers, diffuse) for want of working memory. So the four are built from shapes, gradients with opacity stops and glows. Grain, fibers and rougher ink are more steps in their recipes once it has the memory; a recipe changed makes a new digest. The seal's ink is roughened as it is drawn, by the declared `ink` effect.
+| Piece | Bytes | What PhotoCraft does in it |
+|---|---|---|
+| `deep-field` | 335,781 | a seeded cloud nebula under soft glows and a vignette |
+| `ledger-paper` | 188,220 | cream paper mottled by a seeded cloud, ruled lines, a red margin and warm edges |
+| `seal-ring` | 161,964 | rings and seal teeth, their ink diffused and speckled so they look stamped |
+| `film-grain` | 92,505 | a seamless tile of fine grain |
+| `ink-portrait` | 42,302 | a wash bust with diffused edges and grain |
+
+A page carries the URLs it uses, and the browser loads each digest once.
+
+**Grain is a tile, not a megabyte.** Grain baked into a backdrop made it 1.2 to 1.4 MB, because noise doesn't compress. So the grain is one small tile. A look that wants texture declares it as a pattern paint (`grain`), and the canvas lays it over its backdrop only when the look has one (a part's `when: "@grain"`). `night` and `ledger` have one; `studio` has none, so it still draws exactly as the studio does.
+
+**PhotoCraft sizes its working memory to what is free.** On this machine that swings with other applications. With about 500 MB free it refused every pixel filter; with about 1.2 GB free, every one ran. Its GPU and CPU paths made the same bytes. A refusal says to "wait for other jobs", so `art.mjs` waits and runs the recipe again from the start. How many times and how far apart are data (`data/layer.json` photocraft retries and wait). A recipe refused every time is reported in PhotoCraft's own words.
 
 ## Both views, one infographic
 
@@ -97,7 +109,12 @@ Spatial is the same infographic stood up as a scene of the scene layer (`scripts
 
 It plays the same time: the same traces, steps, dots, captions, lights and camera direction.
 
-**One gap, drawn on the page.** The scene layer reads only its own artwork catalog, so this layer's PhotoCraft backdrop and the seal stay in Flat. The profile already says where they stand: the backdrop on a far scenery panel, and the seal on a small panel by its thing that fades in as each flow arrives there. The Spatial page names what stays in Flat. Closing it is one change in the scene layer, made in its own session: read the artwork catalogs its `data/layer.json` lists, as this layer does.
+**The artwork stands in both views.**
+- **The catalogs.** The scene layer reads the artwork catalogs its own `data/layer.json` lists: its own and this layer's, each held to the contract its `$schema` names, each asset's PNG beside its catalog.
+- **The backdrop.** The night field and the ledger page stand on a scenery panel far behind the floor, as wide as the profile says, their height from the art's own proportions.
+- **The seal.** It stands on a `token`, a scene-layer object added as data only: a square of artwork on a slender post. The token stands in front of the Host and fades in as each flow arrives there, so the seal lands with the send, as in Flat.
+
+Where each stands is data (`data/layer.json` spatial art). Art the scene layer cannot show is left out and named on the Spatial page, so a missing catalog is drawn, never hidden.
 
 ## Building an infographic
 
@@ -136,11 +153,14 @@ It has the Learning Studio figure's parts:
 - the drawing, which stands at rest without a script, its off-trace parts dimmed;
 - the stop control and the text version, in the studio's words.
 
+The figure fills the window below the page's header, and the drawing fills the room the rest leaves. So the step, the caption (on a solid backing) and the controls over the drawing are always on screen, on a desktop and on a phone, and Expand gives the drawing the whole window.
+
 Over the drawing, from left to right, are the camera controls (Zoom out, Zoom in, Fit, Expand: the Spatial set less its 3D views), then Previous, Play, Next, Speed, Follow (when the camera follows), Captions and Restart. The keys are Space, [ and ], + and −, and 0. You can drag to pan and wheel or pinch to zoom. Picking a card plays its action. The camera frames in the drawing's own shape and keeps to the canvas. Moving it by hand takes over from the direction, and Follow gives it back.
 
 ## What it costs
 
 - **Each infographic:** 556 to 1,293 bytes of JSON. Its page is 92 to 118 KB: the SVG at rest is 39 to 51 KB, the data the runtime plays is 11 to 23 KB, and the rest is the app's icon sprite and chrome.
+- **Its art:** `jdbc-distributed-effects` loads 590 KB (night field, grain, seal) and `who-depends-on-settlement` 323 KB (ledger page, grain, portrait), each digest once, cached for good. The studio look loads none.
 - **Building:** one layout of the diagram, under 70 ms to check and under 10 ms to build.
 - **The runtime:** about 23.5 KB, on the scene layer's 22.4 KB clock.
 - **The estate:** no reads and no runs, for any view.
@@ -148,10 +168,8 @@ Over the drawing, from left to right, are the camera controls (Zoom out, Zoom in
 ## Next
 
 1. **The owner tries the four pages and their Spatial views.** Nothing more is built until the owner confirms (AGENTS.md rule 7). Once confirmed, every other Reveal flow is a few lines of data under these contracts.
-2. **The scene layer reads this layer's artwork catalog,** in that layer's own session, so the backdrop and the seal stand in Spatial too.
-3. **The recipes take grain, fibers and rougher ink** once PhotoCraft has the memory to filter.
-4. **The consumer's agent loop gets the same tools:** `problems()` is already the check a model's infographic would be held to. Its loop is built after the owner confirms the pages, with its live verification plan first (docs/sdlc.md).
-5. **Promotion:**
+2. **The consumer's agent loop gets the same tools:** `problems()` is already the check a model's infographic would be held to. Its loop is built after the owner confirms the pages, with its live verification plan first (docs/sdlc.md).
+3. **Promotion:**
    - the studio's renderer becomes this one, its drawing code replaced by the types;
    - the Learning Studio's Reveal flow pages draw infographics;
    - `play.js` and `draw.mjs` move to the app, under its hooks contract.

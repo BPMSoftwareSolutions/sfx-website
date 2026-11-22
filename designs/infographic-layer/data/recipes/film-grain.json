@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "film-grain",
+  "description": "A seamless tile of fine monochrome grain, half transparent, repeated over a canvas to give a look its texture at any size.",
+  "document": {
+    "width": 256,
+    "height": 256,
+    "background": "transparent"
+  },
+  "ops": [
+    [
+      "layer.new.layer",
+      {
+        "name": "grain"
+      }
+    ],
+    [
+      "edit.fill",
+      {
+        "contents": "color",
+        "color": "#808080"
+      }
+    ],
+    [
+      "filter.noise.addNoise",
+      {
+        "amount": 48,
+        "seed": 29,
+        "monochromatic": true,
+        "distribution": "gaussian"
+      }
+    ],
+    [
+      "layer.setProps",
+      {
+        "opacity": 0.5
+      }
+    ]
+  ]
+}

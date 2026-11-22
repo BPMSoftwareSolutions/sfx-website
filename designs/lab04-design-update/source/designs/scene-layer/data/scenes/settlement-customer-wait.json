@@ -92,6 +92,11 @@
         -4.8
       ],
       "ground": true,
+      "artwork": {
+        "outside": {
+          "asset": "shop-dusk-street"
+        }
+      },
       "faces": {
         "sign": {
           "ground": "dark",
@@ -893,4 +898,3 @@
     ]
   }
 }
-

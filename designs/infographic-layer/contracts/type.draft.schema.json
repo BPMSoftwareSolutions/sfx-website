@@ -297,8 +297,9 @@
           "description": "The rig joint that carries it."
         },
         "when": {
-          "$ref": "#/$defs/name",
-          "description": "Drawn only when the thing has something on this face (words, a glyph or bound artwork)."
+          "type": "string",
+          "pattern": "^@?[a-z][a-z0-9-]{0,47}$",
+          "description": "Drawn only when the thing has something on this face (words, a glyph or bound artwork), or, as @<paint>, when its look declares that paint (a texture one look has and another has not)."
         },
         "mark": {
           "enum": [

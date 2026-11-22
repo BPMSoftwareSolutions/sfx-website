@@ -22,7 +22,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { layoutDiagram, describe, lintDiagram } from '../../../src/lib/learning-diagram.js';
 import { references } from '../../scene-layer/scripts/layer.mjs';
-import { dimOf, tokenAt, routeLength, drawSvg, wordsOn, hasFace } from './draw.mjs';
+import { dimOf, tokenAt, routeLength, drawSvg, wordsOn, drawn as partDrawn } from './draw.mjs';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '..', '..');
@@ -436,7 +436,7 @@ function typeProblems(type) {
   };
   for (const p of type.parts) {
     const id = p.id ?? '?';
-    if (p.when && !faces.has(p.when)) out.push(`${name} part ${id}: ${p.when} is no face of it`);
+    if (p.when && !p.when.startsWith('@') && !faces.has(p.when)) out.push(`${name} part ${id}: ${p.when} is no face of it`);
     if (p.text) needs(p.text.face, 'words', id);
     if (p.row) { needs(p.row.glyph?.face, 'glyph', id); needs(p.row.words.face, 'words', id); if (p.row.detail) needs(p.row.detail.face, 'words', id); }
     if (p.glyph) needs(p.glyph.face, 'glyph', id);
@@ -486,7 +486,7 @@ export function problems(L, id) {
     const type = L.types[t.object];
     if (type.kind !== 'mark') out.push(`${file} thing ${t.id}: ${t.object} is a ${type.kind}, not a mark`);
     if (!t.box) out.push(`${file} thing ${t.id}: it stands nowhere (no box)`);
-    const drawn = type.parts.filter((/** @type {any} */ p) => !p.when || hasFace(t, p.when));
+    const drawn = type.parts.filter((/** @type {any} */ p) => partDrawn(p, t, X.look));
     for (const p of drawn) if (p.in && !t.boxes?.[p.in]) out.push(`${file} thing ${t.id}: its type draws in its ${p.in} box, which it has not`);
     for (const p of drawn) for (const ref of [p.line?.from, p.line?.to, p.circle?.at, p.ellipse?.at, p.text?.at, p.glyph?.at].filter((v) => typeof v === 'string')) {
       if (!t.points?.[ref.slice(1)]) out.push(`${file} thing ${t.id}: its type reaches its point ${ref.slice(1)}, which it has not`);

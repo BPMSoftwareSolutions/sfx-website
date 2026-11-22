@@ -71,6 +71,13 @@
       },
       "description": "Where the object types every scene draws from are, in order; a type declared twice is a finding."
     },
+    "artwork": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/._-]*\\.json$" },
+      "description": "The artwork catalogs scenes bind from, from the repository's root: the layer's own, then any other layer's (the infographic layer's, so its PhotoCraft art stands in an infographic's Spatial view), each held to the contract its $schema names, each asset's PNG in the artwork folder beside its catalog and each asset named once across them all. Absent: the layer's own alone."
+    },
     "controls": {
       "type": "object",
       "additionalProperties": false,

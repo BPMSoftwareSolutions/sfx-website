@@ -82,6 +82,13 @@ A `fade` track declares the thing, face, start, duration, endpoint opacities and
 
 The five PhotoCraft exports total 97,060 bytes in the shared catalog. Each scene adds one short binding per placement and one URL per referenced identity. The browser requests one PNG per unique digest, and the preview requires zero estate reads or runs.
 
+**The catalogs scenes bind from** are the ones `data/layer.json` lists in `artwork`: this layer's and the infographic layer's (`designs/infographic-layer/data/artwork.json`).
+- Each catalog is held to the contract its `$schema` names. The infographic layer's also keeps the recipe each asset is made from.
+- Each asset's PNG sits in the artwork folder beside its catalog, and an asset is named once across them all.
+- So art made for an infographic stands in its Spatial view by its id, served and checked by digest like this layer's own.
+
+The `token` object (`data/objects/token.json`) is a square of artwork on a slender post. It stands such a mark, the seal an infographic presses onto its Host, in front of what it marks.
+
 ## Binding sound effects
 
 Give a scene an `effects` array to bind retained clips to an object's rig action or to a link arrival. A `cycle` stretches one clip to one cycle of the action, so alternating footsteps keep time with a rig. A `loop` plays continuously while the action is active. A `hit` plays once at the start of each action cycle. A link cue plays at the receiver when the flow arrives. The selected path determines which cues run.

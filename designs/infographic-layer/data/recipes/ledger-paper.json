@@ -1,90 +1,1154 @@
-{"$schema":"../../contracts/recipe.draft.schema.json","id":"ledger-paper","description":"Light ledger paper: soft mottling, pale blue ruled lines every 46px, a red margin line and a warm edge vignette (PhotoCraft filters unavailable here, so no fibers or grain).","document":{"width":1600,"height":1150,"background":"#f2ead8"},"ops":[["shape.create",{"kind":"ellipse","rect":[100,80,700,500],"fill":{"gradient":{"stops":[[0,"#e0d2b2"],
-[1,"#e0d2b2"]],"opacityStops":[[0,0.35],
-[1,0]],"style":"radial","scale":100}},"name":"mottle"}],
-["shape.create",{"kind":"ellipse","rect":[900,500,800,600],"fill":{"gradient":{"stops":[[0,"#e8dcc4"],
-[1,"#e8dcc4"]],"opacityStops":[[0,0.4],
-[1,0]],"style":"radial","scale":100}},"name":"mottle"}],
-["shape.create",{"kind":"ellipse","rect":[300,700,600,450],"fill":{"gradient":{"stops":[[0,"#e6d9bc"],
-[1,"#e6d9bc"]],"opacityStops":[[0,0.3],
-[1,0]],"style":"radial","scale":100}},"name":"mottle"}],
-["shape.create",{"kind":"ellipse","rect":[1000,-100,600,500],"fill":{"gradient":{"stops":[[0,"#e2d4b4"],
-[1,"#e2d4b4"]],"opacityStops":[[0,0.3],
-[1,0]],"style":"radial","scale":100}},"name":"mottle"}],
-["shape.create",{"kind":"rect","rect":[0,92,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 92"}],
-["shape.create",{"kind":"rect","rect":[0,138,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 138"}],
-["shape.create",{"kind":"rect","rect":[0,184,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 184"}],
-["shape.create",{"kind":"rect","rect":[0,230,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 230"}],
-["shape.create",{"kind":"rect","rect":[0,276,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 276"}],
-["shape.create",{"kind":"rect","rect":[0,322,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 322"}],
-["shape.create",{"kind":"rect","rect":[0,368,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 368"}],
-["shape.create",{"kind":"rect","rect":[0,414,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 414"}],
-["shape.create",{"kind":"rect","rect":[0,460,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 460"}],
-["shape.create",{"kind":"rect","rect":[0,506,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 506"}],
-["shape.create",{"kind":"rect","rect":[0,552,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 552"}],
-["shape.create",{"kind":"rect","rect":[0,598,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 598"}],
-["shape.create",{"kind":"rect","rect":[0,644,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 644"}],
-["shape.create",{"kind":"rect","rect":[0,690,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 690"}],
-["shape.create",{"kind":"rect","rect":[0,736,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 736"}],
-["shape.create",{"kind":"rect","rect":[0,782,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 782"}],
-["shape.create",{"kind":"rect","rect":[0,828,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 828"}],
-["shape.create",{"kind":"rect","rect":[0,874,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 874"}],
-["shape.create",{"kind":"rect","rect":[0,920,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 920"}],
-["shape.create",{"kind":"rect","rect":[0,966,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 966"}],
-["shape.create",{"kind":"rect","rect":[0,1012,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 1012"}],
-["shape.create",{"kind":"rect","rect":[0,1058,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 1058"}],
-["shape.create",{"kind":"rect","rect":[0,1104,1600,1.5],"fill":{"gradient":{"stops":[[0,"#9fb6d8"],
-[1,"#9fb6d8"]],"opacityStops":[[0,0.35],
-[1,0.35]],"style":"linear"}},"name":"rule 1104"}],
-["shape.create",{"kind":"rect","rect":[117,0,2,1150],"fill":{"gradient":{"stops":[[0,"#d98c8c"],
-[1,"#d98c8c"]],"opacityStops":[[0,0.5],
-[1,0.5]],"style":"linear"}},"name":"margin"}],
-["shape.create",{"kind":"ellipse","rect":[-500,-400,2600,1950],"fill":{"gradient":{"stops":[[0,"#cdb98f"],
-[1,"#cdb98f"]],"opacityStops":[[0,0],
-[0.55,0],
-[1,1]],"style":"radial","scale":100}},"name":"vignette"}],
-["layer.setProps",{"opacity":0.45}],
-["layer.rasterize.shape",{}]]}
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "ledger-paper",
+  "description": "A ledger page: cream paper mottled by a seeded cloud, pale blue rules every 46px, a red margin line and warm edges.",
+  "document": {
+    "width": 1600,
+    "height": 1150,
+    "background": "#f2ead8"
+  },
+  "ops": [
+    [
+      "layer.new.layer",
+      {
+        "name": "mottle"
+      }
+    ],
+    [
+      "filter.render.clouds",
+      {
+        "seed": 9,
+        "foreground": "#e3d5b6",
+        "background": "#f2ead8"
+      }
+    ],
+    [
+      "layer.setProps",
+      {
+        "blend": "Multiply",
+        "opacity": 0.35
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          100,
+          80,
+          700,
+          500
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#e0d2b2"
+              ],
+              [
+                1,
+                "#e0d2b2"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "style": "radial",
+            "scale": 100
+          }
+        },
+        "name": "mottle"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          900,
+          500,
+          800,
+          600
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#e8dcc4"
+              ],
+              [
+                1,
+                "#e8dcc4"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.4
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "style": "radial",
+            "scale": 100
+          }
+        },
+        "name": "mottle"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          300,
+          700,
+          600,
+          450
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#e6d9bc"
+              ],
+              [
+                1,
+                "#e6d9bc"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.3
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "style": "radial",
+            "scale": 100
+          }
+        },
+        "name": "mottle"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          1000,
+          -100,
+          600,
+          500
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#e2d4b4"
+              ],
+              [
+                1,
+                "#e2d4b4"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.3
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "style": "radial",
+            "scale": 100
+          }
+        },
+        "name": "mottle"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          92,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 92"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          138,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 138"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          184,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 184"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          230,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 230"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          276,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 276"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          322,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 322"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          368,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 368"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          414,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 414"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          460,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 460"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          506,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 506"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          552,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 552"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          598,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 598"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          644,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 644"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          690,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 690"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          736,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 736"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          782,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 782"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          828,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 828"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          874,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 874"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          920,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 920"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          966,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 966"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          1012,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 1012"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          1058,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 1058"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          0,
+          1104,
+          1600,
+          1.5
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#9fb6d8"
+              ],
+              [
+                1,
+                "#9fb6d8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.35
+              ],
+              [
+                1,
+                0.35
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "rule 1104"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "rect",
+        "rect": [
+          117,
+          0,
+          2,
+          1150
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#d98c8c"
+              ],
+              [
+                1,
+                "#d98c8c"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.5
+              ],
+              [
+                1,
+                0.5
+              ]
+            ],
+            "style": "linear"
+          }
+        },
+        "name": "margin"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          -500,
+          -400,
+          2600,
+          1950
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#cdb98f"
+              ],
+              [
+                1,
+                "#cdb98f"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0
+              ],
+              [
+                0.55,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "style": "radial",
+            "scale": 100
+          }
+        },
+        "name": "vignette"
+      }
+    ],
+    [
+      "layer.setProps",
+      {
+        "opacity": 0.45
+      }
+    ],
+    [
+      "layer.rasterize.shape",
+      {}
+    ]
+  ]
+}
