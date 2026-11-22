@@ -21,6 +21,16 @@
       "description": "Amber dispatch panel that marks the urgent shipment route.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)"
     },
+    "shop-dusk-street": {
+      "sha256": "d9792ee1c1a49d8f136b4d78ae116e13ae7111e7049a87ba2d1836e8e956d18f",
+      "description": "A quiet retail street at closing time, with warm shop windows, brick facades and evening light reflected on the pavement.",
+      "producer": "OpenArt · Nano Banana 2 · original-resolution PNG export"
+    },
+    "ops-server-aisle": {
+      "sha256": "0271d6c7f93f3dfa496e6e82e03f6ee99d947f2accd493777cce4436d32dd1a8",
+      "description": "An empty server aisle with graphite cabinets, cable trays and restrained cool lighting; environmental context, not incident evidence.",
+      "producer": "OpenArt · Nano Banana 2 · original-resolution PNG export"
+    },
     "foothills-at-dusk": {
       "sha256": "6c0d772496731b0cc2fe954b47d6727a3ef9398f0a77c413d401b9cb442247df",
       "description": "A roadside horizon with a warm dusk sky and overlapping foothills, painted as a distant backdrop.",

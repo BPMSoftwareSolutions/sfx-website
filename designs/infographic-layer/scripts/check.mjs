@@ -12,7 +12,8 @@
  *   - the pages hold no inline style and no inline script (the app's CSP is style-src and script-src 'self');
  *   - the runtime (scripts/play.js) uses exactly the hooks data/hooks.json declares, read from its own text the way the app reads its scripts'
  *     (test/helpers/markup.js scriptHooks), and every selector it declares is found in the pages the layer builds;
- *   - every class the stylesheet styles is drawn by a page or toggled by the runtime, and every class a page draws is styled.
+ *   - every class the stylesheet styles is drawn by a page or toggled by the runtime, and every class a page draws is styled (the Spatial view's
+ *     figure by the scene layer's stylesheet, which the page loads for it).
  *
  *   node designs/infographic-layer/scripts/check.mjs
  */
@@ -48,7 +49,7 @@ for (const id of Object.keys(L.infographics)) {
   const X = expand(L, id), time = timeOf(L, X), { flatOnly, ...scene } = sceneOf(L, X, time, S.catalog, S.artwork);
   S.scenes[scene.id] = scene;
   const spatial = scenes.problems(S, scene.id).map((/** @type {string} */ f) => `Spatial: ${f}`);
-  report(id, spatial, `${X.things.length} things, ${X.links.length} links, ${X.flows.length} traces over ${time.scene.time.seconds.toFixed(1)} s, ${time.scene.tracks.length} tracks, ${p.checked} references and moments; Spatial: ${scene.things.length} things as a scene, the scene layer's checks hold${flatOnly.length ? `; flat only until the scene layer reads this layer's artwork: ${flatOnly.join(', ')}` : ''}`);
+  report(id, spatial, `${X.things.length} things, ${X.links.length} links, ${X.flows.length} traces over ${time.scene.time.seconds.toFixed(1)} s, ${time.scene.tracks.length} tracks, ${p.checked} references and moments; Spatial: ${scene.things.length} things as a scene, the scene layer's checks hold${flatOnly.length ? `; flat only, as no catalog the scene layer reads lists it: ${flatOnly.join(', ')}` : ''}`);
   pages.push(pageOf(L, id), stillOf(L, id));
 }
 const others = [reviewOf(L), refusedOf(L, Object.keys(L.infographics)[0], ['a finding'])];
@@ -115,10 +116,11 @@ for (const selector of declared.selectors) {
 }
 report('hooks', hookFindings, `${hooks.selectors.length} selectors, ${hooks.setAttributes.length} attributes set, ${hooks.customProperties.length} custom property, each used and found`);
 
-// The stylesheet: every class it styles is drawn or toggled, and every class drawn is styled by it or the app's own stylesheets.
+// The stylesheet: every class it styles is drawn or toggled, and every class drawn is styled by it, the app's own stylesheets, or (the Spatial view's
+// figure, which the page loads it for) the scene layer's.
 const cssClasses = (/** @type {string} */ css) => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '').matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]));
 const ownCss = cssClasses(read(path.join(DESIGN, 'styles/infographic.css')));
-const app = new Set(['public/css/site.css', 'public/css/workbench.css'].flatMap((f) => [...cssClasses(read(path.join(ROOT, f)))]));
+const app = new Set(['public/css/site.css', 'public/css/workbench.css', 'designs/scene-layer/styles/scene.css'].flatMap((f) => [...cssClasses(read(path.join(ROOT, f)))]));
 const drawn = new Set([...pages, ...others].flatMap((text) => [...renderedClasses(text)]));
 const toggled = new Set(hooks.toggledClasses.map((/** @type {any} */ t) => t.class));
 const styleFindings = [];

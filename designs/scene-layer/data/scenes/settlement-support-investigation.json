@@ -23,7 +23,8 @@
   "browser",
   "record",
   "sre-laptop-desk",
-  "reliability-engineer"
+  "reliability-engineer",
+  "observation-wall"
  ],
  "views": [
   {
@@ -131,18 +132,18 @@
   },
   {
    "id": "investigation-wall",
-   "object": "industrial-wall-bay",
+   "object": "observation-wall",
    "at": [
     -0.95,
     -0.07,
     -5.72
    ],
    "ground": true,
-   "scale": [
-    1.18,
-    0.58,
-    1
-   ],
+   "artwork": {
+    "view": {
+     "asset": "ops-server-aisle"
+    }
+   },
    "faces": {
     "identity": {
      "ground": {
@@ -997,6 +998,7 @@
  "tracks": [
   {
    "shot": [
+    "investigation-wall",
     "support-case",
     "ren",
     "jvm",
@@ -3305,6 +3307,7 @@
  "camera": {
   "view": "stage",
   "frame": [
+   "investigation-wall",
    "support-case",
    "ren",
    "jvm",

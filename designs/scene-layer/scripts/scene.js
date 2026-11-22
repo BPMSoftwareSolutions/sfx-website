@@ -534,16 +534,20 @@ const rows = $$('[data-sl-series]').map((e) => ({ el: e, series: SC.series.find(
 const panels = new Map($$('[data-sl-choice]').map((e) => [e.getAttribute('data-sl-choice'), e]));
 let scene = null, playing = false, last = 0, raf = 0, waiting = null, rate = LY.time.speeds[0];
 const answered = new Set();
+/* The options the page gave (the address's choose=, or an sl-show's choose) stand until the page changes them: starting over (Restart, or the time
+ * looping) clears only what the person answered at a stop. */
+const given = {};
+const startOver = () => { answered.clear(); scene.reset(); for (const [c, o] of Object.entries(given)) { scene.choose(c, o); answered.add(c); } };
 /* The voices. Each spoken line's clip (the page's data: voice.clips, by the line's place among the scene's tracks) is heard while the time says the line
  * is being said: from where the scene is in it, at the speed the scene plays, paused with the scene and while the page is hidden, put back in step when
  * it drifts further than the layer allows, and dropped when another line begins or none is said, so never two at once. A browser that plays nothing
  * before a person has touched the page plays from their first touch. Voice and Captions are the viewer's choice, kept in this browser; without it the
- * layer's stand, and a scene whose lines are not spoken yet keeps its captions. */
+ * layer's stand. Captions can be put away whether the lines are spoken yet or not. */
 const KEPT = 'sfx.scene-layer.';
 const chosen = (name, fallback) => { try { const v = window.localStorage.getItem(KEPT + name); return v === null ? fallback : v === 'on'; } catch (e) { return fallback; } };
 const keep = (name, on) => { try { window.localStorage.setItem(KEPT + name, on ? 'on' : 'off'); } catch (e) { /* kept for this visit only */ } };
 const spoken = Object.keys(VO.clips).length > 0;
-let voiceOn = spoken && chosen('voice', VO.shown), captionsOn = !spoken || chosen('captions', VO.captions), audio = null, heard = null, blocked = false;
+let voiceOn = spoken && chosen('voice', VO.shown), captionsOn = chosen('captions', VO.captions), audio = null, heard = null, blocked = false;
 let effectsOn = chosen('effects', FX.shown);
 const mixer = effectsMixer(FX);
 const drop = () => { if (audio) audio.pause(); audio = null; heard = null; };
@@ -642,8 +646,12 @@ const loop = (now) => {
 		// A choice is put at the moment before its options start: what the scene shows then is what led to it, none of an option's own.
 		if (stop) { scene.at(Math.max(0, stop.at - 1e-3)); ask(stop); }
 		else {
-			if (p >= scene.path.seconds) { if (TIME.loop) { p = 0; answered.clear(); scene.reset(); } else { p = scene.path.seconds; setPlaying(false); } }
+			let ended = false;
+			if (p >= scene.path.seconds) { if (TIME.loop) { p = 0; startOver(); } else { p = scene.path.seconds; setPlaying(false); ended = true; } }
 			scene.at(p);
+			// A scene that does not loop itself tells the page it reached its end (sl-end), once this frame is done, so a page showing it beside another
+			// view of it can play on as that view does.
+			if (ended) window.queueMicrotask(() => figure.dispatchEvent(new CustomEvent('sl-end')));
 		}
 	}
 	if (scene.following) scene.settled = scene.aim(false) && !playing; else scene.settled = true;
@@ -688,7 +696,7 @@ const restartBtn = $('[data-sl-time="restart"]'), nextBtn = $('[data-sl-time="ne
 const showSpeed = () => { const word = speedBtn && $('[data-sl-word]', speedBtn); if (word) word.textContent = fill(W.speed, { speed: rate }); };
 if (speedBtn) speedBtn.addEventListener('click', () => { const list = LY.time.speeds; rate = list[(list.indexOf(rate) + 1) % list.length]; showSpeed(); });
 if (playBtn) playBtn.addEventListener('click', () => { if (waiting) return; if (!playing && effectsOn) mixer.unlock(); setPlaying(!playing); });
-if (restartBtn) restartBtn.addEventListener('click', () => { for (const panel of panels.values()) panel.hidden = true; waiting = null; answered.clear(); scene.reset(); scene.following = true; press(); setPlaying(true); });
+if (restartBtn) restartBtn.addEventListener('click', () => { for (const panel of panels.values()) panel.hidden = true; waiting = null; startOver(); scene.following = true; press(); setPlaying(true); });
 if (nextBtn) nextBtn.addEventListener('click', () => { const c = scene.path.chapters.find((x) => x.start > scene.p + 1e-3); if (c) jump(c.start); });
 if (previousBtn) previousBtn.addEventListener('click', () => { const back = scene.path.chapters.filter((x) => x.start < scene.p - LY.time.backWithin); jump(back.length ? back[back.length - 1].start : 0); });
 /* Voice and Captions: each turns on and off, and the viewer's choice is kept. */
@@ -713,16 +721,38 @@ scene.arrowsShown = chosen('arrows', LY.arrows.shown);
 const showArrows = () => { if (arrowsBtn) setLabel(arrowsBtn, scene.arrowsShown); };
 if (arrowsBtn) arrowsBtn.addEventListener('click', () => { scene.arrowsShown = !scene.arrowsShown; keep('arrows', scene.arrowsShown); showArrows(); scene.request(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (audio) audio.pause(); soundFrame(); } else wake(); });
+/* A scene the page has put out of sight (an infographic showing its Flat view) takes no keys: they are the view in sight's. */
+const inSight = () => figure.getClientRects().length > 0;
 document.addEventListener('keydown', (e) => {
+	if (!inSight()) return;
 	if (e.key === 'Escape') { if (card && !card.hidden) pickThing(null); else if (figure.classList.contains('is-expanded')) $('[data-sl-tool="expand"]').click(); return; }
 	if ((e.key === ' ' || e.key === 'k') && free(e.target) && !e.altKey && !e.ctrlKey && !e.metaKey && !waiting) { e.preventDefault(); setPlaying(!playing); }
 });
 if (reduced.addEventListener) reduced.addEventListener('change', () => { if (calm()) setPlaying(false); });
 
+/* A page that shows this scene beside another view of it (an infographic's Flat and Spatial) shows it with the options its choices take, the moment it
+ * stands at, whether it plays and whether captions show (an sl-show event on the figure: detail { choose: { <choice>: <option> }, at: seconds, play,
+ * captions }), and hides it again (sl-hide), which pauses it and answers in the event's detail, when the page gives one, the moment it stood at, whether
+ * it was playing and whether captions showed, so the two views keep one trace, one time and one captions choice; a scene that does not loop itself says
+ * when it ends (sl-end, above). */
+figure.addEventListener('sl-show', (e) => {
+	const d = /** @type {any} */ (e).detail || {};
+	if (typeof d.captions === 'boolean') { captionsOn = d.captions; showVoice(); show(); }
+	for (const [c, o] of Object.entries(d.choose || {})) if (TIME.choices.some((x) => x.id === c && x.options.some((y) => y.id === o))) { scene.choose(c, o); answered.add(c); given[c] = o; }
+	for (const s of scene.path.stops) if (s.at <= (d.at || 0) + 1e-6) answered.add(s.choice.id);
+	if (typeof d.at === 'number') jump(clamp(d.at, 0, scene.path.seconds));
+	setPlaying(Boolean(d.play) && !calm());
+});
+figure.addEventListener('sl-hide', (e) => {
+	const d = /** @type {any} */ (e).detail;
+	if (d && typeof d === 'object') { d.at = scene.p; d.playing = playing; d.captions = captionsOn; }
+	setPlaying(false);
+});
+
 /* Where the page opens: the choices asked for in the address, then a moment asked for, paused; else the scene's start, playing when the scene says so
  * and motion is welcome. */
 const asked = new URLSearchParams(window.location.search);
-for (const pair of (asked.get('choose') || '').split(',').filter(Boolean)) { const [c, o] = pair.split(':'); if (TIME.choices.some((x) => x.id === c && x.options.some((y) => y.id === o))) { scene.choose(c, o); answered.add(c); } }
+for (const pair of (asked.get('choose') || '').split(',').filter(Boolean)) { const [c, o] = pair.split(':'); if (TIME.choices.some((x) => x.id === c && x.options.some((y) => y.id === o))) { scene.choose(c, o); answered.add(c); given[c] = o; } }
 const opening = asked.has('t') ? clamp(Number(asked.get('t')) || 0, 0, scene.path.seconds) : 0;
 for (const s of scene.path.stops) if (s.at <= opening + 1e-6) answered.add(s.choice.id);
 scene.at(opening);

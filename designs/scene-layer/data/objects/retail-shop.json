@@ -198,7 +198,10 @@
           ] }
         }
       },
-      "faces": [{ "id": "sign", "at": [0.64, 1.824, 0.239], "size": [0.82, 0.35], "joint": "hours-sign" }]
+      "faces": [
+        { "id": "outside", "at": [0, 1.815, -0.02], "size": [3.38, 1.8865116279069767] },
+        { "id": "sign", "at": [0.64, 1.824, 0.239], "size": [0.82, 0.35], "joint": "hours-sign" }
+      ]
     },
     "retail-clock": {
       "label": "Shop clock",

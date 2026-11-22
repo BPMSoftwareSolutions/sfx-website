@@ -47,6 +47,36 @@ const sceneEntry = (/** @type {any} */ s) => `    <li><a href="${sceneUrl(s.id)}
 
 /** The page of a scene that holds every check. @param {import('./layer.mjs').Layer} L @param {string} id */
 export function pageOf(L, id) {
+  const W = L.layer.words, scene = L.scenes[id], { figure, data, scripts } = figureOf(L, id);
+  const trail = L.collections.filter((/** @type {any} */ c) => c.scenes.includes(id)).map((/** @type {any} */ c) => {
+    const next = L.scenes[c.scenes[c.scenes.indexOf(id) + 1]];
+    return `<nav aria-label="${esc(c.label)}"><ul class="sl-scenes">
+    <li><a href="${collectionUrl(c.id)}">${esc(c.label)}</a></li>
+    ${next ? sceneEntry(next) : ''}
+  </ul></nav>`;
+  }).join('\n');
+  return `${head(scene.title)}
+<body class="sl-page">
+${str(iconSprite())}
+<main class="sl-main">
+${header(W, scene.title, scene.about)}
+${figure}
+${trail}
+</main>
+${data}
+${scripts.map((src) => `<script src="${src}"></script>`).join('\n')}
+</body>
+</html>
+`;
+}
+
+/**
+ * A scene's figure, for its own page and for any page that shows the scene beside another view of it (an infographic's Spatial view): the figure
+ * (its canvas, labels, controls, chapter, readout, caption, clock, choices and cards), the data its runtime plays, and the scripts that play it, in
+ * order. The page that holds it gives it the app's icon sprite and the layer's stylesheet. @param {import('./layer.mjs').Layer} L @param {string} id
+ * @returns {{ figure: string, data: string, scripts: string[] }}
+ */
+export function figureOf(L, id) {
   const W = L.layer.words, scene = L.scenes[id], V = L.layer.voice;
   // Each line spoken so far (scripts/voice.mjs), by its place among the scene's tracks: where its clip is served, how long it lasts, and how open a
   // mouth saying it is, moment by moment.
@@ -55,9 +85,9 @@ export function pageOf(L, id) {
   /** A camera tool: one the data marks a toggle says whether it is on. @param {any} c */
   const tool = (c) => `<button type="button" class="wb-icon-btn sl-tool" data-sl-tool="${c.id}" aria-label="${esc(c.label)}" title="${esc(c.label)}"${c.toggle ? ' aria-pressed="false"' : ''}>${str(icon(c.glyph, 'wb-i-sm'))}</button>`;
   /** A time control: a toggle carries its words for each state, and one with a pressed glyph (Play) shows it while pressed. On a scene whose lines are
-   * not spoken yet, Voice says so, and neither it nor Captions can be pressed: the captions are all there is to read the lines by. @param {any} c */
+   * not spoken yet, Voice says so and cannot be pressed. Captions always can: they are the viewer's to put away. @param {any} c */
   const timeControl = (c) => {
-    const off = (c.id === 'voice' || c.id === 'captions') && unspoken, label = c.id === 'voice' && off ? W.unspoken : c.label;
+    const off = c.id === 'voice' && unspoken, label = off ? W.unspoken : c.label;
     const states = c.toggle ? ` aria-pressed="false" data-sl-off="${esc(label)}" data-sl-on="${esc(c.pressedLabel ?? label)}"` : '';
     const word = c.shows === 'speed' ? fill(W.speed, { speed: L.layer.time.speeds[0] }) : c.shows === 'label' ? label : '';
     const glyphs = c.pressedGlyph ? `${str(icon(c.glyph, 'wb-i-sm sl-when-off'))}${str(icon(c.pressedGlyph, 'wb-i-sm sl-when-on'))}`
@@ -108,20 +138,8 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
   const data = { scene, types, spatial: L.spatial, voice, artwork, sound, ways: waysOf(L, scene), layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, arrows, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };
   const labeled = scene.things.filter((/** @type {any} */ t) => t.label);
   const says = scene.tracks.some((/** @type {any} */ x) => x.say !== undefined);
-  const timeControls = L.layer.controls.time.filter((/** @type {any} */ c) => !c.needs || (scene[c.needs] ?? []).length > 0);
-  const trail = L.collections.filter((/** @type {any} */ c) => c.scenes.includes(id)).map((/** @type {any} */ c) => {
-    const next = L.scenes[c.scenes[c.scenes.indexOf(id) + 1]];
-    return `<nav aria-label="${esc(c.label)}"><ul class="sl-scenes">
-    <li><a href="${collectionUrl(c.id)}">${esc(c.label)}</a></li>
-    ${next ? sceneEntry(next) : ''}
-  </ul></nav>`;
-  }).join('\n');
-  return `${head(scene.title)}
-<body class="sl-page">
-${str(iconSprite())}
-<main class="sl-main">
-${header(W, scene.title, scene.about)}
-  <figure class="sl-figure" data-sl-figure>
+  const timeControls = L.layer.controls.time.filter((/** @type {any} */ c) => !c.needs || (c.needs === 'lines' ? says : (scene[c.needs] ?? []).length > 0));
+  const figure = `  <figure class="sl-figure" data-sl-figure>
     <div class="sl-host" data-sl-host>
       <canvas class="sl-canvas" data-sl-canvas role="img" aria-label="${esc(W.scene)}"></canvas>
       <div class="sl-labels">
@@ -139,16 +157,12 @@ ${cards}
       </aside>
     </div>
     <figcaption class="sl-hint">${esc(W.hint)}</figcaption>
-  </figure>
-${trail}
-</main>
-<script type="application/json" data-sl-data>${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>
-<script src="/public/js/spatial-engine.js"></script>
-<script src="${BASE}scripts/timeline.js"></script>
-<script src="${BASE}scripts/scene.js"></script>
-</body>
-</html>
-`;
+  </figure>`;
+  return {
+    figure,
+    data: `<script type="application/json" data-sl-data>${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`,
+    scripts: ['/public/js/spatial-engine.js', `${BASE}scripts/timeline.js`, `${BASE}scripts/scene.js`],
+  };
 }
 
 /** The page of a scene that breaks its checks: what was found, and no scene. @param {import('./layer.mjs').Layer} L @param {string} id @param {string[]} found */

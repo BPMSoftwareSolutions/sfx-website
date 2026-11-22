@@ -1,21 +1,24 @@
 // @ts-check
 /**
  * An infographic's Spatial view (designs/infographic-layer): the same infographic stood up as a scene of the scene layer and drawn by the scene layer's
- * own page and runtime, held to the scene layer's own checks, nothing of either layer changed. One infographic, both views, one clock: the scene plays
- * the same time the Flat view plays (scripts/layer.mjs timeOf), its flows, steps, captions, chapters, lights and trace choice, less what only a flat
- * drawing can show (its opening's tweens, which bring 2D parts in). How it stands is data (data/layer.json spatial): each card as the object its
- * diagram's own scene map names (src/content/workbench-learning-scenes, the Learning Studio's Spatial view reads the same), a frame as a plate on the
- * ground, a note as a sign printed with its words, a link label as the link's words; positions are the flat layout's, unit canvas units to a world unit.
- * The scene is built when it is asked for and never written.
+ * own runtime, in the infographic's own figure beside its Flat view, held to the scene layer's own checks. One infographic, both views, one clock: the
+ * scene plays the same time on the same clock values as the Flat view (scripts/layer.mjs timeOf): its flows, steps, captions, chapters, lights and trace
+ * choice, less what only a flat drawing can show (its opening's tweens, which bring 2D parts in). How it stands is data (data/layer.json spatial): each
+ * card as the object its diagram's own scene map names (src/content/workbench-learning-scenes, the Learning Studio's Spatial view reads the same), a
+ * frame as a plate on the ground, a note as a sign printed with its words, a link label as the link's words, the backdrop and a bound face's artwork
+ * where the profile stands them; positions are the flat layout's, unit canvas units to a world unit. The scene is built when it is asked for and never
+ * written.
  *
- *   import { sceneOf, spatialPage } from './spatial.mjs';
- *   sceneOf(L, X, time)          the scene an expanded infographic stands as
- *   await spatialPage(L, id)     { status, html }: the scene layer's page of it, or why the scene layer refuses it
+ *   import { sceneOf, spatialView } from './spatial.mjs';
+ *   sceneOf(L, X, time, catalog, artwork)   the scene an expanded infographic stands as
+ *   spatialView(L, X, time)                  { figure, data, scripts, found, flatOnly }: the scene layer's figure of it, for the infographic's page,
+ *                                            or what the scene layer finds in it
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, BASE, expand, timeOf, fill } from './layer.mjs';
-import { refusedOf } from './pages.mjs';
+import { ROOT } from './layer.mjs';
+import * as scenes from '../../scene-layer/scripts/layer.mjs';
+import { figureOf } from '../../scene-layer/scripts/pages.mjs';
 
 /**
  * The scene an expanded infographic stands as, under the scene layer's contract; catalog is the scene layer's object types (how wide a panel's face
@@ -23,7 +26,7 @@ import { refusedOf } from './pages.mjs';
  * @param {any} L @param {any} X @param {any} time @param {Record<string, any>} catalog @param {Record<string, any>} artwork
  */
 export function sceneOf(L, X, time, catalog, artwork) {
-  const P = L.layer.spatial, unit = P.unit, shift = time.opened;
+  const P = L.layer.spatial, unit = P.unit, shift = 0;
   const map = X.spec && fs.existsSync(path.join(ROOT, P.objects, `${X.spec.id}.json`)) ? JSON.parse(fs.readFileSync(path.join(ROOT, P.objects, `${X.spec.id}.json`), 'utf8')).objects : {};
   const at = (/** @type {number[]} */ b) => [Number(((b[0] + b[2] / 2 - X.W / 2) / unit).toFixed(3)), 0, Number(((b[1] + b[3] / 2 - X.H / 2) / unit).toFixed(3))];
   const roles = new Map(X.things.map((/** @type {any} */ t) => [t.id, t.role]));
@@ -81,7 +84,9 @@ export function sceneOf(L, X, time, catalog, artwork) {
     objects,
     things: things.filter((t) => t.object !== undefined),
     ...(links.length ? { links } : {}),
-    time: { seconds: Number((time.scene.time.seconds - shift).toFixed(4)), loop: time.scene.time.loop, autoplay: time.scene.time.autoplay },
+    // The page plays it: it never starts on its own, and at its end the page plays it on as the Flat view does (from the trace's start, when the
+    // infographic loops), so it does not loop itself (scripts/play.js, on sl-end).
+    time: { seconds: Number((time.scene.time.seconds - shift).toFixed(4)), loop: false, autoplay: false },
     tracks: tracks.filter((x) => !x.flow || x.flow.length),
     ...(time.scene.chapters.length ? { chapters: time.scene.chapters.map((/** @type {any} */ c) => ({ ...c, start: Number(Math.max(0, c.start - shift).toFixed(4)) })) } : {}),
     ...(spans.length && spans[0].options.length > 1 ? { choices: spans } : {}),
@@ -91,17 +96,13 @@ export function sceneOf(L, X, time, catalog, artwork) {
 }
 
 /**
- * The scene layer's own page of an infographic's scene, after the scene layer's own checks; or the page that says why they refuse it. Its header
- * carries the way back to the Flat view.
- * @param {any} L @param {string} id
+ * The scene layer's own figure of an infographic's scene, after the scene layer's own checks, for the infographic's page to hold beside its Flat view;
+ * or, where those checks find something, what they find.
+ * @param {any} L @param {any} X @param {any} time
  */
-export async function spatialPage(L, id) {
-  const scenes = await import('../../scene-layer/scripts/layer.mjs'), pages = await import('../../scene-layer/scripts/pages.mjs');
-  const S = scenes.loadLayer(), X = expand(L, id), { flatOnly, ...scene } = sceneOf(L, X, timeOf(L, X), S.catalog, S.artwork);
+export function spatialView(L, X, time) {
+  const S = scenes.loadLayer(), { flatOnly, ...scene } = sceneOf(L, X, time, S.catalog, S.artwork);
   S.scenes[scene.id] = scene;
   const found = scenes.problems(S, scene.id);
-  if (found.length) return { status: 422, html: refusedOf(L, id, found, L.words.spatialRefused) };
-  const flat = flatOnly.length ? `<p class="sl-hint">${fill(L.words.flatOnly, { art: flatOnly.join(', ') })}</p>` : '';
-  const back = `${flat}<nav class="sl-scenes" aria-label="${L.words.views}"><a href="${BASE}infographics/${encodeURIComponent(id)}">${L.words.spatialBack}</a></nav>`;
-  return { status: 200, html: pages.pageOf(S, scene.id).replace('</main>', `${back}\n</main>`) };
+  return found.length ? { figure: '', data: '', scripts: [], found: [...found], flatOnly } : { ...figureOf(S, scene.id), found: [], flatOnly };
 }

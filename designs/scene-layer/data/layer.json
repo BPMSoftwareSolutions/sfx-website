@@ -106,7 +106,7 @@
         "glyph": "statement",
         "label": "Captions",
         "toggle": true,
-        "needs": "voices"
+        "needs": "lines"
       },
       {
         "id": "arrows",

@@ -3,8 +3,8 @@
  * Serves the infographic layer's design on this machine only (127.0.0.1): the review page, and any infographic's page, built when asked for
  * (scripts/pages.mjs) from its data and what it names where it lives, held to every check first (scripts/layer.mjs). Nothing is written for an
  * infographic: it is its data, and a new one is a new data/infographics/<id>.json, seen on the next request. One that breaks a check is answered with
- * what was found, not drawn. Its Spatial view is the same infographic stood up as a scene of the scene layer (scripts/spatial.mjs), held to the scene
- * layer's own checks and drawn by its own page and runtime, unchanged. It serves as they are: the app's public folder, the layer's runtime and
+ * what was found, not drawn. Its page holds both its views: its Spatial view is the same infographic stood up as a scene of the scene layer
+ * (scripts/spatial.mjs), held to the scene layer's own checks and drawn by the scene layer's own runtime, in the same figure. It serves as they are: the app's public folder, the layer's runtime and
  * stylesheet, the scene layer's clock, runtime and stylesheet (for the Spatial view), and retained artwork and sound only by a digest that checks.
  * Nothing needs a restart: data, the runtime and the stylesheet are read on every request, the contracts again when one changes, and --watch restarts
  * the server when the layer's own code changes. Ctrl+C stops it.
@@ -21,7 +21,6 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DESIGN, ROOT, BASE, ARTWORK_PATH, loadLayer, problems } from './layer.mjs';
 import { pageOf, refusedOf, reviewOf, stillOf, todayOf } from './pages.mjs';
-import { spatialPage } from './spatial.mjs';
 
 /** @type {Record<string, string>} */
 const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.wav': 'audio/wav' };
@@ -73,15 +72,14 @@ async function answer(req, res) {
   const p = decodeURIComponent(url.pathname);
   if (p === '/' || p === BASE.slice(0, -1)) { res.writeHead(302, { location: BASE }); return res.end(); }
   if (p === BASE) return send(res, 200, HTML, reviewOf(loadLayer()));
-  // An infographic's page, its Spatial view, and its drawing at rest (and today's, from the studio's renderer) as images.
-  for (const [prefix, kind] of [[`${BASE}infographics/`, 'page'], [`${BASE}spatial/`, 'spatial'], [`${BASE}stills/`, 'still'], [`${BASE}today/`, 'today']]) {
+  // An infographic's page (both its views), and its drawing at rest (and today's, from the studio's renderer) as images.
+  for (const [prefix, kind] of [[`${BASE}infographics/`, 'page'], [`${BASE}stills/`, 'still'], [`${BASE}today/`, 'today']]) {
     if (!p.startsWith(prefix)) continue;
     const L = loadLayer(), id = p.slice(prefix.length).replace(/\.svg$/, '');
     if (!Object.hasOwn(L.infographics, id)) return send(res, 404, TEXT, `no infographic ${id}`);
     const found = problems(L, id);
     if (kind === 'page') return found.length ? send(res, 422, HTML, refusedOf(L, id, found)) : send(res, 200, HTML, pageOf(L, id, { trace: url.searchParams.get('trace') ?? undefined }));
     if (found.length) return send(res, 422, TEXT, found.join('\n'));
-    if (kind === 'spatial') { const s = await spatialPage(L, id); return send(res, s.status, HTML, s.html); }
     if (kind === 'still') return send(res, 200, TYPES['.svg'], stillOf(L, id));
     const today = todayOf(L, id);
     return today ? send(res, 200, TYPES['.svg'], today) : send(res, 404, TEXT, `${id} reads no diagram`);

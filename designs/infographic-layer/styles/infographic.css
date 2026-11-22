@@ -17,6 +17,11 @@
  * always on screen; the drawing fits its frame and the camera frames in the frame's own shape. */
 .ig-figure{display:flex;flex-direction:column;gap:10px;margin:0;min-width:0;flex:1}
 .ig-figure.is-expanded{position:fixed;inset:0;z-index:50;background:var(--bg);padding:12px;overflow:auto}
+/* The Spatial view: the scene layer's own figure of the same infographic, in the room the Flat drawing takes when it shows. */
+.ig-spatial{display:flex;flex-direction:column;gap:8px;flex:1 1 0;min-height:min(440px,62vh);min-width:0}
+.ig-spatial[hidden]{display:none}
+.ig-spatial .sl-figure{flex:1;min-height:0}
+.ig-spatial .sl-host{min-height:min(420px,58vh)}
 .ig-cap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}
 .ig-tag{padding:2px 8px;border:1px solid var(--line-2);border-radius:999px;color:var(--muted);font-size:12px}
 .ig-title{font-weight:600}
@@ -62,6 +67,7 @@
 @media (max-width:767px){.ig-toolbar{top:6px;right:6px;left:6px;justify-content:flex-end}.ig-step{top:auto;bottom:62px;left:12px}.ig-caption{bottom:8px;font-size:13px}.ig-views{margin-left:0}}
 
 .ig-tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.ig-tools[hidden]{display:none}
 .ig-still{display:inline-flex;align-items:center;gap:7px;font-size:13px;cursor:pointer}
 .ig-still input{width:15px;height:15px;accent-color:var(--accent)}
 .ig-text>summary{color:var(--accent-light);font-size:13px;cursor:pointer}

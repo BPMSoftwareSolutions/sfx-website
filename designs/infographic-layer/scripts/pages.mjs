@@ -20,15 +20,16 @@ import { pathToFileURL } from 'node:url';
 import { renderDiagram } from '../../../src/lib/learning-diagram.js';
 import { ROOT, BASE, ARTWORK_PATH, expand, timeOf, fill, stepWords, lookOf } from './layer.mjs';
 import { drawSvg, dimOf, tokenAt, wordsOn } from './draw.mjs';
+import { spatialView } from './spatial.mjs';
 
 const { icon, iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const esc = (/** @type {unknown} */ s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const str = (/** @type {unknown} */ v) => String(v);
 export { BASE, ARTWORK_PATH };
 const pageUrl = (/** @type {string} */ id) => `${BASE}infographics/${encodeURIComponent(id)}`;
-const spatialUrl = (/** @type {string} */ id) => `${BASE}spatial/${encodeURIComponent(id)}`;
+const spatialUrl = (/** @type {string} */ id) => `${BASE}infographics/${encodeURIComponent(id)}?view=spatial`;
 
-const head = (/** @type {string} */ title) => `<!doctype html>
+const head = (/** @type {string} */ title, /** @type {string[]} */ more = []) => `<!doctype html>
 <!-- built by designs/infographic-layer/scripts/pages.mjs when asked for; a design never ships -->
 <html lang="en">
 <head>
@@ -38,7 +39,7 @@ const head = (/** @type {string} */ title) => `<!doctype html>
 <link rel="stylesheet" href="/public/css/site.css">
 <link rel="stylesheet" href="/public/css/workbench.css">
 <link rel="stylesheet" href="${BASE}styles/infographic.css">
-</head>`;
+${more.map((href) => `<link rel="stylesheet" href="${href}">\n`).join('')}</head>`;
 const header = (/** @type {any} */ W, /** @type {string} */ title, /** @type {string} */ about, back = true) => `  <header class="ig-head">
     <p class="ig-badge">${esc(W.design)}</p>
     <h1>${esc(title)}</h1>
@@ -81,6 +82,12 @@ function pageData(L, X, time) {
 export function pageOf(L, id, options = {}) {
   const W = L.words, X = expand(L, id, options), time = timeOf(L, X), data = pageData(L, X, time);
   const svg = drawSvg(X, { prefix: `ig-${id}` });
+  // Its Spatial view: the scene layer's own figure of it, in this figure beside the Flat view, or what the scene layer finds in it.
+  const sp = spatialView(L, X, time);
+  const spatial = sp.found.length
+    ? `<div class="ig-spatial" data-ig-spatial hidden><p class="ig-note">${esc(W.spatialRefused)}</p><ul class="ig-found">${sp.found.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`
+    : `<div class="ig-spatial" data-ig-spatial hidden>\n${sp.figure}\n${sp.flatOnly.length ? `<p class="ig-note">${esc(fill(W.flatOnly, { art: sp.flatOnly.join(', ') }))}</p>` : ''}</div>`;
+  const scripts = [...new Set(['/designs/scene-layer/scripts/timeline.js', ...sp.scripts, `${BASE}scripts/play.js`])];
   const follows = Boolean((X.direction?.rules ?? L.layer.direction.rules).length);
   /** A camera tool: one the data marks a toggle says whether it is on. @param {any} c */
   const tool = (c) => `<button type="button" class="wb-icon-btn ig-tool" data-ig-tool="${c.id}" aria-label="${esc(c.label)}" title="${esc(c.label)}"${c.toggle ? ' aria-pressed="false"' : ''}>${str(icon(c.glyph, 'wb-i-sm'))}</button>`;
@@ -98,7 +105,7 @@ export function pageOf(L, id, options = {}) {
 ${X.flows.map((f) => `      <a class="ig-trace" href="${pageUrl(id)}?trace=${encodeURIComponent(f.id)}" data-ig-trace="${esc(f.id)}"${f.id === X.trace ? ' aria-current="true"' : ''}>${esc(f.label)}</a>`).join('\n')}
     </nav>
 ` : '';
-  return `${head(X.title)}
+  return `${head(X.title, sp.found.length ? [] : ['/designs/scene-layer/styles/scene.css'])}
 <body class="ig-page">
 ${str(iconSprite())}
 <main class="ig-main">
@@ -107,8 +114,8 @@ ${header(W, X.title, X.ig.about)}
     <figcaption class="ig-cap">
 ${X.tag ? `      <span class="ig-tag">${esc(W.tag)}</span>\n` : ''}      <span class="ig-title">${esc(X.title)}</span>
 ${X.flows.length ? `      <span class="ig-meta">${esc(W.animated)}</span>\n` : ''}      <nav class="ig-views" aria-label="${esc(W.views)}">
-        <a class="ig-view" href="${pageUrl(id)}" aria-current="page">${esc(W.spatial.flat)}</a>
-        <a class="ig-view" href="${spatialUrl(id)}">${esc(W.spatial.spatial)}</a>
+        <a class="ig-view" href="${pageUrl(id)}" data-ig-view="flat" aria-current="page">${esc(W.spatial.flat)}</a>
+        <a class="ig-view" href="${spatialUrl(id)}" data-ig-view="spatial">${esc(W.spatial.spatial)}</a>
       </nav>
     </figcaption>
 ${traces}    <div class="ig-frame" data-ig-frame tabindex="0" role="region" aria-label="${esc(X.title)}">
@@ -121,7 +128,8 @@ ${traces}    <div class="ig-frame" data-ig-frame tabindex="0" role="region" aria
       </div>
       <p class="ig-step" data-ig-step aria-live="off"></p>
     </div>
-    <div class="ig-tools">
+    ${spatial}
+    <div class="ig-tools" data-ig-tools>
       <label class="ig-still"><input type="checkbox" data-ig-still> ${esc(W.stop)}</label>
       <span class="ig-hint">${esc(W.hint)}</span>
     </div>
@@ -129,8 +137,8 @@ ${textVersion(L, X)}
   </figure>
 </main>
 <script type="application/json" data-ig-data>${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>
-<script src="/designs/scene-layer/scripts/timeline.js"></script>
-<script src="${BASE}scripts/play.js"></script>
+${sp.data}
+${scripts.map((src) => `<script src="${src}"></script>`).join('\n')}
 </body>
 </html>
 `;

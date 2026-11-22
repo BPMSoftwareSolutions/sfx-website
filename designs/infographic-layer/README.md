@@ -101,7 +101,16 @@ A page carries the URLs it uses, and the browser loads each digest once.
 
 ## Both views, one infographic
 
-Spatial is the same infographic stood up as a scene of the scene layer (`scripts/spatial.mjs`), held to the scene layer's own checks and drawn by its own page and runtime, with nothing of it changed. How it stands is data (`data/layer.json` spatial):
+One figure holds both views, and the Flat/Spatial switch shows either one in place, as the Learning Studio's does. The two views share one trace and one time:
+- **Showing Spatial** shows the scene on the trace picked, at the moment the drawing stood at, playing if it was.
+- **Picking a trace** while Spatial shows takes the scene there too. The Trace chips serve both views.
+- **Showing Flat** takes the time back from the moment the scene stood at, playing if it was.
+- **At its end** the scene plays on as Flat does, from the trace's start when the infographic loops.
+- **Captions** is one choice for both views: turned off in either, they are off in the other, and the choice is kept in the browser.
+
+An address opens either view: `?view=spatial`, with `trace=` and `t=` as Flat takes them.
+
+Spatial is the same infographic stood up as a scene of the scene layer (`scripts/spatial.mjs`), held to the scene layer's own checks and played by the scene layer's own runtime, with nothing of it changed. The page tells that runtime what to show through three events on its figure: `sl-show`, `sl-hide` and `sl-end` (the scene layer's README has them). How it stands is data (`data/layer.json` spatial):
 - each card is the object its diagram's own scene map names (`src/content/workbench-learning-scenes`, which the studio's Spatial view reads too);
 - a frame is a plate on the ground;
 - a note is a sign printed with its words;
@@ -114,7 +123,7 @@ It plays the same time: the same traces, steps, dots, captions, lights and camer
 - **The backdrop.** The night field and the ledger page stand on a scenery panel far behind the floor, as wide as the profile says, their height from the art's own proportions.
 - **The seal.** It stands on a `token`, a scene-layer object added as data only: a square of artwork on a slender post. The token stands in front of the Host and fades in as each flow arrives there, so the seal lands with the send, as in Flat.
 
-Where each stands is data (`data/layer.json` spatial art). Art the scene layer cannot show is left out and named on the Spatial page, so a missing catalog is drawn, never hidden.
+Where each stands is data (`data/layer.json` spatial art). Art the scene layer cannot show is left out and named in the Spatial view, so a missing catalog is drawn, never hidden.
 
 ## Building an infographic
 
@@ -127,6 +136,8 @@ node designs/infographic-layer/scripts/check.mjs
 node --watch designs/infographic-layer/scripts/serve.mjs [--port <port>]
 node designs/infographic-layer/scripts/look.mjs <id> <out-dir> [seconds ... | --live <ms>] [--trace <id>] [--press <control>,...] [--spatial <ms>] [--parity]
 ```
+
+`look.mjs --press` takes controls, traces and views, so `--live 600 --press 04-4,spatial,wait,flat` walks what a person does: pick a trace, switch to Spatial in place, watch, and switch back.
 
 `check.mjs` takes under a second. For every infographic it checks:
 - its contract, and every name it uses, through the one resolver;
@@ -148,7 +159,7 @@ Then it checks what sits around the data:
 ## The page
 
 It has the Learning Studio figure's parts:
-- the tag, the title, Animated, and the Flat/Spatial switch;
+- the tag, the title, Animated, and the Flat/Spatial switch, which shows either view in place;
 - the Trace chips, which are links, so a trace can be picked without a script;
 - the drawing, which stands at rest without a script, its off-trace parts dimmed;
 - the stop control and the text version, in the studio's words.
@@ -159,10 +170,10 @@ Over the drawing, from left to right, are the camera controls (Zoom out, Zoom in
 
 ## What it costs
 
-- **Each infographic:** 556 to 1,293 bytes of JSON. Its page is 92 to 118 KB: the SVG at rest is 39 to 51 KB, the data the runtime plays is 11 to 23 KB, and the rest is the app's icon sprite and chrome.
-- **Its art:** `jdbc-distributed-effects` loads 590 KB (night field, grain, seal) and `who-depends-on-settlement` 323 KB (ledger page, grain, portrait), each digest once, cached for good. The studio look loads none.
+- **Each infographic:** 556 to 1,293 bytes of JSON. Its page is 129 to 159 KB: the SVG at rest is 39 to 51 KB, the data Flat plays is 11 to 23 KB, the Spatial view's figure is about 14 KB and its scene data 25 to 29 KB, and the rest is the app's icon sprite and chrome.
+- **Its art:** `jdbc-distributed-effects` loads 590 KB (night field, grain, seal) and `who-depends-on-settlement` 323 KB (ledger page, grain, portrait), each digest once, cached for good, for both views. The studio look loads none.
 - **Building:** one layout of the diagram, under 70 ms to check and under 10 ms to build.
-- **The runtime:** about 23.5 KB, on the scene layer's 22.4 KB clock.
+- **The runtimes:** this layer's 26 KB and the scene layer's (its 22 KB clock, its 50 KB runtime, the app's 29 KB spatial engine and a 9 KB stylesheet), each cached once for every page. The Spatial view is built when the page loads and stands paused out of sight until it is shown.
 - **The estate:** no reads and no runs, for any view.
 
 ## Next

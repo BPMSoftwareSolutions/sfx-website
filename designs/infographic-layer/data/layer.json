@@ -254,7 +254,6 @@
         "opening": "Opening",
         "plain": "Plain",
         "spatialRefused": "The Spatial view of this infographic breaks the scene layer's checks, so it is not drawn. What was found:",
-        "spatialBack": "Back to Flat",
         "today": "Today: the studio’s renderer (src/lib/learning-diagram.js)",
         "layer": "This layer: the same diagram, read where it lives, drawn from data",
         "parity": "The same diagrams, today and here",
@@ -272,7 +271,7 @@
           "Artwork is PhotoCraft’s, made from recipes kept as data and retained by digest; the same recipe makes the same bytes.",
           "One infographic, both views: Flat is drawn here; Spatial is the same infographic stood up as a scene and played by the scene layer, unchanged."
         ],
-        "flatOnly": "Drawn in Flat only for now: {art}. The scene layer reads its own artwork catalog alone, so this layer's PhotoCraft art stands here once it reads this layer's catalog too."
+        "flatOnly": "Drawn in Flat only: {art}. No artwork catalog the scene layer reads (its data/layer.json artwork) lists it."
       }
     }
   ],

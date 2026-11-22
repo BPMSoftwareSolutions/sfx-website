@@ -61,11 +61,34 @@ The owner, 2026-11-22: “The customer's experience scene should look very diffe
 - **The customer’s wait** stays inside Avery’s shop at closing time: timber floor, cream walls, merchandise, checkout counters, a clock and a support phone. Avery needs to reconcile the store. Jules finishes a separate lookup while Avery waits, leaves the portal without a result, and calls Ren. Ren is heard remotely; the technical investigation takes place in the next scene.
 - **Where the time went** is the reliability operations room. Ren brings the correlated case to Devon and Imani. Both SREs work at laptops: their hands type, they read and point, and their screens scroll through request-specific evidence. Devon examines the JVM window; Imani compares the trace, connection checkout and remote span. The team observes the bounded replay and verifies the customer-visible record before closing the case.
 
-The fixtures are reusable object data in `data/objects/retail-shop.json` and `data/objects/sre-workstation.json`. The scenes use the shared page builder, rig grammar and runtime without new per-scene code. Laptop scrolling is a sequence of `print` tracks: older rows move upward and the next evidence row appears. Each row, its time, the SRE's action and the camera shot are declared in the scene.
+The fixtures are reusable object data in `data/objects/retail-shop.json`, `data/objects/sre-workstation.json` and `data/objects/observation-wall.json`. The scenes use the shared page builder, rig grammar and runtime without new per-scene code. Laptop scrolling is a sequence of `print` tracks: older rows move upward and the next evidence row appears. Each row, its time, the SRE's action and the camera shot are declared in the scene.
 
 The measurements remain simulated, correlated to R-104. A remote span locates the wait but does not establish the partner's internal cause. The replay bounds the client wait; it does not prove that the partner stopped working or that production recovered. The learner still has to identify the dominant interval, weigh a competing explanation and state what customer evidence would support closure.
 
 Open `/designs/scene-layer/collections/jvm-slo-incident-diagnosis` on the design server. The two scene files are `data/scenes/settlement-customer-wait.json` and `data/scenes/settlement-support-investigation.json`.
+
+### OpenArt visual layer
+
+The owner, 2026-11-22: “integrate some sophisticated OpenArt visuals in the scenes that can illustrate the customer experience and the technology.” Two images were generated in OpenArt with **Nano Banana 2**, using its 2K output setting. OpenArt's full-screen Copy control exported PNG pixels at the dimensions below. The retained images have not been cropped, resized or retouched.
+
+| Artwork identity | Retained PNG | Scene placement |
+| --- | --- | --- |
+| `shop-dusk-street` | 2752 × 1536; 8,335,647 bytes | `shop-window.outside`: amber-lit neighborhood shops at dusk, behind the timber mullions and closing-time sign. The opening shot already frames this window with Avery and the two checkouts. |
+| `ops-server-aisle` | 3168 × 1344; 8,001,247 bytes | `investigation-wall.view`: a cool server aisle in a recessed steel observation wall, behind Devon, Imani and the physical evidence objects. The opening shot includes the wall. Its incident label is a separate printed face. |
+
+Each face matches its image's actual aspect ratio. The images establish place and atmosphere; the people, actions, request evidence, changing screens and learner decisions remain scene data. In particular, the server image asserts no topology, timing or cause. The SRE laptops retain their authored telemetry and scrolling `print` tracks.
+
+The asset catalog owns the identities and SHA-256 digests. Each image is retained once and requested once by the scene that uses it. This addition retains 16,336,894 bytes of original-resolution PNG artwork across both scenes. The support scene also retains its existing concrete texture. No generation service is called during playback. Product delivery can prepare lighter exports through the same artwork binding after this design is reviewed; these are the full-fidelity design originals.
+
+**Generation prompts (2026-11-22).** The first prompt used the 16:9 setting; the second used 21:9. OpenArt's exported dimensions are recorded above rather than assuming those ratios are exact.
+
+`shop-dusk-street`:
+
+> A cinematic architectural photograph of a quiet neighborhood shopping street at blue hour, photographed OUTDOORS from the sidewalk. Full-bleed panoramic 16:9 image. Beautiful tactile red-brick and cream-painted shop facades, modest tree on the pavement, honey-amber light glowing from shop interiors, copper sunset near the horizon, slate indigo evening sky, lightly wet stone pavement reflecting the warm light. Human-scale intimate street, shops closing for the evening, patient stillness. Carefully composed fine architectural detail with a softly atmospheric distance, premium editorial photography and natural materials, gentle warm lighting. The camera is outside in the open street: uninterrupted view all the way to the four image edges, no object between the camera and the street. A few plain awnings without lettering; no readable signs, no people, no cars, no branding, no screen, no border, no overlay, no foreground bars or mullions, no window frame.
+
+`ops-server-aisle`:
+
+> An empty contemporary data center photographed straight-on at eye level, ultra-wide 21:9 architectural photograph. Long parallel rows of graphite-black server cabinets with finely perforated metal doors, precise brushed-steel structure, ceiling cable trays, subdued cool blue-white strip lights, tiny muted teal and amber status lights. A central aisle recedes to a soft blue-gray vanishing point. Extremely elegant restrained composition, quiet editorial technology photography, tactile detail, realistic scale, cinematic depth, gently illuminated charcoal corners, medium-low exposure with visible cabinet detail. The entire frame is the interior of the empty data center. Unoccupied space, bare clean floor, empty aisle, wall-to-wall physical equipment. Full-bleed photograph with no border, no foreground glass or window frame. No people anywhere, no figurines, no lettering, no readable screens, no diagrams, no overlays.
 
 ## Binding artwork
 
@@ -88,6 +111,17 @@ The five PhotoCraft exports total 97,060 bytes in the shared catalog. Each scene
 - So art made for an infographic stands in its Spatial view by its id, served and checked by digest like this layer's own.
 
 The `token` object (`data/objects/token.json`) is a square of artwork on a slender post. It stands such a mark, the seal an infographic presses onto its Host, in front of what it marks.
+
+## A scene beside another view of it
+
+A scene's figure can stand in another page, beside another view of the same thing. An infographic's page holds its Flat drawing and this figure, and its switch shows either one in place. `scripts/pages.mjs` `figureOf(L, id)` gives the figure, its data and its scripts, and `pageOf` is that figure on its own page.
+
+The page tells the runtime what to show with events on the figure, once the figure has `data-sl-ready`:
+- **`sl-show`** with detail `{ choose: { <choice>: <option> }, at: <seconds>, play, captions }` shows the scene with those options, at that moment, playing or not, with captions or not.
+- **`sl-hide`** pauses it. When the page passes a detail object, the runtime writes into it the moment it stood at (`at`), whether it was playing (`playing`) and whether captions showed (`captions`), so the other view goes on from there.
+- **`sl-end`** comes from the runtime when a scene that does not loop itself reaches its end, so the page can play it on as its other view does.
+
+Options the page gives, by `sl-show` or by the address's `choose=`, stand through Restart and a loop; starting over clears only what the person answered at a stop. While the figure is out of sight its keys are not taken, so they belong to the view in sight.
 
 ## Binding sound effects
 
@@ -144,7 +178,7 @@ The chapters' shots frame what no rule is turning to.
 - `scripts/voice.mjs` has FilmCraft speak every line, in one run, into `voice/` (never committed), with their list (`voice/clips.json`). A clip is named by its words, voice, pitch and pace: an unchanged line keeps its clip, a line two scenes say alike is one clip, and a clip no scene says any more is removed. FilmCraft is found through `FILMCRAFT_CLI` (`data/layer.json` voice.filmcraft: the release the business world's film speaks with, 0.20.1); on the owner's machine it is the portable release at `C:\temp\filmcraft-0.20.1\app\filmcraft-0.20.1-windows-x64-portable\filmcraft-cli.exe`, which spoke the business world's clips too.
 - **Every voice is heard whole.** A spoken line's stretch of the scene, to the next spoken line, plays no faster than its clip and the gap after it take (`data/layer.json` voice.gap): where the scene's own time gives a line less, everything in that stretch plays that much slower, so a line is never cut off and stays with what it is about. The business world's pages cut 35 of the warehouse's 55 lines off at the next line; here none is. Two spoken lines that start together, or a chapter whose limit is shorter than its lines need, are findings.
 - **The mouth and the head follow the voice.** `voice.mjs` also measures each clip's loudness, moment by moment, into its `open` (`data/layer.json` voice.open: how many moments a second, the gate under which a moment is a pause, the reference loudness, and how fast a mouth closes). While a spoken line is heard, each joint the layer's say moves (`say.moves`) stands as far from home as the voice is loud: `reach` is how far at the loudest, as a share of the way to an end of the joint's range (toward its max above 0, its min below), and `smooth` how many seconds of the voice it follows at once. The mouth (`reach` 1, following each syllable) shuts at a comma or a period and opens with the words; the head (`reach` 0.12, about 4 degrees, following 0.4 seconds at a time) rises with each phrase, a moment before its first word, and settles in the pauses. Maya's "One hundred new orders. Floor is already moving — let's get them accepted and stocked." shuts her mouth and settles her head for 1.4 seconds after "orders.", and her mouth for 0.3 after "moving". A negative `reach` nods the head down instead. The measuring is redone on every run from the clips as they are, in under a second, so changing voice.open needs no speaking. FilmCraft's speech keeps no word timings (its Whisper transcript would, after a 154 to 293 MB download); its own pause finder measures loudness the same way.
-- The page plays each line's clip while the line is said: from where the scene is in it, at the speed the scene plays, paused with the scene and while the page is hidden, never two at once. While a voice is heard, its clip keeps the scene's time (what is seen follows what is heard, and a clip still on its way holds the scene), so a slow frame never makes a voice skip; a clip that falls behind is put back in step past `voice.drift`. **Voice** and **Captions** turn each on and off (they show on a scene with voices), and the viewer's choice is kept in their browser. On a scene whose lines are not spoken yet, Voice says so, and Captions stay on.
+- The page plays each line's clip while the line is said: from where the scene is in it, at the speed the scene plays, paused with the scene and while the page is hidden, never two at once. While a voice is heard, its clip keeps the scene's time (what is seen follows what is heard, and a clip still on its way holds the scene), so a slow frame never makes a voice skip; a clip that falls behind is put back in step past `voice.drift`. **Voice** turns the voices on and off (on a scene with voices), and **Captions** the captions (on every scene that says lines, spoken or not); the viewer's choice is kept in their browser. On a scene whose lines are not spoken yet, Voice says so, and Captions can still put the captions away. The owner, 2026-11-22: “I need to be able to turn captions off.”
 
 **Size.** A thing's `scale` stands it that many times its type's size: one number, or one each along x, y and z. A truck at `"scale": 2` stands twice its type's height. What stands near it is placed for the size it had, so it may need to move too: its `at`, and the `to` of the tracks that bring it there.
 

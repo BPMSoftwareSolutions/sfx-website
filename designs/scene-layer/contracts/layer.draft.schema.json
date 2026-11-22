@@ -966,10 +966,11 @@
           "enum": [
             "chapters",
             "voices",
+            "lines",
             "links",
             "effects"
           ],
-          "description": "The layer a scene must have for the control to show (Previous and Next step between chapters; Voice and Captions are for a scene whose lines are spoken, where captions can be put away; Arrows is for a scene with links). Absent: every scene."
+          "description": "What a scene must have for the control to show (Previous and Next step between chapters; Voice is for a scene with voices; Captions is for a scene that says lines, spoken or not, so the viewer can always put its captions away; Arrows is for a scene with links). lines: a say track; the others: the scene's member of that name. Absent: every scene."
         },
         "shows": {
           "enum": [

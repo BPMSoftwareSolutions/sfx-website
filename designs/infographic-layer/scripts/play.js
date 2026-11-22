@@ -280,9 +280,50 @@ function setTrace(id) {
 	try { const u = new URL(location.href); u.searchParams.set('trace', id); history.replaceState(null, '', u); } catch { /* a page without history keeps its address */ }
 	clock = traceStart();
 	lastFocus = null;
+	if (shown === 'spatial') { tellScene(!still); return; }
 	if (!still) setPlaying(true);
 	request();
 }
+/* Its two views, in this one figure: Flat (this drawing) and Spatial (the scene layer's own figure of the same infographic, played by the scene layer's
+ * runtime on the same clock values). One trace, one time and one captions choice for both: showing Spatial shows the scene on the trace picked, at the
+ * moment this clock stands at, playing if this was, with captions if these show; picking a trace while it shows takes the scene there too; showing Flat
+ * hides the scene, paused, and this clock goes on from the moment the scene answers it stood at, playing if it was, captions as the scene had them. The scene is told only once its runtime is ready (it loads its artwork first),
+ * and only while Spatial still shows then; while Flat shows, the scene stands paused out of sight. */
+const spatialEl = figure.querySelector('[data-ig-spatial]');
+const sceneFigure = spatialEl ? spatialEl.querySelector('[data-sl-figure]') : null;
+const toolsEl = figure.querySelector('[data-ig-tools]');
+let shown = 'flat', resume = false;
+function whenSceneReady(fn) {
+	if (!sceneFigure) return;
+	if (sceneFigure.hasAttribute('data-sl-ready')) { fn(); return; }
+	const watch = new MutationObserver(() => { if (sceneFigure.hasAttribute('data-sl-ready')) { watch.disconnect(); fn(); } });
+	watch.observe(sceneFigure, { attributes: true });
+}
+/* The scene told what to show: the trace and the moment, whether it plays, and (only as the view switches to it: while it shows, Captions is its own)
+ * whether captions show. */
+const tellScene = (play, more = {}) => whenSceneReady(() => { if (shown === 'spatial') sceneFigure.dispatchEvent(new CustomEvent('sl-show', { detail: { choose: choice ? { [choice]: trace } : {}, at: clock, play, ...more } })); });
+function showView(next) {
+	if (!spatialEl || next === shown) return;
+	shown = next;
+	const spatial = shown === 'spatial';
+	frameEl.hidden = spatial;
+	spatialEl.hidden = !spatial;
+	if (toolsEl) toolsEl.hidden = spatial;
+	for (const a of figure.querySelectorAll('[data-ig-view]')) { if (a.getAttribute('data-ig-view') === shown) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+	try { const u = new URL(location.href); if (spatial) u.searchParams.set('view', 'spatial'); else u.searchParams.delete('view'); history.replaceState(null, '', u); } catch { /* a page without history keeps its address */ }
+	if (spatial) { resume = playing; setPlaying(false); tellScene(resume && !still, { captions }); }
+	else {
+		const back = {};
+		if (sceneFigure) sceneFigure.dispatchEvent(new CustomEvent('sl-hide', { detail: back }));
+		if (typeof back.at === 'number') clock = clamp(back.at, 0, P.seconds);
+		if (typeof back.captions === 'boolean' && back.captions !== captions) { captions = back.captions; pressed(tools.captions, captions); store.set('captions', captions ? 'on' : 'off'); }
+		if ((typeof back.playing === 'boolean' ? back.playing : resume) && !still) setPlaying(true);
+		lastFocus = null;
+		request();
+	}
+}
+/* The scene does not loop itself: at its end it says so, and it plays on as this view does, from the trace's start when the infographic loops. */
+if (sceneFigure) sceneFigure.addEventListener('sl-end', () => { if (shown === 'spatial' && D.scene.time.loop) { clock = traceStart(); tellScene(true); } });
 function stepTo(delta) {
 	const f = flowOf(trace);
 	if (!f || !f.chapters.length) return;
@@ -308,6 +349,8 @@ function zoomBy(k, cx, cy) {
 figure.addEventListener('click', (e) => {
 	const chip = e.target.closest('[data-ig-trace]');
 	if (chip) { e.preventDefault(); setTrace(chip.getAttribute('data-ig-trace')); return; }
+	const switchTo = e.target.closest('[data-ig-view]');
+	if (switchTo && spatialEl) { e.preventDefault(); showView(switchTo.getAttribute('data-ig-view')); return; }
 	const b = e.target.closest('[data-ig-tool], [data-ig-time]');
 	if (!b) return;
 	const id = b.getAttribute('data-ig-tool') || b.getAttribute('data-ig-time');
@@ -377,6 +420,8 @@ pressed(tools.captions, captions);
 pressed(tools.follow, following);
 pressed(tools.play, playing);
 setView(view);
+if (query.get('view') === 'spatial') showView('spatial');
+else whenSceneReady(() => { if (shown === 'flat') sceneFigure.dispatchEvent(new CustomEvent('sl-hide')); });
 figure.setAttribute('data-ig-ready', '');
 request();
 })();
