@@ -11,6 +11,7 @@
 //   await page.goto(fileUrl);                                    // resolves after the load event
 //   const text = await page.until('document.getElementById("out") && document.getElementById("out").textContent', 60000);
 //   page.errors                                                  // uncaught exceptions and console.error calls so far
+//   await page.onNew(source);                                    // a script run in every document it opens next, before the document's own
 //   await page.screenshot('out.png');                            // the viewport as drawn now
 //   await page.close(); await browser.close();
 //
@@ -88,6 +89,8 @@ export async function launch({ webgl = false, args = [] } = {}) {
           return null;
         },
         sleep,
+        /** Runs a script in every document this tab opens from now on, before the document's own scripts (a probe a look reads back). */
+        async onNew(source) { await call('Page.addScriptToEvaluateOnNewDocument', { source }); },
         async screenshot(file) {
           const { data } = await call('Page.captureScreenshot', { format: 'png' });
           writeFileSync(file, Buffer.from(data, 'base64'));

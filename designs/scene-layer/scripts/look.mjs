@@ -3,8 +3,9 @@
  * A look at a scene of the scene layer as a person sees it: its page, built when asked for by a server of the look's own on a free port of this machine
  * (scripts/serve.mjs, closed when the look ends), opened in Chrome (WebGL on the CPU), and a screenshot written to the folder named (throwaway images,
  * never the design's) with what the page shows then printed beside it: the clock, the chapter, the caption, the readout, the labels, the card, a choice
- * put, any label whose place is not a number, and how much the canvas holds (a blank canvas holds almost nothing). A walk, not a check: it shows the page
- * drawing, and the owner's eye judges it. Exit 1 when the page throws.
+ * put, any label whose place is not a number, how much the canvas holds (a blank canvas holds almost nothing), and what it plays: the clip of the line
+ * being heard, how far in, whether it plays and at what rate (Chrome plays sound without a touch here, and the look notes every audio element the page
+ * makes). A walk, not a check: it shows the page drawing, and the owner's eye judges it. Exit 1 when the page throws.
  *
  *   node designs/scene-layer/scripts/look.mjs <scene-id> <out-dir> [seconds ... | --live] [--pick <thing>] [--choose <choice>:<option>,...]
  *                                              [--play <ms>] [--press <control>,... [--every <ms>]] [--width <px>] [--height <px>]
@@ -46,15 +47,26 @@ const STATE = `JSON.stringify((() => {
     canvasBytes: (() => { try { return document.querySelector('canvas[data-sl-canvas]').toDataURL('image/png').length; } catch (err) { return -1; } })(),
     card: part ? Array.from(part.querySelectorAll('h2, dt, dd')).map((e) => e.textContent.trim()).join(' | ') : null,
     choice: choice ? choice.querySelector('legend').textContent : null,
+    voice: window.__slHeard ? window.__slHeard() : null,
     failed: document.querySelector('[data-sl-figure]').hasAttribute('data-sl-failed') };
 })())`;
+/* What the page plays: every audio element its scripts make is noted as it is made, and the latest is read back (its clip, how far in, whether it
+ * plays, at what rate), with how many times any clip was sought (one for a line joined partway; more would be a voice pulled back into step). A probe
+ * of the look's, run before the page's own scripts; the page knows nothing of it. */
+const HEARD = `(() => {
+  const Made = window.Audio, made = [];
+  window.Audio = function (src) { const a = new Made(src); a.__seeks = 0; a.addEventListener('seeking', () => { a.__seeks += 1; }); made.push(a); return a; };
+  window.Audio.prototype = Made.prototype;
+  window.__slHeard = () => { const a = made[made.length - 1]; return a ? { clip: a.src.split('/').pop(), at: Math.round(a.currentTime * 100) / 100, playing: !a.paused && !a.ended, rate: a.playbackRate, made: made.length, seeks: made.reduce((n, x) => n + x.__seeks, 0) } : { made: 0 }; };
+})();`;
 const PRESS = (/** @type {string} */ control) => `(() => { const b = document.querySelector('[data-sl-time="${control}"], [data-sl-tool="${control}"]'); if (!b) return 'no control ${control}'; b.click(); return 'ok'; })()`;
 
 const server = await start(0);
-const browser = await launch({ webgl: true });
+const browser = await launch({ webgl: true, args: ['--autoplay-policy=no-user-gesture-required'] });
 let failed = false;
 try {
   const tab = await browser.page({ width, height });
+  await tab.onNew(HEARD);
   for (const t of live ? ['live'] : times.length ? times : ['0']) {
     const query = [live ? '' : `t=${encodeURIComponent(t)}`, choose ? `choose=${encodeURIComponent(choose)}` : ''].filter(Boolean).join('&');
     await tab.goto(`${server.url}scenes/${encodeURIComponent(id)}${query ? `?${query}` : ''}`);

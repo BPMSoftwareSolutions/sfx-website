@@ -1,7 +1,8 @@
 /* The scene layer's one runtime (designs/scene-layer/scripts/scene.js): it plays any scene under contracts/scene.draft.schema.json on the shared engine
  * (public/js/spatial-engine.js) and names no scene. What stands where, what is printed on it, what passes along which link, what moves and when, what
- * is said, what is measured, where the time branches and what the camera frames all come from the data the page carries (script[data-sl-data]: the
- * scene, the object types it uses, the spatial settings and the layer's), put there by the server that builds the page when it is asked for
+ * is said and heard, what is measured, where the time branches and what the camera frames all come from the data the page carries (script[data-sl-data]:
+ * the scene, the object types it uses, the spatial settings, the layer's, and the clip each spoken line is heard in), put there by the server that builds
+ * the page when it is asked for
  * (scripts/serve.mjs and pages.mjs, from data that holds every check); its time is scripts/timeline.js. No file exists for a scene but its data. It holds
  * no color, word or setting of its own, builds no markup (the labels, toolbar, cards, captions, readout and choices are the page's), and sets styles only
  * through custom properties and hidden.
@@ -16,8 +17,9 @@
 'use strict';
 const GL = window.SFXSpatialEngine, { clamp, scale, add, sub, dot, cross, norm, blend, rgb, mul, xform, model } = GL.math;
 const { expand, meshParameter } = GL.parts;
-const D = JSON.parse(document.querySelector('script[data-sl-data]').textContent), SC = D.scene, TY = D.types, SP = D.spatial, LY = D.layer, P = SP.palette, W = LY.words;
-const TIME = window.SFXTimeline.make(SC, { turnSeconds: LY.motion.turnSeconds, dwell: LY.flow.dwell, arrive: LY.flow.arrive, say: LY.say, direction: LY.direction, pacing: LY.pacing });
+const D = JSON.parse(document.querySelector('script[data-sl-data]').textContent), SC = D.scene, TY = D.types, SP = D.spatial, LY = D.layer, VO = D.voice, P = SP.palette, W = LY.words;
+const TIME = window.SFXTimeline.make(SC, { turnSeconds: LY.motion.turnSeconds, dwell: LY.flow.dwell, arrive: LY.flow.arrive, say: LY.say, direction: LY.direction, pacing: LY.pacing,
+	voice: { gap: VO.gap, seconds: Object.fromEntries(Object.entries(VO.clips).map(([i, c]) => [i, c.seconds])) } });
 const VIEWS = Object.assign({}, SP.camera.presets, Object.fromEntries((SC.views || []).map((v) => [v.id, { tilt: v.tilt, azimuth: v.azimuth }])));
 const RAD = Math.PI / 180;
 const reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -361,6 +363,29 @@ const rows = $$('[data-sl-series]').map((e) => ({ el: e, series: SC.series.find(
 const panels = new Map($$('[data-sl-choice]').map((e) => [e.getAttribute('data-sl-choice'), e]));
 let scene = null, playing = false, last = 0, raf = 0, waiting = null, rate = LY.time.speeds[0];
 const answered = new Set();
+/* The voices. Each spoken line's clip (the page's data: voice.clips, by the line's place among the scene's tracks) is heard while the time says the line
+ * is being said: from where the scene is in it, at the speed the scene plays, paused with the scene and while the page is hidden, put back in step when
+ * it drifts further than the layer allows, and dropped when another line begins or none is said, so never two at once. A browser that plays nothing
+ * before a person has touched the page plays from their first touch. Voice and Captions are the viewer's choice, kept in this browser; without it the
+ * layer's stand, and a scene whose lines are not spoken yet keeps its captions. */
+const KEPT = 'sfx.scene-layer.';
+const chosen = (name, fallback) => { try { const v = window.localStorage.getItem(KEPT + name); return v === null ? fallback : v === 'on'; } catch (e) { return fallback; } };
+const keep = (name, on) => { try { window.localStorage.setItem(KEPT + name, on ? 'on' : 'off'); } catch (e) { /* kept for this visit only */ } };
+const spoken = Object.keys(VO.clips).length > 0;
+let voiceOn = spoken && chosen('voice', VO.shown), captionsOn = !spoken || chosen('captions', VO.captions), audio = null, heard = null, blocked = false;
+const drop = () => { if (audio) audio.pause(); audio = null; heard = null; };
+const speak = () => {
+	const v = scene.state.voice, clip = v && VO.clips[v.line];
+	if (!clip || !voiceOn) { drop(); return; }
+	if (heard !== v.line) { drop(); audio = new window.Audio(clip.file); audio.volume = VO.volume; heard = v.line; if (v.at > VO.drift) audio.currentTime = v.at; }
+	audio.playbackRate = rate;
+	if (!playing || document.hidden) { if (!audio.paused) audio.pause(); return; }
+	if (audio.readyState > 0 && Math.abs(audio.currentTime - v.at) > VO.drift) audio.currentTime = Math.min(v.at, clip.seconds);
+	if (audio.paused && !audio.ended && !blocked) { const p = audio.play(); if (p && p.catch) p.catch((e) => { if (e && e.name === 'NotAllowedError') blocked = true; }); }
+};
+const unblock = () => { blocked = false; };
+document.addEventListener('pointerdown', unblock, true);
+document.addEventListener('keydown', unblock, true);
 /* The sizes of what sits over the canvas, from the layer's data, for the stylesheet to read. */
 figure.style.setProperty('--sl-readout-width', LY.layout.readout + 'px');
 figure.style.setProperty('--sl-card-width', LY.layout.card + 'px');
@@ -381,7 +406,8 @@ const show = () => {
 		chapterEl.hidden = k < 0;
 		if (k >= 0) chapterEl.textContent = fill(W.chapter, { k: k + 1, n: scene.path.chapters.length, title: st.chapter.title });
 	}
-	if (captionEl) { captionEl.hidden = !st.caption; if (st.caption) captionEl.textContent = fill(W.said, { by: st.caption.by, text: st.caption.text }); }
+	if (captionEl) { captionEl.hidden = !st.caption || !captionsOn; if (st.caption) captionEl.textContent = fill(W.said, { by: st.caption.by, text: st.caption.text }); }
+	speak();
 	for (const r of rows) {
 		const v = st.values[r.series.id];
 		r.value.textContent = v === undefined ? '' : fill(W.units[r.series.unit], { value: round(v) });
@@ -419,6 +445,14 @@ const loop = (now) => {
 	last = now;
 	if (playing) {
 		let p = scene.p + dt * rate;
+		// While a line's voice is heard, its clip keeps the time: what is seen follows what is heard, so a slow frame (whose step the frame cap holds
+		// back) never leaves the voice ahead of the scene to be pulled back, and a clip still on its way holds the scene until it can be heard. A clip
+		// that falls behind the scene is put back in step (speak).
+		const v = scene.state.voice;
+		if (v && audio && heard === v.line && !audio.paused && !audio.seeking) {
+			if (audio.readyState < 3) p = scene.p;
+			else { const by = scene.p - v.at + audio.currentTime; if (by >= scene.p) p = by; }
+		}
 		const stop = stopBetween(scene.p, p);
 		// A choice is put at the moment before its options start: what the scene shows then is what led to it, none of an option's own.
 		if (stop) { scene.at(Math.max(0, stop.at - 1e-3)); ask(stop); }
@@ -472,6 +506,12 @@ if (playBtn) playBtn.addEventListener('click', () => { if (waiting) return; setP
 if (restartBtn) restartBtn.addEventListener('click', () => { for (const panel of panels.values()) panel.hidden = true; waiting = null; answered.clear(); scene.reset(); scene.following = true; press(); setPlaying(true); });
 if (nextBtn) nextBtn.addEventListener('click', () => { const c = scene.path.chapters.find((x) => x.start > scene.p + 1e-3); if (c) jump(c.start); });
 if (previousBtn) previousBtn.addEventListener('click', () => { const back = scene.path.chapters.filter((x) => x.start < scene.p - LY.time.backWithin); jump(back.length ? back[back.length - 1].start : 0); });
+/* Voice and Captions: each turns on and off, and the viewer's choice is kept. */
+const voiceBtn = $('[data-sl-time="voice"]'), captionsBtn = $('[data-sl-time="captions"]');
+const showVoice = () => { if (voiceBtn) setLabel(voiceBtn, voiceOn); if (captionsBtn) setLabel(captionsBtn, captionsOn); };
+if (voiceBtn) voiceBtn.addEventListener('click', () => { voiceOn = !voiceOn; keep('voice', voiceOn); showVoice(); speak(); });
+if (captionsBtn) captionsBtn.addEventListener('click', () => { captionsOn = !captionsOn; keep('captions', captionsOn); showVoice(); show(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (audio) audio.pause(); } else wake(); });
 document.addEventListener('keydown', (e) => {
 	if (e.key === 'Escape') { if (card && !card.hidden) pickThing(null); else if (figure.classList.contains('is-expanded')) $('[data-sl-tool="expand"]').click(); return; }
 	if ((e.key === ' ' || e.key === 'k') && free(e.target) && !e.altKey && !e.ctrlKey && !e.metaKey && !waiting) { e.preventDefault(); setPlaying(!playing); }
@@ -486,7 +526,7 @@ const opening = asked.has('t') ? clamp(Number(asked.get('t')) || 0, 0, scene.pat
 for (const s of scene.path.stops) if (s.at <= opening + 1e-6) answered.add(s.choice.id);
 scene.at(opening);
 scene.aim(true);
-press(); showFollow(); showSpeed(); show();
+press(); showFollow(); showSpeed(); showVoice(); show();
 setPlaying(!asked.has('t') && (asked.has('play') || (SC.time.autoplay && !calm())));
 figure.setAttribute('data-sl-ready', '');
 })();

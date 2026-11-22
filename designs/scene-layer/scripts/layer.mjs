@@ -8,6 +8,9 @@
  *   const L = loadLayer();          // the layer's settings, the catalog of object types, the spatial settings and every scene, from disk
  *   problems(L, sceneId)            // -> string[] (and .checked): every way the scene breaks its contract, a reference it makes, a rule of its time
  *                                   //    or of its series, or a rig rule of a type it uses; [] when it holds
+ *   linesOf(L, scene)               // each line with the voice it is spoken in and its clip, where scripts/voice.mjs has spoken it (L.clips)
+ *   timeOf(L, scene)                // the scene's time as its page plays it (scripts/timeline.js), each spoken line given room for its voice
+ *   clipFile(text, voice, pitch, pace), holdClips(list, file)   // a clip's name; what a list of clips breaks of contracts/voice.draft.schema.json
  *
  * References are the contract's: an array marked x-ids names a collection (its strings, or its items' ids, each once; added to a collection given
  * under the same name); a value marked x-ref names a member of one ("catalog", "views" and "units" are given: the catalog's types, the spatial
@@ -16,6 +19,7 @@
  * as keys the members of a collection (a string, its name) or, as { faceOfObject: <member> }, the faces of the type its sibling member names. A new
  * member that names something is checked by declaring it in the contract.
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -34,7 +38,7 @@ await import(pathToFileURL(path.join(DESIGN, 'scripts/timeline.js')).href);
 const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
 
 /** The contracts the layer holds its data to: its drafts, then the shipped ones they name. */
-const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry'];
+const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry', 'voice'];
 const CONTRACT_FILES = [...DRAFTS.map((name) => path.join(DESIGN, 'contracts', `${name}.draft.schema.json`)),
   path.join(ROOT, 'contracts/editor/content/workbench-learning-objects.schema.json'), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json')];
 /** @type {{ stamp: string, SCHEMAS: Record<string, any>, validators: Record<string, import('ajv').ValidateFunction> }} */
@@ -55,6 +59,7 @@ const contracts = () => {
     layer: ajv.compile(SCHEMAS.layer),
     hooks: ajv.compile(SCHEMAS.hooks),
     carry: ajv.compile(SCHEMAS.carry),
+    voice: ajv.compile(SCHEMAS.voice),
     objects: /** @type {import('ajv').ValidateFunction} */ (ajv.getSchema('objects-draft')),
     type: ajv.compile({ $ref: 'objects-draft#/$defs/type' }),
   };
@@ -69,6 +74,35 @@ export const holdCarry = (profile, file, catalog) => {
   const { validators: v, SCHEMAS } = contracts();
   return v.carry(profile) ? references(SCHEMAS.carry, profile, { catalog: new Set(Object.keys(catalog)) }, catalog).map((p) => `${file} ${p}`) : said(file, v.carry.errors);
 };
+/** What a list of spoken clips breaks of its contract; [] when it holds. @param {any} list @param {string} file @returns {string[]} */
+export const holdClips = (list, file) => { const { validators: v } = contracts(); return v.voice(list) ? [] : said(file, v.voice.errors); };
+
+/** A spoken clip's name: its words, voice, pitch and pace, so a line said alike is one clip, and one said otherwise another.
+ * @param {string} text @param {string} voice @param {string} pitch @param {number} pace */
+export const clipFile = (text, voice, pitch, pace) => `${createHash('sha256').update(JSON.stringify([text, voice, pitch, pace])).digest('hex').slice(0, 20)}.wav`;
+/**
+ * Each line of a scene, with the voice it is spoken in (its own, else its speaker's: FilmCraft's natural and built-in voice, its pitch and pace) and the
+ * clip spoken for it, when one is: the natural voice's, else the built-in one's. A line with no voice is a caption alone.
+ * @param {Layer} L @param {any} scene
+ * @returns {{ i: number, text: string, voice: { natural: string, basic: string, pitch: string, pace: number } | null, clip: { file: string, seconds: number, voice: string } | null }[]}
+ */
+export function linesOf(L, scene) {
+  const voices = new Map((scene.voices ?? []).map((/** @type {any} */ v) => [v.id, v])), things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t]));
+  const clips = new Map(L.clips.map((c) => [c.file, c]));
+  return scene.tracks.flatMap((/** @type {any} */ x, /** @type {number} */ i) => {
+    if (x.say === undefined) return [];
+    const v = voices.get(x.voice ?? things.get(x.who)?.voice);
+    const voice = v ? { natural: v.natural, basic: v.basic, pitch: v.pitch ?? 'default', pace: v.pace ?? 1 } : null;
+    const clip = voice ? (clips.get(clipFile(x.say, voice.natural, voice.pitch, voice.pace)) ?? clips.get(clipFile(x.say, voice.basic, voice.pitch, voice.pace)) ?? null) : null;
+    return [{ i, text: x.say, voice, clip }];
+  });
+}
+/** A scene's time, as its page plays it: the layer's motion, flow, line, direction and pacing, and the room each spoken line's clip takes.
+ * @param {Layer} L @param {any} scene */
+export const timeOf = (L, scene) => TIMELINE.make(scene, {
+  turnSeconds: L.layer.motion.turnSeconds, dwell: L.layer.flow.dwell, arrive: L.layer.flow.arrive, say: L.layer.say, direction: L.layer.direction, pacing: L.layer.pacing,
+  voice: { gap: L.layer.voice.gap, seconds: Object.fromEntries(linesOf(L, scene).filter((l) => l.clip).map((l) => [l.i, /** @type {any} */ (l.clip).seconds])) },
+});
 
 /** What a validator found, one sentence each, by where. @param {string} subject @param {any[] | null | undefined} errors */
 const said = (subject, errors) => (errors ?? []).map((e) => {
@@ -196,7 +230,15 @@ export function loadLayer() {
   }
   const dir = path.join(DESIGN, 'data/scenes');
   const scenes = Object.fromEntries(fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => [path.basename(n, '.json'), json(path.join(dir, n))]));
-  return { layer, catalog, sourceOf, scenes, spatial: spatial(), found };
+  // The clips spoken for the scenes' lines, when any are (scripts/voice.mjs), as their list says.
+  const listFile = path.join(DESIGN, layer.voice?.dir ?? 'voice', 'clips.json');
+  /** @type {{ file: string, text: string, voice: string, pitch: string, pace: number, seconds: number }[]} */
+  let clips = [];
+  if (fs.existsSync(listFile)) {
+    const list = json(listFile), held = holdClips(list, path.relative(DESIGN, listFile).replaceAll('\\', '/'));
+    if (held.length) found.push(...held); else clips = list.clips;
+  }
+  return { layer, catalog, sourceOf, scenes, clips, spatial: spatial(), found };
 }
 /** @typedef {ReturnType<typeof loadLayer>} Layer */
 
@@ -213,7 +255,7 @@ export function problems(L, id) {
   const out = [...L.found], { validators, SCHEMAS } = contracts();
   if (!validators.scene(scene)) return Object.assign([...out, ...said(file, validators.scene.errors)], { checked: 0 });
   if (scene.id !== id) out.push(`${file}: its id is ${scene.id}, not its file's name`);
-  const given = { catalog: new Set(Object.keys(L.catalog)), views: new Set(Object.keys(L.spatial.camera.presets)), units: new Set(Object.keys(L.layer.words.units)) };
+  const given = { catalog: new Set(Object.keys(L.catalog)), views: new Set(Object.keys(L.spatial.camera.presets)), units: new Set(Object.keys(L.layer.words.units)), speech: new Set(L.layer.voice.speech) };
   const refs = references(SCHEMAS.scene, scene, given, L.catalog);
   out.push(...refs.map((p) => `${file} ${p}`));
   if (refs.length) return Object.assign(out, { checked: refs.checked });
@@ -238,9 +280,11 @@ export function problems(L, id) {
     if (i && s.from < spans[i - 1].to - 1e-9) out.push(`${file} option ${s.id}: its span starts before ${spans[i - 1].id}'s ends`);
   });
   for (const s of scene.series ?? []) s.values.forEach((/** @type {number[]} */ v, /** @type {number} */ i) => { if (i && v[0] < s.values[i - 1][0]) out.push(`${file} series ${s.id}: its values are not in time order at ${i}`); });
+  // A scene with voices has every line spoken: each names a voice, or is said by a thing that speaks in one.
+  if (scene.voices) for (const l of linesOf(L, scene)) if (!l.voice) out.push(`${file} /tracks/${l.i}: a line of a scene with voices, and neither it nor ${scene.tracks[l.i].who ? `its speaker ${scene.tracks[l.i].who}` : 'a speaker'} names a voice`);
   // Every moment of every path the choices can take is a number: where each thing stands, how it is posed and where each dot is, at every track's
   // start and end and a hair either side of them, where time sums of a played clock land.
-  const timeline = TIMELINE.make(scene, { turnSeconds: L.layer.motion.turnSeconds, dwell: L.layer.flow.dwell, arrive: L.layer.flow.arrive, say: L.layer.say, direction: L.layer.direction, pacing: L.layer.pacing });
+  const timeline = timeOf(L, scene);
   if (!out.length) {
     const finite = (/** @type {any} */ v) => (Array.isArray(v) ? v.every(finite) : typeof v === 'number' ? Number.isFinite(v) : v && typeof v === 'object' ? Object.values(v).every(finite) : true);
     const edges = [...new Set(scene.tracks.flatMap((/** @type {any} */ x) => [x.start, x.start + (x.seconds ?? 0)]).concat([0, T]))];
@@ -252,9 +296,13 @@ export function problems(L, id) {
         for (const [thing, v] of [...Object.entries(st.place), ...Object.entries(st.pose), ...Object.entries(st.over)]) if (!finite(v)) wrong.push(`${thing} at ${m} s`);
         for (const d of st.dots) if (!finite(d.u)) wrong.push(`a dot on ${d.link} at ${m} s`);
         if (st.focus && !finite([st.focus.zoom, st.focus.orbit, st.focus.glide, st.focus.since])) wrong.push(`the camera's focus at ${m} s`);
+        if (st.voice && !finite([st.voice.at, st.voice.seconds])) wrong.push(`the voice of the line at ${scene.tracks[st.voice.line].start} s, at ${m} s`);
         if (!finite(st.now)) wrong.push(`the time as played at ${m} s`);
       }
       if (wrong.length) out.push(`${file} on ${name}: ${wrong.length} moments are not numbers, the first ${[...new Set(wrong)].slice(0, 3).join('; ')}`);
+      // Every voice is heard whole: no two spoken lines start at once, and no chapter's limit is shorter than its lines need to be heard.
+      for (const [a, b] of P.clashes) out.push(`${file} on ${name}: the lines at ${a.start} s and ${b.start} s start together, so their voices would be said at once`);
+      for (const o of P.overruns) out.push(`${file} on ${name}: chapter ${o.chapter} plays ${o.seconds.toFixed(1)} s, past its limit of ${o.limit} s, so that its lines are heard whole`);
     }
   }
   // The series' rules hold on every path the choices can take, at every moment a value changes.

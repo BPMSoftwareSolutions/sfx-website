@@ -3,7 +3,8 @@
  * Serves the scene layer's design on this machine only (127.0.0.1): the review page, and any scene's page, built when asked for (scripts/pages.mjs) from
  * the scene's data and the object types where they live, held to every check first (scripts/layer.mjs). Nothing is written for a scene: a scene is its
  * data, and a new one is a new data/scenes/<id>.json, seen on the next request. A scene that breaks a check is answered with what was found, not drawn.
- * The files it serves as they are: the app's public folder, and the layer's runtime, its time and its stylesheet; nothing else. Ctrl+C stops it.
+ * The files it serves as they are: the app's public folder, the layer's runtime, its time and its stylesheet, and the clips its lines are spoken in
+ * (scripts/voice.mjs); nothing else. Ctrl+C stops it.
  * Nothing needs a restart: the data, the runtime and the stylesheet are read on every request, the contracts again whenever one changes on disk
  * (layer.mjs), and under --watch Node restarts the server itself when the layer's own code changes (this file, layer.mjs, pages.mjs, timeline.js).
  *
@@ -20,17 +21,36 @@ import { DESIGN, ROOT, loadLayer, problems } from './layer.mjs';
 import { BASE, pageOf, refusedOf, reviewOf } from './pages.mjs';
 
 /** @type {Record<string, string>} */
-const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json' };
-/** The files served as they are. */
-const STATIC = [
-  { prefix: '/public/', dir: path.join(ROOT, 'public'), only: null },
-  { prefix: `${BASE}scripts/`, dir: path.join(DESIGN, 'scripts'), only: ['scene.js', 'timeline.js'] },
-  { prefix: `${BASE}styles/`, dir: path.join(DESIGN, 'styles'), only: null },
-];
+const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.wav': 'audio/wav' };
+/** The files served as they are: the app's public folder, the layer's runtime and its time, its stylesheet, and the spoken clips (only the clips, never
+ * their list), from the folder the layer's data names. */
+const STATIC = () => {
+  const voice = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/layer.json'), 'utf8')).voice?.dir ?? 'voice';
+  return [
+    { prefix: '/public/', dir: path.join(ROOT, 'public'), only: null, ext: null },
+    { prefix: `${BASE}scripts/`, dir: path.join(DESIGN, 'scripts'), only: ['scene.js', 'timeline.js'], ext: null },
+    { prefix: `${BASE}styles/`, dir: path.join(DESIGN, 'styles'), only: null, ext: null },
+    { prefix: `${BASE}${voice}/`, dir: path.join(DESIGN, voice), only: null, ext: '.wav' },
+  ];
+};
 const HTML = 'text/html; charset=utf-8';
 
 /** @param {http.ServerResponse} res @param {number} status @param {string} type @param {string | Buffer} body */
 const send = (res, status, type, body) => { res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); };
+/** A file as it is: whole, or the bytes a Range asks for, as a player asks when it starts a clip partway in.
+ * @param {http.IncomingMessage} req @param {http.ServerResponse} res @param {string} file */
+const sendFile = (req, res, file) => {
+  const type = TYPES[path.extname(file)] ?? 'application/octet-stream', bytes = fs.readFileSync(file), size = bytes.length;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+  if (m && (m[1] || m[2])) {
+    const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2])), end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+    if (start > end || start >= size) { res.writeHead(416, { 'content-range': `bytes */${size}` }); return res.end(); }
+    res.writeHead(206, { 'content-type': type, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': end - start + 1, 'accept-ranges': 'bytes', 'cache-control': 'no-store' });
+    return res.end(req.method === 'HEAD' ? undefined : bytes.subarray(start, end + 1));
+  }
+  res.writeHead(200, { 'content-type': type, 'content-length': size, 'accept-ranges': 'bytes', 'cache-control': 'no-store' });
+  return res.end(req.method === 'HEAD' ? undefined : bytes);
+};
 
 /** @param {http.IncomingMessage} req @param {http.ServerResponse} res */
 function answer(req, res) {
@@ -45,11 +65,11 @@ function answer(req, res) {
     const found = problems(L, id);
     return found.length ? send(res, 422, HTML, refusedOf(L, id, found)) : send(res, 200, HTML, pageOf(L, id));
   }
-  for (const s of STATIC) {
+  for (const s of STATIC()) {
     if (!p.startsWith(s.prefix)) continue;
     const rel = p.slice(s.prefix.length), file = path.resolve(s.dir, rel);
-    if ((s.only && !s.only.includes(rel)) || !file.startsWith(s.dir + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) break;
-    return send(res, 200, TYPES[path.extname(file)] ?? 'application/octet-stream', fs.readFileSync(file));
+    if ((s.only && !s.only.includes(rel)) || (s.ext && path.extname(file) !== s.ext) || !file.startsWith(s.dir + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) break;
+    return sendFile(req, res, file);
   }
   return send(res, 404, 'text/plain; charset=utf-8', 'not found');
 }

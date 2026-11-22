@@ -26,6 +26,7 @@
 .sl-toolbar [role="group"] { display: flex; gap: 4px; }
 .sl-sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
 .sl-tool[aria-pressed="true"] { color: var(--accent-2); }
+.sl-tool:disabled { opacity: .4; cursor: not-allowed; }
 [data-sl-time="play"][aria-pressed="true"] .sl-when-off, [data-sl-time="play"][aria-pressed="false"] .sl-when-on { display: none; }
 
 .sl-chapter { position: absolute; top: 10px; left: 10px; margin: 0; max-width: calc(100% - 480px); padding: 6px 12px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line); font-size: 13px; font-weight: 600; z-index: 100; }

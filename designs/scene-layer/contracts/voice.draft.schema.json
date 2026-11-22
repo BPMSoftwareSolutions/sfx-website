@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The scene layer's spoken clips",
+  "description": "The list scripts/voice.mjs writes beside the clips FilmCraft speaks for it (data/layer.json voice.dir, made again from the data and never committed): one clip for each line said alike, named by its words, voice, pitch and pace, with how long it lasts. A line two scenes say alike is one clip; a clip no scene says any more is removed. A scene's page plays the clip of each of its lines (scripts/scene.js), and its time makes room for it (scripts/timeline.js). Draft: a design never ships.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "generatedBy",
+    "filmcraft",
+    "clips"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/voice.draft.schema.json"
+    },
+    "generatedBy": {
+      "const": "designs/scene-layer/scripts/voice.mjs"
+    },
+    "filmcraft": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "The FilmCraft release that spoke them (data/layer.json voice.filmcraft)."
+    },
+    "clips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "text",
+          "voice",
+          "pitch",
+          "pace",
+          "seconds"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{20}\\.wav$",
+            "description": "The clip, in the folder, named by its words, voice, pitch and pace (scripts/layer.mjs clipFile)."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600,
+            "description": "The words it says."
+          },
+          "voice": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The FilmCraft voice that said them: a scene voice's natural one, or its built-in one where the natural voices are not installed."
+          },
+          "pitch": {
+            "enum": [
+              "extraLow",
+              "low",
+              "default",
+              "high",
+              "extraHigh"
+            ]
+          },
+          "pace": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2
+          },
+          "seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 600,
+            "description": "How long it lasts, as FilmCraft answered."
+          }
+        }
+      },
+      "description": "Every clip in the folder, each once."
+    }
+  }
+}

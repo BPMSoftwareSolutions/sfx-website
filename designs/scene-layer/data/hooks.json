@@ -111,6 +111,14 @@
       "purpose": "Speed: the layer's speeds in turn, and the word saying which."
     },
     {
+      "selector": "[data-sl-time=\"voice\"]",
+      "purpose": "Voice: the spoken lines heard or not, the viewer's choice kept."
+    },
+    {
+      "selector": "[data-sl-time=\"captions\"]",
+      "purpose": "Captions: the lines read or not, the viewer's choice kept."
+    },
+    {
       "selector": "[data-sl-time=\"restart\"]",
       "purpose": "Restart."
     },

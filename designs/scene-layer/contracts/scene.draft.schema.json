@@ -98,6 +98,52 @@
       },
       "description": "Camera views of the scene's own, beside the spatial policy's presets. Absent: the presets alone."
     },
+    "voices": {
+      "type": "array",
+      "minItems": 1,
+      "x-ids": "voices",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "natural",
+          "basic"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "natural": {
+            "type": "string",
+            "x-ref": "speech",
+            "description": "The voice FilmCraft speaks it in when its natural voices are installed: one of the layer's (data/layer.json voice.speech)."
+          },
+          "basic": {
+            "type": "string",
+            "x-ref": "speech",
+            "description": "The voice FilmCraft speaks it in otherwise: one of its built-in ones."
+          },
+          "pitch": {
+            "enum": [
+              "extraLow",
+              "low",
+              "default",
+              "high",
+              "extraHigh"
+            ],
+            "description": "How high it speaks: FilmCraft's pitches, three semitones apart. Absent: default."
+          },
+          "pace": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2,
+            "description": "How fast it speaks, 1 as FilmCraft speaks. Absent: 1."
+          }
+        }
+      },
+      "description": "The voices the scene's lines are spoken in: a thing names the one it speaks in, and a line said by no thing (a narrator's) names its own. A scene with voices has every line spoken, and the time of each spoken line makes room for its voice (scripts/timeline.js). Absent: the lines are captions alone."
+    },
     "things": {
       "type": "array",
       "minItems": 1,
@@ -464,6 +510,11 @@
         "label": {
           "$ref": "#/$defs/words",
           "description": "Its name, shown over it and on its card. Absent: no label, and its type's label on its card."
+        },
+        "voice": {
+          "$ref": "#/$defs/id",
+          "x-ref": "voices",
+          "description": "The voice its lines are spoken in, one of the scene's voices. Absent: it has none."
         },
         "ground": {
           "const": true,
@@ -915,7 +966,12 @@
               "x-ref": {
                 "actionOfThing": "who"
               },
-              "description": "The action of its speaker's type the speaker plays, looping, over what it is doing while the line shows: the joints that action moves take its motion, and the rest keep theirs. Absent: the action a line plays (data/layer.json say)."
+              "description": "The action of its speaker's type the speaker plays, looping, over what it is doing while the line is said (while its voice is heard, or, unspoken, while it shows): the joints that action moves take its motion, and the rest keep theirs. Absent: the action a line plays (data/layer.json say)."
+            },
+            "voice": {
+              "$ref": "#/$defs/id",
+              "x-ref": "voices",
+              "description": "The voice the line is spoken in, one of the scene's voices: a narrator's, or another than its speaker's. Absent: its speaker's (who's voice)."
             },
             "start": {
               "$ref": "#/$defs/start"
@@ -932,7 +988,7 @@
               "who"
             ]
           },
-          "description": "A line said, shown as a caption; a thing that says it plays the line's action while it shows."
+          "description": "A line said, shown as a caption and, in a scene with voices, spoken in its voice; a thing that says it plays the line's action while it says it."
         },
         {
           "type": "object",

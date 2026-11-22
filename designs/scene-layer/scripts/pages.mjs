@@ -2,7 +2,8 @@
 /**
  * The scene layer's pages, built when they are asked for (scripts/serve.mjs) from the data and nothing else; no page and no page data is ever written to
  * a file. A scene is its data (data/scenes/<id>.json) and the object types it names, read where they live: nothing exists for a scene beside it. A
- * scene's page carries the data its runtime plays (the scene, the types it uses, the spatial and the layer's settings) as JSON in the page, and what
+ * scene's page carries the data its runtime plays (the scene, the types it uses, the spatial and the layer's settings, and the clip each spoken line is
+ * heard in, where scripts/voice.mjs has spoken it) as JSON in the page, and what
  * the page holds follows the layers the scene declares (chapters, captions, a readout, choices, cards) and the controls the layer's data declares, never
  * which scene it is. Every word comes from the data (data/layer.json words, the scene's own words, its types' labels and meanings); every glyph is the
  * app's own, named in the data. A model writes a scene's JSON; it never writes a page.
@@ -14,7 +15,7 @@
  */
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT } from './layer.mjs';
+import { ROOT, linesOf } from './layer.mjs';
 
 const { icon, iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const esc = (/** @type {unknown} */ s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -41,13 +42,21 @@ const header = (/** @type {any} */ W, /** @type {string} */ title, /** @type {st
 
 /** The page of a scene that holds every check. @param {import('./layer.mjs').Layer} L @param {string} id */
 export function pageOf(L, id) {
-  const W = L.layer.words, scene = L.scenes[id];
+  const W = L.layer.words, scene = L.scenes[id], V = L.layer.voice;
+  // Each line spoken so far (scripts/voice.mjs), by its place among the scene's tracks: where its clip is served, and how long it lasts.
+  const clips = Object.fromEntries(linesOf(L, scene).filter((l) => l.clip).map((l) => [l.i, { file: `${BASE}${V.dir}/${/** @type {any} */ (l.clip).file}`, seconds: /** @type {any} */ (l.clip).seconds }]));
+  const unspoken = !Object.keys(clips).length;
   /** A camera tool: one the data marks a toggle says whether it is on. @param {any} c */
   const tool = (c) => `<button type="button" class="wb-icon-btn sl-tool" data-sl-tool="${c.id}" aria-label="${esc(c.label)}" title="${esc(c.label)}"${c.toggle ? ' aria-pressed="false"' : ''}>${str(icon(c.glyph, 'wb-i-sm'))}</button>`;
-  /** A time control: one with a pressed glyph (Play) shows it, and its pressed words, while pressed. @param {any} c */
-  const timeControl = (c) => c.pressedGlyph
-    ? `<button type="button" class="wb-icon-btn sl-tool" data-sl-time="${c.id}"${c.toggle ? ' aria-pressed="false"' : ''} aria-label="${esc(c.label)}" title="${esc(c.label)}" data-sl-off="${esc(c.label)}" data-sl-on="${esc(c.pressedLabel ?? c.label)}">${str(icon(c.glyph, 'wb-i-sm sl-when-off'))}${str(icon(c.pressedGlyph, 'wb-i-sm sl-when-on'))}</button>`
-    : `<button type="button" class="wb-icon-btn sl-tool" data-sl-time="${c.id}"${c.toggle ? ' aria-pressed="false"' : ''} aria-label="${esc(c.label)}" title="${esc(c.label)}">${str(icon(c.glyph, 'wb-i-sm'))}${c.shows === 'speed' ? `<span class="sl-word" data-sl-word>${esc(fill(W.speed, { speed: L.layer.time.speeds[0] }))}</span>` : ''}</button>`;
+  /** A time control: a toggle carries its words for each state, and one with a pressed glyph (Play) shows it while pressed. On a scene whose lines are
+   * not spoken yet, Voice says so, and neither it nor Captions can be pressed: the captions are all there is to read the lines by. @param {any} c */
+  const timeControl = (c) => {
+    const off = (c.id === 'voice' || c.id === 'captions') && unspoken, label = c.id === 'voice' && off ? W.unspoken : c.label;
+    const states = c.toggle ? ` aria-pressed="false" data-sl-off="${esc(label)}" data-sl-on="${esc(c.pressedLabel ?? label)}"` : '';
+    const glyphs = c.pressedGlyph ? `${str(icon(c.glyph, 'wb-i-sm sl-when-off'))}${str(icon(c.pressedGlyph, 'wb-i-sm sl-when-on'))}`
+      : `${str(icon(c.glyph, 'wb-i-sm'))}${c.shows === 'speed' ? `<span class="sl-word" data-sl-word>${esc(fill(W.speed, { speed: L.layer.time.speeds[0] }))}</span>` : ''}`;
+    return `<button type="button" class="wb-icon-btn sl-tool" data-sl-time="${c.id}"${states} aria-label="${esc(label)}" title="${esc(label)}"${off ? ' disabled' : ''}>${glyphs}</button>`;
+  };
   const things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t]));
   const nameOf = (/** @type {string} */ tid) => { const t = things.get(tid); return t.label ?? L.catalog[t.object].label; };
   const links = scene.links ?? [];
@@ -84,7 +93,8 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
 `).join('');
   const types = Object.fromEntries(scene.objects.map((/** @type {string} */ o) => [o, L.catalog[o]]));
   const { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, layout } = L.layer;
-  const data = { scene, types, spatial: L.spatial, layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };
+  const voice = { clips, gap: V.gap, drift: V.drift, volume: V.volume, shown: V.shown, captions: V.captions };
+  const data = { scene, types, spatial: L.spatial, voice, layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };
   const labeled = scene.things.filter((/** @type {any} */ t) => t.label);
   const says = scene.tracks.some((/** @type {any} */ x) => x.say !== undefined);
   const timeControls = L.layer.controls.time.filter((/** @type {any} */ c) => !c.needs || (scene[c.needs] ?? []).length > 0);

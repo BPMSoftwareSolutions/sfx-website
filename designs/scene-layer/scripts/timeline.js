@@ -2,23 +2,27 @@
  * function of the scene's data, the layer's house settings, the time and the choices made, with no page and no engine, so the runtime plays it and a
  * check reads it alike. window.SFXTimeline in a page, globalThis.SFXTimeline in Node (import it for its side effect).
  *
- *   const T = SFXTimeline.make(scene, { turnSeconds, dwell, arrive, say, direction, pacing });   // the layer's motion, flow, line, house direction, pacing
+ *   const T = SFXTimeline.make(scene, { turnSeconds, dwell, arrive, say, direction, pacing,   // the layer's motion, flow, line, house direction, pacing
+ *                                       voice: { gap, seconds: { [track index]: seconds } } });  // and how long each spoken line's clip lasts
  *   const P = T.path({ [choice]: option });     // the path a set of choices takes (a choice not given goes the way the scene says)
  *   P.seconds                                   // how long it plays, as played: the scene's time less the options it skips, at its pacing
  *   P.authored(q), P.played(a)                  // a moment as played as a moment of the scene's written time, and back
- *   P.at(a) -> { place, pose, over, dots, lit, reached, active, caption, chapter, focus, values, now }
+ *   P.at(a) -> { place, pose, over, voice, dots, lit, reached, active, caption, chapter, focus, values, now }
  *   P.chapters -> [{ id, title, start (played) }]  P.stops -> [{ choice, at (played) }]  T.choices (the scene's)
+ *   P.clashes -> [[track, track]] spoken lines that start together; P.overruns -> [{ chapter, seconds, limit }] chapters past their limit to be heard
  *
  * The scene's time lays every option of every choice out in turn; a path skips the options it does not take, with their tracks, chapters and values.
  * The pacing then sets how fast each stretch plays: a chapter at its own pace over the scene's, and as fast as it must to fit its limit, or the cap
- * every chapter keeps (scene.pacing over the layer's); everything in it, the moves, the actions, the lines, plays at that rate.
+ * every chapter keeps (scene.pacing over the layer's); everything in it, the moves, the actions, the lines, plays at that rate. Then the voices: a
+ * spoken line's stretch, to the next spoken line, plays no faster than its clip and the gap after it take, so every voice is heard whole, in step
+ * with what it is about, never two at once; at(a).voice is the line being heard and how far into its clip.
  * A move puts its thing on its path at the share its time has run, facing the way the path goes, holding the end; a go takes its thing in a straight
  * line, at its speed, from where it stands when the go starts on the path, then turns it to its face; either plays its action, looping, on the way.
  * An act plays its action from its start, once (holding its last key) or looping. A flow moves a dot along each of its links in step; at the end each
  * link's end plays the arrival action, and the dot stays a moment (dwell). A line's caption shows from its start for its seconds as played, kept within
- * the pacing's least and most, and while it shows the thing that says it plays the line's action (its own, else the layer's say), looping, over what
- * it is doing (over: the joints that action moves take its motion, the rest keep their pose's). The latest chapter started is the one in force, and
- * each series holds its last value.
+ * the pacing's least and most and at least as long as its voice, and while the line is said (its voice heard, or, unspoken, its caption shown) the thing
+ * that says it plays the line's action (its own, else the layer's say), looping, over what it is doing (over: the joints that action moves take its
+ * motion, the rest keep their pose's). The latest chapter started is the one in force, and each series holds its last value.
  * The camera's focus is the direction's (scene.direction over the layer's): a fixed shot holds; otherwise the first rule with something under way
  * (a line said by a thing, framed with the one it is said to; a flow, framed by its ends; a thing going somewhere; a thing acting), held a while after
  * it ends so the camera does not hop; otherwise the chapter's latest shot. A rule that comes to the front names the first thing it frames (focus.front),
@@ -52,6 +56,8 @@ const unique = (list) => Array.from(new Set(list));
 
 function make(scene, settings) {
 	const S = settings || {}, turnSeconds = S.turnSeconds || 0.45, dwell = S.dwell || 0, arrive = S.arrive || null, lineAction = (S.say && S.say.action) || null;
+	// How long each spoken line's clip lasts, by the line's place among the scene's tracks, and the gap left after a voice.
+	const clipSeconds = (S.voice && S.voice.seconds) || {}, voiceGap = (S.voice && S.voice.gap) || 0, voiced = (x) => clipSeconds[x.i] || 0;
 	// The scene's own direction and pacing, member by member over the layer's house ones.
 	const direction = Object.assign({ rules: [], glide: 0.9, hold: 0.6 }, S.direction || {}, scene.direction || {});
 	const pacing = Object.assign({ pace: 1, chapters: {}, chapterMax: null, lines: null }, S.pacing || {}, scene.pacing || {});
@@ -76,8 +82,7 @@ function make(scene, settings) {
 		const on = tracks.filter((x) => !off(x.start));
 		const chaptersOn = chapters.filter((c) => !off(c.start));
 		// The pacing: each stretch of the path plays at its rate, the time before the first chapter at the scene's pace.
-		const stretches = [];
-		let q = 0;
+		let pieces = [];
 		const starts = chaptersOn.map((c) => onPath(c.start));
 		for (let k = -1; k < chaptersOn.length; k++) {
 			const p0 = k < 0 ? 0 : starts[k], p1 = k + 1 < chaptersOn.length ? starts[k + 1] : length;
@@ -85,10 +90,37 @@ function make(scene, settings) {
 			const own = k < 0 ? {} : pacing.chapters[chaptersOn[k].id] || {}, limit = k < 0 ? null : own.limit || pacing.chapterMax;
 			let rate = pacing.pace * (own.pace || 1);
 			if (limit && (p1 - p0) / rate > limit) rate = (p1 - p0) / limit;
-			stretches.push({ p0, p1, q0: q, q1: q + (p1 - p0) / rate, rate });
-			q += (p1 - p0) / rate;
+			pieces.push({ p0, p1, rate, chapter: k < 0 ? null : chaptersOn[k].id, limit });
 		}
+		// The voices: a spoken line's stretch, from its start to the next spoken line's (or the path's end), plays no faster than its voice is heard and
+		// the gap after it; where it would play faster, everything in it plays that much slower, so a line is never cut off and stays with what it is
+		// about. Two spoken lines that start together cannot both be heard (clashes).
+		const spoken = on.filter((x) => x.say !== undefined && voiced(x) > 0), marks = spoken.map((x) => onPath(x.start)), clashes = [];
+		if (spoken.length) {
+			const cut = [];
+			for (const s of pieces) {
+				let a = s.p0;
+				for (const m of marks) if (m > a + EPS && m < s.p1 - EPS) { cut.push(Object.assign({}, s, { p0: a, p1: m })); a = m; }
+				cut.push(Object.assign({}, s, { p0: a }));
+			}
+			pieces = cut;
+			spoken.forEach((x, j) => {
+				const next = j + 1 < spoken.length, a = marks[j], b = next ? marks[j + 1] : length, need = voiced(x) + (next ? voiceGap : 0);
+				if (b - a <= EPS) { if (next) clashes.push([x, spoken[j + 1]]); return; }
+				const inside = pieces.filter((s) => s.p0 >= a - EPS && s.p1 <= b + EPS), takes = inside.reduce((t, s) => t + (s.p1 - s.p0) / s.rate, 0);
+				if (takes < need) for (const s of inside) s.rate *= takes / need;
+			});
+		}
+		const stretches = [];
+		let q = 0;
+		for (const s of pieces) { const d = (s.p1 - s.p0) / s.rate; stretches.push(Object.assign(s, { q0: q, q1: q + d })); q += d; }
 		const total = q;
+		// A chapter that plays past its limit so that its lines are heard whole.
+		const overruns = [];
+		for (const c of chaptersOn) {
+			const own = stretches.filter((s) => s.chapter === c.id), seconds = own.reduce((t, s) => t + s.q1 - s.q0, 0), limit = own.length ? own[0].limit : null;
+			if (limit && seconds > limit + 1e-6) overruns.push({ chapter: c.id, seconds, limit });
+		}
 		const toPlay = (p) => { for (const s of stretches) if (p <= s.p1 + EPS) return s.q0 + (clamp(p, s.p0, s.p1) - s.p0) / s.rate; return total; };
 		const toPath = (v) => { for (const s of stretches) if (v <= s.q1 + EPS) return s.p0 + (clamp(v, s.q0, s.q1) - s.q0) * s.rate; return length; };
 		const played = (a) => toPlay(onPath(a));
@@ -109,9 +141,10 @@ function make(scene, settings) {
 		const lines = new Map(), heard = new Map();
 		for (const x of on) {
 			if (x.say === undefined) continue;
-			const q0 = played(x.start), long = played(x.start + x.seconds) - q0, ch = chapterOf(x.start), before = heard.get(ch) || [];
+			const q0 = played(x.start), long = played(x.start + x.seconds) - q0, ch = chapterOf(x.start), before = heard.get(ch) || [], voice = voiced(x);
 			const listener = x.who ? before.slice().reverse().find((w) => w !== x.who) || null : null;
-			lines.set(x, { q0, shows: pacing.lines ? clamp(long, pacing.lines.min, pacing.lines.max) : long, listener });
+			// Its caption shows its seconds as played, within the pacing's bounds, and at least as long as its voice is heard.
+			lines.set(x, { q0, shows: Math.max(pacing.lines ? clamp(long, pacing.lines.min, pacing.lines.max) : long, voice), listener, voice });
 			if (x.who) heard.set(ch, before.concat(x.who));
 		}
 		// The shots, and what each rule of the direction turns the camera to, as played: when it starts, until when it holds, and what it frames.
@@ -148,9 +181,11 @@ function make(scene, settings) {
 			played,
 			chapters: chaptersOn.map((c) => ({ id: c.id, title: c.title, start: played(c.start) })),
 			stops: choices.map((c) => ({ choice: c, at: played(Math.min(...c.options.map((o) => o.from))) })),
+			clashes,
+			overruns,
 			at(a) {
 				const place = {}, pose = {}, over = {}, dots = [], lit = new Set(), reached = new Set(), active = new Set(), values = {}, now = played(a);
-				let caption = null, chapter = null, said = -Infinity;
+				let caption = null, chapter = null, said = -Infinity, voice = null, sounded = -Infinity;
 				for (const x of on) {
 					if (x.start > a + EPS) break;
 					// A moment a hair before a start (where a played clock's sums land) counts as the start: never a time before it, which a move that goes
@@ -180,14 +215,16 @@ function make(scene, settings) {
 							if (run <= x.seconds + dwell) { dots.push({ link: id, u }); active.add(id); }
 						}
 					} else if (x.say !== undefined) {
-						const L = lines.get(x), showing = now < L.q0 + L.shows, action = x.action || lineAction;
-						if (showing && L.q0 >= said) { caption = { by: x.by, text: x.say, who: x.who || null }; said = L.q0; }
-						if (showing && x.who && action) over[x.who] = { action, elapsed: run, loop: true };
+						// A line is said while its voice is heard, or, unspoken, while its caption shows.
+						const L = lines.get(x), showing = now < L.q0 + L.shows, saying = L.voice ? now < L.q0 + L.voice : showing, action = x.action || lineAction;
+						if (showing && L.q0 >= said) { caption = { by: x.by, text: x.say, who: x.who || null, line: x.i }; said = L.q0; }
+						if (saying && x.who && action) over[x.who] = { action, elapsed: run, loop: true };
+						if (L.voice && saying && L.q0 >= sounded) { voice = { line: x.i, at: Math.max(0, now - L.q0), seconds: L.voice }; sounded = L.q0; }
 					}
 				}
 				for (const c of chaptersOn) if (c.start <= a + EPS) chapter = c;
 				for (const s of series) for (const [t, v] of s.values) { if (t > a + EPS) break; if (!off(t)) values[s.id] = v; }
-				return { place, pose, over, dots, lit, reached, active, caption, chapter, focus: focusAt(now), values, now };
+				return { place, pose, over, voice, dots, lit, reached, active, caption, chapter, focus: focusAt(now), values, now };
 			},
 		};
 		kept.set(key, P);

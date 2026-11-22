@@ -5,7 +5,8 @@
     "pages": ["screens-{id}", "screens"],
     "file": "world-data-episode.js",
     "floor": "data/floors/{id}.json",
-    "description": "designs/learning-studio-scene-builder/data/world/{id}.json"
+    "description": "designs/learning-studio-scene-builder/data/world/{id}.json",
+  "voices": "data/film.json"
   },
   "floor": { "object": "studio-floor", "part": 0 },
   "area": { "object": "area" },

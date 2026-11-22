@@ -10,13 +10,14 @@
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["folder", "pages", "file", "floor", "description"],
+      "required": ["folder", "pages", "file", "floor", "description", "voices"],
       "properties": {
         "folder": { "$ref": "#/$defs/path", "description": "The business world's design, from the repository's root." },
         "pages": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/path" }, "description": "The folders, in the design, where an episode's resolved page data may be, in the order tried; {id} is the episode's." },
         "file": { "$ref": "#/$defs/path", "description": "The page data's file in such a folder." },
         "floor": { "$ref": "#/$defs/path", "description": "The episode's floor, in the design; {id} is the episode's." },
-        "description": { "$ref": "#/$defs/path", "description": "Where the Scene Builder recorded the description the episode was composed from, from the repository's root; {id} is the episode's. Absent there: the episode's logline." }
+        "description": { "$ref": "#/$defs/path", "description": "Where the Scene Builder recorded the description the episode was composed from, from the repository's root; {id} is the episode's. Absent there: the episode's logline." },
+        "voices": { "$ref": "#/$defs/path", "description": "The file, in the design, that declares each speaker's voice (the business world's film: its voices, each FilmCraft's natural and built-in voice, pitch and pace). Every speaker of the episode becomes a voice of the scene: a person's is the one their thing speaks in, the others' (a narrator's) are named by their lines." }
       }
     },
     "floor": {

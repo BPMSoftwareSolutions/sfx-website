@@ -6,7 +6,8 @@
  *   - every scene: its contract, every reference it makes, its time, its rules on every path its choices take, and the rig rules of the types it uses
  *     (scripts/layer.mjs problems: the checks the consumer's agent loop will hold a model's scene to);
  *   - nothing exists for a scene but its data: no page, page data or other generated file sits in the design, since every page is built when it is
- *     asked for (scripts/serve.mjs, pages.mjs) and a model can only ever write a scene's JSON;
+ *     asked for (scripts/serve.mjs, pages.mjs) and a model can only ever write a scene's JSON; the clips its lines are spoken in (scripts/voice.mjs,
+ *     never committed) are each named once by their list, and how many of each scene's lines are spoken is said;
  *   - the runtime (scripts/scene.js) uses exactly the hooks data/hooks.json declares, read from its own text the way the app reads its scripts'
  *     (test/helpers/markup.js scriptHooks), and every selector it declares is found in the pages the layer builds;
  *   - every class the layer's stylesheet styles is drawn by a page or toggled by the runtime, and every class a page draws is styled.
@@ -16,7 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT, loadLayer, problems, holdHooks } from './layer.mjs';
+import { DESIGN, ROOT, loadLayer, problems, holdHooks, linesOf } from './layer.mjs';
 import { pageOf, refusedOf, reviewOf } from './pages.mjs';
 
 const { scriptHooks, selectorParts, renderedHookTargets, renderedClasses } = await import(pathToFileURL(path.join(ROOT, 'test/helpers/markup.js')).href);
@@ -29,19 +30,31 @@ const report = (/** @type {string} */ what, /** @type {string[]} */ list, /** @t
 /** @type {string[]} */
 const scenePages = [];
 for (const id of Object.keys(L.scenes)) {
-  const p = problems(L, id), s = L.scenes[id];
-  report(id, p, `${s.things.length} things, ${s.objects.length} object types, ${s.tracks.length} tracks, ${p.checked} references resolved`);
+  const p = problems(L, id), s = L.scenes[id], lines = linesOf(L, s), voiced = lines.filter((l) => l.voice).length, heard = lines.filter((l) => l.clip).length;
+  report(id, p, `${s.things.length} things, ${s.objects.length} object types, ${s.tracks.length} tracks, ${p.checked} references resolved${voiced ? `, ${heard} of ${voiced} lines spoken` : ''}`);
   if (!p.length) scenePages.push(pageOf(L, id));
 }
 const otherPages = [reviewOf(L), refusedOf(L, Object.keys(L.scenes)[0], ['a finding'])];
 
-// Nothing exists for a scene but its data: the design holds its contracts, its data, its tools and its stylesheet, and no page or page data.
-const kept = new Set(['README.md', 'contracts', 'data', 'scripts', 'styles']);
+// Nothing exists for a scene but its data: the design holds its contracts, its data, its tools and its stylesheet, and no page or page data; and the
+// clips its lines are spoken in, never committed, with their list, which names every clip there once and no other.
+const voiceDir = L.layer.voice.dir;
+const kept = new Set(['README.md', '.gitignore', 'contracts', 'data', 'scripts', 'styles', voiceDir]);
 const fileFindings = [];
 for (const name of fs.readdirSync(DESIGN)) if (!kept.has(name)) fileFindings.push(`${name}: the design keeps no page or page data; every page is built when it is asked for`);
 for (const name of fs.readdirSync(path.join(DESIGN, 'scripts'))) if (!/\.(mjs|js)$/.test(name)) fileFindings.push(`scripts/${name}: not a tool or the runtime`);
 for (const dir of ['styles']) for (const name of fs.readdirSync(path.join(DESIGN, dir))) if (!name.endsWith('.css')) fileFindings.push(`${dir}/${name}: not a stylesheet`);
-report('files', fileFindings, 'nothing for a scene but its data');
+if (fs.existsSync(path.join(DESIGN, voiceDir))) {
+  const there = new Set(fs.readdirSync(path.join(DESIGN, voiceDir)).filter((n) => n !== 'clips.json')), listed = new Set();
+  if (!fs.existsSync(path.join(DESIGN, voiceDir, 'clips.json'))) fileFindings.push(`${voiceDir}/: no clips.json lists its clips`);
+  for (const c of L.clips) {
+    if (listed.has(c.file)) fileFindings.push(`${voiceDir}/clips.json lists ${c.file} twice`);
+    listed.add(c.file);
+    if (!there.has(c.file)) fileFindings.push(`${voiceDir}/clips.json lists ${c.file}, which is not there`);
+  }
+  for (const n of there) if (!listed.has(n)) fileFindings.push(`${voiceDir}/${n}: no clip of the list`);
+}
+report('files', fileFindings, `nothing for a scene but its data${L.clips.length ? `, and ${L.clips.length} spoken clips, each listed` : ''}`);
 
 // The runtime's hooks: exactly what it declares, every selector found in the pages, every toggled class styled.
 const hooks = JSON.parse(read(path.join(DESIGN, 'data/hooks.json')));

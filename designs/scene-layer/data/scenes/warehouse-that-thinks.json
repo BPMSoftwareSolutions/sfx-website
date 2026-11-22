@@ -53,6 +53,50 @@
    "azimuth": -14
   }
  ],
+ "voices": [
+  {
+   "id": "narrator",
+   "natural": "kokoro-heart",
+   "basic": "basic-female",
+   "pitch": "default",
+   "pace": 0.95
+  },
+  {
+   "id": "maya",
+   "natural": "kokoro-sarah",
+   "basic": "basic-female",
+   "pitch": "default",
+   "pace": 1
+  },
+  {
+   "id": "priya",
+   "natural": "kokoro-sarah",
+   "basic": "basic-female",
+   "pitch": "default",
+   "pace": 1
+  },
+  {
+   "id": "jorge",
+   "natural": "kokoro-michael",
+   "basic": "basic-male",
+   "pitch": "default",
+   "pace": 1
+  },
+  {
+   "id": "lena",
+   "natural": "kokoro-sarah",
+   "basic": "basic-female",
+   "pitch": "default",
+   "pace": 1
+  },
+  {
+   "id": "derek",
+   "natural": "kokoro-michael",
+   "basic": "basic-male",
+   "pitch": "default",
+   "pace": 1
+  }
+ ],
  "things": [
   {
    "id": "studio-floor",
@@ -620,6 +664,7 @@
    "facing": -135,
    "tint": "gold",
    "label": "Maya",
+   "voice": "maya",
    "facts": [
     {
      "label": "Responsible for",
@@ -642,6 +687,7 @@
    "facing": -135,
    "tint": "violet",
    "label": "Priya",
+   "voice": "priya",
    "facts": [
     {
      "label": "Responsible for",
@@ -664,6 +710,7 @@
    "facing": -135,
    "tint": "blue",
    "label": "Jorge",
+   "voice": "jorge",
    "facts": [
     {
      "label": "Responsible for",
@@ -686,6 +733,7 @@
    "facing": 135,
    "tint": "teal",
    "label": "Lena",
+   "voice": "lena",
    "facts": [
     {
      "label": "Responsible for",
@@ -708,6 +756,7 @@
    "facing": -135,
    "tint": "gold",
    "label": "Derek",
+   "voice": "derek",
    "facts": [
     {
      "label": "Responsible for",
@@ -999,6 +1048,7 @@
   {
    "say": "At 08:05, 100 new customer orders arrive from the ordering system.",
    "by": "Narrator",
+   "voice": "narrator",
    "start": 0.8,
    "seconds": 5.08
   },
@@ -1827,6 +1877,7 @@
   {
    "say": "Order O-1043 is the first followed order to lose its robot.",
    "by": "Narrator",
+   "voice": "narrator",
    "start": 187.26,
    "seconds": 6.74
   },
@@ -2465,12 +2516,14 @@
   {
    "say": "By the close, 94 orders have a confirmed handoff — the 72 from the 12:20 truck load plus 22 more confirmed through the afternoon.",
    "by": "Narrator",
+   "voice": "narrator",
    "start": 295.3,
    "seconds": 10.02
   },
   {
    "say": "Three orders are out of stock, including O-1045, which never got an allocation and stays unresolved. One — O-1043 — closes late at 16:20 on the delayed path. Two are still unresolved.",
    "by": "Narrator",
+   "voice": "narrator",
    "start": 305.32,
    "seconds": 13.06
   },

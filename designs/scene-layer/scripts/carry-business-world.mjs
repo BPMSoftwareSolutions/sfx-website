@@ -5,7 +5,8 @@
  * scene contract, so the one runtime plays it, and its output is held to every check a scene is. Every choice of how the episode is written as a scene
  * is data, in its profile (data/carry/business-world.json, contracts/carry.draft.schema.json): the objects that stand for the floor, the places, their
  * signs and the parts' pedestals, how a sign prints, which words label a card's rows, a link and the readout, what a shot of the whole floor frames, the
- * rules, how a count that falls on a path is mended, and the time. What is code here is reading the business world's own format, as its stage and story
+ * rules, how a count that falls on a path is mended, the time, and where each speaker's voice is declared (the business world's film: a person's thing
+ * speaks in it, a narrator's line names it). What is code here is reading the business world's own format, as its stage and story
  * lay it out (designs/business-world/scripts/stage.js and story.js): where a place's plate stands and how high its terrace is, where a mark is, when a
  * beat, a line, a step and a move start, and how fast a person walks and a machine moves. It copies no object type: the scene names the business world's
  * people and machines and the Learning Studio's types where they are (data/layer.json catalog).
@@ -97,9 +98,13 @@ for (const [nid, n] of nodeAt) {
   const facts = [...(E.scene.does?.[nid] ? [{ label: I[does], text: E.scene.does[nid] }] : []), { label: I[where], text: nodePlace(nid) }];
   things.push({ id: nid, object: n.node.object, at: n.at.map(r3), tint: n.plate.tint, label: n.node.label, facts });
 }
+// The voices: every speaker of the episode's lines, in the order they first speak, in the voice the business world's film gives them.
+const filmVoices = json(path.join(BW, R.source.voices)).voices;
+const speakers = [...new Set(E.beats.flatMap((/** @type {any} */ b) => b.lines.map((/** @type {any} */ l) => l.speaker)))].filter((s) => filmVoices[s]);
+const voices = speakers.map((s) => ({ id: s, natural: filmVoices[s].natural, basic: filmVoices[s].basic, pitch: filmVoices[s].pitch, pace: filmVoices[s].pace }));
 E.cast.forEach((/** @type {any} */ c) => {
   const ch = characters.get(c.character), home = markAt(c.home);
-  things.push({ id: ch.id, object: ch.object, at: home.at, facing: home.facing, tint: tints[W.cast.characters.indexOf(ch) % tints.length], label: ch.name, facts: [{ label: I[does], text: ch.about }, { label: I[where], text: placeName(ch.place) }] });
+  things.push({ id: ch.id, object: ch.object, at: home.at, facing: home.facing, tint: tints[W.cast.characters.indexOf(ch) % tints.length], label: ch.name, ...(speakers.includes(ch.id) ? { voice: ch.id } : {}), facts: [{ label: I[does], text: ch.about }, { label: I[where], text: placeName(ch.place) }] });
 });
 (E.machines ?? []).forEach((/** @type {any} */ m, /** @type {number} */ i) => {
   const home = markAt(m.home);
@@ -129,7 +134,7 @@ for (const b of E.beats) {
   chapters.push({ id: b.id, title: b.title, start: r3(s) });
   tracks.push({ shot: frameOf(b.shot.frame), view: b.shot.view, start: r3(s) });
   const lines = [...b.lines].sort((a, c) => a.at - c.at);
-  lines.forEach((l, k) => tracks.push({ say: l.text, by: nameOf(l.speaker), ...(byId.has(l.speaker) ? { who: l.speaker } : {}), start: r3(s + l.at), seconds: r3((k + 1 < lines.length ? lines[k + 1].at : b.seconds) - l.at) }));
+  lines.forEach((l, k) => tracks.push({ say: l.text, by: nameOf(l.speaker), ...(byId.has(l.speaker) ? { who: l.speaker } : speakers.includes(l.speaker) ? { voice: l.speaker } : {}), start: r3(s + l.at), seconds: r3((k + 1 < lines.length ? lines[k + 1].at : b.seconds) - l.at) }));
   for (const a of b.actions ?? []) tracks.push({ act: thingOf(a.who), action: a.action, start: r3(s + a.at), repeat: 'once' });
   (b.steps?.edges ?? []).forEach((/** @type {string[]} */ list, /** @type {number} */ k) => tracks.push({ flow: list, start: r3(s + b.steps.at + k * (S.dots.stepSeconds + S.dots.dwell)), seconds: S.dots.stepSeconds }));
   for (const [who, mid] of Object.entries(b.blocking ?? {})) {
@@ -185,6 +190,7 @@ const scene = {
   source: { description, from: file },
   objects: [...new Set(things.map((t) => t.object))],
   views: Object.entries(S.shots).map(([view, v]) => ({ id: view, tilt: /** @type {any} */ (v).tilt, azimuth: /** @type {any} */ (v).azimuth })),
+  ...(voices.length ? { voices } : {}),
   things,
   links,
   time: { seconds: r3(total), loop: R.time.loop, autoplay: R.time.autoplay },
