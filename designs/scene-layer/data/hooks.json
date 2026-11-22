@@ -3,6 +3,10 @@
   "script": "designs/scene-layer/scripts/scene.js",
   "selectors": [
     {
+      "selector": "script[data-sl-data]",
+      "purpose": "The data the page carries for its runtime: the scene, the types it uses and the settings, put there by the server from data that holds every check."
+    },
+    {
       "selector": "[data-sl-figure]",
       "purpose": "The figure a scene fills: expanded and ready are set on it, and the layout's sizes."
     },

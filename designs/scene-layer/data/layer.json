@@ -163,6 +163,7 @@
       "Every reference a scene makes (a thing's type, what it stands on, a link's ends, a path, an action, a face, a view, a series, a choice's option) is declared in the contract and checked by one resolver, and every object holds the one rig grammar's rules.",
       "A story, a decision, a tally and a part's card are layers of the same data, not kinds of scene: the warehouse plays on the runtime the billboard plays on.",
       "Those checks (scripts/check.mjs) are the tools the consumer's agent loop will hold a model's scene to, so an agent and the loop build scenes the same way."
-    ]
+    ],
+    "refused": "This scene breaks {n} of its checks, so it is not drawn. What was found:"
   }
 }

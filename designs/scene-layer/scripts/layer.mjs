@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * The scene layer's loader and checks (designs/scene-layer). Everything a scene needs is read from data and held to the layer's draft contracts, and no
- * scene is named here. check.mjs prints what it finds; render.mjs refuses to draw a scene it finds anything in. These are the checks the consumer's
+ * scene is named here. check.mjs prints what it finds; serve.mjs refuses to draw a scene it finds anything in. These are the checks the consumer's
  * agent loop will hold a model's scene to, so an agent and the loop build a scene with the same tools (docs/contract-driven-spatial.md, a scene is data).
  *
  *   import { loadLayer, problems } from './layer.mjs';

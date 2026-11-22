@@ -1,111 +1,98 @@
 // @ts-check
 /**
- * Every page the scene layer writes, built from its data and nothing else: scenes/<id>.html with scenes/scene-data-<id>.js for every scene that holds
- * its checks, and index.html, the review page. render.mjs writes what this builds; check.mjs builds it again and finds any file on disk that differs, or
- * that this would not write, so no page and no page data escapes the layer's checks, by an agent or anyone. What a page holds follows the layers its
- * scene declares (chapters, captions, a readout, choices, cards) and the controls the layer's data declares, never which scene it is. Every word comes
- * from the data (data/layer.json words, the scene's own words, its types' labels and meanings); every glyph is the app's own, named in the data.
+ * The scene layer's pages, built when they are asked for (scripts/serve.mjs) from the data and nothing else; no page and no page data is ever written to
+ * a file. A scene is its data (data/scenes/<id>.json) and the object types it names, read where they live: nothing exists for a scene beside it. A
+ * scene's page carries the data its runtime plays (the scene, the types it uses, the spatial and the layer's settings) as JSON in the page, and what
+ * the page holds follows the layers the scene declares (chapters, captions, a readout, choices, cards) and the controls the layer's data declares, never
+ * which scene it is. Every word comes from the data (data/layer.json words, the scene's own words, its types' labels and meanings); every glyph is the
+ * app's own, named in the data. A model writes a scene's JSON; it never writes a page.
  *
- *   import { buildPages } from './pages.mjs';
- *   buildPages(L) -> { files: Map<path from the design's folder, text>, drawn: string[], refused: { id, found: string[] }[] }
+ *   import { pageOf, reviewOf, refusedOf } from './pages.mjs';
+ *   pageOf(L, id)              the page of a scene that holds every check (the caller checks first: scripts/layer.mjs problems)
+ *   refusedOf(L, id, found)    the page that says why a scene that breaks its checks is not drawn
+ *   reviewOf(L)                the review page: what the design proves, and every scene
  */
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, problems } from './layer.mjs';
+import { ROOT } from './layer.mjs';
 
 const { icon, iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const esc = (/** @type {unknown} */ s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const str = (/** @type {unknown} */ v) => String(v);
 const fill = (/** @type {string} */ s, /** @type {Record<string, unknown>} */ v) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+/** Where the server serves the layer, the app's public files and the layer's own scripts and stylesheet. */
+export const BASE = '/designs/scene-layer/';
+const head = (/** @type {string} */ title) => `<!doctype html>
+<!-- built by designs/scene-layer/scripts/pages.mjs when asked for; a design never ships -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<link rel="stylesheet" href="/public/css/site.css">
+<link rel="stylesheet" href="/public/css/workbench.css">
+<link rel="stylesheet" href="${BASE}styles/scene.css">
+</head>`;
+const header = (/** @type {any} */ W, /** @type {string} */ title, /** @type {string} */ about) => `  <header class="sl-head">
+    <p class="sl-badge">${esc(W.design)}</p>
+    <h1>${esc(title)}</h1>
+    <p>${esc(about)}</p>
+  </header>`;
 
-/** @param {import('./layer.mjs').Layer} L */
-export function buildPages(L) {
-  const W = L.layer.words;
+/** The page of a scene that holds every check. @param {import('./layer.mjs').Layer} L @param {string} id */
+export function pageOf(L, id) {
+  const W = L.layer.words, scene = L.scenes[id];
   /** A camera tool: one the data marks a toggle says whether it is on. @param {any} c */
   const tool = (c) => `<button type="button" class="wb-icon-btn sl-tool" data-sl-tool="${c.id}" aria-label="${esc(c.label)}" title="${esc(c.label)}"${c.toggle ? ' aria-pressed="false"' : ''}>${str(icon(c.glyph, 'wb-i-sm'))}</button>`;
   /** A time control: one with a pressed glyph (Play) shows it, and its pressed words, while pressed. @param {any} c */
   const timeControl = (c) => c.pressedGlyph
     ? `<button type="button" class="wb-icon-btn sl-tool" data-sl-time="${c.id}"${c.toggle ? ' aria-pressed="false"' : ''} aria-label="${esc(c.label)}" title="${esc(c.label)}" data-sl-off="${esc(c.label)}" data-sl-on="${esc(c.pressedLabel ?? c.label)}">${str(icon(c.glyph, 'wb-i-sm sl-when-off'))}${str(icon(c.pressedGlyph, 'wb-i-sm sl-when-on'))}</button>`
     : `<button type="button" class="wb-icon-btn sl-tool" data-sl-time="${c.id}"${c.toggle ? ' aria-pressed="false"' : ''} aria-label="${esc(c.label)}" title="${esc(c.label)}">${str(icon(c.glyph, 'wb-i-sm'))}</button>`;
-  const head = (/** @type {string} */ title, /** @type {string} */ up, /** @type {string} */ styles) => `<!doctype html>
-<!-- generated by designs/scene-layer/scripts/render.mjs; a design never ships -->
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title>
-<link rel="stylesheet" href="${up}public/css/site.css">
-<link rel="stylesheet" href="${up}public/css/workbench.css">
-<link rel="stylesheet" href="${styles}">
-</head>`;
-
-  /** The card of every thing that can be picked: its kind, its name, what it is, what the scene says of it, the links in and out, what it does now and
-   * Follow. @param {any} scene */
-  const cards = (scene) => {
-    const things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t]));
-    const nameOf = (/** @type {string} */ id) => { const t = things.get(id); return t.label ?? L.catalog[t.object].label; };
-    const links = scene.links ?? [];
-    const row = (/** @type {string} */ k, /** @type {string} */ v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
-    const ends = (/** @type {any[]} */ list, /** @type {'from' | 'to'} */ end) => `<ul class="sl-links">${list.map((l) => `<li>${esc(l.label ? fill(W.link, { thing: nameOf(l[end]), label: l.label }) : nameOf(l[end]))}</li>`).join('')}</ul>`;
-    return scene.things.filter((/** @type {any} */ t) => !t.ground).map((/** @type {any} */ t) => {
-      const type = L.catalog[t.object], into = links.filter((/** @type {any} */ l) => l.to === t.id), out = links.filter((/** @type {any} */ l) => l.from === t.id);
-      const facts = (t.facts ?? []).map((/** @type {any} */ f) => row(f.label, esc(f.text))).join('');
-      return `        <section class="sl-part" data-sl-part="${t.id}" hidden>
+  const things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t]));
+  const nameOf = (/** @type {string} */ tid) => { const t = things.get(tid); return t.label ?? L.catalog[t.object].label; };
+  const links = scene.links ?? [];
+  const row = (/** @type {string} */ k, /** @type {string} */ v) => `<dt>${esc(k)}</dt><dd>${v}</dd>`;
+  const ends = (/** @type {any[]} */ list, /** @type {'from' | 'to'} */ end) => `<ul class="sl-links">${list.map((l) => `<li>${esc(l.label ? fill(W.link, { thing: nameOf(l[end]), label: l.label }) : nameOf(l[end]))}</li>`).join('')}</ul>`;
+  // The card of every thing that can be picked: its kind, its name, what it is, what the scene says of it, the links in and out, what it does now and
+  // Follow.
+  const cards = scene.things.filter((/** @type {any} */ t) => !t.ground).map((/** @type {any} */ t) => {
+    const type = L.catalog[t.object], into = links.filter((/** @type {any} */ l) => l.to === t.id), out = links.filter((/** @type {any} */ l) => l.from === t.id);
+    const facts = (t.facts ?? []).map((/** @type {any} */ f) => row(f.label, esc(f.text))).join('');
+    return `        <section class="sl-part" data-sl-part="${t.id}" hidden>
           <p class="sl-card-kind">${esc(fill(W.kind, { kind: type.label }))}</p>
           <h2>${esc(nameOf(t.id))}</h2>
           <p>${esc(type.meaning)}</p>
           <dl>${facts}${into.length ? row(W.takesIn, ends(into, 'from')) : ''}${out.length ? row(W.sendsOut, ends(out, 'to')) : ''}${row(W.now, `<output data-sl-now>${esc(W.idle)}</output>`)}</dl>
           <p><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm sl-follow" data-sl-follow="${t.id}" aria-pressed="false" aria-label="${esc(W.follow)}" title="${esc(W.follow)}" data-sl-off="${esc(W.follow)}" data-sl-on="${esc(W.following)}">${str(icon(L.layer.glyphs.follow, 'wb-i-sm'))}<span data-sl-word>${esc(W.follow)}</span></button></p>
         </section>`;
-    }).join('\n');
-  };
-
-  /** The readout of a scene that declares one: its title, and a row for each series, with a meter for one that has a most. @param {any} scene */
-  const readout = (scene) => {
-    if (!scene.readout) return '';
-    const byId = new Map(scene.series.map((/** @type {any} */ s) => [s.id, s]));
-    return `      <aside class="sl-readout" data-sl-readout aria-label="${esc(scene.readout.title)}">
+  }).join('\n');
+  // The readout of a scene that declares one: its title, and a row for each series, with a meter for one that has a most.
+  const byId = new Map((scene.series ?? []).map((/** @type {any} */ s) => [s.id, s]));
+  const readout = scene.readout ? `      <aside class="sl-readout" data-sl-readout aria-label="${esc(scene.readout.title)}">
         <h2>${esc(scene.readout.title)}</h2>
-${scene.readout.series.map((/** @type {string} */ id) => { const s = byId.get(id); return `        <div class="sl-row" data-sl-series="${id}"><span class="sl-row-label">${esc(s.label)}</span><output data-sl-value></output>${s.most ? '<span class="sl-meter"><span data-sl-meter></span></span>' : ''}</div>`; }).join('\n')}
-      </aside>`;
-  };
-
-  /** A panel for each choice that stops for the person: the question, the options (the scene's chosen one checked) and the button that plays on.
-   * @param {any} scene */
-  const choices = (scene) => (scene.choices ?? []).filter((/** @type {any} */ c) => c.stop).map((/** @type {any} */ c) => `      <form class="sl-choice" data-sl-choice="${c.id}" hidden>
+${scene.readout.series.map((/** @type {string} */ sid) => { const s = byId.get(sid); return `        <div class="sl-row" data-sl-series="${sid}"><span class="sl-row-label">${esc(s.label)}</span><output data-sl-value></output>${s.most ? '<span class="sl-meter"><span data-sl-meter></span></span>' : ''}</div>`; }).join('\n')}
+      </aside>
+` : '';
+  // A panel for each choice that stops for the person: the question, the options (the scene's chosen one checked) and the button that plays on.
+  const choices = (scene.choices ?? []).filter((/** @type {any} */ c) => c.stop).map((/** @type {any} */ c) => `      <form class="sl-choice" data-sl-choice="${c.id}" hidden>
         <fieldset>
           <legend>${esc(c.ask)}</legend>
 ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" name="sl-choice-${c.id}" value="${o.id}"${o.id === c.chosen ? ' checked' : ''}> ${esc(o.label)}</label>`).join('\n')}
         </fieldset>
         <button type="submit" class="wb-btn wb-btn-primary">${esc(W.choose)}</button>
-      </form>`).join('\n');
-
-  /** @type {Map<string, string>} */
-  const files = new Map();
-  /** @type {string[]} */
-  const drawn = [];
-  /** @type {{id: string, found: string[]}[]} */
-  const refused = [];
-  for (const id of Object.keys(L.scenes)) {
-    const found = problems(L, id);
-    if (found.length) { refused.push({ id, found }); continue; }
-    const scene = L.scenes[id];
-    const types = Object.fromEntries(scene.objects.map((/** @type {string} */ o) => [o, L.catalog[o]]));
-    const { pick, flow, motion, follow, labels, print, time, dots, layout } = L.layer;
-    const data = { scene, types, spatial: L.spatial, layer: { pick, flow, motion, follow, labels, print, time, dots, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units } } };
-    files.set(`scenes/scene-data-${id}.js`, `// generated by designs/scene-layer/scripts/render.mjs from data/scenes/${id}.json; a design never ships\nwindow.SFXSceneData = ${JSON.stringify(data)};\n`);
-    const labeled = scene.things.filter((/** @type {any} */ t) => t.label);
-    const says = scene.tracks.some((/** @type {any} */ x) => x.say !== undefined);
-    const time$ = L.layer.controls.time.filter((/** @type {any} */ c) => !c.needs || (scene[c.needs] ?? []).length > 0);
-    files.set(`scenes/${id}.html`, `${head(scene.title, '../../../', '../styles/scene.css')}
+      </form>
+`).join('');
+  const types = Object.fromEntries(scene.objects.map((/** @type {string} */ o) => [o, L.catalog[o]]));
+  const { pick, flow, motion, follow, labels, print, time, dots, layout } = L.layer;
+  const data = { scene, types, spatial: L.spatial, layer: { pick, flow, motion, follow, labels, print, time, dots, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units } } };
+  const labeled = scene.things.filter((/** @type {any} */ t) => t.label);
+  const says = scene.tracks.some((/** @type {any} */ x) => x.say !== undefined);
+  const timeControls = L.layer.controls.time.filter((/** @type {any} */ c) => !c.needs || (scene[c.needs] ?? []).length > 0);
+  return `${head(scene.title)}
 <body class="sl-page">
 ${str(iconSprite())}
 <main class="sl-main">
-  <header class="sl-head">
-    <p class="sl-badge">${esc(W.design)}</p>
-    <h1>${esc(scene.title)}</h1>
-    <p>${esc(scene.about)}</p>
-  </header>
+${header(W, scene.title, scene.about)}
   <figure class="sl-figure" data-sl-figure>
     <div class="sl-host" data-sl-host>
       <canvas class="sl-canvas" data-sl-canvas role="img" aria-label="${esc(W.scene)}"></canvas>
@@ -115,46 +102,58 @@ ${labeled.map((/** @type {any} */ t) => `        <button type="button" class="sl
       <div class="sl-toolbar" role="toolbar" aria-label="${esc(W.camera)}">
         ${L.layer.controls.camera.map(tool).join('')}
         <span class="sl-sep" aria-hidden="true"></span>
-        <span role="group" aria-label="${esc(W.time)}">${time$.map(timeControl).join('')}</span>
+        <span role="group" aria-label="${esc(W.time)}">${timeControls.map(timeControl).join('')}</span>
       </div>
-${(scene.chapters ?? []).length ? '      <p class="sl-chapter" data-sl-chapter aria-live="polite" hidden></p>\n' : ''}${readout(scene)}
-${says ? '      <p class="sl-caption" data-sl-caption aria-live="polite" hidden></p>\n' : ''}      <p class="sl-clock" data-sl-clock aria-live="off"></p>
-${choices(scene)}
-      <aside class="sl-card" data-sl-card hidden>
+${(scene.chapters ?? []).length ? '      <p class="sl-chapter" data-sl-chapter aria-live="polite" hidden></p>\n' : ''}${readout}${says ? '      <p class="sl-caption" data-sl-caption aria-live="polite" hidden></p>\n' : ''}      <p class="sl-clock" data-sl-clock aria-live="off"></p>
+${choices}      <aside class="sl-card" data-sl-card hidden>
         <button type="button" class="wb-icon-btn sl-card-close" data-sl-card-close aria-label="${esc(W.close)}" title="${esc(W.close)}">${str(icon(L.layer.glyphs.close, 'wb-i-sm'))}</button>
-${cards(scene)}
+${cards}
       </aside>
     </div>
     <figcaption class="sl-hint">${esc(W.hint)}</figcaption>
   </figure>
 </main>
-<script src="../../../public/js/spatial-engine.js"></script>
-<script src="../scripts/timeline.js"></script>
-<script src="scene-data-${id}.js"></script>
-<script src="../scripts/scene.js"></script>
+<script type="application/json" data-sl-data>${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>
+<script src="/public/js/spatial-engine.js"></script>
+<script src="${BASE}scripts/timeline.js"></script>
+<script src="${BASE}scripts/scene.js"></script>
 </body>
 </html>
-`);
-    drawn.push(id);
-  }
-  files.set('index.html', `${head(W.title, '../../', 'styles/scene.css')}
+`;
+}
+
+/** The page of a scene that breaks its checks: what was found, and no scene. @param {import('./layer.mjs').Layer} L @param {string} id @param {string[]} found */
+export function refusedOf(L, id, found) {
+  const W = L.layer.words, scene = L.scenes[id];
+  return `${head(scene?.title ?? id)}
 <body class="sl-page">
 <main class="sl-main sl-review">
-  <header class="sl-head">
-    <p class="sl-badge">${esc(W.design)}</p>
-    <h1>${esc(W.title)}</h1>
-    <p>${esc(W.about)}</p>
-  </header>
+${header(W, scene?.title ?? id, fill(W.refused, { n: found.length }))}
+  <ul class="sl-found">
+${found.map((f) => `    <li>${esc(f)}</li>`).join('\n')}
+  </ul>
+</main>
+</body>
+</html>
+`;
+}
+
+/** The review page: what the design proves, and every scene. @param {import('./layer.mjs').Layer} L */
+export function reviewOf(L) {
+  const W = L.layer.words;
+  return `${head(W.title)}
+<body class="sl-page">
+<main class="sl-main sl-review">
+${header(W, W.title, W.about)}
   <ul class="sl-proves">
 ${W.proves.map((/** @type {string} */ p) => `    <li>${esc(p)}</li>`).join('\n')}
   </ul>
   <h2>${esc(W.scenes)}</h2>
   <ul class="sl-scenes">
-${drawn.map((id) => L.scenes[id]).map((/** @type {any} */ s) => `    <li><a href="scenes/${s.id}.html">${esc(s.title)}</a><span>${esc(s.about)}</span></li>`).join('\n')}
+${Object.values(L.scenes).map((/** @type {any} */ s) => `    <li><a href="${BASE}scenes/${esc(s.id)}">${esc(s.title)}</a><span>${esc(s.about)}</span></li>`).join('\n')}
   </ul>
 </main>
 </body>
 </html>
-`);
-  return { files, drawn, refused };
+`;
 }

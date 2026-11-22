@@ -1,14 +1,14 @@
 // @ts-check
 /**
- * A look at a scene of the scene layer as a person sees it: its page opened in Chrome (WebGL on the CPU) at each moment asked for, paused there, and a
- * screenshot of each written to the folder named (throwaway images, never the design's), with what the page shows then (the clock, the chapter, the
- * caption, the readout, the labels and the card) printed beside it. A walk, not a check: it shows the page drawing, and the owner's eye judges it.
- * Exit 1 when the page throws.
+ * A look at a scene of the scene layer as a person sees it: its page, built when asked for by a server of the look's own on a free port of this machine
+ * (scripts/serve.mjs, closed when the look ends), opened in Chrome (WebGL on the CPU) at each moment asked for, paused there, and a screenshot of each
+ * written to the folder named (throwaway images, never the design's), with what the page shows then (the clock, the chapter, the caption, the readout,
+ * the labels and the card) printed beside it. A walk, not a check: it shows the page drawing, and the owner's eye judges it. Exit 1 when the page throws.
  *
  *   node designs/scene-layer/scripts/look.mjs <scene-id> <out-dir> [seconds ...] [--pick <thing>] [--choose <choice>:<option>,...]
  *                                              [--play <ms>] [--width <px>] [--height <px>]
  *
- *   seconds    the moments of play to look at (default 0); each opens scenes/<id>.html?t=<seconds>
+ *   seconds    the moments of play to look at (default 0); each opens the scene's page at ?t=<seconds>
  *   --pick     picks a labeled thing by its label first: its card shows and it plays the action a pick plays
  *   --choose   opens on the path those choices take
  *   --play     plays from the moment for that long before the screenshot (a choice that stops shows its panel)
@@ -16,7 +16,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT } from './layer.mjs';
+import { ROOT } from './layer.mjs';
+import { start } from './serve.mjs';
 
 const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-learning-studio-spatial-v05/scripts/chrome-pipe.mjs')).href);
 const args = process.argv.slice(2);
@@ -39,12 +40,13 @@ const STATE = `JSON.stringify((() => {
     failed: document.querySelector('[data-sl-figure]').hasAttribute('data-sl-failed') };
 })())`;
 
+const server = await start(0);
 const browser = await launch({ webgl: true });
 let failed = false;
 try {
   const tab = await browser.page({ width, height });
   for (const t of times.length ? times : ['0']) {
-    await tab.goto(`${pathToFileURL(path.join(DESIGN, 'scenes', `${id}.html`)).href}?t=${encodeURIComponent(t)}${choose ? `&choose=${encodeURIComponent(choose)}` : ''}`);
+    await tab.goto(`${server.url}scenes/${encodeURIComponent(id)}?t=${encodeURIComponent(t)}${choose ? `&choose=${encodeURIComponent(choose)}` : ''}`);
     await tab.until(`!!document.querySelector('[data-sl-figure][data-sl-ready], [data-sl-figure][data-sl-failed]')`, 20000);
     await tab.sleep(900);
     if (pick) {
@@ -61,5 +63,6 @@ try {
   await tab.close();
 } finally {
   await browser.close();
+  await server.close();
 }
 process.exit(failed ? 1 : 0);

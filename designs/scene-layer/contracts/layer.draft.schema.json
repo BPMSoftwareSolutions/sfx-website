@@ -252,7 +252,8 @@
         "choose",
         "units",
         "scenes",
-        "proves"
+        "proves",
+        "refused"
       ],
       "properties": {
         "title": {
@@ -357,6 +358,10 @@
             "$ref": "#/$defs/words"
           },
           "description": "What the design proves, one sentence a line, on the review page."
+        },
+        "refused": {
+          "$ref": "#/$defs/words",
+          "description": "What the page of a scene that breaks its checks says, with {n}: the scene is not drawn, and what was found is listed."
         }
       }
     },

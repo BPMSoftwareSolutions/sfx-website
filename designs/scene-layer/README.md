@@ -1,6 +1,8 @@
 # The scene layer (design)
 
-**2026-11-21 · a design: it never ships.** Open [index.html](index.html) for the review page and the two scenes, [scenes/billboard.html](scenes/billboard.html) and [scenes/warehouse-that-thinks.html](scenes/warehouse-that-thinks.html), from this checkout over `file://`.
+**2026-11-21 · a design: it never ships.** Start it with `node designs/scene-layer/scripts/serve.mjs` and open the address it prints (http://127.0.0.1:4180/designs/scene-layer/): the review page, and the two scenes, the billboard and the warehouse. Ctrl+C stops it.
+
+**A scene is its data, and nothing else exists for it.** Its page is built when it is asked for, from `data/scenes/<id>.json` and the object types it names where they live, after every check. No page, page data or other file is ever written for a scene. The owner, 2026-11-21, on the page and page-data files written for each scene: “So I'm still confused and very concerned about these bespoke files that the scenes depend on”; “the models can't generate html and js code”. A model writes a scene's JSON, and that is all a scene is.
 
 ## Why
 
@@ -27,21 +29,21 @@ The catalog is read by reference: the layer's own types (`data/objects`), the Le
 ## Building a scene
 
 1. Write the object types the scene needs that the catalog lacks: one file each in `data/objects/`, parts and rig in the one grammar every Spatial object uses, and `run`, the action a pick and an arrival play.
-2. Write the scene: `data/scenes/<id>.json`.
-3. Check it, render it and look at it:
+2. Write the scene: `data/scenes/<id>.json`. That is all: the server shows it on the next request.
+3. Check it and look at it:
 
 ```
 node designs/scene-layer/scripts/check.mjs
-node designs/scene-layer/scripts/render.mjs
+node designs/scene-layer/scripts/serve.mjs [--port <port>]
 node designs/scene-layer/scripts/look.mjs <scene-id> <out-dir> [seconds ...] [--pick <thing>] [--choose <choice>:<option>,...] [--play <ms>] [--width <px>] [--height <px>]
 ```
 
 `check.mjs` takes seconds. For every scene it holds the contract and says how many references it resolved. It also holds the scene's time (every track, chapter and option span on it, no two spans overlapping) and its rules on every path the choices can take. Then it holds what sits around the data:
-- every page and page data on disk is exactly what `scripts/pages.mjs` builds from data that holds, with no other file beside them
-- the runtime uses exactly the hooks `data/hooks.json` declares, read from its own text the way the app reads its scripts', and every declared selector is found in the pages
+- nothing exists for a scene but its data: the design keeps its contracts, data, tools, runtime and stylesheet, and no page or page data
+- the runtime uses exactly the hooks `data/hooks.json` declares, read from its own text the way the app reads its scripts', and every declared selector is found in the pages the layer builds
 - every class the stylesheet styles is drawn or toggled, and every class drawn is styled
 
-`render.mjs` writes what `pages.mjs` builds and refuses to draw a scene that breaks a check. `look.mjs` writes screenshots to a folder you name (throwaway).
+`serve.mjs` answers on this machine only (127.0.0.1). It builds a scene's page (`scripts/pages.mjs`) only from data that holds every check. The page carries the data its runtime plays, and a scene that breaks a check is answered with what was found, not drawn. It serves the app's public folder and the layer's runtime and stylesheet, and none of the layer's data or tools. `look.mjs` opens pages through a server of its own on a free port, closed when it ends, and writes screenshots to a folder you name (throwaway).
 
 **If a scene needs code, the layer is missing a piece.** Add the piece to the layer for every scene (a contract member and the runtime, once), never for the one scene. **When something escapes the invariant, bring it under as data and checks, and keep everything it does** ([the rule](../../docs/contract-driven-spatial.md#a-scene-is-data-building-one-writes-no-code)).
 

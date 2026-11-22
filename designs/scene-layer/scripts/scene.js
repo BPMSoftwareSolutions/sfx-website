@@ -1,8 +1,9 @@
 /* The scene layer's one runtime (designs/scene-layer/scripts/scene.js): it plays any scene under contracts/scene.draft.schema.json on the shared engine
  * (public/js/spatial-engine.js) and names no scene. What stands where, what is printed on it, what passes along which link, what moves and when, what
- * is said, what is measured, where the time branches and what the camera frames all come from the page's data (window.SFXSceneData, written by
- * scripts/render.mjs: the scene, the object types it uses, the spatial settings and the layer's), and its time from scripts/timeline.js. It holds no
- * color, word or setting of its own, builds no markup (the labels, toolbar, cards, captions, readout and choices are render.mjs's), and sets styles only
+ * is said, what is measured, where the time branches and what the camera frames all come from the data the page carries (script[data-sl-data]: the
+ * scene, the object types it uses, the spatial settings and the layer's), put there by the server that builds the page when it is asked for
+ * (scripts/serve.mjs and pages.mjs, from data that holds every check); its time is scripts/timeline.js. No file exists for a scene but its data. It holds
+ * no color, word or setting of its own, builds no markup (the labels, toolbar, cards, captions, readout and choices are the page's), and sets styles only
  * through custom properties and hidden.
  *
  * Two pieces here are the engine's own and move into public/js/spatial-engine.js when the layer is promoted: the camera's hand (gestures) and printing
@@ -15,7 +16,7 @@
 'use strict';
 const GL = window.SFXSpatialEngine, { clamp, scale, add, sub, dot, cross, norm, blend, rgb, mul, xform, model } = GL.math;
 const { expand, meshParameter } = GL.parts;
-const D = window.SFXSceneData, SC = D.scene, TY = D.types, SP = D.spatial, LY = D.layer, P = SP.palette, W = LY.words;
+const D = JSON.parse(document.querySelector('script[data-sl-data]').textContent), SC = D.scene, TY = D.types, SP = D.spatial, LY = D.layer, P = SP.palette, W = LY.words;
 const TIME = window.SFXTimeline.make(SC, { turnSeconds: LY.motion.turnSeconds, dwell: LY.flow.dwell, arrive: LY.flow.arrive });
 const VIEWS = Object.assign({}, SP.camera.presets, Object.fromEntries((SC.views || []).map((v) => [v.id, { tilt: v.tilt, azimuth: v.azimuth }])));
 const RAD = Math.PI / 180;
