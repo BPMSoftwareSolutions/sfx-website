@@ -1,0 +1,1315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A scene",
+  "description": "One scene, whatever it shows, as data: the object types it uses, the things placed in it, the links between things, the paths things move along, its time and the tracks that play on it, and the camera that opens on it; and the layers a scene may add: chapters, choices that branch its time, measured series with a readout and the rules they keep, and camera views of its own. The one runtime (scripts/scene.js) plays every scene under this contract; building a scene writes this and nothing else (docs/contract-driven-spatial.md, a scene is data). Draft: a design never ships. The x-ids and x-ref annotations declare the scene's references; scripts/layer.mjs resolves every one, so a new member that names something is checked by declaring it here, with no code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "title",
+    "about",
+    "source",
+    "objects",
+    "things",
+    "time",
+    "tracks",
+    "camera"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/scene.draft.schema.json"
+    },
+    "id": {
+      "$ref": "#/$defs/id",
+      "description": "The scene's id: its file is data/scenes/<id>.json and its page scenes/<id>.html."
+    },
+    "title": {
+      "$ref": "#/$defs/words",
+      "description": "The scene's name, over it."
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "description": "A line or two under the title: what the scene shows."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description"
+      ],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000,
+          "description": "The description the scene was built from, verbatim."
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Where an earlier form of the scene came from, when it was carried over from one (a file, from the repository's root). Absent: written as a scene."
+        }
+      },
+      "description": "What the scene was built from."
+    },
+    "objects": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "x-ids": "objects",
+      "items": {
+        "$ref": "#/$defs/id",
+        "x-ref": "catalog"
+      },
+      "description": "The object types the scene uses, by id, each one in the catalog (data/layer.json catalog)."
+    },
+    "views": {
+      "type": "array",
+      "x-ids": "views",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "tilt",
+          "azimuth"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "tilt": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 90,
+            "description": "How far the camera leans from looking straight down, in degrees."
+          },
+          "azimuth": {
+            "type": "number",
+            "minimum": -360,
+            "maximum": 360,
+            "description": "How far round the camera stands, in degrees; 0 looks along -z."
+          }
+        }
+      },
+      "description": "Camera views of the scene's own, beside the spatial policy's presets. Absent: the presets alone."
+    },
+    "voices": {
+      "type": "array",
+      "minItems": 1,
+      "x-ids": "voices",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "natural",
+          "basic"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "natural": {
+            "type": "string",
+            "x-ref": "speech",
+            "description": "The voice FilmCraft speaks it in when its natural voices are installed: one of the layer's (data/layer.json voice.speech)."
+          },
+          "basic": {
+            "type": "string",
+            "x-ref": "speech",
+            "description": "The voice FilmCraft speaks it in otherwise: one of its built-in ones."
+          },
+          "pitch": {
+            "enum": [
+              "extraLow",
+              "low",
+              "default",
+              "high",
+              "extraHigh"
+            ],
+            "description": "How high it speaks: FilmCraft's pitches, three semitones apart. Absent: default."
+          },
+          "pace": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2,
+            "description": "How fast it speaks, 1 as FilmCraft speaks. Absent: 1."
+          }
+        }
+      },
+      "description": "The voices the scene's lines are spoken in: a thing names the one it speaks in, and a line said by no thing (a narrator's) names its own. A scene with voices has every line spoken, and the time of each spoken line makes room for its voice (scripts/timeline.js). Absent: the lines are captions alone."
+    },
+    "things": {
+      "type": "array",
+      "minItems": 1,
+      "x-ids": "things",
+      "items": {
+        "$ref": "#/$defs/thing"
+      },
+      "description": "Everything that stands in the scene, in the order it is drawn."
+    },
+    "effects": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["object", "action", "clip", "mode", "gain"],
+            "properties": {
+              "object": { "$ref": "#/$defs/id", "x-ref": "objects" },
+              "action": { "$ref": "#/$defs/id", "x-ref": { "actionOfObject": "object" } },
+              "clip": { "$ref": "#/$defs/effectClip" },
+              "mode": {
+                "enum": ["cycle", "loop", "hit"],
+                "description": "Cycle fits one clip to a rig cycle; loop repeats the clip while the action is active; hit plays once when each action cycle begins."
+              },
+              "gain": { "$ref": "#/$defs/opacity" }
+            },
+            "description": "A sound emitted by a thing when it plays this rig action on the timeline."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["link", "clip", "gain"],
+            "properties": {
+              "link": { "$ref": "#/$defs/id", "x-ref": "links" },
+              "clip": { "$ref": "#/$defs/effectClip" },
+              "gain": { "$ref": "#/$defs/opacity" }
+            },
+            "description": "A one-shot sound emitted by the receiving thing when a flow reaches the end of this link."
+          }
+        ]
+      },
+      "description": "Sound cues bound to actions and link arrivals on the selected timeline path."
+    },
+    "links": {
+      "type": "array",
+      "x-ids": "links",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "from": {
+            "$ref": "#/$defs/id",
+            "x-ref": "things"
+          },
+          "to": {
+            "$ref": "#/$defs/id",
+            "x-ref": "things"
+          },
+          "label": {
+            "$ref": "#/$defs/words",
+            "description": "What it carries, in a few words, on the cards of its ends. Absent: none."
+          },
+          "show": {
+            "$ref": "#/$defs/show",
+            "description": "When its arrow is drawn. Absent: the scene's arrows, else the layer's."
+          },
+          "route": {
+            "$ref": "#/$defs/route",
+            "description": "Which way its arrow and its dots go. Absent: the scene's arrows, else the layer's."
+          }
+        }
+      },
+      "description": "What passes from one thing to another (an order, a reservation, an alert), drawn as an arrow from the first to the second, when and which way its show and route say; a flow track moves along it. Absent: none."
+    },
+    "arrows": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "show": {
+          "$ref": "#/$defs/show",
+          "description": "When the scene's arrows are drawn. Absent: the layer's."
+        },
+        "route": {
+          "$ref": "#/$defs/route",
+          "description": "Which way the scene's arrows and their dots go. Absent: the layer's."
+        },
+        "dots": {
+          "type": "boolean",
+          "description": "Whether flows draw moving dots. Absent: true. This affects only drawing; links, flow timing and arrival sounds are still played."
+        }
+      },
+      "description": "How the scene's links are drawn, member by member over the layer's (data/layer.json arrows); a link's own show and route win over these. Absent: the layer's."
+    },
+    "paths": {
+      "type": "array",
+      "x-ids": "paths",
+      "items": {
+        "$ref": "#/$defs/path"
+      },
+      "description": "Lines through the scene that things move along. Absent: none."
+    },
+    "time": {
+      "$ref": "#/$defs/time"
+    },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/track"
+      },
+      "description": "What plays on the scene's time: a thing moving along a path or going to a point, a thing playing an action of its type, something passing along links, a line said, the camera framing some things. Of two tracks on one thing, the later started decides."
+    },
+    "chapters": {
+      "type": "array",
+      "x-ids": "chapters",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "start"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "title": {
+            "$ref": "#/$defs/words"
+          },
+          "start": {
+            "$ref": "#/$defs/start"
+          }
+        }
+      },
+      "description": "The scene's parts in order, each from its start until the next: the title shown while it plays, and the stops Previous and Next go to. Absent: none."
+    },
+    "choices": {
+      "type": "array",
+      "x-ids": "choices",
+      "items": {
+        "$ref": "#/$defs/choice"
+      },
+      "description": "Where the scene's time branches. Every option's span is laid out on the time in turn; an option not chosen is skipped, with its tracks, chapters and values, and takes no time. Absent: none."
+    },
+    "series": {
+      "type": "array",
+      "x-ids": "series",
+      "items": {
+        "$ref": "#/$defs/series"
+      },
+      "description": "Values the scene measures as it plays (counts, percentages, durations), each holding its last value until the next. Absent: none."
+    },
+    "readout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "series"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/words"
+        },
+        "series": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/id",
+            "x-ref": "series"
+          },
+          "description": "The series it shows, in order; one with a most is drawn as a meter."
+        }
+      },
+      "description": "A panel over the scene showing series as they stand now. Absent: none."
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "atMost"
+            ],
+            "properties": {
+              "atMost": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "$ref": "#/$defs/id",
+                  "x-ref": "series"
+                },
+                "description": "The first series is never more than the second."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rising"
+            ],
+            "properties": {
+              "rising": {
+                "$ref": "#/$defs/id",
+                "x-ref": "series",
+                "description": "The series never goes down."
+              }
+            }
+          }
+        ]
+      },
+      "description": "What the scene's series keep, on every path its choices take, checked with its contract. Absent: none."
+    },
+    "direction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          },
+          "description": "What the camera turns to, first rule first, between the chapter's shots. Absent: the layer's rules."
+        },
+        "glide": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "How long the camera takes to come to a new frame, in seconds. Absent: the layer's."
+        },
+        "hold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "How long the camera stays on what a rule turned it to after it ends, so it does not hop. Absent: the layer's."
+        }
+      },
+      "description": "How the camera moves through the scene: the director's rules for what it turns to as the scene plays, over the chapters' shots. Absent: the layer's house direction."
+    },
+    "pacing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pace": {
+          "type": "number",
+          "maximum": 10,
+          "description": "How fast the whole scene plays: 1 as written, 2 twice as fast. Absent: 1.",
+          "exclusiveMinimum": 0
+        },
+        "chapters": {
+          "type": "object",
+          "x-ref-keys": "chapters",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "pace": {
+                "type": "number",
+                "maximum": 10,
+                "description": "How fast this chapter plays, over the scene's pace.",
+                "exclusiveMinimum": 0
+              },
+              "limit": {
+                "type": "number",
+                "maximum": 3600,
+                "description": "The most this chapter may take, in seconds: it plays as fast as it must to fit.",
+                "exclusiveMinimum": 0
+              }
+            }
+          },
+          "description": "A chapter's own pace or time limit, by chapter id."
+        },
+        "chapterMax": {
+          "type": "number",
+          "maximum": 3600,
+          "description": "The most any chapter may take, in seconds, where it has no limit of its own. Absent: the layer's, else none.",
+          "exclusiveMinimum": 0
+        },
+        "lines": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min",
+            "max"
+          ],
+          "properties": {
+            "min": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60,
+              "description": "The least a line shows, in seconds as played."
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 600,
+              "description": "The most a line shows, in seconds as played."
+            }
+          },
+          "description": "How long a line's caption shows, as played. Absent: the layer's."
+        }
+      },
+      "description": "How fast the scene plays and the limits its chapters and lines keep. Absent: the layer's house pacing."
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "view",
+        "frame"
+      ],
+      "properties": {
+        "view": {
+          "type": "string",
+          "x-ref": "views",
+          "description": "The camera's view as the scene opens: a preset of the spatial policy or one of the scene's views."
+        },
+        "frame": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/id",
+            "x-ref": "things"
+          },
+          "description": "The things the opening camera frames, where they stand as the scene opens."
+        }
+      },
+      "description": "The camera as the scene opens, and where Fit returns it."
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number",
+        "minimum": -10000,
+        "maximum": 10000
+      }
+    },
+    "show": {
+      "enum": [
+        "always",
+        "flowing",
+        "never"
+      ],
+      "description": "When a link's arrow is drawn: always (dim until something flows along it, bright while it flows and after), flowing (only while something flows along it) or never. The scene sets whether flows draw dots separately."
+    },
+    "route": {
+      "enum": [
+        "arc",
+        "floor"
+      ],
+      "description": "Which way a link's arrow and its dots go: arc (through the air from one thing to the other, arched by its length) or floor (straight from the top of the ground under one thing to the top of the ground under the other)."
+    },
+    "start": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 36000,
+      "description": "Seconds from the scene's start, on its time with every option laid out."
+    },
+    "thing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "object",
+        "at"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "object": {
+          "$ref": "#/$defs/id",
+          "x-ref": "objects",
+          "description": "Its object type, one of the scene's objects."
+        },
+        "at": {
+          "$ref": "#/$defs/vec3",
+          "description": "Where its foot stands, in world units with y up; from its holder's foot, in the holder's units, when it is on one."
+        },
+        "facing": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360,
+          "description": "Its turn about y in degrees; 0 faces +z. Absent: 0."
+        },
+        "scale": {
+          "oneOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            },
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1000
+              }
+            }
+          ],
+          "description": "How many times its type's size it stands: one number, or one along each of x, y and z (an area stretched to the floor it covers). Absent: 1."
+        },
+        "on": {
+          "$ref": "#/$defs/id",
+          "x-ref": "things",
+          "description": "The thing it is mounted on or stands on: it is placed from that thing's foot and moves with it."
+        },
+        "tint": {
+          "$ref": "objects#/$defs/partColor",
+          "description": "The color its parts painted 'tint' take. Absent: the first of the spatial policy's tints."
+        },
+        "appearance": {
+          "const": "faces",
+          "description": "Draw the artwork and print on this thing's faces. Its parts still define its physical bounds, and the same rig drives its faces, picks and actions. Absent: draw both parts and faces."
+        },
+        "label": {
+          "$ref": "#/$defs/words",
+          "description": "Its name, shown over it and on its card. Absent: no label, and its type's label on its card."
+        },
+        "voice": {
+          "$ref": "#/$defs/id",
+          "x-ref": "voices",
+          "description": "The voice its lines are spoken in, one of the scene's voices. Absent: it has none."
+        },
+        "ground": {
+          "const": true,
+          "description": "It is the ground the other things stand on: drawn under them, and never picked. Absent: an ordinary thing."
+        },
+        "facts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "text"
+            ],
+            "properties": {
+              "label": {
+                "$ref": "#/$defs/words"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              }
+            }
+          },
+          "description": "What its card says of it, row by row, under its type's meaning. Absent: none."
+        },
+        "faces": {
+          "type": "object",
+          "minProperties": 1,
+          "x-ref-keys": {
+            "faceOfObject": "object"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/print"
+          },
+          "description": "What is printed on its type's faces, by face id. A face left out is left blank."
+        },
+        "artwork": {
+          "type": "object",
+          "minProperties": 1,
+          "x-ref-keys": { "faceOfObject": "object" },
+          "additionalProperties": { "$ref": "#/$defs/artwork" },
+          "description": "Retained artwork on named faces of this thing, each of which must be left free of text printing."
+        }
+      },
+      "description": "One thing in the scene: an object of a type, placed, turned and sized, with its name, what its card says and what its faces show."
+    },
+    "print": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ground",
+        "lines"
+      ],
+      "properties": {
+        "ground": {
+          "$ref": "objects#/$defs/partColor",
+          "description": "The face's color under the words."
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ],
+          "description": "Where the block of lines stands across the face; each line is centered in it. Absent: center."
+        },
+        "inset": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.9,
+          "description": "A part of the face's width the block leaves empty: on its start side when it stands at the end, on its end side when it stands at the start. Absent: 0."
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "height",
+              "color"
+            ],
+            "properties": {
+              "text": {
+                "$ref": "#/$defs/words"
+              },
+              "height": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1,
+                "description": "The line's height as a part of the face's height; a line too wide for the face is drawn smaller."
+              },
+              "color": {
+                "$ref": "objects#/$defs/partColor"
+              },
+              "weight": {
+                "enum": [
+                  400,
+                  600,
+                  800
+                ],
+                "description": "Absent: 600."
+              }
+            }
+          },
+          "description": "The lines printed on the face, top to bottom, the block centered on the face's height."
+        }
+      },
+      "description": "What a face shows: lines of words on a ground color, printed (no light falls on them)."
+    },
+    "artwork": {
+      "type": "object",
+      "additionalProperties": false,
+      "oneOf": [{ "required": ["asset"] }, { "required": ["frames"] }],
+      "dependentRequired": { "loop": ["frames"], "start": ["frames"] },
+      "properties": {
+        "asset": { "$ref": "#/$defs/id", "x-ref": "artwork", "description": "An identity from the shared artwork catalog." },
+        "frames": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["asset", "seconds"],
+            "properties": {
+              "asset": { "$ref": "#/$defs/id", "x-ref": "artwork" },
+              "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 600, "description": "How many authored seconds this frame is held." }
+            }
+          },
+          "description": "Retained frames in play order on the authored clock. The first frame holds until start. Without a loop, the final frame holds after the sequence ends."
+        },
+        "start": { "type": "number", "minimum": 0, "maximum": 600, "description": "When the sequence starts on the authored clock. Absent: 0." },
+        "loop": { "const": true, "description": "Start again when the last frame ends. Absent: hold on the last frame." },
+        "crop": {
+          "type": "array",
+          "minItems": 4,
+          "items": false,
+          "prefixItems": [
+            { "$ref": "#/$defs/opacity" },
+            { "$ref": "#/$defs/opacity" },
+            { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+            { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+          ],
+          "description": "The source region as left, top, width and height, each a share of the full image. The region must stay inside the image. Applies to a still and to every frame of a sequence. Absent: the whole image."
+        },
+        "repeat": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+          "description": "World units per tile, horizontal and vertical in the face's own orientation. Omit to fit one image to the entire face."
+        },
+        "opacity": { "$ref": "#/$defs/opacity", "description": "The artwork's initial opacity. Omit for fully visible." }
+      }
+    },
+    "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+    "effectClip": { "$ref": "#/$defs/id", "x-ref": "effectClips", "description": "A reusable sound from the retained effects catalog." },
+    "path": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "points"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/vec3"
+          },
+          "description": "The world points the path runs through, in order, joined by straight segments."
+        }
+      },
+      "description": "A line through the scene that things move along, not drawn: what a thing moves on (a road, a floor) is an object of its own."
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seconds",
+        "loop",
+        "autoplay"
+      ],
+      "properties": {
+        "seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 36000,
+          "description": "How long the scene's time runs with every option laid out; a path through its choices skips the options it does not take."
+        },
+        "loop": {
+          "type": "boolean",
+          "description": "Starts again from the start when it ends."
+        },
+        "autoplay": {
+          "type": "boolean",
+          "description": "Plays as the page opens, unless the person asks for reduced motion."
+        }
+      },
+      "description": "The scene's time."
+    },
+    "choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "ask",
+        "stop",
+        "chosen",
+        "options"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "ask": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "The question the choice puts."
+        },
+        "stop": {
+          "type": "boolean",
+          "description": "Playing stops where the choice is put, for the person to choose; otherwise the chosen option plays on."
+        },
+        "chosen": {
+          "$ref": "#/$defs/id",
+          "x-ref": {
+            "idOf": "options"
+          },
+          "description": "The option the scene takes unless the person chooses another."
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "from",
+              "to"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "$ref": "#/$defs/words"
+              },
+              "from": {
+                "$ref": "#/$defs/start",
+                "description": "Where the option's span starts on the scene's time."
+              },
+              "to": {
+                "$ref": "#/$defs/start",
+                "description": "Where it ends."
+              }
+            }
+          },
+          "description": "The options, their spans laid out one after another; the choice is put where the first starts."
+        }
+      },
+      "description": "A point where the scene's time branches."
+    },
+    "series": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "unit",
+        "values"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/words"
+        },
+        "unit": {
+          "type": "string",
+          "x-ref": "units",
+          "description": "How a value is written: one of the layer's units."
+        },
+        "most": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The most it can be: a readout draws it as a meter out of this. Absent: a value alone."
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "$ref": "#/$defs/start"
+              },
+              {
+                "type": "number",
+                "minimum": -1000000000,
+                "maximum": 1000000000
+              }
+            ],
+            "items": false
+          },
+          "description": "[seconds, value] pairs in time order: from each time the series holds the value."
+        }
+      },
+      "description": "A value the scene measures as it plays."
+    },
+    "track": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["print", "face", "start", "show"],
+          "properties": {
+            "print": { "$ref": "#/$defs/id", "x-ref": "things" },
+            "face": { "$ref": "#/$defs/id", "x-ref": { "printableFaceOfThing": "print" } },
+            "start": { "$ref": "#/$defs/start" },
+            "show": { "$ref": "#/$defs/print" }
+          },
+          "description": "At this moment, print these words on a thing's named face and hold them until that face receives another print track on this path."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fade", "face", "start", "seconds", "from", "to", "easing"],
+          "properties": {
+            "fade": { "$ref": "#/$defs/id", "x-ref": "things" },
+            "face": { "$ref": "#/$defs/id", "x-ref": { "artworkFaceOfThing": "fade" } },
+            "start": { "$ref": "#/$defs/start" },
+            "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 3600 },
+            "from": { "$ref": "#/$defs/opacity" },
+            "to": { "$ref": "#/$defs/opacity" },
+            "easing": { "enum": ["linear", "smooth"] }
+          },
+          "description": "A timed change in opacity of a thing's artwork. The most recent fade in the chosen path sets the opacity and holds its final value."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "move",
+            "start",
+            "seconds"
+          ],
+          "oneOf": [
+            {
+              "required": [
+                "path"
+              ]
+            },
+            {
+              "required": [
+                "along"
+              ]
+            }
+          ],
+          "properties": {
+            "move": {
+              "$ref": "#/$defs/id",
+              "x-ref": "things",
+              "description": "The thing that moves."
+            },
+            "path": {
+              "$ref": "#/$defs/id",
+              "x-ref": "paths",
+              "description": "The path of the scene's own it moves along, start to end, facing the way it goes. Either this or along."
+            },
+            "along": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "thing",
+                "way"
+              ],
+              "properties": {
+                "thing": {
+                  "$ref": "#/$defs/id",
+                  "x-ref": "things",
+                  "description": "The thing whose way it is: a road, a conveyor."
+                },
+                "way": {
+                  "$ref": "#/$defs/id",
+                  "x-ref": {
+                    "wayOfThing": "thing"
+                  },
+                  "description": "One of the ways that thing's type lists (a lane), followed first point to last, where the thing stands."
+                }
+              },
+              "description": "A way of another thing it moves along, start to end, facing the way it goes: named, never written as coordinates. Either this or path."
+            },
+            "start": {
+              "$ref": "#/$defs/start"
+            },
+            "seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 3600,
+              "description": "How long it takes to the end of its path or way, where it then stays."
+            },
+            "action": {
+              "$ref": "#/$defs/id",
+              "x-ref": {
+                "actionOfThing": "move"
+              },
+              "description": "The action of its type it plays, looping, while it moves. Absent: none."
+            }
+          },
+          "description": "A thing moving along a path of the scene's own, or along a way of another thing (a car along a road's lane)."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "go",
+            "to",
+            "start",
+            "speed"
+          ],
+          "properties": {
+            "go": {
+              "$ref": "#/$defs/id",
+              "x-ref": "things",
+              "description": "The thing that goes."
+            },
+            "to": {
+              "$ref": "#/$defs/vec3",
+              "description": "The world point it goes to, in a straight line from where it stands when the track starts on the path being played."
+            },
+            "start": {
+              "$ref": "#/$defs/start"
+            },
+            "speed": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000,
+              "description": "How fast it goes, in world units a second."
+            },
+            "action": {
+              "$ref": "#/$defs/id",
+              "x-ref": {
+                "actionOfThing": "go"
+              },
+              "description": "The action of its type it plays, looping, while it goes. Absent: none."
+            },
+            "face": {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360,
+              "description": "The way it turns to face once there, in degrees about y. Absent: the way it went."
+            }
+          },
+          "description": "A thing going to a point, facing the way it goes."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "act",
+            "action",
+            "start",
+            "repeat"
+          ],
+          "properties": {
+            "act": {
+              "$ref": "#/$defs/id",
+              "x-ref": "things",
+              "description": "The thing that acts."
+            },
+            "action": {
+              "$ref": "#/$defs/id",
+              "x-ref": {
+                "actionOfThing": "act"
+              },
+              "description": "The action of its type it plays."
+            },
+            "start": {
+              "$ref": "#/$defs/start"
+            },
+            "repeat": {
+              "enum": [
+                "once",
+                "loop"
+              ],
+              "description": "Once, then holding its last key; or looping."
+            }
+          },
+          "description": "A thing playing an action of its type."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "flow",
+            "start",
+            "seconds"
+          ],
+          "properties": {
+            "flow": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/id",
+                "x-ref": "links"
+              },
+              "description": "The links something passes along at once, each from its start to its end in step: a fork when there are several."
+            },
+            "start": {
+              "$ref": "#/$defs/start"
+            },
+            "seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 3600,
+              "description": "How long it takes to arrive; each link's end then plays the action an arrival plays (data/layer.json flow)."
+            }
+          },
+          "description": "Something passing along links, a dot on each."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "say",
+            "by",
+            "start",
+            "seconds"
+          ],
+          "properties": {
+            "say": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600,
+              "description": "The words."
+            },
+            "by": {
+              "$ref": "#/$defs/words",
+              "description": "Who says them, as the caption names them."
+            },
+            "who": {
+              "$ref": "#/$defs/id",
+              "x-ref": "things",
+              "description": "The thing that says them, when one does. Absent: a voice not in the scene (a narrator)."
+            },
+            "action": {
+              "$ref": "#/$defs/id",
+              "x-ref": {
+                "actionOfThing": "who"
+              },
+              "description": "The action of its speaker's type the speaker plays, looping, over what it is doing while the line is said (while its voice is heard, or, unspoken, while it shows): the joints that action moves take its motion, and the rest keep theirs. Absent: the action a line plays (data/layer.json say)."
+            },
+            "voice": {
+              "$ref": "#/$defs/id",
+              "x-ref": "voices",
+              "description": "The voice the line is spoken in, one of the scene's voices: a narrator's, or another than its speaker's. Absent: its speaker's (who's voice)."
+            },
+            "start": {
+              "$ref": "#/$defs/start"
+            },
+            "seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 3600,
+              "description": "How long the caption shows."
+            }
+          },
+          "dependentRequired": {
+            "action": [
+              "who"
+            ]
+          },
+          "description": "A line said, shown as a caption and, in a scene with voices, spoken in its voice; a thing that says it plays the line's action while it says it."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "shot",
+            "view",
+            "start"
+          ],
+          "properties": {
+            "shot": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/id",
+                "x-ref": "things"
+              },
+              "description": "The things the camera frames, where they stand at each moment: a thing that moves is followed."
+            },
+            "view": {
+              "type": "string",
+              "x-ref": "views",
+              "description": "The view it frames them from."
+            },
+            "start": {
+              "$ref": "#/$defs/start"
+            },
+            "seconds": {
+              "type": "number",
+              "maximum": 3600,
+              "description": "How long the shot holds; then the direction and the chapter's shot frame again. Absent: until the next shot.",
+              "exclusiveMinimum": 0
+            },
+            "fixed": {
+              "type": "boolean",
+              "description": "A shot the director locks: the direction's rules do not move the camera off it while it holds. Absent: the rules may."
+            },
+            "glide": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30,
+              "description": "How long the camera takes to come to this shot, in seconds; 0 cuts. Absent: the direction's glide."
+            },
+            "zoom": {
+              "type": "number",
+              "maximum": 5,
+              "description": "How much closer than a frame of its things the camera comes (more than 1 closer, less than 1 wider). Absent: 1.",
+              "exclusiveMinimum": 0
+            },
+            "orbit": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90,
+              "description": "How fast the camera turns round its things while the shot holds, in degrees a second. Absent: still."
+            }
+          },
+          "description": "The camera framing some things from a view: following a thing that moves, coming to them over its glide (or cutting), turning round them as it holds, until the next shot or its seconds run out. A fixed shot holds against the direction's rules. The person moving the camera takes over; Fit gives it back."
+        }
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on"
+      ],
+      "properties": {
+        "on": {
+          "enum": [
+            "say",
+            "flow",
+            "go",
+            "act"
+          ],
+          "description": "What the camera turns to: a line said (by a thing), something passing along links, a thing going somewhere, a thing acting."
+        },
+        "listener": {
+          "type": "boolean",
+          "description": "A line: frame the one spoken to as well: the last other thing that spoke in the chapter. Absent: the speaker alone."
+        },
+        "front": {
+          "type": "boolean",
+          "description": "The camera comes round to the front of the one it turns to (a line's speaker, the thing going or acting, a flow's first start): the view's azimuth is measured from the way that thing faces, so 0 looks it in the face. Absent: the view's own azimuth."
+        },
+        "also": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id",
+            "x-ref": "things"
+          },
+          "description": "Things kept in frame with it."
+        },
+        "view": {
+          "type": "string",
+          "x-ref": "views",
+          "description": "The view it frames from. Absent: the chapter's shot's view, else the opening's."
+        },
+        "zoom": {
+          "type": "number",
+          "maximum": 5,
+          "description": "As a shot's zoom. Absent: 1.",
+          "exclusiveMinimum": 0
+        },
+        "orbit": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90,
+          "description": "As a shot's orbit. Absent: still."
+        },
+        "glide": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "How long the camera takes to come to it. Absent: the direction's glide."
+        },
+        "hold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "How long it stays on it after it ends. Absent: the direction's hold."
+        }
+      },
+      "description": "A rule of the direction: when this happens, the camera turns to it."
+    }
+  }
+}

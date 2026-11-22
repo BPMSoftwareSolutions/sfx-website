@@ -1,0 +1,57 @@
+{
+  "$schema": "../../contracts/look.draft.schema.json",
+  "id": "daylight",
+  "label": "Daylight",
+  "theme": "light",
+  "about": "The studio's measured parts on a cool light ground: ink lines and words, white cards edged in their tones, a muted backdrop. The Light theme lays its own tokens over a dark look.",
+  "over": "studio",
+  "tokens": [
+    { "set": {
+      "canvas": { "background": ["#f8fafd", "#f2f5fa", "#ebeff6"], "grid": { "color": "#5b6b8c", "opacity": 0.05 }, "backdropShare": 0.12 },
+      "header": {
+        "title": { "color": "#172033" }, "subtitle": { "color": "#56627a" }, "divider": { "color": "#a5b0c4" },
+        "plates": [
+          { "face": ["#78b0ff", "#4a86f7", "#3b6cf0"], "side": "#2f5bd2", "rim": "#2a55c4" },
+          { "face": ["#5d84f6", "#4466e6", "#3653d6"], "side": "#2b42bd", "rim": "#2a3fae" },
+          { "face": ["#7466f0", "#5a4bdb", "#4a3cc6"], "side": "#3b2ba3", "rim": "#3a2b98" }
+        ]
+      },
+      "group": { "stroke": "#8f9db8" },
+      "groupLabel": { "fill": ["#ffffff", "#eef2f9"], "stroke": ["#aebdd8", "#7c93c2"], "color": "#172033", "detailColor": "#4c5870", "icon": "#2c5cae" },
+      "node": {
+        "color": "#172033",
+        "tones": {
+          "blue": { "fill": ["#ffffff", "#f5f8fd", "#ecf1f9"], "stroke": ["#c2d1ec", "#86a0cf", "#6a87bf", "#7d97c9"], "icon": "#2a5db6", "inner": "#ffffff", "glow": "#7f98c7" },
+          "cyan": { "fill": ["#ffffff", "#f2f9fb", "#e7f2f5"], "stroke": ["#b5dbe3", "#72b3c1", "#58a3b3", "#6cb0bf"], "icon": "#16788f", "inner": "#ffffff", "glow": "#6fb0be" },
+          "violet": { "fill": ["#ffffff", "#f6f3fd", "#ede7f9"], "stroke": ["#d3c7f2", "#9c8bd8", "#8372c8", "#9586d8"], "icon": "#5643b6", "inner": "#ffffff", "glow": "#9a89d6" }
+        },
+        "shadow": { "color": "#3a4660", "opacity": 0.2, "blur": 4 },
+        "glow": { "opacity": 0.1 }
+      },
+      "edge": { "color": "#2c5cae", "glow": { "color": "#7f98c7", "opacity": 0.14, "width": 7 }, "focus": { "color": "#c27a1f" } },
+      "edgeLabel": { "fill": ["#ffffff", "#eef2f9"], "stroke": ["#aebdd8", "#7c93c2"], "color": "#172033", "icon": ["#4b7ccc", "#2c5cae"], "leader": { "color": "#7c93c2" }, "junction": { "fill": "#2c5cae" } },
+      "note": { "fill": ["#fff6d6", "#fdeeb8"], "stroke": ["#e6cd78", "#cfae4e"], "color": "#3a321f", "icon": "#8a6b17", "leader": { "color": "#b09a5c" } },
+      "caption": { "color": "#56627a" },
+      "icons": { "cut": { "color": "#f8fafd" } },
+      "motion": { "dot": { "core": "#18346f", "color": "#3a6cc0" }, "pulse": { "color": "#3a6cc0" } },
+      "stamp": { "glyph": "#9a6a12" },
+      "grain": { "opacity": 0.06 },
+      "sheet": {
+        "panel": { "fill": "#ffffff", "stroke": "#d3dbe8" },
+        "title": { "color": "#172033" },
+        "caption": { "color": "#4c5870", "rule": "#d3dbe8" },
+        "tones": {
+          "blue": { "band": "#e3ecfb", "edge": "#6f94d6", "text": "#1f4ea8" },
+          "violet": { "band": "#ece8fb", "edge": "#8e7fd6", "text": "#4b3aa8" },
+          "cyan": { "band": "#e0f2f6", "edge": "#5aa7b8", "text": "#12667a" },
+          "amber": { "band": "#fbf0dc", "edge": "#d39a3e", "text": "#8a5a10" },
+          "green": { "band": "#e2f4ec", "edge": "#4fb889", "text": "#1f7a52" },
+          "rose": { "band": "#fbe6ef", "edge": "#d0628f", "text": "#9a2a5a" }
+        }
+      }
+    } }
+  ],
+  "font": "font.family",
+  "metrics": "src/policy/learning-diagram-metrics.json",
+  "dim": 0.3
+}

@@ -26,6 +26,11 @@
       "description": "A quiet retail street at closing time, with warm shop windows, brick facades and evening light reflected on the pavement.",
       "producer": "OpenArt · Nano Banana 2 · original-resolution PNG export"
     },
+    "shop-oak": {
+      "sha256": "cb7dd4559e6705da1e1f177fba0e64a935200763302d128d65da0c4019e19968",
+      "description": "Matte natural oak with staggered plank joints and fine grain, sampled as a repeatable surface material.",
+      "producer": "OpenAI ImageGen"
+    },
     "ops-server-aisle": {
       "sha256": "0271d6c7f93f3dfa496e6e82e03f6ee99d947f2accd493777cce4436d32dd1a8",
       "description": "An empty server aisle with graphite cabinets, cable trays and restrained cool lighting; environmental context, not incident evidence.",

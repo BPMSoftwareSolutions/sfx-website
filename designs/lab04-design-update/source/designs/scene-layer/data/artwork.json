@@ -1,6 +1,11 @@
 {
   "$schema": "../contracts/artwork.draft.schema.json",
   "assets": {
+    "ops-workroom": {
+      "sha256": "c9182d0b43f9ae3561b2be24e6546b0e1862b76945c910bde5288ffef870ffd2",
+      "description": "Devon and Imani investigate side by side on two laptops while Ren takes the customer handoff; a complete realistic operations room with blank screens for authored telemetry.",
+      "producer": "OpenArt · Nano Banana 2 · original-resolution PNG export"
+    },
     "sealed-concrete": {
       "sha256": "f4eb20734a9a23d632428e7ac6039b0ea0433ddedc4b356f33644e976fe6fde1",
       "description": "Charcoal sealed concrete with fine aggregate and a subtle expansion joint.",
@@ -35,6 +40,21 @@
       "sha256": "6c0d772496731b0cc2fe954b47d6727a3ef9398f0a77c413d401b9cb442247df",
       "description": "A roadside horizon with a warm dusk sky and overlapping foothills, painted as a distant backdrop.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)"
+    },
+    "ops-workroom-typing": {
+      "sha256": "2473020172b4cebf17a2a7f5dc08533c109599930a98eca638682303cf42d022",
+      "description": "Adjacent typing pose of Devon and Imani in the same operations room; cropped hand regions animate over the retained room while authored displays stay fixed.",
+      "producer": "OpenArt · Nano Banana 2 · original-resolution PNG export"
+    },
+    "shop-workroom": {
+      "sha256": "2e6bdfb3087d0db5a5a44ff8cee3ead8183ac9f62f03669b3056c64c23a8ddd8",
+      "description": "Avery waits at the settlement laptop while Jules works at the other checkout, in a warm, fully furnished shop at dusk. Both screens are blank for authored customer states.",
+      "producer": "OpenArt · Nano Banana 2 · original-resolution PNG export"
+    },
+    "shop-support-call": {
+      "sha256": "9ca1b1e55d31d417d56dfbfa568fcf7695a067e77480285889860e834923ed2c",
+      "description": "Avery has stopped typing and speaks to retail support on a cordless handset in the same shop; the blank visible laptop takes the authored unresolved-case state.",
+      "producer": "OpenArt · Nano Banana 2 · original-resolution PNG export"
     }
   }
 }

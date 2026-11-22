@@ -5,7 +5,7 @@
  * with what the page shows then printed beside it: the clock, the trace, the step, the caption, how many dots are out, the camera's view, and anything
  * the page threw. A walk, not a check: it shows the page drawing, and the owner's eye judges it. Exit 1 when the page throws.
  *
- *   node designs/infographic-layer/scripts/look.mjs <infographic-id> <out-dir> [seconds ... | --live <ms>] [--trace <id>] [--press <control>,...]
+ *   node designs/infographic-layer/scripts/look.mjs <infographic-or-sheet-id> <out-dir> [seconds ... | --live <ms>] [--trace <id>] [--press <control>,...]
  *                                                    [--every <ms>] [--width <px>] [--height <px>] [--reduced] [--spatial <ms>] [--parity]
  *
  *   seconds    moments of the picked trace's path to look at; each opens the page at ?t=<seconds>, paused there
@@ -18,6 +18,7 @@
  *              Spatial in place, watch, and switch back
  *   --settle   milliseconds a page opened at a moment is left before the screenshot, so the camera's glide ends (default 1300)
  *   --reduced  asks for less motion, as a person's device can
+ *   --theme    opens the page in that theme (dark, light: data/layer.json themes)
  *   --spatial  opens the infographic's page on its Spatial view and looks after that many milliseconds; with --trace, on that trace, and with a
  *              moment, paused there
  *   --parity   draws the diagram it reads twice at rest, by the studio's renderer and by this layer, each onto a canvas in Chrome, and prints how
@@ -26,18 +27,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT } from './layer.mjs';
+import { ROOT, loadLayer } from './layer.mjs';
 import { start } from './serve.mjs';
 
 const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-learning-studio-spatial-v05/scripts/chrome-pipe.mjs')).href);
 const args = process.argv.slice(2);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const flag = (/** @type {string} */ f) => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true; };
-const live = option('--live'), trace = option('--trace'), press = option('--press'), every = Number(option('--every') ?? 1200);
+const live = option('--live'), trace = option('--trace'), press = option('--press'), every = Number(option('--every') ?? 1200), theme = option('--theme');
 const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900), spatial = option('--spatial');
 const reduced = flag('--reduced'), parity = flag('--parity'), settle = Number(option('--settle') ?? 1300);
 const [id, out, ...moments] = args;
-if (!id || !out) { console.error('usage: look.mjs <infographic-id> <out-dir> [seconds ... | --live <ms>] [--trace <id>] [--press ids] [--parity] [--spatial <ms>]'); process.exit(2); }
+if (!id || !out) { console.error('usage: look.mjs <infographic-or-sheet-id> <out-dir> [seconds ... | --live <ms>] [--trace <id>] [--press ids] [--parity] [--spatial <ms>]'); process.exit(2); }
+/** Where its page is served: a sheet's under sheets/, an infographic's under infographics/; a sheet's panels say their steps on this face. */
+const LAYER = loadLayer(), kind = Object.hasOwn(LAYER.sheets, id) ? 'sheets' : 'infographics';
+const saidFace = LAYER.types[LAYER.layer.sheet.types.caption].faces[0].id;
 fs.mkdirSync(out, { recursive: true });
 
 const server = await start(0);
@@ -47,16 +51,17 @@ const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms)
 /** What the page shows now, in the view that shows: Flat's clock, step, caption, dots and camera, or the Spatial scene's clock, chapter and caption. */
 const STATE = `(() => {
   const f = document.querySelector('[data-ig-figure]'); if (!f) return JSON.stringify({ page: document.title, figure: false });
-  const cur = f.querySelector('[data-ig-trace][aria-current]'), trace = cur ? cur.textContent : null, sp = f.querySelector('[data-ig-spatial]');
+  const cur = f.querySelector('[data-ig-trace][aria-current]'), trace = cur ? cur.textContent : null, sp = f.querySelector('[data-ig-spatial]'), theme = document.documentElement.getAttribute('data-theme');
   const text = (el) => (el && !el.hidden ? el.textContent : null);
   if (sp && !sp.hidden) {
     const sl = sp.querySelector('[data-sl-figure]');
-    return JSON.stringify({ shown: 'spatial', trace, ready: !!(sl && sl.hasAttribute('data-sl-ready')), failed: !!(sl && sl.hasAttribute('data-sl-failed')), refused: !!sp.querySelector('.ig-found'),
+    return JSON.stringify({ theme, shown: 'spatial', trace, ready: !!(sl && sl.hasAttribute('data-sl-ready')), failed: !!(sl && sl.hasAttribute('data-sl-failed')), refused: !!sp.querySelector('.ig-found'),
       clock: text(sp.querySelector('[data-sl-clock]')), chapter: text(sp.querySelector('[data-sl-chapter]')), caption: text(sp.querySelector('[data-sl-caption]')), playing: (sp.querySelector('[data-sl-time="play"]') || {}).ariaPressed,
       captions: (sp.querySelector('[data-sl-time="captions"]') || {}).ariaPressed });
   }
   const svg = f.querySelector('[data-ig-svg]'), dots = [...svg.querySelectorAll('[data-ig-dot][data-ig-trail="0"]')].filter((d) => d.getAttribute('opacity') !== '0').length;
-  return JSON.stringify({ shown: 'flat', trace, step: f.querySelector('[data-ig-step]').textContent, caption: text(f.querySelector('[data-ig-caption]')),
+  const said = [...svg.querySelectorAll('[data-ig-face="${saidFace}"]')];
+  return JSON.stringify({ theme, expanded: f.classList.contains('is-expanded'), shown: 'flat', trace, step: f.querySelector('[data-ig-step]').textContent, caption: text(f.querySelector('[data-ig-caption]')), ...(said.length ? { panelsSaying: said.filter((e) => e.textContent).length + ' of ' + said.length } : {}),
     dots, view: svg.getAttribute('viewBox'), off: svg.querySelectorAll('.is-off').length, playing: (f.querySelector('[data-ig-time="play"]') || {}).ariaPressed,
     captions: (f.querySelector('[data-ig-time="captions"]') || {}).ariaPressed });
 })()`;
@@ -84,13 +89,13 @@ if (parity) {
   await page.goto(`${server.url}today/${id}.svg`); await page.screenshot(path.join(out, `${id}-today.png`));
   await page.goto(`${server.url}stills/${id}.svg`); await page.screenshot(path.join(out, `${id}-layer.png`));
 } else if (spatial) {
-  const q = ['view=spatial', trace ? `trace=${encodeURIComponent(trace)}` : '', moments.length ? `t=${moments[0]}` : ''].filter(Boolean).join('&');
-  await page.goto(`${server.url}infographics/${encodeURIComponent(id)}?${q}`);
+  const q = ['view=spatial', trace ? `trace=${encodeURIComponent(trace)}` : '', moments.length ? `t=${moments[0]}` : '', theme ? `theme=${encodeURIComponent(theme)}` : ''].filter(Boolean).join('&');
+  await page.goto(`${server.url}${kind}/${encodeURIComponent(id)}?${q}`);
   await page.until('document.querySelector("[data-sl-figure][data-sl-ready]") || document.querySelector("[data-sl-failed]") || document.querySelector("[data-ig-spatial] .ig-found")', 30000).catch(() => null);
   await sleep(Number(spatial));
   await shoot(`${id}${trace ? `-${trace}` : ''}-spatial${moments.length ? `-t${moments[0]}` : ''}`);
 } else {
-  const base = `${server.url}infographics/${encodeURIComponent(id)}`, q = trace ? `trace=${encodeURIComponent(trace)}` : '';
+  const base = `${server.url}${kind}/${encodeURIComponent(id)}`, q = [trace ? `trace=${encodeURIComponent(trace)}` : '', theme ? `theme=${encodeURIComponent(theme)}` : ''].filter(Boolean).join('&');
   const shots = live !== undefined ? [null] : moments.length ? moments.map(Number) : [null];
   for (const t of shots) {
     await page.goto(t === null ? `${base}${q ? `?${q}` : ''}` : `${base}?${[q, `t=${t}`].filter(Boolean).join('&')}`);
@@ -100,7 +105,7 @@ if (parity) {
     for (const [k, control] of (press ? press.split(',') : []).entries()) {
       await page.evaluate(`(() => {
         const sp = document.querySelector('[data-ig-spatial]'), view = sp && !sp.hidden ? ['data-sl-time', 'data-sl-tool'] : ['data-ig-time', 'data-ig-tool'];
-        const el = [...view, 'data-ig-trace', 'data-ig-view'].map((a) => document.querySelector('[' + a + '="${control}"]')).find(Boolean);
+        const el = [...view, 'data-ig-trace', 'data-ig-view', 'data-ig-theme'].map((a) => document.querySelector('[' + a + '="${control}"]')).find(Boolean);
         if (el) el.click();
       })()`);
       await sleep(every);

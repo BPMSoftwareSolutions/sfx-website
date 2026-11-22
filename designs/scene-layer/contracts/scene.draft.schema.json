@@ -56,6 +56,27 @@
       },
       "description": "What the scene was built from."
     },
+    "lighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["direction", "ambient", "diffuse"],
+      "properties": {
+        "direction": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            { "type": "number", "minimum": -10, "maximum": 10 },
+            { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
+            { "type": "number", "minimum": -10, "maximum": 10 }
+          ],
+          "description": "World direction of the key light, with a positive up component."
+        },
+        "ambient": { "$ref": "#/$defs/opacity" },
+        "diffuse": { "$ref": "#/$defs/opacity" }
+      },
+      "description": "Room lighting for modeled surfaces. Absent: use the Spatial lighting policy."
+    },
     "objects": {
       "type": "array",
       "minItems": 1,
@@ -582,6 +603,12 @@
           "$ref": "objects#/$defs/partColor",
           "description": "The color its parts painted 'tint' take. Absent: the first of the spatial policy's tints."
         },
+        "dim": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How bright it stands: its colors and glow drawn at this share, as a figure dims a part its trace does not reach. Absent: 1."
+        },
         "label": {
           "$ref": "#/$defs/words",
           "description": "Its name, shown over it and on its card. Absent: no label, and its type's label on its card."
@@ -895,7 +922,8 @@
             "print": { "$ref": "#/$defs/id", "x-ref": "things" },
             "face": { "$ref": "#/$defs/id", "x-ref": { "printableFaceOfThing": "print" } },
             "start": { "$ref": "#/$defs/start" },
-            "show": { "$ref": "#/$defs/print" }
+            "show": { "$ref": "#/$defs/print" },
+            "said": { "const": true, "description": "The words are a caption: while the viewer has Captions off, the face stands blank. Absent: printed words, always shown." }
           },
           "description": "At this moment, print these words on a thing's named face and hold them until that face receives another print track on this path."
         },

@@ -11,6 +11,7 @@
     "label": { "type": "string", "minLength": 1, "maxLength": 60 },
     "about": { "type": "string", "minLength": 1, "maxLength": 400 },
     "over": { "type": "string", "x-ref": "looks", "description": "The look whose tokens and paints this one starts from." },
+    "theme": { "enum": ["dark", "light"], "description": "The ground it is drawn for. A page in the other theme lays that theme's look's own tokens over it (data/layer.json themes). Absent: dark." },
     "tokens": {
       "type": "array",
       "minItems": 1,

@@ -1,0 +1,625 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "operations-room-plate": {
+      "label": "Reliability operations room",
+      "meaning": "A full photographic view of the workroom, with the team, equipment, desk and server racks in one plate.",
+      "labelHeight": 0.025,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [0.0, 4.195836818, -1.52715971],
+          "size": [16, 8.391, 3.068],
+          "color": "dark"
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "motion",
+            "label": "Registration reference",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [0.0, 4.195836818, -1.52715971],
+            "min": -0.05,
+            "max": 0.05,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [0.0, 4.195836818, -1.52715971],
+                "size": [0.025, 0.025, 0.025],
+                "color": "dark"
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Settle the room framing",
+            "seconds": 0.64,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "motion": 0
+                }
+              },
+              {
+                "at": 0.4,
+                "joints": {
+                  "motion": 0.02
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "motion": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      "faces": [
+        {
+          "id": "room",
+          "corners": [
+            [-8.0, 8.391673637, -3.054319419],
+            [8.0, 8.391673637, -3.054319419],
+            [8.0, 0.0, 0.0],
+            [-8.0, 0.0, 0.0]
+          ]
+        }
+      ]
+    },
+    "operations-typing-plate": {
+      "label": "Workroom hand poses",
+      "meaning": "Registered photographic details alternate between the engineers at their keyboards and Ren at the case notebook.",
+      "labelHeight": 0.025,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [0, 0, 0],
+          "size": [9.7, 1.25, 0.53],
+          "color": "dark"
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "motion",
+            "label": "Registration reference",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [0, 0, 0],
+            "min": -0.05,
+            "max": 0.05,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [0, 0, 0],
+                "size": [0.025, 0.025, 0.025],
+                "color": "dark"
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Keep the hand detail registered",
+            "seconds": 0.64,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "motion": 0
+                }
+              },
+              {
+                "at": 0.4,
+                "joints": {
+                  "motion": 0.02
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "motion": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      "faces": [
+        {
+          "id": "devon",
+          "corners": [
+            [-4.73255814, 2.678399384, -0.97060094],
+            [-1.558139535, 2.678399384, -0.97060094],
+            [-1.558139535, 1.552953571, -0.560972164],
+            [-4.73255814, 1.552953571, -0.560972164]
+          ]
+        },
+        {
+          "id": "imani",
+          "corners": [
+            [1.895348837, 2.5691328, -0.930831156],
+            [4.930232558, 2.5691328, -0.930831156],
+            [4.930232558, 1.509246937, -0.54506425],
+            [1.895348837, 1.509246937, -0.54506425]
+          ]
+        },
+        {
+          "id": "ren",
+          "corners": [
+            [-6.302325581, 5.311724054, -1.929052737],
+            [-4.26744186, 5.311724054, -1.929052737],
+            [-4.26744186, 4.251838191, -1.543285831],
+            [-6.302325581, 4.251838191, -1.543285831]
+          ]
+        }
+      ]
+    },
+    "operations-participant": {
+      "label": "Operations incident participant",
+      "meaning": "A speaking participant in the investigation, with the card describing their responsibilities and evidence.",
+      "labelHeight": 0.025,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [0, 0, 0],
+          "size": [0.85, 1.65, 0.52],
+          "color": "dark"
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "motion",
+            "label": "Registration reference",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [0, 0, 0],
+            "min": -0.05,
+            "max": 0.05,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [0, 0, 0],
+                "size": [0.025, 0.025, 0.025],
+                "color": "dark"
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Type on the workbench",
+            "seconds": 1.02,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "motion": 0
+                }
+              },
+              {
+                "at": 0.24,
+                "joints": {
+                  "motion": 0.016
+                }
+              },
+              {
+                "at": 0.52,
+                "joints": {
+                  "motion": 0
+                }
+              },
+              {
+                "at": 0.75,
+                "joints": {
+                  "motion": 0.02
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "motion": 0
+                }
+              }
+            ]
+          },
+          "point": {
+            "label": "Direct attention to the evidence",
+            "seconds": 1.6,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "motion": 0
+                }
+              },
+              {
+                "at": 0.4,
+                "joints": {
+                  "motion": 0.03
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "motion": 0
+                }
+              }
+            ]
+          },
+          "read": {
+            "label": "Review the active reading",
+            "seconds": 0.9,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "motion": 0
+                }
+              },
+              {
+                "at": 0.4,
+                "joints": {
+                  "motion": 0.02
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "motion": 0
+                }
+              }
+            ]
+          },
+          "talk": {
+            "label": "Speak during the investigation",
+            "seconds": 1.18,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "motion": 0
+                }
+              },
+              {
+                "at": 0.4,
+                "joints": {
+                  "motion": 0.02
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "motion": 0
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations-evidence": {
+      "label": "Incident evidence",
+      "meaning": "An evidence detail pinned to the corresponding photographic screen or case material.",
+      "labelHeight": 0.025,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [0, 0, 0],
+          "size": [0.2, 0.17, 0.085],
+          "color": "dark"
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "motion",
+            "label": "Registration reference",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [0, 0, 0],
+            "min": -0.05,
+            "max": 0.05,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [0, 0, 0],
+                "size": [0.025, 0.025, 0.025],
+                "color": "dark"
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Acknowledge evidence",
+            "seconds": 0.64,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "motion": 0
+                }
+              },
+              {
+                "at": 0.4,
+                "joints": {
+                  "motion": 0.02
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "motion": 0
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations-jvm-display": {
+      "label": "JVM telemetry laptop",
+      "meaning": "Devon’s photographic laptop with a registered display for the case, JVM sample and handler replay.",
+      "labelHeight": 1.08,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [0, 0, 0],
+          "size": [2.779534884, 1.573438807, 0.602684891],
+          "color": "dark"
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "motion",
+            "label": "Registration reference",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [0, 0, 0],
+            "min": -0.05,
+            "max": 0.05,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [0, 0, 0],
+                "size": [0.025, 0.025, 0.025],
+                "color": "dark"
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Open the incident workbench",
+            "seconds": 0.84,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "motion": 0
+                }
+              },
+              {
+                "at": 0.4,
+                "joints": {
+                  "motion": 0.02
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "motion": 0
+                }
+              }
+            ]
+          },
+          "type": {
+            "label": "Enter evidence on the workbench",
+            "seconds": 1.02,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "motion": 0
+                }
+              },
+              {
+                "at": 0.22,
+                "joints": {
+                  "motion": 0.018
+                }
+              },
+              {
+                "at": 0.48,
+                "joints": {
+                  "motion": 0
+                }
+              },
+              {
+                "at": 0.73,
+                "joints": {
+                  "motion": 0.018
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "motion": 0
+                }
+              }
+            ]
+          },
+          "hold": {
+            "label": "Hold the received evidence",
+            "seconds": 0.35,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "motion": 0.012
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "motion": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      "faces": [
+        {
+          "id": "screen",
+          "corners": [
+            [-1.313953488, 0.834872299, -0.290034355],
+            [1.441860465, 0.802092324, -0.27810342],
+            [1.290697674, -0.749493166, 0.286627514],
+            [-1.453488372, -0.618373266, 0.238903773]
+          ]
+        }
+      ]
+    },
+    "operations-trace-display": {
+      "label": "Trace and pool laptop",
+      "meaning": "Imani’s photographic laptop with a registered display for the slow trace, replay and browser outcome.",
+      "labelHeight": 1.08,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [0, 0, 0],
+          "size": [2.701395349, 1.667845135, 0.637045985],
+          "color": "dark"
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "motion",
+            "label": "Registration reference",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [0, 0, 0],
+            "min": -0.05,
+            "max": 0.05,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [0, 0, 0],
+                "size": [0.025, 0.025, 0.025],
+                "color": "dark"
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Open the incident workbench",
+            "seconds": 0.84,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "motion": 0
+                }
+              },
+              {
+                "at": 0.4,
+                "joints": {
+                  "motion": 0.02
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "motion": 0
+                }
+              }
+            ]
+          },
+          "type": {
+            "label": "Enter evidence on the workbench",
+            "seconds": 1.02,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "motion": 0
+                }
+              },
+              {
+                "at": 0.22,
+                "joints": {
+                  "motion": 0.018
+                }
+              },
+              {
+                "at": 0.48,
+                "joints": {
+                  "motion": 0
+                }
+              },
+              {
+                "at": 0.73,
+                "joints": {
+                  "motion": 0.018
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "motion": 0
+                }
+              }
+            ]
+          },
+          "hold": {
+            "label": "Hold the received evidence",
+            "seconds": 0.35,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "motion": 0.012
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "motion": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      "faces": [
+        {
+          "id": "screen",
+          "corners": [
+            [-1.406976744, 0.780239007, -0.270149463],
+            [1.162790698, 0.856725615, -0.297988312],
+            [1.406976744, -0.683933216, 0.262765644],
+            [-1.220930232, -0.880613067, 0.334351256]
+          ]
+        }
+      ]
+    }
+  }
+}

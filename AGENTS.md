@@ -16,6 +16,8 @@ This repository is worked on by people and by several agentic coding platforms. 
 - [docs/testing.md](docs/testing.md): the testing policy and the register of every check.
 - For authoring or composition work, [docs/capability-authoring-lifecycle.md](docs/capability-authoring-lifecycle.md): users, OV3's role, lifecycle ownership and the two-cycle proof required for completion. The [conformance plan](docs/authoring-conformance-plan.md#81-lifecycle-closure) tracks the open connections.
 
+- **Coherent visual fidelity:** [docs/contract-driven-spatial.md](docs/contract-driven-spatial.md#a-scenes-visual-fidelity-holds-across-the-whole-view). The owner, 2026-11-22: “We're supposed be enhancing the 3D objects.” People, furniture, equipment and rooms remain independently modeled in Spatial scenes. Artwork details named surfaces. Inspect the composed scene from multiple angles with its live evidence and motion.
+
 ## Rules
 
 1. **What needs the owner's decision is a violation of the target architecture model, and nothing else** ([architecture.md 7.6](docs/architecture.md)). Work that holds to the model goes ahead without asking. That includes everything named in a plan the owner asked for, and every choice that an invariant, a contract or the evidence already settles. Don't hand back "decisions" those already settle.

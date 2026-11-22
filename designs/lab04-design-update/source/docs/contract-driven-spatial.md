@@ -1,0 +1,162 @@
+# Contract-driven content at full fidelity
+
+**2026-11-20 · a record of what was built in one day, and why it held without deep testing**
+
+The owner, after trying it in the app: “Our contract-driven development for content is at its highest level of fidelity that I've ever seen. The fact that you didn't even how to do deep testing to make those changes is compelling.”
+
+This page records what was built, the method that made it safe to build that fast, and how to extend it. The build plan and its costs are in [estate-engineering-plan.md](estate-engineering-plan.md); the approved design is [designs/3d-estate-engineering](../designs/3d-estate-engineering/README.md).
+
+## What was built
+
+In one session, from an approved design to the product. The owner tried each step in the app before the next one started.
+
+- **The composer's Spatial view.** A composition derived from a run stands as an assembly of capability boards. Each board carries its capability's real circuit: every operation drawn as the machine of the port it ran through, in its scenario's order, read from the run the composer already reads. Spatial adds no estate read and admits no run.
+- **Stickers.** Every machine wears its mechanic's name and every board its capability's, printed on the part and read by coming close. The floating labels are off by default.
+- **Play through the circuits.** The dot moves machine to machine through each circuit and along each call to the circuit it reached and back. The camera follows the execution, live or replayed, and lets go when the person moves it.
+- **One set of controls on every Spatial diagram.** Top view, Tilted view, Zoom out, Zoom in, Fit and Expand, in that order, on the composer and on every Learning Studio figure.
+- **Every object moves.** The composer's 46 mechanics (67 joints) and the Learning Studio's 60 entity types (142 joints): 106 rigs, each playing its action when the flow reaches it or it is picked.
+
+## Why it held without deep testing
+
+Every visual fact is data under a contract, and no renderer holds one. A change is therefore either data, which its contract validates when it loads, or engine and renderer code, which the type check, the hooks comparison and the data-driven tests hold. Nothing needed a browser to be proven correct; the owner's own use was the acceptance ([sdlc.md](sdlc.md#who-does-what)).
+
+| What | Where it lives | Its contract |
+|---|---|---|
+| Each mechanic's object, ports and rig | `src/content/workbench-estate-kinds/<family>.json` | `content/workbench-estate-kinds` |
+| Each entity type's object and rig | `src/content/workbench-learning-objects.json` | `content/workbench-learning-objects`, the rig by reference to the one rig grammar |
+| Camera, controls, triggers, stickers, paths, budgets | `src/policy/workbench-estate.json`, `src/policy/learning-spatial.json` | `policy/workbench-estate`, `policy/learning-spatial` |
+| Every word the composer's view draws | `src/content/workbench-estate.json` | `content/workbench-estate` |
+| What a page carries for the scene | the page catalog and the view data, built by the server | `workbench/compose/spatial-catalog`, `workbench/compose/spatial`, `workbench/learning-spatial-catalog` |
+| Every selector, class, attribute and custom property a script uses | `contracts/ui/*-hooks.json` | `ui/hooks`, compared with the script's own text |
+
+Three things are implemented once and shared by every Spatial diagram:
+
+- **One engine**, [public/js/spatial-engine.js](../public/js/spatial-engine.js): the camera, both painters, framing a part (`fitOn`) and motion (`jointMove`, `chainOf`, `poseAt`, `setJoints`).
+- **One rig grammar**, declared in `content/workbench-estate-kinds` and referenced by the Learning Studio's objects.
+- **One set of rig rules**, [src/lib/spatial-rig.js](../src/lib/spatial-rig.js) (the tests reach it through [test/helpers/rigs.js](../test/helpers/rigs.js)): an action for every trigger, every joint attached where its parts meet, every action inside its joints' ranges. Both data tests use it, so does the author's check, and so does the asset kit when it assembles a person or machine from components a model chose.
+
+## The checks, and what they cost
+
+Every check runs in seconds. None of them is a crawl, a browser run or a reviewer.
+
+| Check | What it holds |
+|---|---|
+| `node scripts/contracts/generate.mjs --check` | the generated validators, bundles and enums match the contracts and the data |
+| the type check | the server and the loaders against their types |
+| `node scripts/contracts/compat.mjs` | every contract change is a new version; `node scripts/contracts/bump.mjs` moves a contract and every contract that refers to it |
+| the contract suite (936 tests) | every data file, editor bundle, registry claim and hooks file against its contract |
+| the data-driven tests | the rigs, the page budgets, the page catalogs and the composer stage's markup in each state, from the data alone |
+| `node --test test/critical/*.test.js` | the app boots and every page answers |
+| `node scripts/spatial/check-rigs.mjs` | a rig author's answer, for one family or a draft |
+
+## What the cheap checks caught before any push
+
+- **The Learning Studio's page budget, twice.** The shared engine grew with the composer's sticker drawing. The drawing moved into the composer's own script, and the engine gained a generic hook (a face that paints itself) in place of composer-only code. Later the owner lifted the budget for movement.
+- **The composer's catalog contract** still required three camera views after the toolbar became Top and Tilted.
+- **The hooks comparison** found two selectors passed through variables, which it cannot see. Both became literals.
+- **The contract suite** found a hooks purpose over its 200-character limit.
+- **The version gate** required new versions of contracts already on `main`, and the bump tool carried every reference.
+- **The dependency rule** found a server module reaching content through the Learning Studio's modules. The composition root now hands it the mechanics.
+- **The rig checker** held all 106 rigs, and held each Learning Studio type to look exactly as before at rest: every original part kept once, unchanged, fixed or carried by a joint.
+
+## How the work was split
+
+The session directing the work designed the contracts and built the shared pieces. Lighter-tier agents did the volume against them:
+
+- Five agents built the composer's Spatial view from the pinned interface: data, interface, server, script, then the crawl.
+- Nine agents authored 61 rigs in parallel in about two minutes. Each was gated by the rig checker before it returned, and none edited the repository's data. The drafts were merged with [scripts/learning/merge-rigs.mjs](../scripts/learning/merge-rigs.mjs).
+
+## The owner's decisions on the way
+
+Each was written into this repository the same day ([AGENTS.md](../AGENTS.md) rule 15).
+
+- “You've already generated the JSON data contracts for the mechanics, so I don't see what the problem is and why estate authoring was even brought up.” The build draws the approved design's own data.
+- “STOP CRAWLING!!!” A change comes back with only its cheap checks.
+- “We need to put the label of the mechanic on each of these components like a small sticker.”
+- “When I click play, I want the camera to zoom in on each circuit so that the user can doesn't have to manually zoom in just to follow the execution.”
+- “there's supposed to be these same controls on every spatial diagram where I can expand it, change to top or tillted view, etc.”
+- “every mechanic and diagram component is to have a movement defined. No limitations are to be imposed on this.”
+
+## A new kind of scene gets its own contract, not borrowed limits
+
+The owner, 2026-11-21, on a warehouse floor drawn under the Learning Studio's teaching-diagram limits: “I'm not sure why we would have these limits during our exploration phase: 24 edges and six flows per diagram, with 40-character node labels.” Those limits keep a lesson's diagram readable (three to nine cards, three rows of four); the Studio's layout and renderer have none. A floor the story moves through is another kind of scene, so it has its own draft contract (`designs/business-world/contracts/floor.draft.schema.json`) with no borrowed limit, drawn by the same engine. The teaching diagram keeps its lint. A new kind of scene's own bounds are data; it gets no code of its own ([a scene is data](#a-scene-is-data-building-one-writes-no-code)).
+
+## A generated scene is measured for noise before it lands
+
+The owner, 2026-11-21, on the warehouse floor the Scene Builder composed (about thirty labels at once over each other and the objects, a label cut short, a hub's every link arcing across the whole floor, a row holding most of the scene with objects inside one another, trucks on the dock, a person inside a truck): “The harness needs to protect the render from noisyness (labels, arrows, congestion and lack of space, objects bunched together, etc.)”
+
+So the agent loop that composes a scene measures its render, deterministically and with no visual inference, before the scene lands, beat by beat as people and machines move, against bounds that are policy data, never literals:
+
+- **Space:** every object's footprint (from its type's geometry) clears every other's, at home and at every mark a beat moves something to; a floor's cells are spaced by the footprints standing in them, not by a flat card's size; a place holds what its area holds.
+- **Labels:** no more labels than a shot's budget at once (the beat's focus and what the person picked; the rest on hover or pick), none cut short, none over another or over an object.
+- **Arrows:** only the edges the flow is on are drawn lit, as the estate design draws them; a link does not cross the floor over other places when the layout can keep its ends near.
+
+What the layout can mend it mends (spacing cells and marks by footprint); what only the plan can mend (too much in one place, a label too long, a link that has to cross the floor) goes back to the model's conversation as a finding, and the loop goes on until the render holds.
+
+The consumer measures generated geometry with `src/lib/learning-scene-noise.js` against the bounds in `src/policy/learning-world-noise.json`, and the words of every finding it sends back are that policy's too (`findings`), never code. World landing resolves each selected kit component, arranges the floor, and checks the opening shot, the story and its decision branches before retaining the episode. The player uses the resulting positions, focus and active links. A finding identifies the affected object, label, link or shot so the plan station can revise it.
+
+## A scene is data: building one writes no code
+
+The owner, 2026-11-21, after comparing how a coding agent builds a new scene with how the consumer's agent loop builds one: “If a coding agent needs to write additional code to build a new scene then we are missing tooling that enables the process to be data-driven. If you have to write new code to build a scene then the consumer agent will have a limitation.” And: “that means we're missing the foundational invariant that the architecture requires for this level of variability.”
+
+Objects already hold to this: a new mechanic or entity type is its parts and rig in JSON, with no code change ([below](#how-to-extend-it)). Scenes do not. Each kind of scene is its own code: a teaching pattern, a capability estate and a living business each have their own assembler and player. When a description asks for something a player cannot do yet, an agent writes player code. The warehouse episode is the record (5077941): following a robot, a part's card, the population's tally and the path a choice takes were written into the business world's story, stage and episode scripts. A coding agent can do that. The consumer's agent loop makes data, so it can only recast the kinds of scene that exist, from a fixed kit. Asked for a billboard beside a freeway with a car driving past, it has no billboard, no road and no way to drive a car along one.
+
+The rule, for every agent:
+
+- **A scene is data under one scene contract, played by one engine** ([the target model](architecture.md#3-target-model-invariant-core-variability-shell)). What varies from scene to scene is data: what stands where, what moves and when, what is said, measured or taught. A story, a decision, a tally or a lesson is a layer of that data, not a kind of scene with code of its own.
+- **Building a scene writes data only.** If an agent has to write code to build one, the invariant is missing a piece. The piece is added to the invariant once, for every scene, under a contract version, and never written for the one scene.
+- **Parity.** An agent builds a scene with the same tools the consumer's agent loop has. Whatever the agent needed that the loop lacks is the gap to close first.
+- **Nothing around the data escapes, and nothing is dropped to get there.** The owner, 2026-11-21, on the pages, page data, stylesheet and carry tool an agent wrote beside a scene's data: “The agents can produce these and therefore they escape the foundational invariants, right?” And: “we must ensure everything is data-driven for maximum variability within the foundational invariants”, “so I don't want to lose any of the functionality you've built, period.” So what an agent can write besides a scene's data is held too. **A scene is its data, and nothing else exists for it.** The owner, 2026-11-21, on a page and a page-data file written for each scene and then checked: “So I'm still confused and very concerned about these bespoke files that the scenes depend on”; “the models can't generate html and js code”. A scene's page is built when it is asked for, from its data and the object types where they live, after every check; no page, page data or other file is written for a scene, and a check finds one if it appears. A model writes a scene's JSON, and that is all a scene is. The hooks the runtime uses are declared and compared with its text, and found in the pages the layer builds. Every class its stylesheet styles is drawn, and every class drawn is styled. The sizes and settings the runtime and stylesheet use are data. A tool that carries an old scene over takes every choice from a profile under a contract. When something escapes, it is brought under the invariant as data and checks, keeping everything it does; it is never removed to make the invariant hold. The design that holds this is [designs/scene-layer](../designs/scene-layer/README.md).
+
+## A scene's visual fidelity holds across the whole view
+
+The owner, 2026-11-22, after seeing Lab 04's realistic OpenArt image behind block-built people, counters and laptops: “We only got one wall in the back. Everything inside the scenes look fake compared to the OpenArt.” A realistic image on one wall does not establish a coherent realistic scene. The people, furniture, room, equipment, lighting and camera composition must belong to the same visual treatment.
+
+For photographic scenes, retained artwork can establish the complete room and its people. Registered faces put exact, changing evidence onto the devices in that room; localized image sequences supply authored pose changes without flashing the whole environment. These are shared, contracted mechanics, with all scene choices in data. Generated imagery supplies appearance, never precise telemetry, incident conclusions or customer outcomes. Describe a layered photographic scene truthfully: it is not a reconstructed volumetric room or full-motion video.
+
+The customer and support views must also remain distinct. Lab 04's warm, intimate shop shows the cost of waiting; its cool operations workspace shows the team investigating on their laptops. Check the composed scene with its actual screens and camera, not just the source illustration in isolation.
+
+## How to extend it
+
+- **A new scene:** data only. If it needs code, the scene invariant is missing a piece ([above](#a-scene-is-data-building-one-writes-no-code)).
+- **A new mechanic or entity type:** add its parts and rig to its family's JSON, then run `node scripts/spatial/check-rigs.mjs estate <family>` or `learning <family>`. The data tests hold the rest, and no code changes.
+- **A new movement for an existing object:** move parts from its fixed list into a joint and declare the action. The checker proves it still looks the same at rest.
+- **A new control:** a policy tool and its word, its handler in the script, and its hooks declared.
+- **A new setting:** a policy member under its contract. The renderer reads it, never a literal.
+
+## What CI caught after the push
+
+CI failed three pushes in a row (9ec3859, 433473f and e91fdb7) on the same assertion of the compose crawl, in the observed test and in G2. The page was the composer's Spatial view of a run whose calls were read but whose circuits were not, and the assertion was “one text step to each step of the flow” (0 of 54).
+
+- **The page was right; the check was stale.** Play changed when the player is drawn: from “the run called between the cards” to “a circuit was read”, because the dot now walks circuits. The crawl's helper restated that condition once for each of the player's four parts. Three moved with the server, and the list of calls did not. The owner's run keeps every circuit, so the local proof never showed the other state.
+- **Only the crawl ran the check.** Agents run no crawl. The one local run of the suite crashed with its heap full after five minutes. That hid the failure, and this record then called the crash an open question about memory. A crash is a red check ([testing.md](testing.md#1-what-runs)). CI never ran out of memory: it reached the assertion in under a minute every time.
+- **It stopped everything after it.** Since the Spatial view landed, CI had not run the rest of the composer's crawl, the operations, authoring and Learning Studio crawls, the comparison of each script with its hooks, or G2's check of the static files. The run after this fix is their first.
+
+What changed:
+
+- The helper draws every part of the player from the one condition the server uses.
+- `test/contracts/workbench-estate.test.js` draws the stage from `workbench/compose/spatial`'s example in each state the player depends on (a circuit read or not, calls between the cards or not) and checks it with the crawl's own helper. It takes half a second and needs no server and no crawl. Before the fix it failed exactly as CI did (0 of 2); after it, it passes.
+- A rule for every agent ([testing.md](testing.md#1-what-runs), [AGENTS.md](../AGENTS.md) rule 14): what a crawl holds about a view's markup is held without one too, by the view's data-driven unit test, so a change to what a view draws is checked before the push.
+
+## Scaling the scene out: one scene, checked eight times
+
+The owner approved the business world's first 3D scene (`designs/business-world/scene.html`) and asked for it on the remaining pages. Doing that, the agent made two errors, and the owner caught them: “are you not aware that they all are structured like the same scene?”
+
+How it happened:
+
+- **The agent treated the pages as eight deliverables.** The build agents had made each edition its own page with its own markup. Instead of giving those pages the scene the owner had just approved, the agent wrote a new controller for that markup (`episode.js`) and copied the scene's story code into it. That made two copies of one story.
+- **The copy had never run, so it was checked page by page.** With no browser to look in, the agent wanted proof that each page worked. It wrote `smoke-pages.mjs`: an HTML parser, a selector engine and code to drive each page, about 200 lines of test code. Its first run took six minutes to check one scene eight times.
+- **The first error caused the second.** One story written once was already covered by the scene's own smoke run. The duplicate code is what created the need for duplicate checking.
+
+What it broke:
+
+- [testing.md rule 9](testing.md#2-rules-for-every-test): verify a render against its contract once, and compute the rest.
+- This page's own method: what every Spatial diagram shares is implemented once (one engine, one rig grammar, one set of rig rules).
+- [AGENTS.md](../AGENTS.md) rule 14: spend only what the change needs.
+
+What changed:
+
+- `designs/business-world/scripts/story.js` is the story written once. `scene.js` and `episode.js` only draw it.
+- `scripts/smoke-scene.mjs` is the one check, and `smoke-pages.mjs` is deleted.
+- The subtitle sits in the same frame on every page, as the scene shows it.
+- A rule for every agent ([testing.md rule 9](testing.md#2-rules-for-every-test), [AGENTS.md](../AGENTS.md) rule 14): pages that draw one scene are one render. The code behind the scene is written once, and one run of the scene checks every page.

@@ -17,12 +17,13 @@ This design proves the invariant those are missing: **one infographic contract, 
 | What | Where | Its contract |
 |---|---|---|
 | An infographic: its structure (a Learning Studio diagram read where it lives, or its own things and links), its look, its backdrop, its things (each of a 2D type), links, flows (traces), tracks, camera direction, pacing and opening | `data/infographics/<id>.json` | `contracts/infographic.draft.schema.json` |
+| A sheet: several infographics' traces at once, by reference, each in its own panel, its columns, its frame (each trace's window, or the whole diagram with the rest dimmed), its words and look | `data/sheets/<id>.json` | `contracts/sheet.draft.schema.json` |
 | A 2D type: its parts in one grammar of 2D shapes (rect, circle, ellipse, line, path, glyph, text, row, image, grid; a link's route and head), its faces and variants, and its rig in the one rig grammar | `data/types/<id>.json` | `contracts/type.draft.schema.json` |
-| A look: every color, size, face and paint (gradients and patterns whose stops are its own tokens), layered over another look or a file read where it lives | `data/looks/<id>.json` | `contracts/look.draft.schema.json` |
+| A look: every color, size, face and paint (gradients and patterns whose stops are its own tokens), layered over another look or a file read where it lives, and the ground it is drawn for (dark or light) | `data/looks/<id>.json` | `contracts/look.draft.schema.json` |
 | Every filter a part can be drawn through, as SVG filter primitives whose numbers and colors are the look's | `data/effects.json` | `contracts/effects.draft.schema.json` |
 | How each piece of artwork is made: a PhotoCraft document and the commands run on it | `data/recipes/<id>.json` | `contracts/recipe.draft.schema.json` |
 | The artwork made, retained once by digest, with its recipe | `data/artwork.json`, `data/artwork/<sha256>.png` | `contracts/artwork.draft.schema.json` |
-| What every page shares: where types, looks and catalogs are read, layers, the types a diagram's parts become, channels, how flows become time and what lights, the house opening, direction and camera, controls, every word, how an infographic stands as a scene | `data/layer.json` | `contracts/layer.draft.schema.json` |
+| What every page shares: where types, looks and catalogs are read, layers, the types a diagram's parts become, channels, how flows become time and what lights, the house opening, direction and camera, controls, every word, how an infographic stands as a scene, the themes, and how a sheet stands its panels | `data/layer.json` | `contracts/layer.draft.schema.json` |
 | Every selector, class, attribute and custom property the runtime uses | `data/hooks.json` | `contracts/hooks.draft.schema.json` |
 
 Most of it is read where it lives and copied nowhere:
@@ -125,6 +126,39 @@ It plays the same time: the same traces, steps, dots, captions, lights and camer
 
 Where each stands is data (`data/layer.json` spatial art). Art the scene layer cannot show is left out and named in the Spatial view, so a missing catalog is drawn, never hidden.
 
+## Sheets: every trace at once
+
+A sheet puts several traces side by side, each in its own panel, all playing together on one clock, so nobody has to pick them one at a time. The owner, 2026-11-22: “let's see how we can combine multiple infographics onto one page like this in an animated fashion. In our 2D scenarios, instead of the user having to click each, we can have each scenario in its own quandrant.” And: “I also want to see a version of the combined sheet with each quandrant containing the entire diagram but with the inactive components darkened or greyed out like the original so I can compare.”
+
+A sheet is a few lines of data (`data/sheets/<id>.json`): a title, its look, its columns, and its panels. Each panel names an infographic and one of its traces by reference, and nothing of either is copied. Its `frame` says how much of the diagram each panel draws:
+- **`trace`** (the default): the window of the diagram its trace reaches, only what the trace touches.
+- **`whole`**: the entire diagram, with what its trace does not reach dimmed to the look's dim, as the infographic's own figure dims what is off the picked trace.
+
+Either way a panel is a named path of the one orchestrated diagram, never a diagram of its own (DIAGRAMS.md §2), and every card stands where the diagram has it, at one scale for the whole sheet. Its tab says the trace's own unit and name, in its tone. Its foot says each step as the trace plays it. Those are captions, so Captions puts them away.
+
+The sheet is laid out as one infographic (`scripts/sheet.mjs`). Each panel's parts are moved into place on one canvas, their ids prefixed by panel. The panels' frames, tabs and captions are things of the layer's types (`sheet-panel`, `sheet-caption`). The time plays every trace at once from the end of the opening (`timeOf`, together), with no chapters to step between, and loops once the longest trace has played. So the one renderer, runtime and Spatial projection take it as they take an infographic:
+- **In Spatial** each panel is a plate with its trace's name, its caption a sign printed with each step, a dimmed part darkened, and the camera holds the whole sheet.
+- **The grid** is the sheet's columns, each as wide as its widest panel (its window, its tab, or its longest step's words), each row as tall as its tallest. A last row with fewer panels stands centred. The page scrolls in the sheet's own shape.
+
+Three sheets prove it:
+- `module-04-scenarios`: module 04's five traces from one infographic.
+- `two-flows-quadrant`: a quadrant of four traces from two infographics.
+- `two-flows-quadrant-whole`: the same quadrant with whole diagrams, to compare.
+
+`sheetProblems` holds a sheet to its contract, every name it uses, each panel's infographic's own checks, the trace it names (no trace twice), and, laid out, every check an infographic is held to. A look that cannot draw a panel's types is refused with the token it lacks: module 04's cards (`card-lift`) need the `night` look's `haze` tokens, so the quadrants that hold one are drawn in `night`.
+
+## Dark and Light
+
+Every figure has a Dark | Light switch in its own bar, right after Flat | Spatial, so it stays in sight when the figure is expanded. The review page, which has no figure, has it at the top of its header. The owner, 2026-11-22: “I want to be able to control the theme (dark mode vs light mode).” And, on a first version that put it in the page's header, out of sight once expanded: “Where's the theme toggle buried??”
+
+- **The switch is two links** (`?theme=light`), so it works with no script. The server draws the page in that theme and remembers the pick in a cookie for every page after. With a script, the runtime carries the trace, the view (Flat or Spatial), the moment and Expand across, playing if it was, so the page comes back where it stood.
+- **Each look says the ground it is drawn for** (`theme`: `studio` and `night` dark, `ledger` and the new `daylight` light). On a page in the other theme, that theme's look's own tokens (`data/layer.json` themes `lay`: `daylight` for Light, `studio` for Dark) are laid over the look's: its colors over the look's own measures, motion and effects. So a night look draws white cards with ink lines on a light ground, and the ledger draws dark.
+- **`daylight`** is a look like any other: the studio's parts on a cool light ground, the sheets' panels and tabs light, its night photograph muted (`canvas.backdropShare`, a share of the backdrop every look sets).
+- **The page's own colors** are the app's (`site.css`, dark only); `styles/infographic.css` sets them for `[data-theme="light"]`. The Spatial view's overlays use the same variables, so they follow.
+- **The Spatial view** stands in the theme's palette (`data/layer.json` themes `spatial`: the scene layer's ground, floor, grid, rim and plates by name, laid over its palette as the figure is built) with its signs printed in the theme's ground and ink, and its backdrop muted as on the Flat canvas.
+
+`check.mjs` draws every infographic and sheet in the theme its look is not drawn for, both views, and holds it to every check (every token resolves, every number drawn is one), and builds every page in both themes. The studio's renderer draws dark only, so the review's parity pairs stay dark.
+
 ## Building an infographic
 
 1. Write any type the infographic needs that `data/types` lacks, and any look it needs that `data/looks` lacks.
@@ -174,6 +208,8 @@ Over the drawing, from left to right, are the camera controls (Zoom out, Zoom in
 - **Its art:** `jdbc-distributed-effects` loads 590 KB (night field, grain, seal) and `who-depends-on-settlement` 323 KB (ledger page, grain, portrait), each digest once, cached for good, for both views. The studio look loads none.
 - **Building:** one layout of the diagram, under 70 ms to check and under 10 ms to build.
 - **The runtimes:** this layer's 26 KB and the scene layer's (its 22 KB clock, its 50 KB runtime, the app's 29 KB spatial engine and a 9 KB stylesheet), each cached once for every page. The Spatial view is built when the page loads and stands paused out of sight until it is shown.
+- **Each sheet:** 721 to 868 bytes of JSON, naming its panels by reference. Its page is 197 to 334 KB in either theme: one SVG of every panel, the data the runtime plays, and its Spatial figure.
+- **A theme:** no bytes on the wire; the page is drawn in it on request, and the pick is one cookie.
 - **The estate:** no reads and no runs, for any view.
 
 ## Next

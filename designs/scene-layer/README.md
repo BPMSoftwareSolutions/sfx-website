@@ -61,7 +61,7 @@ The owner, 2026-11-22: “The customer's experience scene should look very diffe
 - **The customer’s wait** stays inside Avery’s shop at closing time: timber floor, cream walls, merchandise, checkout counters, a clock and a support phone. Avery needs to reconcile the store. Jules finishes a separate lookup while Avery waits, leaves the portal without a result, and calls Ren. Ren is heard remotely; the technical investigation takes place in the next scene.
 - **Where the time went** is the reliability operations room. Ren brings the correlated case to Devon and Imani. Both SREs work at laptops: their hands type, they read and point, and their screens scroll through request-specific evidence. Devon examines the JVM window; Imani compares the trace, connection checkout and remote span. The team observes the bounded replay and verifies the customer-visible record before closing the case.
 
-The fixtures are reusable object data in `data/objects/retail-shop.json`, `data/objects/sre-workstation.json` and `data/objects/observation-wall.json`. The scenes use the shared page builder, rig grammar and runtime without new per-scene code. Laptop scrolling is a sequence of `print` tracks: older rows move upward and the next evidence row appears. Each row, its time, the SRE's action and the camera shot are declared in the scene.
+The fixtures and rigs live in `data/objects/retail-shop.json`, `data/objects/sre-workstation.json`, `data/objects/lab-workplace.json` and `data/objects/observation-wall.json`. The shop has modeled wall returns, pendant lights, timber counters and rigged clerks. The operations room has task chairs, hinged task lights and individually modeled laptop keys. Both rooms set their own directional light and fill through the scene contract. The shared player draws each object's geometry and moves its rig. Laptop scrolling uses `print` tracks that declare when each evidence row appears. The verification chapter returns to Avery at the modeled shop checkout.
 
 The measurements remain simulated, correlated to R-104. A remote span locates the wait but does not establish the partner's internal cause. The replay bounds the client wait; it does not prove that the partner stopped working or that production recovered. The learner still has to identify the dominant interval, weigh a competing explanation and state what customer evidence would support closure.
 
@@ -73,12 +73,13 @@ The owner, 2026-11-22: “integrate some sophisticated OpenArt visuals in the sc
 
 | Artwork identity | Retained PNG | Scene placement |
 | --- | --- | --- |
-| `shop-dusk-street` | 2752 × 1536; 8,335,647 bytes | `shop-window.outside`: amber-lit neighborhood shops at dusk, behind the timber mullions and closing-time sign. The opening shot already frames this window with Avery and the two checkouts. |
+| `shop-dusk-street` | 2752 × 1536; 8,335,647 bytes | The exterior behind the modeled timber window in the opening shop and in the verification chapter. |
 | `ops-server-aisle` | 3168 × 1344; 8,001,247 bytes | `investigation-wall.view`: a cool server aisle in a recessed steel observation wall, behind Devon, Imani and the physical evidence objects. The opening shot includes the wall. Its incident label is a separate printed face. |
+| `shop-oak` | 1254 × 1254; 2,896,127 bytes | An ImageGen oak tile on the modeled floor and countertop faces in both chapters. The tile repeats at a declared world size on the floor. |
 
 Each face matches its image's actual aspect ratio. The images establish place and atmosphere; the people, actions, request evidence, changing screens and learner decisions remain scene data. In particular, the server image asserts no topology, timing or cause. The SRE laptops retain their authored telemetry and scrolling `print` tracks.
 
-The asset catalog owns the identities and SHA-256 digests. Each image is retained once and requested once by the scene that uses it. This addition retains 16,336,894 bytes of original-resolution PNG artwork across both scenes. The support scene also retains its existing concrete texture. No generation service is called during playback. Product delivery can prepare lighter exports through the same artwork binding after this design is reviewed; these are the full-fidelity design originals.
+The asset catalog owns the identities and SHA-256 digests. Each image is retained once and requested once by the scene that uses it. The three retained PNGs total 19,233,021 bytes across both scenes. The support scene also uses the existing concrete texture. Playback reads the retained media directly.
 
 **Generation prompts (2026-11-22).** The first prompt used the 16:9 setting; the second used 21:9. OpenArt's exported dimensions are recorded above rather than assuming those ratios are exact.
 
@@ -122,6 +123,12 @@ The page tells the runtime what to show with events on the figure, once the figu
 - **`sl-end`** comes from the runtime when a scene that does not loop itself reaches its end, so the page can play it on as its other view does.
 
 Options the page gives, by `sl-show` or by the address's `choose=`, stand through Restart and a loop; starting over clears only what the person answered at a stop. While the figure is out of sight its keys are not taken, so they belong to the view in sight.
+
+Two members let a scene show what a sheet of several traces shows in its Flat view:
+- **A print track marked `said`** prints a caption: the words a panel of a sheet says on its sign, one step after another. While Captions is off, the face stands blank, and a scene with such tracks has Captions.
+- **A thing's `dim`** (0 to 1) draws its colors and glow at that share, as a figure dims a part its trace does not reach. The kit is compiled once for each dim.
+
+A page that holds the figure may also give its palette other colors by name (an infographic's Light theme does, as its figure is built), and nothing in the runtime changes.
 
 ## Binding sound effects
 

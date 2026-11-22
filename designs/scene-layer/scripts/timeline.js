@@ -228,7 +228,7 @@ function make(scene, settings) {
 					// nowhere would divide by its length of nothing.
 					const run = Math.max(0, a - x.start);
 					if (x.print !== undefined) {
-						printing[x.print + '|' + x.face] = { track: x.i, show: x.show };
+						printing[x.print + '|' + x.face] = x.said ? { track: x.i, show: x.show, said: true } : { track: x.i, show: x.show };
 					} else if (x.fade !== undefined) {
 						const u = Math.min(1, run / x.seconds);
 						const t = x.easing === 'smooth' ? u * u * (3 - 2 * u) : u;

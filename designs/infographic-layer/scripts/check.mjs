@@ -6,6 +6,8 @@
  *   - every infographic: its contract, every name it uses, every token it draws with in its look, its types' rig rules, its time on every trace, and
  *     the geometry its structure is held to (scripts/layer.mjs problems: the checks an agent loop would hold a model's infographic to);
  *   - its Spatial view: the same infographic stood up as a scene (scripts/spatial.mjs) holds the scene layer's own checks;
+ *   - every sheet (scripts/sheet.mjs sheetProblems): its contract, every name it uses, each panel's infographic's own checks and the trace it names,
+ *     and, laid out as one infographic, every check above; its Spatial view the scene layer's own checks;
  *   - every type and look on its own, used or not: its contract, its faces and its rig;
  *   - nothing exists for an infographic but its data: no page, page data or other generated file sits in the design;
  *   - the artwork: every asset of the layer's catalog retained by a digest that holds, made from a recipe there is, and nothing else in data/artwork;
@@ -21,9 +23,10 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT, loadLayer, problems, rigProblems, expand, timeOf } from './layer.mjs';
-import { pageOf, refusedOf, reviewOf, stillOf } from './pages.mjs';
+import { DESIGN, ROOT, loadLayer, problems, rigProblems, expand, timeOf, standingProblems } from './layer.mjs';
+import { pageOf, sheetPageOf, refusedOf, reviewOf, stillOf, sheetStillOf } from './pages.mjs';
 import { sceneOf } from './spatial.mjs';
+import { sheetOf, sheetProblems } from './sheet.mjs';
 
 const { scriptHooks, selectorParts, renderedHookTargets, renderedClasses } = await import(pathToFileURL(path.join(ROOT, 'test/helpers/markup.js')).href);
 const scenes = await import(pathToFileURL(path.join(ROOT, 'designs/scene-layer/scripts/layer.mjs')).href);
@@ -52,7 +55,47 @@ for (const id of Object.keys(L.infographics)) {
   report(id, spatial, `${X.things.length} things, ${X.links.length} links, ${X.flows.length} traces over ${time.scene.time.seconds.toFixed(1)} s, ${time.scene.tracks.length} tracks, ${p.checked} references and moments; Spatial: ${scene.things.length} things as a scene, the scene layer's checks hold${flatOnly.length ? `; flat only, as no catalog the scene layer reads lists it: ${flatOnly.join(', ')}` : ''}`);
   pages.push(pageOf(L, id), stillOf(L, id));
 }
-const others = [reviewOf(L), refusedOf(L, Object.keys(L.infographics)[0], ['a finding'])];
+// The sheets: each held to its contract, its panels' infographics' own checks and every check a laid-out infographic is held to; its Spatial view
+// the scene layer's own checks; its page built.
+for (const id of Object.keys(L.sheets)) {
+  const p = sheetProblems(L, id);
+  if (p.length) { report(`sheet ${id}`, p, ''); continue; }
+  const { X, time } = sheetOf(L, id), { flatOnly, ...scene } = sceneOf(L, /** @type {any} */ (X), time, S.catalog, S.artwork);
+  S.scenes[scene.id] = scene;
+  const spatial = scenes.problems(S, scene.id).map((/** @type {string} */ f) => `Spatial: ${f}`);
+  const from = new Set(X.sheet.panels.map((q) => q.infographic));
+  report(`sheet ${id}`, spatial, `${X.sheet.panels.length} panels from ${from.size} infographic${from.size > 1 ? 's' : ''}, ${X.things.length} things, ${X.links.length} links, every trace at once over ${time.scene.time.seconds.toFixed(1)} s, ${time.scene.tracks.length} tracks, ${p.checked} references and moments; Spatial: ${scene.things.length} things as a scene, the scene layer's checks hold${flatOnly.length ? `; flat only, as no catalog the scene layer reads lists it: ${flatOnly.join(', ')}` : ''}`);
+  pages.push(sheetPageOf(L, id), sheetStillOf(L, id));
+}
+// Every infographic and sheet draws in every theme: its look laid with the other theme's colors still resolves every token and draws every number
+// as one; and its Spatial view stands in that theme's palette by the scene layer's checks.
+const themeFindings = [];
+let themed = 0;
+for (const T of L.layer.themes.list) {
+  const own = (/** @type {string} */ look) => (L.looks[look]?.theme ?? 'dark') === T.id;
+  for (const id of Object.keys(L.infographics)) {
+    if (own(L.infographics[id].look) || problems(L, id).length) continue;
+    const X = expand(L, id, { theme: T.id }), file = `data/infographics/${id}.json in the ${T.id} theme`;
+    themeFindings.push(...standingProblems(L, file, X));
+    const { flatOnly, ...scene } = sceneOf(L, X, timeOf(L, X), S.catalog, S.artwork);
+    S.scenes[scene.id] = scene;
+    themeFindings.push(...scenes.problems(S, scene.id).map((/** @type {string} */ f) => `${file} Spatial: ${f}`));
+    themed += 1;
+  }
+  for (const id of Object.keys(L.sheets)) {
+    if (own(L.sheets[id].look) || sheetProblems(L, id).length) continue;
+    const { X, time } = sheetOf(L, id, { theme: T.id }), file = `data/sheets/${id}.json in the ${T.id} theme`;
+    themeFindings.push(...standingProblems(L, file, X));
+    const { flatOnly, ...scene } = sceneOf(L, /** @type {any} */ (X), time, S.catalog, S.artwork);
+    S.scenes[scene.id] = scene;
+    themeFindings.push(...scenes.problems(S, scene.id).map((/** @type {string} */ f) => `${file} Spatial: ${f}`));
+    themed += 1;
+  }
+  const first = Object.keys(L.infographics)[0], sheet = Object.keys(L.sheets)[0];
+  pages.push(pageOf(L, first, { theme: T.id }), ...(sheet ? [sheetPageOf(L, sheet, { theme: T.id })] : []));
+}
+report('themes', themeFindings, `${themed} drawings in a theme other than their look's, every token resolved, every number one, both views; pages in ${L.layer.themes.list.map((/** @type {any} */ t) => t.label).join(' and ')}`);
+const others = [...L.layer.themes.list.map((/** @type {any} */ t) => reviewOf(L, { theme: t.id })), refusedOf(L, Object.keys(L.infographics)[0], ['a finding'])];
 
 // Nothing exists for an infographic but its data: the design holds its contracts, data, tools, runtime and stylesheet, and no page or page data.
 const kept = new Set(['README.md', '.gitignore', 'contracts', 'data', 'scripts', 'styles']);
@@ -60,9 +103,9 @@ const fileFindings = [];
 for (const name of fs.readdirSync(DESIGN)) if (!kept.has(name)) fileFindings.push(`${name}: the design keeps no page or page data; every page is built when it is asked for`);
 for (const name of fs.readdirSync(path.join(DESIGN, 'scripts'))) if (!/\.(mjs|js)$/.test(name)) fileFindings.push(`scripts/${name}: not a tool or the runtime`);
 for (const name of fs.readdirSync(path.join(DESIGN, 'styles'))) if (!name.endsWith('.css')) fileFindings.push(`styles/${name}: not a stylesheet`);
-const dataKept = new Set(['infographics', 'types', 'looks', 'recipes', 'artwork', 'layer.json', 'effects.json', 'hooks.json', 'artwork.json']);
+const dataKept = new Set(['infographics', 'sheets', 'types', 'looks', 'recipes', 'artwork', 'layer.json', 'effects.json', 'hooks.json', 'artwork.json']);
 for (const name of fs.readdirSync(path.join(DESIGN, 'data'))) if (!dataKept.has(name)) fileFindings.push(`data/${name}: no contract holds it`);
-for (const dir of ['infographics', 'types', 'looks', 'recipes']) for (const name of fs.readdirSync(path.join(DESIGN, 'data', dir))) if (!name.endsWith('.json')) fileFindings.push(`data/${dir}/${name}: not a JSON document under its contract`);
+for (const dir of ['infographics', 'sheets', 'types', 'looks', 'recipes']) for (const name of fs.readdirSync(path.join(DESIGN, 'data', dir))) if (!name.endsWith('.json')) fileFindings.push(`data/${dir}/${name}: not a JSON document under its contract`);
 report('files', fileFindings, 'nothing for an infographic but its data');
 
 // The layer's artwork: each asset retained once by a digest that holds, its recipe there; no other file in data/artwork; every recipe made.

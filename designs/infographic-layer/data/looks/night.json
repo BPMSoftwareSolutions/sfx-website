@@ -2,6 +2,7 @@
   "$schema": "../../contracts/look.draft.schema.json",
   "id": "night",
   "label": "Night",
+  "theme": "dark",
   "about": "The studio's look in deeper night: a darker ground that lets a PhotoCraft field show through, stronger light along the links, a brighter dot with a longer trail, and the bloom, haze and stamp the rising and sealed cards draw with.",
   "over": "studio",
   "tokens": [

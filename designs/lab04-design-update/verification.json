@@ -1,60 +1,76 @@
 {
-  "repository": "BPMSoftwareSolutions/sfx-website",
-  "baseCommit": "af745596455746271b8329f3a3bb9b93d7184922",
-  "scope": "Lab 04 design scenes and retained OpenArt artwork",
+  "revision": "complete-openart-interiors",
   "date": "2026-11-22",
-  "sceneChecks": [
-    {"scene": "settlement-customer-wait", "references": 144, "findings": []},
-    {"scene": "settlement-support-investigation", "references": 447, "findings": []}
-  ],
-  "catalogFindings": [],
-  "artwork": [
+  "repository": "BPMSoftwareSolutions/sfx-website",
+  "originalCommit": "af745596455746271b8329f3a3bb9b93d7184922",
+  "previousPackageSha256": "8aec9484b890b52f0bcc8cb51cd41b5c62767ea0bf659bae1496621c6bf51463",
+  "scope": "designs/scene-layer with shared contracts, runtime, artwork, and governing documentation",
+  "directSceneChecks": [
     {
-      "id": "shop-dusk-street",
-      "producer": "OpenArt / Nano Banana 2",
-      "export": "Full-screen Copy PNG at original resolution",
-      "width": 2752,
-      "height": 1536,
-      "bytes": 8335647,
-      "sha256": "d9792ee1c1a49d8f136b4d78ae116e13ae7111e7049a87ba2d1836e8e956d18f",
-      "httpStatus": 200,
-      "servedDigestMatches": true
+      "scene": "billboard-made",
+      "references": 32,
+      "findings": []
     },
     {
-      "id": "ops-server-aisle",
-      "producer": "OpenArt / Nano Banana 2",
-      "export": "Full-screen Copy PNG at original resolution",
-      "width": 3168,
-      "height": 1344,
-      "bytes": 8001247,
-      "sha256": "0271d6c7f93f3dfa496e6e82e03f6ee99d947f2accd493777cce4436d32dd1a8",
-      "httpStatus": 200,
-      "servedDigestMatches": true
+      "scene": "billboard",
+      "references": 32,
+      "findings": []
+    },
+    {
+      "scene": "settlement-customer-wait",
+      "references": 118,
+      "findings": []
+    },
+    {
+      "scene": "settlement-support-investigation",
+      "references": 465,
+      "findings": []
+    },
+    {
+      "scene": "warehouse-that-thinks",
+      "references": 725,
+      "findings": []
     }
   ],
-  "scenePages": {
-    "settlement-customer-wait": {"httpStatus": 200, "expectedArtworkBound": true},
-    "settlement-support-investigation": {"httpStatus": 200, "expectedArtworkBound": true}
+  "artworkCatalog": {
+    "entries": 11,
+    "invalidDigests": 0
   },
-  "sourceSha256": {
-    "designs/scene-layer/README.md": "c95eb3ce7fff0377085877539fdf92f4504fab1ddff7d06f8eb3e7d91a08e650",
-    "designs/scene-layer/data/collections.json": "99296ac83c1d2a0131e372045929aa179fe9369154601407115c2f69a662543e",
-    "designs/scene-layer/data/artwork.json": "cc73c0a707a3c41001b750d65fde2a8bdf40bf90c0fbab1a6877cb05f7873dd4",
-    "designs/scene-layer/data/scenes/settlement-customer-wait.json": "5dbc9791165a60dc39e25ec95ee5749f9b195cd7d2dbda2034d909150f7965b8",
-    "designs/scene-layer/data/scenes/settlement-support-investigation.json": "e79c127bf090ce0d2ca19b1a95fc614b93e4e290ba5b97e9b9226bc6f3cbc138",
-    "designs/scene-layer/data/objects/retail-shop.json": "46e6a3e92fdc36cc805f53815528d6f9de9836842891afa83b32771299cf57b5",
-    "designs/scene-layer/data/objects/sre-workstation.json": "b73490deda33760f09de4bd015fe3d99d671bdb8f6d7e535d7bc580be34b3c26",
-    "designs/scene-layer/data/objects/observation-wall.json": "1783401b65a5bf8535f1937aaf21187343cdd82f4429dc2368f26435cf7d7de9"
+  "servedPages": {
+    "collection": 200,
+    "customer": 200,
+    "support": 200
   },
-  "visualInspection": {
-    "selectedArtwork": "Inspected in OpenArt",
-    "composedScenes": "Not visually verified in this workspace"
+  "servedNewArtwork": {
+    "count": 4,
+    "bytes": 5812445,
+    "allHttp200": true,
+    "allPng": true,
+    "allDigestsMatched": true
   },
-  "delivery": {
-    "ownerCheckoutUpdated": false,
-    "pushed": false,
-    "deployed": false,
-    "sourcePatchChoices": ["lab04-complete-source.patch", "lab04-openart-only.patch"],
-    "commonAssetPatch": "lab04-artwork.patch"
-  }
+  "patchVerification": {
+    "incrementalApplied": true,
+    "cumulativeApplied": true,
+    "matchedSourceFilesPerRoute": 24
+  },
+  "rendering": {
+    "path": "actual Canvas renderer with software DOM adapter",
+    "inspected": [
+      "customer opening",
+      "customer wait",
+      "customer support call",
+      "SRE investigation",
+      "customer verification",
+      "support closure"
+    ],
+    "browserWebGLVerified": false,
+    "htmlControlsVisuallyVerified": false,
+    "audioPlaybackVerified": false
+  },
+  "limitations": [
+    "Photographic 2.5D stills and localized pose sequences, not full-motion character video or a volumetric room.",
+    "Full check.mjs unavailable in the partial snapshot because test/helpers/markup.js transitively imports missing src/content/site.js.",
+    "Executor browser launch blocked; the composed Canvas frames were inspected instead.",
+    "Owner's separate checkout and live product were not modified."
+  ]
 }

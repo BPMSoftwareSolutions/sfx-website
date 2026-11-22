@@ -23,6 +23,8 @@
     "time",
     "words",
     "spatial",
+    "themes",
+    "sheet",
     "photocraft"
   ],
   "properties": {
@@ -529,6 +531,10 @@
                   "type": "number",
                   "exclusiveMinimum": 0,
                   "description": "How many world units wide it stands; its height keeps the artwork's own proportions."
+                },
+                "share": {
+                  "$ref": "#/$defs/tokenPath",
+                  "description": "The look's token for how much of the backdrop shows (a light theme mutes a night photograph), as the Flat canvas shows it."
                 }
               },
               "description": "The scene layer's object an infographic's backdrop stands on, far behind everything, and where."
@@ -581,6 +587,189 @@
         }
       },
       "description": "How an infographic stands as a scene of the scene layer (its Spatial view): each card as the object its diagram's scene map names, each frame as a plate, each note as a sign, its links, flows and time as they are."
+    },
+    "themes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default",
+        "list"
+      ],
+      "properties": {
+        "default": {
+          "enum": [
+            "dark",
+            "light"
+          ],
+          "description": "The theme a page is drawn in until the viewer picks one (the page remembers the pick)."
+        },
+        "list": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "lay",
+              "spatial"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "dark",
+                  "light"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "lay": {
+                "$ref": "#/$defs/name",
+                "description": "The look whose own tokens are laid over a look drawn for the other theme (its colors, over the other's measures)."
+              },
+              "spatial": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "note"
+                ],
+                "properties": {
+                  "palette": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-f]{6}$"
+                    },
+                    "description": "Colors laid over the scene layer's palette by name (its ground, floor, grid, rim, metal ...) in the Spatial view. Absent: the palette as it is."
+                  },
+                  "note": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "ground",
+                      "ink"
+                    ],
+                    "properties": {
+                      "ground": {
+                        "$ref": "#/$defs/name",
+                        "description": "The palette name a sign's face is printed on."
+                      },
+                      "ink": {
+                        "$ref": "#/$defs/name",
+                        "description": "The palette name its words are printed in."
+                      }
+                    },
+                    "description": "How a note's sign (and a panel's caption on it) is printed in the Spatial view."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "The themes the viewer picks between (Dark, Light): each page is drawn in one, its look's colors, its page's and its Spatial view's, and remembers the pick."
+    },
+    "sheet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "folder",
+        "types",
+        "tones",
+        "sizes"
+      ],
+      "properties": {
+        "folder": {
+          "$ref": "#/$defs/folder",
+          "description": "The folder of sheets, one file each."
+        },
+        "types": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canvas",
+            "header",
+            "panel",
+            "caption"
+          ],
+          "properties": {
+            "canvas": {
+              "$ref": "#/$defs/name",
+              "description": "What the whole sheet stands on, with its backdrop."
+            },
+            "header": {
+              "$ref": "#/$defs/name",
+              "description": "The sheet's title and the words under it."
+            },
+            "panel": {
+              "$ref": "#/$defs/name",
+              "description": "A panel: its frame, its band in its tone, the trace's unit and name."
+            },
+            "caption": {
+              "$ref": "#/$defs/name",
+              "description": "The line in a panel where its trace's steps are said (a caption: Captions puts it away)."
+            }
+          }
+        },
+        "tones": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "description": "The tones panels take in turn, each a key of the look's sheet.tones."
+        },
+        "sizes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "margin",
+            "gutter",
+            "pad",
+            "band",
+            "inset",
+            "caption",
+            "header"
+          ],
+          "properties": {
+            "inset": {
+              "$ref": "#/$defs/tokenPath",
+              "description": "Canvas units between a panel's edge and its tab; the tab is as wide as the panel type's row of words."
+            },
+            "margin": {
+              "$ref": "#/$defs/tokenPath",
+              "description": "Canvas units between the sheet's edge and its panels."
+            },
+            "gutter": {
+              "$ref": "#/$defs/tokenPath",
+              "description": "Canvas units between two panels."
+            },
+            "pad": {
+              "$ref": "#/$defs/tokenPath",
+              "description": "Canvas units between a panel's frame and the window of its diagram it shows."
+            },
+            "band": {
+              "$ref": "#/$defs/tokenPath",
+              "description": "How tall a panel's band is."
+            },
+            "caption": {
+              "$ref": "#/$defs/tokenPath",
+              "description": "How tall a panel's caption line is."
+            },
+            "header": {
+              "$ref": "#/$defs/tokenPath",
+              "description": "How tall the sheet's title block is."
+            }
+          }
+        }
+      },
+      "description": "How a sheet stands several infographics' traces at once (data/sheets): each panel the window of its diagram its trace reaches, every card where the diagram has it, the panels in a grid of the sheet's columns at one scale, its types and its sizes (the look's tokens) as data."
     },
     "photocraft": {
       "type": "object",
@@ -673,9 +862,10 @@
         },
         "needs": {
           "enum": [
-            "direction"
+            "direction",
+            "chapters"
           ],
-          "description": "Shown only on an infographic whose camera follows something."
+          "description": "Shown only where it has something to work on: direction, on a page whose camera follows something; chapters, on a page whose time has chapters to step between (one trace at a time; a sheet's panels play together and have none)."
         }
       }
     }

@@ -1,0 +1,122 @@
+[
+  {
+    "path": "AGENTS.md",
+    "bytes": 37102,
+    "sha256": "350af5a5913b0d440609798349a76376c816036b2415c6f6f6aa475c9c7de96b"
+  },
+  {
+    "path": "designs/scene-layer/README.md",
+    "bytes": 36259,
+    "sha256": "85b8b6f70ef8f1047c3a80788ee189b01df7e8c571abd7e69710775ca346e22c"
+  },
+  {
+    "path": "designs/scene-layer/contracts/objects.draft.schema.json",
+    "bytes": 11103,
+    "sha256": "e17763a466a7b2ffc51516bcaff03bc8cae593798a1cd833ded5c58e34abd79a"
+  },
+  {
+    "path": "designs/scene-layer/contracts/scene.draft.schema.json",
+    "bytes": 45672,
+    "sha256": "4069707e3fc35dae67a8618651c52286366b2071b650245b70602728bf283dd9"
+  },
+  {
+    "path": "designs/scene-layer/data/artwork/0271d6c7f93f3dfa496e6e82e03f6ee99d947f2accd493777cce4436d32dd1a8.png",
+    "bytes": 8001247,
+    "sha256": "0271d6c7f93f3dfa496e6e82e03f6ee99d947f2accd493777cce4436d32dd1a8"
+  },
+  {
+    "path": "designs/scene-layer/data/artwork/2473020172b4cebf17a2a7f5dc08533c109599930a98eca638682303cf42d022.png",
+    "bytes": 1381684,
+    "sha256": "2473020172b4cebf17a2a7f5dc08533c109599930a98eca638682303cf42d022"
+  },
+  {
+    "path": "designs/scene-layer/data/artwork/2e6bdfb3087d0db5a5a44ff8cee3ead8183ac9f62f03669b3056c64c23a8ddd8.png",
+    "bytes": 1543578,
+    "sha256": "2e6bdfb3087d0db5a5a44ff8cee3ead8183ac9f62f03669b3056c64c23a8ddd8"
+  },
+  {
+    "path": "designs/scene-layer/data/artwork/9ca1b1e55d31d417d56dfbfa568fcf7695a067e77480285889860e834923ed2c.png",
+    "bytes": 1519002,
+    "sha256": "9ca1b1e55d31d417d56dfbfa568fcf7695a067e77480285889860e834923ed2c"
+  },
+  {
+    "path": "designs/scene-layer/data/artwork/c9182d0b43f9ae3561b2be24e6546b0e1862b76945c910bde5288ffef870ffd2.png",
+    "bytes": 1368181,
+    "sha256": "c9182d0b43f9ae3561b2be24e6546b0e1862b76945c910bde5288ffef870ffd2"
+  },
+  {
+    "path": "designs/scene-layer/data/artwork/d9792ee1c1a49d8f136b4d78ae116e13ae7111e7049a87ba2d1836e8e956d18f.png",
+    "bytes": 8335647,
+    "sha256": "d9792ee1c1a49d8f136b4d78ae116e13ae7111e7049a87ba2d1836e8e956d18f"
+  },
+  {
+    "path": "designs/scene-layer/data/artwork.json",
+    "bytes": 3707,
+    "sha256": "ca1e0cc737ce75d6a08af9eecd2a31ce3695272fed2f31675885974fb06e334c"
+  },
+  {
+    "path": "designs/scene-layer/data/collections.json",
+    "bytes": 1219,
+    "sha256": "99296ac83c1d2a0131e372045929aa179fe9369154601407115c2f69a662543e"
+  },
+  {
+    "path": "designs/scene-layer/data/objects/observation-wall.json",
+    "bytes": 2833,
+    "sha256": "1783401b65a5bf8535f1937aaf21187343cdd82f4429dc2368f26435cf7d7de9"
+  },
+  {
+    "path": "designs/scene-layer/data/objects/photographic-operations.json",
+    "bytes": 15474,
+    "sha256": "141717a1f573bde159d62af5fc904d60ef5afe16f138f3a08d103f841bfe3fa6"
+  },
+  {
+    "path": "designs/scene-layer/data/objects/photographic-retail.json",
+    "bytes": 10551,
+    "sha256": "f5c12c5ee490a0dcba93b0683f410674f323707d23f7cf37ff0790df1afff490"
+  },
+  {
+    "path": "designs/scene-layer/data/objects/retail-shop.json",
+    "bytes": 19404,
+    "sha256": "46e6a3e92fdc36cc805f53815528d6f9de9836842891afa83b32771299cf57b5"
+  },
+  {
+    "path": "designs/scene-layer/data/objects/sre-workstation.json",
+    "bytes": 11032,
+    "sha256": "b73490deda33760f09de4bd015fe3d99d671bdb8f6d7e535d7bc580be34b3c26"
+  },
+  {
+    "path": "designs/scene-layer/data/scenes/settlement-customer-wait.json",
+    "bytes": 19670,
+    "sha256": "0d9d1f26432bd220800d5f0616cb22a1defbfc7c8843207f3b469d8a67838556"
+  },
+  {
+    "path": "designs/scene-layer/data/scenes/settlement-support-investigation.json",
+    "bytes": 63187,
+    "sha256": "5e6a12f5af6ad701c13c5fa652d4ad88bdfcedc8603b73b639f558facc04e93a"
+  },
+  {
+    "path": "designs/scene-layer/scripts/layer.mjs",
+    "bytes": 41622,
+    "sha256": "ad000820f30f4dff3bc0cd85f314f92525c86e1547a31edd7829436b0078668c"
+  },
+  {
+    "path": "designs/scene-layer/scripts/look-software.mjs",
+    "bytes": 7049,
+    "sha256": "98593b6c5a43510556f4d5a471b3c3fb8ce7f9eb96e7e2af62e50e0f27427340"
+  },
+  {
+    "path": "designs/scene-layer/scripts/loop.mjs",
+    "bytes": 29984,
+    "sha256": "553696e75f66ce80eaf632579d9554458e3d91bcb749c88d45e5c2691e382001"
+  },
+  {
+    "path": "designs/scene-layer/scripts/scene.js",
+    "bytes": 53402,
+    "sha256": "14d1b6320227580911650613f366edf8ced8050a102726536162de9edc81815e"
+  },
+  {
+    "path": "docs/contract-driven-spatial.md",
+    "bytes": 20963,
+    "sha256": "fa89fe8c7802e6d47814d6e992a2b54db51b87e4437d9b26cf2a7636580a6493"
+  }
+]

@@ -50,6 +50,8 @@ node designs/scene-layer/scripts/look.mjs <scene-id> <out-dir> [seconds ... | --
 
 `serve.mjs` answers on this machine only (127.0.0.1). It builds a scene's page (`scripts/pages.mjs`) only from data that holds every check. The page carries the data its runtime plays, and a scene that breaks a check is answered with what was found, not drawn. It serves the app's public folder and the layer's runtime and stylesheet, and none of the layer's data or tools. `look.mjs` opens pages through a server of its own on a free port, closed when it ends, and writes screenshots to a folder you name (throwaway). It opens at a moment (paused), or as a person does (`--live`), and can press the page's controls in turn by their ids (`--press next,next,...`). Beside each screenshot it reports what the page shows, any label whose place is not a number, and how much the canvas holds (a blank canvas holds almost nothing).
 
+When the executor cannot launch Chrome, `node designs/scene-layer/scripts/look-software.mjs <scene-id> <out-dir> [played-seconds ...]` renders the same generated page payload through the actual spatial engine, timeline and scene renderer using `@napi-rs/canvas`. This optional authoring tool needs that package available to Node. It writes the composed canvas and reports the clock, chapter, caption, visible label names and readout. It does not draw the surrounding HTML controls or labels, play sound, or verify the WebGL path. A software frame proves the Canvas composition; the browser page remains the check for interaction, page layout and sound.
+
 **If a scene needs code, the layer is missing a piece.** Add the piece to the layer for every scene (a contract member and the runtime, once), never for the one scene. **When something escapes the invariant, bring it under as data and checks, and keep everything it does** ([the rule](../../docs/contract-driven-spatial.md#a-scene-is-data-building-one-writes-no-code)).
 
 ## Lab 04: the customer and the investigation
@@ -58,43 +60,43 @@ The `jvm-slo-incident-diagnosis` collection transforms **Reliability & Performan
 
 The owner, 2026-11-22: “The customer's experience scene should look very different than the support scene”, and “the SREs need to be actively involved in troubleshooting on their laptops with data, telemetry scrolling”. These are requirements for this collection:
 
-- **The customer’s wait** stays inside Avery’s shop at closing time: timber floor, cream walls, merchandise, checkout counters, a clock and a support phone. Avery needs to reconcile the store. Jules finishes a separate lookup while Avery waits, leaves the portal without a result, and calls Ren. Ren is heard remotely; the technical investigation takes place in the next scene.
-- **Where the time went** is the reliability operations room. Ren brings the correlated case to Devon and Imani. Both SREs work at laptops: their hands type, they read and point, and their screens scroll through request-specific evidence. Devon examines the JVM window; Imani compares the trace, connection checkout and remote span. The team observes the bounded replay and verifies the customer-visible record before closing the case.
+- **The customer’s wait** stays inside Avery’s shop at closing time: warm wood, cream plaster, brass lamps, merchandise and the evening street outside. Avery and Jules belong to the same photographic interior as their laptops. Jules finishes a separate lookup while Avery waits. Avery leaves the portal without a result, then a changed pose shows her calling Ren. Ren is heard remotely; the technical investigation takes place in the next scene.
+- **Where the time went** is a cool operations room with glass, server cabinets and desk lamps. Ren brings the correlated case to Devon and Imani. Both SREs sit at laptops with screens facing the viewer. Localized hand-pose frames accompany request-specific telemetry scrolling on the displays. Devon examines the JVM window; Imani compares the trace, connection checkout and remote span. The scene returns to Avery’s shop for customer-visible verification before Ren closes the case.
 
-The fixtures are reusable object data in `data/objects/retail-shop.json`, `data/objects/sre-workstation.json` and `data/objects/observation-wall.json`. The scenes use the shared page builder, rig grammar and runtime without new per-scene code. Laptop scrolling is a sequence of `print` tracks: older rows move upward and the next evidence row appears. Each row, its time, the SRE's action and the camera shot are declared in the scene.
+The photographic objects are reusable data in `data/objects/photographic-retail.json` and `data/objects/photographic-operations.json`. The scenes use the shared page builder, rig grammar and runtime without per-scene code. Perspective faces align authored text with the photographed laptop displays. Laptop scrolling is a sequence of `print` tracks: older rows move upward and the next evidence row appears. Each row, its time, pose sequence, inspection target and camera shot is declared in the scene. The earlier modeled fixtures remain available to other scenes.
 
 The measurements remain simulated, correlated to R-104. A remote span locates the wait but does not establish the partner's internal cause. The replay bounds the client wait; it does not prove that the partner stopped working or that production recovered. The learner still has to identify the dominant interval, weigh a competing explanation and state what customer evidence would support closure.
 
 Open `/designs/scene-layer/collections/jvm-slo-incident-diagnosis` on the design server. The two scene files are `data/scenes/settlement-customer-wait.json` and `data/scenes/settlement-support-investigation.json`.
 
-### OpenArt visual layer
+### Complete OpenArt interiors
 
-The owner, 2026-11-22: “integrate some sophisticated OpenArt visuals in the scenes that can illustrate the customer experience and the technology.” Two images were generated in OpenArt with **Nano Banana 2**, using its 2K output setting. OpenArt's full-screen Copy control exported PNG pixels at the dimensions below. The retained images have not been cropped, resized or retouched.
+The owner, 2026-11-22, after the first two images were placed on the back walls: “We only got one wall in the back. Everything inside the scenes look fake compared to the OpenArt.” The correction applies to the whole visible scene: people, furniture, equipment, lighting and surroundings share one visual treatment. See [the visual fidelity rule](../../docs/contract-driven-spatial.md#a-scenes-visual-fidelity-holds-across-the-whole-view).
 
-| Artwork identity | Retained PNG | Scene placement |
-| --- | --- | --- |
-| `shop-dusk-street` | 2752 × 1536; 8,335,647 bytes | `shop-window.outside`: amber-lit neighborhood shops at dusk, behind the timber mullions and closing-time sign. The opening shot already frames this window with Avery and the two checkouts. |
-| `ops-server-aisle` | 3168 × 1344; 8,001,247 bytes | `investigation-wall.view`: a cool server aisle in a recessed steel observation wall, behind Devon, Imani and the physical evidence objects. The opening shot includes the wall. Its incident label is a separate printed face. |
+Four new images were generated in OpenArt with **Nano Banana 2**, using its 1K output setting and reference images for continuity. OpenArt exported each as a 1376 × 768 PNG. The retained bytes have not been resized, cropped or retouched; any crop is a scene binding applied at playback.
 
-Each face matches its image's actual aspect ratio. The images establish place and atmosphere; the people, actions, request evidence, changing screens and learner decisions remain scene data. In particular, the server image asserts no topology, timing or cause. The SRE laptops retain their authored telemetry and scrolling `print` tracks.
+| Artwork identity | Retained bytes | Use |
+| --- | ---: | --- |
+| `shop-workroom` | 1,543,578 | Complete warm shop, Avery in the foreground, Jules at the second checkout, both displays visible. Also used for the investigation’s return to the customer. |
+| `shop-support-call` | 1,519,002 | The same shop and camera, with Avery holding a handset. A timed dissolve introduces the call; separate screen quads follow the changed photograph. |
+| `ops-workroom` | 1,368,181 | Complete operations room, Ren with the case, Devon and Imani working at their laptops. |
+| `ops-workroom-typing` | 1,381,684 | A reference-based hand-pose variant. Small crops around the hands and forearms alternate over the room image while the screens update independently. |
 
-The asset catalog owns the identities and SHA-256 digests. Each image is retained once and requested once by the scene that uses it. This addition retains 16,336,894 bytes of original-resolution PNG artwork across both scenes. The support scene also retains its existing concrete texture. No generation service is called during playback. Product delivery can prepare lighter exports through the same artwork binding after this design is reviewed; these are the full-fidelity design originals.
+The four PNGs total **5,812,445 bytes**. The asset catalog owns their identities and SHA-256 digests; the player loads each distinct required image once. The two earlier wall images remain in the catalog but these scenes no longer bind them. Playback calls no generation service.
 
-**Generation prompts (2026-11-22).** The first prompt used the 16:9 setting; the second used 21:9. OpenArt's exported dimensions are recorded above rather than assuming those ratios are exact.
+This is a **photographic 2.5D scene**: retained still artwork, localized pose changes, dissolves, camera framing, inspectable objects and live authored screen content. It is not full-motion character video or a reconstructed volumetric room. The wider shots establish place; closer shots make the evidence legible. Generated imagery supplies no measurements, system topology or diagnosis. The request figures, status changes, choices and qualifications remain exact scene data.
 
-`shop-dusk-street`:
-
-> A cinematic architectural photograph of a quiet neighborhood shopping street at blue hour, photographed OUTDOORS from the sidewalk. Full-bleed panoramic 16:9 image. Beautiful tactile red-brick and cream-painted shop facades, modest tree on the pavement, honey-amber light glowing from shop interiors, copper sunset near the horizon, slate indigo evening sky, lightly wet stone pavement reflecting the warm light. Human-scale intimate street, shops closing for the evening, patient stillness. Carefully composed fine architectural detail with a softly atmospheric distance, premium editorial photography and natural materials, gentle warm lighting. The camera is outside in the open street: uninterrupted view all the way to the four image edges, no object between the camera and the street. A few plain awnings without lettering; no readable signs, no people, no cars, no branding, no screen, no border, no overlay, no foreground bars or mullions, no window frame.
-
-`ops-server-aisle`:
-
-> An empty contemporary data center photographed straight-on at eye level, ultra-wide 21:9 architectural photograph. Long parallel rows of graphite-black server cabinets with finely perforated metal doors, precise brushed-steel structure, ceiling cable trays, subdued cool blue-white strip lights, tiny muted teal and amber status lights. A central aisle recedes to a soft blue-gray vanishing point. Extremely elegant restrained composition, quiet editorial technology photography, tactile detail, realistic scale, cinematic depth, gently illuminated charcoal corners, medium-low exposure with visible cabinet detail. The entire frame is the interior of the empty data center. Unoccupied space, bare clean floor, empty aisle, wall-to-wall physical equipment. Full-bleed photograph with no border, no foreground glass or window frame. No people anywhere, no figurines, no lettering, no readable screens, no diagrams, no overlays.
+**Generation direction (2026-11-22).** The shop was composed from behind Avery’s shoulder with warm practical lighting, a blue evening street, natural materials and two unobscured blank displays. The call variant keeps that camera and interior while changing Avery’s pose. The operations room was composed from behind the seated engineers with both blank laptop displays facing the viewer; Ren, equipment and lighting belong to that same interior. Its motion variant keeps the camera, furniture and displays fixed while changing only the working hands and forearms. These are art-direction summaries, not a claim that every generated pixel follows the prompt exactly.
 
 ## Binding artwork
 
 Export a PNG from the artwork tool and add its identity, description, producer and SHA-256 digest to `data/artwork.json`. Keep its bytes once as `data/artwork/<sha256>.png`. The local preview checks the digest before serving the PNG. A scene page carries only the artwork URLs it needs, and the player loads each distinct image once.
 
 Bind an artwork identity to a thing's named face in the thing's `artwork` map. The type declares where the face sits, which way it points, how large it is and which rig joint carries it, if any. A `repeat` pair gives the horizontal and vertical tile span in world units. A face carrying one image uses the full face. A distant scenery panel uses the same binding, positioned behind the foreground geometry.
+
+Set a thing’s `appearance` to `faces` to draw its artwork and print while keeping its bounds, actions and inspection card. A face can be a rectangle (`at`, `size`, optional `rotate`) or four convex coplanar `corners` in image order: top left, top right, bottom right, bottom left. The face can still ride a rig joint. Register a separate printable face over a screen in a photograph so the timeline supplies the evidence.
+
+An artwork binding can name one `asset` or timed `frames` (`asset` and `seconds`). A sequence starts on the authored clock (`start` defaults to zero), optionally `loop`s, and takes the same fades as a still image. A normalized `crop` gives left, top, width and height in the source image and applies to every frame. The first frame holds before the start; a non-looping sequence holds its last frame after it ends. These members belong to the shared contracts and renderer, so a new scene selects them with data only.
 
 A `print` track changes the text on a named face at a point in the timeline. The last print on the selected path holds. A workstation can show a new customer or operations state as the surrounding scene plays.
 
@@ -182,7 +184,7 @@ Everything in a chapter (moves, actions, lines, flows) plays at its rate, and th
 - `show`: `always` (dim until something flows along it, bright while it flows and after), `flowing` (only while something flows along it) or `never`
 - `route`: `arc` (through the air) or `floor` (straight from the top of the ground under one end to the top of the ground under the other, `arrows.floor` above it; between two levels it slopes from one floor to the other)
 
-A flow's dots go the link's way whether its arrow shows or not, riding on it on the floor. **Arrows** beside Captions puts them all away and back (on a scene with links), and the viewer's choice is kept in their browser. The warehouse declares `"arrows": { "show": "flowing" }`.
+A flow's dots go the link's way whether its arrow shows or not, riding on it on the floor. A scene can set `arrows.dots` to `false` to hide those markers while keeping the semantic flows, arrivals and sound cues; the default remains `true`. **Arrows** beside Captions puts them all away and back (on a scene with links), and the viewer's choice is kept in their browser. The warehouse declares `"arrows": { "show": "flowing" }`.
 
 ## The first scene: a billboard by a freeway
 

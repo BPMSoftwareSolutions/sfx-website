@@ -1,0 +1,22 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "sheet-caption",
+  "kind": "mark",
+  "label": "Sheet caption",
+  "meaning": "The line at the foot of a panel where its trace's steps are said, one after another, under a rule. It is a caption: Captions puts it away.",
+  "layer": "notes",
+  "faces": [
+    { "id": "said", "holds": "words", "about": "The step being said; its trace prints each in turn." }
+  ],
+  "parts": [
+    { "id": "rule", "line": { "from": [0, 0], "to": ["w", 0] }, "stroke": "$sheet.caption.rule", "width": "$sheet.caption.ruleWidth" },
+    { "id": "words", "text": { "face": "said", "at": ["w / 2", "h / 2 + $sheet.caption.size * 0.36"], "size": "$sheet.caption.size", "weight": "$sheet.caption.weight", "color": "$sheet.caption.color", "anchor": "middle", "italic": true } },
+    { "id": "light", "layer": "overlay", "joint": "light", "line": { "from": [0, 0], "to": ["w", 0] }, "stroke": "$motion.pulse.color", "width": "$motion.pulse.width", "filter": "pulse" }
+  ],
+  "rig": {
+    "joints": [{ "id": "light", "label": "Light", "type": "light", "min": 0, "max": 1, "home": 0 }],
+    "actions": {
+      "run": { "label": "Light its rule", "seconds": 1, "keys": [{ "at": 0, "joints": { "light": 0 } }, { "at": 0.15, "joints": { "light": 0.85 } }, { "at": 1, "joints": { "light": 0 } }] }
+    }
+  }
+}

@@ -24,6 +24,7 @@
         "face": "backdrop",
         "fit": "cover"
       },
+      "opacity": "$canvas.backdropShare",
       "when": "backdrop",
       "joint": "backdrop"
     },

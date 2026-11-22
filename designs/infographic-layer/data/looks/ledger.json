@@ -2,6 +2,7 @@
   "$schema": "../../contracts/look.draft.schema.json",
   "id": "ledger",
   "label": "Ledger",
+  "theme": "light",
   "about": "The same diagrams drawn as ink on a ledger page: cream paper cards with a warm shadow, ink-blue lines and glyphs, notes on sticky yellow, a dark ink dot; every size the studio's, so the layout is the same and only the drawing changes.",
   "over": "studio",
   "tokens": [

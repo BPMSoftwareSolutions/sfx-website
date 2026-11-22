@@ -95,6 +95,10 @@
       "purpose": "The Flat and Spatial switch: each shows its view of the figure in place."
     },
     {
+      "selector": "[data-ig-theme]",
+      "purpose": "A theme switch's link: followed with the page's trace, view and moment, so the page comes back in that theme where it stood."
+    },
+    {
       "selector": "[data-ig-tools]",
       "purpose": "The Flat view's Stop and hint under the drawing, put away with it while Spatial shows (the scene has its own)."
     },
@@ -258,6 +262,10 @@
     {
       "name": "--ig-dim",
       "purpose": "How much a part off the picked trace shows: the look's dim."
+    },
+    {
+      "name": "--ig-aspect",
+      "purpose": "The drawing's own shape, which a sheet's figure takes so its panels stand at one scale."
     }
   ]
 }

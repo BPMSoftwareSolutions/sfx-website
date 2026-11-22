@@ -271,7 +271,10 @@ export function drawSvg(X, options) {
       if (!art) return '';
       const [l, tp, r, b] = p.image.grow ? p.image.grow.map(d) : [0, 0, 0, 0];
       const fit = art.fit ?? p.image.fit ?? 'cover', aspect = fit === 'cover' ? 'xMidYMid slice' : fit === 'contain' ? 'xMidYMid meet' : 'none';
-      return `<image href="${esc(X.artwork[art.asset])}" x="${num(B.x - l)}" y="${num(B.y - tp)}" width="${num(B.w + l + r)}" height="${num(B.h + tp + b)}" preserveAspectRatio="${aspect}"${art.opacity !== undefined ? ` opacity="${num(art.opacity)}"` : ''}${attrs} data-ig-art="${esc(p.image.face)}"/>`;
+      // The binding's opacity and the part's own (a look's share of it, as a light theme mutes a night photograph) drawn as one.
+      const shown = art.opacity !== undefined || p.opacity !== undefined, share = (art.opacity ?? 1) * (p.opacity !== undefined ? d(p.opacity) : 1);
+      const rest = p.opacity !== undefined ? attrs.replace(/ opacity="[^"]*"/, '') : attrs;
+      return `<image href="${esc(X.artwork[art.asset])}" x="${num(B.x - l)}" y="${num(B.y - tp)}" width="${num(B.w + l + r)}" height="${num(B.h + tp + b)}" preserveAspectRatio="${aspect}"${shown ? ` opacity="${num(share)}"` : ''}${rest} data-ig-art="${esc(p.image.face)}"/>`;
     }
     if (p.glyph) {
       const name = p.glyph.name ?? (p.glyph.face ? t.glyph : undefined);

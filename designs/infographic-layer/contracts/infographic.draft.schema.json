@@ -663,6 +663,24 @@
             }
           },
           "description": "In order: the links that set out together and arrive together. Several in a step split the dot, which moves in sync and rejoins as one."
+        },
+        "said": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "thing",
+            "face"
+          ],
+          "properties": {
+            "thing": {
+              "type": "string",
+              "x-ref": "things"
+            },
+            "face": {
+              "$ref": "#/$defs/name"
+            }
+          },
+          "description": "Where its steps' words are said: printed on this face of this thing, as captions, instead of in the one caption. A sheet says each panel's steps in the panel. Absent: the one caption."
         }
       }
     },
@@ -813,6 +831,10 @@
             "trace": {
               "type": "string",
               "x-ref": "flows"
+            },
+            "said": {
+              "const": true,
+              "description": "The words are a caption: while the viewer has Captions off, the face stands blank. Absent: printed words, always shown."
             }
           },
           "description": "At start, print these words on a thing's face; the last print on the path holds."

@@ -8,39 +8,32 @@
   "from": "src/content/workbench-learning-labs/jvm-slo-incident-diagnosis.json"
  },
  "objects": [
-  "studio-floor",
-  "industrial-wall-bay",
-  "area",
-  "sign",
-  "ops-workstation",
-  "datacenter-operator",
-  "runtime",
-  "database",
-  "partner",
-  "bulkhead",
-  "signal",
-  "warehouse-coordinator",
-  "browser",
-  "record",
-  "sre-laptop-desk",
-  "reliability-engineer",
-  "observation-wall"
+  "operations-room-plate",
+  "operations-typing-plate",
+  "operations-participant",
+  "operations-evidence",
+  "operations-jvm-display",
+  "operations-trace-display",
+  "retail-photo",
+  "retail-participant",
+  "retail-laptop",
+  "retail-comparison-display"
  ],
  "views": [
   {
    "id": "stage",
-   "tilt": 66,
-   "azimuth": 12
+   "tilt": 70,
+   "azimuth": 0
   },
   {
    "id": "evidence",
-   "tilt": 69,
-   "azimuth": 36
+   "tilt": 70,
+   "azimuth": 0
   },
   {
    "id": "console",
-   "tilt": 65,
-   "azimuth": 31
+   "tilt": 70,
+   "azimuth": 0
   }
  ],
  "voices": [
@@ -73,321 +66,141 @@
  ],
  "things": [
   {
-   "id": "studio-floor",
-   "object": "studio-floor",
+   "id": "operations-room",
+   "object": "operations-room-plate",
    "at": [
     0,
     0,
     0
    ],
-   "scale": [
-    0.68,
-    1,
-    0.59
-   ],
+   "appearance": "faces",
    "ground": true,
    "artwork": {
-    "surface": {
-     "asset": "sealed-concrete",
-     "repeat": [
-      2.4,
-      2.4
-     ]
+    "room": {
+     "asset": "ops-workroom"
     }
    }
   },
   {
-   "id": "support-wall",
-   "object": "industrial-wall-bay",
+   "id": "workroom-hand-poses",
+   "object": "operations-typing-plate",
    "at": [
-    -6.35,
-    -0.07,
-    -5.72
-   ],
-   "ground": true,
-   "scale": [
-    1.18,
-    0.58,
-    1
-   ],
-   "faces": {
-    "identity": {
-     "ground": {
-      "mix": [
-       "dark",
-       "blue",
-       0.16
-      ]
-     },
-     "lines": [
-      {
-       "text": "RELIABILITY OPERATIONS",
-       "height": 0.58,
-       "color": "ice",
-       "weight": 800
-      }
-     ]
-    }
-   }
-  },
-  {
-   "id": "investigation-wall",
-   "object": "observation-wall",
-   "at": [
-    -0.95,
-    -0.07,
-    -5.72
-   ],
-   "ground": true,
-   "artwork": {
-    "view": {
-     "asset": "ops-server-aisle"
-    }
-   },
-   "faces": {
-    "identity": {
-     "ground": {
-      "mix": [
-       "dark",
-       "blue",
-       0.16
-      ]
-     },
-     "lines": [
-      {
-       "text": "INCIDENT R-104",
-       "height": 0.58,
-       "color": "ice",
-       "weight": 800
-      }
-     ]
-    }
-   }
-  },
-  {
-   "id": "verification-wall",
-   "object": "industrial-wall-bay",
-   "at": [
-    4.45,
-    -0.07,
-    -5.72
-   ],
-   "ground": true,
-   "scale": [
-    1.18,
-    0.58,
-    1
-   ],
-   "faces": {
-    "identity": {
-     "ground": {
-      "mix": [
-       "dark",
-       "blue",
-       0.16
-      ]
-     },
-     "lines": [
-      {
-       "text": "OUTCOME VERIFICATION",
-       "height": 0.58,
-       "color": "ice",
-       "weight": 800
-      }
-     ]
-    }
-   }
-  },
-  {
-   "id": "support-area",
-   "object": "area",
-   "at": [
-    -6.36,
-    0.02,
+    0,
+    0,
     0
    ],
+   "appearance": "faces",
    "ground": true,
-   "scale": [
-    5.6,
-    1,
-    6.5
-   ],
-   "tint": "blue"
-  },
-  {
-   "id": "evidence-area",
-   "object": "area",
-   "at": [
-    0.12,
-    0.02,
-    -0.75
-   ],
-   "ground": true,
-   "scale": [
-    7.04,
-    1,
-    7.4
-   ],
-   "tint": "accent"
-  },
-  {
-   "id": "customer-area",
-   "object": "area",
-   "at": [
-    6.41,
-    0.02,
-    0.15
-   ],
-   "ground": true,
-   "scale": [
-    5.05,
-    1,
-    6.15
-   ],
-   "tint": "teal"
-  },
-  {
-   "id": "support-sign",
-   "object": "sign",
-   "at": [
-    -6.36,
-    0.075,
-    3.52
-   ],
-   "ground": true,
-   "scale": 1.14,
-   "faces": {
-    "name": {
-     "ground": {
-      "mix": [
-       "dark",
-       "blue",
-       0.16
-      ]
-     },
-     "lines": [
+   "artwork": {
+    "devon": {
+     "frames": [
       {
-       "text": "Incident intake",
-       "height": 0.58,
-       "color": "ice",
-       "weight": 800
-      }
-     ]
-    }
-   }
-  },
-  {
-   "id": "evidence-sign",
-   "object": "sign",
-   "at": [
-    0.12,
-    0.075,
-    3.12
-   ],
-   "ground": true,
-   "scale": 1.14,
-   "faces": {
-    "name": {
-     "ground": {
-      "mix": [
-       "dark",
-       "blue",
-       0.16
-      ]
-     },
-     "lines": [
-      {
-       "text": "SRE workbenches",
-       "height": 0.58,
-       "color": "ice",
-       "weight": 800
-      }
-     ]
-    }
-   }
-  },
-  {
-   "id": "customer-sign",
-   "object": "sign",
-   "at": [
-    6.41,
-    0.075,
-    3.45
-   ],
-   "ground": true,
-   "scale": 1.14,
-   "faces": {
-    "name": {
-     "ground": {
-      "mix": [
-       "dark",
-       "blue",
-       0.16
-      ]
-     },
-     "lines": [
-      {
-       "text": "Outcome verification",
-       "height": 0.58,
-       "color": "ice",
-       "weight": 800
-      }
-     ]
-    }
-   }
-  },
-  {
-   "id": "support-case",
-   "object": "ops-workstation",
-   "at": [
-    -6.35,
-    0.07,
-    -0.2
-   ],
-   "label": "Case R-104",
-   "faces": {
-    "screen": {
-     "ground": "dark",
-     "lines": [
-      {
-       "text": "CASE R-104",
-       "height": 0.24,
-       "color": "slate",
-       "weight": 800
+       "asset": "ops-workroom",
+       "seconds": 0.48
       },
       {
-       "text": "CUSTOMER LEFT",
-       "height": 0.37,
-       "color": "gold",
-       "weight": 800
+       "asset": "ops-workroom-typing",
+       "seconds": 0.31
+      },
+      {
+       "asset": "ops-workroom",
+       "seconds": 0.39
+      },
+      {
+       "asset": "ops-workroom-typing",
+       "seconds": 0.21
       }
+     ],
+     "loop": true,
+     "start": 13.55,
+     "opacity": 0,
+     "crop": [
+      0.204215116,
+      0.680989583,
+      0.198401163,
+      0.134114583
+     ]
+    },
+    "imani": {
+     "frames": [
+      {
+       "asset": "ops-workroom",
+       "seconds": 0.48
+      },
+      {
+       "asset": "ops-workroom-typing",
+       "seconds": 0.31
+      },
+      {
+       "asset": "ops-workroom",
+       "seconds": 0.39
+      },
+      {
+       "asset": "ops-workroom-typing",
+       "seconds": 0.21
+      }
+     ],
+     "loop": true,
+     "start": 13.85,
+     "opacity": 0,
+     "crop": [
+      0.618459302,
+      0.694010417,
+      0.189680233,
+      0.126302083
+     ]
+    },
+    "ren": {
+     "frames": [
+      {
+       "asset": "ops-workroom",
+       "seconds": 1.1
+      },
+      {
+       "asset": "ops-workroom-typing",
+       "seconds": 0.48
+      },
+      {
+       "asset": "ops-workroom",
+       "seconds": 0.76
+      },
+      {
+       "asset": "ops-workroom-typing",
+       "seconds": 0.38
+      }
+     ],
+     "loop": true,
+     "start": 0.7,
+     "opacity": 0,
+     "crop": [
+      0.106104651,
+      0.3671875,
+      0.127180233,
+      0.126302083
      ]
     }
-   },
-   "tint": "blue",
-   "facts": [
-    {
-     "label": "Responsibility",
-     "text": "Track the customer outcome across support, engineering and follow-up."
-    },
-    {
-     "label": "Evidence",
-     "text": "R-104 left the browser after 5 seconds. A server response was recorded at 8.35 seconds."
+   }
+  },
+  {
+   "id": "customer-shop",
+   "object": "retail-photo",
+   "at": [
+    24,
+    0,
+    0
+   ],
+   "appearance": "faces",
+   "ground": true,
+   "artwork": {
+    "room": {
+     "asset": "shop-workroom"
     }
-   ]
+   }
   },
   {
    "id": "ren",
-   "object": "datacenter-operator",
-   "at": [
-    -7.4,
-    0.07,
-    1.13
-   ],
    "label": "Ren · support liaison",
-   "tint": "blue",
    "voice": "ren",
-   "facing": 25,
    "facts": [
     {
      "label": "Responsibility",
@@ -397,20 +210,19 @@
      "label": "Evidence",
      "text": "The support case closes when the browser can show a result confirmed by the settlement record."
     }
-   ]
+   ],
+   "object": "operations-participant",
+   "at": [
+    -6.23255814,
+    6.271901911,
+    -2.282785608
+   ],
+   "appearance": "faces"
   },
   {
    "id": "devon",
-   "object": "reliability-engineer",
-   "at": [
-    -2.79,
-    0.07,
-    0.82
-   ],
    "label": "Devon · SRE",
-   "tint": "blue",
    "voice": "devon",
-   "facing": 180,
    "facts": [
     {
      "label": "Responsibility",
@@ -420,347 +232,19 @@
      "label": "Evidence",
      "text": "Zero GC pauses overlap R-104. The handler sample is waiting in the partner client. Its span supplies the wait duration."
     }
-   ]
-  },
-  {
-   "id": "trace",
-   "object": "sre-laptop-desk",
-   "at": [
-    0.27,
-    0.07,
-    0.04
    ],
-   "label": "Trace and pool laptop",
-   "faces": {
-    "screen": {
-     "ground": {
-      "mix": [
-       "dark",
-       "blue",
-       0.07
-      ]
-     },
-     "lines": [
-      {
-       "text": "R-104 · REQUEST TRACE",
-       "height": 0.17,
-       "color": "accent",
-       "weight": 800
-      },
-      {
-       "text": "Awaiting case handoff",
-       "height": 0.15,
-       "color": "ice",
-       "weight": 600
-      },
-      {
-       "text": "Pool and partner spans",
-       "height": 0.15,
-       "color": "ice",
-       "weight": 600
-      },
-      {
-       "text": "Range: request → response",
-       "height": 0.15,
-       "color": "accent",
-       "weight": 800
-      }
-     ]
-    }
-   },
-   "scale": 1,
-   "tint": "violet",
-   "facts": [
-    {
-     "label": "Responsibility",
-     "text": "Imani’s laptop tracks the pool, partner and request spans from the same request window Devon reads."
-    },
-    {
-     "label": "Evidence",
-     "text": "In this case, queue 80 ms, auth 25 ms, pool checkout 18 ms, query 210 ms, partner wait 7,900 ms, formatting and delivery 117 ms."
-    }
-   ]
-  },
-  {
-   "id": "jvm",
-   "object": "runtime",
+   "object": "operations-participant",
    "at": [
-    -2.46,
-    0.07,
-    -3
+    -7.209302326,
+    5.507035824,
+    -2.004397119
    ],
-   "label": "JVM and GC",
-   "tint": "violet",
-   "facts": [
-    {
-     "label": "Responsibility",
-     "text": "Compare allocation and GC pauses with the slow request window."
-    },
-    {
-     "label": "Evidence",
-     "text": "The simulated GC log has no pause overlapping R-104. A sampled thread dump shows the handler waiting in the partner client. The trace supplies the duration of that wait."
-    }
-   ]
-  },
-  {
-   "id": "pool",
-   "object": "database",
-   "at": [
-    -0.1,
-    0.07,
-    -3.55
-   ],
-   "label": "Database pool",
-   "tint": "violet",
-   "facts": [
-    {
-     "label": "Responsibility",
-     "text": "Separate connection checkout from time executing the query."
-    },
-    {
-     "label": "Evidence",
-     "text": "R-104 waited 18 ms for a connection and queried for 210 ms. Pool utilization stayed below its limit during this sample."
-    }
-   ]
-  },
-  {
-   "id": "provider",
-   "object": "partner",
-   "at": [
-    2.44,
-    0.07,
-    -3.03
-   ],
-   "label": "Settlement partner",
-   "tint": "gold",
-   "facts": [
-    {
-     "label": "Responsibility",
-     "text": "Return settlement information across the remote boundary."
-    },
-    {
-     "label": "Evidence",
-     "text": "The same R-104 trace spends 7,900 ms in the partner span. This locates the wait. It leaves the partner’s internal cause open."
-    }
-   ]
-  },
-  {
-   "id": "permits",
-   "object": "bulkhead",
-   "at": [
-    2.75,
-    0.07,
-    0.93
-   ],
-   "label": "Partner permits",
-   "tint": "blue",
-   "facts": [
-    {
-     "label": "Responsibility",
-     "text": "Keep waiting partner calls within a separate concurrency budget."
-    },
-    {
-     "label": "Evidence",
-     "text": "The replay’s cap is eight in-flight calls to this partner. A missing permit means the call was not sent."
-    }
-   ]
-  },
-  {
-   "id": "deadline",
-   "object": "signal",
-   "at": [
-    3.68,
-    0.07,
-    1.65
-   ],
-   "label": "Call deadline",
-   "tint": "gold",
-   "facts": [
-    {
-     "label": "Responsibility",
-     "text": "End this client’s wait at the declared limit."
-    },
-    {
-     "label": "Evidence",
-     "text": "The 1,200 ms remote deadline does not establish remote cancellation or refusal."
-    }
-   ]
-  },
-  {
-   "id": "browser",
-   "object": "ops-workstation",
-   "at": [
-    6.17,
-    0.07,
-    1.2
-   ],
-   "label": "Customer portal",
-   "faces": {
-    "screen": {
-     "ground": "dark",
-     "lines": [
-      {
-       "text": "LOOKUP R-104",
-       "height": 0.24,
-       "color": "slate",
-       "weight": 800
-      },
-      {
-       "text": "AWAITING UPDATE",
-       "height": 0.37,
-       "color": "gold",
-       "weight": 800
-      }
-     ]
-    }
-   },
-   "tint": "teal",
-   "facts": [
-    {
-     "label": "Responsibility",
-     "text": "Report pending until there is verified settlement evidence."
-    },
-    {
-     "label": "Evidence",
-     "text": "The replay shows a bounded pending response at 1,250 ms. It later shows the verified record after the follow-up check."
-    }
-   ]
-  },
-  {
-   "id": "avery",
-   "object": "warehouse-coordinator",
-   "at": [
-    7.95,
-    0.07,
-    2.26
-   ],
-   "label": "Avery · customer",
-   "tint": "teal",
-   "voice": "avery",
-   "facing": -15,
-   "facts": [
-    {
-     "label": "Responsibility",
-     "text": "Confirm that the requested settlement is visible and usable."
-    },
-    {
-     "label": "Evidence",
-     "text": "Avery can complete the store reconciliation when the verified result appears."
-    }
-   ]
-  },
-  {
-   "id": "comparison-browser",
-   "object": "browser",
-   "at": [
-    6.58,
-    0.07,
-    -0.75
-   ],
-   "label": "Independent lookup",
-   "tint": "blue",
-   "facts": [
-    {
-     "label": "Responsibility",
-     "text": "Check unrelated demand while the partner is slow."
-    },
-    {
-     "label": "Evidence",
-     "text": "In the simulated replay the comparison lookup still returns a visible result in 870 ms."
-    }
-   ]
-  },
-  {
-   "id": "verified-record",
-   "object": "record",
-   "at": [
-    7.49,
-    0.07,
-    -3.48
-   ],
-   "label": "Settlement record",
-   "tint": "teal",
-   "facts": [
-    {
-     "label": "Responsibility",
-     "text": "Provide authoritative evidence for the follow-up."
-    },
-    {
-     "label": "Evidence",
-     "text": "A verified settlement record with the matching reference permits support to resolve the case."
-    }
-   ]
-  },
-  {
-   "id": "jvm-laptop",
-   "object": "sre-laptop-desk",
-   "at": [
-    -2.68,
-    0.07,
-    -0.06
-   ],
-   "label": "JVM telemetry laptop",
-   "tint": "accent",
-   "faces": {
-    "screen": {
-     "ground": {
-      "mix": [
-       "dark",
-       "blue",
-       0.07
-      ]
-     },
-     "lines": [
-      {
-       "text": "R-104 · JVM TELEMETRY",
-       "height": 0.17,
-       "color": "accent",
-       "weight": 800
-      },
-      {
-       "text": "Awaiting case handoff",
-       "height": 0.15,
-       "color": "ice",
-       "weight": 600
-      },
-      {
-       "text": "GC log and thread sample",
-       "height": 0.15,
-       "color": "ice",
-       "weight": 600
-      },
-      {
-       "text": "Range: request → response",
-       "height": 0.15,
-       "color": "accent",
-       "weight": 800
-      }
-     ]
-    }
-   },
-   "facts": [
-    {
-     "label": "Responsibility",
-     "text": "Devon’s laptop filters JVM telemetry to the start and end of the R-104 request."
-    },
-    {
-     "label": "Evidence",
-     "text": "The simulation shows zero overlapping GC pauses and a handler sampled in the partner client."
-    }
-   ]
+   "appearance": "faces"
   },
   {
    "id": "imani",
-   "object": "reliability-engineer",
-   "at": [
-    0.16,
-    0.07,
-    0.92
-   ],
    "voice": "imani",
    "label": "Imani · SRE",
-   "tint": "violet",
-   "facing": 180,
    "facts": [
     {
      "label": "Responsibility",
@@ -770,12 +254,415 @@
      "label": "Evidence",
      "text": "Checkout took 18 ms, the query 210 ms and the remote span 7,900 ms within an 8,350 ms request."
     }
-   ]
+   ],
+   "object": "operations-participant",
+   "at": [
+    6.651162791,
+    4.796803029,
+    -1.745893522
+   ],
+   "appearance": "faces"
+  },
+  {
+   "id": "jvm-laptop",
+   "label": "JVM telemetry",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Devon’s laptop filters JVM telemetry to the start and end of the R-104 request."
+    },
+    {
+     "label": "Evidence",
+     "text": "The simulation shows zero overlapping GC pauses and a handler sampled in the partner client."
+    }
+   ],
+   "object": "operations-jvm-display",
+   "at": [
+    -1.965116279,
+    3.212437564,
+    -1.169231653
+   ],
+   "appearance": "faces",
+   "faces": {
+    "screen": {
+     "ground": {
+      "mix": [
+       "dark",
+       "blue",
+       0.115
+      ]
+     },
+     "lines": [
+      {
+       "text": "SUPPORT CASE R-104",
+       "height": 0.16,
+       "color": "blue",
+       "weight": 800
+      },
+      {
+       "text": "CUSTOMER LEFT",
+       "height": 0.2,
+       "color": "gold",
+       "weight": 800
+      },
+      {
+       "text": "Browser departed at 5 s",
+       "height": 0.18,
+       "color": "ice",
+       "weight": 600
+      },
+      {
+       "text": "API responded at 8.35 s",
+       "height": 0.18,
+       "color": "ice",
+       "weight": 600
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "trace",
+   "label": "Request trace",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Imani’s laptop tracks the pool, partner and request spans from the same request window Devon reads."
+    },
+    {
+     "label": "Evidence",
+     "text": "In this case, queue 80 ms, auth 25 ms, pool checkout 18 ms, query 210 ms, partner wait 7,900 ms, formatting and delivery 117 ms."
+    }
+   ],
+   "object": "operations-trace-display",
+   "at": [
+    2.38372093,
+    3.288924173,
+    -1.197070502
+   ],
+   "appearance": "faces",
+   "faces": {
+    "screen": {
+     "ground": {
+      "mix": [
+       "dark",
+       "blue",
+       0.115
+      ]
+     },
+     "lines": [
+      {
+       "text": "R-104 · REQUEST TRACE",
+       "height": 0.16,
+       "color": "blue",
+       "weight": 800
+      },
+      {
+       "text": "Awaiting case handoff",
+       "height": 0.18,
+       "color": "ice",
+       "weight": 600
+      },
+      {
+       "text": "Pool and partner spans",
+       "height": 0.18,
+       "color": "ice",
+       "weight": 600
+      },
+      {
+       "text": "Range: request → response",
+       "height": 0.18,
+       "color": "ice",
+       "weight": 600
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "support-case",
+   "label": "Case R-104",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Track the customer outcome across support, engineering and follow-up."
+    },
+    {
+     "label": "Evidence",
+     "text": "R-104 left the browser after 5 seconds. A server response was recorded at 8.35 seconds."
+    }
+   ],
+   "object": "operations-evidence",
+   "at": [
+    -5.569767442,
+    4.873289638,
+    -1.773732371
+   ],
+   "appearance": "faces"
+  },
+  {
+   "id": "jvm",
+   "label": "JVM and GC",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Compare allocation and GC pauses with the slow request window."
+    },
+    {
+     "label": "Evidence",
+     "text": "The simulated GC log has no pause overlapping R-104. A sampled thread dump shows the handler waiting in the partner client. The trace supplies the duration of that wait."
+    }
+   ],
+   "object": "operations-evidence",
+   "at": [
+    -0.627906977,
+    -0.087413267,
+    0.031815828
+   ],
+   "appearance": "faces",
+   "on": "jvm-laptop"
+  },
+  {
+   "id": "pool",
+   "label": "Database pool",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Separate connection checkout from time executing the query."
+    },
+    {
+     "label": "Evidence",
+     "text": "R-104 waited 18 ms for a connection and queried for 210 ms. Pool utilization stayed below its limit during this sample."
+    }
+   ],
+   "object": "operations-evidence",
+   "at": [
+    -0.825581395,
+    0.229459826,
+    -0.083516546
+   ],
+   "appearance": "faces",
+   "on": "trace"
+  },
+  {
+   "id": "provider",
+   "label": "Settlement partner",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Return settlement information across the remote boundary."
+    },
+    {
+     "label": "Evidence",
+     "text": "The same R-104 trace spends 7,900 ms in the partner span. This locates the wait. It leaves the partner’s internal cause open."
+    }
+   ],
+   "object": "operations-evidence",
+   "at": [
+    0.720930233,
+    0.240386484,
+    -0.087493525
+   ],
+   "appearance": "faces",
+   "on": "trace"
+  },
+  {
+   "id": "permits",
+   "label": "Partner permits",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Keep waiting partner calls within a separate concurrency budget."
+    },
+    {
+     "label": "Evidence",
+     "text": "The replay’s cap is eight in-flight calls to this partner. A missing permit means the call was not sent."
+    }
+   ],
+   "object": "operations-evidence",
+   "at": [
+    -0.697674418,
+    -0.109266584,
+    0.039769784
+   ],
+   "appearance": "faces",
+   "on": "trace"
+  },
+  {
+   "id": "deadline",
+   "label": "Call deadline",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "End this client’s wait at the declared limit."
+    },
+    {
+     "label": "Evidence",
+     "text": "The 1,200 ms remote deadline does not establish remote cancellation or refusal."
+    }
+   ],
+   "object": "operations-evidence",
+   "at": [
+    0.674418605,
+    -0.120193242,
+    0.043746763
+   ],
+   "appearance": "faces",
+   "on": "trace"
+  },
+  {
+   "id": "comparison-browser",
+   "label": "Independent lookup",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Check unrelated demand while the partner is slow."
+    },
+    {
+     "label": "Evidence",
+     "text": "In the simulated replay the comparison lookup still returns a visible result in 870 ms."
+    }
+   ],
+   "object": "retail-comparison-display",
+   "at": [
+    28.872093023,
+    4.313311886,
+    -1.544376871
+   ],
+   "appearance": "faces",
+   "faces": {
+    "screen": {
+     "ground": {
+      "mix": [
+       "dark",
+       "ice",
+       0.16
+      ]
+     },
+     "lines": [
+      {
+       "text": "INDEPENDENT",
+       "height": 0.18,
+       "color": "blue",
+       "weight": 800
+      },
+      {
+       "text": "LOOKUP",
+       "height": 0.24,
+       "color": "ice",
+       "weight": 800
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "browser",
+   "label": "Customer portal",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Report pending until there is verified settlement evidence."
+    },
+    {
+     "label": "Evidence",
+     "text": "The replay shows a bounded pending response at 1,250 ms. It later shows the verified record after the follow-up check."
+    }
+   ],
+   "object": "retail-laptop",
+   "at": [
+    23.61627907,
+    2.816359687,
+    -0.999530829
+   ],
+   "appearance": "faces",
+   "faces": {
+    "screen": {
+     "ground": {
+      "mix": [
+       "dark",
+       "ice",
+       0.16
+      ]
+     },
+     "lines": [
+      {
+       "text": "SETTLEMENT · R-104",
+       "height": 0.155,
+       "color": "blue",
+       "weight": 800
+      },
+      {
+       "text": "AWAITING UPDATE",
+       "height": 0.2,
+       "color": "gold",
+       "weight": 800
+      },
+      {
+       "text": "Settlement lookup is open",
+       "height": 0.175,
+       "color": "ice",
+       "weight": 600
+      },
+      {
+       "text": "Support case R-104",
+       "height": 0.175,
+       "color": "ice",
+       "weight": 600
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "verified-record",
+   "label": "Settlement record",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Provide authoritative evidence for the follow-up."
+    },
+    {
+     "label": "Evidence",
+     "text": "A verified settlement record with the matching reference permits support to resolve the case."
+    }
+   ],
+   "object": "operations-evidence",
+   "at": [
+    0.0,
+    -0.109266584,
+    0.039769784
+   ],
+   "appearance": "faces",
+   "on": "trace"
+  },
+  {
+   "id": "avery",
+   "label": "Avery · customer",
+   "voice": "avery",
+   "facts": [
+    {
+     "label": "Responsibility",
+     "text": "Confirm that the requested settlement is visible and usable."
+    },
+    {
+     "label": "Evidence",
+     "text": "Avery can complete the store reconciliation when the verified result appears."
+    }
+   ],
+   "object": "retail-participant",
+   "at": [
+    26.976744186,
+    5.33220929,
+    -1.940765464
+   ],
+   "appearance": "faces"
   }
  ],
  "arrows": {
-  "show": "flowing",
-  "route": "arc"
+  "show": "never",
+  "route": "arc",
+  "dots": false
  },
  "links": [
   {
@@ -976,8 +863,8 @@
   },
   {
    "link": "close-case",
-   "clip": "system-signal",
-   "gain": 0.21
+   "clip": "system-confirm",
+   "gain": 0.26
   },
   {
    "link": "case-to-jvm-laptop",
@@ -998,22 +885,14 @@
  "tracks": [
   {
    "shot": [
-    "investigation-wall",
-    "support-case",
-    "ren",
-    "jvm",
-    "pool",
-    "provider",
-    "devon",
+    "operations-room",
     "jvm-laptop",
-    "imani",
     "trace"
    ],
    "view": "stage",
    "start": 0,
    "fixed": true,
-   "seconds": 5.9,
-   "zoom": 1.0
+   "zoom": 1.35
   },
   {
    "say": "We owe Avery a verified settlement result. The case stays open until we can show what reached the browser.",
@@ -1023,17 +902,33 @@
    "seconds": 5.3
   },
   {
+   "fade": "workroom-hand-poses",
+   "face": "ren",
+   "start": 0.7,
+   "seconds": 0.18,
+   "from": 0,
+   "to": 0.56,
+   "easing": "smooth"
+  },
+  {
+   "fade": "workroom-hand-poses",
+   "face": "ren",
+   "start": 4.8,
+   "seconds": 0.18,
+   "from": 0.56,
+   "to": 0,
+   "easing": "smooth"
+  },
+  {
    "shot": [
-    "support-case",
-    "ren",
-    "devon",
-    "jvm-laptop"
+    "operations-room",
+    "jvm-laptop",
+    "trace"
    ],
    "view": "evidence",
    "start": 6,
    "fixed": true,
-   "seconds": 5.9,
-   "zoom": 1.0
+   "zoom": 1.35
   },
   {
    "say": "The service is responding, but the tail is slow. My first thought is to raise the JVM heap and the HTTP timeout.",
@@ -1043,30 +938,20 @@
    "seconds": 5
   },
   {
-   "go": "ren",
-   "to": [
-    -4.44,
-    0.07,
-    1.55
-   ],
+   "act": "ren",
+   "action": "read",
    "start": 8.4,
-   "speed": 1.28,
-   "action": "walk",
-   "face": 103
+   "repeat": "once"
   },
   {
    "shot": [
-    "ren",
-    "devon",
     "jvm-laptop",
-    "imani",
     "trace"
    ],
    "view": "console",
    "start": 12,
    "fixed": true,
-   "seconds": 2.3,
-   "zoom": 1.1
+   "zoom": 0.98
   },
   {
    "say": "Devon, check the JVM. Imani, pull the trace and pool readings. Both use R one oh four, from request start through eight point three five seconds.",
@@ -1104,31 +989,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · JVM TELEMETRY",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "T+0000  Request start",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+8350  Response end",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Filter applied to GC log",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -1144,36 +1029,45 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REQUEST TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "T+0000  Request start",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+8350  Response end",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Filter R-104 spans",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
     ]
    }
+  },
+  {
+   "fade": "workroom-hand-poses",
+   "face": "ren",
+   "start": 12,
+   "seconds": 0.18,
+   "from": 0,
+   "to": 0.56,
+   "easing": "smooth"
   },
   {
    "act": "trace",
@@ -1194,6 +1088,15 @@
    "repeat": "loop"
   },
   {
+   "fade": "workroom-hand-poses",
+   "face": "devon",
+   "start": 13.55,
+   "seconds": 0.16,
+   "from": 0,
+   "to": 0.76,
+   "easing": "smooth"
+  },
+  {
    "act": "imani",
    "action": "run",
    "start": 13.85,
@@ -1204,6 +1107,15 @@
    "action": "type",
    "start": 13.85,
    "repeat": "loop"
+  },
+  {
+   "fade": "workroom-hand-poses",
+   "face": "imani",
+   "start": 13.85,
+   "seconds": 0.16,
+   "from": 0,
+   "to": 0.76,
+   "easing": "smooth"
   },
   {
    "flow": [
@@ -1223,31 +1135,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · JVM TELEMETRY",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "T+8350  Response end",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Filter applied to GC log",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Load allocation sample",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -1263,31 +1175,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REQUEST TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Filter R-104 spans",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+0080  Queue 80 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+0105  Auth 25 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -1295,17 +1207,23 @@
    }
   },
   {
+   "fade": "workroom-hand-poses",
+   "face": "ren",
+   "start": 14.2,
+   "seconds": 0.18,
+   "from": 0.56,
+   "to": 0,
+   "easing": "smooth"
+  },
+  {
    "shot": [
-    "devon",
     "jvm-laptop",
-    "imani",
     "trace"
    ],
    "view": "console",
    "start": 14.3,
    "fixed": true,
-   "seconds": 2.8,
-   "zoom": 1.23
+   "zoom": 1.13
   },
   {
    "print": "jvm-laptop",
@@ -1316,31 +1234,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · JVM TELEMETRY",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Filter applied to GC log",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Load allocation sample",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Read GC overlap",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -1356,31 +1274,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REQUEST TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "T+0080  Queue 80 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+0105  Auth 25 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+0123  Checkout 18 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -1398,14 +1316,12 @@
   },
   {
    "shot": [
-    "jvm-laptop",
-    "devon"
+    "jvm-laptop"
    ],
    "view": "evidence",
    "start": 17.1,
    "fixed": true,
-   "seconds": 3.7,
-   "zoom": 1.5
+   "zoom": 0.85
   },
   {
    "print": "jvm-laptop",
@@ -1416,31 +1332,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · JVM TELEMETRY",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Load allocation sample",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Read GC overlap",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+0000–8350  0 pauses",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -1456,31 +1372,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REQUEST TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "T+0105  Auth 25 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+0123  Checkout 18 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+0333  Query 210 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -1500,6 +1416,15 @@
    "repeat": "once"
   },
   {
+   "fade": "workroom-hand-poses",
+   "face": "devon",
+   "start": 18.8,
+   "seconds": 0.16,
+   "from": 0.76,
+   "to": 0,
+   "easing": "smooth"
+  },
+  {
    "print": "jvm-laptop",
    "face": "screen",
    "start": 19.1,
@@ -1508,31 +1433,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · JVM TELEMETRY",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Read GC overlap",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+0000–8350  0 pauses",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Sample: partner client wait",
-      "height": 0.15,
+      "height": 0.185,
       "color": "gold",
       "weight": 800
      }
@@ -1548,31 +1473,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REQUEST TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "T+0123  Checkout 18 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+0333  Query 210 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+8233  Partner 7,900 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "gold",
       "weight": 800
      }
@@ -1581,14 +1506,12 @@
   },
   {
    "shot": [
-    "trace",
-    "imani"
+    "trace"
    ],
    "view": "evidence",
    "start": 20.8,
    "fixed": true,
-   "seconds": 3.2,
-   "zoom": 1.5
+   "zoom": 0.85
   },
   {
    "flow": [
@@ -1606,31 +1529,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REQUEST TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "T+0333  Query 210 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+8233  Partner 7,900 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+8350  Delivery 117 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -1653,31 +1576,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · JVM TELEMETRY",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "T+0000–8350  0 pauses",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Sample: partner client wait",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Matched to R-104 trace",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -1693,31 +1616,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REQUEST TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "T+8233  Partner 7,900 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+8350  Delivery 117 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Total elapsed: 8,350 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -1737,15 +1660,22 @@
    "repeat": "loop"
   },
   {
+   "fade": "workroom-hand-poses",
+   "face": "devon",
+   "start": 22.35,
+   "seconds": 0.16,
+   "from": 0,
+   "to": 0.76,
+   "easing": "smooth"
+  },
+  {
    "shot": [
-    "trace",
-    "imani"
+    "trace"
    ],
    "view": "evidence",
    "start": 24,
    "fixed": true,
-   "seconds": 7.9,
-   "zoom": 1.42
+   "zoom": 1
   },
   {
    "say": "The remote span uses seven thousand nine hundred of eighty-three hundred and fifty milliseconds. We have located the wait. We still need the partner’s own evidence to explain its internal cause.",
@@ -1787,31 +1717,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REQUEST TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "T+0333 → T+8233",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "7,900 of 8,350 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Dominant interval: partner",
-      "height": 0.15,
+      "height": 0.185,
       "color": "gold",
       "weight": 800
      }
@@ -1819,15 +1749,31 @@
    }
   },
   {
+   "fade": "workroom-hand-poses",
+   "face": "devon",
+   "start": 24,
+   "seconds": 0.16,
+   "from": 0.76,
+   "to": 0,
+   "easing": "smooth"
+  },
+  {
+   "fade": "workroom-hand-poses",
+   "face": "imani",
+   "start": 24,
+   "seconds": 0.16,
+   "from": 0.76,
+   "to": 0,
+   "easing": "smooth"
+  },
+  {
    "shot": [
-    "trace",
-    "imani"
+    "trace"
    ],
    "view": "evidence",
    "start": 32,
    "fixed": true,
-   "seconds": 7.9,
-   "zoom": 1.42
+   "zoom": 1
   },
   {
    "say": "Pool exhaustion would show long connection acquisition and a saturated pool. We saw eighteen milliseconds for checkout and two hundred and ten for the query. Compare both with the partner’s span.",
@@ -1869,31 +1815,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REQUEST TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "T+0123  Checkout 18 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+0333  Query 210 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Pool below limit",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -1902,14 +1848,12 @@
   },
   {
    "shot": [
-    "jvm-laptop",
-    "devon"
+    "jvm-laptop"
    ],
    "view": "evidence",
    "start": 40,
    "fixed": true,
-   "seconds": 7.9,
-   "zoom": 1.42
+   "zoom": 1
   },
   {
    "say": "A GC explanation needs pauses or allocation pressure aligned with the slow request. This case has no overlapping GC pause. Follow the much longer span and keep the heap setting fixed.",
@@ -1951,31 +1895,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · JVM TELEMETRY",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "T+0000–8350  0 pauses",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Handler in partner client",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Keep JVM heap setting",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -1984,16 +1928,13 @@
   },
   {
    "shot": [
-    "devon",
     "jvm-laptop",
-    "imani",
     "trace"
    ],
    "view": "console",
    "start": 48,
    "fixed": true,
-   "seconds": 5.9,
-   "zoom": 1.16
+   "zoom": 1.05
   },
   {
    "say": "For this replay, cap concurrent partner calls at eight and set a twelve-hundred-millisecond client deadline. Keep other lookups on their own capacity.",
@@ -2023,31 +1964,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · HANDLER REPLAY",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Filter: R-104 replay",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Keep JVM heap setting",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Watch affected handler",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -2063,36 +2004,45 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REPLAY TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Replay both lookups",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Separate partner capacity",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Retain R-104 correlation",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
     ]
    }
+  },
+  {
+   "fade": "workroom-hand-poses",
+   "face": "devon",
+   "start": 48,
+   "seconds": 0.16,
+   "from": 0,
+   "to": 0.76,
+   "easing": "smooth"
   },
   {
    "act": "imani",
@@ -2105,6 +2055,15 @@
    "action": "type",
    "start": 48.3,
    "repeat": "loop"
+  },
+  {
+   "fade": "workroom-hand-poses",
+   "face": "imani",
+   "start": 48.3,
+   "seconds": 0.16,
+   "from": 0,
+   "to": 0.76,
+   "easing": "smooth"
   },
   {
    "flow": [
@@ -2122,31 +2081,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · HANDLER REPLAY",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Keep JVM heap setting",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Watch affected handler",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Partner call budget: 8",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -2162,31 +2121,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REPLAY TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Separate partner capacity",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Retain R-104 correlation",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Partner call budget: 8",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -2194,29 +2153,19 @@
    }
   },
   {
-   "go": "ren",
-   "to": [
-    -7.4,
-    0.07,
-    1.13
-   ],
+   "act": "ren",
+   "action": "read",
    "start": 53.1,
-   "speed": 1.37,
-   "action": "walk",
-   "face": 25
+   "repeat": "once"
   },
   {
    "shot": [
-    "trace",
-    "imani",
-    "permits",
-    "deadline"
+    "trace"
    ],
    "view": "evidence",
    "start": 54,
    "fixed": true,
-   "seconds": 3.3,
-   "zoom": 1.11
+   "zoom": 0.91
   },
   {
    "flow": [
@@ -2236,31 +2185,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REPLAY TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Retain R-104 correlation",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Partner call budget: 8",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Partner call sent",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -2276,31 +2225,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · HANDLER REPLAY",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Watch affected handler",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Partner call budget: 8",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Remote deadline: 1,200 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -2323,31 +2272,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REPLAY TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Partner call budget: 8",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Partner call sent",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+0870  Independent result",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ok",
       "weight": 800
      }
@@ -2355,16 +2304,41 @@
    }
   },
   {
+   "print": "comparison-browser",
+   "face": "screen",
+   "start": 57.2,
+   "show": {
+    "ground": {
+     "mix": [
+      "dark",
+      "ice",
+      0.16
+     ]
+    },
+    "lines": [
+     {
+      "text": "870 ms",
+      "height": 0.23,
+      "color": "ok",
+      "weight": 800
+     },
+     {
+      "text": "RESULT",
+      "height": 0.21,
+      "color": "ice",
+      "weight": 800
+     }
+    ]
+   }
+  },
+  {
    "shot": [
-    "deadline",
-    "browser",
-    "ren"
+    "trace"
    ],
    "view": "stage",
    "start": 57.3,
    "fixed": true,
-   "seconds": 4.6,
-   "zoom": 1.1
+   "zoom": 0.95
   },
   {
    "flow": [
@@ -2394,31 +2368,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · HANDLER REPLAY",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Partner call budget: 8",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Remote deadline: 1,200 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Client wait ended",
-      "height": 0.15,
+      "height": 0.185,
       "color": "gold",
       "weight": 800
      }
@@ -2434,31 +2408,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REPLAY TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Partner call sent",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+0870  Independent result",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "CALL+1200  Deadline",
-      "height": 0.15,
+      "height": 0.185,
       "color": "gold",
       "weight": 800
      }
@@ -2466,26 +2440,22 @@
    }
   },
   {
-   "print": "browser",
-   "face": "screen",
-   "start": 59,
-   "show": {
-    "ground": "dark",
-    "lines": [
-     {
-      "text": "LOOKUP R-104",
-      "height": 0.24,
-      "color": "slate",
-      "weight": 800
-     },
-     {
-      "text": "PENDING · CHECKING",
-      "height": 0.37,
-      "color": "gold",
-      "weight": 800
-     }
-    ]
-   }
+   "fade": "workroom-hand-poses",
+   "face": "devon",
+   "start": 57.4,
+   "seconds": 0.16,
+   "from": 0.76,
+   "to": 0,
+   "easing": "smooth"
+  },
+  {
+   "fade": "workroom-hand-poses",
+   "face": "imani",
+   "start": 57.4,
+   "seconds": 0.16,
+   "from": 0.76,
+   "to": 0,
+   "easing": "smooth"
   },
   {
    "print": "jvm-laptop",
@@ -2496,31 +2466,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · HANDLER REPLAY",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Remote deadline: 1,200 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Client wait ended",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Pending shown: 1,250 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "gold",
       "weight": 800
      }
@@ -2536,33 +2506,73 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REPLAY TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "T+0870  Independent result",
-      "height": 0.15,
+      "height": 0.18,
       "color": "ice",
       "weight": 600
      },
      {
-      "text": "CALL+1200  Deadline",
-      "height": 0.15,
+      "text": "CALL+1200  Client deadline",
+      "height": 0.18,
       "color": "ice",
       "weight": 600
      },
      {
-      "text": "T+1250  Pending in browser",
-      "height": 0.15,
+      "text": "T+1250  Browser shows pending",
+      "height": 0.185,
       "color": "gold",
       "weight": 800
+     }
+    ]
+   }
+  },
+  {
+   "print": "browser",
+   "face": "screen",
+   "start": 59,
+   "show": {
+    "ground": {
+     "mix": [
+      "dark",
+      "ice",
+      0.16
+     ]
+    },
+    "lines": [
+     {
+      "text": "SETTLEMENT · R-104",
+      "height": 0.155,
+      "color": "blue",
+      "weight": 800
+     },
+     {
+      "text": "PENDING · CHECKING",
+      "height": 0.2,
+      "color": "gold",
+      "weight": 800
+     },
+     {
+      "text": "Follow-up is open",
+      "height": 0.175,
+      "color": "ice",
+      "weight": 600
+     },
+     {
+      "text": "Checking the settlement record",
+      "height": 0.175,
+      "color": "ice",
+      "weight": 600
      }
     ]
    }
@@ -2575,23 +2585,41 @@
    "seconds": 1.8
   },
   {
-   "print": "support-case",
+   "print": "jvm-laptop",
    "face": "screen",
    "start": 61.1,
    "show": {
-    "ground": "dark",
+    "ground": {
+     "mix": [
+      "dark",
+      "blue",
+      0.115
+     ]
+    },
     "lines": [
      {
-      "text": "CASE R-104",
-      "height": 0.24,
-      "color": "slate",
+      "text": "SUPPORT CASE R-104",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "FOLLOW-UP OPEN",
-      "height": 0.37,
+      "height": 0.2,
       "color": "gold",
       "weight": 800
+     },
+     {
+      "text": "Customer sees pending",
+      "height": 0.18,
+      "color": "ice",
+      "weight": 600
+     },
+     {
+      "text": "Check the settlement record",
+      "height": 0.18,
+      "color": "ice",
+      "weight": 600
      }
     ]
    }
@@ -2609,15 +2637,22 @@
    "repeat": "loop"
   },
   {
+   "fade": "workroom-hand-poses",
+   "face": "imani",
+   "start": 61.55,
+   "seconds": 0.16,
+   "from": 0,
+   "to": 0.76,
+   "easing": "smooth"
+  },
+  {
    "shot": [
-    "trace",
-    "imani"
+    "trace"
    ],
    "view": "evidence",
    "start": 62,
    "fixed": true,
-   "seconds": 5.8,
-   "zoom": 1.42
+   "zoom": 1
   },
   {
    "say": "With the same two lookups, the comparison still completes at eight hundred and seventy milliseconds. Avery sees pending at twelve hundred and fifty milliseconds. The client deadline settled how long we waited.",
@@ -2635,31 +2670,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · HANDLER REPLAY",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Client wait ended",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Pending shown: 1,250 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Partner state unconfirmed",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -2675,31 +2710,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REPLAY TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "T+0870  Independent result",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "T+1250  Pending in browser",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Follow-up required",
-      "height": 0.15,
+      "height": 0.185,
       "color": "accent",
       "weight": 800
      }
@@ -2719,16 +2754,62 @@
    "repeat": "once"
   },
   {
+   "fade": "workroom-hand-poses",
+   "face": "imani",
+   "start": 64.45,
+   "seconds": 0.16,
+   "from": 0.76,
+   "to": 0,
+   "easing": "smooth"
+  },
+  {
    "shot": [
-    "comparison-browser",
-    "browser",
-    "avery"
+    "trace"
    ],
    "view": "stage",
    "start": 67.8,
    "fixed": true,
-   "seconds": 4.1,
-   "zoom": 1.12
+   "zoom": 1
+  },
+  {
+   "print": "trace",
+   "face": "screen",
+   "start": 67.8,
+   "show": {
+    "ground": {
+     "mix": [
+      "dark",
+      "blue",
+      0.115
+     ]
+    },
+    "lines": [
+     {
+      "text": "BROWSER OUTCOMES",
+      "height": 0.16,
+      "color": "blue",
+      "weight": 800
+     },
+     {
+      "text": "870 ms · Independent result",
+      "height": 0.185,
+      "color": "ok",
+      "weight": 800
+     },
+     {
+      "text": "1,250 ms · R-104 pending",
+      "height": 0.185,
+      "color": "gold",
+      "weight": 800
+     },
+     {
+      "text": "R-104 follow-up remains open",
+      "height": 0.18,
+      "color": "ice",
+      "weight": 600
+     }
+    ]
+   }
   },
   {
    "say": "The partner may still be working. We can check the authoritative settlement record before anyone closes the case.",
@@ -2740,15 +2821,12 @@
   {
    "shot": [
     "jvm-laptop",
-    "devon",
-    "trace",
-    "imani"
+    "trace"
    ],
    "view": "console",
    "start": 71.9,
    "fixed": true,
-   "seconds": 6.0,
-   "zoom": 1.13
+   "zoom": 1.04
   },
   {
    "act": "imani",
@@ -2761,6 +2839,24 @@
    "action": "type",
    "start": 71.95,
    "repeat": "loop"
+  },
+  {
+   "fade": "workroom-hand-poses",
+   "face": "devon",
+   "start": 71.95,
+   "seconds": 0.16,
+   "from": 0,
+   "to": 0.76,
+   "easing": "smooth"
+  },
+  {
+   "fade": "workroom-hand-poses",
+   "face": "imani",
+   "start": 71.95,
+   "seconds": 0.16,
+   "from": 0,
+   "to": 0.76,
+   "easing": "smooth"
   },
   {
    "flow": [
@@ -2778,31 +2874,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · HANDLER REPLAY",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Pending shown: 1,250 ms",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Partner state unconfirmed",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Check settlement record",
-      "height": 0.15,
+      "height": 0.185,
       "color": "gold",
       "weight": 800
      }
@@ -2818,31 +2914,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REPLAY TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "T+1250  Pending in browser",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Follow-up required",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Query settlement record",
-      "height": 0.15,
+      "height": 0.185,
       "color": "gold",
       "weight": 800
      }
@@ -2858,31 +2954,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · REPLAY TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Follow-up required",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Query settlement record",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Matching record returned",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ok",
       "weight": 800
      }
@@ -2890,16 +2986,33 @@
    }
   },
   {
+   "fade": "workroom-hand-poses",
+   "face": "devon",
+   "start": 77.6,
+   "seconds": 0.16,
+   "from": 0.76,
+   "to": 0,
+   "easing": "smooth"
+  },
+  {
+   "fade": "workroom-hand-poses",
+   "face": "imani",
+   "start": 77.6,
+   "seconds": 0.16,
+   "from": 0.76,
+   "to": 0,
+   "easing": "smooth"
+  },
+  {
    "shot": [
-    "verified-record",
     "browser",
     "avery"
    ],
    "view": "stage",
    "start": 78,
    "fixed": true,
-   "seconds": 5.9,
-   "zoom": 1.18
+   "zoom": 0.9,
+   "glide": 0
   },
   {
    "flow": [
@@ -2909,23 +3022,121 @@
    "seconds": 2
   },
   {
+   "print": "trace",
+   "face": "screen",
+   "start": 78,
+   "show": {
+    "ground": {
+     "mix": [
+      "dark",
+      "blue",
+      0.115
+     ]
+    },
+    "lines": [
+     {
+      "text": "CUSTOMER PORTAL · R-104",
+      "height": 0.16,
+      "color": "blue",
+      "weight": 800
+     },
+     {
+      "text": "MATCHING RECORD FOUND",
+      "height": 0.2,
+      "color": "ok",
+      "weight": 800
+     },
+     {
+      "text": "Settlement record verified",
+      "height": 0.18,
+      "color": "ice",
+      "weight": 600
+     },
+     {
+      "text": "Sending result to the browser",
+      "height": 0.18,
+      "color": "ice",
+      "weight": 600
+     }
+    ]
+   }
+  },
+  {
    "print": "browser",
+   "face": "screen",
+   "start": 78,
+   "show": {
+    "ground": {
+     "mix": [
+      "dark",
+      "ice",
+      0.16
+     ]
+    },
+    "lines": [
+     {
+      "text": "SETTLEMENT · R-104",
+      "height": 0.155,
+      "color": "blue",
+      "weight": 800
+     },
+     {
+      "text": "PENDING · CHECKING",
+      "height": 0.2,
+      "color": "gold",
+      "weight": 800
+     },
+     {
+      "text": "Settlement record matched",
+      "height": 0.175,
+      "color": "ice",
+      "weight": 600
+     },
+     {
+      "text": "Refreshing the browser",
+      "height": 0.175,
+      "color": "ice",
+      "weight": 600
+     }
+    ]
+   }
+  },
+  {
+   "print": "trace",
    "face": "screen",
    "start": 80,
    "show": {
-    "ground": "dark",
+    "ground": {
+     "mix": [
+      "dark",
+      "blue",
+      0.115
+     ]
+    },
     "lines": [
      {
-      "text": "LOOKUP R-104",
-      "height": 0.24,
-      "color": "slate",
+      "text": "CUSTOMER PORTAL · R-104",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "VERIFIED RESULT",
-      "height": 0.37,
+      "height": 0.2,
       "color": "ok",
       "weight": 800
+     },
+     {
+      "text": "Matching settlement record",
+      "height": 0.18,
+      "color": "ice",
+      "weight": 600
+     },
+     {
+      "text": "Visible in Avery’s browser",
+      "height": 0.18,
+      "color": "ice",
+      "weight": 600
      }
     ]
    }
@@ -2977,31 +3188,31 @@
      "mix": [
       "dark",
       "blue",
-      0.07
+      0.115
      ]
     },
     "lines": [
      {
       "text": "R-104 · HANDLER REPLAY",
-      "height": 0.17,
-      "color": "accent",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "Check settlement record",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Matching record verified",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ice",
       "weight": 600
      },
      {
       "text": "Verified in Avery’s browser",
-      "height": 0.15,
+      "height": 0.185,
       "color": "ok",
       "weight": 800
      }
@@ -3009,55 +3220,62 @@
    }
   },
   {
-   "print": "trace",
+   "print": "browser",
    "face": "screen",
    "start": 80,
    "show": {
     "ground": {
      "mix": [
       "dark",
-      "blue",
-      0.07
+      "ice",
+      0.16
      ]
     },
     "lines": [
      {
-      "text": "R-104 · REPLAY TRACE",
-      "height": 0.17,
-      "color": "accent",
+      "text": "SETTLEMENT · R-104",
+      "height": 0.155,
+      "color": "blue",
       "weight": 800
      },
      {
-      "text": "Query settlement record",
-      "height": 0.15,
-      "color": "ice",
-      "weight": 600
-     },
-     {
-      "text": "Matching record returned",
-      "height": 0.15,
-      "color": "ice",
-      "weight": 600
-     },
-     {
-      "text": "Avery sees verified result",
-      "height": 0.15,
+      "text": "VERIFIED RESULT",
+      "height": 0.2,
       "color": "ok",
       "weight": 800
+     },
+     {
+      "text": "Matching settlement record",
+      "height": 0.175,
+      "color": "ice",
+      "weight": 600
+     },
+     {
+      "text": "Ready to reconcile",
+      "height": 0.175,
+      "color": "ice",
+      "weight": 600
      }
     ]
    }
   },
   {
+   "act": "avery",
+   "action": "react",
+   "start": 80,
+   "repeat": "once"
+  },
+  {
    "shot": [
     "ren",
-    "support-case"
+    "jvm-laptop",
+    "trace"
    ],
    "view": "stage",
    "start": 84,
    "fixed": true,
-   "seconds": 7.9,
-   "zoom": 1.27
+   "zoom": 1.14,
+   "glide": 0
   },
   {
    "flow": [
@@ -3067,23 +3285,41 @@
    "seconds": 1.6
   },
   {
-   "print": "support-case",
+   "print": "jvm-laptop",
    "face": "screen",
    "start": 85.6,
    "show": {
-    "ground": "dark",
+    "ground": {
+     "mix": [
+      "dark",
+      "blue",
+      0.115
+     ]
+    },
     "lines": [
      {
-      "text": "CASE R-104",
-      "height": 0.24,
-      "color": "slate",
+      "text": "SUPPORT CASE R-104",
+      "height": 0.16,
+      "color": "blue",
       "weight": 800
      },
      {
       "text": "VERIFIED · RESOLVED",
-      "height": 0.37,
+      "height": 0.2,
       "color": "ok",
       "weight": 800
+     },
+     {
+      "text": "Matching settlement record",
+      "height": 0.18,
+      "color": "ice",
+      "weight": 600
+     },
+     {
+      "text": "Customer confirmed in browser",
+      "height": 0.18,
+      "color": "ice",
+      "weight": 600
      }
     ]
    }
@@ -3094,6 +3330,24 @@
    "who": "ren",
    "start": 85.6,
    "seconds": 6.3
+  },
+  {
+   "fade": "workroom-hand-poses",
+   "face": "ren",
+   "start": 85.6,
+   "seconds": 0.18,
+   "from": 0,
+   "to": 0.56,
+   "easing": "smooth"
+  },
+  {
+   "fade": "workroom-hand-poses",
+   "face": "ren",
+   "start": 91.8,
+   "seconds": 0.18,
+   "from": 0.56,
+   "to": 0,
+   "easing": "smooth"
   }
  ],
  "chapters": [
@@ -3307,15 +3561,8 @@
  "camera": {
   "view": "stage",
   "frame": [
-   "investigation-wall",
-   "support-case",
-   "ren",
-   "jvm",
-   "pool",
-   "provider",
-   "devon",
+   "operations-room",
    "jvm-laptop",
-   "imani",
    "trace"
   ]
  },

@@ -1,7 +1,7 @@
 // @ts-check
 /**
- * Serves the infographic layer's design on this machine only (127.0.0.1): the review page, and any infographic's page, built when asked for
- * (scripts/pages.mjs) from its data and what it names where it lives, held to every check first (scripts/layer.mjs). Nothing is written for an
+ * Serves the infographic layer's design on this machine only (127.0.0.1): the review page, and any infographic's or sheet's page, built when asked for
+ * (scripts/pages.mjs) from its data and what it names where it lives, held to every check first (scripts/layer.mjs, scripts/sheet.mjs). Nothing is written for an
  * infographic: it is its data, and a new one is a new data/infographics/<id>.json, seen on the next request. One that breaks a check is answered with
  * what was found, not drawn. Its page holds both its views: its Spatial view is the same infographic stood up as a scene of the scene layer
  * (scripts/spatial.mjs), held to the scene layer's own checks and drawn by the scene layer's own runtime, in the same figure. It serves as they are: the app's public folder, the layer's runtime and
@@ -19,8 +19,9 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT, BASE, ARTWORK_PATH, loadLayer, problems } from './layer.mjs';
-import { pageOf, refusedOf, reviewOf, stillOf, todayOf } from './pages.mjs';
+import { DESIGN, ROOT, BASE, ARTWORK_PATH, loadLayer, problems, themeOf } from './layer.mjs';
+import { pageOf, sheetPageOf, refusedOf, reviewOf, stillOf, sheetStillOf, todayOf } from './pages.mjs';
+import { sheetProblems } from './sheet.mjs';
 
 /** @type {Record<string, string>} */
 const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.wav': 'audio/wav' };
@@ -35,8 +36,17 @@ const STATIC = [
 ];
 const HTML = 'text/html; charset=utf-8', TEXT = 'text/plain; charset=utf-8';
 
-/** @param {http.ServerResponse} res @param {number} status @param {string} type @param {string | Buffer} body */
-const send = (res, status, type, body) => { res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); };
+/** @param {http.ServerResponse} res @param {number} status @param {string} type @param {string | Buffer} body @param {Record<string, string>} [more] */
+const send = (res, status, type, body, more = {}) => { res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', ...more }); res.end(body); };
+/**
+ * The theme a request is drawn in: the one its address asks for (?theme=, which the answer remembers in a cookie for every page after), else the one
+ * remembered, else the layer's default. @param {any} L @param {URL} url @param {http.IncomingMessage} req
+ */
+const themeFor = (L, url, req) => {
+  const asked = url.searchParams.get('theme'), kept = /(?:^|;\s*)ig-theme=([a-z]+)/.exec(req.headers.cookie ?? '')?.[1];
+  const theme = themeOf(L, asked ?? kept);
+  return { theme, remember: asked === theme ? { 'set-cookie': `ig-theme=${theme}; Path=/; SameSite=Lax; Max-Age=31536000` } : {} };
+};
 /** Retained bytes, only when they are what their digest says (and, for a PNG or a WAV, what their first bytes say). @param {string} file @param {string} digest */
 const retained = (file, digest) => {
   if (!fs.existsSync(file)) return null;
@@ -71,18 +81,26 @@ async function answer(req, res) {
   try { url = new URL(req.url ?? '/', 'http://127.0.0.1'); } catch { return send(res, 400, TEXT, 'bad address'); }
   const p = decodeURIComponent(url.pathname);
   if (p === '/' || p === BASE.slice(0, -1)) { res.writeHead(302, { location: BASE }); return res.end(); }
-  if (p === BASE) return send(res, 200, HTML, reviewOf(loadLayer()));
+  if (p === BASE) { const L = loadLayer(), { theme, remember } = themeFor(L, url, req); return send(res, 200, HTML, reviewOf(L, { theme }), remember); }
   // An infographic's page (both its views), and its drawing at rest (and today's, from the studio's renderer) as images.
   for (const [prefix, kind] of [[`${BASE}infographics/`, 'page'], [`${BASE}stills/`, 'still'], [`${BASE}today/`, 'today']]) {
     if (!p.startsWith(prefix)) continue;
-    const L = loadLayer(), id = p.slice(prefix.length).replace(/\.svg$/, '');
+    const L = loadLayer(), id = p.slice(prefix.length).replace(/\.svg$/, ''), { theme, remember } = themeFor(L, url, req);
     if (!Object.hasOwn(L.infographics, id)) return send(res, 404, TEXT, `no infographic ${id}`);
     const found = problems(L, id);
-    if (kind === 'page') return found.length ? send(res, 422, HTML, refusedOf(L, id, found)) : send(res, 200, HTML, pageOf(L, id, { trace: url.searchParams.get('trace') ?? undefined }));
+    if (kind === 'page') return found.length ? send(res, 422, HTML, refusedOf(L, id, found, undefined, theme), remember) : send(res, 200, HTML, pageOf(L, id, { trace: url.searchParams.get('trace') ?? undefined, theme }), remember);
     if (found.length) return send(res, 422, TEXT, found.join('\n'));
-    if (kind === 'still') return send(res, 200, TYPES['.svg'], stillOf(L, id));
+    if (kind === 'still') return send(res, 200, TYPES['.svg'], stillOf(L, id, { theme }));
     const today = todayOf(L, id);
     return today ? send(res, 200, TYPES['.svg'], today) : send(res, 404, TEXT, `${id} reads no diagram`);
+  }
+  // A sheet's page (both its views) and its drawing at rest as an image, after every check its panels and it are held to.
+  if (p.startsWith(`${BASE}sheets/`)) {
+    const L = loadLayer(), rest = p.slice(`${BASE}sheets/`.length), still = rest.endsWith('.svg'), id = rest.replace(/\.svg$/, ''), { theme, remember } = themeFor(L, url, req);
+    if (!Object.hasOwn(L.sheets, id)) return send(res, 404, TEXT, `no sheet ${id}`);
+    const found = sheetProblems(L, id);
+    if (still) return found.length ? send(res, 422, TEXT, found.join('\n')) : send(res, 200, TYPES['.svg'], sheetStillOf(L, id, { theme }));
+    return found.length ? send(res, 422, HTML, refusedOf(L, id, found, undefined, theme), remember) : send(res, 200, HTML, sheetPageOf(L, id, { theme }), remember);
   }
   // Retained artwork, by digest, from this layer's catalog and the scene layer's: only an asset a catalog lists, only bytes that are what it says.
   for (const [prefix, ext] of [[ARTWORK_PATH, '.png'], ['/designs/scene-layer/artwork/', '.png'], ['/designs/scene-layer/sound/', '.wav']]) {
@@ -123,5 +141,7 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
   const args = process.argv.slice(2), at = args.indexOf('--port');
   const s = await start(at >= 0 ? Number(args[at + 1]) : 4181);
   console.log(`The infographic layer: ${s.url} (Ctrl+C stops it)`);
-  for (const id of Object.keys(loadLayer().infographics)) console.log(`  ${s.url}infographics/${id}`);
+  const L = loadLayer();
+  for (const id of Object.keys(L.infographics)) console.log(`  ${s.url}infographics/${id}`);
+  for (const id of Object.keys(L.sheets)) console.log(`  ${s.url}sheets/${id}`);
 }

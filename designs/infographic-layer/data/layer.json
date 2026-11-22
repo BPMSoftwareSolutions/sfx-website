@@ -176,7 +176,8 @@
       {
         "id": "previous",
         "glyph": "step-back",
-        "label": "Previous step"
+        "label": "Previous step",
+        "needs": "chapters"
       },
       {
         "id": "play",
@@ -189,7 +190,8 @@
       {
         "id": "next",
         "glyph": "step-fwd",
-        "label": "Next step"
+        "label": "Next step",
+        "needs": "chapters"
       },
       {
         "id": "speed",
@@ -238,6 +240,10 @@
         "title": "The infographic layer",
         "about": "One infographic contract, drawn by one 2D renderer and played by the scene layer's clock, so building an infographic writes data only. Every color, size and paint is its look's; every motion is its types' rig; artwork is PhotoCraft's, kept by digest.",
         "infographics": "Infographics",
+        "sheets": "Sheets: every trace at once",
+        "theme": "Theme",
+        "sheetsAbout": "A sheet puts several infographics' traces side by side, each in its own panel, all playing together on one clock, so nobody has to pick them one at a time. Each panel is the window of its diagram that its trace reaches, every card where the diagram has it.",
+        "panels": "{n} panels",
         "back": "All infographics",
         "refused": "This infographic breaks its contract, so it is not drawn. What was found:",
         "views": "Presentation",
@@ -269,7 +275,8 @@
           "Its time is the scene layer’s clock: a trace is a choice, a step is a flow of dots in step (a fork splits it, a join brings it back as one), the camera follows by the same direction rules.",
           "Every mark moves by the one rig grammar: an arrival, a pick and a light play declared actions.",
           "Artwork is PhotoCraft’s, made from recipes kept as data and retained by digest; the same recipe makes the same bytes.",
-          "One infographic, both views: Flat is drawn here; Spatial is the same infographic stood up as a scene and played by the scene layer, unchanged."
+          "One infographic, both views: Flat is drawn here; Spatial is the same infographic stood up as a scene and played by the scene layer, unchanged.",
+          "A sheet is its JSON too: the traces it shows, by reference, each in its own panel, all playing together on one clock, in both views."
         ],
         "flatOnly": "Drawn in Flat only: {art}. No artwork catalog the scene layer reads (its data/layer.json artwork) lists it."
       }
@@ -288,6 +295,7 @@
       "backdrop": {
         "object": "scenery-panel",
         "face": "view",
+        "share": "canvas.backdropShare",
         "at": [
           0,
           -2,
@@ -305,6 +313,42 @@
           "seconds": 0.35
         }
       }
+    }
+  },
+  "themes": {
+    "default": "dark",
+    "list": [
+      { "id": "dark", "label": "Dark", "lay": "studio", "spatial": { "note": { "ground": "dark", "ink": "white" } } },
+      { "id": "light", "label": "Light", "lay": "daylight", "spatial": {
+        "palette": { "bg": "#eef2f8", "dark": "#dce3ee", "floor": "#e5ebf4", "grid": "#a9b7ce", "rim": "#8ea1c2", "metal": "#b9c4d7", "shadow": "#5f6c85", "slate": "#56627a", "stroke": "#8a99b5" },
+        "note": { "ground": "white", "ink": "slate" }
+      } }
+    ]
+  },
+  "sheet": {
+    "folder": "designs/infographic-layer/data/sheets",
+    "types": {
+      "canvas": "canvas",
+      "header": "title-block",
+      "panel": "sheet-panel",
+      "caption": "sheet-caption"
+    },
+    "tones": [
+      "blue",
+      "violet",
+      "cyan",
+      "amber",
+      "green",
+      "rose"
+    ],
+    "sizes": {
+      "margin": "sheet.margin",
+      "gutter": "sheet.gutter",
+      "pad": "sheet.pad",
+      "band": "sheet.band.height",
+      "inset": "sheet.band.inset",
+      "caption": "sheet.caption.height",
+      "header": "sheet.header"
     }
   },
   "photocraft": {

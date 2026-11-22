@@ -1,0 +1,433 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "retail-photo": {
+      "label": "Shop at closing time",
+      "meaning": "A complete photographic view of the shop, including both checkouts, Avery and Jules.",
+      "labelHeight": 0.025,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [0, 4.195836818, -1.52715971],
+          "size": [16, 8.4, 3.06],
+          "color": "dark"
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "focus",
+            "label": "Focus cue",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [0, 4.195836818, -1.52715971],
+            "min": -0.05,
+            "max": 0.05,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [0, 4.195836818, -1.52715971],
+                "size": [0.025, 0.025, 0.025],
+                "color": "dark"
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Settle the shop framing",
+            "seconds": 0.7,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "focus": 0
+                }
+              },
+              {
+                "at": 0.42,
+                "joints": {
+                  "focus": 0.02
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "focus": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      "faces": [
+        {
+          "id": "room",
+          "corners": [
+            [-8.0, 8.391673637, -3.054319419],
+            [8.0, 8.391673637, -3.054319419],
+            [8.0, 0.0, 0.0],
+            [-8.0, 0.0, 0.0]
+          ]
+        }
+      ]
+    },
+    "retail-participant": {
+      "label": "Shop participant",
+      "meaning": "A photographed shop participant with a card for the task and customer evidence they can see.",
+      "labelHeight": 0.97,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [0, 0, 0],
+          "size": [1.2, 1.6, 0.47],
+          "color": "dark"
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "focus",
+            "label": "Focus cue",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [0, 0, 0],
+            "min": -0.05,
+            "max": 0.05,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [0, 0, 0],
+                "size": [0.025, 0.025, 0.025],
+                "color": "dark"
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Attend to the checkout",
+            "seconds": 0.9,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "focus": 0
+                }
+              },
+              {
+                "at": 0.42,
+                "joints": {
+                  "focus": 0.02
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "focus": 0
+                }
+              }
+            ]
+          },
+          "react": {
+            "label": "Notice the continued wait",
+            "seconds": 1.3,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "focus": 0
+                }
+              },
+              {
+                "at": 0.42,
+                "joints": {
+                  "focus": 0.022
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "focus": 0
+                }
+              }
+            ]
+          },
+          "talk": {
+            "label": "Speak from the shop",
+            "seconds": 1.2,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "focus": 0
+                }
+              },
+              {
+                "at": 0.42,
+                "joints": {
+                  "focus": 0.02
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "focus": 0
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "retail-laptop": {
+      "label": "Settlement laptop",
+      "meaning": "Avery’s checkout display carries the live portal and the support case status during the call.",
+      "labelHeight": 1.08,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [0, 0, 0],
+          "size": [2.62, 1.84, 0.65],
+          "color": "dark"
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "focus",
+            "label": "Focus cue",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [0, 0, 0],
+            "min": -0.05,
+            "max": 0.05,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [0, 0, 0],
+                "size": [0.025, 0.025, 0.025],
+                "color": "dark"
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Check the lookup status",
+            "seconds": 1.4,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "focus": 0
+                }
+              },
+              {
+                "at": 0.42,
+                "joints": {
+                  "focus": 0.02
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "focus": 0
+                }
+              }
+            ]
+          },
+          "hold": {
+            "label": "Hold the settlement result",
+            "seconds": 0.35,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "focus": 0
+                }
+              },
+              {
+                "at": 0.42,
+                "joints": {
+                  "focus": 0.016
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "focus": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      "faces": [
+        {
+          "id": "screen",
+          "corners": [
+            [-1.0, 0.885059329, -0.322135251],
+            [1.302325581, 0.753939428, -0.27441151],
+            [1.0, -0.830426037, 0.302250359],
+            [-1.26744186, -0.535406261, 0.194871942]
+          ]
+        },
+        {
+          "id": "call-screen",
+          "corners": [
+            [-1.0, 0.888137511, -0.313678017],
+            [1.302325581, 0.75701761, -0.265954276],
+            [1.0, -1.056807681, 0.39422414],
+            [-1.337209303, -0.718081271, 0.270937809]
+          ]
+        }
+      ]
+    },
+    "retail-comparison-display": {
+      "label": "Second checkout",
+      "meaning": "Jules’s separate checkout displays the comparison lookup and its verified result.",
+      "labelHeight": 0.56,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [0, 0, 0],
+          "size": [0.99, 0.94, 0.37],
+          "color": "dark"
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "focus",
+            "label": "Focus cue",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [0, 0, 0],
+            "min": -0.05,
+            "max": 0.05,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [0, 0, 0],
+                "size": [0.025, 0.025, 0.025],
+                "color": "dark"
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Check the comparison lookup",
+            "seconds": 0.8,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "focus": 0
+                }
+              },
+              {
+                "at": 0.42,
+                "joints": {
+                  "focus": 0.02
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "focus": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      "faces": [
+        {
+          "id": "screen",
+          "corners": [
+            [-0.453488372, 0.382433043, -0.139194244],
+            [0.058139535, 0.426139677, -0.155102158],
+            [0.546511628, -0.349653068, 0.127263309],
+            [-0.139534884, -0.46984631, 0.171010072]
+          ]
+        },
+        {
+          "id": "call-screen",
+          "corners": [
+            [-0.65116279, 0.396437883, -0.134713989],
+            [0.058139535, 0.429217858, -0.146644924],
+            [0.546511628, -0.368428204, 0.1436745],
+            [-0.290697674, -0.499548105, 0.191398241]
+          ]
+        }
+      ]
+    },
+    "retail-support-phone": {
+      "label": "Retail support phone",
+      "meaning": "The shop telephone connects Avery to Ren in the separate operations room.",
+      "labelHeight": 0.05,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [0, 0, 0],
+          "size": [0.82, 0.84, 0.18],
+          "color": "dark"
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "focus",
+            "label": "Focus cue",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [0, 0, 0],
+            "min": -0.05,
+            "max": 0.05,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [0, 0, 0],
+                "size": [0.025, 0.025, 0.025],
+                "color": "dark"
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Place the retail support call",
+            "seconds": 1.1,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "focus": 0
+                }
+              },
+              {
+                "at": 0.42,
+                "joints": {
+                  "focus": 0.022
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "focus": 0
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -7,6 +7,7 @@
   "description": "A retail support team reports that settlement lookups are taking a long time. The API’s infrastructure dashboard looks mostly normal. CPU usage is moderate, and the service returns HTTP responses. But customers sometimes wait so long that they give up.\n\nThe developer’s first thought is, “Let’s increase the JVM heap and the HTTP timeout.”\n\nBefore we change either setting, what do we need to know?",
   "from": "src/content/workbench-learning-labs/jvm-slo-incident-diagnosis.json"
  },
+ "lighting": { "direction": [1.4, 3.2, -0.9], "ambient": 0.54, "diffuse": 0.51 },
  "objects": [
   "studio-floor",
   "industrial-wall-bay",
@@ -19,7 +20,12 @@
   "partner",
   "bulkhead",
   "signal",
-  "warehouse-coordinator",
+  "retail-clerk",
+  "retail-checkout",
+  "retail-floor",
+  "retail-window",
+  "operator-chair",
+  "task-lamp",
   "browser",
   "record",
   "sre-laptop-desk",
@@ -41,6 +47,11 @@
    "id": "console",
    "tilt": 65,
    "azimuth": 31
+  },
+  {
+   "id": "customer",
+   "tilt": 65,
+   "azimuth": -23
   }
  ],
  "voices": [
@@ -165,6 +176,14 @@
    }
   },
   {
+   "id": "operations-return-wall",
+   "object": "industrial-wall-bay",
+   "at": [-9.15, -0.07, -3.14],
+   "ground": true,
+   "facing": 90,
+   "scale": [1.18, 0.58, 1]
+  },
+  {
    "id": "verification-wall",
    "object": "industrial-wall-bay",
    "at": [
@@ -232,17 +251,18 @@
   },
   {
    "id": "customer-area",
-   "object": "area",
+   "object": "retail-floor",
+   "artwork": { "timber": { "asset": "shop-oak", "repeat": [3.7, 2.15] } },
    "at": [
     6.41,
-    0.02,
+    0.068,
     0.15
    ],
    "ground": true,
    "scale": [
-    5.05,
+    0.32,
     1,
-    6.15
+    0.56
    ],
    "tint": "teal"
   },
@@ -400,17 +420,33 @@
    ]
   },
   {
+   "id": "devon-chair",
+   "object": "operator-chair",
+   "at": [-2.79, 0.07, 0.83],
+   "facing": 180
+  },
+  {
+   "id": "devon-lamp",
+   "object": "task-lamp",
+   "on": "jvm-laptop",
+   "at": [-0.99, 0.967, -0.36],
+   "facing": 20
+  },
+  {
+   "id": "imani-lamp",
+   "object": "task-lamp",
+   "on": "trace",
+   "at": [0.99, 0.967, -0.36],
+   "facing": -20
+  },
+  {
    "id": "devon",
    "object": "reliability-engineer",
-   "at": [
-    -2.79,
-    0.07,
-    0.82
-   ],
+   "on": "devon-chair",
+   "at": [0, 0, 0.02],
    "label": "Devon · SRE",
    "tint": "blue",
    "voice": "devon",
-   "facing": 180,
    "facts": [
     {
      "label": "Responsibility",
@@ -587,8 +623,16 @@
    ]
   },
   {
+   "id": "replay-shop-window",
+   "object": "retail-window",
+   "ground": true,
+   "at": [6.88, 0.07, -2.15],
+   "artwork": { "outside": { "asset": "shop-dusk-street" } }
+  },
+  {
    "id": "browser",
-   "object": "ops-workstation",
+   "object": "retail-checkout",
+   "artwork": { "countertop": { "asset": "shop-oak" } },
    "at": [
     6.17,
     0.07,
@@ -628,16 +672,16 @@
   },
   {
    "id": "avery",
-   "object": "warehouse-coordinator",
+   "object": "retail-clerk",
    "at": [
-    7.95,
+    5.78,
     0.07,
-    2.26
+    2.045
    ],
    "label": "Avery · customer",
-   "tint": "teal",
+   "tint": { "mix": ["gold", "teal", 0.32] },
    "voice": "avery",
-   "facing": -15,
+   "facing": 175,
    "facts": [
     {
      "label": "Responsibility",
@@ -750,17 +794,19 @@
    ]
   },
   {
+   "id": "imani-chair",
+   "object": "operator-chair",
+   "at": [0.16, 0.07, 0.9],
+   "facing": 180
+  },
+  {
    "id": "imani",
    "object": "reliability-engineer",
-   "at": [
-    0.16,
-    0.07,
-    0.92
-   ],
+   "on": "imani-chair",
+   "at": [0, 0, 0.02],
    "voice": "imani",
    "label": "Imani · SRE",
    "tint": "violet",
-   "facing": 180,
    "facts": [
     {
      "label": "Responsibility",
@@ -2724,7 +2770,7 @@
     "browser",
     "avery"
    ],
-   "view": "stage",
+   "view": "customer",
    "start": 67.8,
    "fixed": true,
    "seconds": 4.1,
@@ -2895,7 +2941,7 @@
     "browser",
     "avery"
    ],
-   "view": "stage",
+   "view": "customer",
    "start": 78,
    "fixed": true,
    "seconds": 5.9,

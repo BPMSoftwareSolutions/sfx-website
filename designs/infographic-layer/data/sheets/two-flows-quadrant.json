@@ -1,0 +1,15 @@
+{
+  "$schema": "../../contracts/sheet.draft.schema.json",
+  "id": "two-flows-quadrant",
+  "title": "Two Reveal flows, four scenarios",
+  "subtitle": ["Settlement case", "Module 04"],
+  "about": "Four traces from two infographics on one sheet, one in each quadrant: the settlement case's three roles and module 04's remote effect, all playing together.",
+  "look": "night",
+  "columns": 2,
+  "panels": [
+    { "infographic": "who-depends-on-settlement", "trace": "store-operator" },
+    { "infographic": "jdbc-distributed-effects", "trace": "04-4" },
+    { "infographic": "who-depends-on-settlement", "trace": "operations-team" },
+    { "infographic": "who-depends-on-settlement", "trace": "integration-developer" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "../../contracts/sheet.draft.schema.json",
+  "id": "two-flows-quadrant-whole",
+  "title": "Two Reveal flows, four scenarios: whole diagrams",
+  "subtitle": ["Whole diagrams", "Settlement case", "Module 04"],
+  "about": "The quadrant's four traces again, each panel drawing its whole diagram with what its trace does not reach dimmed, as the studio's own figure dims it, to compare with the windows.",
+  "look": "night",
+  "frame": "whole",
+  "columns": 2,
+  "panels": [
+    { "infographic": "who-depends-on-settlement", "trace": "store-operator" },
+    { "infographic": "jdbc-distributed-effects", "trace": "04-4" },
+    { "infographic": "who-depends-on-settlement", "trace": "operations-team" },
+    { "infographic": "who-depends-on-settlement", "trace": "integration-developer" }
+  ]
+}

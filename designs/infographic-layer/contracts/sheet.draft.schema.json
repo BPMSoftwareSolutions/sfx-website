@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A sheet of infographics' traces (designs/infographic-layer, draft)",
+  "description": "A sheet shows several traces at once, each in its own panel, all playing together on one clock, so nobody picks them one at a time. It is this file and nothing else: the infographics and traces it shows, by reference, in the order it places them, the columns it places them in, its words and its look. Each panel is the window of its infographic's one orchestrated diagram that its trace reaches, every card where the diagram has it: a named path of that diagram, never a diagram of its own. Its page, both views, is built when asked for.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "title",
+    "about",
+    "look",
+    "columns",
+    "panels"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/sheet.draft.schema.json"
+    },
+    "id": {
+      "$ref": "#/$defs/id",
+      "description": "Its name: the file's own (data/sheets/<id>.json)."
+    },
+    "title": {
+      "$ref": "#/$defs/words",
+      "description": "Its title, drawn at the top of the sheet."
+    },
+    "subtitle": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "description": "The few words spaced out under its title, a dot between each. Absent: none."
+    },
+    "about": {
+      "$ref": "#/$defs/words",
+      "description": "One sentence on what it shows, for its page and the review page."
+    },
+    "look": {
+      "type": "string",
+      "x-ref": "looks",
+      "description": "The look every panel is drawn in."
+    },
+    "backdrop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset"
+      ],
+      "properties": {
+        "asset": {
+          "type": "string",
+          "x-ref": "artwork",
+          "description": "Retained artwork laid over the whole sheet, under everything else."
+        },
+        "fit": {
+          "enum": [
+            "cover",
+            "contain",
+            "fill"
+          ],
+          "description": "How it fills the sheet. Absent: cover."
+        },
+        "opacity": {
+          "$ref": "#/$defs/share"
+        },
+        "parallax": {
+          "$ref": "#/$defs/share",
+          "description": "How far it stays with the viewer as the camera moves. Absent: 0."
+        }
+      },
+      "description": "Artwork behind the whole sheet. Absent: the look's ground alone."
+    },
+    "frame": {
+      "enum": [
+        "trace",
+        "whole"
+      ],
+      "description": "What each panel draws of its diagram: trace, the window its trace reaches, only what the trace touches; whole, the entire diagram, what its trace does not reach dimmed to the look's dim, as an infographic's own figure dims what is off the picked trace. Absent: trace."
+    },
+    "columns": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4,
+      "description": "How many panels stand side by side; the panels fill the rows in order, and a last row with fewer stands centred."
+    },
+    "panels": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "infographic",
+          "trace"
+        ],
+        "properties": {
+          "infographic": {
+            "type": "string",
+            "x-ref": "infographics",
+            "description": "The infographic the panel reads, by its id."
+          },
+          "trace": {
+            "$ref": "#/$defs/id",
+            "description": "The trace of that infographic the panel shows and plays: one of its flows. The panel's title is the trace's own name."
+          }
+        }
+      },
+      "description": "Its panels, in the order they are placed: left to right, then the next row. No trace stands twice."
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "loop": {
+          "type": "boolean",
+          "description": "Whether the panels play again together once the longest trace has played. Absent: true."
+        },
+        "autoplay": {
+          "type": "boolean",
+          "description": "Whether it plays as it opens (unless the viewer asks for less motion). Absent: true."
+        },
+        "captions": {
+          "type": "boolean",
+          "description": "Whether each panel says its steps until the viewer chooses otherwise. Absent: true."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    },
+    "share": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}

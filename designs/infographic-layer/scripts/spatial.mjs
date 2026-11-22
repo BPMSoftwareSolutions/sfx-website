@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT } from './layer.mjs';
+import { tokenAt } from './draw.mjs';
 import * as scenes from '../../scene-layer/scripts/layer.mjs';
 import { figureOf } from '../../scene-layer/scripts/pages.mjs';
 
@@ -27,7 +28,17 @@ import { figureOf } from '../../scene-layer/scripts/pages.mjs';
  */
 export function sceneOf(L, X, time, catalog, artwork) {
   const P = L.layer.spatial, unit = P.unit, shift = 0;
-  const map = X.spec && fs.existsSync(path.join(ROOT, P.objects, `${X.spec.id}.json`)) ? JSON.parse(fs.readFileSync(path.join(ROOT, P.objects, `${X.spec.id}.json`), 'utf8')).objects : {};
+  // Each card stands as the object its own diagram's scene map names: the infographic's diagram, or, on a sheet, the diagram its panel reads.
+  /** @type {Map<string, Record<string, string>>} */
+  const maps = new Map();
+  const mapOf = (/** @type {string} */ diagram) => {
+    if (!maps.has(diagram)) { const f = path.join(ROOT, P.objects, `${diagram}.json`); maps.set(diagram, fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).objects : {}); }
+    return /** @type {Record<string, string>} */ (maps.get(diagram));
+  };
+  const objectOf = (/** @type {any} */ t) => (t.from ? (t.from.diagram ? mapOf(t.from.diagram)[t.from.id] : undefined) : X.spec ? mapOf(X.spec.id)[t.id] : undefined) ?? P.fallback;
+  // A sign's face, printed in the palette names its theme gives (data/layer.json themes: a dark ground with light words, or the other way about).
+  const ink = L.layer.themes.list.find((/** @type {any} */ x) => x.id === (X.look.theme ?? 'dark')).spatial.note;
+  const printed = (/** @type {string} */ words) => ({ ground: ink.ground, lines: [{ text: words, height: 0.6, color: ink.ink }] });
   const at = (/** @type {number[]} */ b) => [Number(((b[0] + b[2] / 2 - X.W / 2) / unit).toFixed(3)), 0, Number(((b[1] + b[3] / 2 - X.H / 2) / unit).toFixed(3))];
   const roles = new Map(X.things.map((/** @type {any} */ t) => [t.id, t.role]));
   /** @type {any[]} */
@@ -36,8 +47,8 @@ export function sceneOf(L, X, time, catalog, artwork) {
     if (t.role === 'canvas' || t.role === 'header' || t.role === 'label') continue;
     const words = t.label ?? t.lines?.join(' ');
     if (t.role === 'group') things.push({ id: t.id, object: P.frame, at: at(t.box), scale: [Number((t.box[2] / unit).toFixed(3)), 1, Number((t.box[3] / unit).toFixed(3))], ground: true, ...(words ? { label: words } : {}) });
-    else if (t.role === 'note') things.push({ id: t.id, object: P.note, at: at(t.box), faces: { [P.noteFace]: { ground: 'dark', lines: [{ text: words, height: 0.6, color: 'white' }] } } });
-    else things.push({ id: t.id, object: map[t.id] ?? P.fallback, at: at(t.box), ...(words ? { label: words } : {}) });
+    else if (t.role === 'note') things.push({ id: t.id, object: P.note, at: at(t.box), ...(words ? { faces: { [P.noteFace]: printed(words) } } : {}), ...(X.together && t.on && !t.on.length ? { dim: X.look.dim } : {}) });
+    else things.push({ id: t.id, object: objectOf(t), at: at(t.box), ...(words ? { label: words } : {}), ...(X.together && t.on && !t.on.length ? { dim: X.look.dim } : {}) });
   }
   const kept = new Set(things.map((t) => t.id));
   const labelOf = (/** @type {string} */ lid) => X.things.find((/** @type {any} */ t) => t.id === X.labels.get(lid))?.label;
@@ -47,8 +58,13 @@ export function sceneOf(L, X, time, catalog, artwork) {
   /** @type {any[]} */
   const tracks = [];
   for (const x of time.scene.tracks) {
-    if (x.fade !== undefined || x.move !== undefined || x.go !== undefined || x.print !== undefined) continue;
     const start = Number(Math.max(0, x.start - shift).toFixed(4));
+    // Words printed on a note stand printed on its sign (a sheet's panel says its steps there), a caption still where they are said.
+    if (x.print !== undefined) {
+      if (kept.has(x.print) && roles.get(x.print) === 'note') tracks.push({ print: x.print, face: P.noteFace, start, show: printed(x.show), ...(x.said ? { said: true } : {}) });
+      continue;
+    }
+    if (x.fade !== undefined || x.move !== undefined || x.go !== undefined) continue;
     if (x.flow) tracks.push({ flow: x.flow.filter((/** @type {string} */ id) => links.some((l) => l.id === id)), start, seconds: x.seconds });
     else if (x.say !== undefined) tracks.push({ say: x.say, by: traceAt(x.start), start, seconds: x.seconds });
     else if (x.act !== undefined && kept.has(x.act)) tracks.push({ act: x.act, action: x.action, start, repeat: x.repeat });
@@ -62,7 +78,9 @@ export function sceneOf(L, X, time, catalog, artwork) {
     const [fw, fh] = faceOf(rule.object, rule.face).size, [aw, ah] = artwork[asset].size ?? [fw, fh], w = rule.width, h = (w * ah) / aw;
     return [Number((w / fw).toFixed(4)), Number((h / fh).toFixed(4)), 1];
   };
-  if (X.ig.backdrop && shows(X.ig.backdrop.asset)) things.push({ id: 'backdrop', object: A.backdrop.object, at: A.backdrop.at, scale: scaled(A.backdrop, X.ig.backdrop.asset), ground: true, artwork: { [A.backdrop.face]: { asset: X.ig.backdrop.asset } } });
+  // The backdrop shows as much as its look lets it (a light theme mutes a night photograph), as on the Flat canvas.
+  const share = A.backdrop.share ? Number(tokenAt(X.look.tokens, A.backdrop.share)) : 1, opacity = (X.ig.backdrop?.opacity ?? 1) * share;
+  if (X.ig.backdrop && shows(X.ig.backdrop.asset)) things.push({ id: 'backdrop', object: A.backdrop.object, at: A.backdrop.at, scale: scaled(A.backdrop, X.ig.backdrop.asset), ground: true, artwork: { [A.backdrop.face]: { asset: X.ig.backdrop.asset, ...(opacity < 1 ? { opacity: Number(opacity.toFixed(3)) } : {}) } } });
   for (const t of X.things) for (const [face, bound] of Object.entries(t.artwork ?? {})) {
     const rule = A.faces[face], stand = things.find((x) => x.id === t.id);
     if (!rule || !stand || !shows(/** @type {any} */ (bound).asset)) continue;
@@ -77,7 +95,7 @@ export function sceneOf(L, X, time, catalog, artwork) {
   const spans = time.scene.choices.map((/** @type {any} */ c) => ({ ...c, options: c.options.map((/** @type {any} */ o) => ({ ...o, from: Number((o.from - shift).toFixed(4)), to: Number((o.to - shift).toFixed(4)) })) }));
   return {
     $schema: '../../contracts/scene.draft.schema.json',
-    id: `infographic-${X.id}`,
+    id: X.scene ?? `infographic-${X.id}`,
     title: X.title,
     about: X.ig.about,
     source: { description: `${X.ig.source.description} Stood up from the infographic ${X.id} (designs/infographic-layer).`, ...(X.ig.source.from ? { from: X.ig.source.from } : {}) },
@@ -91,6 +109,8 @@ export function sceneOf(L, X, time, catalog, artwork) {
     ...(time.scene.chapters.length ? { chapters: time.scene.chapters.map((/** @type {any} */ c) => ({ ...c, start: Number(Math.max(0, c.start - shift).toFixed(4)) })) } : {}),
     ...(spans.length && spans[0].options.length > 1 ? { choices: spans } : {}),
     camera: { view: P.view, frame: things.filter((t) => !t.ground && roles.has(t.id) && roles.get(t.id) !== 'note').map((t) => t.id) },
+    // Traces playing together (a sheet) have no one part executing: all of it is, so the camera holds the whole and follows no flow.
+    ...(X.together ? { direction: { rules: [] } } : {}),
     flatOnly: [...flatOnly],
   };
 }
@@ -102,6 +122,9 @@ export function sceneOf(L, X, time, catalog, artwork) {
  */
 export function spatialView(L, X, time) {
   const S = scenes.loadLayer(), { flatOnly, ...scene } = sceneOf(L, X, time, S.catalog, S.artwork);
+  // The theme's colors laid over the scene layer's palette by name (its ground, floor, grid, rim ...), so both views stand on one ground.
+  const T = L.layer.themes.list.find((/** @type {any} */ x) => x.id === (X.look.theme ?? 'dark')), rgb = (/** @type {string} */ hex) => [1, 3, 5].map((i) => Math.round((parseInt(hex.slice(i, i + 2), 16) / 255) * 1000) / 1000);
+  if (T.spatial.palette) S.spatial = { ...S.spatial, palette: { ...S.spatial.palette, ...Object.fromEntries(Object.entries(T.spatial.palette).map(([name, hex]) => [name, rgb(/** @type {string} */ (hex))])) } };
   S.scenes[scene.id] = scene;
   const found = scenes.problems(S, scene.id);
   return found.length ? { figure: '', data: '', scripts: [], found: [...found], flatOnly } : { ...figureOf(S, scene.id), found: [], flatOnly };

@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Object types",
+  "description": "A file of object types for the scene layer's catalog (data/objects/<id>.json): each type's parts and rig, and the faces a scene can print on. A new object is a new file of data; no code changes. The part and rig grammar is the one every Spatial object is drawn and moves by (contracts/editor/content/workbench-learning-objects $defs part and rig): the same members, meaning the same, read by the same engine (public/js/spatial-engine.js) and held to the same rig rules (src/lib/spatial-rig.js). Only its bounds differ: the shipped grammar keeps every coordinate and size within 10 world units and a rig to eight joints and four actions, limits set for objects standing on a diagram's cells; an object of a scene (a freeway, a billboard, a person who talks, with a mouth and a talk) is another kind and borrows no limit (AGENTS.md rule 13). Promoting the layer moves that bound out of the grammar into the diagram objects' own contract. Draft: a design never ships.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "types"],
+  "properties": {
+    "$schema": { "const": "../../contracts/objects.draft.schema.json" },
+    "types": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/type" }
+    }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$" },
+    "unit": { "type": "number", "minimum": 0, "maximum": 1, "description": "A share from 0 to 1." },
+    "vec3": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -1000, "maximum": 1000 }, "description": "An x, y and z in the object's own units (meters), y up, the front facing +z." },
+    "dim3": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "description": "An extent along x, y and z in the object's own units, more than zero." },
+    "type": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "meaning", "labelHeight", "parts", "rig"],
+      "properties": {
+        "family": { "$ref": "objects#/$defs/bundled:generated.learning-object-families", "description": "Its Learning Studio family, when it has one. Absent: none." },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40, "description": "What it is called." },
+        "meaning": { "type": "string", "minLength": 10, "maxLength": 200, "description": "One line, in plain words, that says what it is." },
+        "labelHeight": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000, "description": "How far above its foot its label hangs, in its own units: a little above its top." },
+        "parts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/part" }, "description": "The shapes that stay, in the order they are drawn." },
+        "rig": { "$ref": "#/$defs/rig" },
+        "faces": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/face" }, "description": "Flat surfaces a scene can bind text or artwork to. Absent: none." },
+        "surface": { "const": true, "description": "Others stand and move on it (a road, a floor, a dock): a thing over it does not count as standing in it. Absent: a thing that stands." },
+        "ways": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/way" }, "description": "Lines along it that other things move on (a road's lanes, a conveyor's belt): a scene moves a thing along one by naming the thing and the way (a move's along), never by its coordinates. Absent: none." }
+      },
+      "description": "One object type: what it is, its shapes, how it moves, where it can be printed on, and the ways along it things move on."
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mesh", "at", "size", "color"],
+      "properties": {
+        "mesh": { "enum": ["box", "cylinder", "hex", "ring", "sphere", "cone", "wedge"], "description": "The shape, as the shipped grammar's: a unit box, cylinder, hexagonal prism, ring, sphere, cone or wedge." },
+        "at": { "$ref": "#/$defs/vec3", "description": "Where the shape's center stands from the middle of the object's foot." },
+        "size": { "$ref": "#/$defs/dim3", "description": "A box's and a wedge's full width, height and depth; a cylinder's, hex's, ring's and cone's radius (x and z) and height (y); a sphere's radii." },
+        "color": { "$ref": "objects#/$defs/partColor" },
+        "rotate": { "$ref": "#/$defs/vec3", "description": "Turns about x, y and z in radians, applied in that order. Absent: none." },
+        "glow": { "$ref": "#/$defs/unit", "description": "How much it shines past its lighting. Absent: none." },
+        "taper": { "$ref": "#/$defs/unit", "description": "A cone only: its top radius as a part of its base radius. Absent: 0." },
+        "apex": { "$ref": "#/$defs/unit", "description": "A wedge only: where its apex stands across its base. Absent: 0.5." },
+        "repeat": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "step"],
+          "properties": {
+            "count": { "type": "integer", "minimum": 2, "maximum": 64, "description": "How many copies stand in all, the part itself included." },
+            "step": { "$ref": "#/$defs/vec3", "description": "How far each copy stands from the one before it." }
+          },
+          "description": "One part drawn count times, each copy one step further on. Absent: drawn once."
+        }
+      },
+      "allOf": [
+        { "if": { "required": ["taper"] }, "then": { "properties": { "mesh": { "const": "cone" } } } },
+        { "if": { "required": ["apex"] }, "then": { "properties": { "mesh": { "const": "wedge" } } } }
+      ]
+    },
+    "rig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["joints", "actions"],
+      "properties": {
+        "joints": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/joint" }, "description": "Its joints, each after its parent; a joint carries its parts and every joint below it." },
+        "actions": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/name" },
+          "additionalProperties": { "$ref": "#/$defs/action" },
+          "description": "The motions it declares by name; every type declares the one a pick plays (data/layer.json pick)."
+        }
+      },
+      "description": "How it moves. Every object moves (the owner, 2026-11-20: “every mechanic and diagram component is to have a movement defined. No limitations are to be imposed on this.”)."
+    },
+    "joint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "type", "axis", "at", "min", "max", "home", "parts"],
+      "properties": {
+        "id": { "$ref": "#/$defs/name" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "parent": { "$ref": "#/$defs/name", "description": "The joint it rides on. Absent: the foot." },
+        "type": { "enum": ["revolute", "prismatic"], "description": "revolute turns about its axis, in degrees; prismatic slides along it, in the object's own units." },
+        "axis": { "enum": ["x", "y", "z", "-x", "-y", "-z"] },
+        "at": { "$ref": "#/$defs/vec3", "description": "The pivot, at home." },
+        "min": { "type": "number", "minimum": -1000, "maximum": 1000 },
+        "max": { "type": "number", "minimum": -1000, "maximum": 1000 },
+        "home": { "type": "number", "minimum": -1000, "maximum": 1000 },
+        "parts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/part" }, "description": "The parts it carries, declared where they stand at home." }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "seconds", "keys"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 40, "description": "What it is, in a few words." },
+        "seconds": { "type": "number", "minimum": 0.1, "maximum": 600 },
+        "keys": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["at", "joints"],
+            "properties": {
+              "at": { "$ref": "#/$defs/unit" },
+              "joints": { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "type": "number", "minimum": -1000, "maximum": 1000 } }
+            }
+          },
+          "description": "From at 0 to at 1, in order."
+        }
+      }
+    },
+    "way": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "points"],
+      "properties": {
+        "id": { "$ref": "#/$defs/name" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40, "description": "What it is, in a word or two (east lane)." },
+        "points": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/vec3" }, "description": "Its line, first point to last, in the object's own units from the middle of its foot: a thing moving along it goes that way." }
+      },
+      "description": "A line along the object that another thing moves on."
+    },
+    "face": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "oneOf": [
+        { "required": ["at", "size"], "not": { "required": ["corners"] } },
+        { "required": ["corners"], "not": { "anyOf": [{ "required": ["at"] }, { "required": ["size"] }, { "required": ["rotate"] }] } }
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/name" },
+        "at": { "$ref": "#/$defs/vec3", "description": "The face's middle, from the middle of the foot: a little in front of the surface it is printed on." },
+        "size": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "description": "Its width and height." },
+        "rotate": { "$ref": "#/$defs/vec3", "description": "Turns about x, y and z in radians, applied in that order, from a face facing +z. Absent: facing +z." },
+        "corners": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "$ref": "#/$defs/vec3" }, "description": "Four points in the object's units at home, in image order: top left, top right, bottom right, bottom left. They enclose a convex plane. Use in place of at, size and rotate to register artwork or print to a surface with perspective already drawn in another image." },
+        "joint": { "$ref": "#/$defs/name", "description": "The rig joint carrying the face. Its geometry describes the face when the joint is home. Omit to attach to the foot." }
+      },
+      "description": "A flat face on the object a scene can print on, described by a centered rectangle or by its four corners."
+    }
+  }
+}

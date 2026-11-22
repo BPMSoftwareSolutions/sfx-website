@@ -37,7 +37,7 @@ await import(pathToFileURL(path.join(ROOT, 'designs/scene-layer/scripts/timeline
 const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
 
 /** The contracts the layer holds its data to, as their files stand, compiled again whenever one changes. */
-const DRAFTS = ['infographic', 'type', 'look', 'effects', 'layer', 'hooks', 'recipe', 'artwork'];
+const DRAFTS = ['infographic', 'type', 'look', 'effects', 'layer', 'hooks', 'recipe', 'artwork', 'sheet'];
 const FILES = [...DRAFTS.map((n) => path.join(DESIGN, 'contracts', `${n}.draft.schema.json`)), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json'), path.join(ROOT, 'designs/scene-layer/contracts/artwork.draft.schema.json')];
 /** @type {{ stamp: string, SCHEMAS: Record<string, any>, validators: Record<string, import('ajv').ValidateFunction>, ajv: any }} */
 let compiled = { stamp: '', SCHEMAS: {}, validators: {}, ajv: null };
@@ -116,20 +116,40 @@ export function loadLayer() {
     else if (r.id !== id) found.push(`data/recipes/${id}.json: its id is ${r.id}, not its file's name`);
   }
   const infographics = folder(path.join(DESIGN, 'data/infographics'));
+  // The sheets, each held to its contract when it is checked (scripts/sheet.mjs sheetProblems), as an infographic is.
+  const sheets = layer.sheet ? folder(path.join(ROOT, layer.sheet.folder)) : {};
   const diagrams = new Set(fs.readdirSync(path.join(ROOT, layer.diagrams)).filter((n) => n.endsWith('.json')).map((n) => path.basename(n, '.json')));
-  return { layer, words, types, looks, effects: effects.effects ?? {}, hooks, artwork, recipes, infographics, diagrams, found };
+  return { layer, words, types, looks, effects: effects.effects ?? {}, hooks, artwork, recipes, infographics, sheets, diagrams, found };
 }
 /** @typedef {ReturnType<typeof loadLayer>} Layer */
 
-/** A look resolved: its tokens layered (the look it is over, then each entry), its paints over that look's, its face's metrics. @param {Layer} L @param {string} id */
-export function lookOf(L, id, seen = /** @type {string[]} */ ([])) {
+/** A look's own token entries, each read where it lives or set in place. @param {any} entry */
+const entryTokens = (entry) => (entry.from ? withoutSchema(json(path.join(ROOT, entry.from))) : entry.set);
+
+/** The theme a page is drawn in: the one asked for, when the layer has it, else the layer's default. @param {Layer} L @param {string | null | undefined} asked */
+export const themeOf = (L, asked) => (L.layer.themes.list.some((/** @type {any} */ x) => x.id === asked) ? /** @type {string} */ (asked) : L.layer.themes.default);
+
+/**
+ * A look resolved: its tokens layered (the look it is over, then each entry), its paints over that look's, its face's metrics. Drawn in a theme other
+ * than the one it is drawn for (data/layer.json themes), that theme's look's own tokens (its colors, not what it is over) are laid over its tokens,
+ * and that look's dim taken, so a dark look draws on a light page and a light one on a dark page.
+ * @param {Layer} L @param {string} id @param {string} [theme]
+ */
+export function lookOf(L, id, theme, seen = /** @type {string[]} */ ([])) {
   const raw = L.looks[id];
   if (!raw) throw new Error(`there is no look ${id}`);
   if (seen.includes(id)) throw new Error(`look ${id} is drawn over itself through ${seen.join(', ')}`);
-  const base = raw.over ? lookOf(L, raw.over, [...seen, id]) : { tokens: {}, paints: {}, font: raw.font, metrics: null, dim: 0.3 };
-  let tokens = base.tokens;
-  for (const entry of raw.tokens) tokens = merge(tokens, entry.from ? withoutSchema(json(path.join(ROOT, entry.from))) : entry.set);
-  return { id, label: raw.label, about: raw.about, tokens, paints: { ...base.paints, ...(raw.paints ?? {}) }, font: raw.font ?? base.font, metrics: json(path.join(ROOT, raw.metrics)), dim: raw.dim ?? base.dim };
+  const base = raw.over ? lookOf(L, raw.over, undefined, [...seen, id]) : { tokens: {}, paints: {}, font: raw.font, metrics: null, dim: 0.3 };
+  let tokens = base.tokens, dim = raw.dim ?? base.dim;
+  for (const entry of raw.tokens) tokens = merge(tokens, entryTokens(entry));
+  const drawnFor = raw.theme ?? 'dark', T = theme && theme !== drawnFor ? L.layer.themes.list.find((/** @type {any} */ x) => x.id === theme) : null;
+  if (T) {
+    const lay = L.looks[T.lay];
+    if (!lay) throw new Error(`the ${theme} theme lays the look ${T.lay}, which there is not`);
+    for (const entry of lay.tokens) tokens = merge(tokens, entryTokens(entry));
+    dim = lay.dim ?? dim;
+  }
+  return { id, label: raw.label, about: raw.about, tokens, paints: { ...base.paints, ...(raw.paints ?? {}) }, font: raw.font ?? base.font, metrics: json(path.join(ROOT, raw.metrics)), dim, theme: theme ?? drawnFor };
 }
 
 /** A Learning Studio diagram, read where it lives. @param {Layer} L @param {string} id */
@@ -171,10 +191,10 @@ function routeBetween(a, b, via, inset) {
  * laid out by the app's layoutDiagram in its look) with its own things, links and flows declared over that; with what the renderer and the clock need
  * besides (its look, the types, effects, layers and glyph settings, its artwork's URLs, the dot pool's size), and the document as its contract has it
  * (doc), for the resolver. Throws when its look, its structure or a token its layout reads is missing.
- * @param {Layer} L @param {string} id @param {{ trace?: string }} [options]
+ * @param {Layer} L @param {string} id @param {{ trace?: string, theme?: string }} [options]
  */
 export function expand(L, id, options = {}) {
-  const ig = L.infographics[id], look = lookOf(L, ig.look), Tk = look.tokens;
+  const ig = L.infographics[id], look = lookOf(L, ig.look, options.theme), Tk = look.tokens;
   const S = { ...L.layer.structure, ...(ig.structure?.types ?? {}) };
   /** @type {any[]} */ let things = [];
   /** @type {any[]} */ let links = [];
@@ -251,15 +271,8 @@ export function expand(L, id, options = {}) {
   const drawn = new Set([...(opening?.steps.some((/** @type {any} */ s) => s.of === 'links' && s.channel === 'draw') ? links.map((l) => l.id) : []),
     ...(ig.tracks ?? []).filter((/** @type {any} */ x) => x.tween !== undefined && x.channel === 'draw').map((/** @type {any} */ x) => x.tween)]);
   for (const l of links) if (drawn.has(l.id)) l.drawn = true;
-  const linkType = (/** @type {any} */ l) => L.types[l.object];
-  const radius = (/** @type {any} */ l) => {
-    const route = linkType(l).parts.find((/** @type {any} */ p) => p.route);
-    return route ? dimOf(route.route.r, { w: 0, h: 0, tokens: Tk, vars: {} }) : 0;
-  };
-  const reach = Math.max(1, ...links.flatMap((l) => linkType(l).parts.flatMap((/** @type {any} */ p) => [p.width, p.head?.width].filter((v) => v !== undefined)
-    .map((v) => dimOf(v, { w: 0, h: 0, tokens: Tk, vars: { means: l.means ?? linkType(l).defaults?.means } })))));
+  const kit = kitOf(L, look, things, links);
   const pool = Math.max(1, ...flows.flatMap((f) => f.steps.map((/** @type {string[]} */ s) => s.length)), ...(ig.tracks ?? []).filter((/** @type {any} */ x) => x.flow).map((/** @type {any} */ x) => x.flow.length));
-  const art = new Set([...things.flatMap((t) => Object.values(t.artwork ?? {}).map((/** @type {any} */ a) => a.asset)), ...Object.values(look.paints).filter((/** @type {any} */ p) => p.pattern).map((/** @type {any} */ p) => p.pattern.asset)]);
   const trace = options.trace && flows.some((f) => f.id === options.trace) ? options.trace : flows[0]?.id ?? null;
   // The document as the contract has it: the structure written out, so the one resolver checks every name it uses.
   const doc = {
@@ -271,12 +284,28 @@ export function expand(L, id, options = {}) {
   };
   return {
     id, ig, doc, spec, look, title, description, tag, W, H, things, links, flows, trace, opening, pool, notes, labels,
-    types: L.types, effects: L.effects, layers: L.layer.layers, glyphs: L.layer.glyphs, dot: S.dot, radius, drawWidth: reach * 2 + 8,
-    artwork: Object.fromEntries([...art].filter((a) => L.artwork[a]).map((a) => [a, `${ARTWORK_PATH}${L.artwork[a].sha256}.png`])),
+    types: L.types, effects: L.effects, layers: L.layer.layers, glyphs: L.layer.glyphs, dot: S.dot, radius: kit.radius, drawWidth: kit.drawWidth, artwork: kit.artwork,
     paths: ig.paths ?? [], tracks: ig.tracks ?? [], chapters: ig.chapters ?? [], series: ig.series ?? [], direction: ig.direction, pacing: ig.pacing, time: ig.time ?? {},
   };
 }
 /** @typedef {ReturnType<typeof expand>} Expanded */
+
+/**
+ * What the renderer needs besides the parts, in a look: how round each link's route is, how far the widest link reaches (the masks that draw links
+ * in), and the URL of every artwork asset the things and the look's paints bind. An infographic and a sheet are given it alike.
+ * @param {Layer} L @param {any} look @param {any[]} things @param {any[]} links
+ */
+export function kitOf(L, look, things, links) {
+  const Tk = look.tokens, linkType = (/** @type {any} */ l) => L.types[l.object];
+  const radius = (/** @type {any} */ l) => {
+    const route = linkType(l).parts.find((/** @type {any} */ p) => p.route);
+    return route ? dimOf(route.route.r, { w: 0, h: 0, tokens: Tk, vars: {} }) : 0;
+  };
+  const reach = Math.max(1, ...links.flatMap((l) => linkType(l).parts.flatMap((/** @type {any} */ p) => [p.width, p.head?.width].filter((v) => v !== undefined)
+    .map((v) => dimOf(v, { w: 0, h: 0, tokens: Tk, vars: { means: l.means ?? linkType(l).defaults?.means } })))));
+  const art = new Set([...things.flatMap((t) => Object.values(t.artwork ?? {}).map((/** @type {any} */ a) => a.asset)), ...Object.values(look.paints).filter((/** @type {any} */ p) => p.pattern).map((/** @type {any} */ p) => p.pattern.asset)]);
+  return { radius, drawWidth: reach * 2 + 8, artwork: Object.fromEntries([...art].filter((a) => L.artwork[a]).map((a) => [a, `${ARTWORK_PATH}${L.artwork[a].sha256}.png`])) };
+}
 
 /** A step in words, from the Learning Studio's own words for a step and a meaning. @param {Layer} L @param {Expanded} X @param {any[]} ls */
 export function stepWords(L, X, ls) {
@@ -338,9 +367,12 @@ export function timeOf(L, X) {
   }
   const opened = t;
   /** @type {any[]} */ const options = [];
+  // One trace at a time (an infographic: its flows are options of the trace choice, one after another) or every trace at once (a sheet, together:
+  // each flow starts as the opening ends, no choice skips any, and the time lasts as long as the longest).
+  const together = Boolean(/** @type {any} */ (X).together);
   for (const f of X.flows) {
-    const from = t;
-    let s = t + lead;
+    const from = together ? opened : t;
+    let s = from + lead;
     /** @type {{ ls: any[], start: number, end: number }[]} */
     const windows = [];
     f.steps.forEach((/** @type {string[]} */ step, /** @type {number} */ k) => {
@@ -348,8 +380,11 @@ export function timeOf(L, X) {
       const seconds = Math.max(minStep, ...ls.map((l) => routeLength(l.route, X.radius(l)) / speed));
       const words = stepWords(L, X, ls);
       tracks.push({ flow: step, start: s, seconds });
-      tracks.push({ say: words, by: '', start: s, seconds: seconds + dwell });
-      chapters.push({ id: `${f.id}--${k + 1}`, title: words, start: s });
+      // Its words said in the one caption, or, where the flow says them on a face (a sheet's panel), printed there as a caption.
+      if (f.said) tracks.push({ print: f.said.thing, face: f.said.face, start: s, show: words, said: true });
+      else tracks.push({ say: words, by: '', start: s, seconds: seconds + dwell });
+      // Chapters step one trace at a time; traces playing together have none (their steps overlap).
+      if (!together) chapters.push({ id: `${f.id}--${k + 1}`, title: words, start: s });
       windows.push({ ls, start: s, end: s + seconds });
       s += seconds + dwell;
     });
@@ -360,7 +395,7 @@ export function timeOf(L, X) {
       for (const l of w.ls) { const lid = X.labels.get(l.id); if (lid) tracks.push({ act: lid, action: F.lights.action, start: Math.max(w.start, (w.start + w.end) / 2 - labelBefore), repeat: 'once' }); }
     }
     options.push({ id: f.id, label: f.label, from, to: end });
-    t = end;
+    t = together ? Math.max(t, end) : end;
   }
   if (!X.flows.length) t = Math.max(t, ...X.tracks.map((x) => x.start + (x.seconds ?? 0)), 1);
   // The infographic's own tracks, as the clock has them: a tween is a fade of that channel; a trace's counted from the trace's start.
@@ -377,7 +412,7 @@ export function timeOf(L, X) {
     links: X.links.map((l) => ({ id: l.id, from: l.from, to: l.to })),
     paths: X.paths.map((/** @type {any} */ p) => ({ id: p.id, points: p.points.map((/** @type {number[]} */ q) => [q[0], 0, q[1]]) })),
     tracks, chapters,
-    choices: X.flows.length ? [{ id: F.choice, ask: L.words.trace, stop: false, chosen: X.trace, options }] : [],
+    choices: X.flows.length && !together ? [{ id: F.choice, ask: L.words.trace, stop: false, chosen: X.trace, options }] : [],
     series: X.series,
     time: { seconds: t, loop: X.time.loop ?? true, autoplay: X.time.autoplay ?? true },
     ...(X.direction ? { direction: X.direction } : {}), ...(X.pacing ? { pacing: X.pacing } : {}),
@@ -479,7 +514,22 @@ export function problems(L, id) {
   const refs = references(SCHEMAS.infographic, X.doc, given, L.types);
   out.push(...refs.map((p) => `${file} ${p}`));
   if (refs.length) return done(refs.checked);
-  let checked = refs.checked;
+  const standing = standingProblems(L, file, X);
+  out.push(...standing);
+  return done(refs.checked + standing.checked);
+}
+
+/**
+ * What a laid-out infographic, or a sheet laid out as one, breaks as it stands: each thing's and link's type the kind it is, each var a key of its
+ * look's token, each type's rig rules and glyphs; every token, paint and effect it draws with (it is drawn once, here, as its page draws it); its time
+ * on every path, every moment a number; a Learning Studio diagram's own gates; every thing inside the canvas. [] when it holds.
+ * @param {Layer} L @param {string} file @param {any} X @returns {string[] & { checked: number }}
+ */
+export function standingProblems(L, file, X) {
+  /** @type {string[]} */ const out = [];
+  let checked = 0;
+  const done = () => Object.assign(out, { checked });
+  const glyphs = tokenAt(X.look.tokens, L.layer.glyphs.catalog);
   // Each thing's and link's type is the kind it is; each var a key of its look's token; each part a type uses names a layer, effect and glyph there is.
   const used = new Set([...X.things.map((t) => t.object), ...X.links.map((l) => l.object), X.dot]);
   for (const t of X.things) {
@@ -515,13 +565,18 @@ export function problems(L, id) {
       if (name && !Object.hasOwn(glyphs, name)) out.push(`${file} type ${tid}: its glyph ${name} is none of the look's`);
     }
   }
-  if (out.length > L.found.length) return done(checked);
+  if (out.length) return done();
   // Every token, paint and effect it draws with resolves in its look: it is drawn once, here, as the page will draw it.
-  try { drawSvg(X, { prefix: 'check' }); } catch (e) { return Object.assign([...out, `${file}: it cannot be drawn in the ${X.look.id} look: ${/** @type {Error} */ (e).message}`], { checked }); }
+  /** @type {string} */
+  let drawing;
+  try { drawing = drawSvg(X, { prefix: 'check' }); } catch (e) { out.push(`${file}: it cannot be drawn in the ${X.look.id} look: ${/** @type {Error} */ (e).message}`); return done(); }
+  // Every number it draws is one: a size its look's metrics cannot measure would otherwise draw nowhere, silently.
+  const lost = /\s([a-z-]+)="[^"]*\b(NaN|Infinity)\b/.exec(drawing);
+  if (lost) out.push(`${file}: it draws ${lost[1]} as ${lost[2]} in the ${X.look.id} look (a size, weight or token its look's metrics cannot measure)`);
   // Its time, on every trace: every track and chapter within it, every tween within its channel's range, every moment of every path a number.
   /** @type {any} */
   let time;
-  try { time = timeOf(L, X); } catch (e) { return Object.assign([...out, `${file}: its time cannot be laid out: ${/** @type {Error} */ (e).message}`], { checked }); }
+  try { time = timeOf(L, X); } catch (e) { out.push(`${file}: its time cannot be laid out: ${/** @type {Error} */ (e).message}`); return done(); }
   const S = time.scene;
   for (const [i, x] of (X.tracks ?? []).entries()) {
     if (!x.trace && X.flows.length && x.start + (x.seconds ?? 0) > time.opened + 1e-9) out.push(`${file} /tracks/${i}: with no trace it plays before the traces, in the opening (${time.opened} seconds)`);
@@ -551,8 +606,10 @@ export function problems(L, id) {
     const [x, y, w, h] = t.box;
     if (x < -1e-6 || y < -1e-6 || x + w > X.W + 1e-6 || y + h > X.H + 1e-6) out.push(`${file} thing ${t.id}: it stands outside the canvas`);
   }
-  return done(checked);
+  return done();
 }
 
 /** The words a thing shows on a face, for the text version and the Spatial view's labels. */
 export { wordsOn };
+/** What a contract's validator found, one line each (a sheet's checks say it as an infographic's do). */
+export { said as findings };

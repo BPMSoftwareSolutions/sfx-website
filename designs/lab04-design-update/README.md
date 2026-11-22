@@ -1,63 +1,61 @@
-# Lab 04 — OpenArt visual update
+# Lab 04 — complete OpenArt scenes
 
-Design-source update for `BPMSoftwareSolutions/sfx-website`, prepared against commit `af745596455746271b8329f3a3bb9b93d7184922`. This package includes the earlier customer/SRE scene transformation and the new OpenArt artwork.
+This update replaces the mixed photographic-wall / modeled-foreground treatment with complete photographic interiors for the customer and support scenes in `designs/scene-layer/`. It is the next design revision for `BPMSoftwareSolutions/sfx-website`, before integration into the live Learning Studio.
 
-## What is included
+## What changed
 
-- **Customer scene:** a warm retail shop at closing time, with the new OpenArt street view behind the timber window and hanging sign. Avery waits, sees a separate lookup succeed, leaves the portal, and calls support.
-- **Support scene:** a cool operations room with the new OpenArt server aisle inside a steel observation wall. Devon and Imani still type, read scrolling telemetry, compare evidence and verify the eventual customer result.
-- **Original-resolution PNGs:** `shop-dusk-street` is 2752 × 1536; `ops-server-aisle` is 3168 × 1344. Both were generated in OpenArt using Nano Banana 2. The generation prompts and export details are in the source README.
-- **Shared scene data:** two artwork catalog entries, face bindings, reusable object definitions and the opening camera framing. There is no new scene-specific JavaScript or HTML.
+- **Customer:** a warm, furnished shop with Avery, Jules, and their laptops in the same OpenArt image. The displays show the exact lookup states. Avery’s support call changes her pose through a timed dissolve.
+- **Support:** a cool operations room with Ren, Devon, Imani, furniture, equipment, and lighting in one consistent image. Small hand-pose regions animate while authored telemetry scrolls on both laptop displays. Camera shots move closer to the evidence.
+- **End-to-end verification:** the investigation returns to Avery’s shop to show the result in her browser before Ren closes the case.
+- **Shared foundation:** perspective image and text faces, timed artwork frames, normalized crops, face-only rendering, and optional flow-marker suppression are declared in the shared contracts and implemented once in the runtime. Both lab scenes remain JSON data, with reusable object definitions.
+- **Retained interaction:** choices, narration text, simulated timings, readouts, inspection cards, and semantic links remain. Device labels provide keyboard access.
 
-The `source/` folder contains all ten final changed or added source files, including the two PNGs. The patches below preserve surrounding source and refuse conflicts. The common artwork patch carries both binary images once; choose exactly one source patch.
+The four new images were generated in OpenArt with Nano Banana 2 and retained as 1376 × 768 PNGs. Their combined size is 5,812,445 bytes. The earlier two wall images remain available in the catalog but are not used by these revised scenes.
 
-## Apply to your checkout
+This is photographic **2.5D**, using still images, small pose sequences, dissolves, camera framing, and changing screen overlays. It is not full-motion character video or a reconstructed 3D room. Generated imagery supplies the setting; exact evidence remains authored data.
 
-Extract the archive, then work from your `sfx-website` repository root. Substitute the actual extracted folder path in the commands below.
+## Apply over the previous OpenArt package
 
-### If you already applied the earlier Lab 04 package
-
-```powershell
-git apply --check "C:\path\to\lab04-design-update\lab04-openart-only.patch" "C:\path\to\lab04-design-update\lab04-artwork.patch"
-git apply "C:\path\to\lab04-design-update\lab04-openart-only.patch" "C:\path\to\lab04-design-update\lab04-artwork.patch"
-```
-
-### If you have not applied the earlier Lab 04 package
+Use this route for the version shown in the feedback screenshots. Extract the archive, then run these commands from your `sfx-website` repository root, substituting the extracted folder’s actual path:
 
 ```powershell
-git apply --check "C:\path\to\lab04-design-update\lab04-complete-source.patch" "C:\path\to\lab04-design-update\lab04-artwork.patch"
-git apply "C:\path\to\lab04-design-update\lab04-complete-source.patch" "C:\path\to\lab04-design-update\lab04-artwork.patch"
-```
-
-Both routes were checked and applied against their corresponding baselines in isolated copies. The resulting ten files matched the delivered `source/` files byte for byte. Resolve any conflict reported in a changed checkout instead of overwriting unrelated work.
-
-## Open the design
-
-```powershell
+git apply --check "C:\path\to\lab04-design-update\lab04-immersive-update.patch"
+git apply "C:\path\to\lab04-design-update\lab04-immersive-update.patch"
 node --watch designs/scene-layer/scripts/serve.mjs
 ```
 
-Open:
+The incremental patch includes the four new binary images. It was applied to the exact source from the previous `lab04-design-update.zip`; all 24 delivered source files matched afterward. If `--check` reports a conflict, reconcile that local change before applying the update.
+
+Open this fixture-data design preview:
 
 http://127.0.0.1:4180/designs/scene-layer/collections/jvm-slo-incident-diagnosis
 
-If this design server is already running, reload the collection and scene pages after applying the patches. Stop a server you started with Ctrl+C.
+Reload the collection and scene pages if your design server was already running. Ctrl+C stops the server.
 
-The collection uses simulated incident data. It is a design preview, not a production incident or live estate run. The learner decisions and request timings are retained. Generated artwork establishes the environment; the authored screen text and evidence remain controlled by scene data.
+## Apply to the original source
 
-## Verification
+For a checkout without either earlier Lab 04 package, the cumulative text patch targets commit `af745596455746271b8329f3a3bb9b93d7184922`. Copy the six retained artwork files after the text patch applies:
 
-- Customer scene: 144 references resolved; no contract, timeline, rig or spatial findings.
-- Support scene: 447 references resolved; no contract, timeline, rig or spatial findings.
-- Shared catalog: no findings.
-- Both PNGs: served by the actual design server with HTTP 200, `image/png`, and matching SHA-256 digests.
-- Both scene pages: HTTP 200 with their intended retained artwork URL in the generated page.
-- Both patch routes: applied cleanly and reproduced all ten delivered files.
+```powershell
+git apply --check "C:\path\to\lab04-design-update\lab04-complete-source.patch"
+git apply "C:\path\to\lab04-design-update\lab04-complete-source.patch"
+Copy-Item "C:\path\to\lab04-design-update\source\designs\scene-layer\data\artwork\*.png" "designs\scene-layer\data\artwork\"
+node --watch designs/scene-layer/scripts/serve.mjs
+```
 
-The selected artwork was visually inspected in OpenArt. The composed 3D scenes have not been visually verified in this workspace: the connected local preview serves the owner's separate checkout, and the container browser cannot create its required sockets. The source and asset checks above passed; no visual approval of the composed scenes is claimed.
+This route was also applied in an isolated copy and reproduced all 24 delivered source files. `source/` is the complete set of changed or added files, not a standalone website checkout. `source-manifest.json` records each file’s size and SHA-256 digest.
 
-The two original PNGs total 16,336,894 bytes. Each is requested only by the scene using it and retained once in the catalog. These full-resolution design assets can receive lighter delivery exports when the design is integrated into the product.
+## What was verified
 
-Speech clips remain generated by the existing local voice workflow. This package contains source and artwork, not newly synthesized narration.
+- All five available scenes passed their direct contract, reference, timeline, rig, and spatial checks. The customer scene resolved 118 references; support resolved 465.
+- Both customer choices and all three investigation branches were evaluated against their authored evidence.
+- The actual design server returned HTTP 200 for the collection, both scene pages, and all four newly used PNGs. Served image digests matched the retained originals.
+- The shared JavaScript passed syntax checks.
+- The actual Canvas renderer composed the generated page data through the shared spatial engine and timeline. Playback frames were inspected for the customer wait, call, SRE investigation, customer result, and case closure.
+- Both patch routes applied cleanly and reproduced the source files byte for byte.
 
-The prepared update has not been applied to the owner's separate checkout, pushed, merged, deployed or integrated into the live Learning Studio.
+`previews/` contains four of those composed Canvas frames. These are runtime output, not separately assembled mockups. The software capture omits the surrounding HTML controls, captions, labels, and readout panel. It reports those states separately during rendering.
+
+The complete `check.mjs` command could not run in this partial source snapshot because its markup helper imports the unavailable `src/content/site.js`. A browser WebGL/interaction walk and audio playback were not verified here; the executor could not launch its browser. The targeted data, server, renderer, and patch checks above did run. Speech clips use the existing voice-generation workflow; this package does not include newly synthesized narration.
+
+The update has been prepared in the design source and packaged for your local review. It has not been applied to your separate checkout, pushed, deployed, or integrated into the live Learning Studio.

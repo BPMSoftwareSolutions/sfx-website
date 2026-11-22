@@ -274,12 +274,13 @@ class Scene extends GL {
 		const cache = new Map();
 		return ids.flatMap((id) => { const m = this.worldOf(id, state, cache); return cornersOf(this.boxes.get(this.things.get(id).object)).map((c) => xform(m, c)); });
 	}
-	/* A type's parts compiled for a tint: the shape, the matrix and the color of each, the fixed ones and each joint's. */
-	kitOf(id, tintRef) {
-		const key = id + '|' + JSON.stringify(tintRef || null);
+	/* A type's parts compiled for a tint and a dim: the shape, the matrix and the color of each, the fixed ones and each joint's; a dimmed thing's colors
+	 * and glow drawn at its share (a part its trace does not reach, as its figure dims it). */
+	kitOf(id, tintRef, dim) {
+		const key = id + '|' + JSON.stringify(tintRef || null) + '|' + (dim ?? 1);
 		if (!this.kits.has(key)) {
-			const type = TY[id], tint = colorOf(tintRef || SP.tints[0], P[SP.tints[0]]);
-			const compile = (list) => expand(list).map((p) => ({ mesh: this.mesh(p.mesh, meshParameter(p)), m: model(p.at, p.size, p.rotate), color: colorOf(p.color, tint), glow: p.glow || 0 }));
+			const type = TY[id], tint = colorOf(tintRef || SP.tints[0], P[SP.tints[0]]), k = dim ?? 1;
+			const compile = (list) => expand(list).map((p) => ({ mesh: this.mesh(p.mesh, meshParameter(p)), m: model(p.at, p.size, p.rotate), color: colorOf(p.color, tint).map((c) => c * k), glow: (p.glow || 0) * k }));
 			this.kits.set(key, { tint, parts: compile(type.parts), joints: new Map(type.rig.joints.map((j) => [j.id, compile(j.parts)])) });
 		}
 		return this.kits.get(key);
@@ -340,7 +341,7 @@ class Scene extends GL {
 			this.behind = under;
 			for (const t of SC.things) {
 				if (!!t.ground !== under) continue;
-				const type = TY[t.object], m = this.worldOf(t.id, st, cache), kit = this.kitOf(t.object, t.tint), values = this.poseOf(t);
+				const type = TY[t.object], m = this.worldOf(t.id, st, cache), kit = this.kitOf(t.object, t.tint, t.dim), values = this.poseOf(t);
 				for (const p of kit.parts) this.draw(p.mesh, mul(m, p.m), p.color, p.glow);
 				for (const j of type.rig.joints) {
 					const jm = mul(m, this.chainOf(type.rig, values, j.id));
@@ -357,7 +358,9 @@ class Scene extends GL {
 						const tiles = art.repeat && [Math.hypot(plane[0], plane[1], plane[2]) / art.repeat[0], Math.hypot(plane[4], plane[5], plane[6]) / art.repeat[1]];
 						this.image(url, this.artwork.get(url), plane, opacity, tiles);
 					} else {
-						const printKey = timed ? 'track:' + timed.track : key;
+						// A print marked as speech follows the viewer's Captions setting.
+					if (timed?.said && !captionsOn) continue;
+					const printKey = timed ? 'track:' + timed.track : key;
 						if (!this.prints.has(printKey)) this.prints.set(printKey, printed(print, f, kit.tint, this.font));
 						this.image(printKey, this.prints.get(printKey), plane);
 					}
@@ -703,7 +706,7 @@ if (previousBtn) previousBtn.addEventListener('click', () => { const back = scen
 const voiceBtn = $('[data-sl-time="voice"]'), captionsBtn = $('[data-sl-time="captions"]');
 const showVoice = () => { if (voiceBtn) setLabel(voiceBtn, voiceOn); if (captionsBtn) setLabel(captionsBtn, captionsOn); };
 if (voiceBtn) voiceBtn.addEventListener('click', () => { voiceOn = !voiceOn; keep('voice', voiceOn); showVoice(); speak(); });
-if (captionsBtn) captionsBtn.addEventListener('click', () => { captionsOn = !captionsOn; keep('captions', captionsOn); showVoice(); show(); });
+if (captionsBtn) captionsBtn.addEventListener('click', () => { captionsOn = !captionsOn; keep('captions', captionsOn); showVoice(); show(); scene.request(); });
 const effectsBtn = $('[data-sl-time="effects"]');
 if (effectsBtn) {
 	setLabel(effectsBtn, effectsOn);
@@ -737,7 +740,7 @@ if (reduced.addEventListener) reduced.addEventListener('change', () => { if (cal
  * when it ends (sl-end, above). */
 figure.addEventListener('sl-show', (e) => {
 	const d = /** @type {any} */ (e).detail || {};
-	if (typeof d.captions === 'boolean') { captionsOn = d.captions; showVoice(); show(); }
+	if (typeof d.captions === 'boolean') { captionsOn = d.captions; showVoice(); show(); scene.request(); }
 	for (const [c, o] of Object.entries(d.choose || {})) if (TIME.choices.some((x) => x.id === c && x.options.some((y) => y.id === o))) { scene.choose(c, o); answered.add(c); given[c] = o; }
 	for (const s of scene.path.stops) if (s.at <= (d.at || 0) + 1e-6) answered.add(s.choice.id);
 	if (typeof d.at === 'number') jump(clamp(d.at, 0, scene.path.seconds));

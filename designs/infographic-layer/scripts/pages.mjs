@@ -7,11 +7,12 @@
  * data the page carries. Every word comes from the data (data/layer.json words, read first where the Learning Studio keeps its figure's words; the
  * infographic's own; its structure's); every glyph is the app's, named in the data. A model writes an infographic's JSON; it never writes a page.
  *
- *   import { pageOf, refusedOf, reviewOf, stillOf, todayOf } from './pages.mjs';
+ *   import { pageOf, sheetPageOf, refusedOf, reviewOf, stillOf, sheetStillOf, todayOf } from './pages.mjs';
  *   pageOf(L, id, { trace })   the page of an infographic that holds every check (the caller checks first: scripts/layer.mjs problems)
+ *   sheetPageOf(L, id)         the page of a sheet that holds every check (scripts/sheet.mjs sheetProblems): the same figure, every trace at once
  *   refusedOf(L, id, found)    the page that says why one that breaks its checks is not drawn
- *   reviewOf(L)                the review page: what the design proves, every infographic, and today's render beside this layer's
- *   stillOf(L, id)             its SVG at rest, on its own (an image)
+ *   reviewOf(L)                the review page: what the design proves, every infographic and sheet, and today's render beside this layer's
+ *   stillOf(L, id)             its SVG at rest, on its own (an image); sheetStillOf(L, id), a sheet's
  *   todayOf(L, id)             the app's own renderer's SVG of the diagram it reads, on its own (an image), for the review's parity
  */
 import fs from 'node:fs';
@@ -21,6 +22,7 @@ import { renderDiagram } from '../../../src/lib/learning-diagram.js';
 import { ROOT, BASE, ARTWORK_PATH, expand, timeOf, fill, stepWords, lookOf } from './layer.mjs';
 import { drawSvg, dimOf, tokenAt, wordsOn } from './draw.mjs';
 import { spatialView } from './spatial.mjs';
+import { sheetOf } from './sheet.mjs';
 
 const { icon, iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const esc = (/** @type {unknown} */ s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -28,20 +30,31 @@ const str = (/** @type {unknown} */ v) => String(v);
 export { BASE, ARTWORK_PATH };
 const pageUrl = (/** @type {string} */ id) => `${BASE}infographics/${encodeURIComponent(id)}`;
 const spatialUrl = (/** @type {string} */ id) => `${BASE}infographics/${encodeURIComponent(id)}?view=spatial`;
+const sheetUrl = (/** @type {string} */ id) => `${BASE}sheets/${encodeURIComponent(id)}`;
 
-const head = (/** @type {string} */ title, /** @type {string[]} */ more = []) => `<!doctype html>
+const head = (/** @type {string} */ title, /** @type {string[]} */ more = [], theme = 'dark') => `<!doctype html>
 <!-- built by designs/infographic-layer/scripts/pages.mjs when asked for; a design never ships -->
-<html lang="en">
+<html lang="en" data-theme="${esc(theme)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="${esc(theme)}">
 <title>${esc(title)}</title>
 <link rel="stylesheet" href="/public/css/site.css">
 <link rel="stylesheet" href="/public/css/workbench.css">
 <link rel="stylesheet" href="${BASE}styles/infographic.css">
 ${more.map((href) => `<link rel="stylesheet" href="${href}">\n`).join('')}</head>`;
-const header = (/** @type {any} */ W, /** @type {string} */ title, /** @type {string} */ about, back = true) => `  <header class="ig-head">
-    <p class="ig-badge">${esc(W.design)}</p>
+/**
+ * The theme switch every page carries, where the person works: in the figure's bar beside Flat and Spatial (in sight when the figure is expanded),
+ * or, on the review page, at the top of its header. A link per theme to this page drawn in it (it works with no script; the server remembers the
+ * pick, and the runtime carries the trace, the view and the moment across). @param {any} L @param {string} here @param {string} theme
+ */
+const themes = (L, here, theme) => `    <nav class="ig-views ig-themes" aria-label="${esc(L.words.theme)}">
+${L.layer.themes.list.map((/** @type {any} */ t) => `      <a class="ig-view" href="${here}?theme=${t.id}" data-ig-theme="${t.id}"${t.id === theme ? ' aria-current="page"' : ''}>${esc(t.label)}</a>`).join('\n')}
+    </nav>
+`;
+const header = (/** @type {any} */ W, /** @type {string} */ title, /** @type {string} */ about, back = true, switcher = '') => `  <header class="ig-head">
+${switcher}    <p class="ig-badge">${esc(W.design)}</p>
     <h1>${esc(title)}</h1>
     <p>${esc(about)}</p>
 ${back ? `    <p><a href="${BASE}">${esc(W.back)}</a></p>\n` : ''}  </header>`;
@@ -78,10 +91,27 @@ function pageData(L, X, time) {
   };
 }
 
-/** The page of an infographic that holds every check. @param {import('./layer.mjs').Layer} L @param {string} id @param {{ trace?: string }} [options] */
+/** The page of an infographic that holds every check, in a theme. @param {import('./layer.mjs').Layer} L @param {string} id @param {{ trace?: string, theme?: string }} [options] */
 export function pageOf(L, id, options = {}) {
-  const W = L.words, X = expand(L, id, options), time = timeOf(L, X), data = pageData(L, X, time);
-  const svg = drawSvg(X, { prefix: `ig-${id}` });
+  const X = expand(L, id, options);
+  return figurePage(L, X, timeOf(L, X), { prefix: `ig-${id}`, flat: pageUrl(id), spatial: spatialUrl(id), sheet: false });
+}
+
+/** The page of a sheet that holds every check, in a theme: its panels, every trace at once, in both views. @param {import('./layer.mjs').Layer} L @param {string} id @param {{ theme?: string }} [options] */
+export function sheetPageOf(L, id, options = {}) {
+  const { X, time } = sheetOf(L, id, options);
+  return figurePage(L, /** @type {any} */ (X), time, { prefix: `sheet-${id}`, flat: sheetUrl(id), spatial: `${sheetUrl(id)}?view=spatial`, sheet: true });
+}
+
+/**
+ * The page of an infographic, or of a sheet laid out as one: one figure holding both views, the drawing at rest with its controls, and the text
+ * version. A sheet's panels play every trace at once, so it has no trace to pick and no chapter to step to.
+ * @param {import('./layer.mjs').Layer} L @param {any} X @param {ReturnType<typeof timeOf>} time
+ * @param {{ prefix: string, flat: string, spatial: string, sheet: boolean }} at
+ */
+function figurePage(L, X, time, at) {
+  const W = L.words, data = pageData(L, X, time);
+  const svg = drawSvg(X, { prefix: at.prefix });
   // Its Spatial view: the scene layer's own figure of it, in this figure beside the Flat view, or what the scene layer finds in it.
   const sp = spatialView(L, X, time);
   const spatial = sp.found.length
@@ -99,25 +129,26 @@ export function pageOf(L, id, options = {}) {
       : `${str(icon(c.glyph, 'wb-i-sm'))}${word ? `<span class="ig-word" data-ig-word>${esc(word)}</span>` : ''}`;
     return `<button type="button" class="wb-icon-btn ig-tool" data-ig-time="${c.id}"${states} aria-label="${esc(c.label)}" title="${esc(c.label)}">${glyphs}</button>`;
   };
-  const timeControls = L.layer.controls.time.filter((/** @type {any} */ c) => c.needs !== 'direction' || follows);
-  const traces = X.flows.length > 1 ? `    <nav class="ig-traces" aria-label="${esc(W.trace)}">
+  // A control shows where it has something to work on: Follow where the camera follows, Previous and Next where the time has chapters.
+  const timeControls = L.layer.controls.time.filter((/** @type {any} */ c) => (c.needs === 'direction' ? follows : c.needs === 'chapters' ? time.scene.chapters.length > 0 : true));
+  const traces = X.flows.length > 1 && !at.sheet ? `    <nav class="ig-traces" aria-label="${esc(W.trace)}">
       <span class="ig-traces-word">${esc(W.trace)}</span>
-${X.flows.map((f) => `      <a class="ig-trace" href="${pageUrl(id)}?trace=${encodeURIComponent(f.id)}" data-ig-trace="${esc(f.id)}"${f.id === X.trace ? ' aria-current="true"' : ''}>${esc(f.label)}</a>`).join('\n')}
+${X.flows.map((/** @type {any} */ f) => `      <a class="ig-trace" href="${at.flat}?trace=${encodeURIComponent(f.id)}" data-ig-trace="${esc(f.id)}"${f.id === X.trace ? ' aria-current="true"' : ''}>${esc(f.label)}</a>`).join('\n')}
     </nav>
 ` : '';
-  return `${head(X.title, sp.found.length ? [] : ['/designs/scene-layer/styles/scene.css'])}
+  return `${head(X.title, sp.found.length ? [] : ['/designs/scene-layer/styles/scene.css'], X.look.theme)}
 <body class="ig-page">
 ${str(iconSprite())}
-<main class="ig-main">
+<main class="ig-main${at.sheet ? ' is-sheet' : ''}">
 ${header(W, X.title, X.ig.about)}
-  <figure class="ig-figure" data-ig-figure>
+  <figure class="ig-figure${at.sheet ? ' is-sheet' : ''}" data-ig-figure>
     <figcaption class="ig-cap">
 ${X.tag ? `      <span class="ig-tag">${esc(W.tag)}</span>\n` : ''}      <span class="ig-title">${esc(X.title)}</span>
-${X.flows.length ? `      <span class="ig-meta">${esc(W.animated)}</span>\n` : ''}      <nav class="ig-views" aria-label="${esc(W.views)}">
-        <a class="ig-view" href="${pageUrl(id)}" data-ig-view="flat" aria-current="page">${esc(W.spatial.flat)}</a>
-        <a class="ig-view" href="${spatialUrl(id)}" data-ig-view="spatial">${esc(W.spatial.spatial)}</a>
+${X.flows.length ? `      <span class="ig-meta">${esc(at.sheet ? fill(W.panels, { n: X.flows.length }) : W.animated)}</span>\n` : ''}      <nav class="ig-views" aria-label="${esc(W.views)}">
+        <a class="ig-view" href="${at.flat}" data-ig-view="flat" aria-current="page">${esc(W.spatial.flat)}</a>
+        <a class="ig-view" href="${at.spatial}" data-ig-view="spatial">${esc(W.spatial.spatial)}</a>
       </nav>
-    </figcaption>
+  ${themes(L, at.flat, X.look.theme)}    </figcaption>
 ${traces}    <div class="ig-frame" data-ig-frame tabindex="0" role="region" aria-label="${esc(X.title)}">
       ${svg}
       <p class="ig-caption" data-ig-caption aria-live="polite" hidden></p>
@@ -160,10 +191,10 @@ ${frames ? `      <ul class="ig-text-frames">\n${frames}\n      </ul>\n` : ''}${
     </details>`;
 }
 
-/** The page of an infographic that breaks its checks: what was found, and no drawing. @param {any} L @param {string} id @param {string[]} found @param {string} [words] */
-export function refusedOf(L, id, found, words) {
-  const W = L.words, title = L.infographics[id]?.title ?? id;
-  return `${head(title)}
+/** The page of an infographic that breaks its checks: what was found, and no drawing. @param {any} L @param {string} id @param {string[]} found @param {string} [words] @param {string} [theme] */
+export function refusedOf(L, id, found, words, theme = L.layer.themes.default) {
+  const W = L.words, title = L.infographics[id]?.title ?? L.sheets?.[id]?.title ?? id;
+  return `${head(title, [], theme)}
 <body class="ig-page">
 <main class="ig-main ig-review">
 ${header(W, title, words ?? W.refused)}
@@ -176,15 +207,22 @@ ${found.map((f) => `    <li>${esc(f)}</li>`).join('\n')}
 `;
 }
 
-/** An infographic at rest, on its own: its SVG with its font. @param {any} L @param {string} id */
-export function stillOf(L, id) {
+/** An infographic at rest, on its own, in a theme: its SVG with its font. @param {any} L @param {string} id @param {{ theme?: string }} [options] */
+export function stillOf(L, id, options = {}) {
   // An image's SVG fetches nothing, so the artwork it draws travels inside it, each PNG as a data URI (images: 'self' or data:, as the app allows).
-  const X = expand(L, id);
+  return carried(L, expand(L, id, options), `still-${id}`);
+}
+/** A sheet at rest, on its own, in a theme: every panel at the start of its trace. @param {any} L @param {string} id @param {{ theme?: string }} [options] */
+export function sheetStillOf(L, id, options = {}) {
+  return carried(L, sheetOf(L, id, options).X, `still-sheet-${id}`);
+}
+/** A drawing that fetches nothing: each PNG it draws carried inside it as a data URI. @param {any} L @param {any} X @param {string} prefix */
+function carried(L, X, prefix) {
   for (const asset of Object.keys(X.artwork)) {
     const a = L.artwork[asset], bytes = fs.readFileSync(path.join(a.dir, `${a.sha256}.png`));
     X.artwork[asset] = `data:image/png;base64,${bytes.toString('base64')}`;
   }
-  return drawSvg(X, { prefix: `still-${id}` });
+  return drawSvg(X, { prefix });
 }
 /** An infographic's title: its own, else its structure's. @param {any} L @param {string} id */
 const titleOf = (L, id) => { try { return expand(L, id).title; } catch { return L.infographics[id].title ?? id; } };
@@ -197,13 +235,17 @@ export function todayOf(L, id) {
   return svg.replace('<svg ', `<svg font-family="${esc(tokenAt(X.look.tokens, X.look.font))}" `);
 }
 
-/** The review page: what the design proves; every infographic, at rest; today's render beside this layer's; the types, looks, effects and artwork. @param {any} L */
-export function reviewOf(L) {
-  const W = L.words;
+/**
+ * The review page, in a theme: what the design proves; every infographic and sheet, at rest in that theme; today's render beside this layer's (the
+ * studio's renderer draws dark only, so that pair stays dark); the types, looks, effects and artwork.
+ * @param {any} L @param {{ theme?: string }} [options]
+ */
+export function reviewOf(L, options = {}) {
+  const W = L.words, theme = options.theme ?? L.layer.themes.default, inTheme = `?theme=${encodeURIComponent(theme)}`;
   const entries = Object.keys(L.infographics).map((id) => {
     const ig = L.infographics[id], look = L.looks[ig.look];
     return `    <li class="ig-entry">
-      <a class="ig-entry-still" href="${pageUrl(id)}"><img src="${BASE}stills/${encodeURIComponent(id)}.svg" alt="" loading="lazy"></a>
+      <a class="ig-entry-still" href="${pageUrl(id)}"><img src="${BASE}stills/${encodeURIComponent(id)}.svg${inTheme}" alt="" loading="lazy"></a>
       <div>
         <h3><a href="${pageUrl(id)}">${esc(titleOf(L, id))}</a></h3>
         <p>${esc(ig.about)}</p>
@@ -211,19 +253,30 @@ export function reviewOf(L) {
       </div>
     </li>`;
   }).join('\n');
+  const sheets = Object.keys(L.sheets ?? {}).map((id) => {
+    const sh = L.sheets[id], look = L.looks[sh.look], bytes = fs.statSync(path.join(ROOT, L.layer.sheet.folder, `${id}.json`)).size;
+    return `    <li class="ig-entry">
+      <a class="ig-entry-still" href="${sheetUrl(id)}"><img src="${sheetUrl(id)}.svg${inTheme}" alt="" loading="lazy"></a>
+      <div>
+        <h3><a href="${sheetUrl(id)}">${esc(sh.title)}</a></h3>
+        <p>${esc(sh.about)}</p>
+        <p class="ig-entry-facts">${esc(fill(W.panels, { n: sh.panels.length }))} · ${esc(look?.label ?? sh.look)} · <code>data/sheets/${esc(id)}.json</code> · ${esc(bytes)} bytes · <a href="${sheetUrl(id)}?view=spatial">${esc(W.spatial.spatial)}</a></p>
+      </div>
+    </li>`;
+  }).join('\n');
   const parity = Object.keys(L.infographics).filter((id) => L.infographics[id].structure && L.infographics[id].look === 'studio').map((id) => `    <figure class="ig-parity">
       <figcaption>${esc(titleOf(L, id))}</figcaption>
       <div><p>${esc(W.today)}</p><img src="${BASE}today/${encodeURIComponent(id)}.svg" alt=""></div>
-      <div><p>${esc(W.layer)}</p><img src="${BASE}stills/${encodeURIComponent(id)}.svg" alt=""></div>
+      <div><p>${esc(W.layer)}</p><img src="${BASE}stills/${encodeURIComponent(id)}.svg?theme=dark" alt=""></div>
     </figure>`).join('\n');
   const types = Object.values(L.types).map((/** @type {any} */ t) => `    <li><b>${esc(t.label)}</b> <code>${esc(t.id)}</code> · ${esc(t.kind)}<span>${esc(t.meaning)}</span></li>`).join('\n');
   const looks = Object.values(L.looks).map((/** @type {any} */ l) => `    <li><b>${esc(l.label)}</b> <code>${esc(l.id)}</code>${l.over ? ` · over <code>${esc(l.over)}</code>` : ''}<span>${esc(l.about)}</span></li>`).join('\n');
   const effects = Object.entries(L.effects).map(([k, e]) => `    <li><code>${esc(k)}</code><span>${esc(/** @type {any} */ (e).about)}</span></li>`).join('\n');
   const art = Object.entries(L.artwork).map(([k, a]) => `    <li class="ig-art"><img src="${a.catalog.startsWith('designs/scene-layer') ? '/designs/scene-layer/artwork/' : ARTWORK_PATH}${a.sha256}.png" alt="" loading="lazy"><div><b><code>${esc(k)}</code></b><span>${esc(a.description)}</span><span class="ig-entry-facts">${esc(a.producer)}${a.recipe ? ` · recipe <code>data/recipes/${esc(a.recipe)}.json</code>` : ''} · ${esc(a.catalog)} · ${esc(a.sha256.slice(0, 12))}</span></div></li>`).join('\n');
-  return `${head(W.title)}
+  return `${head(W.title, [], theme)}
 <body class="ig-page">
 <main class="ig-main ig-review">
-${header(W, W.title, W.about, false)}
+${header(W, W.title, W.about, false, themes(L, BASE, theme))}
   <ul class="ig-proves">
 ${(W.proves ?? []).map((/** @type {string} */ p) => `    <li>${esc(p)}</li>`).join('\n')}
   </ul>
@@ -231,7 +284,7 @@ ${(W.proves ?? []).map((/** @type {string} */ p) => `    <li>${esc(p)}</li>`).jo
   <ul class="ig-entries">
 ${entries}
   </ul>
-${parity ? `  <h2>${esc(W.parity)}</h2>\n  <p class="ig-note">${esc(W.parityAbout)}</p>\n${parity}\n` : ''}  <h2>${esc(W.typesHeading)}</h2>
+${sheets ? `  <h2>${esc(W.sheets)}</h2>\n  <p class="ig-note">${esc(W.sheetsAbout)}</p>\n  <ul class="ig-entries">\n${sheets}\n  </ul>\n` : ''}${parity ?`  <h2>${esc(W.parity)}</h2>\n  <p class="ig-note">${esc(W.parityAbout)}</p>\n${parity}\n` : ''}  <h2>${esc(W.typesHeading)}</h2>
   <ul class="ig-list">
 ${types}
   </ul>

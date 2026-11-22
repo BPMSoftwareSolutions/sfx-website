@@ -1,0 +1,558 @@
+// @ts-check
+/**
+ * The scene layer's loader and checks (designs/scene-layer). Everything a scene needs is read from data and held to the layer's draft contracts, and no
+ * scene is named here. check.mjs prints what it finds; serve.mjs refuses to draw a scene it finds anything in. These are the checks the consumer's
+ * agent loop will hold a model's scene to, so an agent and the loop build a scene with the same tools (docs/contract-driven-spatial.md, a scene is data).
+ *
+ *   import { loadLayer, problems } from './layer.mjs';
+ *   const L = loadLayer();          // the layer's settings, the catalog of object types, the spatial settings and every scene, from disk
+ *   problems(L, sceneId)            // -> string[] (and .checked): every way the scene breaks its contract, a reference it makes, a rule of its time
+ *                                   //    or of its series, or a rig rule of a type it uses; [] when it holds
+ *   linesOf(L, scene)               // each line with the voice it is spoken in and its clip, where scripts/voice.mjs has spoken it (L.clips)
+ *   timeOf(L, scene)                // the scene's time as its page plays it (scripts/timeline.js), each spoken line given room for its voice
+ *   clipFile(text, voice, pitch, pace), holdClips(list, file)   // a clip's name; what a list of clips breaks of contracts/voice.draft.schema.json
+ *
+ * References are the contract's: an array marked x-ids names a collection (its strings, or its items' ids, each once; added to a collection given
+ * under the same name); a value marked x-ref names a member of one ("catalog", "views" and "units" are given: the catalog's types, the spatial
+ * policy's camera presets and the layer's units; "glyphs" the app's icons, for the layer's own file), or, as { actionOfThing: <member> }, an action of
+ * the type of the thing its sibling member names, or, as { idOf: <member> }, the id of an item of its sibling array; an object marked x-ref-keys takes
+ * as keys the members of a collection (a string, its name) or, as { faceOfObject: <member> }, the faces of the type its sibling member names; as
+ * { wayOfThing: <member> }, a value names a way of the type of the thing its sibling member names. A new member that names something is checked by
+ * declaring it in the contract.
+ */
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import Ajv2020 from 'ajv/dist/2020.js';
+
+export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const ROOT = path.resolve(DESIGN, '..', '..');
+const app = (/** @type {string} */ p) => import(pathToFileURL(path.join(ROOT, p)).href);
+const json = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+
+const { rigProblems } = await app('src/lib/spatial-rig.js');
+const { spatialPolicy, resolvePalette } = await app('src/policy/learning-spatial.js');
+const { iconNames } = await app('src/views/workbench/icons.js');
+await import(pathToFileURL(path.join(DESIGN, 'scripts/timeline.js')).href);
+/** @type {any} */
+const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
+
+/** The contracts the layer holds its data to: its drafts, then the shipped ones they name. */
+const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry', 'voice', 'loop', 'brief', 'artwork', 'sound', 'collections'];
+const CONTRACT_FILES = [...DRAFTS.map((name) => path.join(DESIGN, 'contracts', `${name}.draft.schema.json`)),
+  path.join(ROOT, 'contracts/editor/content/workbench-learning-objects.schema.json'), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json')];
+/** @type {{ stamp: string, SCHEMAS: Record<string, any>, validators: Record<string, import('ajv').ValidateFunction> }} */
+let compiled = { stamp: '', SCHEMAS: {}, validators: {} };
+/** The contracts compiled as their files stand, again whenever one changes, so a running server holds the data to the contracts on disk. */
+const contracts = () => {
+  const stamp = CONTRACT_FILES.map((f) => fs.statSync(f).mtimeMs).join(' ');
+  if (stamp === compiled.stamp) return compiled;
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  for (const keyword of ['x-ids', 'x-ref', 'x-ref-keys', 'x-uniqueBy']) ajv.addKeyword({ keyword });
+  ajv.addSchema(json(CONTRACT_FILES[DRAFTS.length]), 'objects');
+  ajv.addSchema(json(CONTRACT_FILES[DRAFTS.length + 1]), 'hooks');
+  /** @type {Record<string, any>} */
+  const SCHEMAS = Object.fromEntries(DRAFTS.map((name, i) => [name, json(CONTRACT_FILES[i])]));
+  ajv.addSchema(SCHEMAS.objects, 'objects-draft');
+  const validators = {
+    scene: ajv.compile(SCHEMAS.scene),
+    layer: ajv.compile(SCHEMAS.layer),
+    hooks: ajv.compile(SCHEMAS.hooks),
+    carry: ajv.compile(SCHEMAS.carry),
+    voice: ajv.compile(SCHEMAS.voice),
+    loop: ajv.compile(SCHEMAS.loop),
+    brief: ajv.compile(SCHEMAS.brief),
+    artwork: ajv.compile(SCHEMAS.artwork),
+    sound: ajv.compile(SCHEMAS.sound),
+    collections: ajv.compile(SCHEMAS.collections),
+    objects: /** @type {import('ajv').ValidateFunction} */ (ajv.getSchema('objects-draft')),
+    type: ajv.compile({ $ref: 'objects-draft#/$defs/type' }),
+  };
+  compiled = { stamp, SCHEMAS, validators };
+  return compiled;
+};
+/** What the layer's hooks file breaks of its contract; [] when it holds. @param {any} hooks @returns {string[]} */
+export const holdHooks = (hooks) => { const { validators: v } = contracts(); return v.hooks(hooks) ? [] : said('data/hooks.json', v.hooks.errors); };
+/** What a carry profile breaks of its contract or of the catalog it names objects from; [] when it holds.
+ * @param {any} profile @param {string} file @param {Record<string, any>} catalog @returns {string[]} */
+export const holdCarry = (profile, file, catalog) => {
+  const { validators: v, SCHEMAS } = contracts();
+  return v.carry(profile) ? references(SCHEMAS.carry, profile, { catalog: new Set(Object.keys(catalog)) }, catalog).map((p) => `${file} ${p}`) : said(file, v.carry.errors);
+};
+/** What a list of spoken clips breaks of its contract; [] when it holds. @param {any} list @param {string} file @returns {string[]} */
+export const holdClips = (list, file) => { const { validators: v } = contracts(); return v.voice(list) ? [] : said(file, v.voice.errors); };
+/** What the agent loop's settings break of their contract; [] when they hold. @param {any} loop @returns {string[]} */
+export const holdLoop = (loop) => { const { validators: v } = contracts(); return v.loop(loop) ? [] : said('data/loop.json', v.loop.errors); };
+/** What a scene's brief breaks of its contract; [] when it holds. @param {any} brief @returns {string[]} */
+export const holdBrief = (brief) => { const { validators: v } = contracts(); return v.brief(brief) ? [] : said('the brief', v.brief.errors); };
+/** A draft contract as it is on disk, for a model to answer in. @param {string} name */
+export const contractOf = (name) => contracts().SCHEMAS[name];
+
+/** A spoken clip's name: its words, voice, pitch and pace, so a line said alike is one clip, and one said otherwise another.
+ * @param {string} text @param {string} voice @param {string} pitch @param {number} pace */
+export const clipFile = (text, voice, pitch, pace) => `${createHash('sha256').update(JSON.stringify([text, voice, pitch, pace])).digest('hex').slice(0, 20)}.wav`;
+/**
+ * Each line of a scene, with the voice it is spoken in (its own, else its speaker's: FilmCraft's natural and built-in voice, its pitch and pace) and the
+ * clip spoken for it, when one is: the natural voice's, else the built-in one's. A line with no voice is a caption alone.
+ * @param {Layer} L @param {any} scene
+ * @returns {{ i: number, text: string, voice: { natural: string, basic: string, pitch: string, pace: number } | null, clip: { file: string, seconds: number, voice: string, open: number[] } | null }[]}
+ */
+export function linesOf(L, scene) {
+  const voices = new Map((scene.voices ?? []).map((/** @type {any} */ v) => [v.id, v])), things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t]));
+  const clips = new Map(L.clips.map((c) => [c.file, c]));
+  return scene.tracks.flatMap((/** @type {any} */ x, /** @type {number} */ i) => {
+    if (x.say === undefined) return [];
+    const v = voices.get(x.voice ?? things.get(x.who)?.voice);
+    const voice = v ? { natural: v.natural, basic: v.basic, pitch: v.pitch ?? 'default', pace: v.pace ?? 1 } : null;
+    const clip = voice ? (clips.get(clipFile(x.say, voice.natural, voice.pitch, voice.pace)) ?? clips.get(clipFile(x.say, voice.basic, voice.pitch, voice.pace)) ?? null) : null;
+    return [{ i, text: x.say, voice, clip }];
+  });
+}
+/** A type's box at scale 1, from the middle of its foot: its parts and its joints' parts at home, each copy of a repeat. @param {any} type */
+export const boxOf = (type) => {
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const p of [...type.parts, ...type.rig.joints.flatMap((/** @type {any} */ j) => j.parts)]) {
+    const h = p.mesh === 'box' || p.mesh === 'wedge' ? p.size.map((/** @type {number} */ v) => v / 2) : p.mesh === 'sphere' ? p.size : [p.size[0], p.size[1] / 2, p.size[2]];
+    for (let k = 0; k < (p.repeat ? p.repeat.count : 1); k++) for (let i = 0; i < 3; i++) {
+      const c = p.at[i] + (p.repeat ? p.repeat.step[i] * k : 0);
+      lo[i] = Math.min(lo[i], c - h[i]); hi[i] = Math.max(hi[i], c + h[i]);
+    }
+  }
+  return { lo, hi };
+};
+const scaleOf = (/** @type {any} */ t) => (Array.isArray(t.scale) ? t.scale : [t.scale ?? 1, t.scale ?? 1, t.scale ?? 1]);
+const minus = (/** @type {number[]} */ a, /** @type {number[]} */ b) => a.map((v, i) => v - b[i]);
+const cross = (/** @type {number[]} */ a, /** @type {number[]} */ b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot = (/** @type {number[]} */ a, /** @type {number[]} */ b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
+/** A registered face has a defined perspective only if its image corners bound a convex plane. @param {number[][]} corners */
+const flatQuad = (corners) => {
+  const edges = corners.map((p, i) => minus(corners[(i + 1) % 4], p)), normal = cross(edges[0], edges[1]);
+  const span = Math.max(...edges.map((edge) => Math.hypot(...edge))), area = Math.hypot(...normal);
+  return area > 0 && Math.abs(dot(normal, minus(corners[3], corners[0]))) <= 1e-6 * span * area &&
+    edges.every((edge, i) => dot(normal, cross(edge, edges[(i + 1) % 4])) > 0);
+};
+/** The direction and center of the face, for an author to place it toward the things that read it. @param {any} face */
+export const faceFacing = (face) => {
+  if (!face?.corners) return { at: face?.at ?? [0, 0, 0], angle: face?.rotate?.[1] ?? 0 };
+  const [a, b, , d] = face.corners, normal = cross(minus(d, a), minus(b, a));
+  return { at: a.map((/** @type {number} */ _, /** @type {number} */ axis) => face.corners.reduce((/** @type {number} */ sum, /** @type {number[]} */ p) => sum + p[axis], 0) / 4), angle: Math.atan2(normal[0], normal[2]) };
+};
+/** A point in a thing's own units as a point of the world: sized, turned about y by its facing, moved to where it stands, and so on up through what it
+ * stands on. @param {Map<string, any>} things @param {string} id @param {number[]} p @param {{at: number[], facing: number}} [placed] @returns {number[]} */
+export const toWorld = (things, id, p, placed) => {
+  const t = things.get(id), s = scaleOf(t), at = placed?.at ?? t.at, f = ((placed?.facing ?? t.facing ?? 0) * Math.PI) / 180;
+  const x = p[0] * s[0], y = p[1] * s[1], z = p[2] * s[2];
+  const q = [at[0] + x * Math.cos(f) + z * Math.sin(f), at[1] + y, at[2] - x * Math.sin(f) + z * Math.cos(f)];
+  return t.on ? toWorld(things, t.on, q) : q;
+};
+/** Every way a scene's moves follow, as points of the world, by "<thing>/<way>": the way's line from its type, where the thing stands.
+ * @param {Layer} L @param {any} scene @returns {Record<string, number[][]>} */
+export const waysOf = (L, scene) => {
+  const things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t])), out = /** @type {Record<string, number[][]>} */ ({});
+  for (const x of scene.tracks) {
+    if (!x.along) continue;
+    const t = things.get(x.along.thing), way = (L.catalog[t?.object]?.ways ?? []).find((/** @type {any} */ w) => w.id === x.along.way);
+    if (way) out[`${x.along.thing}/${x.along.way}`] = way.points.map((/** @type {number[]} */ p) => toWorld(things, t.id, p).map((v) => Math.round(v * 1000) / 1000));
+  }
+  return out;
+};
+
+/** A scene's time, as its page plays it: the layer's motion, flow, line, direction and pacing, the ways its moves follow, the room each spoken line's
+ * clip takes, and how open a mouth saying it is, moment by moment. @param {Layer} L @param {any} scene */
+export const timeOf = (L, scene) => {
+  const spoken = linesOf(L, scene).filter((l) => l.clip), clip = (/** @type {any} */ l) => l.clip;
+  return TIMELINE.make(scene, {
+    turnSeconds: L.layer.motion.turnSeconds, dwell: L.layer.flow.dwell, arrive: L.layer.flow.arrive, say: L.layer.say, direction: L.layer.direction, pacing: L.layer.pacing,
+    ways: waysOf(L, scene), types: L.catalog, effects: effectsOf(L, scene),
+    voice: { gap: L.layer.voice.gap, rate: L.layer.voice.open.rate, seconds: Object.fromEntries(spoken.map((l) => [l.i, clip(l).seconds])), open: Object.fromEntries(spoken.map((l) => [l.i, clip(l).open])) },
+  });
+};
+
+/**
+ * The room each thing keeps (data/layer.json space), measured from the data before a scene is drawn: a thing on a holder stands within the holder's box,
+ * and no two things standing on the ground stand in each other, at their homes or where the scene's own path leaves them (a surface, a road or a
+ * floor, is stood on and not counted). Each finding says what would mend it: the holder's size and faces, the depth of the overlap.
+ * @param {Layer} L @param {any} scene @param {Record<string, {at: number[], facing: number}>} left where the scene leaves the things it moves
+ * @returns {string[]}
+ */
+export function spaceOf(L, scene, left) {
+  const S = L.layer.space, out = [], things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t]));
+  const r2 = (/** @type {number[]} */ v) => `[${v.map((x) => Math.round(x * 100) / 100).join(', ')}]`;
+  for (const t of scene.things) {
+    if (!t.on) continue;
+    // What it stands on sizes it too, a thing on a holder standing in the holder's units: grown evenly it is only bigger, but stretched more one way
+    // than another it is out of shape.
+    const by = [0, 1, 2].map((i) => { let k = 1; for (let h = things.get(t.on); h; h = things.get(h.on)) k *= scaleOf(h)[i]; return k; });
+    if (Math.max(...by) / Math.min(...by) > S.held) out.push(`/things/${t.id}: it stands on ${t.on}, whose size stretches it ${by.map((k) => Math.round(k * 100) / 100).join(' by ')} times its own, out of shape: a thing on a holder stands in the holder's units, so stand it beside its holder instead, or size the holder evenly`);
+    const h = things.get(t.on), type = L.catalog[h.object], b = boxOf(type);
+    if (![0, 1, 2].some((i) => t.at[i] < b.lo[i] - S.margin || t.at[i] > b.hi[i] + S.margin)) continue;
+    const faces = (type.faces ?? []).map((/** @type {any} */ f) => f.corners ? `${f.id} at corners ${f.corners.map(r2).join(', ')}` : `${f.id} at ${r2(f.at)}, ${f.size.join(' by ')}`).join('; ');
+    out.push(`/things/${t.id}: it stands on ${h.id} at ${r2(t.at)}, in ${h.id}'s own units from its foot, outside it: a ${h.object} spans ${r2(b.lo)} to ${r2(b.hi)}${faces ? ` (its faces: ${faces})` : ''}`);
+  }
+  // Every thing that takes room (not the ground, not a surface), on a holder or not, each against every other but what it stands on.
+  const standing = scene.things.filter((/** @type {any} */ t) => !t.ground && !L.catalog[t.object].surface);
+  const holdersOf = (/** @type {any} */ t) => { const out = new Set(); for (let h = things.get(t.on); h; h = things.get(h.on)) out.add(h.id); return out; };
+  const holds = new Map(standing.map((/** @type {any} */ t) => [t.id, holdersOf(t)]));
+  /** The footprint's corners on the floor. @param {any} t @param {{at: number[], facing: number}} [placed] */
+  const foot = (t, placed) => { const b = boxOf(L.catalog[t.object]); return [[b.lo[0], b.lo[2]], [b.hi[0], b.lo[2]], [b.hi[0], b.hi[2]], [b.lo[0], b.hi[2]]].map(([x, z]) => { const w = toWorld(things, t.id, [x, 0, z], placed); return [w[0], w[2]]; }); };
+  /** How deep two footprints run into each other: the least overlap along the sides of either (0 when a side parts them). @param {number[][]} A @param {number[][]} B */
+  const depth = (A, B) => {
+    let least = Infinity;
+    for (const P of [A, B]) for (let i = 0; i < 4; i++) {
+      const [x1, z1] = P[i], [x2, z2] = P[(i + 1) % 4], n = Math.hypot(z2 - z1, x2 - x1) || 1, a = [-(z2 - z1) / n, (x2 - x1) / n];
+      const pa = A.map((p) => p[0] * a[0] + p[1] * a[1]), pb = B.map((p) => p[0] * a[0] + p[1] * a[1]);
+      const o = Math.min(Math.max(...pa), Math.max(...pb)) - Math.max(Math.min(...pa), Math.min(...pb));
+      if (o <= 0) return 0;
+      least = Math.min(least, o);
+    }
+    return least;
+  };
+  for (const [when, placedOf] of /** @type {[string, (t: any) => any][]} */ ([['at their homes', () => undefined], ['where the scene leaves them', (t) => left[t.id]]])) {
+    const feet = standing.map((/** @type {any} */ t) => foot(t, placedOf(t)));
+    for (let i = 0; i < standing.length; i++) for (let j = i + 1; j < standing.length; j++) {
+      if (when !== 'at their homes' && !left[standing[i].id] && !left[standing[j].id]) continue;
+      if (holds.get(standing[i].id)?.has(standing[j].id) || holds.get(standing[j].id)?.has(standing[i].id)) continue;
+      const d = depth(feet[i], feet[j]);
+      if (d > S.overlap) out.push(`/things: ${standing[i].id} and ${standing[j].id} stand in each other ${when}, by ${Math.round(d * 100) / 100} (more than ${S.overlap}): move one of them apart`);
+    }
+  }
+  return [...new Set(out)];
+}
+
+/** What a validator found, one sentence each, by where. @param {string} subject @param {any[] | null | undefined} errors */
+const said = (subject, errors) => (errors ?? []).map((e) => {
+  const p = e.params ?? {};
+  const more = p.allowedValues ? ` (${p.allowedValues.join(', ')})` : p.additionalProperty ? ` (${p.additionalProperty})` : '';
+  return `${subject} ${e.instancePath || '/'}: ${e.message}${more}`;
+});
+/** The spatial policy, as a page draws with it: the camera held to the layer's own limits, never the app diagrams' (AGENTS.md rule 13).
+ * @param {any} layer */
+const spatial = (layer) => ({ palette: resolvePalette(spatialPolicy.palette), tints: spatialPolicy.tints, lighting: spatialPolicy.lighting, camera: { ...spatialPolicy.camera, limits: layer.camera?.limits }, controls: spatialPolicy.controls, edges: spatialPolicy.edges, dot: spatialPolicy.dot });
+
+/**
+ * Every reference a document makes, resolved against the collections its contract declares (x-ids) and the ones given.
+ * @param {any} root the contract @param {any} doc the document @param {Record<string, Set<string>>} given @param {Record<string, any>} catalog
+ * @returns {string[] & {checked: number}} what was found, and how many references were resolved
+ */
+export function references(root, doc, given, catalog) {
+  /** @type {string[]} */
+  const out = [];
+  let checked = 0;
+  /** @type {Map<string, Map<string, any>>} */
+  const sets = new Map(Object.entries(given).map(([k, v]) => [k, new Map([...v].map((id) => [id, id]))]));
+  const pointer = (/** @type {string} */ ref) => ref.slice(2).split('/').map((k) => k.replace(/~1/g, '/').replace(/~0/g, '~')).reduce((/** @type {any} */ o, k) => o?.[k], root);
+  /** A schema with its $refs inside this contract followed, the annotations beside each $ref kept. @param {any} s */
+  const resolve = (s) => {
+    let x = s;
+    const notes = {};
+    for (let n = 0; x && typeof x === 'object' && typeof x.$ref === 'string' && n < 32; n++) {
+      const { $ref, ...rest } = x;
+      Object.assign(notes, Object.fromEntries(Object.entries(rest).filter(([k]) => k.startsWith('x-'))));
+      x = $ref.startsWith('#/') ? pointer($ref) : null;
+    }
+    return x ? { ...x, ...notes } : Object.keys(notes).length ? notes : null;
+  };
+  /** @param {any} s @param {any} value @param {string} at @param {any} owner @param {(s: any, value: any, at: string, owner: any) => void} visit */
+  const walk = (s, value, at, owner, visit) => {
+    const r = resolve(s);
+    if (!r || value === undefined) return;
+    visit(r, value, at, owner);
+    for (const key of ['oneOf', 'anyOf']) {
+      if (!Array.isArray(r[key])) continue;
+      const fits = (/** @type {any} */ b) => b && (b.type === undefined || (b.type === 'array') === Array.isArray(value)) && (!b.required || (value && typeof value === 'object' && b.required.every((/** @type {string} */ k) => k in value)));
+      const branch = r[key].map(resolve).find(fits);
+      if (branch) walk(branch, value, at, owner, visit);
+    }
+    for (const b of r.allOf ?? []) walk(b, value, at, owner, visit);
+    if (Array.isArray(value) && r.items && typeof r.items === 'object') value.forEach((v, i) => walk(r.items, v, `${at}/${i}`, owner, visit));
+    else if (value && typeof value === 'object' && !Array.isArray(value)) {
+      for (const [k, v] of Object.entries(value)) {
+        const ps = r.properties?.[k] ?? (r.additionalProperties && typeof r.additionalProperties === 'object' ? r.additionalProperties : null);
+        if (ps) walk(ps, v, `${at}/${k}`, value, visit);
+      }
+    }
+  };
+  // The collections the document declares.
+  walk(root, doc, '', doc, (s, value, at) => {
+    if (typeof s['x-ids'] !== 'string' || !Array.isArray(value)) return;
+    const items = new Map(sets.get(s['x-ids']) ?? []);
+    const own = new Set();
+    for (const v of value) {
+      const id = typeof v === 'string' ? v : v?.id;
+      if (typeof id !== 'string') continue;
+      if (own.has(id)) out.push(`${at}: ${id} is declared twice`);
+      own.add(id);
+      items.set(id, v);
+    }
+    sets.set(s['x-ids'], items);
+  });
+  const typeOfThing = (/** @type {string} */ id) => { const t = sets.get('things')?.get(id); return t && catalog[t.object] ? { thing: t, type: catalog[t.object] } : null; };
+  // Every member that names one.
+  walk(root, doc, '', doc, (s, value, at, owner) => {
+    const ref = s['x-ref'];
+    if (ref !== undefined && typeof value === 'string') {
+      checked += 1;
+      if (typeof ref === 'string') {
+        const set = sets.get(ref);
+        if (!set) out.push(`${at}: the contract names ${ref}, which nothing declares`);
+        else if (!set.has(value)) out.push(`${at}: ${value} is none of the ${ref}${set.size <= 24 ? ` (${[...set.keys()].join(', ')})` : ''}`);
+      } else if (ref.actionOfThing) {
+        const found = typeOfThing(owner[ref.actionOfThing]);
+        if (found && !found.type.rig.actions[value]) out.push(`${at}: ${value} is no action of ${found.thing.object} (${Object.keys(found.type.rig.actions).join(', ')})`);
+      } else if (ref.actionOfObject) {
+        const type = catalog[owner[ref.actionOfObject]];
+        if (type && !Object.hasOwn(type.rig.actions, value)) out.push(`${at}: ${value} is no action of ${owner[ref.actionOfObject]}`);
+      } else if (ref.wayOfThing) {
+        const found = typeOfThing(owner[ref.wayOfThing]), ways = (found?.type.ways ?? []).map((/** @type {any} */ w) => w.id);
+        if (found && !ways.includes(value)) out.push(`${at}: ${value} is no way of ${found.thing.object} (${ways.length ? ways.join(', ') : 'it has none'})`);
+      } else if (ref.artworkFaceOfThing) {
+        const found = typeOfThing(owner[ref.artworkFaceOfThing]);
+        if (found && !Object.hasOwn(found.thing.artwork ?? {}, value)) out.push(`${at}: ${found.thing.id} has no artwork bound on ${value}`);
+      } else if (ref.printableFaceOfThing) {
+        const found = typeOfThing(owner[ref.printableFaceOfThing]);
+        if (found && (!(found.type.faces ?? []).some((/** @type {any} */ f) => f.id === value) || Object.hasOwn(found.thing.artwork ?? {}, value))) {
+          out.push(`${at}: ${found.thing.id} has no printable face ${value} available for a text track`);
+        }
+      } else if (ref.idOf) {
+        const ids = (Array.isArray(owner[ref.idOf]) ? owner[ref.idOf] : []).map((/** @type {any} */ o) => o?.id);
+        if (!ids.includes(value)) out.push(`${at}: ${value} is none of its ${ref.idOf} (${ids.join(', ')})`);
+      }
+    }
+    const keys = s['x-ref-keys'];
+    if (typeof keys === 'string' && value && typeof value === 'object') {
+      const set = sets.get(keys);
+      for (const k of Object.keys(value)) { checked += 1; if (!set) out.push(`${at}: the contract names ${keys}, which nothing declares`); else if (!set.has(k)) out.push(`${at}/${k}: ${k} is none of the ${keys}`); }
+    } else if (keys?.faceOfObject && value && typeof value === 'object') {
+      const type = catalog[owner[keys.faceOfObject]], faces = new Set((type?.faces ?? []).map((/** @type {any} */ f) => f.id));
+      for (const k of Object.keys(value)) { checked += 1; if (!faces.has(k)) out.push(`${at}/${k}: ${owner[keys.faceOfObject]} has no face ${k}${faces.size ? ` (${[...faces].join(', ')})` : ''}`); }
+    }
+  });
+  return Object.assign(out, { checked });
+}
+
+/** The files a catalog source names: a folder's JSON files in order, or the one file. @param {string} p */
+const filesOf = (p) => {
+  const full = path.join(ROOT, p);
+  return fs.statSync(full).isDirectory() ? fs.readdirSync(full).filter((n) => n.endsWith('.json')).sort().map((n) => `${p}/${n}`) : [p];
+};
+
+export const ARTWORK_DIR = path.join(DESIGN, 'data/artwork');
+const artworkCatalog = path.join(DESIGN, 'data/artwork.json');
+
+/** The catalog is small metadata. Image bytes are read only for the integrity check or an image request. */
+export function loadArtwork() {
+  const doc = json(artworkCatalog), validator = contracts().validators.artwork;
+  const found = validator(doc) ? [] : said('data/artwork.json', validator.errors);
+  /** @type {Record<string, {sha256: string, description: string, producer: string}>} */
+  const assets = found.length ? {} : doc.assets;
+  return { assets, found };
+}
+
+/** @param {string} digest */
+export function artworkBytes(digest) {
+  const file = path.join(ARTWORK_DIR, `${digest}.png`);
+  if (!fs.existsSync(file)) return null;
+  const bytes = fs.readFileSync(file);
+  const signature = '89504e470d0a1a0a';
+  return bytes.subarray(0, 8).toString('hex') === signature && createHash('sha256').update(bytes).digest('hex') === digest ? bytes : null;
+}
+
+/** All retained artwork used by an instance, including every frame of a sequence. @param {any} scene @returns {Set<string>} */
+export const artworkUsed = (scene) => new Set(scene.things.flatMap((/** @type {any} */ t) =>
+  Object.values(t.artwork ?? {}).flatMap((/** @type {any} */ f) => f.frames ? f.frames.map((/** @type {any} */ frame) => frame.asset) : [f.asset])));
+
+export const SOUND_DIR = path.join(DESIGN, 'data/sound');
+
+export function loadSound() {
+  const doc = json(path.join(DESIGN, 'data/sound.json')), validator = contracts().validators.sound;
+  const found = validator(doc) ? [] : said('data/sound.json', validator.errors);
+  /** @type {Record<string, {sha256: string, seconds: number, description: string}>} */
+  const clips = found.length ? {} : doc.clips;
+  return { clips, found };
+}
+
+/** @param {{sha256: string, seconds: number}} clip */
+export function soundBytes(clip) {
+  const file = path.join(SOUND_DIR, `${clip.sha256}.wav`);
+  if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) return null;
+  const bytes = fs.readFileSync(file);
+  if (bytes.length < 44 || bytes.toString('ascii', 0, 4) !== 'RIFF' ||
+      bytes.toString('ascii', 8, 16) !== 'WAVEfmt ' || bytes.toString('ascii', 36, 40) !== 'data' ||
+      bytes.readUInt32LE(4) !== bytes.length - 8 || bytes.readUInt32LE(16) !== 16 ||
+      bytes.readUInt16LE(20) !== 1 || bytes.readUInt16LE(22) !== 1 || bytes.readUInt16LE(34) !== 16 ||
+      bytes.readUInt32LE(40) !== bytes.length - 44 || (bytes.length - 44) / (2 * bytes.readUInt32LE(24)) !== clip.seconds) return null;
+  return createHash('sha256').update(bytes).digest('hex') === clip.sha256 ? bytes : null;
+}
+
+/** Only the clip metadata this scene binds. @param {Layer} L @param {any} scene */
+export const effectsOf = (L, scene) => Object.fromEntries(
+  [...new Set((scene.effects ?? []).map((/** @type {any} */ fx) => fx.clip))].map((id) => [id, L.sound[id]]));
+
+/** The layer's settings, its catalog, the spatial settings and every scene, as they stand on disk, with what loading them found. */
+export function loadLayer() {
+  const found = [], { validators, SCHEMAS } = contracts();
+  const { assets: artwork, found: artworkFindings } = loadArtwork();
+  const { clips: sound, found: soundFindings } = loadSound();
+  found.push(...artworkFindings, ...soundFindings);
+  const layer = json(path.join(DESIGN, 'data/layer.json'));
+  if (!validators.layer(layer)) found.push(...said('data/layer.json', validators.layer.errors));
+  else found.push(...references(SCHEMAS.layer, layer, { glyphs: new Set(iconNames) }, {}).map((p) => `data/layer.json ${p}`));
+  /** @type {Record<string, any>} */
+  const catalog = {};
+  /** @type {Record<string, string>} */
+  const sourceOf = {};
+  for (const source of layer.catalog ?? []) {
+    for (const file of filesOf(source.path)) {
+      const doc = json(path.join(ROOT, file));
+      if (source.held === 'file' && !validators.objects(doc)) { found.push(...said(file, validators.objects.errors)); continue; }
+      for (const [id, type] of Object.entries(doc.types ?? {})) {
+        if (source.held === 'types' && !validators.type(type)) { found.push(...said(`${file} /types/${id}`, validators.type.errors)); continue; }
+        if (catalog[id]) found.push(`${file}: ${id} is already declared in ${sourceOf[id]}`);
+        catalog[id] = type;
+        sourceOf[id] = file;
+      }
+    }
+  }
+  const dir = path.join(DESIGN, 'data/scenes');
+  const scenes = Object.fromEntries(fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => [path.basename(n, '.json'), json(path.join(dir, n))]));
+  const collectionData = json(path.join(DESIGN, 'data/collections.json'));
+  const collectionFindings = validators.collections(collectionData)
+    ? references(SCHEMAS.collections, collectionData, { scenes: new Set(Object.keys(scenes)) }, {})
+    : said('data/collections.json', validators.collections.errors);
+  found.push(...collectionFindings);
+  const collections = collectionFindings.length ? [] : collectionData.collections;
+  // The clips spoken for the scenes' lines, when any are (scripts/voice.mjs), as their list says.
+  const listFile = path.join(DESIGN, layer.voice?.dir ?? 'voice', 'clips.json');
+  /** @type {{ file: string, text: string, voice: string, pitch: string, pace: number, seconds: number, open: number[] }[]} */
+  let clips = [];
+  if (fs.existsSync(listFile)) {
+    const list = json(listFile), held = holdClips(list, path.relative(DESIGN, listFile).replaceAll('\\', '/'));
+    if (held.length) found.push(...held); else clips = list.clips;
+  }
+  return { layer, catalog, sourceOf, scenes, collections, clips, artwork, sound, spatial: spatial(layer), found };
+}
+/** @typedef {ReturnType<typeof loadLayer>} Layer */
+
+/** Every set of choices a scene's choices can make. @param {any[]} choices @returns {Record<string, string>[]} */
+const everyPath = (choices) => choices.reduce((/** @type {Record<string, string>[]} */ paths, c) => paths.flatMap((p) => c.options.map((/** @type {any} */ o) => ({ ...p, [c.id]: o.id }))), [{}]);
+
+/**
+ * Every way a scene breaks its contract, a reference it makes, a rule of its time or its series, or a rule of a type it uses; [] when it holds.
+ * @param {ReturnType<typeof loadLayer>} L @param {string} id @returns {string[] & {checked: number}} what was found, and how many references resolved
+ */
+export function problems(L, id) {
+  const scene = L.scenes[id], file = `data/scenes/${id}.json`;
+  if (!scene) return Object.assign([`${file}: there is no such scene`], { checked: 0 });
+  const out = [...L.found], { validators, SCHEMAS } = contracts();
+  if (!validators.scene(scene)) return Object.assign([...out, ...said(file, validators.scene.errors)], { checked: 0 });
+  if (scene.id !== id) out.push(`${file}: its id is ${scene.id}, not its file's name`);
+  const given = { catalog: new Set(Object.keys(L.catalog)), views: new Set(Object.keys(L.spatial.camera.presets)), units: new Set(Object.keys(L.layer.words.units)), speech: new Set(L.layer.voice.speech), artwork: new Set(Object.keys(L.artwork)), effectClips: new Set(Object.keys(L.sound)) };
+  const refs = references(SCHEMAS.scene, scene, given, L.catalog);
+  out.push(...refs.map((p) => `${file} ${p}`));
+  if (refs.length) return Object.assign(out, { checked: refs.checked });
+  for (const asset of artworkUsed(scene)) {
+    const digest = L.artwork[asset].sha256;
+    if (!fs.existsSync(path.join(ARTWORK_DIR, `${digest}.png`))) out.push(`${file}: no retained PNG for ${asset} (${digest})`);
+  }
+  const T = scene.time.seconds;
+  for (const [id, clip] of Object.entries(effectsOf(L, scene))) {
+    if (!fs.existsSync(path.join(SOUND_DIR, `${clip.sha256}.wav`))) out.push(`${file}: no retained WAV for ${id} (${clip.sha256})`);
+  }
+  // What a thing stands on never leads back to it, and a thing that moves on the scene's own points (a path, a go) stands on nothing.
+  const things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t]));
+  const moving = new Set(scene.tracks.flatMap((/** @type {any} */ x) => [x.move, x.go]).filter(Boolean));
+  for (const t of scene.things) {
+    for (const [face, binding] of Object.entries(/** @type {Record<string, {start?: number, crop?: [number, number, number, number]}>} */ (t.artwork ?? {}))) {
+      if (Object.hasOwn(t.faces ?? {}, face)) out.push(`${file} /things/${t.id}: ${face} has both text and artwork`);
+      if ((binding.start ?? 0) > T) out.push(`${file} /things/${t.id}: ${face}'s artwork sequence starts after the scene's ${T} seconds`);
+      const crop = binding.crop;
+      if (crop && (crop[0] + crop[2] > 1 || crop[1] + crop[3] > 1)) out.push(`${file} /things/${t.id}: ${face}'s artwork crop extends outside the source image`);
+    }
+    const seen = [t.id];
+    for (let h = things.get(t.on); h; h = things.get(h.on)) {
+      if (seen.includes(h.id)) { out.push(`${file} /things/${t.id}: it stands on itself through ${seen.join(', ')}`); break; }
+      seen.push(h.id);
+    }
+    if (t.on && moving.has(t.id)) out.push(`${file} /things/${t.id}: it moves on the scene's own points, so it stands on nothing`);
+  }
+  // Every track, chapter and value is on the scene's time; every option's span is, and no two spans overlap.
+  scene.tracks.forEach((/** @type {any} */ x, /** @type {number} */ i) => {
+    if (x.start > T) out.push(`${file} /tracks/${i}: it starts at ${x.start}, after the scene's ${T} seconds`);
+    if (x.fade && x.start + x.seconds > T) out.push(`${file} /tracks/${i}: the artwork fade ends after the scene's ${T} seconds`);
+  });
+  for (const c of scene.chapters ?? []) if (c.start > T) out.push(`${file} chapter ${c.id}: it starts at ${c.start}, after the scene's ${T} seconds`);
+  const spans = (scene.choices ?? []).flatMap((/** @type {any} */ c) => c.options.map((/** @type {any} */ o) => ({ id: `${c.id}/${o.id}`, from: o.from, to: o.to }))).sort((a, b) => a.from - b.from);
+  spans.forEach((s, i) => {
+    if (!(s.from < s.to && s.to <= T)) out.push(`${file} option ${s.id}: its span ${s.from} to ${s.to} is not a span of the scene's ${T} seconds`);
+    if (i && s.from < spans[i - 1].to - 1e-9) out.push(`${file} option ${s.id}: its span starts before ${spans[i - 1].id}'s ends`);
+  });
+  for (const s of scene.series ?? []) s.values.forEach((/** @type {number[]} */ v, /** @type {number} */ i) => { if (i && v[0] < s.values[i - 1][0]) out.push(`${file} series ${s.id}: its values are not in time order at ${i}`); });
+  // A scene with voices has every line spoken: each names a voice, or is said by a thing that speaks in one.
+  if (scene.voices) for (const l of linesOf(L, scene)) if (!l.voice) out.push(`${file} /tracks/${l.i}: a line of a scene with voices, and neither it nor ${scene.tracks[l.i].who ? `its speaker ${scene.tracks[l.i].who}` : 'a speaker'} names a voice`);
+  // Every moment of every path the choices can take is a number: where each thing stands, how it is posed and where each dot is, at every track's
+  // start and end and a hair either side of them, where time sums of a played clock land.
+  const timeline = timeOf(L, scene);
+  if (!out.length) {
+    const finite = (/** @type {any} */ v) => (Array.isArray(v) ? v.every(finite) : typeof v === 'number' ? Number.isFinite(v) : v && typeof v === 'object' ? Object.values(v).every(finite) : true);
+    const edges = [...new Set(scene.tracks.flatMap((/** @type {any} */ x) => [x.start, x.start + (x.seconds ?? 0)]).concat([0, T]))];
+    const moments = [...new Set(edges.flatMap((m) => [m - 1e-10, m, m + 1e-10]).filter((m) => m >= 0 && m <= T))].sort((a, b) => a - b);
+    for (const picked of everyPath(scene.choices ?? [])) {
+      const P = timeline.path(picked), name = Object.values(picked).join(', ') || 'its one path', wrong = [];
+      for (const m of moments) {
+        const st = P.at(m);
+        for (const [thing, v] of [...Object.entries(st.place), ...Object.entries(st.pose), ...Object.entries(st.over)]) if (!finite(v)) wrong.push(`${thing} at ${m} s`);
+        for (const d of st.dots) if (!finite(d.u)) wrong.push(`a dot on ${d.link} at ${m} s`);
+        if (st.focus && !finite([st.focus.zoom, st.focus.orbit, st.focus.glide, st.focus.since])) wrong.push(`the camera's focus at ${m} s`);
+        if (st.voice && !finite([st.voice.at, st.voice.seconds])) wrong.push(`the voice of the line at ${scene.tracks[st.voice.line].start} s, at ${m} s`);
+        if (!finite(st.opacity)) wrong.push(`the artwork opacity at ${m} s`);
+        if (!finite(st.effects)) wrong.push(`sound effects at ${m} s`);
+        if (!finite(st.now)) wrong.push(`the time as played at ${m} s`);
+      }
+      if (wrong.length) out.push(`${file} on ${name}: ${wrong.length} moments are not numbers, the first ${[...new Set(wrong)].slice(0, 3).join('; ')}`);
+      // Every voice is heard whole: no two spoken lines start at once, and no chapter's limit is shorter than its lines need to be heard.
+      for (const [a, b] of P.clashes) out.push(`${file} on ${name}: the lines at ${a.start} s and ${b.start} s start together, so their voices would be said at once`);
+      for (const o of P.overruns) out.push(`${file} on ${name}: chapter ${o.chapter} plays ${o.seconds.toFixed(1)} s, past its limit of ${o.limit} s, so that its lines are heard whole`);
+    }
+  }
+  // The series' rules hold on every path the choices can take, at every moment a value changes.
+  if ((scene.rules ?? []).length && !out.length) {
+    const moments = [...new Set((scene.series ?? []).flatMap((/** @type {any} */ s) => s.values.map((/** @type {number[]} */ v) => v[0])))].sort((a, b) => a - b);
+    for (const picked of everyPath(scene.choices ?? [])) {
+      const P = timeline.path(picked), name = Object.values(picked).join(', ') || 'its one path';
+      /** @type {Record<string, number>} */
+      const last = {};
+      for (const m of moments) {
+        const v = P.at(m).values;
+        for (const r of scene.rules) {
+          if (r.atMost && v[r.atMost[0]] !== undefined && v[r.atMost[1]] !== undefined && v[r.atMost[0]] > v[r.atMost[1]]) out.push(`${file} on ${name} at ${m} s: ${r.atMost[0]} is ${v[r.atMost[0]]}, more than ${r.atMost[1]}'s ${v[r.atMost[1]]}`);
+          if (r.rising && v[r.rising] !== undefined && last[r.rising] !== undefined && v[r.rising] < last[r.rising]) out.push(`${file} on ${name} at ${m} s: ${r.rising} falls from ${last[r.rising]} to ${v[r.rising]}`);
+        }
+        Object.assign(last, v);
+      }
+    }
+  }
+  // The room each thing keeps, at its home and where the scene's own path leaves it.
+  out.push(...spaceOf(L, scene, timeline.path({}).at(T).place).map((p) => `${file} ${p}`));
+  // Every type the scene uses holds the rig rules, with the actions a pick and an arrival play, and a type that says a line without naming its own
+  // action the one a line plays.
+  const wanted = [...new Set([L.layer.pick.action, L.layer.flow.arrive])];
+  const speakers = new Set(scene.tracks.filter((/** @type {any} */ x) => x.say !== undefined && x.who && !x.action).map((/** @type {any} */ x) => things.get(x.who).object));
+  for (const objectId of scene.objects) {
+    const type = L.catalog[objectId];
+    const its = speakers.has(objectId) ? [...new Set([...wanted, L.layer.say.action])] : wanted;
+    if (type) {
+      const where = L.sourceOf[objectId];
+      out.push(...rigProblems(objectId, type.parts, type.rig, { wanted: its }).map((/** @type {string} */ p) => `${where}: ${p}`));
+      const joints = new Set(type.rig.joints.map((/** @type {any} */ j) => j.id)), faces = new Set();
+      for (const face of type.faces ?? []) {
+        if (faces.has(face.id)) out.push(`${where}: ${objectId} declares face ${face.id} twice`);
+        faces.add(face.id);
+        if (face.joint && !joints.has(face.joint)) out.push(`${where}: ${objectId}'s ${face.id} face names missing joint ${face.joint}`);
+        if (face.corners && !flatQuad(face.corners)) out.push(`${where}: ${objectId}'s ${face.id} face corners must make a convex plane in image order`);
+      }
+    }
+  }
+  return Object.assign(out, { checked: refs.checked });
+}
+

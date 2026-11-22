@@ -64,7 +64,8 @@ const changes = (el, key, value) => { let m = memo.get(el); if (!m) memo.set(el,
 /* ------------------------------------------------------------------ the trace and its path on the clock */
 let trace = D.trace, P = TIME.path(choice ? { [choice]: trace } : {});
 const flowOf = (id) => D.flows.find((f) => f.id === id);
-const traceStart = () => (flowOf(trace) ? P.played(flowOf(trace).from) : 0);
+// The part that plays again: the picked trace, or, with none picked (a sheet, every trace at once), everything after the opening.
+const traceStart = () => (flowOf(trace) ? P.played(flowOf(trace).from) : P.played(D.opened || 0));
 const traceEnd = () => (flowOf(trace) ? P.played(flowOf(trace).to) : P.seconds);
 const reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 let still = reduce.matches;
@@ -123,6 +124,8 @@ function pose(id, values) {
 
 /* ------------------------------------------------------------------ the camera: a view of the canvas, framing what the direction turns it to */
 const C = D.camera, canvas = [0, 0, D.W, D.H];
+/* The drawing's own shape, which a sheet's figure takes (it scrolls with the page instead of fitting the window): set before the camera measures. */
+figure.style.setProperty('--ig-aspect', String(D.W / D.H));
 /* The camera frames in the drawing's own shape, as the page lays it out, so what it frames fills the frame: the whole canvas at home, centred. */
 let aspect = D.W / D.H;
 const measure = () => { const r = svg.getBoundingClientRect(); if (r.width > 0 && r.height > 0) aspect = r.width / r.height; };
@@ -194,7 +197,8 @@ function draw(now) {
 		if (s.place[id] && info) { dx = s.place[id].at[0] - (info.box[0] + info.box[2] / 2); dy += s.place[id].at[2] - (info.box[1] + info.box[3] / 2); }
 		const o = fmt(show), tf = `translate(${fmt(dx)} ${fmt(dy)})`;
 		for (const body of t.bodies) { if (changes(body, 'opacity', o)) body.setAttribute('opacity', o); if (changes(body, 'transform', tf)) body.setAttribute('transform', tf); }
-		for (const f of t.faces) { const printed = s.printing[id + '|' + f.face]; const words = printed ? printed.show : f.was; if (f.el.textContent !== words) f.el.textContent = words; }
+		// A face's printed words; words a print track says are captions, so with Captions off the face stands blank.
+		for (const f of t.faces) { const printed = s.printing[id + '|' + f.face]; const words = printed ? (printed.said && !captions ? '' : printed.show) : f.was; if (f.el.textContent !== words) f.el.textContent = words; }
 	}
 	for (const [id, l] of links) {
 		const show = id + '|show' in s.opacity ? s.opacity[id + '|show'] : home1('show'), drawn = id + '|draw' in s.opacity ? s.opacity[id + '|draw'] : home1('draw');
@@ -346,6 +350,21 @@ function zoomBy(k, cx, cy) {
 	request();
 }
 
+/* The theme switch: the page drawn in the other theme, here where it stands: its trace, its view and its moment, playing if it is (the Spatial view
+ * answers its own moment). With no script the link opens the page in that theme at its start. */
+for (const a of document.querySelectorAll('[data-ig-theme]')) a.addEventListener('click', (e) => {
+	let at = clock, on = playing;
+	if (shown === 'spatial' && sceneFigure) { const back = {}; sceneFigure.dispatchEvent(new CustomEvent('sl-hide', { detail: back })); if (typeof back.at === 'number') { at = back.at; on = Boolean(back.playing); } }
+	try {
+		const u = new URL(a.href), here = new URL(location.href);
+		for (const k of ['trace', 'view']) { const v = here.searchParams.get(k); if (v) u.searchParams.set(k, v); }
+		u.searchParams.set('t', String(Math.round(at * 1000) / 1000));
+		if (on) u.searchParams.set('play', '');
+		if (figure.classList.contains('is-expanded')) u.searchParams.set('expand', '');
+		e.preventDefault();
+		location.assign(u.href);
+	} catch { /* the link as it stands */ }
+});
 figure.addEventListener('click', (e) => {
 	const chip = e.target.closest('[data-ig-trace]');
 	if (chip) { e.preventDefault(); setTrace(chip.getAttribute('data-ig-trace')); return; }
@@ -410,7 +429,18 @@ frameEl.addEventListener('keydown', (e) => {
 	if (keys[e.key]) { e.preventDefault(); keys[e.key](); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) last = 0; else request(); });
-window.addEventListener('resize', () => { const cx = view[0] + view[2] / 2, cy = view[1] + view[3] / 2, z = homeView()[2] / view[2]; measure(); const w = homeView()[2] / z, h = w / aspect; glide = null; setView(bounded([cx - w / 2, cy - h / 2, w, h])); lastFocus = null; request(); });
+/* The frame's size changed (the window, Expand, a sheet taking its shape): the camera keeps its centre and zoom in the frame's new shape. A frame
+ * out of sight (Spatial showing) has no size and keeps its view. */
+const reframe = () => {
+	const r = frameEl.getBoundingClientRect();
+	if (!(r.width > 0 && r.height > 0)) return;
+	const cx = view[0] + view[2] / 2, cy = view[1] + view[3] / 2, z = homeView()[2] / view[2];
+	measure();
+	const w = homeView()[2] / z, h = w / aspect;
+	glide = null; setView(bounded([cx - w / 2, cy - h / 2, w, h])); lastFocus = null; request();
+};
+window.addEventListener('resize', reframe);
+if (window.ResizeObserver) new ResizeObserver(reframe).observe(frameEl);
 
 /* The start: the picked trace's parts lit, the rest dimmed; the toggles as they stand; playing unless the person asks for less motion. */
 figure.style.setProperty('--ig-dim', String(D.dim));
@@ -420,6 +450,8 @@ pressed(tools.captions, captions);
 pressed(tools.follow, following);
 pressed(tools.play, playing);
 setView(view);
+// A page opened expanded (?expand, as the theme switch carries it) fills the window from the start.
+if (query.has('expand') && tools.expand) { figure.classList.toggle('is-expanded', true); pressed(tools.expand, true); }
 if (query.get('view') === 'spatial') showView('spatial');
 else whenSceneReady(() => { if (shown === 'flat') sceneFigure.dispatchEvent(new CustomEvent('sl-hide')); });
 figure.setAttribute('data-ig-ready', '');

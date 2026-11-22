@@ -135,10 +135,13 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
   const clipsOfEffects = Object.fromEntries(Object.entries(effectsOf(L, scene)).map(([id, clip]) =>
     [id, { file: `${SOUND_PATH}${clip.sha256}.wav`, seconds: clip.seconds }]));
   const sound = { ...L.layer.effects, clips: clipsOfEffects };
-  const data = { scene, types, spatial: L.spatial, voice, artwork, sound, ways: waysOf(L, scene), layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, arrows, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };
+  const spatial = { ...L.spatial, lighting: { ...L.spatial.lighting, ...scene.lighting } };
+  const data = { scene, types, spatial, voice, artwork, sound, ways: waysOf(L, scene), layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, arrows, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };
   const labeled = scene.things.filter((/** @type {any} */ t) => t.label);
   const says = scene.tracks.some((/** @type {any} */ x) => x.say !== undefined);
-  const timeControls = L.layer.controls.time.filter((/** @type {any} */ c) => !c.needs || (c.needs === 'lines' ? says : (scene[c.needs] ?? []).length > 0));
+  // A scene's lines: its captions, said or printed as said (a print track marked said, words on a face that Captions puts away too).
+  const lines = says || scene.tracks.some((/** @type {any} */ x) => x.said === true);
+  const timeControls = L.layer.controls.time.filter((/** @type {any} */ c) => !c.needs || (c.needs === 'lines' ? lines : (scene[c.needs] ?? []).length > 0));
   const figure = `  <figure class="sl-figure" data-sl-figure>
     <div class="sl-host" data-sl-host>
       <canvas class="sl-canvas" data-sl-canvas role="img" aria-label="${esc(W.scene)}"></canvas>
