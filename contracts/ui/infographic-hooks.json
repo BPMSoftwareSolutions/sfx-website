@@ -159,7 +159,7 @@
   "checkedClasses": [
     {
       "class": "is-expanded",
-      "purpose": "Whether the figure, or the scene in its Spatial view, is Expanded: Expand lays the figure over the page's view or back, a swap lays it back and carries it across, and Escape lays it back once its scene is not Expanded itself"
+      "purpose": "Whether the figure, or its Spatial scene, is Expanded: Expand lays it over the view or back, a swap carries it, Escape lays it back"
     }
   ],
   "readAttributes": [

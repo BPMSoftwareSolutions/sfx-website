@@ -118,8 +118,10 @@ async function walk() {
   const say = (step, what, file) => console.log(`${step.padEnd(13)}${what}${file ? `\n${''.padEnd(13)}${file}` : ''}`);
   /** The figure in a Reveal flow, as the page holds it now. @param {string} reveal a selector for the Reveal flow */
   const figureIn = (reveal) => `document.querySelector(${JSON.stringify(reveal)})?.querySelector('figure.ig-figure')`;
-  /** Whether the figure in a Reveal flow plays: a dot of its pool moves within twelve seconds (an opening and a step's dwell hold them a while). @param {string} reveal */
-  const moving = (reveal) => evaluate(`(async () => { const f = ${figureIn(reveal)}; const dot = () => [...f.querySelectorAll('[data-ig-dot]')].map((d) => d.getAttribute('transform') + d.getAttribute('opacity')).join('|'); const a = dot(); for (let k = 0; k < 30; k++) { await new Promise((r) => setTimeout(r, 400)); if (dot() !== a) return true; } return false; })()`);
+  /** Whether the figure in a Reveal flow plays: a dot of its pool moves within thirty seconds. An opening and a step's dwell hold them a while, and
+   * headless Chrome draws without a GPU, a sheet of five panels at a few frames a second, so its clock (which steps by the frame) runs slow here; it
+   * answers as soon as a dot moves. @param {string} reveal */
+  const moving = (reveal) => evaluate(`(async () => { const f = ${figureIn(reveal)}; const dot = () => [...f.querySelectorAll('[data-ig-dot]')].map((d) => d.getAttribute('transform') + d.getAttribute('opacity')).join('|'); const a = dot(); for (let k = 0; k < 75; k++) { await new Promise((r) => setTimeout(r, 400)); if (dot() !== a) return true; } return false; })()`);
   /** Pick a layout in the Reveal flow's drop-down, as a person picks it. @param {string} reveal @param {string} layout */
   const choose = (reveal, layout) => evaluate(`(() => { const s = ${figureIn(reveal)}.querySelector('select[name="layout"]'); s.value = ${JSON.stringify(layout)}; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   /** Click a link or button in the figure. @param {string} reveal @param {string} selector */
@@ -280,9 +282,6 @@ async function walk() {
     const whole = pick(course.lesson.diagram.id, 'sheet', 1);
     await choose(lesson, whole);
     await until(`${figureIn(lesson)}?.matches('.is-sheet[data-ig-ready]')`, `10: ${whole} swapped in`);
-    // Its Spatial view's scene, five panels of it, is built while Flat shows; headless Chrome draws it without a GPU, which holds the page's frames
-    // until it stands, so the motion is sampled once it does.
-    await until(`Boolean(${figureIn(lesson)}?.querySelector('[data-sl-ready]'))`, `10: ${whole}'s Spatial scene stands`, 60_000);
     await pause(1500);
     now = await shows(lesson);
     const wholePlays = await moving(lesson);

@@ -41,7 +41,7 @@ import { endpoints } from '../../src/policy/endpoints.js';
 import { learningSourcePolicy } from '../../src/policy/learning-source.js';
 import { diagramKit, learningDiagrams } from '../../src/policy/learning-diagram.js';
 import { sceneOf, figurePrefix, SPATIAL_ENGINE } from '../../src/policy/learning-spatial.js';
-import { infographicLayer, INFOGRAPHIC_SCRIPT, INFOGRAPHIC_STYLES, SCENE_SCRIPT, SCENE_STYLES, TIMELINE_SCRIPT } from '../../src/policy/infographic.js';
+import { infographicLayer, layoutsOf, INFOGRAPHIC_SCRIPT, INFOGRAPHIC_STYLES, SCENE_SCRIPT, SCENE_STYLES, TIMELINE_SCRIPT } from '../../src/policy/infographic.js';
 import { sceneLayer } from '../../src/policy/scene-figure.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { readQueryValues } from '../../src/lib/validate.js';
@@ -1824,6 +1824,16 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   fact('hostileIgnored', hostileFigure.length === 1 && rootOf(hostileFigure[0].html)['data-ig-part'] === figurePrefix(`flow:${several}`) && !/<script(?![^>]*\ssrc=)/.test(hostileFlow.text)
     && same([...bareOf(hostileFigure[0].html).matchAll(/data-ig-trace="([^"]*)"( aria-current="true")?/g)].map((m) => [m[1], Boolean(m[2])]), flowsOfDiagram(several).map((x, i) => [x.id, i === 0])));
   await get('a Reveal flow of an undeclared diagram', paths.learningFlow(P, 'not-declared'), 404);
+  // One Reveal flow in every layout it offers, in each theme, as its Layout drop-down opens it with no script: every layout is drawn by one engine,
+  // so one diagram shows every kind of figure the layer draws (a backdrop's artwork, the links an opening draws, a sheet's panels) and the pages
+  // measured provide what the layer's script queries. They are rendered pages, not pages of the walk: the facts about where diagrams are drawn
+  // count the studio's own figures.
+  for (const y of layoutsOf(several)) {
+    for (const theme of infographicLayer.layer.themes.list) {
+      const label = `Reveal flow ${several} in ${y.layout}, ${theme.id}`;
+      assert.equal((await b.get(label, paths.withQuery(paths.learningFlow(P, several), { layout: y.layout, theme: theme.id }))).status, 200, `${label}: status`);
+    }
+  }
 
   // Teaching diagrams: every page walked draws exactly the diagrams the catalog places on it, open in the page or as a Reveal flow's link to its figure,
   // and a Reveal flow beside each Reveal code, each as the standard asks (figurePageFacts); no Reveal code holds a figure; every declared diagram is drawn

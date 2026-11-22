@@ -108,7 +108,7 @@
     },
     {
       "selector": "#wb-view",
-      "purpose": "The page's view an Expanded figure is laid over: the workbench's scrolling view, beside its rail and sidebar and under its header; it is measured to place the figure and held still while a figure lies over it (a page with none has the window)"
+      "purpose": "The page's view an Expanded figure lies over: measured to place the figure, held still under it (a page with none has the window)"
     }
   ],
   "toggledClasses": [
@@ -120,7 +120,7 @@
     {
       "class": "sl-laid",
       "styledIn": "/css/workbench-scene.css",
-      "purpose": "On a figure laid over the page's view by Expand, this layer's or the infographic layer's (window.SFXScene.layOver): fixed at the view's rectangle, measured to the pixel (--sl-left, --sl-top, --sl-width, --sl-height)"
+      "purpose": "On a figure laid over the page's view by Expand (window.SFXScene.layOver): fixed at the view's rectangle, measured to the pixel"
     },
     {
       "class": "sl-holds",
