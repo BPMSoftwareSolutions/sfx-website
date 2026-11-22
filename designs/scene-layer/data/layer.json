@@ -118,7 +118,18 @@
     "dwell": 0.3
   },
   "say": {
-    "action": "talk"
+    "action": "talk",
+    "moves": [
+      {
+        "joint": "mouth",
+        "reach": 1
+      },
+      {
+        "joint": "head",
+        "reach": 0.12,
+        "smooth": 0.4
+      }
+    ]
   },
   "voice": {
     "filmcraft": {
@@ -144,7 +155,13 @@
     "drift": 0.3,
     "volume": 0.9,
     "shown": true,
-    "captions": true
+    "captions": true,
+    "open": {
+      "rate": 25,
+      "gate": 0.12,
+      "reference": 0.9,
+      "release": 0.55
+    }
   },
   "motion": {
     "turnSeconds": 0.45

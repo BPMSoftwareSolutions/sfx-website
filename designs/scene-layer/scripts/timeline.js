@@ -3,7 +3,7 @@
  * check reads it alike. window.SFXTimeline in a page, globalThis.SFXTimeline in Node (import it for its side effect).
  *
  *   const T = SFXTimeline.make(scene, { turnSeconds, dwell, arrive, say, direction, pacing,   // the layer's motion, flow, line, house direction, pacing
- *                                       voice: { gap, seconds: { [track index]: seconds } } });  // and how long each spoken line's clip lasts
+ *     voice: { gap, rate, seconds: { [track index]: seconds }, open: { [track index]: [0..1, ...] } } });   // each spoken line's clip: how long, how open
  *   const P = T.path({ [choice]: option });     // the path a set of choices takes (a choice not given goes the way the scene says)
  *   P.seconds                                   // how long it plays, as played: the scene's time less the options it skips, at its pacing
  *   P.authored(q), P.played(a)                  // a moment as played as a moment of the scene's written time, and back
@@ -22,7 +22,9 @@
  * link's end plays the arrival action, and the dot stays a moment (dwell). A line's caption shows from its start for its seconds as played, kept within
  * the pacing's least and most and at least as long as its voice, and while the line is said (its voice heard, or, unspoken, its caption shown) the thing
  * that says it plays the line's action (its own, else the layer's say), looping, over what it is doing (over: the joints that action moves take its
- * motion, the rest keep their pose's). The latest chapter started is the one in force, and each series holds its last value.
+ * motion, the rest keep their pose's), and while its voice is heard each joint the layer's say moves (a mouth, syllable by syllable; a head, phrase by
+ * phrase) stands as far from home as the voice is loud then (over.set: a share of the way to an end of its range), at home in the pauses. The latest
+ * chapter started is the one in force, and each series holds its last value.
  * The camera's focus is the direction's (scene.direction over the layer's): a fixed shot holds; otherwise the first rule with something under way
  * (a line said by a thing, framed with the one it is said to; a flow, framed by its ends; a thing going somewhere; a thing acting), held a while after
  * it ends so the camera does not hop; otherwise the chapter's latest shot. A rule that comes to the front names the first thing it frames (focus.front),
@@ -58,6 +60,19 @@ function make(scene, settings) {
 	const S = settings || {}, turnSeconds = S.turnSeconds || 0.45, dwell = S.dwell || 0, arrive = S.arrive || null, lineAction = (S.say && S.say.action) || null;
 	// How long each spoken line's clip lasts, by the line's place among the scene's tracks, and the gap left after a voice.
 	const clipSeconds = (S.voice && S.voice.seconds) || {}, voiceGap = (S.voice && S.voice.gap) || 0, voiced = (x) => clipSeconds[x.i] || 0;
+	// How loud each spoken line's voice is, moment by moment (its clip's open, so many moments a second), and the joints the voice moves. A joint takes
+	// the voice t seconds into the clip: between two moments, the share of the way from one to the next; one that follows the phrase, the mean of the
+	// voice over its smooth seconds around the moment.
+	const opens = (S.voice && S.voice.open) || {}, openRate = (S.voice && S.voice.rate) || 0, moves = (S.say && S.say.moves) || [];
+	const levelAt = (x, t, smooth) => {
+		const v = opens[x.i];
+		if (!v || !v.length || !openRate) return null;
+		const at = (f) => { const k = Math.min(v.length - 1, Math.max(0, Math.floor(f))), u = Math.min(1, Math.max(0, f - k)); return k + 1 < v.length ? v[k] + (v[k + 1] - v[k]) * u : v[k]; };
+		const f = Math.max(0, t * openRate), half = (smooth || 0) * openRate / 2;
+		let sum = 0, n = 0;
+		for (let d = -half; d <= half + 1e-9; d += 1) { sum += at(f + d); n += 1; }
+		return sum / n;
+	};
 	// The scene's own direction and pacing, member by member over the layer's house ones.
 	const direction = Object.assign({ rules: [], glide: 0.9, hold: 0.6 }, S.direction || {}, scene.direction || {});
 	const pacing = Object.assign({ pace: 1, chapters: {}, chapterMax: null, lines: null }, S.pacing || {}, scene.pacing || {});
@@ -218,7 +233,15 @@ function make(scene, settings) {
 						// A line is said while its voice is heard, or, unspoken, while its caption shows.
 						const L = lines.get(x), showing = now < L.q0 + L.shows, saying = L.voice ? now < L.q0 + L.voice : showing, action = x.action || lineAction;
 						if (showing && L.q0 >= said) { caption = { by: x.by, text: x.say, who: x.who || null, line: x.i }; said = L.q0; }
-						if (saying && x.who && action) over[x.who] = { action, elapsed: run, loop: true };
+						// The speaker plays the line's action over what it is doing; while the line's voice is heard, each joint the voice moves stands as far
+						// from home as the voice is loud (set: a share of the way to an end of its range), so a mouth shuts in the pauses and opens with the
+						// words, and a head rises with the phrase and settles.
+						let set = null;
+						if (saying && x.who && L.voice) for (const m of moves) {
+							const level = levelAt(x, Math.max(0, now - L.q0), m.smooth);
+							if (level !== null) (set = set || {})[m.joint] = m.reach * level;
+						}
+						if (saying && x.who && (action || set)) over[x.who] = Object.assign({ action: action || null, elapsed: run, loop: true }, set ? { set } : {});
 						if (L.voice && saying && L.q0 >= sounded) { voice = { line: x.i, at: Math.max(0, now - L.q0), seconds: L.voice }; sounded = L.q0; }
 					}
 				}

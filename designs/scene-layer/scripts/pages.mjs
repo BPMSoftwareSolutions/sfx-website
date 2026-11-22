@@ -43,8 +43,9 @@ const header = (/** @type {any} */ W, /** @type {string} */ title, /** @type {st
 /** The page of a scene that holds every check. @param {import('./layer.mjs').Layer} L @param {string} id */
 export function pageOf(L, id) {
   const W = L.layer.words, scene = L.scenes[id], V = L.layer.voice;
-  // Each line spoken so far (scripts/voice.mjs), by its place among the scene's tracks: where its clip is served, and how long it lasts.
-  const clips = Object.fromEntries(linesOf(L, scene).filter((l) => l.clip).map((l) => [l.i, { file: `${BASE}${V.dir}/${/** @type {any} */ (l.clip).file}`, seconds: /** @type {any} */ (l.clip).seconds }]));
+  // Each line spoken so far (scripts/voice.mjs), by its place among the scene's tracks: where its clip is served, how long it lasts, and how open a
+  // mouth saying it is, moment by moment.
+  const clips = Object.fromEntries(linesOf(L, scene).filter((l) => l.clip).map((l) => { const c = /** @type {any} */ (l.clip); return [l.i, { file: `${BASE}${V.dir}/${c.file}`, seconds: c.seconds, open: c.open }]; }));
   const unspoken = !Object.keys(clips).length;
   /** A camera tool: one the data marks a toggle says whether it is on. @param {any} c */
   const tool = (c) => `<button type="button" class="wb-icon-btn sl-tool" data-sl-tool="${c.id}" aria-label="${esc(c.label)}" title="${esc(c.label)}"${c.toggle ? ' aria-pressed="false"' : ''}>${str(icon(c.glyph, 'wb-i-sm'))}</button>`;
@@ -93,7 +94,7 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
 `).join('');
   const types = Object.fromEntries(scene.objects.map((/** @type {string} */ o) => [o, L.catalog[o]]));
   const { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, layout } = L.layer;
-  const voice = { clips, gap: V.gap, drift: V.drift, volume: V.volume, shown: V.shown, captions: V.captions };
+  const voice = { clips, gap: V.gap, rate: V.open.rate, drift: V.drift, volume: V.volume, shown: V.shown, captions: V.captions };
   const data = { scene, types, spatial: L.spatial, voice, layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };
   const labeled = scene.things.filter((/** @type {any} */ t) => t.label);
   const says = scene.tracks.some((/** @type {any} */ x) => x.say !== undefined);

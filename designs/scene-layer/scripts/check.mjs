@@ -51,6 +51,8 @@ if (fs.existsSync(path.join(DESIGN, voiceDir))) {
     if (listed.has(c.file)) fileFindings.push(`${voiceDir}/clips.json lists ${c.file} twice`);
     listed.add(c.file);
     if (!there.has(c.file)) fileFindings.push(`${voiceDir}/clips.json lists ${c.file}, which is not there`);
+    // How open a mouth saying it is: a moment for every 1/rate of a second of it, as the layer measures now (else voice.mjs measures it again).
+    if (Math.abs(c.open.length - c.seconds * L.layer.voice.open.rate) > 1) fileFindings.push(`${voiceDir}/clips.json: ${c.file} has ${c.open.length} moments of opening for its ${c.seconds} s at ${L.layer.voice.open.rate} a second: run voice.mjs`);
   }
   for (const n of there) if (!listed.has(n)) fileFindings.push(`${voiceDir}/${n}: no clip of the list`);
 }

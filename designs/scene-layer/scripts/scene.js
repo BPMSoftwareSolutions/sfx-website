@@ -19,7 +19,7 @@ const GL = window.SFXSpatialEngine, { clamp, scale, add, sub, dot, cross, norm, 
 const { expand, meshParameter } = GL.parts;
 const D = JSON.parse(document.querySelector('script[data-sl-data]').textContent), SC = D.scene, TY = D.types, SP = D.spatial, LY = D.layer, VO = D.voice, P = SP.palette, W = LY.words;
 const TIME = window.SFXTimeline.make(SC, { turnSeconds: LY.motion.turnSeconds, dwell: LY.flow.dwell, arrive: LY.flow.arrive, say: LY.say, direction: LY.direction, pacing: LY.pacing,
-	voice: { gap: VO.gap, seconds: Object.fromEntries(Object.entries(VO.clips).map(([i, c]) => [i, c.seconds])) } });
+	voice: { gap: VO.gap, rate: VO.rate, seconds: Object.fromEntries(Object.entries(VO.clips).map(([i, c]) => [i, c.seconds])), open: Object.fromEntries(Object.entries(VO.clips).map(([i, c]) => [i, c.open])) } });
 const VIEWS = Object.assign({}, SP.camera.presets, Object.fromEntries((SC.views || []).map((v) => [v.id, { tilt: v.tilt, azimuth: v.azimuth }])));
 const RAD = Math.PI / 180;
 const reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -202,14 +202,22 @@ class Scene extends GL {
 		return p && type.rig.actions[p.action] ? p : null;
 	}
 	/* The joint values a thing stands at now, or none (home): its action's, with the action of a line it is saying laid over them (the joints that
-	 * action moves take its motion, the rest keep theirs). */
+	 * action moves take its motion, the rest keep theirs), and each joint its voice moves (a mouth, a head) as far from home as the voice is loud: a
+	 * share of the way to its max (a share above 0) or its min (below), at home in a pause. */
 	poseOf(t) {
-		const rig = TY[t.object].rig, valuesOf = (p) => {
+		const rig = TY[t.object].rig, o = this.state.over[t.id], valuesOf = (p) => {
 			const a = p && rig.actions[p.action];
 			return a ? GL.keysAt(p.loop ? linear : this.ease, a.keys, p.loop ? (p.elapsed / a.seconds) % 1 : clamp(p.elapsed / a.seconds, 0, 1)) : null;
 		};
-		const own = valuesOf(this.actionOf(t)), saying = valuesOf(this.state.over[t.id]);
-		return saying ? Object.assign(own || {}, saying) : own;
+		const own = valuesOf(this.actionOf(t)), saying = valuesOf(o);
+		let values = saying ? Object.assign(own || {}, saying) : own;
+		if (o && o.set) for (const id of Object.keys(o.set)) {
+			const j = rig.joints.find((x) => x.id === id);
+			if (!j) continue;
+			const s = o.set[id], end = s >= 0 ? j.max : j.min;
+			values = Object.assign(values || {}, { [id]: j.home + (end - j.home) * Math.abs(s) });
+		}
+		return values;
 	}
 	/* Where a link's arc is, a share t of the way: from its start's foot to its end's, lifted at the policy's anchor, arched by its length. */
 	arcPoint(l, t, feet) {

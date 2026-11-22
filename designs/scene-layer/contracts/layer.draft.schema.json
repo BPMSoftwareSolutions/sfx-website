@@ -145,6 +145,37 @@
         "action": {
           "$ref": "#/$defs/name",
           "description": "The action a thing that says a line plays, looping, over what it is doing while it says it (a talk: the head and the mouth), unless the line names its own. Every type a scene has say a line declares it."
+        },
+        "moves": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "joint",
+              "reach"
+            ],
+            "properties": {
+              "joint": {
+                "$ref": "#/$defs/name",
+                "description": "A joint of the speaker's type, where its type has one."
+              },
+              "reach": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1,
+                "description": "How far the voice at its loudest takes the joint from its home, as a share of the way to the end of its range: toward its max when positive, its min when negative. In a pause it is at home."
+              },
+              "smooth": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5,
+                "description": "How many seconds of the voice the joint follows at once, their mean around the moment: a mouth follows each syllable (0), a head the phrase. Absent: 0."
+              }
+            }
+          },
+          "description": "The joints a line's voice moves: while a spoken line is heard, each of its speaker's joints named here stands as far from home as the voice is loud then (its clip's open, scripts/voice.mjs), over what the line's action does with it. So a mouth shuts at a comma or a period and opens with the words, and a head rises with the voice and settles in its pauses. An unspoken line leaves them to the action."
         }
       }
     },
@@ -159,7 +190,8 @@
         "drift",
         "volume",
         "shown",
-        "captions"
+        "captions",
+        "open"
       ],
       "properties": {
         "filmcraft": {
@@ -228,9 +260,46 @@
         "captions": {
           "type": "boolean",
           "description": "Whether a viewer who has not chosen reads the captions (Captions)."
+        },
+        "open": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rate",
+            "gate",
+            "reference",
+            "release"
+          ],
+          "properties": {
+            "rate": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 100,
+              "description": "How many times a second a clip's loudness is measured."
+            },
+            "gate": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "The share of the clip's reference loudness under which a moment counts as a pause, and the mouth is shut."
+            },
+            "reference": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "Which of a clip's moments counts as fully open: the one this share of its moments are quieter than."
+            },
+            "release": {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMaximum": 1,
+              "description": "How much of its opening a mouth keeps from one moment to the next as the voice falls: it opens at once and closes over a few moments, so it does not snap shut between syllables, and is shut in a pause."
+            }
+          },
+          "description": "How open a mouth is as a clip is said, measured from the clip (scripts/voice.mjs, each clip's open): what drives the joints the layer's say moves."
         }
       },
-      "description": "How the scenes' lines are spoken and heard: who speaks them, where their clips are kept, the room each voice is given, and what a viewer hears and reads before choosing."
+      "description": "How the scenes' lines are spoken and heard: who speaks them, where their clips are kept, the room each voice is given, how a mouth follows a voice, and what a viewer hears and reads before choosing."
     },
     "motion": {
       "type": "object",

@@ -84,7 +84,7 @@ export const clipFile = (text, voice, pitch, pace) => `${createHash('sha256').up
  * Each line of a scene, with the voice it is spoken in (its own, else its speaker's: FilmCraft's natural and built-in voice, its pitch and pace) and the
  * clip spoken for it, when one is: the natural voice's, else the built-in one's. A line with no voice is a caption alone.
  * @param {Layer} L @param {any} scene
- * @returns {{ i: number, text: string, voice: { natural: string, basic: string, pitch: string, pace: number } | null, clip: { file: string, seconds: number, voice: string } | null }[]}
+ * @returns {{ i: number, text: string, voice: { natural: string, basic: string, pitch: string, pace: number } | null, clip: { file: string, seconds: number, voice: string, open: number[] } | null }[]}
  */
 export function linesOf(L, scene) {
   const voices = new Map((scene.voices ?? []).map((/** @type {any} */ v) => [v.id, v])), things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t]));
@@ -97,12 +97,15 @@ export function linesOf(L, scene) {
     return [{ i, text: x.say, voice, clip }];
   });
 }
-/** A scene's time, as its page plays it: the layer's motion, flow, line, direction and pacing, and the room each spoken line's clip takes.
- * @param {Layer} L @param {any} scene */
-export const timeOf = (L, scene) => TIMELINE.make(scene, {
-  turnSeconds: L.layer.motion.turnSeconds, dwell: L.layer.flow.dwell, arrive: L.layer.flow.arrive, say: L.layer.say, direction: L.layer.direction, pacing: L.layer.pacing,
-  voice: { gap: L.layer.voice.gap, seconds: Object.fromEntries(linesOf(L, scene).filter((l) => l.clip).map((l) => [l.i, /** @type {any} */ (l.clip).seconds])) },
-});
+/** A scene's time, as its page plays it: the layer's motion, flow, line, direction and pacing, the room each spoken line's clip takes, and how open a
+ * mouth saying it is, moment by moment. @param {Layer} L @param {any} scene */
+export const timeOf = (L, scene) => {
+  const spoken = linesOf(L, scene).filter((l) => l.clip), clip = (/** @type {any} */ l) => l.clip;
+  return TIMELINE.make(scene, {
+    turnSeconds: L.layer.motion.turnSeconds, dwell: L.layer.flow.dwell, arrive: L.layer.flow.arrive, say: L.layer.say, direction: L.layer.direction, pacing: L.layer.pacing,
+    voice: { gap: L.layer.voice.gap, rate: L.layer.voice.open.rate, seconds: Object.fromEntries(spoken.map((l) => [l.i, clip(l).seconds])), open: Object.fromEntries(spoken.map((l) => [l.i, clip(l).open])) },
+  });
+};
 
 /** What a validator found, one sentence each, by where. @param {string} subject @param {any[] | null | undefined} errors */
 const said = (subject, errors) => (errors ?? []).map((e) => {
@@ -232,7 +235,7 @@ export function loadLayer() {
   const scenes = Object.fromEntries(fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => [path.basename(n, '.json'), json(path.join(dir, n))]));
   // The clips spoken for the scenes' lines, when any are (scripts/voice.mjs), as their list says.
   const listFile = path.join(DESIGN, layer.voice?.dir ?? 'voice', 'clips.json');
-  /** @type {{ file: string, text: string, voice: string, pitch: string, pace: number, seconds: number }[]} */
+  /** @type {{ file: string, text: string, voice: string, pitch: string, pace: number, seconds: number, open: number[] }[]} */
   let clips = [];
   if (fs.existsSync(listFile)) {
     const list = json(listFile), held = holdClips(list, path.relative(DESIGN, listFile).replaceAll('\\', '/'));
