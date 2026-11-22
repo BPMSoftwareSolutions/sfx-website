@@ -126,6 +126,14 @@ Everything in a chapter (moves, actions, lines, flows) plays at its rate, and th
 
 **The camera frames clear of the panels:** the toolbar and chapter at the top, the caption and clock at the bottom, and, on a wide canvas, the readout beside it (`data/layer.json` layout clear).
 
+**Zoom is the layer's own.** The camera is held to `data/layer.json` camera.limits, not the app diagrams' limits: it comes up to 40 times closer than the scene's whole view (the diagrams stop at 3), close enough for a face. A scene borrows no limit set for another kind of thing (AGENTS.md rule 13); the warehouse used to stop at 3.
+
+**Arrows are declared.** A link's arrow is drawn as its own `show` and `route` say, else the scene's `arrows`, else the layer's (`data/layer.json` arrows: always, on an arc):
+- `show`: `always` (dim until something flows along it, bright while it flows and after), `flowing` (only while something flows along it) or `never`
+- `route`: `arc` (through the air) or `floor` (straight from the top of the ground under one end to the top of the ground under the other, `arrows.floor` above it; between two levels it slopes from one floor to the other)
+
+A flow's dots go the link's way whether its arrow shows or not, riding on it on the floor. **Arrows** beside Captions puts them all away and back (on a scene with links), and the viewer's choice is kept in their browser. The warehouse declares `"arrows": { "show": "flowing" }`.
+
 ## The first scene: a billboard by a freeway
 
 The owner's request: “Create a build board with a McDonald's Burger on sale and a freeway with a car driving pass it”. Building it wrote data only: five object types (grass field, freeway, billboard, burger, car) and one scene. The car drives the east lane with its wheels rolling. The billboard's lamps turn to the panel as it approaches, and the burger's top bun hops as it passes. The traffic camera pans and the grass sways. The panel prints the advert from the scene's words. Picking a thing opens its card and plays its action. The checks resolve 26 references.

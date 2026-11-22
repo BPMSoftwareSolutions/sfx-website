@@ -974,8 +974,7 @@
   }
  ],
  "arrows": {
-  "show": "flowing",
-  "route": "floor"
+  "show": "flowing"
  },
  "links": [
   {
