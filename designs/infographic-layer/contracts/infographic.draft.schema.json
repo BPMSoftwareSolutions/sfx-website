@@ -27,6 +27,10 @@
       "$ref": "#/$defs/words",
       "description": "One sentence on what it shows, for the review page."
     },
+    "layout": {
+      "$ref": "#/$defs/name",
+      "description": "The layout (data/layer.json layouts) it is of its diagram: it starts from that layout's members and adds only what it changes (artwork bound to its own things). Absent: it is no layout of a Reveal flow."
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,

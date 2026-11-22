@@ -1,0 +1,10 @@
+{
+  "$schema": "../editor/ui/hooks.schema.json",
+  "script": "public/js/scene-timeline.js",
+  "selectors": [],
+  "toggledClasses": [],
+  "checkedClasses": [],
+  "readAttributes": [],
+  "setAttributes": [],
+  "customProperties": []
+}

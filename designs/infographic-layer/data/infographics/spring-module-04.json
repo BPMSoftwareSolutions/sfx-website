@@ -1,6 +1,7 @@
 {
   "$schema": "../../contracts/infographic.draft.schema.json",
   "id": "spring-module-04",
+  "layout": "studio",
   "about": "Spring Bootcamp module 04's Reveal flow, read where it lives and drawn in the studio's measured look: the parity page, as the studio draws it today.",
   "source": {
     "description": "The Learning Studio's diagram of module 04, its five traces the module's units 04.1 to 04.5.",

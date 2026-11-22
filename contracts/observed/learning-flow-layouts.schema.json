@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/observed/learning-flow-layouts/v1.json",
+  "title": "A Reveal flow's Layout drop-down, as a learner sees it",
+  "description": "What a crawl measures on a Reveal flow's rendered page: a drop-down (a select, inside a form whose button shows the pick with no script) whose options are its layouts in order, the layout shown selected, standing in the figure's bar before Flat | Spatial and Dark | Light. Drafted with the design so the Learning Studio's pages are held to it (docs/testing.md rule 8); the design's check measures its own pages against it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "picker",
+    "options",
+    "selected",
+    "inBar"
+  ],
+  "properties": {
+    "picker": {
+      "const": "select-in-form",
+      "description": "A select inside a form with a submit button, so a layout is reachable with no script."
+    },
+    "options": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,47}$"
+      },
+      "description": "The options' values: the Reveal flow's layouts, in order."
+    },
+    "selected": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$",
+      "description": "The option selected: the layout shown."
+    },
+    "inBar": {
+      "const": [
+        "layout",
+        "views",
+        "themes"
+      ],
+      "description": "In the figure's bar, in this order: the Layout drop-down, Flat | Spatial, Dark | Light."
+    }
+  },
+  "examples": [
+    {
+      "picker": "select-in-form",
+      "options": [
+        "studio",
+        "night",
+        "ledger",
+        "windows",
+        "whole"
+      ],
+      "selected": "studio",
+      "inBar": [
+        "layout",
+        "views",
+        "themes"
+      ]
+    }
+  ]
+}

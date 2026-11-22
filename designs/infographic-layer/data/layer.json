@@ -250,6 +250,15 @@
         "infographics": "Infographics",
         "sheets": "Sheets: every trace at once",
         "theme": "Theme",
+        "layout": "Layout",
+        "layoutGo": "Show",
+        "revealFlow": "Reveal flow",
+        "flowsHeading": "Reveal flows, with a Layout",
+        "flowsAbout": "Every Reveal flow offered here can be seen in any layout, picked from the Layout drop-down in its figure: one trace at a time in the studio's drawing, at night or on a ledger page, or every trace at once in windows or on whole diagrams. Trace, view and theme stay as they are when the layout changes.",
+        "flowLayouts": "Layouts: {layouts}.",
+        "studioTitle": "The Learning Studio's Reveal flows, with a Layout",
+        "studioAbout": "Each Reveal flow as a learner meets it, its figure in its Reveal flow, with a Layout drop-down beside Flat | Spatial and Dark | Light: the layout changes in place, on the same trace and step, and the page around it stays.",
+        "studioFlow": "Its Reveal flow, in any of its {n} layouts: {layouts}.",
         "sheetsAbout": "A sheet puts several infographics' traces side by side, each in its own panel, all playing together on one clock, so nobody has to pick them one at a time. Each panel is the window of its diagram that its trace reaches, every card where the diagram has it.",
         "panels": "{n} panels",
         "back": "All infographics",
@@ -322,6 +331,22 @@
         }
       }
     }
+  },
+  "layouts": {
+    "flows": ["spring-module-04", "case-who-depends"],
+    "default": "studio",
+    "list": [
+      { "id": "studio", "label": "Studio", "about": "As the studio draws it today: one trace at a time, the rest dimmed.",
+        "infographic": { "look": "studio", "opening": false } },
+      { "id": "night", "label": "Night", "about": "One trace at a time under a PhotoCraft night sky: cards that lift and light as the dot reaches them, the camera following each step, each step captioned.",
+        "infographic": { "look": "night", "structure": { "types": { "node": "card-lift" } }, "backdrop": { "asset": "deep-field", "fit": "cover", "opacity": 1, "parallax": 0.35 }, "direction": { "rules": [{ "on": "flow", "zoom": 0.82, "glide": 0.9, "hold": 0.5 }] }, "time": { "captions": true } } },
+      { "id": "ledger", "label": "Ledger", "about": "One trace at a time in ink on a PhotoCraft ledger page, notes on sticky yellow, the camera following each step, each step captioned.",
+        "infographic": { "look": "ledger", "backdrop": { "asset": "ledger-paper", "fit": "cover", "opacity": 1, "parallax": 0.2 }, "direction": { "rules": [{ "on": "flow", "zoom": 0.68, "glide": 1.1, "hold": 0.8 }] }, "time": { "captions": true } } },
+      { "id": "windows", "label": "Every trace", "about": "Every trace at once, each in its own panel: the window of the diagram it reaches, all playing together.",
+        "sheet": { "from": "night", "frame": "trace", "columns": 2, "backdrop": { "asset": "deep-field", "fit": "cover", "opacity": 1, "parallax": 0.35 } } },
+      { "id": "whole", "label": "Every trace, whole diagrams", "about": "Every trace at once, each panel the whole diagram with what its trace does not reach dimmed, all playing together.",
+        "sheet": { "from": "night", "frame": "whole", "columns": 2 } }
+    ]
   },
   "themes": {
     "default": "dark",

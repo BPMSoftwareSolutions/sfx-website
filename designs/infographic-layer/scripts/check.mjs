@@ -23,10 +23,11 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT, loadLayer, problems, rigProblems, expand, timeOf, standingProblems } from './layer.mjs';
-import { pageOf, sheetPageOf, refusedOf, reviewOf, stillOf, sheetStillOf } from './pages.mjs';
+import { DESIGN, ROOT, loadLayer, problems, rigProblems, expand, timeOf, standingProblems, contracts, findings } from './layer.mjs';
+import { pageOf, sheetPageOf, flowPageOf, studioOf, refusedOf, reviewOf, stillOf, sheetStillOf } from './pages.mjs';
 import { sceneOf } from './spatial.mjs';
 import { sheetOf, sheetProblems } from './sheet.mjs';
+import { withLayouts } from './layouts.mjs';
 
 const { scriptHooks, selectorParts, renderedHookTargets, renderedClasses } = await import(pathToFileURL(path.join(ROOT, 'test/helpers/markup.js')).href);
 const scenes = await import(pathToFileURL(path.join(ROOT, 'designs/scene-layer/scripts/layer.mjs')).href);
@@ -96,6 +97,60 @@ for (const T of L.layer.themes.list) {
 }
 report('themes', themeFindings, `${themed} drawings in a theme other than their look's, every token resolved, every number one, both views; pages in ${L.layer.themes.list.map((/** @type {any} */ t) => t.label).join(' and ')}`);
 const others = [...L.layer.themes.list.map((/** @type {any} */ t) => reviewOf(L, { theme: t.id })), refusedOf(L, Object.keys(L.infographics)[0], ['a finding'])];
+
+// Every Reveal flow's layouts (scripts/layouts.mjs): the layouts' own data (each Reveal flow a diagram there is, the default and each sheet's from a
+// one-at-a-time layout); each layout its data names is checked above; each made from a layout's members is held here to the same checks, in both
+// themes and both views; and the Reveal flows' pages, embedded and not, and the Learning Studio's, are built for the checks below.
+const Y = L.layer.layouts, layoutFindings = [];
+for (const d of Y.flows) if (!L.diagrams.has(d)) layoutFindings.push(`data/layer.json layouts: ${d} is none of the Learning Studio's diagrams`);
+if (!Y.list.some((/** @type {any} */ y) => y.id === Y.default)) layoutFindings.push(`data/layer.json layouts: its default ${Y.default} is none of its layouts`);
+for (const y of Y.list) if (y.sheet && !Y.list.some((/** @type {any} */ x) => x.id === y.sheet.from && x.infographic)) layoutFindings.push(`data/layer.json layouts ${y.id}: it reads ${y.sheet.from}, which is no one-at-a-time layout`);
+const L2 = withLayouts(L);
+let offered = 0, made = 0;
+for (const [diagram, list] of L2.flowLayouts) for (const y of list) {
+  offered += 1;
+  if (y.kind === 'sheet' ? L.sheets[y.id] : L.infographics[y.id]) continue;
+  made += 1;
+  const file = `${diagram} in the ${y.layout} layout`, p = y.kind === 'sheet' ? sheetProblems(L2, y.id) : problems(L2, y.id);
+  layoutFindings.push(...p.map((f) => `${file}: ${f}`));
+  if (p.length) continue;
+  const own = L.looks[(y.kind === 'sheet' ? L2.sheets[y.id] : L2.infographics[y.id]).look]?.theme ?? 'dark';
+  for (const T of L.layer.themes.list) {
+    /** @type {any} */
+    let built;
+    if (y.kind === 'sheet') built = sheetOf(L2, y.id, { theme: T.id }); else { const X = expand(L2, y.id, { theme: T.id }); built = { X, time: timeOf(L2, X) }; }
+    // In its look's own theme its checks above drew it; in the other, it is drawn and held here.
+    if (T.id !== own) layoutFindings.push(...standingProblems(L2, `${file} in the ${T.id} theme`, built.X));
+    const { flatOnly, ...scene } = sceneOf(L2, built.X, built.time, S.catalog, S.artwork);
+    S.scenes[scene.id] = scene;
+    layoutFindings.push(...scenes.problems(S, scene.id).map((/** @type {string} */ f) => `${file} in the ${T.id} theme, Spatial: ${f}`));
+  }
+}
+// The Learning Studio's contracts drafted with this design (contracts/flow-layouts*.draft.schema.json): each Reveal flow's view data for its Layout
+// drop-down, and what a crawl measures on its pages (a select in a form, its options the layouts in order, the one shown selected, before Flat |
+// Spatial and Dark | Light), held on the pages this design builds.
+const { validators: drafts } = contracts();
+const observedOf = (/** @type {string} */ html) => {
+  const form = /<form class="ig-layout"[\s\S]*?<\/form>/.exec(html)?.[0] ?? '', cap = /<figcaption class="ig-cap">([\s\S]*?)<\/figcaption>/.exec(html)?.[1] ?? '';
+  const inBar = /** @type {[string, number][]} */ ([['layout', cap.indexOf('class="ig-layout"')], ['views', cap.indexOf('class="ig-views"')], ['themes', cap.indexOf('class="ig-views ig-themes"')]])
+    .filter(([, i]) => i >= 0).sort((a, b) => a[1] - b[1]).map(([k]) => k);
+  return { picker: /<select[^>]*data-ig-layout/.test(form) && /<button type="submit"/.test(form) ? 'select-in-form' : 'none', options: [...form.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]),
+    selected: /<option value="([^"]+)"[^>]*\sselected/.exec(form)?.[1] ?? '', inBar };
+};
+for (const d of Y.flows) {
+  const list = L2.flowLayouts.get(d) ?? [];
+  if (list.length < 2) continue;
+  for (const [current, embed] of /** @type {[string, boolean][]} */ ([[Y.default, false], [list[list.length - 1].layout, true]])) {
+    const view = { diagram: d, current, layouts: list };
+    if (!drafts['flow-layouts'](view)) layoutFindings.push(...findings(`${d} (${current}) view data`, drafts['flow-layouts'].errors));
+    const page = flowPageOf(L2, d, current, { embed }), seen = observedOf(page);
+    if (!drafts['flow-layouts-observed'](seen)) layoutFindings.push(...findings(`${d} (${current}${embed ? ', embedded' : ''}) page`, drafts['flow-layouts-observed'].errors));
+    if (seen.options.join(' ') !== list.map((x) => x.layout).join(' ') || seen.selected !== current) layoutFindings.push(`${d} (${current}) page: its drop-down offers ${seen.options.join(', ')} with ${seen.selected} picked, not its layouts in order with ${current}`);
+    pages.push(page);
+  }
+}
+others.push(...L.layer.themes.list.map((/** @type {any} */ t) => studioOf(L2, { theme: t.id })));
+report('layouts', layoutFindings, `${Y.flows.length} Reveal flows, ${offered} layouts offered, ${made} made from a layout's members and held to every check in both themes and both views; each Reveal flow's view data and pages held to the Learning Studio's drafted contracts`);
 
 // Nothing exists for an infographic but its data: the design holds its contracts, data, tools, runtime and stylesheet, and no page or page data.
 const kept = new Set(['README.md', '.gitignore', 'contracts', 'data', 'scripts', 'styles']);

@@ -46,7 +46,7 @@
       "description": "Boundary registry: every system boundary, its contracts and how each is enforced (proven by test/contracts/boundaries.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
       "file": "contracts/ui/hooks.json",
       "description": "DOM hooks public/js/site.js depends on (selectors, classes, attributes, custom properties); the suite proves the script uses exactly these"
     },
@@ -409,7 +409,7 @@
       "description": "Copy for the workbench outcome view editor, network Views tab and revision history."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
       "file": "contracts/ui/workbench-views-hooks.json",
       "description": "DOM hooks shared by the workbench view editor and its client script."
     },
@@ -434,12 +434,12 @@
       "description": "The programs a workbench project runs as a board (docs/gcp-integration-plan.md GD7); source of the generated enum workbench-program-ids."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
       "file": "contracts/ui/workbench-hooks.json",
       "description": "What public/js/workbench.js relies on in the workbench's markup and styles."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
       "file": "contracts/ui/workbench-door-hooks.json",
       "description": "What public/js/workbench-door.js relies on in the public workbench page's markup and styles."
     },
@@ -550,7 +550,7 @@
       "description": "The Capability Composer's own words (src/content/workbench.js composeCopy; docs/capability-composer-plan.md 6.6): the frame's and each region's, every empty state and the ask's template. The frame's words only (CC14)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
       "file": "contracts/ui/workbench-compose-hooks.json",
       "description": "What public/js/workbench-compose.js relies on in the Capability Composer's markup and styles (CC16)."
     },
@@ -560,32 +560,47 @@
       "description": "The incident operations' own words (src/content/workbench.js operationsCopy; docs/incident-operations-plan.md 6.6): the frame's (the network's tabs, the absence states of 6.4, the three facts, cohorts, signal kinds, whose read it is) and each region's (health, rehearsals, incident, runs, person, views), every empty state. The frame's words only (RI12)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
       "file": "contracts/ui/workbench-operations-hooks.json",
       "description": "What public/js/workbench-operations.js relies on in the incident operations' markup and styles: the frame's and each track's section."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
       "file": "contracts/ui/workbench-spatial-hooks.json",
       "description": "Every hook public/js/workbench-spatial.js uses: the Learning Studio’s Spatial view (designs/sidefx-learning-studio-spatial-v05), which draws a teaching figure as a scene from the server’s markup and data and builds none."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
       "file": "contracts/ui/spatial-engine-hooks.json",
       "description": "What public/js/spatial-engine.js relies on in the page: nothing. It is the shared 3D layer (SFXSpatialEngine) that the Learning Studio’s Spatial view and later scene scripts draw through; it reads no selector and sets no attribute, class or custom property."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
       "file": "contracts/ui/workbench-estate-hooks.json",
       "description": "Every hook public/js/workbench-estate.js uses: the Capability Composer’s Spatial view (designs/3d-estate-engineering), which draws a composition as a scene from the server’s markup and data (the stage, its labels, leaders and tags, the tools and the player) and builds none."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+      "file": "contracts/ui/scene-timeline-hooks.json",
+      "description": "What public/js/scene-timeline.js relies on in the page: nothing. It is the scene layer's clock (SFXTimeline), which the scene and infographic runtimes play by; it reads no selector and sets no attribute, class or custom property."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+      "file": "contracts/ui/scene-hooks.json",
+      "description": "Every hook public/js/scene.js uses: the scene layer's figure (designs/scene-layer), an infographic's Spatial view in a Reveal flow, drawn from the server's markup and the data it carries and told what to show by the figure around it (sl-show, sl-hide, sl-end)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
+      "file": "contracts/ui/infographic-hooks.json",
+      "description": "Every hook public/js/infographic.js uses: a Reveal flow's figure in a layout (designs/infographic-layer), played on the scene layer's clock from the data it carries, its Layout drop-down and theme switch swapping the figure in place, and the studio's own figure's Layout drop-down."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
       "file": "contracts/ui/learning-world-player-hooks.json",
       "description": "The server-drawn story and training controls, record, captions, inspector and diagram targets the Learning Studio episode player uses."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v8.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v9.json",
       "file": "contracts/ui/learning-world-stage-hooks.json",
       "description": "The Learning Studio episode stage's shot labels and pointer exclusions."
     },
@@ -1274,6 +1289,16 @@
       "description": "The Learning Studio's Spatial scene: the named colors (resolved to design tokens and the diagram theme), plate tints, world scale, base, rings, fading, light, plates, floor, arcs, dot, camera and byte budgets, held at load (src/policy/learning-spatial.js)."
     },
     {
+      "schema": "https://www.sidefx.io/contracts/policy/infographic/v1.json",
+      "file": "src/policy/infographic.json",
+      "description": "The infographic layer's house settings (designs/infographic-layer): where its types, looks, artwork and the Learning Studio's diagrams are read, the layers parts are drawn in, the channels a tween moves, how a flow becomes time, the opening, direction, pacing and camera, the controls, the words, how an infographic is projected as a scene for its Spatial view, the layouts a Reveal flow offers, the themes and the sheet."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/scene-figure/v1.json",
+      "file": "src/policy/scene-figure.json",
+      "description": "The scene layer's settings and words for an infographic's Spatial view (designs/scene-layer): where the catalog of object types and the artwork are read, the controls with their glyphs and words, what picking a thing and a flow's arrival play, how things turn and the camera follows, how many labels show, how faces are printed and every word the page draws that is not a scene's own."
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/policy/workbench-estate/v3.json",
       "file": "src/policy/workbench-estate.json",
       "description": "The Capability Composer's Spatial view of a composition (designs/3d-estate-engineering): the families' order, where cards stand, the camera's views, containment, sockets, wires, links, lights, flow, picking, labels, tools, triggers, cascade and paths, on the Learning Studio's scene (policy/learning-spatial), held at load (src/policy/workbench-estate.js)."
@@ -1702,6 +1727,141 @@
       "schema": "https://www.sidefx.io/contracts/content/workbench-learning-scene/v1.json",
       "file": "src/content/workbench-learning-scenes/lesson-04-2-reveals.json",
       "description": "The scene of the teaching diagram lesson-04-2-reveals: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/scene-objects/v1.json",
+      "file": "src/content/scene-objects.json",
+      "description": "The object types an infographic's Spatial view stands on (the floor, the frame, the note, the artwork's backdrop and faces), each with its parts, rig and the faces a scene can print on; read by the scene figure's catalog (src/policy/scene-figure.json)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-effects/v1.json",
+      "file": "src/content/infographic/effects.json",
+      "description": "Every filter an infographic part can be drawn through, each a short graph of SVG filter primitives whose numbers and colors are the look's tokens."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-artwork/v1.json",
+      "file": "src/content/infographic/artwork.json",
+      "description": "The infographic layer's catalog of PNG artwork, each retained once under its SHA-256 digest in public/img/infographic, with the recipe it is made from."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "file": "src/content/infographic/types/arrow.json",
+      "description": "The 2D type arrow of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "file": "src/content/infographic/types/canvas.json",
+      "description": "The 2D type canvas of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "file": "src/content/infographic/types/card-lift.json",
+      "description": "The 2D type card-lift of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "file": "src/content/infographic/types/card-portrait.json",
+      "description": "The 2D type card-portrait of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "file": "src/content/infographic/types/card-sealed.json",
+      "description": "The 2D type card-sealed of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "file": "src/content/infographic/types/card.json",
+      "description": "The 2D type card of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "file": "src/content/infographic/types/dot.json",
+      "description": "The 2D type dot of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "file": "src/content/infographic/types/frame.json",
+      "description": "The 2D type frame of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "file": "src/content/infographic/types/note.json",
+      "description": "The 2D type note of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "file": "src/content/infographic/types/pill.json",
+      "description": "The 2D type pill of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "file": "src/content/infographic/types/sheet-caption.json",
+      "description": "The 2D type sheet-caption of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "file": "src/content/infographic/types/sheet-panel.json",
+      "description": "The 2D type sheet-panel of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "file": "src/content/infographic/types/title-block.json",
+      "description": "The 2D type title-block of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-look/v1.json",
+      "file": "src/content/infographic/looks/daylight.json",
+      "description": "The look daylight of the infographic layer: every color, size, face and paint an infographic is drawn with (src/policy/infographic.json reads every file of src/content/infographic/looks)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-look/v1.json",
+      "file": "src/content/infographic/looks/ledger.json",
+      "description": "The look ledger of the infographic layer: every color, size, face and paint an infographic is drawn with (src/policy/infographic.json reads every file of src/content/infographic/looks)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-look/v1.json",
+      "file": "src/content/infographic/looks/night.json",
+      "description": "The look night of the infographic layer: every color, size, face and paint an infographic is drawn with (src/policy/infographic.json reads every file of src/content/infographic/looks)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-look/v1.json",
+      "file": "src/content/infographic/looks/studio.json",
+      "description": "The look studio of the infographic layer: every color, size, face and paint an infographic is drawn with (src/policy/infographic.json reads every file of src/content/infographic/looks)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v1.json",
+      "file": "src/content/infographic/infographics/case-who-depends.json",
+      "description": "The infographic case-who-depends: what stands where, what joins it, its named flows, what happens when, how the camera follows, its look and its artwork, drawn by the infographic layer from this file alone."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v1.json",
+      "file": "src/content/infographic/infographics/jdbc-distributed-effects.json",
+      "description": "The infographic jdbc-distributed-effects: what stands where, what joins it, its named flows, what happens when, how the camera follows, its look and its artwork, drawn by the infographic layer from this file alone."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v1.json",
+      "file": "src/content/infographic/infographics/spring-module-04.json",
+      "description": "The infographic spring-module-04: what stands where, what joins it, its named flows, what happens when, how the camera follows, its look and its artwork, drawn by the infographic layer from this file alone."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v1.json",
+      "file": "src/content/infographic/infographics/who-depends-on-settlement.json",
+      "description": "The infographic who-depends-on-settlement: what stands where, what joins it, its named flows, what happens when, how the camera follows, its look and its artwork, drawn by the infographic layer from this file alone."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-sheet/v1.json",
+      "file": "src/content/infographic/sheets/module-04-scenarios.json",
+      "description": "The sheet module-04-scenarios: several infographic traces shown at once in panels, all playing together on one clock, each a named path of its infographic's diagram."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-sheet/v1.json",
+      "file": "src/content/infographic/sheets/two-flows-quadrant-whole.json",
+      "description": "The sheet two-flows-quadrant-whole: several infographic traces shown at once in panels, all playing together on one clock, each a named path of its infographic's diagram."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-sheet/v1.json",
+      "file": "src/content/infographic/sheets/two-flows-quadrant.json",
+      "description": "The sheet two-flows-quadrant: several infographic traces shown at once in panels, all playing together on one clock, each a named path of its infographic's diagram."
     },
     {
       "schema": "https://www.sidefx.io/contracts/content/learning-world-broadcast/v1.json",
@@ -2389,6 +2549,16 @@
       "schema": "https://www.sidefx.io/contracts/workbench/learning-spatial-view/v3.json",
       "out": "src/generated/validators/scene-conveyor-pattern-playback.js",
       "description": "The sized teaching pattern fits the Studio Spatial view contract before landing."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/learning-flow-layouts/v1.json",
+      "out": "src/generated/validators/learning-flow-layouts.js",
+      "description": "A Reveal flow's Layout drop-down data (its diagram, its layouts in order and the one shown) is validated before the server draws the figure."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/scene/v1.json",
+      "out": "src/generated/validators/scene.js",
+      "description": "A scene built at runtime from an infographic (its things, links, flows, tracks and camera) is validated before the page carries it."
     }
   ],
   "observed": [
@@ -2415,6 +2585,10 @@
     {
       "schema": "https://www.sidefx.io/contracts/observed/learning-reveal-flows/v1.json",
       "description": "The Reveal flows of every Learning Studio page, recorded by the learning crawl (test/helpers/workbench-learning.js) from the markup: a Reveal flow after every Reveal code, none the same as another on its page"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/observed/learning-flow-layouts/v1.json",
+      "description": "Every Layout drop-down a Learning Studio page draws, recorded by the learning crawl (test/helpers/workbench-learning.js layoutsObserved) from the markup and by the layouts' unit test (test/contracts/learning-infographics.test.js) with the same helper: a select in a form with a button, the Reveal flow's layouts in order, the one shown selected, before Flat | Spatial and Dark | Light"
     },
     {
       "schema": "https://www.sidefx.io/contracts/observed/response-headers/v4.json",
@@ -2885,7 +3059,7 @@
       "description": "What the capability drafts' pages read from each redirect and link the server produces during the authoring crawl (test/helpers/workbench-author.js), plus a hostile value"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/query/workbench-learning/v4.json",
+      "schema": "https://www.sidefx.io/contracts/query/workbench-learning/v5.json",
       "description": "What the Learning Studio's pages read from each link and GET form the server renders during the learning crawl (test/helpers/workbench-learning.js), plus a hostile value"
     },
     {

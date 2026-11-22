@@ -1,0 +1,347 @@
+{
+  "$schema": "../editor/ui/hooks.schema.json",
+  "script": "public/js/infographic.js",
+  "selectors": [
+    {
+      "selector": "figure[data-ig-figure]",
+      "purpose": "Every infographic figure on the page: each is played on its own at load, when one is inserted later and says so, and when a swap brings one in"
+    },
+    {
+      "selector": "[data-ig-svg]",
+      "purpose": "The figure's drawing: its viewBox is the camera, and the things, links, routes and dots are found inside it"
+    },
+    {
+      "selector": "[data-ig-frame]",
+      "purpose": "The drawing's frame: it takes the keys and its size reframes the camera; hidden while Spatial shows"
+    },
+    {
+      "selector": "[data-ig-caption]",
+      "purpose": "The caption line: filled with what the clock says is being said, hidden when nothing is"
+    },
+    {
+      "selector": "[data-ig-step]",
+      "purpose": "The step line: the picked trace's step of how many, or the opening"
+    },
+    {
+      "selector": "[data-ig-still]",
+      "purpose": "The Still checkbox: no motion, the trace at its start"
+    },
+    {
+      "selector": "[data-ig-thing]",
+      "purpose": "A thing's group (one for each layer it is drawn in): its bodies, joints and faces are found inside it and a press on it picks it"
+    },
+    {
+      "selector": "[data-ig-body]",
+      "purpose": "What a thing's or link's channels move: how shown it is and how far it has risen or moved"
+    },
+    {
+      "selector": "[data-ig-joint]",
+      "purpose": "A thing's joint: it is given the transform (a slide, a turn, a growth) or the light its action sets"
+    },
+    {
+      "selector": "[data-ig-face]",
+      "purpose": "A thing's printed face: its words are the clock's print track for the moment"
+    },
+    {
+      "selector": "[data-ig-link]",
+      "purpose": "A link's group, found by its link id"
+    },
+    {
+      "selector": "[data-ig-route]",
+      "purpose": "The route the dots of a link ride"
+    },
+    {
+      "selector": "[data-ig-draw]",
+      "purpose": "A link's mask: how much of the link is drawn is its dash offset"
+    },
+    {
+      "selector": "[data-ig-dot]",
+      "purpose": "A dot of the pool and each trail copy of it, placed on its link's route"
+    },
+    {
+      "selector": "[data-ig-on]",
+      "purpose": "A part that belongs to some traces: dimmed while another trace is picked"
+    },
+    {
+      "selector": "[data-ig-art]",
+      "purpose": "The backdrop's artwork: it takes the camera's parallax"
+    },
+    {
+      "selector": "[data-ig-trace]",
+      "purpose": "A trace chip: picks the trace, and is current while its trace is picked"
+    },
+    {
+      "selector": "[data-ig-view]",
+      "purpose": "The Flat and Spatial switch: shows the view; the one showing is current"
+    },
+    {
+      "selector": "[data-ig-spatial]",
+      "purpose": "The Spatial view's container, hidden while Flat shows"
+    },
+    {
+      "selector": "[data-ig-tools]",
+      "purpose": "The Flat view's tool row, hidden while Spatial shows"
+    },
+    {
+      "selector": "[data-sl-figure]",
+      "purpose": "The scene layer's figure of the same infographic: told what to show, hidden and ended through its events, and started after a swap"
+    },
+    {
+      "selector": "[data-ig-time]",
+      "purpose": "A time control (play, previous, next, restart, speed): found by its name"
+    },
+    {
+      "selector": "[data-ig-tool]",
+      "purpose": "A camera or view control (zoom, fit, follow, expand, captions, Autoplay traces): found by its name"
+    },
+    {
+      "selector": "[data-ig-tool], [data-ig-time]",
+      "purpose": "What a press on the figure counts as a control"
+    },
+    {
+      "selector": "[data-ig-word]",
+      "purpose": "The speed control's words, filled with the speed"
+    },
+    {
+      "selector": "[data-ig-theme]",
+      "purpose": "A theme link: the figure drawn in that theme where it stands, swapped in place"
+    },
+    {
+      "selector": "[data-ig-layout]",
+      "purpose": "The Layout drop-down: this Reveal flow in the layout picked, swapped in place"
+    },
+    {
+      "selector": "[data-ig-layout-go]",
+      "purpose": "The Layout form's button: hidden once the drop-down acts on its own"
+    },
+    {
+      "selector": "[data-flow-reveal]",
+      "purpose": "The Reveal flow a figure sits in: a swapped-out studio figure is remembered by it"
+    },
+    {
+      "selector": "select[data-dg-layout]",
+      "purpose": "The studio figure's Layout drop-down: the layout picked swaps the figure for the server's"
+    },
+    {
+      "selector": "form.dg-layout",
+      "purpose": "The studio figure's Layout form: its action is the Reveal flow's page"
+    },
+    {
+      "selector": "[data-dg-layout-go]",
+      "purpose": "The studio figure's Layout button: hidden once the drop-down acts on its own"
+    },
+    {
+      "selector": "a[data-dg-theme]",
+      "purpose": "The studio figure's theme link: the figure drawn in that theme, swapped in place"
+    },
+    {
+      "selector": "figure.dg-figure",
+      "purpose": "The studio's own figure: it carries the picker's radios and Spatial switch and is the one a swap replaces"
+    },
+    {
+      "selector": ".dg-pick-input:checked",
+      "purpose": "The studio figure's picked flow, which the swap carries as its trace"
+    },
+    {
+      "selector": ".sp-switch button[data-sp-mode=\"spatial\"]",
+      "purpose": "The studio figure's Spatial button: pressed when Spatial shows, which the swap carries as its view"
+    },
+    {
+      "selector": "input[name=\"part\"]",
+      "purpose": "The studio's figure's Layout form's part: the prefix the server drew the figure with, which the figure in another layout keeps, so its drawing's ids stay its own."
+    }
+  ],
+  "toggledClasses": [
+    {
+      "class": "is-off",
+      "styledIn": "/css/workbench-infographic.css",
+      "purpose": "On a part that does not belong to the picked trace: dimmed"
+    },
+    {
+      "class": "is-still",
+      "styledIn": "/css/workbench-infographic.css",
+      "purpose": "On a figure whose Still is on: no motion"
+    },
+    {
+      "class": "is-expanded",
+      "styledIn": "/css/workbench-infographic.css",
+      "purpose": "On a figure that is Expanded: it fills the window"
+    }
+  ],
+  "checkedClasses": [
+    {
+      "class": "is-expanded",
+      "purpose": "Whether the figure is Expanded, so Expand toggles and a swap carries it across"
+    }
+  ],
+  "readAttributes": [
+    {
+      "attribute": "data-ig-data",
+      "purpose": "The figure's own data: its scene, settings, things, types, flows, camera, words and start, as JSON"
+    },
+    {
+      "attribute": "data-ig-ready",
+      "purpose": "Whether the figure was already taken over, so it is played once"
+    },
+    {
+      "attribute": "data-ig-thing",
+      "purpose": "A thing's id, on its group"
+    },
+    {
+      "attribute": "data-ig-joint",
+      "purpose": "A joint's id, on its element"
+    },
+    {
+      "attribute": "data-ig-face",
+      "purpose": "A face's id, on its text"
+    },
+    {
+      "attribute": "data-ig-link",
+      "purpose": "A link's id, on its group"
+    },
+    {
+      "attribute": "data-ig-route",
+      "purpose": "The link whose route a path is"
+    },
+    {
+      "attribute": "data-ig-draw",
+      "purpose": "The link whose drawing a mask shows"
+    },
+    {
+      "attribute": "data-ig-dot",
+      "purpose": "A dot's place in the pool"
+    },
+    {
+      "attribute": "data-ig-trail",
+      "purpose": "A dot's trail copy"
+    },
+    {
+      "attribute": "data-ig-shows",
+      "purpose": "How shown a dot is while it is on a route"
+    },
+    {
+      "attribute": "data-ig-on",
+      "purpose": "The traces a part belongs to, by id"
+    },
+    {
+      "attribute": "data-ig-trace",
+      "purpose": "A trace chip's trace id"
+    },
+    {
+      "attribute": "data-ig-view",
+      "purpose": "A view switch's view (flat or spatial)"
+    },
+    {
+      "attribute": "data-ig-time",
+      "purpose": "A time control's name"
+    },
+    {
+      "attribute": "data-ig-tool",
+      "purpose": "A tool's name"
+    },
+    {
+      "attribute": "data-ig-label-on",
+      "purpose": "A toggle's name while it is on, the server's words"
+    },
+    {
+      "attribute": "data-ig-label-off",
+      "purpose": "A toggle's name while it is off, the server's words"
+    },
+    {
+      "attribute": "data-sl-ready",
+      "purpose": "Whether the scene layer's figure has loaded its artwork and can be told what to show"
+    },
+    {
+      "attribute": "data-theme",
+      "purpose": "The theme the figure stands in, which a layout swap carries"
+    },
+    {
+      "attribute": "data-dg-flows",
+      "purpose": "On the studio's Layout drop-down: the diagram's flow ids in order"
+    },
+    {
+      "attribute": "data-dg-studio",
+      "purpose": "On the studio's Layout drop-down: the layout the studio's figure is"
+    },
+    {
+      "attribute": "data-dg-theme",
+      "purpose": "The theme a studio theme link opens, or, on the studio figure's Layout drop-down, the theme the studio's own drawing stands in."
+    },
+    {
+      "attribute": "aria-pressed",
+      "purpose": "Whether the studio's Spatial button is pressed"
+    },
+    {
+      "attribute": "data-ig-part",
+      "purpose": "The figure's prefix where the page shows it, which the figure in another layout or theme keeps."
+    },
+    {
+      "attribute": "data-dg-prefix",
+      "purpose": "A Reveal flow's own prefix (the studio's copy of its diagram takes it), which the figure in another layout keeps."
+    }
+  ],
+  "setAttributes": [
+    {
+      "attribute": "data-ig-ready",
+      "purpose": "On a figure once it is taken over"
+    },
+    {
+      "attribute": "viewbox",
+      "purpose": "The drawing's viewBox: the camera"
+    },
+    {
+      "attribute": "transform",
+      "purpose": "A thing's body, a joint or a dot, placed"
+    },
+    {
+      "attribute": "opacity",
+      "purpose": "How shown a body, a light or a dot is"
+    },
+    {
+      "attribute": "stroke-dashoffset",
+      "purpose": "How much of a link is drawn, on its mask"
+    },
+    {
+      "attribute": "x",
+      "purpose": "The backdrop's place under the camera's parallax"
+    },
+    {
+      "attribute": "y",
+      "purpose": "The backdrop's place under the camera's parallax"
+    },
+    {
+      "attribute": "width",
+      "purpose": "The backdrop's size under the camera's parallax"
+    },
+    {
+      "attribute": "height",
+      "purpose": "The backdrop's size under the camera's parallax"
+    },
+    {
+      "attribute": "aria-pressed",
+      "purpose": "The pressed state of the toggles: play, follow, captions, Autoplay traces, expand"
+    },
+    {
+      "attribute": "aria-label",
+      "purpose": "A toggle's name in its state (the server's words)"
+    },
+    {
+      "attribute": "title",
+      "purpose": "A toggle's tooltip in its state (the server's words)"
+    },
+    {
+      "attribute": "aria-current",
+      "purpose": "On the picked trace's chip and the showing view's switch"
+    }
+  ],
+  "customProperties": [
+    {
+      "name": "--ig-aspect",
+      "purpose": "The drawing's shape (width over height), which a sheet's figure takes; the stylesheet reads it"
+    },
+    {
+      "name": "--ig-dim",
+      "purpose": "How dim a part off the picked trace is; the stylesheet reads it"
+    }
+  ]
+}

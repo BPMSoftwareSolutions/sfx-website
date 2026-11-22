@@ -1,0 +1,197 @@
+{
+  "$schema": "../../../../contracts/editor/content/infographic-look.schema.json",
+  "id": "ledger",
+  "label": "Ledger",
+  "theme": "light",
+  "about": "The same diagrams drawn as ink on a ledger page: cream paper cards with a warm shadow, ink-blue lines and glyphs, notes on sticky yellow, a dark ink dot; every size the studio's, so the layout is the same and only the drawing changes.",
+  "over": "studio",
+  "tokens": [
+    {
+      "set": {
+        "canvas": {
+          "background": [
+            "#f6f0e2",
+            "#f1e8d4",
+            "#ece2cb"
+          ],
+          "grid": {
+            "color": "#4f6590",
+            "opacity": 0.045
+          }
+        },
+        "header": {
+          "title": {
+            "color": "#1c2943"
+          },
+          "subtitle": {
+            "color": "#59647d"
+          },
+          "divider": {
+            "color": "#9ba6ba"
+          }
+        },
+        "group": {
+          "stroke": "#7d8daa"
+        },
+        "groupLabel": {
+          "fill": [
+            "#fffcf4",
+            "#f4eddc"
+          ],
+          "stroke": [
+            "#9aaccc",
+            "#7088b3"
+          ],
+          "color": "#1c2943",
+          "detailColor": "#4a5672",
+          "icon": "#2c5cae"
+        },
+        "node": {
+          "color": "#1a2540",
+          "tones": {
+            "blue": {
+              "fill": [
+                "#fffdf8",
+                "#f9f3e5",
+                "#f2ead7"
+              ],
+              "stroke": [
+                "#b6c6e2",
+                "#7f98c7",
+                "#6582b8",
+                "#7891c4"
+              ],
+              "icon": "#2a5db6",
+              "inner": "#ffffff",
+              "glow": "#7f98c7"
+            },
+            "cyan": {
+              "fill": [
+                "#fbfefd",
+                "#f1f7f4",
+                "#e8f1ec"
+              ],
+              "stroke": [
+                "#a9d4dc",
+                "#6fb0be",
+                "#55a0b0",
+                "#6aaebc"
+              ],
+              "icon": "#16788f",
+              "inner": "#ffffff",
+              "glow": "#6fb0be"
+            },
+            "violet": {
+              "fill": [
+                "#fdfbff",
+                "#f4effc",
+                "#ece5f8"
+              ],
+              "stroke": [
+                "#cbbdee",
+                "#9a89d6",
+                "#8170c6",
+                "#9384d6"
+              ],
+              "icon": "#5643b6",
+              "inner": "#ffffff",
+              "glow": "#9a89d6"
+            }
+          },
+          "shadow": {
+            "color": "#6f5d3c",
+            "opacity": 0.34,
+            "blur": 4
+          },
+          "glow": {
+            "opacity": 0.1
+          }
+        },
+        "edge": {
+          "color": "#2c5cae",
+          "glow": {
+            "color": "#7f98c7",
+            "opacity": 0.14,
+            "width": 7
+          },
+          "focus": {
+            "color": "#c27a1f"
+          }
+        },
+        "edgeLabel": {
+          "fill": [
+            "#fffcf4",
+            "#f4eddc"
+          ],
+          "stroke": [
+            "#9aaccc",
+            "#7088b3"
+          ],
+          "color": "#1c2943",
+          "icon": [
+            "#4b7ccc",
+            "#2c5cae"
+          ],
+          "leader": {
+            "color": "#7088b3"
+          },
+          "junction": {
+            "fill": "#2c5cae"
+          }
+        },
+        "note": {
+          "fill": [
+            "#fff4c8",
+            "#fbe8a6"
+          ],
+          "stroke": [
+            "#e6cd78",
+            "#cfae4e"
+          ],
+          "color": "#3a321f",
+          "icon": "#8a6b17",
+          "leader": {
+            "color": "#b09a5c"
+          }
+        },
+        "caption": {
+          "color": "#59647d"
+        },
+        "icons": {
+          "cut": {
+            "color": "#fbf6ea"
+          }
+        },
+        "motion": {
+          "dot": {
+            "core": "#18346f",
+            "color": "#3a6cc0",
+            "halo": 20
+          },
+          "pulse": {
+            "color": "#3a6cc0",
+            "width": 3.5,
+            "blur": 6
+          }
+        },
+        "grain": {
+          "opacity": 0.14
+        }
+      }
+    }
+  ],
+  "font": "font.family",
+  "metrics": "src/policy/learning-diagram-metrics.json",
+  "dim": 0.32,
+  "paints": {
+    "grain": {
+      "pattern": {
+        "asset": "film-grain",
+        "tile": [
+          256,
+          256
+        ]
+      }
+    }
+  }
+}

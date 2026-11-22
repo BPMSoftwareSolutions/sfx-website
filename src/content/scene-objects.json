@@ -1,0 +1,632 @@
+{
+  "$schema": "../../contracts/editor/content/scene-objects.schema.json",
+  "types": {
+    "area": {
+      "label": "Area",
+      "meaning": "A place on the floor: a tinted plate with a low wall behind it and one at each side, open to the viewer. Stretched to the floor it covers.",
+      "labelHeight": 0.6,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [
+            0,
+            -0.03,
+            0
+          ],
+          "size": [
+            1,
+            0.06,
+            1
+          ],
+          "color": {
+            "mix": [
+              "dark",
+              "tint",
+              0.07
+            ]
+          }
+        },
+        {
+          "mesh": "box",
+          "at": [
+            0,
+            0.15,
+            -0.5
+          ],
+          "size": [
+            1,
+            0.3,
+            0.012
+          ],
+          "color": "slate"
+        },
+        {
+          "mesh": "box",
+          "at": [
+            -0.5,
+            0.15,
+            0
+          ],
+          "size": [
+            0.008,
+            0.3,
+            1
+          ],
+          "color": "slate",
+          "repeat": {
+            "count": 2,
+            "step": [
+              1,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "faces": [
+        {
+          "id": "surface",
+          "at": [
+            0,
+            0.002,
+            0
+          ],
+          "size": [
+            0.99,
+            0.99
+          ],
+          "rotate": [
+            -1.5707963268,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "walkway",
+          "at": [
+            0,
+            0.006,
+            0.32
+          ],
+          "size": [
+            0.27,
+            0.94
+          ],
+          "rotate": [
+            -1.5707963268,
+            0,
+            1.5707963268
+          ]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "glow",
+            "label": "Wall light",
+            "type": "prismatic",
+            "axis": "y",
+            "at": [
+              0,
+              0.3,
+              -0.5
+            ],
+            "min": 0,
+            "max": 0.06,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  0.31,
+                  -0.5
+                ],
+                "size": [
+                  1,
+                  0.02,
+                  0.016
+                ],
+                "color": "tint",
+                "glow": 0.6
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "The area lights up",
+            "seconds": 1.2,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "glow": 0
+                }
+              },
+              {
+                "at": 0.5,
+                "joints": {
+                  "glow": 0.06
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "glow": 0
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "scenery-panel": {
+      "label": "Scenery panel",
+      "meaning": "A wide plane for distant artwork that sits behind foreground objects.",
+      "labelHeight": 6.5,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [
+            0,
+            -0.05,
+            0
+          ],
+          "size": [
+            20,
+            0.1,
+            0.12
+          ],
+          "color": "dark"
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "scenery",
+            "label": "Scenery lift",
+            "type": "prismatic",
+            "axis": "y",
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "min": 0,
+            "max": 0.08,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  3.125,
+                  0
+                ],
+                "size": [
+                  20,
+                  6.25,
+                  0.08
+                ],
+                "color": "dark"
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "The scenery drifts",
+            "seconds": 14,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "scenery": 0
+                }
+              },
+              {
+                "at": 0.5,
+                "joints": {
+                  "scenery": 0.08
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "scenery": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      "faces": [
+        {
+          "id": "view",
+          "at": [
+            0,
+            3.125,
+            0.18
+          ],
+          "size": [
+            20,
+            6.25
+          ],
+          "joint": "scenery"
+        }
+      ]
+    },
+    "sign": {
+      "label": "Sign",
+      "meaning": "A sign on a wall that names a place, lit by a small lamp over it.",
+      "labelHeight": 0.6,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [
+            0,
+            0.2,
+            0
+          ],
+          "size": [
+            2.2,
+            0.38,
+            0.05
+          ],
+          "color": {
+            "mix": [
+              "dark",
+              "metal",
+              0.5
+            ]
+          }
+        },
+        {
+          "mesh": "box",
+          "at": [
+            0,
+            0.42,
+            0.04
+          ],
+          "size": [
+            0.04,
+            0.06,
+            0.08
+          ],
+          "color": "metal"
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "lamp",
+            "label": "Sign lamp",
+            "type": "revolute",
+            "axis": "x",
+            "at": [
+              0,
+              0.44,
+              0.08
+            ],
+            "min": -40,
+            "max": 40,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  0.46,
+                  0.1
+                ],
+                "size": [
+                  0.34,
+                  0.05,
+                  0.1
+                ],
+                "color": "metal"
+              },
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  0.44,
+                  0.1
+                ],
+                "size": [
+                  0.3,
+                  0.012,
+                  0.08
+                ],
+                "color": "white",
+                "glow": 0.8
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "The lamp turns to the sign",
+            "seconds": 1.6,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "lamp": 0
+                }
+              },
+              {
+                "at": 0.5,
+                "joints": {
+                  "lamp": 25
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "lamp": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      "faces": [
+        {
+          "id": "name",
+          "at": [
+            0,
+            0.2,
+            0.03
+          ],
+          "size": [
+            2.1,
+            0.3
+          ]
+        }
+      ]
+    },
+    "studio-floor": {
+      "label": "Studio floor",
+      "meaning": "The Learning Studio's dark floor with its grid a unit apart: the ground a diagram's scene stands on.",
+      "labelHeight": 0.5,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [
+            0,
+            -0.12,
+            0
+          ],
+          "size": [
+            28,
+            0.1,
+            20
+          ],
+          "color": "floor"
+        },
+        {
+          "mesh": "box",
+          "at": [
+            0,
+            -0.066,
+            -10
+          ],
+          "size": [
+            28,
+            0.004,
+            0.012
+          ],
+          "color": "grid",
+          "repeat": {
+            "count": 21,
+            "step": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "mesh": "box",
+          "at": [
+            -14,
+            -0.066,
+            0
+          ],
+          "size": [
+            0.012,
+            0.004,
+            20
+          ],
+          "color": "grid",
+          "repeat": {
+            "count": 29,
+            "step": [
+              1,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "faces": [
+        {
+          "id": "surface",
+          "at": [
+            0,
+            -0.068,
+            0
+          ],
+          "size": [
+            28,
+            20
+          ],
+          "rotate": [
+            -1.5707963268,
+            0,
+            0
+          ]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "scan",
+            "label": "Scan line",
+            "type": "prismatic",
+            "axis": "x",
+            "at": [
+              -14,
+              -0.064,
+              0
+            ],
+            "min": 0,
+            "max": 28,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [
+                  -14,
+                  -0.064,
+                  0
+                ],
+                "size": [
+                  0.014,
+                  0.005,
+                  20
+                ],
+                "color": "grid",
+                "glow": 0.25
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "A scan line sweeps the floor",
+            "seconds": 3,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "scan": 0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "scan": 28
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "token": {
+      "label": "Token",
+      "meaning": "A square of artwork standing on a slender post over what it marks: a seal, a badge, a mark. Only the artwork shows; the post is thin enough to read past.",
+      "labelHeight": 2,
+      "parts": [
+        {
+          "mesh": "cylinder",
+          "at": [
+            0,
+            0.45,
+            0
+          ],
+          "size": [
+            0.03,
+            0.9,
+            0.03
+          ],
+          "color": "metal"
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "turn",
+            "label": "Turn",
+            "type": "revolute",
+            "axis": "y",
+            "at": [
+              0,
+              0.9,
+              0
+            ],
+            "min": -25,
+            "max": 25,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  0.93,
+                  0
+                ],
+                "size": [
+                  0.06,
+                  0.06,
+                  0.06
+                ],
+                "color": "metal"
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "The token turns to the viewer and back",
+            "seconds": 1.4,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "turn": 0
+                }
+              },
+              {
+                "at": 0.35,
+                "joints": {
+                  "turn": 18
+                }
+              },
+              {
+                "at": 0.7,
+                "joints": {
+                  "turn": -10
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "turn": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      "faces": [
+        {
+          "id": "view",
+          "at": [
+            0,
+            1.4,
+            0.02
+          ],
+          "size": [
+            0.9,
+            0.9
+          ],
+          "joint": "turn"
+        }
+      ]
+    }
+  }
+}

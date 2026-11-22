@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../../contracts/editor/content/infographic.schema.json",
+  "id": "jdbc-distributed-effects",
+  "layout": "night",
+  "about": "The same module 04 Reveal flow, transformed by data alone: a PhotoCraft night field behind it, the structure drawing itself in, cards that rise and light as the dot reaches them, a seal pressed onto the Host when the one send arrives, the camera following each step, and each step captioned in the studio's own words.",
+  "source": {
+    "description": "The Learning Studio's diagram of module 04, its five traces the module's units 04.1 to 04.5.",
+    "from": "src/content/workbench-learning-diagrams/spring-module-04.json"
+  },
+  "structure": {
+    "diagram": "spring-module-04",
+    "types": {
+      "node": "card-lift"
+    }
+  },
+  "look": "night",
+  "backdrop": {
+    "asset": "deep-field",
+    "fit": "cover",
+    "opacity": 1,
+    "parallax": 0.35
+  },
+  "things": [
+    {
+      "id": "host",
+      "object": "card-sealed",
+      "artwork": {
+        "seal": {
+          "asset": "seal-ring"
+        }
+      }
+    }
+  ],
+  "direction": {
+    "rules": [
+      {
+        "on": "flow",
+        "zoom": 0.82,
+        "glide": 0.9,
+        "hold": 0.5
+      }
+    ]
+  },
+  "time": {
+    "captions": true
+  }
+}

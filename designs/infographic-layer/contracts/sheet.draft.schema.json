@@ -40,6 +40,11 @@
       "$ref": "#/$defs/words",
       "description": "One sentence on what it shows, for its page and the review page."
     },
+    "layout": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$",
+      "description": "The layout (data/layer.json layouts) it is of the one diagram its panels all read. Absent: it is no layout of a Reveal flow."
+    },
     "look": {
       "type": "string",
       "x-ref": "looks",

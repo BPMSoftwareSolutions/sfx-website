@@ -1,6 +1,7 @@
 {
   "$schema": "../../contracts/infographic.draft.schema.json",
   "id": "jdbc-distributed-effects",
+  "layout": "night",
   "about": "The same module 04 Reveal flow, transformed by data alone: a PhotoCraft night field behind it, the structure drawing itself in, cards that rise and light as the dot reaches them, a seal pressed onto the Host when the one send arrives, the camera following each step, and each step captioned in the studio's own words.",
   "source": {
     "description": "The Learning Studio's diagram of module 04, its five traces the module's units 04.1 to 04.5.",

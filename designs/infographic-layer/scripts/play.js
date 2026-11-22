@@ -82,6 +82,11 @@ if (query.has('t')) { clock = clamp(Number(query.get('t')) || 0, 0, P.seconds); 
  * either view; a trace picked plays and the turn goes on from it. The page's time says whether it starts on (?tour=off, as the theme switch carries
  * a viewer's off, says otherwise), and its toggle beside the chips turns it on and off. */
 let tour = Boolean(D.tour) && query.get('tour') !== 'off';
+/* A page opened at a step of its trace (?step=k, as the Layout drop-down carries it across layouts) stands at that step's start, paused unless ?play. */
+if (query.has('step') && flowOf(trace)) {
+	const id = flowOf(trace).chapters[Number(query.get('step')) - 1], c = P.chapters.find((x) => x.id === id);
+	if (c) { clock = c.start + 1e-4; playing = query.has('play') && !still; }
+}
 const touring = () => tour && Boolean(choice) && D.flows.length > 1;
 const nextTrace = () => { const k = D.flows.findIndex((f) => f.id === trace); return D.flows[(k + 1) % D.flows.length].id; };
 
@@ -361,21 +366,40 @@ function zoomBy(k, cx, cy) {
 	request();
 }
 
-/* The theme switch: the page drawn in the other theme, here where it stands: its trace, its view and its moment, playing if it is (the Spatial view
- * answers its own moment). With no script the link opens the page in that theme at its start. */
-for (const a of document.querySelectorAll('[data-ig-theme]')) a.addEventListener('click', (e) => {
+/* Where this page stands, for another drawing of it to open there: its trace and view, its layout and its being embedded, Expand and Autoplay,
+ * playing if it is; within one layout its moment (?t=), across layouts the step it is at (?step=: two layouts' times differ, a trace's steps do
+ * not). The Spatial view answers its own moment. @param {URL} u the address to open @param {boolean} sameTime */
+const stepAt = (at) => { const f = flowOf(trace); if (!f) return 0; const s = P.at(P.authored(at)); return s.chapter ? f.chapters.indexOf(s.chapter.id) + 1 : 0; };
+function standing(u, sameTime) {
 	let at = clock, on = playing;
 	if (shown === 'spatial' && sceneFigure) { const back = {}; sceneFigure.dispatchEvent(new CustomEvent('sl-hide', { detail: back })); if (typeof back.at === 'number') { at = back.at; on = Boolean(back.playing); } }
-	try {
-		const u = new URL(a.href), here = new URL(location.href);
-		for (const k of ['trace', 'view']) { const v = here.searchParams.get(k); if (v) u.searchParams.set(k, v); }
-		u.searchParams.set('t', String(Math.round(at * 1000) / 1000));
-		if (on) u.searchParams.set('play', '');
-		if (figure.classList.contains('is-expanded')) u.searchParams.set('expand', '');
-		if (tools.tour && !tour) u.searchParams.set('tour', 'off');
-		e.preventDefault();
-		location.assign(u.href);
-	} catch { /* the link as it stands */ }
+	const here = new URL(location.href);
+	for (const k of ['trace', 'view', 'layout', 'embed']) { const v = here.searchParams.get(k); if (v !== null && !u.searchParams.has(k)) u.searchParams.set(k, v); }
+	if (trace && choice) u.searchParams.set('trace', trace);
+	if (shown === 'spatial') u.searchParams.set('view', 'spatial');
+	if (sameTime) u.searchParams.set('t', String(Math.round(at * 1000) / 1000));
+	else {
+		const k = stepAt(at);
+		if (k > 0) u.searchParams.set('step', String(k));
+		// Another layout keeps the theme the page stands in: a layout picked is no theme picked.
+		const theme = document.documentElement.getAttribute('data-theme');
+		if (theme && !u.searchParams.has('theme')) u.searchParams.set('theme', theme);
+	}
+	if (on) u.searchParams.set('play', '');
+	if (figure.classList.contains('is-expanded')) u.searchParams.set('expand', '');
+	if (tools.tour && !tour) u.searchParams.set('tour', 'off');
+	return u;
+}
+/* The theme switch: the page drawn in the other theme, here where it stands. With no script the link opens the page in that theme at its start. */
+for (const a of document.querySelectorAll('[data-ig-theme]')) a.addEventListener('click', (e) => {
+	try { const u = standing(new URL(a.href), true); e.preventDefault(); location.assign(u.href); } catch { /* the link as it stands */ }
+});
+/* The Layout drop-down (a Reveal flow's): this Reveal flow in the layout picked, on the same trace and step, in the same view, theme, Expand and
+ * Autoplay, playing if it is. With no script its form's button shows the layout picked at its start. */
+const layoutPick = figure.querySelector('[data-ig-layout]'), layoutGo = figure.querySelector('[data-ig-layout-go]');
+if (layoutGo) layoutGo.hidden = true;
+if (layoutPick) layoutPick.addEventListener('change', () => {
+	try { const u = new URL(layoutPick.form.action, location.href); u.searchParams.set('layout', layoutPick.value); location.assign(standing(u, false).href); } catch { layoutPick.form.submit(); }
 });
 figure.addEventListener('click', (e) => {
 	const chip = e.target.closest('[data-ig-trace]');

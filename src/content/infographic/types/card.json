@@ -1,0 +1,154 @@
+{
+  "$schema": "../../../../contracts/editor/content/infographic-type.schema.json",
+  "id": "card",
+  "kind": "mark",
+  "label": "Card",
+  "meaning": "A thing in the system (an actor, a service, a store, an artifact): a toned plate with its glyph and its name, that lights as the dot reaches it.",
+  "layer": "things",
+  "vars": {
+    "tone": "node.tones",
+    "size": "node.sizes"
+  },
+  "defaults": {
+    "tone": "blue",
+    "size": "md"
+  },
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words"
+    },
+    {
+      "id": "glyph",
+      "holds": "glyph"
+    }
+  ],
+  "parts": [
+    {
+      "id": "shadow",
+      "rect": {
+        "grow": [
+          1.5,
+          0.5,
+          1.5,
+          2.5
+        ],
+        "r": "$node.radius"
+      },
+      "fill": "$node.shadow.color",
+      "opacity": "$node.shadow.opacity",
+      "filter": "soft-shadow"
+    },
+    {
+      "id": "glow",
+      "rect": {
+        "r": "$node.radius"
+      },
+      "fill": "none",
+      "stroke": "$node.tones.{tone}.glow",
+      "width": 6,
+      "opacity": "$node.glow.opacity",
+      "filter": "soft-glow"
+    },
+    {
+      "id": "body",
+      "rect": {
+        "r": "$node.radius"
+      },
+      "fill": "@card-fill"
+    },
+    {
+      "id": "inner",
+      "rect": {
+        "r": "$node.radius"
+      },
+      "fill": "@card-inner"
+    },
+    {
+      "id": "rim",
+      "rect": {
+        "grow": [
+          -0.5,
+          -0.5,
+          -0.5,
+          -0.5
+        ],
+        "r": "$node.radius"
+      },
+      "fill": "none",
+      "stroke": "@card-stroke",
+      "width": "$node.strokeWidth"
+    },
+    {
+      "id": "content",
+      "row": {
+        "align": "center",
+        "glyph": {
+          "face": "glyph",
+          "size": "$node.sizes.{size}.iconSize",
+          "color": "$node.tones.{tone}.icon",
+          "stroke": "$node.sizes.{size}.iconStroke"
+        },
+        "gap": "$node.sizes.{size}.iconGap",
+        "words": {
+          "face": "label",
+          "size": "$node.sizes.{size}.text",
+          "weight": "$node.weight",
+          "color": "$node.color",
+          "lineHeight": "$node.sizes.{size}.lineHeight",
+          "lift": "$node.twoLineLift"
+        }
+      }
+    },
+    {
+      "id": "pulse",
+      "layer": "overlay",
+      "joint": "light",
+      "rect": {
+        "r": "$node.radius"
+      },
+      "fill": "none",
+      "stroke": "$motion.pulse.color",
+      "width": "$motion.pulse.width",
+      "filter": "pulse"
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "Light",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Light up",
+        "seconds": 1.05,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.12,
+            "joints": {
+              "light": 0.95
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "$schema": "../../../../contracts/editor/content/infographic-type.schema.json",
+  "id": "note",
+  "kind": "mark",
+  "label": "Note",
+  "meaning": "A pill hanging under a thing on a dashed leader: where a check or guarantee lives, or the question to settle there.",
+  "layer": "notes",
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words"
+    },
+    {
+      "id": "glyph",
+      "holds": "glyph"
+    }
+  ],
+  "parts": [
+    {
+      "id": "leader",
+      "line": {
+        "from": "@top",
+        "to": "@bottom"
+      },
+      "stroke": "$note.leader.color",
+      "width": "$note.leader.width",
+      "dash": "note.leader.dash"
+    },
+    {
+      "id": "pill",
+      "rect": {
+        "r": "$note.radius"
+      },
+      "fill": "@note-fill",
+      "stroke": "@note-stroke",
+      "width": "$note.strokeWidth"
+    },
+    {
+      "id": "content",
+      "row": {
+        "align": "center",
+        "glyph": {
+          "face": "glyph",
+          "size": "$note.iconSize",
+          "color": "$note.icon"
+        },
+        "gap": "$note.gap",
+        "words": {
+          "face": "label",
+          "size": "$note.size",
+          "weight": "$note.weight",
+          "color": "$note.color"
+        }
+      }
+    },
+    {
+      "id": "pulse",
+      "layer": "overlay",
+      "joint": "light",
+      "rect": {
+        "r": "$note.radius"
+      },
+      "fill": "none",
+      "stroke": "$motion.pulse.color",
+      "width": "$motion.pulse.width",
+      "filter": "pulse"
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "Light",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Light up",
+        "seconds": 1.25,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.1,
+            "joints": {
+              "light": 0.95
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -20,8 +20,9 @@ import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DESIGN, ROOT, BASE, ARTWORK_PATH, loadLayer, problems, themeOf } from './layer.mjs';
-import { pageOf, sheetPageOf, refusedOf, reviewOf, stillOf, sheetStillOf, todayOf } from './pages.mjs';
+import { pageOf, sheetPageOf, flowPageOf, studioOf, refusedOf, reviewOf, stillOf, sheetStillOf, todayOf } from './pages.mjs';
 import { sheetProblems } from './sheet.mjs';
+import { withLayouts } from './layouts.mjs';
 
 /** @type {Record<string, string>} */
 const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.wav': 'audio/wav' };
@@ -103,6 +104,18 @@ async function answer(req, res) {
     if (still) return found.length ? send(res, 422, TEXT, found.join('\n')) : send(res, 200, TYPES['.svg'], sheetStillOf(L, id, { theme }));
     return found.length ? send(res, 422, HTML, refusedOf(L, id, found, undefined, theme), remember) : send(res, 200, HTML, sheetPageOf(L, id, { theme }), remember);
   }
+  // A Reveal flow in one of its layouts (?layout=, ?embed for its figure alone, as the Learning Studio holds it), and the Learning Studio's Reveal
+  // flows with their Layout drop-downs; each layout held to every check first.
+  if (p === `${BASE}studio`) { const L = withLayouts(loadLayer()), { theme, remember } = themeFor(L, url, req); return send(res, 200, HTML, studioOf(L, { theme }), remember); }
+  if (p.startsWith(`${BASE}flows/`)) {
+    const L = withLayouts(loadLayer()), diagram = p.slice(`${BASE}flows/`.length), list = L.flowLayouts.get(diagram);
+    if (!list) return send(res, 404, TEXT, `no Reveal flow ${diagram} offers layouts`);
+    const y = list.find((x) => x.layout === url.searchParams.get('layout')) ?? list.find((x) => x.layout === L.layer.layouts.default) ?? list[0];
+    const doc = y.kind === 'sheet' ? L.sheets[y.id] : L.infographics[y.id], { theme, remember } = themeFor(L, url, req, doc.look);
+    const found = y.kind === 'sheet' ? sheetProblems(L, y.id) : problems(L, y.id);
+    if (found.length) return send(res, 422, HTML, refusedOf(L, y.id, found, undefined, theme), remember);
+    return send(res, 200, HTML, flowPageOf(L, diagram, y.layout, { trace: url.searchParams.get('trace') ?? undefined, theme, embed: url.searchParams.has('embed') }), remember);
+  }
   // Retained artwork, by digest, from this layer's catalog and the scene layer's: only an asset a catalog lists, only bytes that are what it says.
   for (const [prefix, ext] of [[ARTWORK_PATH, '.png'], ['/designs/scene-layer/artwork/', '.png'], ['/designs/scene-layer/sound/', '.wav']]) {
     if (!p.startsWith(prefix)) continue;
@@ -145,4 +158,5 @@ if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === imp
   const L = loadLayer();
   for (const id of Object.keys(L.infographics)) console.log(`  ${s.url}infographics/${id}`);
   for (const id of Object.keys(L.sheets)) console.log(`  ${s.url}sheets/${id}`);
+  console.log(`  ${s.url}studio  (the Learning Studio's Reveal flows, with a Layout)`);
 }

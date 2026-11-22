@@ -60,6 +60,8 @@ import { learningSourcePolicy, sourceLanguage, fenceLanguage, languageById } fro
 import { diagramKit, learningDiagrams } from '../../policy/learning-diagram.js';
 import { ESTATE_SCRIPT, ESTATE_STYLES } from '../../policy/workbench-estate.js';
 import { spatialView, packView, pageCatalog, jsonAttribute, figurePrefix, spatialObjects, SPATIAL_ENGINE, SPATIAL_SCRIPT, SPATIAL_STYLES } from '../../policy/learning-spatial.js';
+import { TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT, INFOGRAPHIC_STYLES, SCENE_STYLES, infographicLayer } from '../../policy/infographic.js';
+import { infographicFigure, layoutsOf } from './infographic-figure.js';
 import { workbenchPage, crumb, pageTitle, paths } from './shell.js';
 import { studioEntries, interactiveCourse, referenceLabel, sceneBuilderCopy } from './learning-nav.js';
 import { icon } from './icons.js';
@@ -77,7 +79,7 @@ const Q = learningCaseStudy;
 const courseById = new Map(K.courses.map((/** @type {any} */ c) => [c.id, c]));
 
 /** @typedef {import('../layout.js').PageContext} PageContext */
-/** @typedef {'catalog'|'path'|'course'|'lesson'|'worked-lab'|'module'|'laboratory'|'source'|'analysis'|'cases'|'lab'|'review'|'reference'|'case-study'|'scene-builder'} Screen */
+/** @typedef {'catalog'|'path'|'course'|'lesson'|'worked-lab'|'module'|'laboratory'|'source'|'analysis'|'cases'|'lab'|'review'|'reference'|'case-study'|'flow'|'scene-builder'} Screen */
 /** @typedef {import('../../lib/source-syntax.js').SyntaxToken} SyntaxToken */
 /** @typedef {import('../../policy/learning-source.js').SourceLanguage} SourceLanguage */
 /** @typedef {{name: string, path: string, digest: string, state: 'ok'|'held'|'missing', text?: string}} DrawnFile */
@@ -362,10 +364,10 @@ function exercise({ id, action, fields, exercise: x, chosen, code }) {
  * A studio page in the workbench: the breadcrumb follows the route (Projects, the project, its catalog, the course)
  * and ends at the page; a lesson's tabs, the course's source and Analyze code share the course's breadcrumb. A page
  * whose code carries tooltips draws them once, after its content.
- * @param {PageContext} ctx @param {{screen: Screen, entry: string, inside?: boolean, glyph: string, title: string, crumbTitle?: string, course?: any, body: unknown, hints?: PageHints, spatialCatalog?: ReturnType<typeof pageCatalog>, worldPlayer?: boolean, estatePlayer?: boolean}} o
+ * @param {PageContext} ctx @param {{screen: Screen, entry: string, inside?: boolean, glyph: string, title: string, crumbTitle?: string, course?: any, body: unknown, hints?: PageHints, spatialCatalog?: ReturnType<typeof pageCatalog>, worldPlayer?: boolean, estatePlayer?: boolean, infographic?: boolean}} o
  *   course: a course of lesson briefs the page sits inside (a worked lab), named in the breadcrumb as the sidebar names it
  */
-function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, body, hints, spatialCatalog, worldPlayer, estatePlayer }) {
+function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, body, hints, spatialCatalog, worldPlayer, estatePlayer, infographic }) {
   const d = /** @type {any} */ (ctx.data);
   const p = d.project;
   const catalogEntry = studioEntries(p.id)[0];
@@ -376,16 +378,20 @@ function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, b
   const figures = spatialCatalog ? [] : [...String(body).matchAll(/<figure class="dg-figure" data-evidence="teaching-example" data-diagram="([^"]+)"/g)].map((m) => /** @type {string} */ (m[1]));
   const catalog = spatialCatalog ?? (figures.length ? pageCatalog(figures) : undefined);
   const spatial = catalog !== undefined;
+  // A page whose figures offer layouts (a Reveal flow's Layout drop-down; designs/infographic-layer), or that draws a layout itself, loads the
+  // infographic layer: the scene layer's clock and runtime, then its own, on the shared 3D layer.
+  const layered = Boolean(infographic) || figures.some((id) => layoutsOf(id).length > 0);
   return workbenchPage(ctx, {
     title: `${title} · ${p.name} · ${ui.brand}`,
     where: { kind: 'project', id: p.id, entry, ...(inside ? { inside: true } : {}) },
     styles: ['/css/workbench-machinery.css', '/css/workbench-learning.css',
       ...(spatial || worldPlayer ? [SPATIAL_STYLES] : []),
+      ...(layered ? [INFOGRAPHIC_STYLES, SCENE_STYLES] : []),
       ...(worldPlayer ? ['/css/workbench-learning-world.css'] : []),
       ...(estatePlayer ? ['/css/workbench-compose.css', ESTATE_STYLES] : []),
     ],
     ...(estatePlayer ? { scripts: [SPATIAL_ENGINE, ESTATE_SCRIPT] } : worldPlayer ? { scripts: [SPATIAL_ENGINE, '/js/learning-world-simulate.js', '/js/learning-world-stage.js', '/js/learning-world-story.js', '/js/learning-world-player.js'] }
-      : spatial ? { scripts: [SPATIAL_ENGINE, SPATIAL_SCRIPT] } : {}),
+      : spatial || layered ? { scripts: [SPATIAL_ENGINE, ...(spatial ? [SPATIAL_SCRIPT] : []), ...(layered ? [TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT] : [])] } : {}),
     top,
     body: html`<div class="${cx('wb-page wb-ls-page', (screen === 'source' || screen === 'analysis') && 'wb-ls-reader')}"${spatial ? raw(` data-sp-catalog='${jsonAttribute(catalog)}'`) : ''}>${body}${hints ? hints.panel() : ''}</div>`,
   });
@@ -477,7 +483,7 @@ function renderDiagramFigure(diagram, section, view, svg, flows, extra, note) {
   const several = all.length > 1;
   const prefix = view.prefix;
   const figure = html`<figure class="dg-figure" data-evidence="teaching-example" data-diagram="${diagram.id}" data-section="${section}">
-    <figcaption class="dg-cap"><span class="dg-tag">${G.tag}</span><b>${diagram.title}</b><span class="dg-meta">${G.animated}</span>${spatialSwitch()}</figcaption>
+    <figcaption class="dg-cap"><span class="dg-tag">${G.tag}</span><b>${diagram.title}</b><span class="dg-meta">${G.animated}</span>${layoutSwitch(diagram, prefix)}${spatialSwitch()}${themeSwitch(diagram, prefix)}</figcaption>
     ${note ? html`<p class="dg-note">${note}</p>` : ''}
     ${several ? html`<fieldset class="dg-picks"><legend>${G.trace}</legend>${shown.map((flow, i) => html`<label class="dg-pick"><input type="radio" class="dg-pick-input" name="${prefix}-flow" value="${String(flow.n)}"${i === 0 ? raw(' checked') : ''}><span>${flow.label}</span></label>`)}</fieldset>` : ''}
     <div class="dg-frame" tabindex="0" role="region" aria-label="${diagram.title}"><div class="sp-stage" data-sp-view=${raw(`'${jsonAttribute(packView(view))}'`)}>${raw(svg)}${spatialScene(view)}</div>${spatialTools()}</div>
@@ -502,6 +508,35 @@ function renderDiagramFigure(diagram, section, view, svg, flows, extra, note) {
 
 /** The Spatial view's words. @type {any} */
 const SP = G.spatial;
+
+/* A Reveal flow's layouts (designs/infographic-layer, approved by the owner 2026-11-22; src/policy/infographic.js): where the layer offers a
+ * diagram in several layouts, its figure carries a Layout drop-down and Dark | Light beside Flat | Spatial. This figure is the first layout
+ * (the studio's own drawing, in the dark theme); picking another opens the Reveal flow's page in it, which public/js/infographic.js puts in
+ * this figure's place, on the same trace and view. Without a script the form and the links open that page. */
+
+/** The infographic layer's words. @type {any} */
+const IW = infographicLayer.words;
+
+/**
+ * The Layout drop-down, for a diagram the layer offers layouts on: a form (its button shows the layout picked, with no script).
+ * @param {import('../../policy/learning-diagram.js').LearningDiagram} diagram @param {string} prefix
+ */
+const layoutSwitch = (diagram, prefix) => {
+  const list = layoutsOf(diagram.id);
+  if (!list.length) return '';
+  const own = infographicLayer.layer.layouts.default;
+  return html`<form class="dg-layout" method="get" action="${paths.learningFlow(C.project, diagram.id)}"><label class="dg-layout-label"><span>${IW.layout}</span><select name="layout" data-dg-layout data-dg-studio="${own}" data-dg-theme="${infographicLayer.layer.themes.default}" data-dg-flows='${raw(jsonAttribute(diagram.steps.flows.map((flow) => flow.id)))}'>${list.map((x) => html`<option value="${x.layout}" title="${x.about}"${x.layout === own ? raw(' selected') : ''}>${x.label}</option>`)}</select></label><input type="hidden" name="part" value="${prefix}"><button type="submit" class="wb-btn wb-btn-ghost wb-btn-sm dg-layout-go" data-dg-layout-go>${IW.layoutGo}</button></form>`;
+};
+
+/**
+ * Dark | Light, for a diagram the layer offers layouts on: the studio's drawing stands in the layer's default theme; the other opens its first layout in it.
+ * @param {import('../../policy/learning-diagram.js').LearningDiagram} diagram @param {string} prefix
+ */
+const themeSwitch = (diagram, prefix) => {
+  if (!layoutsOf(diagram.id).length) return '';
+  const own = infographicLayer.layer.layouts.default, at = `${paths.learningFlow(C.project, diagram.id)}?layout=${own}&part=${prefix}`;
+  return html`<nav class="dg-themes" aria-label="${IW.theme}">${infographicLayer.layer.themes.list.map((/** @type {any} */ t) => html`<a class="dg-theme" href="${at}&theme=${t.id}" data-dg-theme="${t.id}"${t.id === infographicLayer.layer.themes.default ? raw(' aria-current="page"') : ''}>${t.label}</a>`)}</nav>`;
+};
 
 /** The Flat and Spatial switch in the figure's head, hidden until the script can draw the scene. */
 const spatialSwitch = () => html`<span class="sp-switch" role="group" aria-label="${SP.presentation}" hidden><button type="button" class="sp-opt" data-sp-mode="flat" aria-pressed="true">${icon('figure')}${SP.flat}</button><button type="button" class="sp-opt" data-sp-mode="spatial" aria-pressed="false">${icon('cube')}${SP.spatial}</button></span>`;
@@ -1215,6 +1250,25 @@ export function caseStudyPage(ctx) {
     ${section(W.evidence, html`<div class="wb-ls-panel"><dl class="wb-ls-pairs wb-ls-legend">${Object.keys(EVIDENCE).map((kind) => html`<div><dt>${evidenceTag(kind)}</dt><dd>${EVIDENCE[kind].proves}</dd></div>`)}</dl></div>`, W.evidenceNote)}
     ${onward(button(paths.learning(p.id), W.back), '')}`;
   return frame(ctx, { screen: 'case-study', entry: 'catalog', inside: true, glyph: 'ledger', title: Q.title, body });
+}
+
+/**
+ * A Reveal flow's diagram in one of its layouts (designs/infographic-layer, approved by the owner 2026-11-22): its figure on a page of its
+ * own, in the layout, trace, view and theme its address carries. A Reveal flow's Layout drop-down opens it with no script; with one,
+ * public/js/infographic.js takes the figure from it and puts it in the Reveal flow's place. ctx.data: the diagram, and the figure's state
+ * (contracts/query/workbench-learning v5).
+ * @param {PageContext} ctx
+ */
+export function flowPage(ctx) {
+  const d = /** @type {any} */ (ctx.data);
+  const p = d.project;
+  const diagram = /** @type {import('../../policy/learning-diagram.js').LearningDiagram} */ (learningDiagrams.get(d.diagram));
+  const list = layoutsOf(d.diagram);
+  const body = html`
+    ${head('figure', IW.revealFlow, diagram.title, fill(IW.studioFlow, { n: list.length, layouts: list.map((x) => x.label).join(', ') }))}
+    <div class="wb-ls-primary">${infographicFigure(paths.learningFlow(p.id, d.diagram), d.diagram, d.state)}</div>
+    ${onward(button(paths.learning(p.id), C.course.backCatalog), '')}`;
+  return frame(ctx, { screen: 'flow', entry: 'catalog', inside: true, glyph: 'figure', title: diagram.title, body, infographic: true });
 }
 
 /* ------------------------------------------------------------------ a worked lab */

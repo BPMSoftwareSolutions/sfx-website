@@ -40,6 +40,7 @@ import { endpoints } from '../../src/policy/endpoints.js';
 import { learningSourcePolicy } from '../../src/policy/learning-source.js';
 import { diagramKit, learningDiagrams } from '../../src/policy/learning-diagram.js';
 import { sceneOf, spatialObjects, unpackView } from '../../src/policy/learning-spatial.js';
+import { infographicLayer } from '../../src/policy/infographic.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { readQueryValues } from '../../src/lib/validate.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
@@ -448,6 +449,26 @@ function revealFlowsObserved(html) {
     flows: [...html.matchAll(/<details class="dg-reveal" data-flow-reveal data-section="[^"]*" data-dg-template="([^"]+)" data-dg-prefix="[^"]+" data-dg-flow="(\d+)" data-dg-focus="([^"]*)">/g)]
       .map((m) => ({ template: templates.has(m[1]) ? 'on-page' : 'missing', flow: Number(m[2]), focus: m[3].split(' ').sort() })),
   };
+}
+/**
+ * Every Layout drop-down a page draws (designs/infographic-layer), for contracts/observed/learning-flow-layouts: in a figure's bar, the
+ * picker it is (a select inside a form with a submit button, so a layout is reachable with no script), its options' values in order, the
+ * one selected, and the order the bar stands in (the drop-down, Flat | Spatial, Dark | Light). The studio's own figure (dg-) and a layout's
+ * figure (ig-) are measured alike. @param {string} html
+ */
+export function layoutsObserved(html) {
+  return [...html.matchAll(/<figcaption class="(?:ig|dg)-cap">([\s\S]*?)<\/figcaption>/g)].map((m) => m[1]).filter((cap) => /<form class="(?:ig|dg)-layout"/.test(cap)).map((cap) => {
+    const form = /<form class="(?:ig|dg)-layout"[^>]*>([\s\S]*?)<\/form>/.exec(cap)?.[1] ?? '';
+    const select = /<select name="layout"[^>]*>([\s\S]*?)<\/select>/.exec(form)?.[1];
+    const options = [...(select ?? '').matchAll(/<option value="([^"]+)"/g)].map((o) => decode(o[1]));
+    const selected = /<option value="([^"]+)"[^>]* selected[ >]/.exec(select ?? '')?.[1];
+    const at = /** @type {[string, number][]} */ ([['layout', cap.search(/<form class="(?:ig|dg)-layout"/)], ['views', cap.search(/<nav class="ig-views" |<span class="sp-switch"/)], ['themes', cap.search(/<nav class="ig-views ig-themes"|<nav class="dg-themes"/)]]);
+    return {
+      picker: select !== undefined && /<button type="submit"/.test(form) ? 'select-in-form' : 'other',
+      options, ...(selected === undefined ? {} : { selected: decode(selected) }),
+      inBar: at.filter(([, i]) => i >= 0).sort((a, b) => a[1] - b[1]).map(([k]) => k),
+    };
+  });
 }
 const REVEAL_END = '</figure></div></details>';
 /**
@@ -956,6 +977,13 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   // investigate it (each linked to its brief in its course) and its worked labs, one batch's path with the topology as the
   // last part of its open diagram's text version, every provider with the modules that teach it, six scenarios and the
   // feature file revealed as a teaching example, and the evidence legend with every kind.
+  // A Reveal flow's layouts (designs/infographic-layer): every layout of every Reveal flow the infographic layer offers, in each theme, as
+  // its Layout drop-down opens it with no script, and a Reveal flow the layer offers none on is not there.
+  for (const [diagram, list] of infographicLayer.flowLayouts) {
+    for (const y of list) for (const theme of infographicLayer.layer.themes.list) await get(`Reveal flow ${diagram} in ${y.layout}, ${theme.id}`, `${paths.learningFlow(P, diagram)}?layout=${y.layout}&theme=${theme.id}`);
+  }
+  const unlaid = [...learningDiagrams.keys()].find((id) => !infographicLayer.flowLayouts.has(id));
+  if (unlaid) await get(`Reveal flow ${unlaid}, which offers no layouts`, paths.learningFlow(P, unlaid), 404);
   const caseWalk = await get('the case study', CASE);
   frame(caseWalk.text, 'catalog', true);
   const cs = caseWalk.text;
@@ -1760,6 +1788,8 @@ export async function observeWorkbenchLearning({ t, add }) {
     for (const v of figures) for (const data of v.data) add('workbench/learning-spatial-view.schema.json', `workbench learning: ${at}: the view data of the figure ${v.section}`, data);
     // Its Reveal flows, as data: the contract says a Reveal flow stands after every Reveal code and no two are the same.
     add('observed/learning-reveal-flows.schema.json', `workbench learning: ${at}: its Reveal flows`, revealFlowsObserved(markup));
+    // Each Layout drop-down it draws, as the contract says a learner sees it.
+    for (const [n, observed] of layoutsObserved(markup).entries()) add('observed/learning-flow-layouts.schema.json', `workbench learning: ${at}: Layout drop-down ${n + 1}`, observed);
     for (const catalog of jsonAttributes(markup, 'data-sp-catalog')) add('workbench/learning-spatial-catalog.schema.json', `workbench learning: ${at}: the catalog of a page with ${figures.length} figure${figures.length === 1 ? '' : 's'}`, catalog);
   }
   // A hostile query: every parameter the contract names, with a value it refuses.

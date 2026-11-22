@@ -19,6 +19,8 @@
  *   --settle   milliseconds a page opened at a moment is left before the screenshot, so the camera's glide ends (default 1300)
  *   --reduced  asks for less motion, as a person's device can
  *   --theme    opens the page in that theme (dark, light: data/layer.json themes)
+ *   --layout   opens the Reveal flow of the diagram named, in that layout (data/layer.json layouts); --press layout=<id> picks one from its
+ *              drop-down. The id studio opens the Learning Studio's Reveal flows with their Layout drop-downs
  *   --spatial  opens the infographic's page on its Spatial view and looks after that many milliseconds; with --trace, on that trace, and with a
  *              moment, paused there
  *   --parity   draws the diagram it reads twice at rest, by the studio's renderer and by this layer, each onto a canvas in Chrome, and prints how
@@ -34,13 +36,15 @@ const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-le
 const args = process.argv.slice(2);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const flag = (/** @type {string} */ f) => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true; };
-const live = option('--live'), trace = option('--trace'), press = option('--press'), every = Number(option('--every') ?? 1200), theme = option('--theme');
+const live = option('--live'), trace = option('--trace'), press = option('--press'), every = Number(option('--every') ?? 1200), theme = option('--theme'), layout = option('--layout');
 const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900), spatial = option('--spatial');
 const reduced = flag('--reduced'), parity = flag('--parity'), settle = Number(option('--settle') ?? 1300);
 const [id, out, ...moments] = args;
 if (!id || !out) { console.error('usage: look.mjs <infographic-or-sheet-id> <out-dir> [seconds ... | --live <ms>] [--trace <id>] [--press ids] [--parity] [--spatial <ms>]'); process.exit(2); }
 /** Where its page is served: a sheet's under sheets/, an infographic's under infographics/; a sheet's panels say their steps on this face. */
-const LAYER = loadLayer(), kind = Object.hasOwn(LAYER.sheets, id) ? 'sheets' : 'infographics';
+const LAYER = loadLayer(), kind = layout ? 'flows' : Object.hasOwn(LAYER.sheets, id) ? 'sheets' : 'infographics';
+/** The page's address under the layer: the Learning Studio's (studio), a Reveal flow's in a layout (--layout), a sheet's or an infographic's. */
+const where = id === 'studio' ? 'studio' : `${kind}/${encodeURIComponent(id)}`;
 const saidFace = LAYER.types[LAYER.layer.sheet.types.caption].faces[0].id;
 fs.mkdirSync(out, { recursive: true });
 
@@ -61,7 +65,7 @@ const STATE = `(() => {
   }
   const svg = f.querySelector('[data-ig-svg]'), dots = [...svg.querySelectorAll('[data-ig-dot][data-ig-trail="0"]')].filter((d) => d.getAttribute('opacity') !== '0').length;
   const said = [...svg.querySelectorAll('[data-ig-face="${saidFace}"]')];
-  return JSON.stringify({ theme, expanded: f.classList.contains('is-expanded'), shown: 'flat', trace, step: f.querySelector('[data-ig-step]').textContent, caption: text(f.querySelector('[data-ig-caption]')), ...(said.length ? { panelsSaying: said.filter((e) => e.textContent).length + ' of ' + said.length } : {}),
+  return JSON.stringify({ theme, layout: (f.querySelector('[data-ig-layout]') || {}).value || null, expanded: f.classList.contains('is-expanded'), shown: 'flat', trace, step: f.querySelector('[data-ig-step]').textContent, caption: text(f.querySelector('[data-ig-caption]')), ...(said.length ? { panelsSaying: said.filter((e) => e.textContent).length + ' of ' + said.length } : {}),
     dots, view: svg.getAttribute('viewBox'), off: svg.querySelectorAll('.is-off').length, playing: (f.querySelector('[data-ig-time="play"]') || {}).ariaPressed,
     captions: (f.querySelector('[data-ig-time="captions"]') || {}).ariaPressed });
 })()`;
@@ -90,20 +94,22 @@ if (parity) {
   await page.goto(`${server.url}stills/${id}.svg`); await page.screenshot(path.join(out, `${id}-layer.png`));
 } else if (spatial) {
   const q = ['view=spatial', trace ? `trace=${encodeURIComponent(trace)}` : '', moments.length ? `t=${moments[0]}` : '', theme ? `theme=${encodeURIComponent(theme)}` : ''].filter(Boolean).join('&');
-  await page.goto(`${server.url}${kind}/${encodeURIComponent(id)}?${q}`);
+  await page.goto(`${server.url}${where}?${q}${layout ? `&layout=${encodeURIComponent(layout)}` : ''}`);
   await page.until('document.querySelector("[data-sl-figure][data-sl-ready]") || document.querySelector("[data-sl-failed]") || document.querySelector("[data-ig-spatial] .ig-found")', 30000).catch(() => null);
   await sleep(Number(spatial));
   await shoot(`${id}${trace ? `-${trace}` : ''}-spatial${moments.length ? `-t${moments[0]}` : ''}`);
 } else {
-  const base = `${server.url}${kind}/${encodeURIComponent(id)}`, q = [trace ? `trace=${encodeURIComponent(trace)}` : '', theme ? `theme=${encodeURIComponent(theme)}` : ''].filter(Boolean).join('&');
+  const base = `${server.url}${where}`, q = [trace ? `trace=${encodeURIComponent(trace)}` : '', theme ? `theme=${encodeURIComponent(theme)}` : '', layout ? `layout=${encodeURIComponent(layout)}` : ''].filter(Boolean).join('&');
   const shots = live !== undefined ? [null] : moments.length ? moments.map(Number) : [null];
   for (const t of shots) {
     await page.goto(t === null ? `${base}${q ? `?${q}` : ''}` : `${base}?${[q, `t=${t}`].filter(Boolean).join('&')}`);
-    await page.until('document.querySelector("[data-ig-figure][data-ig-ready]") || document.querySelector(".ig-found")', 30000).catch(() => null);
+    await page.until('document.querySelector("[data-ig-figure][data-ig-ready]") || document.querySelector(".ig-found") || document.querySelector(".ig-lesson")', 30000).catch(() => null);
     await sleep(t === null ? Number(live ?? 600) : settle);
     await shoot(`${id}${trace ? `-${trace}` : ''}${t === null ? '-live' : `-t${t}`}`);
     for (const [k, control] of (press ? press.split(',') : []).entries()) {
       await page.evaluate(`(() => {
+        const pick = document.querySelector('[data-ig-layout]');
+        if (${JSON.stringify(control)}.startsWith('layout=') && pick) { pick.value = ${JSON.stringify(control.slice('layout='.length))}; pick.dispatchEvent(new Event('change', { bubbles: true })); return; }
         const sp = document.querySelector('[data-ig-spatial]'), view = sp && !sp.hidden ? ['data-sl-time', 'data-sl-tool'] : ['data-ig-time', 'data-ig-tool'];
         const el = [...view, 'data-ig-trace', 'data-ig-view', 'data-ig-theme'].map((a) => document.querySelector('[' + a + '="${control}"]')).find(Boolean);
         if (el) el.click();

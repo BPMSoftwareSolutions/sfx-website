@@ -1,0 +1,120 @@
+{
+  "$schema": "../../../../contracts/editor/content/infographic-type.schema.json",
+  "id": "sheet-panel",
+  "kind": "mark",
+  "label": "Sheet panel",
+  "meaning": "One trace's panel on a sheet: its ground, a tab in its tone with the trace's unit and name, and its light. The window of its diagram that its trace reaches stands inside it.",
+  "layer": "outlines",
+  "vars": {
+    "tone": "sheet.tones"
+  },
+  "defaults": {
+    "tone": "blue"
+  },
+  "faces": [
+    {
+      "id": "tag",
+      "holds": "words",
+      "about": "The trace's unit (04.4), or its name when it has no unit of its own."
+    },
+    {
+      "id": "title",
+      "holds": "words",
+      "about": "The trace's name after its unit."
+    }
+  ],
+  "parts": [
+    {
+      "id": "ground",
+      "rect": {
+        "r": "$sheet.panel.radius"
+      },
+      "fill": "$sheet.panel.fill",
+      "stroke": "$sheet.panel.stroke",
+      "width": "$sheet.panel.width"
+    },
+    {
+      "id": "tab",
+      "in": "tab",
+      "layer": "pills",
+      "rect": {
+        "r": "$sheet.band.radius"
+      },
+      "fill": "$sheet.tones.{tone}.band",
+      "stroke": "$sheet.tones.{tone}.edge",
+      "width": "$sheet.band.width"
+    },
+    {
+      "id": "name",
+      "in": "tab",
+      "layer": "pills",
+      "row": {
+        "align": "start",
+        "pad": "$sheet.band.pad",
+        "gap": "$sheet.band.gap",
+        "words": {
+          "face": "tag",
+          "size": "$sheet.tag.size",
+          "weight": "$sheet.tag.weight",
+          "color": "$sheet.tones.{tone}.text"
+        },
+        "detail": {
+          "face": "title",
+          "size": "$sheet.title.size",
+          "weight": "$sheet.title.weight",
+          "color": "$sheet.title.color"
+        }
+      }
+    },
+    {
+      "id": "light",
+      "layer": "overlay",
+      "joint": "light",
+      "rect": {
+        "r": "$sheet.panel.radius"
+      },
+      "fill": "none",
+      "stroke": "$sheet.tones.{tone}.edge",
+      "width": "$motion.pulse.width",
+      "filter": "pulse"
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "Light",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Light up",
+        "seconds": 1.25,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.12,
+            "joints": {
+              "light": 0.9
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

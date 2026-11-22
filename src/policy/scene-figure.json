@@ -1,0 +1,309 @@
+{
+  "$schema": "../../contracts/editor/policy/scene-figure.schema.json",
+  "artwork": [
+    "src/content/infographic/artwork.json"
+  ],
+  "catalog": [
+    {
+      "path": "src/content/scene-objects.json",
+      "held": "types"
+    },
+    {
+      "path": "src/content/workbench-learning-objects.json",
+      "held": "types"
+    }
+  ],
+  "controls": {
+    "camera": [
+      {
+        "id": "top",
+        "glyph": "viewpoint",
+        "label": "Top view",
+        "toggle": true
+      },
+      {
+        "id": "tilted",
+        "glyph": "cube",
+        "label": "Tilted view",
+        "toggle": true
+      },
+      {
+        "id": "zoom-out",
+        "glyph": "zoom-out",
+        "label": "Zoom out"
+      },
+      {
+        "id": "zoom-in",
+        "glyph": "zoom-in",
+        "label": "Zoom in"
+      },
+      {
+        "id": "fit",
+        "glyph": "fit",
+        "label": "Fit"
+      },
+      {
+        "id": "expand",
+        "glyph": "expand",
+        "label": "Expand",
+        "toggle": true
+      }
+    ],
+    "time": [
+      {
+        "id": "previous",
+        "glyph": "step-back",
+        "label": "Previous chapter",
+        "needs": "chapters"
+      },
+      {
+        "id": "play",
+        "glyph": "play",
+        "label": "Play",
+        "pressedGlyph": "pause",
+        "pressedLabel": "Pause",
+        "toggle": true
+      },
+      {
+        "id": "next",
+        "glyph": "step-fwd",
+        "label": "Next chapter",
+        "needs": "chapters"
+      },
+      {
+        "id": "speed",
+        "glyph": "gauge",
+        "label": "Speed",
+        "shows": "speed"
+      },
+      {
+        "id": "voice",
+        "glyph": "mic",
+        "label": "Voice",
+        "toggle": true,
+        "needs": "voices"
+      },
+      {
+        "id": "effects",
+        "glyph": "sliders",
+        "label": "Sound effects",
+        "toggle": true,
+        "needs": "effects",
+        "shows": "label"
+      },
+      {
+        "id": "captions",
+        "glyph": "statement",
+        "label": "Captions",
+        "toggle": true,
+        "needs": "lines"
+      },
+      {
+        "id": "arrows",
+        "glyph": "connect",
+        "label": "Arrows",
+        "toggle": true,
+        "needs": "links"
+      },
+      {
+        "id": "restart",
+        "glyph": "restart",
+        "label": "Restart"
+      }
+    ]
+  },
+  "glyphs": {
+    "close": "x",
+    "follow": "target"
+  },
+  "pick": {
+    "action": "run"
+  },
+  "flow": {
+    "arrive": "run",
+    "dwell": 0.3
+  },
+  "say": {
+    "action": "talk",
+    "moves": [
+      {
+        "joint": "mouth",
+        "reach": 1
+      },
+      {
+        "joint": "head",
+        "reach": 0.12,
+        "smooth": 0.4
+      }
+    ]
+  },
+  "effects": {
+    "shown": true,
+    "volume": 0.46,
+    "underVoice": 0.36,
+    "drift": 0.12,
+    "fade": 0.035
+  },
+  "voice": {
+    "filmcraft": {
+      "version": "0.20.1",
+      "cliEnv": "FILMCRAFT_CLI",
+      "release": "https://github.com/storytold/filmcraft/releases/tag/v0.20.1"
+    },
+    "speech": [
+      "basic-female",
+      "basic-male",
+      "kokoro-aoede",
+      "kokoro-bella",
+      "kokoro-fenrir",
+      "kokoro-heart",
+      "kokoro-kore",
+      "kokoro-michael",
+      "kokoro-nicole",
+      "kokoro-puck",
+      "kokoro-sarah"
+    ],
+    "dir": "voice",
+    "gap": 0.3,
+    "drift": 0.3,
+    "volume": 0.9,
+    "shown": true,
+    "captions": true,
+    "open": {
+      "rate": 25,
+      "gate": 0.12,
+      "reference": 0.9,
+      "release": 0.55
+    }
+  },
+  "motion": {
+    "turnSeconds": 0.45
+  },
+  "direction": {
+    "rules": [
+      {
+        "on": "flow"
+      },
+      {
+        "on": "say",
+        "front": true
+      },
+      {
+        "on": "go"
+      }
+    ],
+    "glide": 0.9,
+    "hold": 0.8
+  },
+  "pacing": {
+    "lines": {
+      "min": 1.2,
+      "max": 12
+    }
+  },
+  "time": {
+    "backWithin": 0.5,
+    "decimals": 1,
+    "frameCap": 0.1,
+    "speeds": [
+      1,
+      1.5,
+      2,
+      0.5
+    ]
+  },
+  "dots": {
+    "glow": 0.7,
+    "coreGlow": 1
+  },
+  "arrows": {
+    "show": "always",
+    "route": "arc",
+    "floor": 0.05,
+    "shown": true
+  },
+  "follow": {
+    "smoothing": 0.08,
+    "toolMs": 700
+  },
+  "camera": {
+    "limits": {
+      "tiltMax": 70,
+      "pitchMax": 88,
+      "zoomMin": 0.35,
+      "zoomMax": 40
+    }
+  },
+  "labels": {
+    "budget": 7
+  },
+  "space": {
+    "overlap": 0.35,
+    "margin": 0.5,
+    "held": 1.5
+  },
+  "layout": {
+    "readout": 250,
+    "card": 330,
+    "caption": 640,
+    "choice": 460,
+    "clear": {
+      "top": 56,
+      "bottom": 96,
+      "side": 12,
+      "readoutFrom": 700
+    }
+  },
+  "print": {
+    "pixelsPerUnit": 120,
+    "maxPixels": 2048,
+    "gap": 0.05,
+    "fill": 0.8,
+    "pad": 0.04,
+    "softwareGrid": {
+      "tolerancePixels": 3,
+      "maxCellsPerSide": 8
+    }
+  },
+  "words": {
+    "title": "The scene layer",
+    "about": "One contract and one runtime for every scene: building a scene writes data only.",
+    "design": "Design · never ships",
+    "scene": "The scene in 3D",
+    "camera": "Camera",
+    "time": "Time",
+    "hint": "Drag to turn, shift-drag or right-drag to pan, wheel or pinch to zoom. Pick a thing to see its card and watch it move.",
+    "clock": "{now} / {total} s",
+    "close": "Close",
+    "kind": "Kind: {kind}",
+    "now": "Now",
+    "idle": "waiting",
+    "takesIn": "Takes in",
+    "sendsOut": "Sends out",
+    "link": "{thing}: {label}",
+    "follow": "Follow",
+    "following": "Following",
+    "said": "{by}: {text}",
+    "chapter": "{k} of {n} · {title}",
+    "choose": "Play on",
+    "units": {
+      "count": "{value}",
+      "milliseconds": "{value} ms",
+      "percent": "{value}%",
+      "minutes": "{value} min",
+      "hours": "{value} h"
+    },
+    "scenes": "Scenes",
+    "proves": [
+      "A scene is one document under one contract (contracts/scene.draft.schema.json), and one runtime (scripts/scene.js) plays every scene. The runtime names no scene.",
+      "Building a scene writes data only: its object types (data/objects) and the scene (data/scenes). If a scene needs code, the layer is missing a piece, and the piece goes into the layer for every scene.",
+      "Every reference a scene makes (a thing's type, what it stands on, a link's ends, a path, an action, a face, a view, a series, a choice's option) is declared in the contract and checked by one resolver, and every object holds the one rig grammar's rules.",
+      "A story, a decision, a tally and a part's card are layers of the same data, not kinds of scene: the warehouse plays on the runtime the billboard plays on.",
+      "The warehouse binds shared artwork to floors, uniforms, packaging and equipment. The billboard puts painted scenery behind the action. The timeline reveals artwork on the chosen recovery path.",
+      "Those checks (scripts/check.mjs) are the tools the consumer's agent loop will hold a model's scene to, so an agent and the loop build scenes the same way."
+    ],
+    "refused": "This scene breaks {n} of its checks, so it is not drawn. What was found:",
+    "speed": "{speed}×",
+    "unspoken": "Voice: its lines are not spoken yet"
+  }
+}

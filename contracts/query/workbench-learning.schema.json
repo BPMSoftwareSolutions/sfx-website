@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/query/workbench-learning/v4.json",
+  "$id": "https://www.sidefx.io/contracts/query/workbench-learning/v5.json",
   "title": "Query parameters of the Learning Studio",
-  "description": "What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?mode a worked lab's Predict answer mode (assessment; absent is practice); ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist; ?from the activity a course file was opened from in the source reader, the course a published reference was opened from in the reference reader, or the worked lab and tab a source or a reference was opened from in either reader, which its way back returns to. Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.",
-  "$comment": "Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues). v2 (designs/learning-studio v0.6): from, for the source reader. v3 (designs/sidefx-learning-studio-enterprise-v04): from also names the course a published reference was opened from (course:<id>), which the reference reader's way back returns to; the server keeps it only when it is a declared course. v4 (designs/sidefx-learning-studio-enterprise-v04, the worked labs): mode, a worked lab's answer mode on its Predict tab; from also names the worked lab's tab a reader was opened from, as a token (lab:<id>:<tab>, never a path), which the server keeps only for a declared lab and a tab it has.",
+  "description": "What the Learning Studio's pages under a project (/p/{id}/learning and below; designs/learning-studio) read from their query string: ?tab a lesson's tab after Explore; ?mode a worked lab's Predict answer mode (assessment; absent is practice); ?answer the answer a person chose in a lesson's Predict or Check form or in a case's form, and ?case which case; ?covered each review dimension marked on the capstone checklist; ?from the activity a course file was opened from in the source reader, the course a published reference was opened from in the reference reader, or the worked lab and tab a source or a reference was opened from in either reader, which its way back returns to.; ?layout, ?trace, ?step, ?view, ?theme, ?play, ?tour and ?expand a Reveal flow's figure (the layout it is drawn as, the trace and the step shown, Flat or Spatial, Dark or Light, playing, the tour off, the figure expanded). Every one comes from a link or a GET form the server renders. Validated with the generated validator (src/generated/query.js); an invalid value is ignored. Nothing is kept: the server draws the feedback for the answer chosen from the declared content.",
+  "$comment": "Apart from query/workbench, so the studio needs no version of the workbench's shared contracts. A case, an answer and a dimension are also checked against the declared content (content/workbench-learning-catalog) by src/server/workbench/learning-admin.js; one that is not declared is ignored like an invalid value. covered is the one repeated parameter (a checkbox per dimension), read whole (src/lib/validate.js readQueryValues). v2 (designs/learning-studio v0.6): from, for the source reader. v3 (designs/sidefx-learning-studio-enterprise-v04): from also names the course a published reference was opened from (course:<id>), which the reference reader's way back returns to; the server keeps it only when it is a declared course. v4 (designs/sidefx-learning-studio-enterprise-v04, the worked labs): mode, a worked lab's answer mode on its Predict tab; from also names the worked lab's tab a reader was opened from, as a token (lab:<id>:<tab>, never a path), which the server keeps only for a declared lab and a tab it has. v5 (designs/infographic-layer, a Reveal flow's Layout drop-down): layout, trace, step, t, view, theme, play, tour, expand and part, the figure's own state; a layout or a trace that the diagram does not declare, and a step past the trace's last, is ignored like an invalid value by src/lib/infographic.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -67,6 +67,63 @@
         }
       ],
       "$comment": "Where a course file was opened from: a lesson's tab (explore is the lesson's own path) or the course outline. Without it the reader returns to where the course cites the file. In the reference reader: course:<id>, the course page it was opened from. In either reader, lab:<id>:<tab>, the worked lab's tab it was opened from."
+    },
+    "layout": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$",
+      "$comment": "A Reveal flow's layout id (the Layout drop-down); one the diagram does not offer is ignored."
+    },
+    "trace": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "$comment": "The trace (a named flow of the diagram) the figure shows; one it does not declare is ignored."
+    },
+    "step": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,2}$",
+      "$comment": "The step of the trace shown, counting from 1; written as the contract writes the answer's index, a digit string."
+    },
+    "t": {
+      "type": "string",
+      "pattern": "^[0-9]{1,4}(?:.[0-9]{1,3})?$",
+      "$comment": "The moment on the figure's clock, in seconds, that a theme switch keeps; written as a decimal string."
+    },
+    "view": {
+      "enum": [
+        "flat",
+        "spatial"
+      ],
+      "$comment": "The figure's view."
+    },
+    "theme": {
+      "enum": [
+        "dark",
+        "light"
+      ],
+      "$comment": "The figure's theme."
+    },
+    "play": {
+      "enum": [
+        "1"
+      ],
+      "$comment": "Present: the figure plays when drawn. Absent: it waits."
+    },
+    "tour": {
+      "enum": [
+        "off"
+      ],
+      "$comment": "off: the figure plays only the picked trace, again and again. Absent: it plays every trace in turn (Autoplay traces)."
+    },
+    "expand": {
+      "enum": [
+        "1"
+      ],
+      "$comment": "Present: the figure is drawn expanded. Absent: in place."
+    },
+    "part": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,95}$",
+      "$comment": "The figure's own prefix where the page shows it (a Reveal flow's), so the ids its drawing defines are its own when the page holds several."
     }
   },
   "examples": [
@@ -100,6 +157,16 @@
     },
     {
       "from": "lab:apigee-oauth-trust-boundary:explain"
+    },
+    {
+      "layout": "quadrant",
+      "trace": "happy-path",
+      "step": "2",
+      "view": "spatial",
+      "theme": "dark",
+      "play": "1",
+      "tour": "off",
+      "expand": "1"
     }
   ]
 }

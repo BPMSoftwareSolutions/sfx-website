@@ -23,6 +23,7 @@
     "time",
     "words",
     "spatial",
+    "layouts",
     "themes",
     "sheet",
     "photocraft"
@@ -595,6 +596,115 @@
         }
       },
       "description": "How an infographic stands as a scene of the scene layer (its Spatial view): each card as the object its diagram's scene map names, each frame as a plate, each note as a sign, its links, flows and time as they are."
+    },
+    "layouts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "flows",
+        "default",
+        "list"
+      ],
+      "properties": {
+        "flows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 80,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "x-ref": "diagrams"
+          },
+          "description": "The Reveal flows (Learning Studio diagrams, by id) that offer every layout: two first, the rest once the owner confirms them."
+        },
+        "default": {
+          "$ref": "#/$defs/name",
+          "description": "The layout a Reveal flow opens in until the learner picks one."
+        },
+        "list": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "about"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/name"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "description": "Its name in the Layout drop-down."
+              },
+              "about": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240,
+                "description": "One sentence on how it shows the scenarios."
+              },
+              "infographic": {
+                "type": "object",
+                "description": "One trace at a time: the members an infographic of any diagram starts from in this layout (its look, types, backdrop, camera, time), under the infographic contract; an infographic that names this layout (its layout) adds only what it changes, such as artwork bound to one diagram's things."
+              },
+              "sheet": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "from",
+                  "frame",
+                  "columns"
+                ],
+                "properties": {
+                  "from": {
+                    "$ref": "#/$defs/name",
+                    "description": "The one-at-a-time layout whose infographic of the diagram each panel reads (its types and bound artwork)."
+                  },
+                  "frame": {
+                    "enum": [
+                      "trace",
+                      "whole"
+                    ]
+                  },
+                  "columns": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4
+                  },
+                  "look": {
+                    "$ref": "#/$defs/name",
+                    "description": "The look the sheet is drawn in. Absent: that of the layout it reads."
+                  },
+                  "backdrop": {
+                    "type": "object",
+                    "description": "Artwork behind the whole sheet, under the sheet contract's backdrop."
+                  }
+                },
+                "description": "Every trace at once: a sheet of every trace of the diagram, each in its panel."
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "infographic"
+                ]
+              },
+              {
+                "required": [
+                  "sheet"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "description": "The layouts a learner picks between in a Reveal flow's Layout drop-down: each a way to show any diagram's scenarios, one trace at a time in a look or every trace at once, built from the diagram by reference when asked for; an infographic or sheet that names a layout and a diagram is that layout of it."
     },
     "themes": {
       "type": "object",

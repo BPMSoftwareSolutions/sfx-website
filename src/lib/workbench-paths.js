@@ -61,6 +61,7 @@ export const SOURCE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/;
  *   | {kind: 'learning-analysis', id: string, course: string, name: string}
  *   | {kind: 'learning-reference', id: string, reference: string}
  *   | {kind: 'learning-case-study', id: string, study: string}
+ *   | {kind: 'learning-flow', id: string, diagram: string}
  *   | {kind: 'projects'}
  *   | {kind: 'capabilities'}
  *   | {kind: 'network'}
@@ -130,6 +131,8 @@ export function workbenchPaths(base) {
     learningReference: (id, reference) => `${base}/p/${id}/learning/references/${reference}`,
     /** The shared case study (designs/sidefx-learning-studio-enterprise-v04). @param {string} id @param {string} study */
     learningCaseStudy: (id, study) => `${base}/p/${id}/learning/case-studies/${study}`,
+    /** A Reveal flow's diagram in one of its layouts (designs/infographic-layer): ?layout=, ?trace=, ?theme= and the figure's other state. @param {string} id @param {string} diagram */
+    learningFlow: (id, diagram) => `${base}/p/${id}/learning/flows/${diagram}`,
     projects: () => `${base}/projects`,
     capabilities: () => `${base}/capabilities`,
     network: () => `${base}/network`,
@@ -288,6 +291,7 @@ function learningRoute(id, rest) {
     if (what === 'reviews') return { kind: 'learning-review', id, review: slug };
     if (what === 'references') return { kind: 'learning-reference', id, reference: slug };
     if (what === 'case-studies') return { kind: 'learning-case-study', id, study: slug };
+    if (what === 'flows') return { kind: 'learning-flow', id, diagram: slug };
     return null;
   }
   if (rest.length === 4 && what === 'courses' && sub === 'lessons' && LESSON_SLUG.test(lesson)) {

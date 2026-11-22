@@ -1,0 +1,224 @@
+{
+  "$schema": "../../../../contracts/editor/content/infographic-look.schema.json",
+  "id": "studio",
+  "label": "Studio",
+  "theme": "dark",
+  "about": "The Learning Studio's measured theme, read where it lives (src/policy/learning-diagram-theme.json), so a Reveal flow draws here as it does in the studio today.",
+  "tokens": [
+    {
+      "from": "src/policy/learning-diagram-theme.json"
+    },
+    {
+      "set": {
+        "canvas": {
+          "backdropShare": 1
+        },
+        "sheet": {
+          "margin": 56,
+          "gutter": 44,
+          "pad": 34,
+          "header": 168,
+          "panel": {
+            "radius": 22,
+            "fill": "#131a26",
+            "stroke": "#2e3d57",
+            "width": 1.6
+          },
+          "band": {
+            "height": 58,
+            "radius": 14,
+            "width": 1.6,
+            "pad": 22,
+            "gap": 14,
+            "inset": 18
+          },
+          "tag": {
+            "size": 24,
+            "weight": 700
+          },
+          "title": {
+            "size": 23,
+            "weight": 600,
+            "color": "#f6f7fa"
+          },
+          "caption": {
+            "height": 66,
+            "size": 20.5,
+            "weight": 400,
+            "color": "#c9d4e8",
+            "rule": "#2e3d57",
+            "ruleWidth": 1.4
+          },
+          "tones": {
+            "blue": {
+              "band": "#1d3159",
+              "edge": "#4a7bcb",
+              "text": "#86c2ff"
+            },
+            "violet": {
+              "band": "#2a2a5e",
+              "edge": "#7376d6",
+              "text": "#c6b8ff"
+            },
+            "cyan": {
+              "band": "#16374f",
+              "edge": "#55a6ee",
+              "text": "#7fd4ff"
+            },
+            "amber": {
+              "band": "#45331a",
+              "edge": "#c9963f",
+              "text": "#ffd08a"
+            },
+            "green": {
+              "band": "#173b2e",
+              "edge": "#4fb889",
+              "text": "#8ff0c0"
+            },
+            "rose": {
+              "band": "#47203a",
+              "edge": "#c8638f",
+              "text": "#ffb3d2"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "font": "font.family",
+  "metrics": "src/policy/learning-diagram-metrics.json",
+  "dim": 0.3,
+  "paints": {
+    "canvas": {
+      "linear": {},
+      "stops": "$canvas.background"
+    },
+    "plate-1": {
+      "linear": {
+        "to": [
+          1,
+          1
+        ]
+      },
+      "stops": "$header.plates.0.face"
+    },
+    "plate-2": {
+      "linear": {
+        "to": [
+          1,
+          1
+        ]
+      },
+      "stops": "$header.plates.1.face"
+    },
+    "plate-3": {
+      "linear": {
+        "to": [
+          1,
+          1
+        ]
+      },
+      "stops": "$header.plates.2.face"
+    },
+    "group-label-fill": {
+      "linear": {},
+      "stops": "$groupLabel.fill"
+    },
+    "group-label-stroke": {
+      "linear": {},
+      "stops": "$groupLabel.stroke"
+    },
+    "edge-label-fill": {
+      "linear": {},
+      "stops": "$edgeLabel.fill"
+    },
+    "edge-label-stroke": {
+      "linear": {},
+      "stops": "$edgeLabel.stroke"
+    },
+    "bolt": {
+      "linear": {},
+      "stops": "$edgeLabel.icon"
+    },
+    "note-fill": {
+      "linear": {},
+      "stops": "$note.fill"
+    },
+    "note-stroke": {
+      "linear": {},
+      "stops": "$note.stroke"
+    },
+    "card-fill": {
+      "linear": {},
+      "stops": "$node.tones.{tone}.fill"
+    },
+    "card-stroke": {
+      "linear": {},
+      "stops": [
+        [
+          0,
+          "$node.tones.{tone}.stroke.0"
+        ],
+        [
+          0.14,
+          "$node.tones.{tone}.stroke.1"
+        ],
+        [
+          0.55,
+          "$node.tones.{tone}.stroke.2"
+        ],
+        [
+          1,
+          "$node.tones.{tone}.stroke.3"
+        ]
+      ]
+    },
+    "card-inner": {
+      "radial": {
+        "at": [
+          0.1,
+          0
+        ],
+        "r": 0.95,
+        "transform": "translate(.1 0) scale(.75 1) translate(-.1 0)"
+      },
+      "stops": [
+        [
+          0,
+          "$node.tones.{tone}.inner",
+          0.55
+        ],
+        [
+          0.45,
+          "$node.tones.{tone}.inner",
+          0.12
+        ],
+        [
+          1,
+          "$node.tones.{tone}.inner",
+          0
+        ]
+      ]
+    },
+    "dot-halo": {
+      "radial": {},
+      "stops": [
+        [
+          0,
+          "$motion.dot.color",
+          0.9
+        ],
+        [
+          0.35,
+          "$motion.dot.color",
+          0.35
+        ],
+        [
+          1,
+          "$motion.dot.color",
+          0
+        ]
+      ]
+    }
+  }
+}

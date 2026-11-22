@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A Reveal flow's layouts, as its Layout drop-down offers them (designs/infographic-layer, draft for the Learning Studio)",
+  "description": "The view data a Learning Studio Reveal flow's figure carries for its Layout drop-down, as the design draws it (scripts/layouts.mjs, the flows pages): the diagram it shows, every layout it is offered in, in order, each with its words and what it is drawn as (an infographic, one trace at a time, or a sheet, every trace at once), and the layout shown. Drafted with the design so the Learning Studio's implementation is held to it (docs/testing.md rule 8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "diagram",
+    "current",
+    "layouts"
+  ],
+  "properties": {
+    "diagram": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "description": "The Learning Studio diagram the Reveal flow shows (src/content/workbench-learning-diagrams/<id>.json)."
+    },
+    "current": {
+      "$ref": "#/$defs/name",
+      "description": "The layout shown: the learner's pick, else the layouts' default."
+    },
+    "layouts": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "layout",
+          "label",
+          "about",
+          "kind",
+          "id"
+        ],
+        "properties": {
+          "layout": {
+            "$ref": "#/$defs/name"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Its name in the drop-down."
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "description": "One sentence on how it shows the scenarios (the option's tip)."
+          },
+          "kind": {
+            "enum": [
+              "infographic",
+              "sheet"
+            ],
+            "description": "Drawn one trace at a time (an infographic, with Trace chips and Autoplay traces) or every trace at once (a sheet)."
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "description": "The infographic or sheet that is this layout of the diagram: one its data names, or one made from the layout's members."
+          }
+        }
+      },
+      "description": "Every layout the Reveal flow is offered in, in the order the drop-down lists them."
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+    }
+  },
+  "examples": [
+    {
+      "diagram": "spring-module-04",
+      "current": "studio",
+      "layouts": [
+        { "layout": "studio", "label": "Studio", "about": "As the studio draws it today: one trace at a time, the rest dimmed.", "kind": "infographic", "id": "spring-module-04" },
+        { "layout": "night", "label": "Night", "about": "One trace at a time under a PhotoCraft night sky: cards that lift and light as the dot reaches them, the camera following each step, each step captioned.", "kind": "infographic", "id": "jdbc-distributed-effects" },
+        { "layout": "ledger", "label": "Ledger", "about": "One trace at a time in ink on a PhotoCraft ledger page, notes on sticky yellow, the camera following each step, each step captioned.", "kind": "infographic", "id": "spring-module-04--ledger" },
+        { "layout": "windows", "label": "Every trace", "about": "Every trace at once, each in its own panel: the window of the diagram it reaches, all playing together.", "kind": "sheet", "id": "module-04-scenarios" },
+        { "layout": "whole", "label": "Every trace, whole diagrams", "about": "Every trace at once, each panel the whole diagram with what its trace does not reach dimmed, all playing together.", "kind": "sheet", "id": "spring-module-04--whole" }
+      ]
+    }
+  ]
+}

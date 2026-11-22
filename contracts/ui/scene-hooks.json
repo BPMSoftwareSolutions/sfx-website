@@ -1,0 +1,201 @@
+{
+  "$schema": "../editor/ui/hooks.schema.json",
+  "script": "public/js/scene.js",
+  "selectors": [
+    {
+      "selector": "figure[data-sl-figure]",
+      "purpose": "Every scene figure on the page: each is started on its own when the page loads, and window.SFXScene.start takes one"
+    },
+    {
+      "selector": "[data-sl-host]",
+      "purpose": "The figure's stage: the canvas, labels and readout stand in it, and it takes the pointer, wheel and pinch"
+    },
+    {
+      "selector": "canvas[data-sl-canvas]",
+      "purpose": "The canvas the scene is drawn on (WebGL, else the software fallback)"
+    },
+    {
+      "selector": "[data-sl-label]",
+      "purpose": "A thing's name label over the scene: placed over its thing, picked by click; its value is the thing's id"
+    },
+    {
+      "selector": "[data-sl-clock]",
+      "purpose": "The clock's text: the moment and the scene's length, from the layer's words"
+    },
+    {
+      "selector": "[data-sl-chapter]",
+      "purpose": "The chapter line: the chapter's number and title, hidden when the moment is in none"
+    },
+    {
+      "selector": "[data-sl-caption]",
+      "purpose": "The caption: the line being said and by whom, hidden when none is said or captions are off"
+    },
+    {
+      "selector": "[data-sl-card]",
+      "purpose": "The card of a picked thing: shown while one is picked"
+    },
+    {
+      "selector": "[data-sl-card-close]",
+      "purpose": "The card's close buttons: they put the pick away"
+    },
+    {
+      "selector": "[data-sl-part]",
+      "purpose": "A picked thing's section of the card: shown while that thing is picked; its value is the thing's id"
+    },
+    {
+      "selector": "[data-sl-now]",
+      "purpose": "In a thing's section: the action the thing plays now, in the type's own word"
+    },
+    {
+      "selector": "button, input, label",
+      "purpose": "What a pointer press or a key on the stage leaves alone: the page's own controls"
+    },
+    {
+      "selector": "[data-sl-tool]",
+      "purpose": "The camera's buttons: top, tilted, zoom out, zoom in, fit and expand; the value says which"
+    },
+    {
+      "selector": "[data-sl-tool=\"expand\"]",
+      "purpose": "The Expand button: Escape puts an expanded figure back through it"
+    },
+    {
+      "selector": "[data-sl-follow]",
+      "purpose": "A button that has the camera follow one thing; its value is the thing's id"
+    },
+    {
+      "selector": "[data-sl-word]",
+      "purpose": "In a button: the word its state says (its on or off label, the speed)"
+    },
+    {
+      "selector": "[data-sl-time=\"play\"]",
+      "purpose": "The Play and Pause button"
+    },
+    {
+      "selector": "[data-sl-time=\"restart\"]",
+      "purpose": "The Restart button: back to the start, playing"
+    },
+    {
+      "selector": "[data-sl-time=\"previous\"]",
+      "purpose": "The Previous chapter button"
+    },
+    {
+      "selector": "[data-sl-time=\"next\"]",
+      "purpose": "The Next chapter button"
+    },
+    {
+      "selector": "[data-sl-time=\"speed\"]",
+      "purpose": "The Speed button: the layer's speeds in turn"
+    },
+    {
+      "selector": "[data-sl-time=\"voice\"]",
+      "purpose": "The Voice toggle: the spoken lines on or off, kept in this browser"
+    },
+    {
+      "selector": "[data-sl-time=\"captions\"]",
+      "purpose": "The Captions toggle: the printed lines on or off, kept in this browser"
+    },
+    {
+      "selector": "[data-sl-time=\"effects\"]",
+      "purpose": "The Effects toggle: the sound effects on or off, kept in this browser"
+    },
+    {
+      "selector": "[data-sl-time=\"arrows\"]",
+      "purpose": "The Arrows toggle: the links' arrows shown or put away, kept in this browser"
+    }
+  ],
+  "toggledClasses": [
+    {
+      "class": "is-expanded",
+      "styledIn": "/css/workbench-scene.css",
+      "purpose": "On a scene figure that is Expanded: it fills the view"
+    }
+  ],
+  "checkedClasses": [
+    {
+      "class": "is-expanded",
+      "purpose": "Whether the figure is Expanded: the Expand button toggles it, and Escape puts it back"
+    }
+  ],
+  "readAttributes": [
+    {
+      "attribute": "aria-pressed",
+      "purpose": "Whether a label is picked, so a pick toggles"
+    },
+    {
+      "attribute": "data-sl-data",
+      "purpose": "The figure's data (the scene, its types, the spatial and layer settings, the voice and sound clips), as JSON"
+    },
+    {
+      "attribute": "data-sl-follow",
+      "purpose": "Which thing a follow button has the camera follow"
+    },
+    {
+      "attribute": "data-sl-label",
+      "purpose": "Which thing a label is for"
+    },
+    {
+      "attribute": "data-sl-off",
+      "purpose": "A toggle's name while it is off (the page's words)"
+    },
+    {
+      "attribute": "data-sl-on",
+      "purpose": "A toggle's name while it is on (the page's words)"
+    },
+    {
+      "attribute": "data-sl-part",
+      "purpose": "Which thing a card section is for"
+    },
+    {
+      "attribute": "data-sl-ready",
+      "purpose": "Whether a figure was started already, so it is started once"
+    },
+    {
+      "attribute": "data-sl-tool",
+      "purpose": "Which camera tool a button is"
+    }
+  ],
+  "setAttributes": [
+    {
+      "attribute": "aria-label",
+      "purpose": "A toggle's accessible name, the page's on or off word"
+    },
+    {
+      "attribute": "aria-pressed",
+      "purpose": "The pressed state of the camera views, Expand, Play, the toggles, follow buttons and labels"
+    },
+    {
+      "attribute": "data-sl-failed",
+      "purpose": "On a figure whose scene could not be drawn: the page says so"
+    },
+    {
+      "attribute": "data-sl-ready",
+      "purpose": "On a figure once it is started"
+    },
+    {
+      "attribute": "title",
+      "purpose": "A toggle's tooltip, the page's on or off word"
+    }
+  ],
+  "customProperties": [
+    {
+      "name": "--sl-caption-width",
+      "purpose": "The caption's width, from the layer's layout, in pixels; the stylesheet reads it"
+    },
+    {
+      "name": "--sl-card-width",
+      "purpose": "The card's width, from the layer's layout, in pixels; the stylesheet reads it"
+    },
+    {
+      "name": "--sl-x",
+      "purpose": "A label's horizontal place in the stage, in pixels; the stylesheet reads it"
+    },
+    {
+      "name": "--sl-y",
+      "purpose": "A label's vertical place in the stage, in pixels; the stylesheet reads it"
+    },
+    {
+      "name": "--sl-z",
+      "purpose": "A label's stacking order: nearer things over farther ones"
+    }
+  ]
+}

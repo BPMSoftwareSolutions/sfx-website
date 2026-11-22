@@ -95,6 +95,14 @@
       "purpose": "The Flat and Spatial switch: each shows its view of the figure in place."
     },
     {
+      "selector": "[data-ig-layout]",
+      "purpose": "A Reveal flow's Layout drop-down: a pick opens this Reveal flow in that layout, on the same trace and step."
+    },
+    {
+      "selector": "[data-ig-layout-go]",
+      "purpose": "The Layout form's button, for a page with no script; put away once the runtime takes the drop-down."
+    },
+    {
       "selector": "[data-ig-theme]",
       "purpose": "A theme switch's link: followed with the page's trace, view and moment, so the page comes back in that theme where it stood."
     },
@@ -198,6 +206,10 @@
     {
       "attribute": "data-ig-view",
       "purpose": "Which view a switch shows."
+    },
+    {
+      "attribute": "data-theme",
+      "purpose": "The theme the page stands in, which another layout of it keeps."
     },
     {
       "attribute": "data-sl-ready",

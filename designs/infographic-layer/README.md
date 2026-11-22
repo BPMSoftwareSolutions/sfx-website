@@ -161,6 +161,31 @@ Every figure has a Dark | Light switch in its own bar, right after Flat | Spatia
 
 `check.mjs` draws every infographic and sheet in the theme its look is not drawn for, both views, and holds it to every check (every token resolves, every number drawn is one), and builds every page in both themes. The studio's renderer draws dark only, so the review's parity pairs stay dark.
 
+## Layouts: one Reveal flow, any way to see it
+
+The owner, 2026-11-22: “We need the user to have the ability to select any of these seven infographic layouts in the learning studio ("Reveal code") via a drop-down. This will change the game because the user will have maximum flexibility on how to perceive the scenarios.”
+
+The seven pages above are five layouts of two diagrams. Each layout is data (`data/layer.json` layouts), a way to show any diagram's scenarios:
+- **Studio**: as the studio draws it today, one trace at a time.
+- **Night**: one trace at a time under a PhotoCraft sky, its cards lifting, the camera following each step, captioned.
+- **Ledger**: one trace at a time in ink on a ledger page, captioned.
+- **Every trace**: every trace at once, each in the window of the diagram it reaches.
+- **Every trace, whole diagrams**: every trace at once, each panel its whole diagram with the rest dimmed.
+
+`layouts.flows` lists the Reveal flows offered every layout: module 04 and the settlement case first, by the two-pages rule. For a Reveal flow and a layout, `scripts/layouts.mjs` gives the page. If the data names an infographic or sheet as that layout of that diagram, that is the page: module 04 at night is the seal page, the case on a ledger is the portrait page, and module 04's every trace is the five-panel sheet. Otherwise the page is made from the layout's members and the diagram by reference when asked for, and never written. Every layout is held to every check, in both themes and both views.
+
+**The Layout drop-down** stands in the figure's bar before Flat | Spatial and Dark | Light (`flows/<diagram>?layout=`). It is a form, so it works with no script. With the runtime, a pick opens the Reveal flow in that layout and keeps:
+- the same trace and step (two layouts' times differ, but a trace's steps do not);
+- the same view, theme, Expand and Autoplay.
+
+**The Learning Studio** (`/designs/infographic-layer/studio`) shows both Reveal flows as a learner meets them. Each figure is embedded (`?embed`) in its Reveal flow disclosure, so a layout changes in place and the page around it stays.
+
+**Drafted for the Learning Studio's build** (docs/testing.md rule 8):
+- `contracts/flow-layouts.draft.schema.json`: the view data a Reveal flow's figure carries for its drop-down.
+- `contracts/flow-layouts-observed.draft.schema.json`: what a crawl measures on its page. That is a select in a form, its options the layouts in order, the one shown selected, before Flat | Spatial and Dark | Light.
+
+`check.mjs` holds this design's own pages to both.
+
 ## Building an infographic
 
 1. Write any type the infographic needs that `data/types` lacks, and any look it needs that `data/looks` lacks.
@@ -212,13 +237,16 @@ Over the drawing, from left to right, are the camera controls (Zoom out, Zoom in
 - **The runtimes:** this layer's 26 KB and the scene layer's (its 22 KB clock, its 50 KB runtime, the app's 29 KB spatial engine and a 9 KB stylesheet), each cached once for every page. The Spatial view is built when the page loads and stands paused out of sight until it is shown.
 - **Each sheet:** 721 to 868 bytes of JSON, naming its panels by reference. Its page is 197 to 334 KB in either theme: one SVG of every panel, the data the runtime plays, and its Spatial figure.
 - **A theme:** no bytes on the wire; the page is drawn in it on request, and the pick is one cookie.
+- **A layout:** none written. A layout's members are a few lines of `data/layer.json`, and a Reveal flow in a layout is made on request from them and the diagram, or is a page the data already names. A Reveal flow is offered every layout by one line (its diagram in `layouts.flows`).
 - **The estate:** no reads and no runs, for any view.
 
 ## Next
 
-1. **The owner tries the four pages and their Spatial views.** Nothing more is built until the owner confirms (AGENTS.md rule 7). Once confirmed, every other Reveal flow is a few lines of data under these contracts.
-2. **The consumer's agent loop gets the same tools:** `problems()` is already the check a model's infographic would be held to. Its loop is built after the owner confirms the pages, with its live verification plan first (docs/sdlc.md).
-3. **Promotion:**
-   - the studio's renderer becomes this one, its drawing code replaced by the types;
-   - the Learning Studio's Reveal flow pages draw infographics;
-   - `play.js` and `draw.mjs` move to the app, under its hooks contract.
+1. **The owner tried the two Reveal flows with their Layout drop-downs and approved them** (2026-11-22: “approved. Let's not slow down. Let's go!”).
+2. **Built, on these two Reveal flows in the Learning Studio** (the owner proves it with `node scripts/proof/local.mjs`, then one push on the owner's word):
+   - **One engine.** The renderer, the layout and time engine, sheets, layouts and the Spatial projection live in the app (`src/lib/infographic/`). This design's scripts read them from there (`draw.mjs`, `layouts.mjs`, `sheet.mjs` sheetOf, `spatial.mjs` sceneOf, `layer.mjs` lookOf, expand and timeOf), so the design and the app draw with the same code. The design keeps its loader, its drafts and its checks.
+   - **The data.** `node scripts/infographic/promote.mjs` copies this design's data into the app under its registered contracts: `src/policy/infographic.json`, `src/content/infographic/`, the artwork by digest in `public/img/infographic/`, and the scene layer's settings and the objects a projected scene stands on (`src/policy/scene-figure.json`, `src/content/scene-objects.json`). Run it again after this data changes. `src/policy/infographic.js` loads it at startup and lays out every layout of every Reveal flow; one that cannot be laid out stops the server.
+   - **The page and the swap.** `/p/{id}/learning/flows/{diagram}?layout=` is a Reveal flow's diagram in a layout (`src/views/workbench/infographic-figure.js`, its Spatial view `scene-figure.js`). The studio's own figure carries the Layout drop-down and Dark | Light; `public/js/infographic.js` fetches the layout's figure and puts it in the Reveal flow's place, on the same trace and view, and puts the studio's figure back when its own layout is picked in the dark theme. The browser runtimes play any number of figures on a page (`public/js/infographic.js`, `public/js/scene.js`, `public/js/scene-timeline.js`).
+   - **Held to the drafted contracts**, now the app's (`workbench/learning-flow-layouts`, `observed/learning-flow-layouts`): `test/contracts/learning-infographics.test.js` draws every layout of both Reveal flows in both themes and measures each Layout drop-down with the crawl's own helper. `scripts/learning/walk-reveal-layouts.mjs` walks it in Chrome on fixture data.
+3. **Then every other Reveal flow is one line**: its diagram in `layouts.flows`, with data only where a layout binds artwork to its own things.
+4. **The consumer's agent loop gets the same tools:** `problems()` is already the check a model's infographic would be held to. Its loop is built after the owner confirms the pages, with its live verification plan first (docs/sdlc.md).

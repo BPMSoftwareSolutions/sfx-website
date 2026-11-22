@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../../contracts/editor/content/infographic.schema.json",
+  "id": "who-depends-on-settlement",
+  "layout": "ledger",
+  "about": "The case study's people on the settlement system, transformed by data alone: drawn as ink on a PhotoCraft ledger page, its people as ink portraits that nod as their path reaches them, its notes on sticky yellow, each person's path traced in ink with the camera following it.",
+  "source": {
+    "description": "The Learning Studio's case-study diagram of who depends on settlement: the store operator, the operations team and the integration developer, each a trace.",
+    "from": "src/content/workbench-learning-diagrams/case-who-depends.json"
+  },
+  "structure": {
+    "diagram": "case-who-depends"
+  },
+  "look": "ledger",
+  "backdrop": {
+    "asset": "ledger-paper",
+    "fit": "cover",
+    "opacity": 1,
+    "parallax": 0.2
+  },
+  "things": [
+    {
+      "id": "operator",
+      "object": "card-portrait",
+      "artwork": {
+        "portrait": {
+          "asset": "ink-portrait"
+        }
+      }
+    },
+    {
+      "id": "operations",
+      "object": "card-portrait",
+      "artwork": {
+        "portrait": {
+          "asset": "ink-portrait"
+        }
+      }
+    },
+    {
+      "id": "developer",
+      "object": "card-portrait",
+      "artwork": {
+        "portrait": {
+          "asset": "ink-portrait"
+        }
+      }
+    }
+  ],
+  "direction": {
+    "rules": [
+      {
+        "on": "flow",
+        "zoom": 0.68,
+        "glide": 1.1,
+        "hold": 0.8
+      }
+    ]
+  },
+  "time": {
+    "captions": true
+  }
+}

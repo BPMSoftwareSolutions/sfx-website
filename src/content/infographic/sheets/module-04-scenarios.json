@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../contracts/editor/content/infographic-sheet.schema.json",
+  "id": "module-04-scenarios",
+  "layout": "windows",
+  "title": "JDBC, Transactions and Distributed Effects",
+  "subtitle": [
+    "Five scenarios",
+    "One diagram",
+    "One clock"
+  ],
+  "about": "Module 04's five traces at once: each in its own panel, the window of the one diagram its trace reaches, all playing together, so nobody picks them one at a time.",
+  "look": "night",
+  "backdrop": {
+    "asset": "deep-field",
+    "fit": "cover",
+    "opacity": 1,
+    "parallax": 0.35
+  },
+  "columns": 2,
+  "panels": [
+    {
+      "infographic": "jdbc-distributed-effects",
+      "trace": "04-1"
+    },
+    {
+      "infographic": "jdbc-distributed-effects",
+      "trace": "04-2"
+    },
+    {
+      "infographic": "jdbc-distributed-effects",
+      "trace": "04-3"
+    },
+    {
+      "infographic": "jdbc-distributed-effects",
+      "trace": "04-4"
+    },
+    {
+      "infographic": "jdbc-distributed-effects",
+      "trace": "04-5"
+    }
+  ]
+}

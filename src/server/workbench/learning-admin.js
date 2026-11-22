@@ -61,13 +61,17 @@ import { labCodeRefs, labReferenceRefs } from '../../lib/learning-labs.js';
 import { moduleProblems, sectionOf } from '../../lib/learning-modules.js';
 import { compileHints, labTermPattern, termPattern } from '../../lib/code-hints.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../generated/query.js';
+import { infographicLayer, layoutsOf } from '../../policy/infographic.js';
+
+/** The members of a Reveal flow's figure's own state its address carries (contracts/query/workbench-learning v5). */
+const FIGURE_STATE = ['layout', 'trace', 'step', 't', 'view', 'theme', 'play', 'tour', 'expand', 'part'];
 
 /** @typedef {import('node:http').IncomingMessage} Req */
 /** @typedef {import('node:http').ServerResponse} Res */
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/learning-sources.js').RetainedSource} RetainedSource */
 /** @typedef {import('../../lib/source-syntax.js').SyntaxToken} SyntaxToken */
-/** @typedef {'learning'|'learning-path'|'learning-course'|'learning-lesson'|'learning-worked-lab'|'learning-module'|'learning-laboratory'|'learning-cases'|'learning-lab'|'learning-review'|'learning-source'|'learning-analysis'|'learning-reference'|'learning-case-study'} LearningKind */
+/** @typedef {'learning'|'learning-path'|'learning-course'|'learning-lesson'|'learning-worked-lab'|'learning-module'|'learning-laboratory'|'learning-cases'|'learning-lab'|'learning-review'|'learning-source'|'learning-analysis'|'learning-reference'|'learning-case-study'|'learning-flow'} LearningKind */
 /**
  * @typedef {{kind: 'learning', id: string}
  *   | {kind: 'learning-path', id: string, path: string}
@@ -79,7 +83,8 @@ import { schemas as querySchemas, validators as queryValidators } from '../../ge
  *   | {kind: 'learning-source', id: string, course: string, name: string}
  *   | {kind: 'learning-analysis', id: string, course: string, name: string}
  *   | {kind: 'learning-reference', id: string, reference: string}
- *   | {kind: 'learning-case-study', id: string, study: string}} LearningRoute
+ *   | {kind: 'learning-case-study', id: string, study: string}
+ *   | {kind: 'learning-flow', id: string, diagram: string}} LearningRoute
  */
 /**
  * @typedef {{
@@ -470,6 +475,16 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
       }
       case 'learning-case-study':
         return route.study === caseStudy.id ? show('learning-case-study', caseStudy.title, { study: caseStudy.id }) : notFound(req, res, url);
+      case 'learning-flow': {
+        // A Reveal flow's diagram in one of its layouts (designs/infographic-layer): only a diagram the layer offers layouts on; its
+        // figure's state is the address's, each member checked against the layout's own data where it is drawn.
+        const list = layoutsOf(route.diagram), diagram = /** @type {any} */ (diagrams.get(route.diagram));
+        if (!list.length || !diagram) return notFound(req, res, url);
+        const state = Object.fromEntries(FIGURE_STATE.filter((k) => typeof q[k] === 'string').map((k) => [k, q[k]]));
+        const W = infographicLayer.words;
+        const description = W.studioFlow.replace('{n}', String(list.length)).replace('{layouts}', list.map((x) => x.label).join(', '));
+        return renderPage(req, res, url, viewer, 'learning-flow', { title: diagram.title, description }, { ...ctx.base, project: ctx.project, diagram: route.diagram, state });
+      }
       case 'learning-source': {
         const file = route.course === course.id ? byName.get(route.name) : undefined;
         if (!file) return notFound(req, res, url);

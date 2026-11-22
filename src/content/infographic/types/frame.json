@@ -1,0 +1,139 @@
+{
+  "$schema": "../../../../contracts/editor/content/infographic-type.schema.json",
+  "id": "frame",
+  "kind": "mark",
+  "label": "Frame",
+  "meaning": "A boundary or an owner around things, drawn as what it declares it is: a teaching category, a process boundary, a transaction scope or an owner.",
+  "layer": "outlines",
+  "vars": {
+    "means": "meanings.groups"
+  },
+  "defaults": {
+    "means": "category"
+  },
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words"
+    },
+    {
+      "id": "detail",
+      "holds": "words",
+      "about": "Words after its name, lighter."
+    },
+    {
+      "id": "caption",
+      "holds": "words",
+      "about": "One sentence under it."
+    },
+    {
+      "id": "glyph",
+      "holds": "glyph"
+    }
+  ],
+  "parts": [
+    {
+      "id": "outline",
+      "rect": {
+        "r": "$group.radius"
+      },
+      "fill": "none",
+      "stroke": "$group.stroke",
+      "width": "$group.width",
+      "dash": "meanings.groups.{means}.dash"
+    },
+    {
+      "id": "pill",
+      "in": "label",
+      "layer": "pills",
+      "joint": "pill",
+      "rect": {
+        "r": "$groupLabel.radius"
+      },
+      "fill": "@group-label-fill",
+      "stroke": "@group-label-stroke",
+      "width": "$groupLabel.strokeWidth"
+    },
+    {
+      "id": "name",
+      "in": "label",
+      "layer": "pills",
+      "joint": "pill",
+      "row": {
+        "align": "start",
+        "pad": "$groupLabel.padLeft",
+        "glyph": {
+          "face": "glyph",
+          "size": "$groupLabel.iconSize",
+          "color": "$groupLabel.icon"
+        },
+        "gap": "$groupLabel.gap",
+        "words": {
+          "face": "label",
+          "size": "$groupLabel.size",
+          "weight": "$groupLabel.weight",
+          "color": "$groupLabel.color"
+        },
+        "detail": {
+          "face": "detail",
+          "size": "$groupLabel.detailSize",
+          "weight": "$groupLabel.detailWeight",
+          "color": "$groupLabel.detailColor"
+        }
+      }
+    },
+    {
+      "id": "caption",
+      "layer": "pills",
+      "when": "caption",
+      "text": {
+        "face": "caption",
+        "at": "@caption",
+        "size": "$caption.size",
+        "weight": "$caption.weight",
+        "color": "$caption.color",
+        "anchor": "middle",
+        "italic": true
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "pill",
+        "label": "Name pill",
+        "type": "prismatic",
+        "axis": "-y",
+        "min": 0,
+        "max": 4,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Raise its name",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "pill": 0
+            }
+          },
+          {
+            "at": 0.35,
+            "joints": {
+              "pill": 4
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "pill": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

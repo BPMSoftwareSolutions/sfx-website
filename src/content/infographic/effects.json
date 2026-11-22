@@ -1,0 +1,170 @@
+{
+  "$schema": "../../../contracts/editor/content/infographic-effects.schema.json",
+  "effects": {
+    "soft-shadow": {
+      "about": "A card's dark halo: the studio's shadow blur.",
+      "region": [
+        -0.2,
+        -0.2,
+        1.4,
+        1.4
+      ],
+      "steps": [
+        {
+          "blur": "$node.shadow.blur"
+        }
+      ]
+    },
+    "soft-glow": {
+      "about": "A faint glow in a card's tone.",
+      "region": [
+        -0.3,
+        -0.6,
+        1.6,
+        2.2
+      ],
+      "steps": [
+        {
+          "blur": "$node.glow.blur"
+        }
+      ]
+    },
+    "edge-glow": {
+      "about": "The soft light along a link.",
+      "region": [
+        "-10%",
+        "-10%",
+        "120%",
+        "120%"
+      ],
+      "units": "userSpaceOnUse",
+      "steps": [
+        {
+          "blur": "$edge.glow.blur"
+        }
+      ]
+    },
+    "pulse": {
+      "about": "The light a thing gives as the dot reaches it.",
+      "region": [
+        -0.3,
+        -0.6,
+        1.6,
+        2.2
+      ],
+      "steps": [
+        {
+          "blur": "$motion.pulse.blur"
+        }
+      ]
+    },
+    "bloom": {
+      "about": "A brighter light: the part thickened, blurred and laid twice under itself (the governance poster's pulse).",
+      "region": [
+        -0.4,
+        -0.8,
+        1.8,
+        2.6
+      ],
+      "steps": [
+        {
+          "dilate": 1.2,
+          "in": "SourceGraphic",
+          "result": "wide"
+        },
+        {
+          "blur": "$bloom.blur",
+          "in": "wide",
+          "result": "glow"
+        },
+        {
+          "merge": [
+            "glow",
+            "glow",
+            "SourceGraphic"
+          ]
+        }
+      ]
+    },
+    "ink": {
+      "about": "A rubber stamp's uneven ink: its edges roughened by seeded noise.",
+      "region": [
+        -0.1,
+        -0.1,
+        1.2,
+        1.2
+      ],
+      "steps": [
+        {
+          "noise": {
+            "frequency": 0.8,
+            "octaves": 2,
+            "seed": 7,
+            "kind": "fractalNoise"
+          },
+          "result": "grain"
+        },
+        {
+          "displace": "$stamp.rough",
+          "in": "SourceGraphic",
+          "in2": "grain"
+        }
+      ]
+    },
+    "drop": {
+      "about": "A soft shadow cast down and away, in the look's shadow color.",
+      "region": [
+        -0.2,
+        -0.2,
+        1.4,
+        1.6
+      ],
+      "steps": [
+        {
+          "blur": "$drop.blur",
+          "in": "SourceAlpha",
+          "result": "soft"
+        },
+        {
+          "offset": [
+            0,
+            "$drop.y"
+          ],
+          "in": "soft",
+          "result": "down"
+        },
+        {
+          "flood": "$drop.color",
+          "floodOpacity": "$drop.opacity",
+          "result": "tint"
+        },
+        {
+          "composite": "in",
+          "in": "tint",
+          "in2": "down",
+          "result": "shade"
+        },
+        {
+          "merge": [
+            "shade",
+            "SourceGraphic"
+          ]
+        }
+      ]
+    },
+    "haze": {
+      "about": "A wide, faint light behind a lit part.",
+      "region": [
+        -0.6,
+        -1,
+        2.2,
+        3
+      ],
+      "steps": [
+        {
+          "blur": "$haze.blur"
+        }
+      ]
+    }
+  }
+}

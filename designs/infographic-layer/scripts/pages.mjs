@@ -31,6 +31,10 @@ export { BASE, ARTWORK_PATH };
 const pageUrl = (/** @type {string} */ id) => `${BASE}infographics/${encodeURIComponent(id)}`;
 const spatialUrl = (/** @type {string} */ id) => `${BASE}infographics/${encodeURIComponent(id)}?view=spatial`;
 const sheetUrl = (/** @type {string} */ id) => `${BASE}sheets/${encodeURIComponent(id)}`;
+const flowUrl = (/** @type {string} */ diagram) => `${BASE}flows/${encodeURIComponent(diagram)}`;
+const STUDIO_URL = `${BASE}studio`;
+/** An address with one more of its query's members. @param {string} url @param {string} key @param {string} value */
+const withParam = (url, key, value) => `${url}${url.includes('?') ? '&' : '?'}${key}=${encodeURIComponent(value)}`;
 
 const head = (/** @type {string} */ title, /** @type {string[]} */ more = [], theme = 'dark') => `<!doctype html>
 <!-- built by designs/infographic-layer/scripts/pages.mjs when asked for; a design never ships -->
@@ -50,7 +54,7 @@ ${more.map((href) => `<link rel="stylesheet" href="${href}">\n`).join('')}</head
  * pick, and the runtime carries the trace, the view and the moment across). @param {any} L @param {string} here @param {string} theme
  */
 const themes = (L, here, theme) => `    <nav class="ig-views ig-themes" aria-label="${esc(L.words.theme)}">
-${L.layer.themes.list.map((/** @type {any} */ t) => `      <a class="ig-view" href="${here}?theme=${t.id}" data-ig-theme="${t.id}"${t.id === theme ? ' aria-current="page"' : ''}>${esc(t.label)}</a>`).join('\n')}
+${L.layer.themes.list.map((/** @type {any} */ t) => `      <a class="ig-view" href="${withParam(here, 'theme', t.id)}" data-ig-theme="${t.id}"${t.id === theme ? ' aria-current="page"' : ''}>${esc(t.label)}</a>`).join('\n')}
     </nav>
 `;
 const header = (/** @type {any} */ W, /** @type {string} */ title, /** @type {string} */ about, back = true, switcher = '') => `  <header class="ig-head">
@@ -104,10 +108,71 @@ export function sheetPageOf(L, id, options = {}) {
 }
 
 /**
+ * A Reveal flow's page in one of its layouts (scripts/layouts.mjs): the infographic or sheet that is that layout of the diagram, with the Layout
+ * drop-down in its figure's bar beside Flat | Spatial and Dark | Light. Embedded (as the Learning Studio holds it, in its Reveal flow), the page is
+ * the figure alone. @param {import('./layouts.mjs').Layered} L @param {string} diagram @param {string} [layout]
+ * @param {{ trace?: string, theme?: string, embed?: boolean }} [options]
+ */
+export function flowPageOf(L, diagram, layout, options = {}) {
+  const list = /** @type {any[]} */ (L.flowLayouts.get(diagram));
+  const y = list.find((x) => x.layout === layout) ?? list.find((x) => x.layout === L.layer.layouts.default) ?? list[0];
+  const here = withParam(flowUrl(diagram), 'layout', y.layout), flat = options.embed ? withParam(here, 'embed', '') : here;
+  const at = { prefix: `flow-${diagram}`, flat, spatial: withParam(flat, 'view', 'spatial'), sheet: y.kind === 'sheet', embed: Boolean(options.embed), layouts: { diagram, current: y.layout, list } };
+  if (y.kind === 'sheet') { const { X, time } = sheetOf(L, y.id, { theme: options.theme }); return figurePage(L, /** @type {any} */ (X), time, at); }
+  const X = expand(L, y.id, { trace: options.trace, theme: options.theme });
+  return figurePage(L, X, timeOf(L, X), at);
+}
+
+/**
+ * The Learning Studio's Reveal flows as a learner meets them, with the Layout drop-down: each Reveal flow the layouts are offered on (data/layer.json
+ * layouts flows) in its Reveal flow disclosure, its figure embedded there as the studio would hold it, so a layout is picked in place and the page
+ * around it stays. @param {import('./layouts.mjs').Layered} L @param {{ theme?: string }} [options]
+ */
+export function studioOf(L, options = {}) {
+  const W = L.words, theme = options.theme ?? L.layer.themes.default;
+  const sections = L.layer.layouts.flows.map((/** @type {string} */ diagram) => {
+    const list = /** @type {any[]} */ (L.flowLayouts.get(diagram)), title = expand(L, list[0].id).title;
+    const src = withParam(withParam(flowUrl(diagram), 'layout', L.layer.layouts.default), 'embed', '');
+    return `  <section class="ig-lesson">
+    <h2>${esc(title)}</h2>
+    <p class="ig-note">${esc(fill(W.studioFlow, { n: list.length, layouts: list.map((x) => x.label).join(', ') }))}</p>
+    <details class="ig-reveal" open>
+      <summary>${esc(W.revealFlow)}</summary>
+      <iframe class="ig-embed" src="${src}" title="${esc(title)}" loading="lazy"></iframe>
+    </details>
+  </section>`;
+  }).join('\n');
+  return `${head(W.studioTitle, [], theme)}
+<body class="ig-page">
+<main class="ig-main ig-review">
+${header(W, W.studioTitle, W.studioAbout, true, themes(L, STUDIO_URL, theme))}
+${sections}
+</main>
+</body>
+</html>
+`;
+}
+
+/**
+ * The Layout drop-down a Reveal flow's figure carries: a form, so it works with no script (its button shows the layout picked), and with the runtime
+ * a pick shows that layout in place of this one, on the same trace and step. @param {any} L @param {{ diagram: string, current: string, list: any[] }} layouts @param {boolean} embed
+ */
+const layoutPicker = (L, layouts, embed) => `      <form class="ig-layout" method="get" action="${flowUrl(layouts.diagram)}">
+        <label class="ig-layout-label"><span>${esc(L.words.layout)}</span>
+          <select name="layout" data-ig-layout>
+${layouts.list.map((x) => `            <option value="${esc(x.layout)}" title="${esc(x.about)}"${x.layout === layouts.current ? ' selected' : ''}>${esc(x.label)}</option>`).join('\n')}
+          </select>
+        </label>
+${embed ? '        <input type="hidden" name="embed" value="">\n' : ''}        <button type="submit" class="ig-layout-go" data-ig-layout-go>${esc(L.words.layoutGo)}</button>
+      </form>
+`;
+
+/**
  * The page of an infographic, or of a sheet laid out as one: one figure holding both views, the drawing at rest with its controls, and the text
- * version. A sheet's panels play every trace at once, so it has no trace to pick and no chapter to step to.
+ * version. A sheet's panels play every trace at once, so it has no trace to pick and no chapter to step to. A Reveal flow's page carries the Layout
+ * drop-down; embedded, the page is its figure alone.
  * @param {import('./layer.mjs').Layer} L @param {any} X @param {ReturnType<typeof timeOf>} time
- * @param {{ prefix: string, flat: string, spatial: string, sheet: boolean }} at
+ * @param {{ prefix: string, flat: string, spatial: string, sheet: boolean, embed?: boolean, layouts?: { diagram: string, current: string, list: any[] } }} at
  */
 function figurePage(L, X, time, at) {
   const W = L.words, data = pageData(L, X, time);
@@ -138,18 +203,18 @@ function figurePage(L, X, time, at) {
   const tour = L.layer.controls.tour;
   const traces = X.flows.length > 1 && !at.sheet ? `    <nav class="ig-traces" aria-label="${esc(W.trace)}">
       <span class="ig-traces-word">${esc(W.trace)}</span>
-${X.flows.map((/** @type {any} */ f) => `      <a class="ig-trace" href="${at.flat}?trace=${encodeURIComponent(f.id)}" data-ig-trace="${esc(f.id)}"${f.id === X.trace ? ' aria-current="true"' : ''}>${esc(f.label)}</a>`).join('\n')}
+${X.flows.map((/** @type {any} */ f) => `      <a class="ig-trace" href="${withParam(at.flat, 'trace', f.id)}" data-ig-trace="${esc(f.id)}"${f.id === X.trace ? ' aria-current="true"' : ''}>${esc(f.label)}</a>`).join('\n')}
 ${tour ? `      ${timeControl(tour, 'ig-tour')}\n` : ''}    </nav>
 ` : '';
   return `${head(X.title, sp.found.length ? [] : ['/designs/scene-layer/styles/scene.css'], X.look.theme)}
-<body class="ig-page">
+<body class="ig-page${at.embed ? ' is-embed' : ''}">
 ${str(iconSprite())}
-<main class="ig-main${at.sheet ? ' is-sheet' : ''}">
-${header(W, X.title, X.ig.about)}
+<main class="ig-main${at.sheet ? ' is-sheet' : ''}${at.embed ? ' is-embed' : ''}">
+${at.embed ? '' : header(W, X.title, X.ig.about)}
   <figure class="ig-figure${at.sheet ? ' is-sheet' : ''}" data-ig-figure>
     <figcaption class="ig-cap">
 ${X.tag ? `      <span class="ig-tag">${esc(W.tag)}</span>\n` : ''}      <span class="ig-title">${esc(X.title)}</span>
-${X.flows.length ? `      <span class="ig-meta">${esc(at.sheet ? fill(W.panels, { n: X.flows.length }) : W.animated)}</span>\n` : ''}      <nav class="ig-views" aria-label="${esc(W.views)}">
+${X.flows.length ? `      <span class="ig-meta">${esc(at.sheet ? fill(W.panels, { n: X.flows.length }) : W.animated)}</span>\n` : ''}${at.layouts ? layoutPicker(L, at.layouts, Boolean(at.embed)) : ''}      <nav class="ig-views" aria-label="${esc(W.views)}">
         <a class="ig-view" href="${at.flat}" data-ig-view="flat" aria-current="page">${esc(W.spatial.flat)}</a>
         <a class="ig-view" href="${at.spatial}" data-ig-view="spatial">${esc(W.spatial.spatial)}</a>
       </nav>
@@ -284,6 +349,12 @@ export function reviewOf(L, options = {}) {
 ${header(W, W.title, W.about, false, themes(L, BASE, theme))}
   <ul class="ig-proves">
 ${(W.proves ?? []).map((/** @type {string} */ p) => `    <li>${esc(p)}</li>`).join('\n')}
+  </ul>
+  <h2>${esc(W.flowsHeading)}</h2>
+  <p class="ig-note">${esc(W.flowsAbout)}</p>
+  <ul class="ig-list">
+    <li><b><a href="${STUDIO_URL}">${esc(W.studioTitle)}</a></b><span>${esc(W.studioAbout)}</span></li>
+${L.layer.layouts.flows.map((/** @type {string} */ d) => { const ig = Object.values(L.infographics).find((/** @type {any} */ x) => x.structure?.diagram === d); return `    <li><b><a href="${flowUrl(d)}">${esc(ig ? titleOf(L, ig.id) : d)}</a></b> <code>${esc(d)}</code><span>${esc(fill(W.flowLayouts, { layouts: L.layer.layouts.list.map((/** @type {any} */ y) => y.label).join(', ') }))}</span></li>`; }).join('\n')}
   </ul>
   <h2>${esc(W.infographics)}</h2>
   <ul class="ig-entries">
