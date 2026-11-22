@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Retained scene artwork",
+  "description": "The shared design catalog of PNG exports. Each export is retained once under its SHA-256 digest. Scenes bind its catalog identity and the preview resolves the digest here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "assets"],
+  "properties": {
+    "$schema": { "const": "../contracts/artwork.draft.schema.json" },
+    "assets": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]{0,47}$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sha256", "description", "producer"],
+        "properties": {
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "description": { "type": "string", "minLength": 1, "maxLength": 240 },
+          "producer": { "type": "string", "minLength": 1, "maxLength": 120 }
+        }
+      }
+    }
+  }
+}

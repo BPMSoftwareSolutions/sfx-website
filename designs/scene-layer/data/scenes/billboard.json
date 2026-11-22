@@ -2,10 +2,12 @@
   "$schema": "../../contracts/scene.draft.schema.json",
   "id": "billboard",
   "title": "A burger billboard by the freeway",
-  "about": "A billboard beside a freeway advertises a burger on sale, and a car drives past it.",
+  "about": "A car passes a burger billboard beside the freeway against a painted foothill horizon.",
   "source": { "description": "Create a build board with a McDonald's Burger on sale and a freeway with a car driving pass it" },
-  "objects": ["grass-field", "freeway", "billboard", "burger", "car"],
+  "objects": ["scenery-panel", "grass-field", "freeway", "billboard", "burger", "car"],
   "things": [
+    { "id": "distant-foothills", "object": "scenery-panel", "at": [0, -2, -18.5], "scale": [4.1, 4.1, 1], "ground": true,
+      "artwork": { "view": { "asset": "foothills-at-dusk" } } },
     { "id": "field", "object": "grass-field", "at": [0, 0, 0], "ground": true },
     { "id": "freeway", "object": "freeway", "at": [0, 0, 0], "label": "Freeway" },
     {
@@ -31,6 +33,7 @@
   ],
   "time": { "seconds": 7, "loop": true, "autoplay": true },
   "tracks": [
+    { "act": "distant-foothills", "action": "run", "start": 0, "repeat": "loop" },
     { "act": "field", "action": "run", "start": 0, "repeat": "loop" },
     { "act": "freeway", "action": "run", "start": 0, "repeat": "loop" },
     { "move": "car", "path": "east-lane", "start": 0, "seconds": 6, "action": "run" },

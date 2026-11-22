@@ -100,6 +100,13 @@
         "needs": "voices"
       },
       {
+        "id": "arrows",
+        "glyph": "connect",
+        "label": "Arrows",
+        "toggle": true,
+        "needs": "links"
+      },
+      {
         "id": "restart",
         "glyph": "restart",
         "label": "Restart"
@@ -203,9 +210,23 @@
     "glow": 0.7,
     "coreGlow": 1
   },
+  "arrows": {
+    "show": "always",
+    "route": "arc",
+    "floor": 0.05,
+    "shown": true
+  },
   "follow": {
     "smoothing": 0.08,
     "toolMs": 700
+  },
+  "camera": {
+    "limits": {
+      "tiltMax": 70,
+      "pitchMax": 88,
+      "zoomMin": 0.35,
+      "zoomMax": 40
+    }
   },
   "labels": {
     "budget": 7
@@ -232,7 +253,8 @@
     "maxPixels": 2048,
     "gap": 0.05,
     "fill": 0.8,
-    "pad": 0.04
+    "pad": 0.04,
+    "softwareGrid": { "tolerancePixels": 3, "maxCellsPerSide": 8 }
   },
   "words": {
     "title": "The scene layer",
@@ -267,6 +289,7 @@
       "Building a scene writes data only: its object types (data/objects) and the scene (data/scenes). If a scene needs code, the layer is missing a piece, and the piece goes into the layer for every scene.",
       "Every reference a scene makes (a thing's type, what it stands on, a link's ends, a path, an action, a face, a view, a series, a choice's option) is declared in the contract and checked by one resolver, and every object holds the one rig grammar's rules.",
       "A story, a decision, a tally and a part's card are layers of the same data, not kinds of scene: the warehouse plays on the runtime the billboard plays on.",
+      "The warehouse binds shared artwork to floors, uniforms, packaging and equipment. The billboard puts painted scenery behind the action. The timeline reveals artwork on the chosen recovery path.",
       "Those checks (scripts/check.mjs) are the tools the consumer's agent loop will hold a model's scene to, so an agent and the loop build scenes the same way."
     ],
     "refused": "This scene breaks {n} of its checks, so it is not drawn. What was found:",

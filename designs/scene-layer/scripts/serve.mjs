@@ -17,8 +17,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT, loadLayer, problems } from './layer.mjs';
-import { BASE, pageOf, refusedOf, reviewOf } from './pages.mjs';
+import { DESIGN, ROOT, artworkBytes, loadArtwork, loadLayer, problems } from './layer.mjs';
+import { ARTWORK_PATH, BASE, pageOf, refusedOf, reviewOf } from './pages.mjs';
 
 /** @type {Record<string, string>} */
 const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.wav': 'audio/wav' };
@@ -59,6 +59,14 @@ function answer(req, res) {
   try { p = decodeURIComponent(new URL(req.url ?? '/', 'http://127.0.0.1').pathname); } catch { return send(res, 400, 'text/plain; charset=utf-8', 'bad address'); }
   if (p === '/' || p === BASE.slice(0, -1)) { res.writeHead(302, { location: BASE }); return res.end(); }
   if (p === BASE) return send(res, 200, HTML, reviewOf(loadLayer()));
+  if (p.startsWith(ARTWORK_PATH)) {
+    const [, digest] = /^([a-f0-9]{64})\.png$/.exec(p.slice(ARTWORK_PATH.length)) ?? [];
+    if (!digest || !Object.values(loadArtwork().assets).some((a) => a.sha256 === digest)) return send(res, 404, 'text/plain; charset=utf-8', 'not found');
+    const bytes = artworkBytes(digest);
+    if (!bytes) return send(res, 422, 'text/plain; charset=utf-8', 'retained artwork failed its integrity check');
+    res.writeHead(200, { 'content-type': TYPES['.png'], 'content-length': bytes.length, 'cache-control': 'public, max-age=31536000, immutable' });
+    return res.end(req.method === 'HEAD' ? undefined : bytes);
+  }
   if (p.startsWith(`${BASE}scenes/`)) {
     const id = p.slice(`${BASE}scenes/`.length), L = loadLayer();
     if (!Object.hasOwn(L.scenes, id)) return send(res, 404, 'text/plain; charset=utf-8', `no scene ${id}`);

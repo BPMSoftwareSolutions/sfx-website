@@ -13,7 +13,7 @@
  *   <page>?t=<seconds>   opens paused at that moment of play (for a look or a still)      <page>?play   plays as it opens, whatever the scene says
  *   <page>?choose=<choice>:<option>,...   opens on the path those choices take
  */
-(function () {
+(async function () {
 'use strict';
 const GL = window.SFXSpatialEngine, { clamp, scale, add, sub, dot, cross, norm, blend, rgb, mul, xform, model } = GL.math;
 const { expand, meshParameter } = GL.parts;
@@ -52,7 +52,7 @@ const middleOf = (pts) => [0, 1, 2].map((i) => (Math.min(...pts.map((p) => p[i])
 
 /* ---------------------------------------------------------------- printing on a face: an image on a square (the engine's, on promotion) */
 const VS_IMAGE = 'attribute vec3 aPosition;attribute vec2 aUV;uniform mat4 uMVP;varying vec2 vUV;void main(){gl_Position=uMVP*vec4(aPosition,1.0);vUV=aUV;}';
-const FS_IMAGE = 'precision mediump float;varying vec2 vUV;uniform sampler2D uImage;void main(){vec4 c=texture2D(uImage,vUV);if(c.a<0.01)discard;gl_FragColor=c;}';
+const FS_IMAGE = 'precision mediump float;varying vec2 vUV;uniform sampler2D uImage;uniform vec2 uTiles;uniform float uRepeat;uniform float uOpacity;void main(){vec2 uv=uRepeat>0.0?fract(vUV*uTiles):vUV;vec4 c=texture2D(uImage,uv);if(c.a==0.0)discard;gl_FragColor=vec4(c.rgb,c.a*uOpacity);}';
 const SQUARE = { positions: [-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], uv: [0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0] };
 /* What a face shows, drawn once: the ground, then the lines, the block standing where the print says and centered on the face's height, a line too
  * wide drawn smaller. Sizes are the layer's print settings; the type is the page's. */
@@ -78,6 +78,18 @@ const printed = (print, face, tint, font) => {
 	});
 	return cv;
 };
+
+/* Decoding once per retained URL also keeps animation from revealing an image before it arrives. */
+async function loadImages(urls) {
+	const images = new Map();
+	await Promise.all([...new Set(Object.values(urls))].map(async (url) => {
+		const image = new Image();
+		image.src = url;
+		await image.decode();
+		images.set(url, image);
+	}));
+	return images;
+}
 
 /* ---------------------------------------------------------------- the camera's hand (the engine's, on promotion): a drag turns, shift or the right button
  * pans, the wheel and a pinch zoom; a tap that does not move picks. */
@@ -127,13 +139,14 @@ const gestures = (engine, host, touched, tapped) => {
 
 /* ---------------------------------------------------------------- the scene */
 class Scene extends GL {
-	constructor(canvas, host, hooks) {
+	constructor(canvas, host, artwork, hooks) {
 		super(canvas, host, { palette: P, lighting: SP.lighting, camera: SP.camera, controls: SP.controls }, { onLost: hooks.onLost });
 		this.hooks = hooks;
 		this.things = new Map(SC.things.map((t) => [t.id, t]));
 		this.links = new Map((SC.links || []).map((l) => [l.id, l]));
 		this.boxes = new Map(Object.entries(TY).map(([id, type]) => [id, boundsOf(type)]));
 		this.kits = new Map(); this.prints = new Map(); this.font = window.getComputedStyle(document.body).fontFamily;
+		this.artwork = artwork;
 		this.labels = new Map($$('[data-sl-label]', host).map((e) => [e.getAttribute('data-sl-label'), e]));
 		this.readout = $('[data-sl-readout]', host);
 		this.made = {}; this.path = TIME.path(this.made); this.p = 0; this.state = this.path.at(this.path.authored(0));
@@ -236,11 +249,20 @@ class Scene extends GL {
 					const jm = mul(m, this.chainOf(type.rig, values, j.id));
 					for (const p of kit.joints.get(j.id)) this.draw(p.mesh, mul(jm, p.m), p.color, p.glow);
 				}
-				if (t.faces) for (const f of type.faces || []) {
-					if (!t.faces[f.id]) continue;
+				if (t.faces || t.artwork) for (const f of type.faces || []) {
+					const print = t.faces?.[f.id], art = t.artwork?.[f.id];
+					if (!print && !art) continue;
 					const key = t.id + '|' + f.id;
-					if (!this.prints.has(key)) this.prints.set(key, printed(t.faces[f.id], f, kit.tint, this.font));
-					this.image(key, this.prints.get(key), mul(m, model(f.at, [f.size[0], f.size[1], 1], f.rotate)));
+					const anchor = f.joint ? mul(m, this.chainOf(type.rig, values, f.joint)) : m;
+					const plane = mul(anchor, model(f.at, [f.size[0], f.size[1], 1], f.rotate));
+					if (art) {
+						const url = D.artwork[art.asset], opacity = st.opacity[key] ?? art.opacity ?? 1;
+						const tiles = art.repeat && [Math.hypot(plane[0], plane[1], plane[2]) / art.repeat[0], Math.hypot(plane[4], plane[5], plane[6]) / art.repeat[1]];
+						this.image(url, this.artwork.get(url), plane, opacity, tiles);
+					} else {
+						if (!this.prints.has(key)) this.prints.set(key, printed(print, f, kit.tint, this.font));
+						this.image(key, this.prints.get(key), plane);
+					}
 				}
 			}
 		}
@@ -280,16 +302,50 @@ class Scene extends GL {
 			el.style.setProperty('--sl-x', p.x.toFixed(1)); el.style.setProperty('--sl-y', p.y.toFixed(1)); el.style.setProperty('--sl-z', String(Math.max(1, Math.round(10000 - p.depth * 10))));
 		}
 	}
-	/* An image on the unit square facing +z, placed by its matrix, uploaded once under its key; the software painter draws it over the square's corners
-	 * when it faces the eye. */
-	image(key, source, m) {
-		if (this.soft) {
-			const corners = [[-0.5, 0.5, 0], [0.5, 0.5, 0], [-0.5, -0.5, 0]].map((c) => xform(m, c)), facing = cross(sub(corners[2], corners[0]), sub(corners[1], corners[0])), screen = corners.map((c) => this.project(c));
-			if (dot(facing, sub(this.eye, corners[0])) <= 0 || !screen.every(Boolean)) return;
-			const [a, b, c] = screen, w = source.width, h = source.height, r = this.dpr;
-			(this.behind ? this.back : this.faces).push({ depth: (a.depth + b.depth + c.depth) / 3, draw: (ctx) => { ctx.save(); ctx.setTransform(r * (b.x - a.x) / w, r * (b.y - a.y) / w, r * (c.x - a.x) / h, r * (c.y - a.y) / h, r * a.x, r * a.y); ctx.drawImage(source, 0, 0); ctx.restore(); } });
-			return;
-		}
+	/* The software painter approximates perspective with affine triangles on the projected plane. */
+	queueImage(source, m, opacity, tiles) {
+		const at = (u, v) => xform(m, [u - 0.5, 0.5 - v, 0]);
+		const corners = [at(0, 0), at(1, 0), at(0, 1), at(1, 1)];
+		const facing = cross(sub(corners[2], corners[0]), sub(corners[1], corners[0]));
+		const screen = corners.map((c) => this.project(c));
+		if (dot(facing, sub(this.eye, corners[0])) <= 0 || !screen.every(Boolean)) return;
+		const [a, b, c, d] = screen, r = this.dpr, settings = LY.print.softwareGrid;
+		const skew = Math.hypot(a.x + d.x - b.x - c.x, a.y + d.y - b.y - c.y);
+		const cells = clamp(Math.ceil(Math.sqrt(skew / settings.tolerancePixels)), 1, settings.maxCellsPerSide);
+		const rows = Array.from({ length: cells + 1 }, (_, y) => Array.from({ length: cells + 1 }, (_, x) => this.project(at(x / cells, y / cells))));
+		const [tx, ty] = tiles ?? [1, 1], width = source.width * tx, height = source.height * ty;
+		const du = width / cells, dv = height / cells;
+		(this.behind ? this.back : this.faces).push({
+			depth: (a.depth + b.depth + c.depth + d.depth) / 4,
+			draw: (ctx) => {
+				const pattern = tiles && ctx.createPattern(source, 'repeat');
+				const triangle = (p, q, s, u, v, step) => {
+					const ax = (q.x - p.x) / (du * step), ay = (q.y - p.y) / (du * step);
+					const bx = (s.x - p.x) / (dv * step), by = (s.y - p.y) / (dv * step);
+					ctx.save();
+					ctx.setTransform(r, 0, 0, r, 0, 0);
+					ctx.beginPath();
+					ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.lineTo(s.x, s.y);
+					ctx.closePath(); ctx.clip();
+					ctx.setTransform(r * ax, r * ay, r * bx, r * by, r * (p.x - ax * u - bx * v), r * (p.y - ay * u - by * v));
+					ctx.globalAlpha = opacity;
+					if (pattern) {
+						ctx.fillStyle = pattern;
+						ctx.fillRect(0, 0, width, height);
+					} else ctx.drawImage(source, 0, 0);
+					ctx.restore();
+				};
+				for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) {
+					triangle(rows[y][x], rows[y][x + 1], rows[y + 1][x], x * du, y * dv, 1);
+					triangle(rows[y + 1][x + 1], rows[y + 1][x], rows[y][x + 1], (x + 1) * du, (y + 1) * dv, -1);
+				}
+			}
+		});
+	}
+	/* An image on the unit square facing +z, placed by its matrix and uploaded once under its key. */
+	image(key, source, m, opacity = 1, tiles = null) {
+		if (opacity === 0) return;
+		if (this.soft) return this.queueImage(source, m, opacity, tiles);
 		const gl = this.gl;
 		if (!this.images) {
 			const prog = gl.createProgram();
@@ -299,7 +355,7 @@ class Scene extends GL {
 			const position = gl.createBuffer(), uv = gl.createBuffer();
 			gl.bindBuffer(gl.ARRAY_BUFFER, position); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(SQUARE.positions), gl.STATIC_DRAW);
 			gl.bindBuffer(gl.ARRAY_BUFFER, uv); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(SQUARE.uv), gl.STATIC_DRAW);
-			this.images = { prog, position, uv, textures: new Map(), loc: { uMVP: gl.getUniformLocation(prog, 'uMVP'), uImage: gl.getUniformLocation(prog, 'uImage'), aPosition: gl.getAttribLocation(prog, 'aPosition'), aUV: gl.getAttribLocation(prog, 'aUV') } };
+			this.images = { prog, position, uv, textures: new Map(), loc: { uMVP: gl.getUniformLocation(prog, 'uMVP'), uImage: gl.getUniformLocation(prog, 'uImage'), uTiles: gl.getUniformLocation(prog, 'uTiles'), uRepeat: gl.getUniformLocation(prog, 'uRepeat'), uOpacity: gl.getUniformLocation(prog, 'uOpacity'), aPosition: gl.getAttribLocation(prog, 'aPosition'), aUV: gl.getAttribLocation(prog, 'aUV') } };
 		}
 		const im = this.images;
 		let tex = im.textures.get(key);
@@ -313,6 +369,9 @@ class Scene extends GL {
 			im.textures.set(key, tex);
 		} else gl.bindTexture(gl.TEXTURE_2D, tex);
 		gl.uniform1i(im.loc.uImage, 0); gl.uniformMatrix4fv(im.loc.uMVP, false, mul(this.vp, m));
+		gl.uniform2fv(im.loc.uTiles, tiles ?? [1, 1]);
+		gl.uniform1f(im.loc.uRepeat, tiles ? 1 : 0);
+		gl.uniform1f(im.loc.uOpacity, opacity);
 		gl.enableVertexAttribArray(im.loc.aPosition); gl.enableVertexAttribArray(im.loc.aUV);
 		gl.bindBuffer(gl.ARRAY_BUFFER, im.position); gl.vertexAttribPointer(im.loc.aPosition, 3, gl.FLOAT, false, 0, 0);
 		gl.bindBuffer(gl.ARRAY_BUFFER, im.uv); gl.vertexAttribPointer(im.loc.aUV, 2, gl.FLOAT, false, 0, 0);
@@ -399,7 +458,10 @@ figure.style.setProperty('--sl-readout-width', LY.layout.readout + 'px');
 figure.style.setProperty('--sl-card-width', LY.layout.card + 'px');
 figure.style.setProperty('--sl-caption-width', LY.layout.caption + 'px');
 figure.style.setProperty('--sl-choice-width', LY.layout.choice + 'px');
-try { scene = new Scene(canvas, host, { onLost: () => { playing = false; }, onManual: () => { press(); showFollow(); }, onPick: (id) => pickThing(id) }); } catch (err) { figure.setAttribute('data-sl-failed', ''); throw err; }
+try {
+	const artwork = await loadImages(D.artwork);
+	scene = new Scene(canvas, host, artwork, { onLost: () => { playing = false; }, onManual: () => { press(); showFollow(); }, onPick: (id) => pickThing(id) });
+} catch (err) { figure.setAttribute('data-sl-failed', ''); throw err; }
 
 const press = () => { for (const b of tools) if (b.hasAttribute('aria-pressed') && b.getAttribute('data-sl-tool') !== 'expand') b.setAttribute('aria-pressed', String(scene.following && (scene.chosen || scene.opens) === b.getAttribute('data-sl-tool'))); };
 const setLabel = (b, on) => { const label = on ? b.getAttribute('data-sl-on') : b.getAttribute('data-sl-off'); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label); b.setAttribute('title', label); const word = $('[data-sl-word]', b); if (word) word.textContent = label; };

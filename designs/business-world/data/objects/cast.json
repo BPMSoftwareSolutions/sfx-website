@@ -3912,6 +3912,7 @@
       "label": "Warehouse coordinator",
       "meaning": "A warehouse coordinator: the person who organises stock, packing and carrier handoffs so orders leave on time.",
       "labelHeight": 2,
+      "faces": [{ "id": "uniform-badge", "at": [0.124, 1.19, 0.159], "size": [0.193, 0.054], "joint": "torso" }],
       "parts": [
         {
           "mesh": "cylinder",

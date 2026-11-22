@@ -8,7 +8,7 @@
  *   const P = T.path({ [choice]: option });     // the path a set of choices takes (a choice not given goes the way the scene says)
  *   P.seconds                                   // how long it plays, as played: the scene's time less the options it skips, at its pacing
  *   P.authored(q), P.played(a)                  // a moment as played as a moment of the scene's written time, and back
- *   P.at(a) -> { place, pose, over, voice, dots, lit, reached, active, caption, chapter, focus, values, now }
+ *   P.at(a) -> { place, pose, over, voice, dots, lit, reached, active, caption, chapter, focus, values, opacity, now }
  *   P.chapters -> [{ id, title, start (played) }]  P.stops -> [{ choice, at (played) }]  T.choices (the scene's)
  *   P.clashes -> [[track, track]] spoken lines that start together; P.overruns -> [{ chapter, seconds, limit }] chapters past their limit to be heard
  *
@@ -203,14 +203,18 @@ function make(scene, settings) {
 			clashes,
 			overruns,
 			at(a) {
-				const place = {}, pose = {}, over = {}, dots = [], lit = new Set(), reached = new Set(), active = new Set(), values = {}, now = played(a);
+				const place = {}, pose = {}, over = {}, dots = [], lit = new Set(), reached = new Set(), active = new Set(), values = {}, opacity = {}, now = played(a);
 				let caption = null, chapter = null, said = -Infinity, voice = null, sounded = -Infinity;
 				for (const x of on) {
 					if (x.start > a + EPS) break;
 					// A moment a hair before a start (where a played clock's sums land) counts as the start: never a time before it, which a move that goes
 					// nowhere would divide by its length of nothing.
 					const run = Math.max(0, a - x.start);
-					if (x.move !== undefined) {
+				if (x.fade !== undefined) {
+					const u = Math.min(1, run / x.seconds);
+					const t = x.easing === 'smooth' ? u * u * (3 - 2 * u) : u;
+					opacity[x.fade + '|' + x.face] = x.from + (x.to - x.from) * t;
+				} else if (x.move !== undefined) {
 						const p = routeOf(x), u = Math.min(1, run / x.seconds);
 						place[x.move] = along(p, u * p.total);
 						if (x.action && u < 1) pose[x.move] = { action: x.action, elapsed: run, loop: true };
@@ -251,7 +255,7 @@ function make(scene, settings) {
 				}
 				for (const c of chaptersOn) if (c.start <= a + EPS) chapter = c;
 				for (const s of series) for (const [t, v] of s.values) { if (t > a + EPS) break; if (!off(t)) values[s.id] = v; }
-				return { place, pose, over, voice, dots, lit, reached, active, caption, chapter, focus: focusAt(now), values, now };
+				return { place, pose, over, voice, dots, lit, reached, active, caption, chapter, focus: focusAt(now), values, opacity, now };
 			},
 		};
 		kept.set(key, P);

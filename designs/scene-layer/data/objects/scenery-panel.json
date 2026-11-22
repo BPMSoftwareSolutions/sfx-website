@@ -1,0 +1,30 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "scenery-panel": {
+      "label": "Scenery panel",
+      "meaning": "A wide plane for distant artwork that sits behind foreground objects.",
+      "labelHeight": 6.5,
+      "parts": [
+        { "mesh": "box", "at": [0, -0.05, 0], "size": [20, 0.1, 0.12], "color": "dark" }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "scenery", "label": "Scenery lift", "type": "prismatic", "axis": "y",
+            "at": [0, 0, 0], "min": 0, "max": 0.08, "home": 0,
+            "parts": [{ "mesh": "box", "at": [0, 3.125, 0], "size": [20, 6.25, 0.08], "color": "dark" }]
+          }
+        ],
+        "actions": {
+          "run": { "label": "The scenery drifts", "seconds": 14, "keys": [
+            { "at": 0, "joints": { "scenery": 0 } },
+            { "at": 0.5, "joints": { "scenery": 0.08 } },
+            { "at": 1, "joints": { "scenery": 0 } }
+          ] }
+        }
+      },
+      "faces": [{ "id": "view", "at": [0, 3.125, 0.18], "size": [20, 6.25], "joint": "scenery" }]
+    }
+  }
+}

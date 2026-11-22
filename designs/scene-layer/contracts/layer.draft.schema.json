@@ -21,6 +21,8 @@
     "words",
     "time",
     "dots",
+    "arrows",
+    "camera",
     "layout",
     "direction",
     "pacing"
@@ -461,7 +463,8 @@
         "maxPixels",
         "gap",
         "fill",
-        "pad"
+        "pad",
+        "softwareGrid"
       ],
       "properties": {
         "pixelsPerUnit": {
@@ -493,6 +496,15 @@
           "minimum": 0,
           "maximum": 0.4,
           "description": "The margin kept clear around the lines, as a part of the face's width."
+        },
+        "softwareGrid": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tolerancePixels", "maxCellsPerSide"],
+          "properties": {
+            "tolerancePixels": { "type": "number", "exclusiveMinimum": 0, "description": "How closely an affine patch approximates the projected plane." },
+            "maxCellsPerSide": { "type": "integer", "minimum": 1, "maximum": 32, "description": "The maximum subdivision per side of a face in the software painter." }
+          }
         }
       }
     },
@@ -710,6 +722,90 @@
       },
       "description": "How a flow's dots shine; their size and colors are the spatial policy's."
     },
+    "arrows": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "show",
+        "route",
+        "floor",
+        "shown"
+      ],
+      "properties": {
+        "show": {
+          "enum": [
+            "always",
+            "flowing",
+            "never"
+          ],
+          "description": "When a link's arrow is drawn: always (dim until something flows along it, bright while it flows and after), flowing (only while something flows along it) or never. A flow's dots move along it either way."
+        },
+        "route": {
+          "enum": [
+            "arc",
+            "floor"
+          ],
+          "description": "Which way a link's arrow and its dots go: arc (through the air from one thing to the other, arched by its length: the spatial policy's edges) or floor (along the top of the ground under it, up and down every step)."
+        },
+        "floor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How far above the ground under it an arrow on the floor runs, in world units, clear of the ground's own faces; a dot on the floor rides on it."
+        },
+        "shown": {
+          "type": "boolean",
+          "description": "Whether a viewer sees the arrows before choosing with the Arrows control (the choice is kept in the browser). Put away, none is drawn and a flow's dots still move."
+        }
+      },
+      "description": "How the links between things are drawn, as the house's (their colors, widths and arc are the spatial policy's edges): a scene's arrows, then a link's own show and route, say otherwise (contracts/scene.draft.schema.json)."
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "limits"
+      ],
+      "properties": {
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tiltMax",
+            "pitchMax",
+            "zoomMin",
+            "zoomMax"
+          ],
+          "properties": {
+            "tiltMax": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 90,
+              "description": "How far the camera may tilt from looking straight down, in degrees."
+            },
+            "pitchMax": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 90,
+              "description": "The steepest the camera may look down, in degrees over the horizon (under 90: looking straight down leaves the view no up)."
+            },
+            "zoomMin": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "description": "How far out the camera may go: the scene drawn at this share of its own fit."
+            },
+            "zoomMax": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000,
+              "description": "How far in the camera may come, the person's zoom and the direction's shots alike: this many times closer than the scene's own fit."
+            }
+          }
+        }
+      },
+      "description": "The scene layer's own camera limits, which the shared engine holds the camera to in place of the app diagrams' (AGENTS.md rule 13: a scene borrows no limit set for another kind of thing)."
+    },
     "layout": {
       "type": "object",
       "additionalProperties": false,
@@ -819,7 +915,8 @@
             "restart",
             "speed",
             "voice",
-            "captions"
+            "captions",
+            "arrows"
           ],
           "description": "The runtime's tool it runs."
         },
@@ -842,14 +939,15 @@
         },
         "toggle": {
           "type": "boolean",
-          "description": "It shows whether it is on (aria-pressed): a view the camera holds, Expand, Play, Voice, Captions. Absent: a plain button."
+          "description": "It shows whether it is on (aria-pressed): a view the camera holds, Expand, Play, Voice, Captions, Arrows. Absent: a plain button."
         },
         "needs": {
           "enum": [
             "chapters",
-            "voices"
+            "voices",
+            "links"
           ],
-          "description": "The layer a scene must have for the control to show (Previous and Next step between chapters; Voice and Captions are for a scene whose lines are spoken, where captions can be put away). Absent: every scene."
+          "description": "The layer a scene must have for the control to show (Previous and Next step between chapters; Voice and Captions are for a scene whose lines are spoken, where captions can be put away; Arrows is for a scene with links). Absent: every scene."
         },
         "shows": {
           "enum": [

@@ -179,10 +179,34 @@
           "label": {
             "$ref": "#/$defs/words",
             "description": "What it carries, in a few words, on the cards of its ends. Absent: none."
+          },
+          "show": {
+            "$ref": "#/$defs/show",
+            "description": "When its arrow is drawn. Absent: the scene's arrows, else the layer's."
+          },
+          "route": {
+            "$ref": "#/$defs/route",
+            "description": "Which way its arrow and its dots go. Absent: the scene's arrows, else the layer's."
           }
         }
       },
-      "description": "What passes from one thing to another (an order, a reservation, an alert), drawn as an arc from the first to the second; a flow track moves along it. Absent: none."
+      "description": "What passes from one thing to another (an order, a reservation, an alert), drawn as an arrow from the first to the second, when and which way its show and route say; a flow track moves along it. Absent: none."
+    },
+    "arrows": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "show": {
+          "$ref": "#/$defs/show",
+          "description": "When the scene's arrows are drawn. Absent: the layer's."
+        },
+        "route": {
+          "$ref": "#/$defs/route",
+          "description": "Which way the scene's arrows and their dots go. Absent: the layer's."
+        }
+      },
+      "description": "How the scene's links are drawn, member by member over the layer's (data/layer.json arrows); a link's own show and route win over these. Absent: the layer's."
     },
     "paths": {
       "type": "array",
@@ -445,6 +469,21 @@
         "maximum": 10000
       }
     },
+    "show": {
+      "enum": [
+        "always",
+        "flowing",
+        "never"
+      ],
+      "description": "When a link's arrow is drawn: always (dim until something flows along it, bright while it flows and after), flowing (only while something flows along it) or never. A flow's dots move along it either way."
+    },
+    "route": {
+      "enum": [
+        "arc",
+        "floor"
+      ],
+      "description": "Which way a link's arrow and its dots go: arc (through the air from one thing to the other, arched by its length) or floor (along the top of the ground under it, up and down every step)."
+    },
     "start": {
       "type": "number",
       "minimum": 0,
@@ -553,6 +592,13 @@
             "$ref": "#/$defs/print"
           },
           "description": "What is printed on its type's faces, by face id. A face left out is left blank."
+        },
+        "artwork": {
+          "type": "object",
+          "minProperties": 1,
+          "x-ref-keys": { "faceOfObject": "object" },
+          "additionalProperties": { "$ref": "#/$defs/artwork" },
+          "description": "Retained artwork on named faces of this thing, each of which must be left free of text printing."
         }
       },
       "description": "One thing in the scene: an object of a type, placed, turned and sized, with its name, what its card says and what its faces show."
@@ -622,6 +668,23 @@
       },
       "description": "What a face shows: lines of words on a ground color, printed (no light falls on them)."
     },
+    "artwork": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset"],
+      "properties": {
+        "asset": { "$ref": "#/$defs/id", "x-ref": "artwork", "description": "An identity from the shared artwork catalog." },
+        "repeat": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+          "description": "World units per tile, horizontal and vertical in the face's own orientation. Omit to fit one image to the entire face."
+        },
+        "opacity": { "$ref": "#/$defs/opacity", "description": "The artwork's initial opacity. Omit for fully visible." }
+      }
+    },
+    "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
     "path": {
       "type": "object",
       "additionalProperties": false,
@@ -787,6 +850,21 @@
     },
     "track": {
       "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fade", "face", "start", "seconds", "from", "to", "easing"],
+          "properties": {
+            "fade": { "$ref": "#/$defs/id", "x-ref": "things" },
+            "face": { "$ref": "#/$defs/id", "x-ref": { "artworkFaceOfThing": "fade" } },
+            "start": { "$ref": "#/$defs/start" },
+            "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 3600 },
+            "from": { "$ref": "#/$defs/opacity" },
+            "to": { "$ref": "#/$defs/opacity" },
+            "easing": { "enum": ["linear", "smooth"] }
+          },
+          "description": "A timed change in opacity of a thing's artwork. The most recent fade in the chosen path sets the opacity and holds its final value."
+        },
         {
           "type": "object",
           "additionalProperties": false,

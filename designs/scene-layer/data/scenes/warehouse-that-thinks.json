@@ -51,6 +51,11 @@
    "id": "two",
    "tilt": 30,
    "azimuth": -14
+  },
+  {
+   "id": "dispatch",
+   "tilt": 66,
+   "azimuth": 6
   }
  ],
  "voices": [
@@ -101,6 +106,7 @@
   {
    "id": "studio-floor",
    "object": "studio-floor",
+   "artwork": { "surface": { "asset": "sealed-concrete", "repeat": [2.4, 2.4] } },
    "at": [
     0,
     0,
@@ -155,6 +161,10 @@
   {
    "id": "floor",
    "object": "area",
+   "artwork": {
+    "surface": { "asset": "sealed-concrete", "repeat": [2.4, 2.4] },
+    "walkway": { "asset": "pedestrian-lane", "repeat": [0.44, 1.8] }
+   },
    "at": [
     0,
     0.8,
@@ -233,6 +243,10 @@
   {
    "id": "dock",
    "object": "area",
+   "artwork": {
+    "surface": { "asset": "sealed-concrete", "repeat": [2.4, 2.4] },
+    "walkway": { "asset": "pedestrian-lane", "repeat": [0.44, 1.8] }
+   },
    "at": [
     -0.013,
     0,
@@ -507,6 +521,7 @@
   {
    "id": "packing-a",
    "object": "packing-station",
+   "artwork": { "status-screen": { "asset": "priority-dispatch", "opacity": 0 } },
    "at": [
     -2.652,
     0.8,
@@ -656,6 +671,7 @@
   {
    "id": "maya",
    "object": "warehouse-coordinator",
+   "artwork": { "uniform-badge": { "asset": "northline-mark" } },
    "at": [
     1.542,
     1.6,
@@ -861,6 +877,10 @@
   {
    "id": "truck-1",
    "object": "delivery-truck",
+   "artwork": {
+    "cargo-side": { "asset": "northline-mark" },
+    "opposite-cargo-side": { "asset": "northline-mark" }
+   },
    "at": [
     -0.818,
     0,
@@ -879,6 +899,10 @@
   {
    "id": "truck-2",
    "object": "delivery-truck",
+   "artwork": {
+    "cargo-side": { "asset": "northline-mark" },
+    "opposite-cargo-side": { "asset": "northline-mark" }
+   },
    "at": [
     2.652,
     0,
@@ -897,6 +921,7 @@
   {
    "id": "urgent-parcel",
    "object": "parcel",
+   "artwork": { "shipping-label": { "asset": "northline-mark" } },
    "at": [
     3.617,
     0.8,
@@ -1950,6 +1975,8 @@
    "view": "two",
    "start": 194
   },
+  { "fade": "packing-a", "face": "status-screen", "start": 194, "seconds": 1.4, "from": 0, "to": 1, "easing": "smooth" },
+  { "shot": ["packing-a"], "view": "dispatch", "start": 194, "seconds": 2.6, "fixed": true, "glide": 0.5, "zoom": 1.65 },
   {
    "say": "Reroute acknowledged by fleet control. AMR-12 is going to aisle 4.",
    "by": "Priya",

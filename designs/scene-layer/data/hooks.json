@@ -119,6 +119,10 @@
       "purpose": "Captions: the lines read or not, the viewer's choice kept."
     },
     {
+      "selector": "[data-sl-time=\"arrows\"]",
+      "purpose": "Arrows: the links' arrows drawn as the scene declares or put away, the viewer's choice kept."
+    },
+    {
       "selector": "[data-sl-time=\"restart\"]",
       "purpose": "Restart."
     },

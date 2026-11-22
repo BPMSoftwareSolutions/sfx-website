@@ -39,7 +39,7 @@ await import(pathToFileURL(path.join(DESIGN, 'scripts/timeline.js')).href);
 const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
 
 /** The contracts the layer holds its data to: its drafts, then the shipped ones they name. */
-const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry', 'voice', 'loop', 'brief'];
+const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry', 'voice', 'loop', 'brief', 'artwork'];
 const CONTRACT_FILES = [...DRAFTS.map((name) => path.join(DESIGN, 'contracts', `${name}.draft.schema.json`)),
   path.join(ROOT, 'contracts/editor/content/workbench-learning-objects.schema.json'), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json')];
 /** @type {{ stamp: string, SCHEMAS: Record<string, any>, validators: Record<string, import('ajv').ValidateFunction> }} */
@@ -63,6 +63,7 @@ const contracts = () => {
     voice: ajv.compile(SCHEMAS.voice),
     loop: ajv.compile(SCHEMAS.loop),
     brief: ajv.compile(SCHEMAS.brief),
+    artwork: ajv.compile(SCHEMAS.artwork),
     objects: /** @type {import('ajv').ValidateFunction} */ (ajv.getSchema('objects-draft')),
     type: ajv.compile({ $ref: 'objects-draft#/$defs/type' }),
   };
@@ -207,8 +208,9 @@ const said = (subject, errors) => (errors ?? []).map((e) => {
   const more = p.allowedValues ? ` (${p.allowedValues.join(', ')})` : p.additionalProperty ? ` (${p.additionalProperty})` : '';
   return `${subject} ${e.instancePath || '/'}: ${e.message}${more}`;
 });
-/** The spatial policy, as a page draws with it. */
-const spatial = () => ({ palette: resolvePalette(spatialPolicy.palette), tints: spatialPolicy.tints, lighting: spatialPolicy.lighting, camera: spatialPolicy.camera, controls: spatialPolicy.controls, edges: spatialPolicy.edges, dot: spatialPolicy.dot });
+/** The spatial policy, as a page draws with it: the camera held to the layer's own limits, never the app diagrams' (AGENTS.md rule 13).
+ * @param {any} layer */
+const spatial = (layer) => ({ palette: resolvePalette(spatialPolicy.palette), tints: spatialPolicy.tints, lighting: spatialPolicy.lighting, camera: { ...spatialPolicy.camera, limits: layer.camera?.limits }, controls: spatialPolicy.controls, edges: spatialPolicy.edges, dot: spatialPolicy.dot });
 
 /**
  * Every reference a document makes, resolved against the collections its contract declares (x-ids) and the ones given.
@@ -283,6 +285,9 @@ export function references(root, doc, given, catalog) {
       } else if (ref.wayOfThing) {
         const found = typeOfThing(owner[ref.wayOfThing]), ways = (found?.type.ways ?? []).map((/** @type {any} */ w) => w.id);
         if (found && !ways.includes(value)) out.push(`${at}: ${value} is no way of ${found.thing.object} (${ways.length ? ways.join(', ') : 'it has none'})`);
+      } else if (ref.artworkFaceOfThing) {
+        const found = typeOfThing(owner[ref.artworkFaceOfThing]);
+        if (found && !Object.hasOwn(found.thing.artwork ?? {}, value)) out.push(`${at}: ${found.thing.id} has no artwork bound on ${value}`);
       } else if (ref.idOf) {
         const ids = (Array.isArray(owner[ref.idOf]) ? owner[ref.idOf] : []).map((/** @type {any} */ o) => o?.id);
         if (!ids.includes(value)) out.push(`${at}: ${value} is none of its ${ref.idOf} (${ids.join(', ')})`);
@@ -306,9 +311,36 @@ const filesOf = (p) => {
   return fs.statSync(full).isDirectory() ? fs.readdirSync(full).filter((n) => n.endsWith('.json')).sort().map((n) => `${p}/${n}`) : [p];
 };
 
+export const ARTWORK_DIR = path.join(DESIGN, 'data/artwork');
+const artworkCatalog = path.join(DESIGN, 'data/artwork.json');
+
+/** The catalog is small metadata. Image bytes are read only for the integrity check or an image request. */
+export function loadArtwork() {
+  const doc = json(artworkCatalog), validator = contracts().validators.artwork;
+  const found = validator(doc) ? [] : said('data/artwork.json', validator.errors);
+  /** @type {Record<string, {sha256: string, description: string, producer: string}>} */
+  const assets = found.length ? {} : doc.assets;
+  return { assets, found };
+}
+
+/** @param {string} digest */
+export function artworkBytes(digest) {
+  const file = path.join(ARTWORK_DIR, `${digest}.png`);
+  if (!fs.existsSync(file)) return null;
+  const bytes = fs.readFileSync(file);
+  const signature = '89504e470d0a1a0a';
+  return bytes.subarray(0, 8).toString('hex') === signature && createHash('sha256').update(bytes).digest('hex') === digest ? bytes : null;
+}
+
+/** @param {any} scene */
+export const artworkUsed = (scene) => new Set(scene.things.flatMap((/** @type {any} */ t) =>
+  Object.values(t.artwork ?? {}).map((/** @type {any} */ f) => f.asset)));
+
 /** The layer's settings, its catalog, the spatial settings and every scene, as they stand on disk, with what loading them found. */
 export function loadLayer() {
   const found = [], { validators, SCHEMAS } = contracts();
+  const { assets: artwork, found: artworkFindings } = loadArtwork();
+  found.push(...artworkFindings);
   const layer = json(path.join(DESIGN, 'data/layer.json'));
   if (!validators.layer(layer)) found.push(...said('data/layer.json', validators.layer.errors));
   else found.push(...references(SCHEMAS.layer, layer, { glyphs: new Set(iconNames) }, {}).map((p) => `data/layer.json ${p}`));
@@ -338,7 +370,7 @@ export function loadLayer() {
     const list = json(listFile), held = holdClips(list, path.relative(DESIGN, listFile).replaceAll('\\', '/'));
     if (held.length) found.push(...held); else clips = list.clips;
   }
-  return { layer, catalog, sourceOf, scenes, clips, spatial: spatial(), found };
+  return { layer, catalog, sourceOf, scenes, clips, artwork, spatial: spatial(layer), found };
 }
 /** @typedef {ReturnType<typeof loadLayer>} Layer */
 
@@ -355,15 +387,22 @@ export function problems(L, id) {
   const out = [...L.found], { validators, SCHEMAS } = contracts();
   if (!validators.scene(scene)) return Object.assign([...out, ...said(file, validators.scene.errors)], { checked: 0 });
   if (scene.id !== id) out.push(`${file}: its id is ${scene.id}, not its file's name`);
-  const given = { catalog: new Set(Object.keys(L.catalog)), views: new Set(Object.keys(L.spatial.camera.presets)), units: new Set(Object.keys(L.layer.words.units)), speech: new Set(L.layer.voice.speech) };
+  const given = { catalog: new Set(Object.keys(L.catalog)), views: new Set(Object.keys(L.spatial.camera.presets)), units: new Set(Object.keys(L.layer.words.units)), speech: new Set(L.layer.voice.speech), artwork: new Set(Object.keys(L.artwork)) };
   const refs = references(SCHEMAS.scene, scene, given, L.catalog);
   out.push(...refs.map((p) => `${file} ${p}`));
   if (refs.length) return Object.assign(out, { checked: refs.checked });
+  for (const asset of artworkUsed(scene)) {
+    const digest = L.artwork[asset].sha256;
+    if (!fs.existsSync(path.join(ARTWORK_DIR, `${digest}.png`))) out.push(`${file}: no retained PNG for ${asset} (${digest})`);
+  }
   const T = scene.time.seconds;
   // What a thing stands on never leads back to it, and a thing that moves on the scene's own points (a path, a go) stands on nothing.
   const things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t]));
   const moving = new Set(scene.tracks.flatMap((/** @type {any} */ x) => [x.move, x.go]).filter(Boolean));
   for (const t of scene.things) {
+    for (const face of Object.keys(t.artwork ?? {})) {
+      if (Object.hasOwn(t.faces ?? {}, face)) out.push(`${file} /things/${t.id}: ${face} has both text and artwork`);
+    }
     const seen = [t.id];
     for (let h = things.get(t.on); h; h = things.get(h.on)) {
       if (seen.includes(h.id)) { out.push(`${file} /things/${t.id}: it stands on itself through ${seen.join(', ')}`); break; }
@@ -372,7 +411,10 @@ export function problems(L, id) {
     if (t.on && moving.has(t.id)) out.push(`${file} /things/${t.id}: it moves on the scene's own points, so it stands on nothing`);
   }
   // Every track, chapter and value is on the scene's time; every option's span is, and no two spans overlap.
-  scene.tracks.forEach((/** @type {any} */ x, /** @type {number} */ i) => { if (x.start > T) out.push(`${file} /tracks/${i}: it starts at ${x.start}, after the scene's ${T} seconds`); });
+  scene.tracks.forEach((/** @type {any} */ x, /** @type {number} */ i) => {
+    if (x.start > T) out.push(`${file} /tracks/${i}: it starts at ${x.start}, after the scene's ${T} seconds`);
+    if (x.fade && x.start + x.seconds > T) out.push(`${file} /tracks/${i}: the artwork fade ends after the scene's ${T} seconds`);
+  });
   for (const c of scene.chapters ?? []) if (c.start > T) out.push(`${file} chapter ${c.id}: it starts at ${c.start}, after the scene's ${T} seconds`);
   const spans = (scene.choices ?? []).flatMap((/** @type {any} */ c) => c.options.map((/** @type {any} */ o) => ({ id: `${c.id}/${o.id}`, from: o.from, to: o.to }))).sort((a, b) => a.from - b.from);
   spans.forEach((s, i) => {
@@ -397,6 +439,7 @@ export function problems(L, id) {
         for (const d of st.dots) if (!finite(d.u)) wrong.push(`a dot on ${d.link} at ${m} s`);
         if (st.focus && !finite([st.focus.zoom, st.focus.orbit, st.focus.glide, st.focus.since])) wrong.push(`the camera's focus at ${m} s`);
         if (st.voice && !finite([st.voice.at, st.voice.seconds])) wrong.push(`the voice of the line at ${scene.tracks[st.voice.line].start} s, at ${m} s`);
+        if (!finite(st.opacity)) wrong.push(`the artwork opacity at ${m} s`);
         if (!finite(st.now)) wrong.push(`the time as played at ${m} s`);
       }
       if (wrong.length) out.push(`${file} on ${name}: ${wrong.length} moments are not numbers, the first ${[...new Set(wrong)].slice(0, 3).join('; ')}`);
@@ -431,7 +474,16 @@ export function problems(L, id) {
   for (const objectId of scene.objects) {
     const type = L.catalog[objectId];
     const its = speakers.has(objectId) ? [...new Set([...wanted, L.layer.say.action])] : wanted;
-    if (type) out.push(...rigProblems(objectId, type.parts, type.rig, { wanted: its }).map((/** @type {string} */ p) => `${L.sourceOf[objectId]}: ${p}`));
+    if (type) {
+      const where = L.sourceOf[objectId];
+      out.push(...rigProblems(objectId, type.parts, type.rig, { wanted: its }).map((/** @type {string} */ p) => `${where}: ${p}`));
+      const joints = new Set(type.rig.joints.map((/** @type {any} */ j) => j.id)), faces = new Set();
+      for (const face of type.faces ?? []) {
+        if (faces.has(face.id)) out.push(`${where}: ${objectId} declares face ${face.id} twice`);
+        faces.add(face.id);
+        if (face.joint && !joints.has(face.joint)) out.push(`${where}: ${objectId}'s ${face.id} face names missing joint ${face.joint}`);
+      }
+    }
   }
   return Object.assign(out, { checked: refs.checked });
 }

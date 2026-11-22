@@ -1,5 +1,6 @@
 {"types":{"parcel":{
 "family":"delivery","label":"Parcel","meaning":"One shipment in its cardboard box, taped and labeled, with its top flaps that fold shut.","labelHeight":0.85,
+"faces":[{"id":"shipping-label","at":[0.21,0.31,0.302],"size":[0.3,0.084]}],
 "parts":[
 {"mesh":"box","at":[0,0.25,0],"size":[0.8,0.5,0.6],"color":{"mix":["gold","shadow",0.45]}},
 {"mesh":"box","at":[0,0.02,0],"size":[0.82,0.04,0.62],"color":{"mix":["gold","shadow",0.7]}},

@@ -30,7 +30,7 @@
         "labelHeight": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000, "description": "How far above its foot its label hangs, in its own units: a little above its top." },
         "parts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/part" }, "description": "The shapes that stay, in the order they are drawn." },
         "rig": { "$ref": "#/$defs/rig" },
-        "faces": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/face" }, "description": "Flat surfaces a scene can print words on. Absent: none." },
+        "faces": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/face" }, "description": "Flat surfaces a scene can bind text or artwork to. Absent: none." },
         "surface": { "const": true, "description": "Others stand and move on it (a road, a floor, a dock): a thing over it does not count as standing in it. Absent: a thing that stands." },
         "ways": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/way" }, "description": "Lines along it that other things move on (a road's lanes, a conveyor's belt): a scene moves a thing along one by naming the thing and the way (a move's along), never by its coordinates. Absent: none." }
       },
@@ -140,7 +140,8 @@
         "id": { "$ref": "#/$defs/name" },
         "at": { "$ref": "#/$defs/vec3", "description": "The face's middle, from the middle of the foot: a little in front of the surface it is printed on." },
         "size": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "description": "Its width and height." },
-        "rotate": { "$ref": "#/$defs/vec3", "description": "Turns about x, y and z in radians, applied in that order, from a face facing +z. Absent: facing +z." }
+        "rotate": { "$ref": "#/$defs/vec3", "description": "Turns about x, y and z in radians, applied in that order, from a face facing +z. Absent: facing +z." },
+        "joint": { "$ref": "#/$defs/name", "description": "The rig joint carrying the face. Position and rotation describe its pose when the joint is home. Omit to attach to the foot." }
       },
       "description": "A flat rectangle on the object a scene can print on."
     }

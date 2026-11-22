@@ -5,6 +5,10 @@
    "label": "Delivery truck",
    "meaning": "A carrier truck backed up to a dock, its rear roll door opening to load or unload freight.",
    "labelHeight": 1.75,
+   "faces": [
+    { "id": "cargo-side", "at": [-0.25, 0.98, 0.362], "size": [1.15, 0.323] },
+    { "id": "opposite-cargo-side", "at": [-0.25, 0.98, -0.362], "size": [1.15, 0.323], "rotate": [0, 3.1415926536, 0] }
+   ],
    "parts": [
     {
      "mesh": "box",

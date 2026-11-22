@@ -10,6 +10,7 @@
         { "mesh": "box", "at": [0, -0.066, -10], "size": [28, 0.004, 0.012], "color": "grid", "repeat": { "count": 21, "step": [0, 0, 1] } },
         { "mesh": "box", "at": [-14, -0.066, 0], "size": [0.012, 0.004, 20], "color": "grid", "repeat": { "count": 29, "step": [1, 0, 0] } }
       ],
+      "faces": [{ "id": "surface", "at": [0, -0.068, 0], "size": [28, 20], "rotate": [-1.5707963268, 0, 0] }],
       "rig": {
         "joints": [
           {

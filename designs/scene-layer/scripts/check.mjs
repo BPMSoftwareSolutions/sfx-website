@@ -17,7 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT, loadLayer, problems, holdHooks, linesOf } from './layer.mjs';
+import { ARTWORK_DIR, DESIGN, ROOT, artworkBytes, loadLayer, problems, holdHooks, linesOf } from './layer.mjs';
 import { pageOf, refusedOf, reviewOf } from './pages.mjs';
 
 const { scriptHooks, selectorParts, renderedHookTargets, renderedClasses } = await import(pathToFileURL(path.join(ROOT, 'test/helpers/markup.js')).href);
@@ -39,7 +39,7 @@ const otherPages = [reviewOf(L), refusedOf(L, Object.keys(L.scenes)[0], ['a find
 // Nothing exists for a scene but its data: the design holds its contracts, its data, its tools and its stylesheet, and no page or page data; and the
 // clips its lines are spoken in, never committed, with their list, which names every clip there once and no other.
 const voiceDir = L.layer.voice.dir;
-const kept = new Set(['README.md', '.gitignore', 'contracts', 'data', 'scripts', 'styles', voiceDir]);
+const kept = new Set(['README.md', 'visual-art-scenes.md', '.gitignore', 'contracts', 'data', 'scripts', 'styles', voiceDir]);
 const fileFindings = [];
 for (const name of fs.readdirSync(DESIGN)) if (!kept.has(name)) fileFindings.push(`${name}: the design keeps no page or page data; every page is built when it is asked for`);
 for (const name of fs.readdirSync(path.join(DESIGN, 'scripts'))) if (!/\.(mjs|js)$/.test(name)) fileFindings.push(`scripts/${name}: not a tool or the runtime`);
@@ -57,6 +57,13 @@ if (fs.existsSync(path.join(DESIGN, voiceDir))) {
   for (const n of there) if (!listed.has(n)) fileFindings.push(`${voiceDir}/${n}: no clip of the list`);
 }
 report('files', fileFindings, `nothing for a scene but its data${L.clips.length ? `, and ${L.clips.length} spoken clips, each listed` : ''}`);
+
+const digests = new Set(Object.values(L.artwork).map((a) => a.sha256));
+const artworkFindings = [...digests].flatMap((digest) => artworkBytes(digest) ? [] : [`${digest}.png: missing or invalid retained artwork`]);
+for (const file of fs.readdirSync(ARTWORK_DIR)) {
+  if (!file.endsWith('.png') || !digests.has(file.slice(0, -4))) artworkFindings.push(`${file}: outside the shared artwork catalog`);
+}
+report('artwork', artworkFindings, `${digests.size} retained PNGs held by digest`);
 
 // The runtime's hooks: exactly what it declares, every selector found in the pages, every toggled class styled.
 const hooks = JSON.parse(read(path.join(DESIGN, 'data/hooks.json')));

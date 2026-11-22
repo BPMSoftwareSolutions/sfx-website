@@ -18,6 +18,7 @@ This design proves the invariant those places are missing: **one scene contract,
 |---|---|---|
 | A scene: the object types it uses; the things placed in it (on a holder, turned, sized, named, with what its card says and words printed on its faces); the links between things; the paths things move along; its time and the tracks on it (a move along a path, a go to a point, an action, a flow along links, a line said, a shot) and the opening camera. And the layers a scene may add: chapters, choices that branch its time, series with a readout and the rules they keep, camera views of its own | `data/scenes/<id>.json` | `contracts/scene.draft.schema.json` |
 | An object type: its parts, its rig (joints and actions) and the faces a scene can print on | `data/objects/<id>.json`, or a catalog read where it is | `contracts/objects.draft.schema.json` |
+| Retained artwork shared by scenes, with one PNG export per digest | `data/artwork.json` and `data/artwork/<sha256>.png` | `contracts/artwork.draft.schema.json` |
 | What every scene's page shares: where the catalog is, the controls with their glyphs and which show a pressed state or need a layer, what a pick and an arrival play, how things turn and the camera follows, how the time is stepped and written, how dots shine, how many labels show, the sizes of what sits over the canvas, how faces print, how values are written, every word | `data/layer.json` | `contracts/layer.draft.schema.json` |
 | Every selector, class, attribute and custom property the runtime uses | `data/hooks.json` | `contracts/hooks.draft.schema.json` (the app's hooks definitions) |
 | How an episode of the business world is carried over: where it is read and every choice of how it is written as a scene | `data/carry/business-world.json` | `contracts/carry.draft.schema.json` |
@@ -48,6 +49,19 @@ node designs/scene-layer/scripts/look.mjs <scene-id> <out-dir> [seconds ... | --
 `serve.mjs` answers on this machine only (127.0.0.1). It builds a scene's page (`scripts/pages.mjs`) only from data that holds every check. The page carries the data its runtime plays, and a scene that breaks a check is answered with what was found, not drawn. It serves the app's public folder and the layer's runtime and stylesheet, and none of the layer's data or tools. `look.mjs` opens pages through a server of its own on a free port, closed when it ends, and writes screenshots to a folder you name (throwaway). It opens at a moment (paused), or as a person does (`--live`), and can press the page's controls in turn by their ids (`--press next,next,...`). Beside each screenshot it reports what the page shows, any label whose place is not a number, and how much the canvas holds (a blank canvas holds almost nothing).
 
 **If a scene needs code, the layer is missing a piece.** Add the piece to the layer for every scene (a contract member and the runtime, once), never for the one scene. **When something escapes the invariant, bring it under as data and checks, and keep everything it does** ([the rule](../../docs/contract-driven-spatial.md#a-scene-is-data-building-one-writes-no-code)).
+
+## Binding artwork
+
+Export a PNG from the artwork tool and add its identity, description, producer and SHA-256 digest to `data/artwork.json`. Keep its bytes once as `data/artwork/<sha256>.png`. The local preview checks the digest before serving the PNG. A scene page carries only the artwork URLs it needs, and the player loads each distinct image once.
+
+Bind an artwork identity to a thing's named face in the thing's `artwork` map. The type declares where the face sits, which way it points, how large it is and which rig joint carries it, if any. A `repeat` pair gives the horizontal and vertical tile span in world units. A face carrying one image uses the full face. A distant scenery panel uses the same binding, positioned behind the foreground geometry.
+
+A `fade` track declares the thing, face, start, duration, endpoint opacities and easing. Put the track within a choice option's span to play it on that path. Scrubbing and replaying derive opacity from the selected path and clock.
+
+- **A burger billboard by the freeway** places a PhotoCraft panorama behind the moving car and billboard.
+- **The Warehouse That Thinks** tiles concrete and lane markings, reuses the same PhotoCraft logo across Maya's uniform, the trucks and a parcel, and reveals Packing A's dispatch artwork when you assign another robot.
+
+The five PhotoCraft exports total 97,060 bytes in the shared catalog. Each scene adds one short binding per placement and one URL per referenced identity. The browser requests one PNG per unique digest, and the preview requires zero estate reads or runs.
 
 ## Directing a scene: the camera and the pacing
 

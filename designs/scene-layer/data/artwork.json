@@ -1,0 +1,30 @@
+{
+  "$schema": "../contracts/artwork.draft.schema.json",
+  "assets": {
+    "sealed-concrete": {
+      "sha256": "f4eb20734a9a23d632428e7ac6039b0ea0433ddedc4b356f33644e976fe6fde1",
+      "description": "Charcoal sealed concrete with fine aggregate and a subtle expansion joint.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)"
+    },
+    "pedestrian-lane": {
+      "sha256": "132c979a779fb17c642e5181545500ff343cb01f4db292a8c991c8334a70beed",
+      "description": "Transparent amber pedestrian lane markings with double edges, painted steps, and a direction arrow.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)"
+    },
+    "northline-mark": {
+      "sha256": "95e8d1f6ec47b96d3e8fb5c7bb1802f83c65fe78f155f813ea4d31df01194c99",
+      "description": "Transparent Northline Logistics mark, with a mint directional symbol and pale lettering.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)"
+    },
+    "priority-dispatch": {
+      "sha256": "34deaefd056aaad6bb3f5ac20200104619d3dcac0ed5c1975309539f6cbdb3ec",
+      "description": "Amber dispatch panel that marks the urgent shipment route.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)"
+    },
+    "foothills-at-dusk": {
+      "sha256": "6c0d772496731b0cc2fe954b47d6727a3ef9398f0a77c413d401b9cb442247df",
+      "description": "A roadside horizon with a warm dusk sky and overlapping foothills, painted as a distant backdrop.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)"
+    }
+  }
+}
