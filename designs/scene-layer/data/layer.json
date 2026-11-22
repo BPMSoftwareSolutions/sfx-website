@@ -210,6 +210,11 @@
   "labels": {
     "budget": 7
   },
+  "space": {
+    "overlap": 0.35,
+    "margin": 0.5,
+    "held": 1.5
+  },
   "layout": {
     "readout": 250,
     "card": 330,

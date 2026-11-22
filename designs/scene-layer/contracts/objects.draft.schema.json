@@ -30,9 +30,11 @@
         "labelHeight": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000, "description": "How far above its foot its label hangs, in its own units: a little above its top." },
         "parts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/part" }, "description": "The shapes that stay, in the order they are drawn." },
         "rig": { "$ref": "#/$defs/rig" },
-        "faces": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/face" }, "description": "Flat surfaces a scene can print words on. Absent: none." }
+        "faces": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/face" }, "description": "Flat surfaces a scene can print words on. Absent: none." },
+        "surface": { "const": true, "description": "Others stand and move on it (a road, a floor, a dock): a thing over it does not count as standing in it. Absent: a thing that stands." },
+        "ways": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/way" }, "description": "Lines along it that other things move on (a road's lanes, a conveyor's belt): a scene moves a thing along one by naming the thing and the way (a move's along), never by its coordinates. Absent: none." }
       },
-      "description": "One object type: what it is, its shapes, how it moves and where it can be printed on."
+      "description": "One object type: what it is, its shapes, how it moves, where it can be printed on, and the ways along it things move on."
     },
     "part": {
       "type": "object",
@@ -118,6 +120,17 @@
           "description": "From at 0 to at 1, in order."
         }
       }
+    },
+    "way": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "points"],
+      "properties": {
+        "id": { "$ref": "#/$defs/name" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40, "description": "What it is, in a word or two (east lane)." },
+        "points": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/vec3" }, "description": "Its line, first point to last, in the object's own units from the middle of its foot: a thing moving along it goes that way." }
+      },
+      "description": "A line along the object that another thing moves on."
     },
     "face": {
       "type": "object",

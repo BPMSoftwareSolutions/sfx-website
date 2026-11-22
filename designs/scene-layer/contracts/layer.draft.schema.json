@@ -16,6 +16,7 @@
     "motion",
     "follow",
     "labels",
+    "space",
     "print",
     "words",
     "time",
@@ -421,6 +422,36 @@
           "description": "The most labels shown at once: a scene with no more labels shows them all; otherwise the things a shot frames show theirs, with the one picked."
         }
       }
+    },
+    "space": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "overlap",
+        "margin",
+        "held"
+      ],
+      "properties": {
+        "overlap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "How far, in world units, the footprints of two things standing on the ground may run into each other, at their homes and where the scene leaves them, before they count as standing in each other. A surface (a road, a floor) is stood on, not counted."
+        },
+        "margin": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "How far, in its holder's units, a thing on a holder may stand outside the holder's box."
+        },
+        "held": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "How much more one way than another a thing may be stretched by the sizes of what it stands on (a thing on a holder stands in the holder's units, size and all): grown evenly it is only bigger; stretched past this it is out of shape."
+        }
+      },
+      "description": "The room each thing keeps, measured before a scene is drawn (docs/contract-driven-spatial.md: a generated scene is measured for noise before it lands): what a model's scene is held to, as an agent's is."
     },
     "print": {
       "type": "object",

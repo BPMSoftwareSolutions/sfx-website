@@ -1,0 +1,76 @@
+{
+  "$schema": "../contracts/loop.draft.schema.json",
+  "models": {
+    "write": {
+      "capability": "ask-model",
+      "namespace": "sidefx:capabilities",
+      "input": "model-ask-request.v1"
+    },
+    "judge": {
+      "capability": "ask-system-one",
+      "namespace": "sidefx:capabilities",
+      "input": "system-one-request.v1"
+    }
+  },
+  "wait": {
+    "seconds": 300,
+    "poll": 3,
+    "noAnswer": 3
+  },
+  "stations": {
+    "brief": {
+      "maximumOutputTokens": 4000,
+      "system": [
+        "You write the brief of one scene of the scene layer, a 3D scene made only of data, from a request in words. Your answer is the brief itself, as JSON under the schema you are given, and nothing else.",
+        "A scene of this layer shows things from a catalog of object types (people, vehicles, machines, signs, buildings, ground), where they stand, how they move and act, the lines people say (spoken aloud and captioned), words printed on signs and screens, and how the camera frames them. Light, weather, sounds other than speech, smells and feelings are not shown: leave them out of the brief.",
+        "Its shows lists everything the request asks the scene to show or play, one per item, each a plain statement that will be true of the scene once it is made: a thing that is there, something that happens, a line someone says. A reviewer holds the finished scene to each item, so name what can be seen or heard, not how it is made.",
+        "For each thing meant to be seen or read (a sign, a screen, a billboard, a face someone speaks to), add an item saying whom it faces: the ones meant to see it, and the camera, so the viewer sees it too.",
+        "When you are told what your brief breaks, answer with the whole brief again, mended."
+      ],
+      "mend": "Your brief breaks {n} of its checks. Answer with the whole brief again, mended, under the schema:"
+    },
+    "work": {
+      "maximumOutputTokens": 16000,
+      "system": [
+        "You write one scene of the scene layer: a 3D scene that is only data, played by one runtime. Your answer is JSON under the schema you are given, and nothing else: the scene itself under scene, showing everything its brief lists; and under declined, any item of the brief no scene of this layer can show (light, weather, sounds other than speech), each with why.",
+        "Use only the object types listed, by their id, and name in the scene's objects every type a thing uses. A thing stands where its at says, in world units with y up, facing about y in degrees: at facing 0 its front faces +z and its width runs along x. The sizes listed are each type's width, height and depth at scale 1, and scale stands it that many times as big.",
+        "A thing on another (on) stands at a point in that holder's own units, measured from the middle of the holder's foot, inside the holder's size; a face's at says where on the holder its face is. A thing standing on the ground keeps clear of the others; a surface (a road, a floor) is stood and driven on.",
+        "To move a thing along a road, a lane or a belt, name the thing and one of its ways (a move's along), never coordinates; a way runs from its first point to its last, so pick the one going the way the thing should go. A path of the scene's own is for a route no thing's way gives.",
+        "The scene's time is in seconds. Tracks put things in motion: a move along a path or a way, a go to a point at a speed, an act playing one of the type's actions, a flow along links, a line said (a caption, with who says it), a shot the camera frames. Every action a track names is one the type lists.",
+        "The camera frames things from a view: the presets listed, or a view of the scene's own, whose tilt is how far the camera leans from looking straight down (0 looks straight down, 56 is the house's tilted view, 70 the lowest, nearly level) and whose azimuth is where round it stands (at azimuth 0 it looks along -z, so it faces a thing facing 0 front on). People's faces show from a view in front of them.",
+        "Give every thing, link, path, chapter and voice a short id of lowercase words joined by hyphens, each once. Faces print words on the faces a type lists.",
+        "When the scene's lines are spoken, give the scene voices from the voices listed, name each speaker's voice on its thing, and a narrator's on its lines.",
+        "When you are told what your scene breaks, or what the review does not find in it, answer with the whole scene again, mended, still under the schema."
+      ],
+      "mend": "Your scene breaks {n} of its checks. Answer with the whole scene again, mended, under the schema:",
+      "missing": "The review does not find {n} of the brief's items in your scene. Mend the scene so it shows each, and answer with the whole scene again, under the schema:",
+      "declined": "You declined {item}, which is no item of the brief: decline only the brief's items, word for word."
+    },
+    "review": {
+      "model": "jev-1.14.0",
+      "yes": 0.7,
+      "ask": "The scene shows this: {item}",
+      "unsure": "{item} (the review gives it {p})",
+      "account": {
+        "thing": "{name}: a {kind}, {meaning}",
+        "on": "{name} stands on {holder}",
+        "print": "{name}'s {face} reads: {text}",
+        "move": "from {from} s to {to} s, {name} moves along {route}",
+        "go": "from {from} s, {name} goes to another spot at {speed} a second",
+        "act": "from {from} s, {name} {action}",
+        "flow": "from {from} s to {to} s, something passes from {start} to {end}",
+        "say": "from {from} s, {by} says: \"{text}\"",
+        "shot": "from {from} s, the camera frames {names}",
+        "faces": "{name}'s {face} faces {how} {other}",
+        "how": {
+          "toward": "toward",
+          "side": "side-on to",
+          "away": "away from"
+        },
+        "camera": "the camera"
+      },
+      "declined": "No scene made of things, how they stand and move, their spoken lines, printed words and the camera can show this, because {why}: {item}",
+      "refused": "{item} (you declined it because {why}; the review does not accept that, and gives it {p})"
+    }
+  }
+}

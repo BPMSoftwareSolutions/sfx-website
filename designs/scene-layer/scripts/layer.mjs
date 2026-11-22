@@ -16,8 +16,9 @@
  * under the same name); a value marked x-ref names a member of one ("catalog", "views" and "units" are given: the catalog's types, the spatial
  * policy's camera presets and the layer's units; "glyphs" the app's icons, for the layer's own file), or, as { actionOfThing: <member> }, an action of
  * the type of the thing its sibling member names, or, as { idOf: <member> }, the id of an item of its sibling array; an object marked x-ref-keys takes
- * as keys the members of a collection (a string, its name) or, as { faceOfObject: <member> }, the faces of the type its sibling member names. A new
- * member that names something is checked by declaring it in the contract.
+ * as keys the members of a collection (a string, its name) or, as { faceOfObject: <member> }, the faces of the type its sibling member names; as
+ * { wayOfThing: <member> }, a value names a way of the type of the thing its sibling member names. A new member that names something is checked by
+ * declaring it in the contract.
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -38,7 +39,7 @@ await import(pathToFileURL(path.join(DESIGN, 'scripts/timeline.js')).href);
 const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
 
 /** The contracts the layer holds its data to: its drafts, then the shipped ones they name. */
-const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry', 'voice'];
+const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry', 'voice', 'loop', 'brief'];
 const CONTRACT_FILES = [...DRAFTS.map((name) => path.join(DESIGN, 'contracts', `${name}.draft.schema.json`)),
   path.join(ROOT, 'contracts/editor/content/workbench-learning-objects.schema.json'), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json')];
 /** @type {{ stamp: string, SCHEMAS: Record<string, any>, validators: Record<string, import('ajv').ValidateFunction> }} */
@@ -60,6 +61,8 @@ const contracts = () => {
     hooks: ajv.compile(SCHEMAS.hooks),
     carry: ajv.compile(SCHEMAS.carry),
     voice: ajv.compile(SCHEMAS.voice),
+    loop: ajv.compile(SCHEMAS.loop),
+    brief: ajv.compile(SCHEMAS.brief),
     objects: /** @type {import('ajv').ValidateFunction} */ (ajv.getSchema('objects-draft')),
     type: ajv.compile({ $ref: 'objects-draft#/$defs/type' }),
   };
@@ -76,6 +79,12 @@ export const holdCarry = (profile, file, catalog) => {
 };
 /** What a list of spoken clips breaks of its contract; [] when it holds. @param {any} list @param {string} file @returns {string[]} */
 export const holdClips = (list, file) => { const { validators: v } = contracts(); return v.voice(list) ? [] : said(file, v.voice.errors); };
+/** What the agent loop's settings break of their contract; [] when they hold. @param {any} loop @returns {string[]} */
+export const holdLoop = (loop) => { const { validators: v } = contracts(); return v.loop(loop) ? [] : said('data/loop.json', v.loop.errors); };
+/** What a scene's brief breaks of its contract; [] when it holds. @param {any} brief @returns {string[]} */
+export const holdBrief = (brief) => { const { validators: v } = contracts(); return v.brief(brief) ? [] : said('the brief', v.brief.errors); };
+/** A draft contract as it is on disk, for a model to answer in. @param {string} name */
+export const contractOf = (name) => contracts().SCHEMAS[name];
 
 /** A spoken clip's name: its words, voice, pitch and pace, so a line said alike is one clip, and one said otherwise another.
  * @param {string} text @param {string} voice @param {string} pitch @param {number} pace */
@@ -97,15 +106,100 @@ export function linesOf(L, scene) {
     return [{ i, text: x.say, voice, clip }];
   });
 }
-/** A scene's time, as its page plays it: the layer's motion, flow, line, direction and pacing, the room each spoken line's clip takes, and how open a
- * mouth saying it is, moment by moment. @param {Layer} L @param {any} scene */
+/** A type's box at scale 1, from the middle of its foot: its parts and its joints' parts at home, each copy of a repeat. @param {any} type */
+export const boxOf = (type) => {
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const p of [...type.parts, ...type.rig.joints.flatMap((/** @type {any} */ j) => j.parts)]) {
+    const h = p.mesh === 'box' || p.mesh === 'wedge' ? p.size.map((/** @type {number} */ v) => v / 2) : p.mesh === 'sphere' ? p.size : [p.size[0], p.size[1] / 2, p.size[2]];
+    for (let k = 0; k < (p.repeat ? p.repeat.count : 1); k++) for (let i = 0; i < 3; i++) {
+      const c = p.at[i] + (p.repeat ? p.repeat.step[i] * k : 0);
+      lo[i] = Math.min(lo[i], c - h[i]); hi[i] = Math.max(hi[i], c + h[i]);
+    }
+  }
+  return { lo, hi };
+};
+const scaleOf = (/** @type {any} */ t) => (Array.isArray(t.scale) ? t.scale : [t.scale ?? 1, t.scale ?? 1, t.scale ?? 1]);
+/** A point in a thing's own units as a point of the world: sized, turned about y by its facing, moved to where it stands, and so on up through what it
+ * stands on. @param {Map<string, any>} things @param {string} id @param {number[]} p @param {{at: number[], facing: number}} [placed] @returns {number[]} */
+export const toWorld = (things, id, p, placed) => {
+  const t = things.get(id), s = scaleOf(t), at = placed?.at ?? t.at, f = ((placed?.facing ?? t.facing ?? 0) * Math.PI) / 180;
+  const x = p[0] * s[0], y = p[1] * s[1], z = p[2] * s[2];
+  const q = [at[0] + x * Math.cos(f) + z * Math.sin(f), at[1] + y, at[2] - x * Math.sin(f) + z * Math.cos(f)];
+  return t.on ? toWorld(things, t.on, q) : q;
+};
+/** Every way a scene's moves follow, as points of the world, by "<thing>/<way>": the way's line from its type, where the thing stands.
+ * @param {Layer} L @param {any} scene @returns {Record<string, number[][]>} */
+export const waysOf = (L, scene) => {
+  const things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t])), out = /** @type {Record<string, number[][]>} */ ({});
+  for (const x of scene.tracks) {
+    if (!x.along) continue;
+    const t = things.get(x.along.thing), way = (L.catalog[t?.object]?.ways ?? []).find((/** @type {any} */ w) => w.id === x.along.way);
+    if (way) out[`${x.along.thing}/${x.along.way}`] = way.points.map((/** @type {number[]} */ p) => toWorld(things, t.id, p).map((v) => Math.round(v * 1000) / 1000));
+  }
+  return out;
+};
+
+/** A scene's time, as its page plays it: the layer's motion, flow, line, direction and pacing, the ways its moves follow, the room each spoken line's
+ * clip takes, and how open a mouth saying it is, moment by moment. @param {Layer} L @param {any} scene */
 export const timeOf = (L, scene) => {
   const spoken = linesOf(L, scene).filter((l) => l.clip), clip = (/** @type {any} */ l) => l.clip;
   return TIMELINE.make(scene, {
     turnSeconds: L.layer.motion.turnSeconds, dwell: L.layer.flow.dwell, arrive: L.layer.flow.arrive, say: L.layer.say, direction: L.layer.direction, pacing: L.layer.pacing,
+    ways: waysOf(L, scene),
     voice: { gap: L.layer.voice.gap, rate: L.layer.voice.open.rate, seconds: Object.fromEntries(spoken.map((l) => [l.i, clip(l).seconds])), open: Object.fromEntries(spoken.map((l) => [l.i, clip(l).open])) },
   });
 };
+
+/**
+ * The room each thing keeps (data/layer.json space), measured from the data before a scene is drawn: a thing on a holder stands within the holder's box,
+ * and no two things standing on the ground stand in each other, at their homes or where the scene's own path leaves them (a surface, a road or a
+ * floor, is stood on and not counted). Each finding says what would mend it: the holder's size and faces, the depth of the overlap.
+ * @param {Layer} L @param {any} scene @param {Record<string, {at: number[], facing: number}>} left where the scene leaves the things it moves
+ * @returns {string[]}
+ */
+export function spaceOf(L, scene, left) {
+  const S = L.layer.space, out = [], things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t]));
+  const r2 = (/** @type {number[]} */ v) => `[${v.map((x) => Math.round(x * 100) / 100).join(', ')}]`;
+  for (const t of scene.things) {
+    if (!t.on) continue;
+    // What it stands on sizes it too, a thing on a holder standing in the holder's units: grown evenly it is only bigger, but stretched more one way
+    // than another it is out of shape.
+    const by = [0, 1, 2].map((i) => { let k = 1; for (let h = things.get(t.on); h; h = things.get(h.on)) k *= scaleOf(h)[i]; return k; });
+    if (Math.max(...by) / Math.min(...by) > S.held) out.push(`/things/${t.id}: it stands on ${t.on}, whose size stretches it ${by.map((k) => Math.round(k * 100) / 100).join(' by ')} times its own, out of shape: a thing on a holder stands in the holder's units, so stand it beside its holder instead, or size the holder evenly`);
+    const h = things.get(t.on), type = L.catalog[h.object], b = boxOf(type);
+    if (![0, 1, 2].some((i) => t.at[i] < b.lo[i] - S.margin || t.at[i] > b.hi[i] + S.margin)) continue;
+    const faces = (type.faces ?? []).map((/** @type {any} */ f) => `${f.id} at ${r2(f.at)}, ${f.size.join(' by ')}`).join('; ');
+    out.push(`/things/${t.id}: it stands on ${h.id} at ${r2(t.at)}, in ${h.id}'s own units from its foot, outside it: a ${h.object} spans ${r2(b.lo)} to ${r2(b.hi)}${faces ? ` (its faces: ${faces})` : ''}`);
+  }
+  // Every thing that takes room (not the ground, not a surface), on a holder or not, each against every other but what it stands on.
+  const standing = scene.things.filter((/** @type {any} */ t) => !t.ground && !L.catalog[t.object].surface);
+  const holdersOf = (/** @type {any} */ t) => { const out = new Set(); for (let h = things.get(t.on); h; h = things.get(h.on)) out.add(h.id); return out; };
+  const holds = new Map(standing.map((/** @type {any} */ t) => [t.id, holdersOf(t)]));
+  /** The footprint's corners on the floor. @param {any} t @param {{at: number[], facing: number}} [placed] */
+  const foot = (t, placed) => { const b = boxOf(L.catalog[t.object]); return [[b.lo[0], b.lo[2]], [b.hi[0], b.lo[2]], [b.hi[0], b.hi[2]], [b.lo[0], b.hi[2]]].map(([x, z]) => { const w = toWorld(things, t.id, [x, 0, z], placed); return [w[0], w[2]]; }); };
+  /** How deep two footprints run into each other: the least overlap along the sides of either (0 when a side parts them). @param {number[][]} A @param {number[][]} B */
+  const depth = (A, B) => {
+    let least = Infinity;
+    for (const P of [A, B]) for (let i = 0; i < 4; i++) {
+      const [x1, z1] = P[i], [x2, z2] = P[(i + 1) % 4], n = Math.hypot(z2 - z1, x2 - x1) || 1, a = [-(z2 - z1) / n, (x2 - x1) / n];
+      const pa = A.map((p) => p[0] * a[0] + p[1] * a[1]), pb = B.map((p) => p[0] * a[0] + p[1] * a[1]);
+      const o = Math.min(Math.max(...pa), Math.max(...pb)) - Math.max(Math.min(...pa), Math.min(...pb));
+      if (o <= 0) return 0;
+      least = Math.min(least, o);
+    }
+    return least;
+  };
+  for (const [when, placedOf] of /** @type {[string, (t: any) => any][]} */ ([['at their homes', () => undefined], ['where the scene leaves them', (t) => left[t.id]]])) {
+    const feet = standing.map((/** @type {any} */ t) => foot(t, placedOf(t)));
+    for (let i = 0; i < standing.length; i++) for (let j = i + 1; j < standing.length; j++) {
+      if (when !== 'at their homes' && !left[standing[i].id] && !left[standing[j].id]) continue;
+      if (holds.get(standing[i].id)?.has(standing[j].id) || holds.get(standing[j].id)?.has(standing[i].id)) continue;
+      const d = depth(feet[i], feet[j]);
+      if (d > S.overlap) out.push(`/things: ${standing[i].id} and ${standing[j].id} stand in each other ${when}, by ${Math.round(d * 100) / 100} (more than ${S.overlap}): move one of them apart`);
+    }
+  }
+  return [...new Set(out)];
+}
 
 /** What a validator found, one sentence each, by where. @param {string} subject @param {any[] | null | undefined} errors */
 const said = (subject, errors) => (errors ?? []).map((e) => {
@@ -186,6 +280,9 @@ export function references(root, doc, given, catalog) {
       } else if (ref.actionOfThing) {
         const found = typeOfThing(owner[ref.actionOfThing]);
         if (found && !found.type.rig.actions[value]) out.push(`${at}: ${value} is no action of ${found.thing.object} (${Object.keys(found.type.rig.actions).join(', ')})`);
+      } else if (ref.wayOfThing) {
+        const found = typeOfThing(owner[ref.wayOfThing]), ways = (found?.type.ways ?? []).map((/** @type {any} */ w) => w.id);
+        if (found && !ways.includes(value)) out.push(`${at}: ${value} is no way of ${found.thing.object} (${ways.length ? ways.join(', ') : 'it has none'})`);
       } else if (ref.idOf) {
         const ids = (Array.isArray(owner[ref.idOf]) ? owner[ref.idOf] : []).map((/** @type {any} */ o) => o?.id);
         if (!ids.includes(value)) out.push(`${at}: ${value} is none of its ${ref.idOf} (${ids.join(', ')})`);
@@ -325,6 +422,8 @@ export function problems(L, id) {
       }
     }
   }
+  // The room each thing keeps, at its home and where the scene's own path leaves it.
+  out.push(...spaceOf(L, scene, timeline.path({}).at(T).place).map((p) => `${file} ${p}`));
   // Every type the scene uses holds the rig rules, with the actions a pick and an arrival play, and a type that says a line without naming its own
   // action the one a line plays.
   const wanted = [...new Set([L.layer.pick.action, L.layer.flow.arrive])];

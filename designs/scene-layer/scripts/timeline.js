@@ -3,6 +3,7 @@
  * check reads it alike. window.SFXTimeline in a page, globalThis.SFXTimeline in Node (import it for its side effect).
  *
  *   const T = SFXTimeline.make(scene, { turnSeconds, dwell, arrive, say, direction, pacing,   // the layer's motion, flow, line, house direction, pacing
+ *     ways: { "<thing>/<way>": [[x, y, z], ...] },                                            // the ways its moves follow, in world units
  *     voice: { gap, rate, seconds: { [track index]: seconds }, open: { [track index]: [0..1, ...] } } });   // each spoken line's clip: how long, how open
  *   const P = T.path({ [choice]: option });     // the path a set of choices takes (a choice not given goes the way the scene says)
  *   P.seconds                                   // how long it plays, as played: the scene's time less the options it skips, at its pacing
@@ -76,7 +77,10 @@ function make(scene, settings) {
 	// The scene's own direction and pacing, member by member over the layer's house ones.
 	const direction = Object.assign({ rules: [], glide: 0.9, hold: 0.6 }, S.direction || {}, scene.direction || {});
 	const pacing = Object.assign({ pace: 1, chapters: {}, chapterMax: null, lines: null }, S.pacing || {}, scene.pacing || {});
+	// The scene's own paths, and the ways of things its moves follow (a road's lane), as the caller hands them in, in world units by "<thing>/<way>".
 	const paths = new Map((scene.paths || []).map((p) => [p.id, prepare(p.points)]));
+	for (const [key, points] of Object.entries(S.ways || {})) paths.set('way:' + key, prepare(points));
+	const routeOf = (x) => paths.get(x.path !== undefined ? x.path : 'way:' + x.along.thing + '/' + x.along.way);
 	const links = new Map((scene.links || []).map((l) => [l.id, l]));
 	const tracks = scene.tracks.map((x, i) => Object.assign({ i }, x)).sort((a, b) => a.start - b.start || a.i - b.i);
 	const choices = scene.choices || [];
@@ -148,7 +152,7 @@ function make(scene, settings) {
 				const from = where.get(x.go), dist = gap(from.at, x.to), travel = dist > 1e-6 ? heading(from.at, x.to) : from.facing;
 				legs.set(x, { from: from.at, seconds: dist / x.speed, travel });
 				where.set(x.go, { at: x.to, facing: x.face === undefined ? travel : x.face });
-			} else if (x.move !== undefined) { const p = paths.get(x.path); where.set(x.move, along(p, p.total)); }
+			} else if (x.move !== undefined) { const p = routeOf(x); where.set(x.move, along(p, p.total)); }
 		}
 		// Each line said: when it shows and for how long, as played, within the pacing's bounds; and the one it is said to, the last other thing that
 		// spoke in its chapter.
@@ -207,7 +211,7 @@ function make(scene, settings) {
 					// nowhere would divide by its length of nothing.
 					const run = Math.max(0, a - x.start);
 					if (x.move !== undefined) {
-						const p = paths.get(x.path), u = Math.min(1, run / x.seconds);
+						const p = routeOf(x), u = Math.min(1, run / x.seconds);
 						place[x.move] = along(p, u * p.total);
 						if (x.action && u < 1) pose[x.move] = { action: x.action, elapsed: run, loop: true };
 						else if (x.action && pose[x.move] && pose[x.move].action === x.action) delete pose[x.move];

@@ -1,0 +1,185 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "billboard-made",
+ "title": "McDonald's Billboard Beside the Freeway",
+ "about": "A large McDonald's billboard on posts beside a grass field, advertising a burger on sale, with a freeway passing it where a car drives by.",
+ "source": {
+  "description": "Create a billboard with a McDonald's burger on sale and a freeway with a car driving past it."
+ },
+ "objects": [
+  "grass-field",
+  "billboard",
+  "burger",
+  "freeway",
+  "car",
+  "sign"
+ ],
+ "voices": [
+  {
+   "id": "narrator",
+   "natural": "kokoro-sarah",
+   "basic": "basic-female"
+  }
+ ],
+ "things": [
+  {
+   "id": "field",
+   "object": "grass-field",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "ground": true,
+   "label": "Grass field"
+  },
+  {
+   "id": "freeway-main",
+   "object": "freeway",
+   "at": [
+    0,
+    0,
+    -4
+   ],
+   "label": "Freeway"
+  },
+  {
+   "id": "billboard-main",
+   "object": "billboard",
+   "at": [
+    -6,
+    0,
+    9
+   ],
+   "facing": 180,
+   "scale": 1.6,
+   "label": "McDonald's billboard",
+   "faces": {
+    "panel": {
+     "ground": "gold",
+     "align": "center",
+     "lines": [
+      {
+       "text": "McDonald's",
+       "height": 0.3,
+       "color": "stop",
+       "weight": 800
+      },
+      {
+       "text": "Burger on Sale",
+       "height": 0.22,
+       "color": "white",
+       "weight": 600
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "burger-shot",
+   "object": "burger",
+   "at": [
+    0,
+    6.4,
+    0.12
+   ],
+   "on": "billboard-main",
+   "scale": 16,
+   "label": "Burger"
+  },
+  {
+   "id": "sale-sign",
+   "object": "sign",
+   "at": [
+    -4.2,
+    1.5,
+    9.6
+   ],
+   "facing": 180,
+   "label": "Sale sign",
+   "faces": {
+    "name": {
+     "ground": "stop",
+     "align": "center",
+     "lines": [
+      {
+       "text": "Burger on Sale",
+       "height": 0.4,
+       "color": "white",
+       "weight": 800
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "driving-car",
+   "object": "car",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "label": "Car",
+   "tint": "stop"
+  }
+ ],
+ "time": {
+  "seconds": 16,
+  "loop": true,
+  "autoplay": true
+ },
+ "tracks": [
+  {
+   "move": "driving-car",
+   "along": {
+    "thing": "freeway-main",
+    "way": "east-outer"
+   },
+   "start": 0,
+   "seconds": 16,
+   "action": "run"
+  },
+  {
+   "say": "McDonald's: burger on sale beside the freeway.",
+   "by": "Narrator",
+   "voice": "narrator",
+   "start": 0.5,
+   "seconds": 4
+  },
+  {
+   "say": "The car drives past the big burger billboard.",
+   "by": "Narrator",
+   "voice": "narrator",
+   "start": 6,
+   "seconds": 4
+  },
+  {
+   "shot": [
+    "billboard-main",
+    "driving-car"
+   ],
+   "view": "tilted",
+   "start": 0,
+   "seconds": 8,
+   "glide": 1
+  },
+  {
+   "shot": [
+    "driving-car"
+   ],
+   "view": "tilted",
+   "start": 8,
+   "seconds": 8,
+   "glide": 1
+  }
+ ],
+ "camera": {
+  "view": "tilted",
+  "frame": [
+   "billboard-main",
+   "freeway-main",
+   "driving-car"
+  ]
+ }
+}

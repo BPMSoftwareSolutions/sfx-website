@@ -792,9 +792,20 @@
           "additionalProperties": false,
           "required": [
             "move",
-            "path",
             "start",
             "seconds"
+          ],
+          "oneOf": [
+            {
+              "required": [
+                "path"
+              ]
+            },
+            {
+              "required": [
+                "along"
+              ]
+            }
           ],
           "properties": {
             "move": {
@@ -805,7 +816,30 @@
             "path": {
               "$ref": "#/$defs/id",
               "x-ref": "paths",
-              "description": "The path it moves along, start to end, facing the way it goes."
+              "description": "The path of the scene's own it moves along, start to end, facing the way it goes. Either this or along."
+            },
+            "along": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "thing",
+                "way"
+              ],
+              "properties": {
+                "thing": {
+                  "$ref": "#/$defs/id",
+                  "x-ref": "things",
+                  "description": "The thing whose way it is: a road, a conveyor."
+                },
+                "way": {
+                  "$ref": "#/$defs/id",
+                  "x-ref": {
+                    "wayOfThing": "thing"
+                  },
+                  "description": "One of the ways that thing's type lists (a lane), followed first point to last, where the thing stands."
+                }
+              },
+              "description": "A way of another thing it moves along, start to end, facing the way it goes: named, never written as coordinates. Either this or path."
             },
             "start": {
               "$ref": "#/$defs/start"
@@ -814,7 +848,7 @@
               "type": "number",
               "exclusiveMinimum": 0,
               "maximum": 3600,
-              "description": "How long it takes to the path's end, where it then stays."
+              "description": "How long it takes to the end of its path or way, where it then stays."
             },
             "action": {
               "$ref": "#/$defs/id",
@@ -824,7 +858,7 @@
               "description": "The action of its type it plays, looping, while it moves. Absent: none."
             }
           },
-          "description": "A thing moving along a path."
+          "description": "A thing moving along a path of the scene's own, or along a way of another thing (a car along a road's lane)."
         },
         {
           "type": "object",

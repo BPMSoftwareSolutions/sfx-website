@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The scene layer's agent loop",
+  "description": "How scripts/loop.mjs makes a scene from a request in words (data/loop.json): the estate's models it asks, each by its capability, namespace and declared input contract. The loop asks them through the Host API's own admission, output and evidence operations, as the signed-in person; it names no other operation. Draft: a design never ships.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "models",
+    "wait",
+    "stations"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/loop.draft.schema.json"
+    },
+    "models": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "write",
+        "judge"
+      ],
+      "properties": {
+        "write": {
+          "$ref": "#/$defs/model",
+          "description": "The model that writes: the brief and the scene, each as JSON under its contract (a governed model request, with the answer's JSON Schema)."
+        },
+        "judge": {
+          "$ref": "#/$defs/model",
+          "description": "The typesafe model that judges: typed questions over the scene and the request, answered by choices with confidences."
+        }
+      }
+    },
+    "wait": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seconds",
+        "poll",
+        "noAnswer"
+      ],
+      "properties": {
+        "seconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 3600,
+          "description": "How long one run is waited for before it counts as no answer."
+        },
+        "poll": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60,
+          "description": "How many seconds between reads of a run's state."
+        },
+        "noAnswer": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "description": "How many runs in a row may give no answer before the work stops: each is asked again as a new run."
+        }
+      },
+      "description": "Every call has a wait (docs/authoring-flight-foundation.md 5.1)."
+    },
+    "stations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brief",
+        "work",
+        "review"
+      ],
+      "properties": {
+        "brief": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/writing"
+            }
+          ],
+          "unevaluatedProperties": false,
+          "description": "The brief, under contracts/brief.draft.schema.json: the scene's title, what it is about, and everything it must show, the review's items."
+        },
+        "work": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/writing"
+            },
+            {
+              "required": [
+                "missing",
+                "declined"
+              ],
+              "properties": {
+                "missing": {
+                  "$ref": "#/$defs/words",
+                  "description": "What the work's model is told when the review does not find some of the brief's items in its scene, with {n}; the items follow."
+                },
+                "declined": {
+                  "$ref": "#/$defs/words",
+                  "description": "What the work's model is told when it declines what is no item of the brief, with {item}."
+                }
+              }
+            }
+          ],
+          "unevaluatedProperties": false,
+          "description": "The scene itself, under contracts/scene.draft.schema.json, held to every check the layer has, its findings and the review's answered in the same conversation until it holds."
+        },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model",
+            "yes",
+            "ask",
+            "unsure",
+            "account",
+            "declined",
+            "refused"
+          ],
+          "properties": {
+            "model": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "The System One model the judge asks, pinned, so its thresholds keep their meaning."
+            },
+            "yes": {
+              "type": "number",
+              "exclusiveMinimum": 0.5,
+              "maximum": 1,
+              "description": "How likely, at least, the judge must find an item true of the scene for it to count as shown (a noul's probability of yes)."
+            },
+            "ask": {
+              "$ref": "#/$defs/words",
+              "description": "Each item as the judge is asked it, with {item}: a statement, so a high answer means yes."
+            },
+            "unsure": {
+              "$ref": "#/$defs/words",
+              "description": "An item the judge does not find, as the work's model is told it, with {item} and {p}."
+            },
+            "account": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "thing",
+                "on",
+                "print",
+                "move",
+                "go",
+                "act",
+                "flow",
+                "say",
+                "shot",
+                "faces",
+                "how",
+                "camera"
+              ],
+              "properties": {
+                "thing": {
+                  "$ref": "#/$defs/words",
+                  "description": "A thing, with {name}, {kind} and {meaning}."
+                },
+                "on": {
+                  "$ref": "#/$defs/words",
+                  "description": "A thing on a holder, with {name} and {holder}."
+                },
+                "print": {
+                  "$ref": "#/$defs/words",
+                  "description": "Words printed on a face, with {name}, {face} and {text}."
+                },
+                "move": {
+                  "$ref": "#/$defs/words",
+                  "description": "A move, with {from}, {to}, {name} and {route}."
+                },
+                "go": {
+                  "$ref": "#/$defs/words",
+                  "description": "A go, with {from}, {name} and {speed}."
+                },
+                "act": {
+                  "$ref": "#/$defs/words",
+                  "description": "An act, with {from}, {name} and {action} (the action's label)."
+                },
+                "flow": {
+                  "$ref": "#/$defs/words",
+                  "description": "A flow, with {from}, {to}, {start} and {end}."
+                },
+                "say": {
+                  "$ref": "#/$defs/words",
+                  "description": "A line, with {from}, {by} and {text}."
+                },
+                "shot": {
+                  "$ref": "#/$defs/words",
+                  "description": "A shot, with {from} and {names}."
+                },
+                "faces": {
+                  "$ref": "#/$defs/words",
+                  "description": "Which way a printed face looks, with {name}, {face}, {how} and {other}: what it stands beside (the surface nearest it), and the opening camera."
+                },
+                "how": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "toward",
+                    "side",
+                    "away"
+                  ],
+                  "properties": {
+                    "toward": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "side": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "away": {
+                      "$ref": "#/$defs/words"
+                    }
+                  },
+                  "description": "The words for a face looking toward something (within 60 degrees of it), side-on to it, or away from it (more than 120 degrees off)."
+                },
+                "camera": {
+                  "$ref": "#/$defs/words",
+                  "description": "What the opening camera is called in the account."
+                }
+              },
+              "description": "How the judge's state tells the scene, line by line: what is there and what happens when, as words, since a judge reads a scene better told than as coordinates."
+            },
+            "declined": {
+              "$ref": "#/$defs/words",
+              "description": "A declined item as the judge is asked it, with {item} and {why}: a statement that it cannot be shown, true when the reason is right."
+            },
+            "refused": {
+              "$ref": "#/$defs/words",
+              "description": "A decline the judge does not accept, as the work's model is told it, with {item}, {why} and {p}."
+            }
+          },
+          "description": "The judge's review: each of the brief's items asked of the scene as a statement, an item under yes sent back to the work's conversation."
+        }
+      },
+      "description": "The conveyor's stations, each its own loop: the brief, the work, the review."
+    }
+  },
+  "$defs": {
+    "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    },
+    "writing": {
+      "type": "object",
+      "required": [
+        "maximumOutputTokens",
+        "system",
+        "mend"
+      ],
+      "properties": {
+        "mend": {
+          "$ref": "#/$defs/words",
+          "description": "What the station's model is told when its answer breaks a check, with {n}; the findings follow."
+        },
+        "maximumOutputTokens": {
+          "type": "integer",
+          "minimum": 256,
+          "maximum": 128000,
+          "description": "The most the model may write in one answer."
+        },
+        "system": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "description": "What the station's model is told its work is, a paragraph each: the opening of the conversation."
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "namespace",
+        "input"
+      ],
+      "properties": {
+        "capability": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "The estate capability."
+        },
+        "namespace": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+:[a-z0-9-]+$"
+        },
+        "input": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+\\.v[0-9]+$",
+          "description": "The declared input contract its requests hold to, read from the estate before any run."
+        }
+      }
+    }
+  }
+}

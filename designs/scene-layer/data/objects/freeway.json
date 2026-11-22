@@ -5,6 +5,13 @@
       "label": "Freeway",
       "meaning": "A four-lane divided freeway with a median barrier, guardrails and a traffic camera over its lanes.",
       "labelHeight": 7,
+      "surface": true,
+      "ways": [
+        { "id": "east-outer", "label": "East outer lane", "points": [[-25, 0.08, 5.4], [25, 0.08, 5.4]] },
+        { "id": "east-inner", "label": "East inner lane", "points": [[-25, 0.08, 2.2], [25, 0.08, 2.2]] },
+        { "id": "west-inner", "label": "West inner lane", "points": [[25, 0.08, -2.2], [-25, 0.08, -2.2]] },
+        { "id": "west-outer", "label": "West outer lane", "points": [[25, 0.08, -5.4], [-25, 0.08, -5.4]] }
+      ],
       "parts": [
         { "mesh": "box", "at": [0, 0.04, 0], "size": [50, 0.08, 15], "color": { "mix": ["dark", "metal", 0.6] } },
         { "mesh": "box", "at": [0, 0.43, 0], "size": [50, 0.7, 0.5], "color": { "mix": ["metal", "white", 0.45] } },
