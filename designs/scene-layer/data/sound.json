@@ -1,0 +1,70 @@
+{
+  "$schema": "../contracts/sound.draft.schema.json",
+  "clips": {
+    "boot-steps": {
+      "sha256": "978f6271022f8d64eb573c71568c141550cd2e8910afadcf9437117cda5ca7f8",
+      "seconds": 1.2,
+      "description": "Alternating work boot heels and short sole scuffs on concrete."
+    },
+    "conveyor-rollers": {
+      "sha256": "2a90be5ad6c53ff6d7d63d31313334c106764b73c205a81921c09c511564da33",
+      "seconds": 1.6,
+      "description": "Steady powered rollers with a low drive motor and light slat chatter."
+    },
+    "robot-drive": {
+      "sha256": "62d1cfc6c28d0a90f98ab0c7e69a026156ecc7e222f70b6e0acd7251dffa5fbe",
+      "seconds": 1.6,
+      "description": "Quiet electric drivetrain with a modulated servo whine."
+    },
+    "robot-servo": {
+      "sha256": "7ffcdf26cefce613f6d7657e981f68b29d7b15d5bd7e87cfbe3ecd8154260cd9",
+      "seconds": 0.56,
+      "description": "Short actuator engagement and a mechanical release."
+    },
+    "robot-fault": {
+      "sha256": "412ab0ed7821c7dcc2d58b117bc45ca473c39e4a6607e4b05932490e35c8d79a",
+      "seconds": 0.84,
+      "description": "Two descending alert tones with a short rough motor stop."
+    },
+    "forklift-motor": {
+      "sha256": "6bd18547c24da70fb479b4f21b3395fab666cc3d4d95ea4a61cec289ea55f468",
+      "seconds": 1.6,
+      "description": "Low electric vehicle hum with tyre and hydraulic texture."
+    },
+    "truck-rumble": {
+      "sha256": "f128f71fadad8c8c2e75e07951d5629cae05680fa362e68e18512b6f31c519c2",
+      "seconds": 1.6,
+      "description": "Low freight truck idle with a rough, steady engine beat."
+    },
+    "metal-latch": {
+      "sha256": "4cfd07775d7d243bf86b287d321f4aaf83132bc4099ea31f863167cac32d42f6",
+      "seconds": 0.6,
+      "description": "A narrow hinge scrape followed by a small metal catch."
+    },
+    "parcel-handle": {
+      "sha256": "2db77b99f32d6d6a205598c2d2f26f69c70dd2132e84d419b06330da20d644c8",
+      "seconds": 0.44,
+      "description": "Cardboard brushed across a bench and set down."
+    },
+    "packing-tape": {
+      "sha256": "57537a7e007f290cab39fb072e389b53376c7b0ed44343a18565e733d3569aeb",
+      "seconds": 0.76,
+      "description": "Packing mechanism slides, pulls tape, and closes with a click."
+    },
+    "label-printer": {
+      "sha256": "dcb9756e517b7b747ef842114ebfedd76bdef2124f4a349e5f1e5913341db047",
+      "seconds": 0.73,
+      "description": "Label feed motor and the printer cutting a label."
+    },
+    "system-signal": {
+      "sha256": "e81ac9360a14064122729253dea12a028261ea0e5626bf12cf8ed419d5985af0",
+      "seconds": 0.31,
+      "description": "Soft, short double pulse marking receipt of a system message."
+    },
+    "system-confirm": {
+      "sha256": "9221ff95e999529dd6a8149b29189f3acaf0e753991c0300b621ff18ecbc0029",
+      "seconds": 0.42,
+      "description": "Two light ascending tones for confirmed operational events."
+    }
+  }
+}

@@ -81,13 +81,13 @@
   .sl-chapter { max-width: calc(100% - 20px); top: 58px; }
   .sl-caption { max-width: calc(100% - 20px); bottom: 52px; }
 }
-/* A phone: the camera's tools on one row and the time's on another at the bottom; the clock and the chapter at the top, the readout under them,
+/* A phone: the camera and playback controls wrap at the bottom; the clock and the chapter at the top, the readout under them,
  * scrolling; the caption and the card over the toolbar. */
 @media (max-width: 640px) {
   .sl-host { min-height: 560px; }
   .sl-toolbar { top: auto; bottom: 10px; left: 10px; right: 10px; transform: none; flex-wrap: wrap; justify-content: center; }
   .sl-toolbar .sl-sep { display: none; }
-  .sl-toolbar [role="group"] { flex-basis: 100%; justify-content: center; }
+  .sl-toolbar [role="group"] { flex-basis: 100%; flex-wrap: wrap; justify-content: center; }
   .sl-clock { bottom: auto; top: 10px; }
   .sl-chapter { top: 10px; left: auto; right: 10px; max-width: calc(100% - 130px); font-size: 12px; }
   .sl-readout { top: 52px; bottom: auto; left: auto; right: 10px; width: min(var(--sl-readout-width), 46%); max-height: 32%; overflow: auto; font-size: 11px; padding: 8px 10px; }
@@ -95,6 +95,11 @@
   .sl-caption { bottom: 104px; max-width: calc(100% - 20px); font-size: 13px; }
   .sl-card { top: auto; bottom: 104px; max-height: 45%; }
   .sl-choice { top: 44%; }
+}
+
+@media (max-width: 480px) {
+  .sl-toolbar:has([data-sl-time="effects"]) ~ .sl-caption,
+  .sl-toolbar:has([data-sl-time="effects"]) ~ .sl-card { bottom: 142px; }
 }
 
 /* The page of a scene that breaks its checks: what was found, one line each. */

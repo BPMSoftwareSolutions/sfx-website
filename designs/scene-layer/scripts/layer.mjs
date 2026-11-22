@@ -39,7 +39,7 @@ await import(pathToFileURL(path.join(DESIGN, 'scripts/timeline.js')).href);
 const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
 
 /** The contracts the layer holds its data to: its drafts, then the shipped ones they name. */
-const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry', 'voice', 'loop', 'brief', 'artwork'];
+const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry', 'voice', 'loop', 'brief', 'artwork', 'sound'];
 const CONTRACT_FILES = [...DRAFTS.map((name) => path.join(DESIGN, 'contracts', `${name}.draft.schema.json`)),
   path.join(ROOT, 'contracts/editor/content/workbench-learning-objects.schema.json'), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json')];
 /** @type {{ stamp: string, SCHEMAS: Record<string, any>, validators: Record<string, import('ajv').ValidateFunction> }} */
@@ -64,6 +64,7 @@ const contracts = () => {
     loop: ajv.compile(SCHEMAS.loop),
     brief: ajv.compile(SCHEMAS.brief),
     artwork: ajv.compile(SCHEMAS.artwork),
+    sound: ajv.compile(SCHEMAS.sound),
     objects: /** @type {import('ajv').ValidateFunction} */ (ajv.getSchema('objects-draft')),
     type: ajv.compile({ $ref: 'objects-draft#/$defs/type' }),
   };
@@ -146,7 +147,7 @@ export const timeOf = (L, scene) => {
   const spoken = linesOf(L, scene).filter((l) => l.clip), clip = (/** @type {any} */ l) => l.clip;
   return TIMELINE.make(scene, {
     turnSeconds: L.layer.motion.turnSeconds, dwell: L.layer.flow.dwell, arrive: L.layer.flow.arrive, say: L.layer.say, direction: L.layer.direction, pacing: L.layer.pacing,
-    ways: waysOf(L, scene),
+    ways: waysOf(L, scene), types: L.catalog, effects: effectsOf(L, scene),
     voice: { gap: L.layer.voice.gap, rate: L.layer.voice.open.rate, seconds: Object.fromEntries(spoken.map((l) => [l.i, clip(l).seconds])), open: Object.fromEntries(spoken.map((l) => [l.i, clip(l).open])) },
   });
 };
@@ -282,6 +283,9 @@ export function references(root, doc, given, catalog) {
       } else if (ref.actionOfThing) {
         const found = typeOfThing(owner[ref.actionOfThing]);
         if (found && !found.type.rig.actions[value]) out.push(`${at}: ${value} is no action of ${found.thing.object} (${Object.keys(found.type.rig.actions).join(', ')})`);
+      } else if (ref.actionOfObject) {
+        const type = catalog[owner[ref.actionOfObject]];
+        if (type && !Object.hasOwn(type.rig.actions, value)) out.push(`${at}: ${value} is no action of ${owner[ref.actionOfObject]}`);
       } else if (ref.wayOfThing) {
         const found = typeOfThing(owner[ref.wayOfThing]), ways = (found?.type.ways ?? []).map((/** @type {any} */ w) => w.id);
         if (found && !ways.includes(value)) out.push(`${at}: ${value} is no way of ${found.thing.object} (${ways.length ? ways.join(', ') : 'it has none'})`);
@@ -336,11 +340,39 @@ export function artworkBytes(digest) {
 export const artworkUsed = (scene) => new Set(scene.things.flatMap((/** @type {any} */ t) =>
   Object.values(t.artwork ?? {}).map((/** @type {any} */ f) => f.asset)));
 
+export const SOUND_DIR = path.join(DESIGN, 'data/sound');
+
+export function loadSound() {
+  const doc = json(path.join(DESIGN, 'data/sound.json')), validator = contracts().validators.sound;
+  const found = validator(doc) ? [] : said('data/sound.json', validator.errors);
+  /** @type {Record<string, {sha256: string, seconds: number, description: string}>} */
+  const clips = found.length ? {} : doc.clips;
+  return { clips, found };
+}
+
+/** @param {{sha256: string, seconds: number}} clip */
+export function soundBytes(clip) {
+  const file = path.join(SOUND_DIR, `${clip.sha256}.wav`);
+  if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) return null;
+  const bytes = fs.readFileSync(file);
+  if (bytes.length < 44 || bytes.toString('ascii', 0, 4) !== 'RIFF' ||
+      bytes.toString('ascii', 8, 16) !== 'WAVEfmt ' || bytes.toString('ascii', 36, 40) !== 'data' ||
+      bytes.readUInt32LE(4) !== bytes.length - 8 || bytes.readUInt32LE(16) !== 16 ||
+      bytes.readUInt16LE(20) !== 1 || bytes.readUInt16LE(22) !== 1 || bytes.readUInt16LE(34) !== 16 ||
+      bytes.readUInt32LE(40) !== bytes.length - 44 || (bytes.length - 44) / (2 * bytes.readUInt32LE(24)) !== clip.seconds) return null;
+  return createHash('sha256').update(bytes).digest('hex') === clip.sha256 ? bytes : null;
+}
+
+/** Only the clip metadata this scene binds. @param {Layer} L @param {any} scene */
+export const effectsOf = (L, scene) => Object.fromEntries(
+  [...new Set((scene.effects ?? []).map((/** @type {any} */ fx) => fx.clip))].map((id) => [id, L.sound[id]]));
+
 /** The layer's settings, its catalog, the spatial settings and every scene, as they stand on disk, with what loading them found. */
 export function loadLayer() {
   const found = [], { validators, SCHEMAS } = contracts();
   const { assets: artwork, found: artworkFindings } = loadArtwork();
-  found.push(...artworkFindings);
+  const { clips: sound, found: soundFindings } = loadSound();
+  found.push(...artworkFindings, ...soundFindings);
   const layer = json(path.join(DESIGN, 'data/layer.json'));
   if (!validators.layer(layer)) found.push(...said('data/layer.json', validators.layer.errors));
   else found.push(...references(SCHEMAS.layer, layer, { glyphs: new Set(iconNames) }, {}).map((p) => `data/layer.json ${p}`));
@@ -370,7 +402,7 @@ export function loadLayer() {
     const list = json(listFile), held = holdClips(list, path.relative(DESIGN, listFile).replaceAll('\\', '/'));
     if (held.length) found.push(...held); else clips = list.clips;
   }
-  return { layer, catalog, sourceOf, scenes, clips, artwork, spatial: spatial(layer), found };
+  return { layer, catalog, sourceOf, scenes, clips, artwork, sound, spatial: spatial(layer), found };
 }
 /** @typedef {ReturnType<typeof loadLayer>} Layer */
 
@@ -387,7 +419,7 @@ export function problems(L, id) {
   const out = [...L.found], { validators, SCHEMAS } = contracts();
   if (!validators.scene(scene)) return Object.assign([...out, ...said(file, validators.scene.errors)], { checked: 0 });
   if (scene.id !== id) out.push(`${file}: its id is ${scene.id}, not its file's name`);
-  const given = { catalog: new Set(Object.keys(L.catalog)), views: new Set(Object.keys(L.spatial.camera.presets)), units: new Set(Object.keys(L.layer.words.units)), speech: new Set(L.layer.voice.speech), artwork: new Set(Object.keys(L.artwork)) };
+  const given = { catalog: new Set(Object.keys(L.catalog)), views: new Set(Object.keys(L.spatial.camera.presets)), units: new Set(Object.keys(L.layer.words.units)), speech: new Set(L.layer.voice.speech), artwork: new Set(Object.keys(L.artwork)), effectClips: new Set(Object.keys(L.sound)) };
   const refs = references(SCHEMAS.scene, scene, given, L.catalog);
   out.push(...refs.map((p) => `${file} ${p}`));
   if (refs.length) return Object.assign(out, { checked: refs.checked });
@@ -396,6 +428,9 @@ export function problems(L, id) {
     if (!fs.existsSync(path.join(ARTWORK_DIR, `${digest}.png`))) out.push(`${file}: no retained PNG for ${asset} (${digest})`);
   }
   const T = scene.time.seconds;
+  for (const [id, clip] of Object.entries(effectsOf(L, scene))) {
+    if (!fs.existsSync(path.join(SOUND_DIR, `${clip.sha256}.wav`))) out.push(`${file}: no retained WAV for ${id} (${clip.sha256})`);
+  }
   // What a thing stands on never leads back to it, and a thing that moves on the scene's own points (a path, a go) stands on nothing.
   const things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t]));
   const moving = new Set(scene.tracks.flatMap((/** @type {any} */ x) => [x.move, x.go]).filter(Boolean));
@@ -440,6 +475,7 @@ export function problems(L, id) {
         if (st.focus && !finite([st.focus.zoom, st.focus.orbit, st.focus.glide, st.focus.since])) wrong.push(`the camera's focus at ${m} s`);
         if (st.voice && !finite([st.voice.at, st.voice.seconds])) wrong.push(`the voice of the line at ${scene.tracks[st.voice.line].start} s, at ${m} s`);
         if (!finite(st.opacity)) wrong.push(`the artwork opacity at ${m} s`);
+        if (!finite(st.effects)) wrong.push(`sound effects at ${m} s`);
         if (!finite(st.now)) wrong.push(`the time as played at ${m} s`);
       }
       if (wrong.length) out.push(`${file} on ${name}: ${wrong.length} moments are not numbers, the first ${[...new Set(wrong)].slice(0, 3).join('; ')}`);

@@ -93,6 +93,14 @@
         "needs": "voices"
       },
       {
+        "id": "effects",
+        "glyph": "sliders",
+        "label": "Sound effects",
+        "toggle": true,
+        "needs": "effects",
+        "shows": "label"
+      },
+      {
         "id": "captions",
         "glyph": "statement",
         "label": "Captions",
@@ -138,6 +146,7 @@
       }
     ]
   },
+  "effects": { "shown": true, "volume": 0.46, "underVoice": 0.36, "drift": 0.12, "fade": 0.035 },
   "voice": {
     "filmcraft": {
       "version": "0.20.1",

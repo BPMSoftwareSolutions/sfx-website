@@ -17,7 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ARTWORK_DIR, DESIGN, ROOT, artworkBytes, loadLayer, problems, holdHooks, linesOf } from './layer.mjs';
+import { ARTWORK_DIR, SOUND_DIR, DESIGN, ROOT, artworkBytes, soundBytes, loadLayer, problems, holdHooks, linesOf } from './layer.mjs';
 import { pageOf, refusedOf, reviewOf } from './pages.mjs';
 
 const { scriptHooks, selectorParts, renderedHookTargets, renderedClasses } = await import(pathToFileURL(path.join(ROOT, 'test/helpers/markup.js')).href);
@@ -64,6 +64,13 @@ for (const file of fs.readdirSync(ARTWORK_DIR)) {
   if (!file.endsWith('.png') || !digests.has(file.slice(0, -4))) artworkFindings.push(`${file}: outside the shared artwork catalog`);
 }
 report('artwork', artworkFindings, `${digests.size} retained PNGs held by digest`);
+
+const soundFiles = new Set(Object.values(L.sound).map((clip) => `${clip.sha256}.wav`));
+const soundFindings = Object.entries(L.sound).flatMap(([id, clip]) => soundBytes(clip) ? [] : [`${id}: invalid WAV, duration or digest`]);
+for (const file of fs.readdirSync(SOUND_DIR)) {
+  if (!soundFiles.has(file)) soundFindings.push(`${file}: outside the shared sound catalog`);
+}
+report('sound', soundFindings, `${soundFiles.size} retained WAVs held by digest and duration`);
 
 // The runtime's hooks: exactly what it declares, every selector found in the pages, every toggled class styled.
 const hooks = JSON.parse(read(path.join(DESIGN, 'data/hooks.json')));

@@ -8,7 +8,7 @@
  *   const P = T.path({ [choice]: option });     // the path a set of choices takes (a choice not given goes the way the scene says)
  *   P.seconds                                   // how long it plays, as played: the scene's time less the options it skips, at its pacing
  *   P.authored(q), P.played(a)                  // a moment as played as a moment of the scene's written time, and back
- *   P.at(a) -> { place, pose, over, voice, dots, lit, reached, active, caption, chapter, focus, values, opacity, now }
+ *   P.at(a) -> { place, pose, over, voice, effects, dots, lit, reached, active, caption, chapter, focus, values, opacity, now }
  *   P.chapters -> [{ id, title, start (played) }]  P.stops -> [{ choice, at (played) }]  T.choices (the scene's)
  *   P.clashes -> [[track, track]] spoken lines that start together; P.overruns -> [{ chapter, seconds, limit }] chapters past their limit to be heard
  *
@@ -82,6 +82,15 @@ function make(scene, settings) {
 	for (const [key, points] of Object.entries(S.ways || {})) paths.set('way:' + key, prepare(points));
 	const routeOf = (x) => paths.get(x.path !== undefined ? x.path : 'way:' + x.along.thing + '/' + x.along.way);
 	const links = new Map((scene.links || []).map((l) => [l.id, l]));
+	const things = new Map(scene.things.map((t) => [t.id, t]));
+	const actionSounds = new Map(), arrivalSounds = new Map(), clips = S.effects || {};
+	for (const [id, binding] of (scene.effects || []).entries()) {
+		const on = binding.link ? arrivalSounds : actionSounds;
+		const key = binding.link || binding.object + '/' + binding.action;
+		const list = on.get(key) || [];
+		list.push({ id, ...binding, seconds: clips[binding.clip].seconds });
+		on.set(key, list);
+	}
 	const tracks = scene.tracks.map((x, i) => Object.assign({ i }, x)).sort((a, b) => a.start - b.start || a.i - b.i);
 	const choices = scene.choices || [];
 	const series = (scene.series || []).map((s) => ({ id: s.id, values: s.values.slice().sort((a, b) => a[0] - b[0]) }));
@@ -144,6 +153,14 @@ function make(scene, settings) {
 		const toPath = (v) => { for (const s of stretches) if (v <= s.q1 + EPS) return s.p0 + (clamp(v, s.q0, s.q1) - s.q0) * s.rate; return length; };
 		const played = (a) => toPlay(onPath(a));
 		const authored = (v) => offPath(toPath(v));
+		const signals = new Map();
+		if (arrivalSounds.size) for (const x of on) if (x.flow) {
+			const at = played(x.start + x.seconds);
+			const arrivals = x.flow.flatMap((id) => (arrivalSounds.get(id) || []).map((sound) => ({
+				...sound, at, thing: links.get(id).to, key: x.i + '/' + sound.id
+			})));
+			if (arrivals.length) signals.set(x, arrivals);
+		}
 		// Where each thing stands as each go starts on this path, and so how long the go takes: walked through once, in order.
 		const where = new Map(scene.things.map((t) => [t.id, { at: t.at, facing: t.facing || 0 }]));
 		const legs = new Map();
@@ -203,39 +220,45 @@ function make(scene, settings) {
 			clashes,
 			overruns,
 			at(a) {
-				const place = {}, pose = {}, over = {}, dots = [], lit = new Set(), reached = new Set(), active = new Set(), values = {}, opacity = {}, now = played(a);
+				const place = {}, pose = {}, over = {}, dots = [], lit = new Set(), reached = new Set(), active = new Set(), values = {}, opacity = {}, effects = [], now = played(a);
 				let caption = null, chapter = null, said = -Infinity, voice = null, sounded = -Infinity;
 				for (const x of on) {
 					if (x.start > a + EPS) break;
 					// A moment a hair before a start (where a played clock's sums land) counts as the start: never a time before it, which a move that goes
 					// nowhere would divide by its length of nothing.
 					const run = Math.max(0, a - x.start);
-				if (x.fade !== undefined) {
-					const u = Math.min(1, run / x.seconds);
-					const t = x.easing === 'smooth' ? u * u * (3 - 2 * u) : u;
-					opacity[x.fade + '|' + x.face] = x.from + (x.to - x.from) * t;
-				} else if (x.move !== undefined) {
+					if (x.fade !== undefined) {
+						const u = Math.min(1, run / x.seconds);
+						const t = x.easing === 'smooth' ? u * u * (3 - 2 * u) : u;
+						opacity[x.fade + '|' + x.face] = x.from + (x.to - x.from) * t;
+					} else if (x.move !== undefined) {
 						const p = routeOf(x), u = Math.min(1, run / x.seconds);
 						place[x.move] = along(p, u * p.total);
-						if (x.action && u < 1) pose[x.move] = { action: x.action, elapsed: run, loop: true };
+						if (x.action && u < 1) pose[x.move] = { action: x.action, elapsed: run, loop: true, track: x.i };
 						else if (x.action && pose[x.move] && pose[x.move].action === x.action) delete pose[x.move];
 					} else if (x.go !== undefined) {
 						const L = legs.get(x);
 						if (L.seconds > 0 && run < L.seconds) {
 							place[x.go] = { at: lerp(L.from, x.to, run / L.seconds), facing: L.travel };
-							if (x.action) pose[x.go] = { action: x.action, elapsed: run, loop: true };
+							if (x.action) pose[x.go] = { action: x.action, elapsed: run, loop: true, track: x.i };
 						} else {
 							place[x.go] = { at: x.to, facing: turnTo(L.travel, x.face === undefined ? L.travel : x.face, (run - L.seconds) / turnSeconds) };
 							if (x.action && pose[x.go] && pose[x.go].action === x.action) delete pose[x.go];
 						}
-					} else if (x.act !== undefined) pose[x.act] = { action: x.action, elapsed: run, loop: x.repeat === 'loop' };
+					} else if (x.act !== undefined) pose[x.act] = { action: x.action, elapsed: run, loop: x.repeat === 'loop', track: x.i };
 					else if (x.flow !== undefined) {
 						const u = Math.min(1, run / x.seconds);
 						for (const id of x.flow) {
 							const l = links.get(id);
 							lit.add(l.from);
-							if (u >= 1) { lit.add(l.to); reached.add(id); if (arrive) pose[l.to] = { action: arrive, elapsed: run - x.seconds, loop: false }; }
+							if (u >= 1) { lit.add(l.to); reached.add(id); if (arrive) pose[l.to] = { action: arrive, elapsed: run - x.seconds, loop: false, track: x.i }; }
 							if (run <= x.seconds + dwell) { dots.push({ link: id, u }); active.add(id); }
+						}
+						for (const sound of signals.get(x) || []) {
+							const offset = now - sound.at;
+							if (offset >= -EPS && offset < sound.seconds) effects.push({
+								key: sound.key, clip: sound.clip, gain: sound.gain, thing: sound.thing, offset: Math.max(0, offset), rate: 1, loop: false
+							});
 						}
 					} else if (x.say !== undefined) {
 						// A line is said while its voice is heard, or, unspoken, while its caption shows.
@@ -253,9 +276,29 @@ function make(scene, settings) {
 						if (L.voice && saying && L.q0 >= sounded) { voice = { line: x.i, at: Math.max(0, now - L.q0), seconds: L.voice }; sounded = L.q0; }
 					}
 				}
+				if (actionSounds.size) {
+					const pace = (stretches.find((s) => now < s.q1) || stretches.at(-1)).rate;
+					for (const [thing, p] of Object.entries(pose)) {
+						const object = things.get(thing).object, sounds = actionSounds.get(object + '/' + p.action);
+						if (!sounds) continue;
+						const duration = S.types[object].rig.actions[p.action].seconds;
+						if (!p.loop && p.elapsed >= duration) continue;
+						for (const sound of sounds) {
+							const cycle = sound.mode === 'hit' && p.loop ? Math.floor(p.elapsed / duration) : 0;
+							const scale = sound.mode === 'cycle' ? sound.seconds / duration : 1;
+							const loop = sound.mode !== 'hit';
+							const elapsed = (p.elapsed - cycle * duration) * scale;
+							if (!loop && elapsed >= sound.seconds) continue;
+							effects.push({
+								key: thing + '/' + p.track + '/' + sound.id + '/' + cycle, clip: sound.clip, gain: sound.gain, thing,
+								offset: loop ? elapsed % sound.seconds : elapsed, rate: pace * scale, loop
+							});
+						}
+					}
+				}
 				for (const c of chaptersOn) if (c.start <= a + EPS) chapter = c;
 				for (const s of series) for (const [t, v] of s.values) { if (t > a + EPS) break; if (!off(t)) values[s.id] = v; }
-				return { place, pose, over, voice, dots, lit, reached, active, caption, chapter, focus: focusAt(now), values, opacity, now };
+				return { place, pose, over, voice, effects, dots, lit, reached, active, caption, chapter, focus: focusAt(now), values, opacity, now };
 			},
 		};
 		kept.set(key, P);

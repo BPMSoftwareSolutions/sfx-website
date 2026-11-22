@@ -13,6 +13,7 @@
     "flow",
     "say",
     "voice",
+    "effects",
     "motion",
     "follow",
     "labels",
@@ -28,6 +29,18 @@
     "pacing"
   ],
   "properties": {
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shown", "volume", "underVoice", "drift", "fade"],
+      "properties": {
+        "shown": { "type": "boolean", "description": "Whether effects are enabled before a viewer chooses." },
+        "volume": { "type": "number", "minimum": 0, "maximum": 1, "description": "Master gain for sound effects." },
+        "underVoice": { "type": "number", "minimum": 0, "maximum": 1, "description": "The share of the effects mix heard under audible dialogue." },
+        "drift": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Acceptable difference in seconds between a running sound and its timeline position." },
+        "fade": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "The time in seconds to smooth changes in volume and fade a sound when it leaves the timeline." }
+      }
+    },
     "$schema": {
       "const": "../contracts/layer.draft.schema.json"
     },
@@ -916,6 +929,7 @@
             "speed",
             "voice",
             "captions",
+            "effects",
             "arrows"
           ],
           "description": "The runtime's tool it runs."
@@ -945,15 +959,17 @@
           "enum": [
             "chapters",
             "voices",
-            "links"
+            "links",
+            "effects"
           ],
           "description": "The layer a scene must have for the control to show (Previous and Next step between chapters; Voice and Captions are for a scene whose lines are spoken, where captions can be put away; Arrows is for a scene with links). Absent: every scene."
         },
         "shows": {
           "enum": [
-            "speed"
+            "speed",
+            "label"
           ],
-          "description": "What the control shows beside its glyph, in the layer's words: the speed the scene plays at (words.speed). Absent: its glyph alone."
+          "description": "What the control shows beside its glyph: the current playback speed or the control's label. Absent: its glyph alone."
         }
       }
     },

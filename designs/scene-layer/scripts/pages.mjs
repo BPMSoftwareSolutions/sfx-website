@@ -15,7 +15,7 @@
  */
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, artworkUsed, linesOf, waysOf } from './layer.mjs';
+import { ROOT, artworkUsed, effectsOf, linesOf, waysOf } from './layer.mjs';
 
 const { icon, iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const esc = (/** @type {unknown} */ s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -24,6 +24,7 @@ const fill = (/** @type {string} */ s, /** @type {Record<string, unknown>} */ v)
 /** Where the server serves the layer, the app's public files and the layer's own scripts and stylesheet. */
 export const BASE = '/designs/scene-layer/';
 export const ARTWORK_PATH = `${BASE}artwork/`;
+export const SOUND_PATH = `${BASE}sound/`;
 const head = (/** @type {string} */ title) => `<!doctype html>
 <!-- built by designs/scene-layer/scripts/pages.mjs when asked for; a design never ships -->
 <html lang="en">
@@ -55,8 +56,9 @@ export function pageOf(L, id) {
   const timeControl = (c) => {
     const off = (c.id === 'voice' || c.id === 'captions') && unspoken, label = c.id === 'voice' && off ? W.unspoken : c.label;
     const states = c.toggle ? ` aria-pressed="false" data-sl-off="${esc(label)}" data-sl-on="${esc(c.pressedLabel ?? label)}"` : '';
+    const word = c.shows === 'speed' ? fill(W.speed, { speed: L.layer.time.speeds[0] }) : c.shows === 'label' ? label : '';
     const glyphs = c.pressedGlyph ? `${str(icon(c.glyph, 'wb-i-sm sl-when-off'))}${str(icon(c.pressedGlyph, 'wb-i-sm sl-when-on'))}`
-      : `${str(icon(c.glyph, 'wb-i-sm'))}${c.shows === 'speed' ? `<span class="sl-word" data-sl-word>${esc(fill(W.speed, { speed: L.layer.time.speeds[0] }))}</span>` : ''}`;
+      : `${str(icon(c.glyph, 'wb-i-sm'))}${word ? `<span class="sl-word" data-sl-word>${esc(word)}</span>` : ''}`;
     return `<button type="button" class="wb-icon-btn sl-tool" data-sl-time="${c.id}"${states} aria-label="${esc(label)}" title="${esc(label)}"${off ? ' disabled' : ''}>${glyphs}</button>`;
   };
   const things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t]));
@@ -97,7 +99,10 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
   const { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, arrows, layout } = L.layer;
   const voice = { clips, gap: V.gap, rate: V.open.rate, drift: V.drift, volume: V.volume, shown: V.shown, captions: V.captions };
   const artwork = Object.fromEntries([...artworkUsed(scene)].map((id) => [id, `${ARTWORK_PATH}${L.artwork[id].sha256}.png`]));
-  const data = { scene, types, spatial: L.spatial, voice, artwork, ways: waysOf(L, scene), layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, arrows, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };
+  const clipsOfEffects = Object.fromEntries(Object.entries(effectsOf(L, scene)).map(([id, clip]) =>
+    [id, { file: `${SOUND_PATH}${clip.sha256}.wav`, seconds: clip.seconds }]));
+  const sound = { ...L.layer.effects, clips: clipsOfEffects };
+  const data = { scene, types, spatial: L.spatial, voice, artwork, sound, ways: waysOf(L, scene), layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, arrows, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };
   const labeled = scene.things.filter((/** @type {any} */ t) => t.label);
   const says = scene.tracks.some((/** @type {any} */ x) => x.say !== undefined);
   const timeControls = L.layer.controls.time.filter((/** @type {any} */ c) => !c.needs || (scene[c.needs] ?? []).length > 0);

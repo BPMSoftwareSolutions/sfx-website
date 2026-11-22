@@ -17,8 +17,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT, artworkBytes, loadArtwork, loadLayer, problems } from './layer.mjs';
-import { ARTWORK_PATH, BASE, pageOf, refusedOf, reviewOf } from './pages.mjs';
+import { DESIGN, ROOT, artworkBytes, loadArtwork, loadLayer, loadSound, problems, soundBytes } from './layer.mjs';
+import { ARTWORK_PATH, BASE, SOUND_PATH, pageOf, refusedOf, reviewOf } from './pages.mjs';
 
 /** @type {Record<string, string>} */
 const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.wav': 'audio/wav' };
@@ -37,6 +37,12 @@ const HTML = 'text/html; charset=utf-8';
 
 /** @param {http.ServerResponse} res @param {number} status @param {string} type @param {string | Buffer} body */
 const send = (res, status, type, body) => { res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' }); res.end(body); };
+/** @param {http.IncomingMessage} req @param {http.ServerResponse} res @param {string} type @param {Buffer | null} bytes */
+const sendRetained = (req, res, type, bytes) => {
+  if (!bytes) return send(res, 422, 'text/plain; charset=utf-8', 'retained media failed its integrity check');
+  res.writeHead(200, { 'content-type': type, 'content-length': bytes.length, 'cache-control': 'public, max-age=31536000, immutable' });
+  return res.end(req.method === 'HEAD' ? undefined : bytes);
+};
 /** A file as it is: whole, or the bytes a Range asks for, as a player asks when it starts a clip partway in.
  * @param {http.IncomingMessage} req @param {http.ServerResponse} res @param {string} file */
 const sendFile = (req, res, file) => {
@@ -62,10 +68,13 @@ function answer(req, res) {
   if (p.startsWith(ARTWORK_PATH)) {
     const [, digest] = /^([a-f0-9]{64})\.png$/.exec(p.slice(ARTWORK_PATH.length)) ?? [];
     if (!digest || !Object.values(loadArtwork().assets).some((a) => a.sha256 === digest)) return send(res, 404, 'text/plain; charset=utf-8', 'not found');
-    const bytes = artworkBytes(digest);
-    if (!bytes) return send(res, 422, 'text/plain; charset=utf-8', 'retained artwork failed its integrity check');
-    res.writeHead(200, { 'content-type': TYPES['.png'], 'content-length': bytes.length, 'cache-control': 'public, max-age=31536000, immutable' });
-    return res.end(req.method === 'HEAD' ? undefined : bytes);
+    return sendRetained(req, res, TYPES['.png'], artworkBytes(digest));
+  }
+  if (p.startsWith(SOUND_PATH)) {
+    const [, digest] = /^([a-f0-9]{64})\.wav$/.exec(p.slice(SOUND_PATH.length)) ?? [];
+    const clip = digest && Object.values(loadSound().clips).find((a) => a.sha256 === digest);
+    if (!clip) return send(res, 404, 'text/plain; charset=utf-8', 'not found');
+    return sendRetained(req, res, TYPES['.wav'], soundBytes(clip));
   }
   if (p.startsWith(`${BASE}scenes/`)) {
     const id = p.slice(`${BASE}scenes/`.length), L = loadLayer();

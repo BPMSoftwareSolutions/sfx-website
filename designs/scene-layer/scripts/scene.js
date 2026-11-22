@@ -17,8 +17,8 @@
 'use strict';
 const GL = window.SFXSpatialEngine, { clamp, scale, add, sub, dot, cross, norm, blend, rgb, mul, xform, model } = GL.math;
 const { expand, meshParameter } = GL.parts;
-const D = JSON.parse(document.querySelector('script[data-sl-data]').textContent), SC = D.scene, TY = D.types, SP = D.spatial, LY = D.layer, VO = D.voice, P = SP.palette, W = LY.words;
-const TIME = window.SFXTimeline.make(SC, { turnSeconds: LY.motion.turnSeconds, dwell: LY.flow.dwell, arrive: LY.flow.arrive, say: LY.say, direction: LY.direction, pacing: LY.pacing, ways: D.ways,
+const D = JSON.parse(document.querySelector('script[data-sl-data]').textContent), SC = D.scene, TY = D.types, SP = D.spatial, LY = D.layer, VO = D.voice, FX = D.sound, P = SP.palette, W = LY.words;
+const TIME = window.SFXTimeline.make(SC, { turnSeconds: LY.motion.turnSeconds, dwell: LY.flow.dwell, arrive: LY.flow.arrive, say: LY.say, direction: LY.direction, pacing: LY.pacing, ways: D.ways, types: TY, effects: FX.clips,
 	voice: { gap: VO.gap, rate: VO.rate, seconds: Object.fromEntries(Object.entries(VO.clips).map(([i, c]) => [i, c.seconds])), open: Object.fromEntries(Object.entries(VO.clips).map(([i, c]) => [i, c.open])) } });
 const VIEWS = Object.assign({}, SP.camera.presets, Object.fromEntries((SC.views || []).map((v) => [v.id, { tilt: v.tilt, azimuth: v.azimuth }])));
 const RAD = Math.PI / 180;
@@ -91,6 +91,82 @@ async function loadImages(urls) {
 		images.set(url, image);
 	}));
 	return images;
+}
+
+/* Sound follows the timeline. The mixer only decodes immutable clips and keeps active sources in step with their authored phase. */
+function effectsMixer(settings) {
+	const buffers = new Map(), voices = new Map();
+	let context, master, masterLevel = settings.volume;
+	const report = (error) => console.error(error);
+	function unlock() {
+		if (!Object.keys(settings.clips).length || !window.AudioContext) return;
+		if (!context) {
+			context = new window.AudioContext();
+			master = context.createGain();
+			master.gain.value = masterLevel;
+			const limiter = context.createDynamicsCompressor();
+			master.connect(limiter);
+			limiter.connect(context.destination);
+			for (const file of new Set(Object.values(settings.clips).map((clip) => clip.file))) {
+				void fetch(file).then((reply) => {
+					if (!reply.ok) throw new Error(file + ': ' + reply.status);
+					return reply.arrayBuffer();
+				}).then((bytes) => context.decodeAudioData(bytes)).then((buffer) => buffers.set(file, buffer)).catch(report);
+			}
+		}
+		if (context.state !== 'running') void context.resume().catch(report);
+	}
+
+	function silence(key) {
+		const held = voices.get(key), now = context.currentTime, envelope = held.gain.gain, level = envelope.value;
+		envelope.cancelScheduledValues(now);
+		envelope.setValueAtTime(level, now);
+		envelope.linearRampToValueAtTime(0, now + settings.fade);
+		held.source.stop(now + settings.fade);
+		voices.delete(key);
+	}
+
+	function sync(cues, speed, duck, panOf) {
+		if (!context || context.state !== 'running') return;
+		const live = new Set(cues.map((cue) => cue.key)), now = context.currentTime;
+		for (const key of voices.keys()) if (!live.has(key)) silence(key);
+		const level = settings.volume * (duck ? settings.underVoice : 1);
+		if (level !== masterLevel) {
+			masterLevel = level;
+			master.gain.setTargetAtTime(level, now, settings.fade);
+		}
+		for (const cue of cues) {
+			const buffer = buffers.get(settings.clips[cue.clip].file);
+			if (!buffer || cue.offset >= buffer.duration) continue;
+			const rate = cue.rate * speed, pan = panOf(cue.thing);
+			let held = voices.get(cue.key);
+			if (held) {
+				const elapsed = held.offset + (now - held.at) * held.rate;
+				const predicted = cue.loop ? elapsed % buffer.duration : elapsed;
+				const drift = Math.abs(cue.offset - predicted);
+				const error = cue.loop ? Math.min(drift, buffer.duration - drift) : drift;
+				if (error > settings.drift) { silence(cue.key); held = null; }
+				else if (rate !== held.rate) {
+					held.offset = predicted; held.at = now; held.rate = rate;
+					held.source.playbackRate.value = rate;
+				}
+			}
+			if (!held) {
+				const source = context.createBufferSource(), gain = context.createGain(), stereo = context.createStereoPanner();
+				source.buffer = buffer; source.loop = cue.loop; source.playbackRate.value = rate;
+				gain.gain.value = 0;
+				gain.gain.setTargetAtTime(cue.gain, now, settings.fade);
+				source.connect(gain); gain.connect(stereo); stereo.connect(master);
+				source.onended = () => { source.disconnect(); gain.disconnect(); stereo.disconnect(); };
+				source.start(now, cue.offset);
+				held = { source, gain, stereo, offset: cue.offset, at: now, rate };
+				voices.set(cue.key, held);
+			}
+			held.stereo.pan.value = pan;
+		}
+	}
+
+	return { unlock, sync };
 }
 
 /* ---------------------------------------------------------------- the camera's hand (the engine's, on promotion): a drag turns, shift or the right button
@@ -467,6 +543,8 @@ const chosen = (name, fallback) => { try { const v = window.localStorage.getItem
 const keep = (name, on) => { try { window.localStorage.setItem(KEPT + name, on ? 'on' : 'off'); } catch (e) { /* kept for this visit only */ } };
 const spoken = Object.keys(VO.clips).length > 0;
 let voiceOn = spoken && chosen('voice', VO.shown), captionsOn = !spoken || chosen('captions', VO.captions), audio = null, heard = null, blocked = false;
+let effectsOn = chosen('effects', FX.shown);
+const mixer = effectsMixer(FX);
 const drop = () => { if (audio) audio.pause(); audio = null; heard = null; };
 const speak = () => {
 	const v = scene.state.voice, clip = v && VO.clips[v.line];
@@ -477,7 +555,7 @@ const speak = () => {
 	if (audio.readyState > 0 && Math.abs(audio.currentTime - v.at) > VO.drift) audio.currentTime = Math.min(v.at, clip.seconds);
 	if (audio.paused && !audio.ended && !blocked) { const p = audio.play(); if (p && p.catch) p.catch((e) => { if (e && e.name === 'NotAllowedError') blocked = true; }); }
 };
-const unblock = () => { blocked = false; };
+const unblock = () => { blocked = false; if (effectsOn) mixer.unlock(); };
 document.addEventListener('pointerdown', unblock, true);
 document.addEventListener('keydown', unblock, true);
 /* The sizes of what sits over the canvas, from the layer's data, for the stylesheet to read. */
@@ -485,9 +563,17 @@ figure.style.setProperty('--sl-readout-width', LY.layout.readout + 'px');
 figure.style.setProperty('--sl-card-width', LY.layout.card + 'px');
 figure.style.setProperty('--sl-caption-width', LY.layout.caption + 'px');
 figure.style.setProperty('--sl-choice-width', LY.layout.choice + 'px');
+const soundFrame = () => {
+	const cues = playing && effectsOn && !document.hidden ? scene.state.effects : [], positions = new Map();
+	mixer.sync(cues, rate, audio && !audio.paused, (id) => {
+		const feet = xform(scene.worldOf(id, scene.state, positions), [0, 0, 0]);
+		const point = scene.vp && scene.project(feet);
+		return point ? clamp(2 * point.x / scene.width - 1, -1, 1) : 0;
+	});
+};
 try {
 	const artwork = await loadImages(D.artwork);
-	scene = new Scene(canvas, host, artwork, { onLost: () => { playing = false; }, onManual: () => { press(); showFollow(); }, onPick: (id) => pickThing(id) });
+	scene = new Scene(canvas, host, artwork, { onLost: () => { playing = false; soundFrame(); }, onManual: () => { press(); showFollow(); }, onPick: (id) => pickThing(id) });
 } catch (err) { figure.setAttribute('data-sl-failed', ''); throw err; }
 
 const press = () => { for (const b of tools) if (b.hasAttribute('aria-pressed') && b.getAttribute('data-sl-tool') !== 'expand') b.setAttribute('aria-pressed', String(scene.following && (scene.chosen || scene.opens) === b.getAttribute('data-sl-tool'))); };
@@ -505,6 +591,7 @@ const show = () => {
 	}
 	if (captionEl) { captionEl.hidden = !st.caption || !captionsOn; if (st.caption) captionEl.textContent = fill(W.said, { by: st.caption.by, text: st.caption.text }); }
 	speak();
+	soundFrame();
 	for (const r of rows) {
 		const v = st.values[r.series.id];
 		r.value.textContent = v === undefined ? '' : fill(W.units[r.series.unit], { value: round(v) });
@@ -515,7 +602,7 @@ const show = () => {
 		if (now) now.textContent = a ? TY[t.object].rig.actions[a.action].label : W.idle;
 	}
 };
-const setPlaying = (on) => { playing = on; if (playBtn) setLabel(playBtn, on); wake(); };
+const setPlaying = (on) => { playing = on; if (playBtn) setLabel(playBtn, on); if (!on) soundFrame(); wake(); };
 /* A choice put on the way from one moment to the next, not yet answered in this play: where it is put. */
 const stopBetween = (from, to) => scene.path.stops.find((s) => s.choice.stop && !answered.has(s.choice.id) && s.at > from + 1e-6 && s.at <= to + 1e-6);
 const ask = (stop) => {
@@ -599,7 +686,7 @@ const restartBtn = $('[data-sl-time="restart"]'), nextBtn = $('[data-sl-time="ne
 /* Speed: the layer's speeds in turn, the scene's time played that many times as fast; the button says which. */
 const showSpeed = () => { const word = speedBtn && $('[data-sl-word]', speedBtn); if (word) word.textContent = fill(W.speed, { speed: rate }); };
 if (speedBtn) speedBtn.addEventListener('click', () => { const list = LY.time.speeds; rate = list[(list.indexOf(rate) + 1) % list.length]; showSpeed(); });
-if (playBtn) playBtn.addEventListener('click', () => { if (waiting) return; setPlaying(!playing); });
+if (playBtn) playBtn.addEventListener('click', () => { if (waiting) return; if (!playing && effectsOn) mixer.unlock(); setPlaying(!playing); });
 if (restartBtn) restartBtn.addEventListener('click', () => { for (const panel of panels.values()) panel.hidden = true; waiting = null; answered.clear(); scene.reset(); scene.following = true; press(); setPlaying(true); });
 if (nextBtn) nextBtn.addEventListener('click', () => { const c = scene.path.chapters.find((x) => x.start > scene.p + 1e-3); if (c) jump(c.start); });
 if (previousBtn) previousBtn.addEventListener('click', () => { const back = scene.path.chapters.filter((x) => x.start < scene.p - LY.time.backWithin); jump(back.length ? back[back.length - 1].start : 0); });
@@ -608,12 +695,23 @@ const voiceBtn = $('[data-sl-time="voice"]'), captionsBtn = $('[data-sl-time="ca
 const showVoice = () => { if (voiceBtn) setLabel(voiceBtn, voiceOn); if (captionsBtn) setLabel(captionsBtn, captionsOn); };
 if (voiceBtn) voiceBtn.addEventListener('click', () => { voiceOn = !voiceOn; keep('voice', voiceOn); showVoice(); speak(); });
 if (captionsBtn) captionsBtn.addEventListener('click', () => { captionsOn = !captionsOn; keep('captions', captionsOn); showVoice(); show(); });
+const effectsBtn = $('[data-sl-time="effects"]');
+if (effectsBtn) {
+	setLabel(effectsBtn, effectsOn);
+	effectsBtn.addEventListener('click', () => {
+		effectsOn = !effectsOn;
+		if (effectsOn) mixer.unlock();
+		keep('effects', effectsOn);
+		setLabel(effectsBtn, effectsOn);
+		soundFrame();
+	});
+}
 /* Arrows: the links' arrows as the scene declares them, or put away; the viewer's choice is kept. */
 const arrowsBtn = $('[data-sl-time="arrows"]');
 scene.arrowsShown = chosen('arrows', LY.arrows.shown);
 const showArrows = () => { if (arrowsBtn) setLabel(arrowsBtn, scene.arrowsShown); };
 if (arrowsBtn) arrowsBtn.addEventListener('click', () => { scene.arrowsShown = !scene.arrowsShown; keep('arrows', scene.arrowsShown); showArrows(); scene.request(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (audio) audio.pause(); } else wake(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (audio) audio.pause(); soundFrame(); } else wake(); });
 document.addEventListener('keydown', (e) => {
 	if (e.key === 'Escape') { if (card && !card.hidden) pickThing(null); else if (figure.classList.contains('is-expanded')) $('[data-sl-tool="expand"]').click(); return; }
 	if ((e.key === ' ' || e.key === 'k') && free(e.target) && !e.altKey && !e.ctrlKey && !e.metaKey && !waiting) { e.preventDefault(); setPlaying(!playing); }

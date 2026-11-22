@@ -153,6 +153,42 @@
       },
       "description": "Everything that stands in the scene, in the order it is drawn."
     },
+    "effects": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["object", "action", "clip", "mode", "gain"],
+            "properties": {
+              "object": { "$ref": "#/$defs/id", "x-ref": "objects" },
+              "action": { "$ref": "#/$defs/id", "x-ref": { "actionOfObject": "object" } },
+              "clip": { "$ref": "#/$defs/effectClip" },
+              "mode": {
+                "enum": ["cycle", "loop", "hit"],
+                "description": "Cycle fits one clip to a rig cycle; loop repeats the clip while the action is active; hit plays once when each action cycle begins."
+              },
+              "gain": { "$ref": "#/$defs/opacity" }
+            },
+            "description": "A sound emitted by a thing when it plays this rig action on the timeline."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["link", "clip", "gain"],
+            "properties": {
+              "link": { "$ref": "#/$defs/id", "x-ref": "links" },
+              "clip": { "$ref": "#/$defs/effectClip" },
+              "gain": { "$ref": "#/$defs/opacity" }
+            },
+            "description": "A one-shot sound emitted by the receiving thing when a flow reaches the end of this link."
+          }
+        ]
+      },
+      "description": "Sound cues bound to actions and link arrivals on the selected timeline path."
+    },
     "links": {
       "type": "array",
       "x-ids": "links",
@@ -685,6 +721,7 @@
       }
     },
     "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+    "effectClip": { "$ref": "#/$defs/id", "x-ref": "effectClips", "description": "A reusable sound from the retained effects catalog." },
     "path": {
       "type": "object",
       "additionalProperties": false,

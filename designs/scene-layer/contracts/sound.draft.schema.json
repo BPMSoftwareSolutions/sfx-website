@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Retained scene sound effects",
+  "description": "Shared mono 16-bit PCM WAV effects, stored once under their SHA-256 digest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "clips"],
+  "properties": {
+    "$schema": { "const": "../contracts/sound.draft.schema.json" },
+    "clips": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]{0,47}$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sha256", "seconds", "description"],
+        "properties": {
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
+          "description": { "type": "string", "minLength": 1, "maxLength": 240 }
+        }
+      }
+    }
+  }
+}

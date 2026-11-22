@@ -19,6 +19,7 @@ This design proves the invariant those places are missing: **one scene contract,
 | A scene: the object types it uses; the things placed in it (on a holder, turned, sized, named, with what its card says and words printed on its faces); the links between things; the paths things move along; its time and the tracks on it (a move along a path, a go to a point, an action, a flow along links, a line said, a shot) and the opening camera. And the layers a scene may add: chapters, choices that branch its time, series with a readout and the rules they keep, camera views of its own | `data/scenes/<id>.json` | `contracts/scene.draft.schema.json` |
 | An object type: its parts, its rig (joints and actions) and the faces a scene can print on | `data/objects/<id>.json`, or a catalog read where it is | `contracts/objects.draft.schema.json` |
 | Retained artwork shared by scenes, with one PNG export per digest | `data/artwork.json` and `data/artwork/<sha256>.png` | `contracts/artwork.draft.schema.json` |
+| Retained sound effects shared by scenes, with one mono PCM WAV per digest | `data/sound.json` and `data/sound/<sha256>.wav` | `contracts/sound.draft.schema.json` |
 | What every scene's page shares: where the catalog is, the controls with their glyphs and which show a pressed state or need a layer, what a pick and an arrival play, how things turn and the camera follows, how the time is stepped and written, how dots shine, how many labels show, the sizes of what sits over the canvas, how faces print, how values are written, every word | `data/layer.json` | `contracts/layer.draft.schema.json` |
 | Every selector, class, attribute and custom property the runtime uses | `data/hooks.json` | `contracts/hooks.draft.schema.json` (the app's hooks definitions) |
 | How an episode of the business world is carried over: where it is read and every choice of how it is written as a scene | `data/carry/business-world.json` | `contracts/carry.draft.schema.json` |
@@ -62,6 +63,14 @@ A `fade` track declares the thing, face, start, duration, endpoint opacities and
 - **The Warehouse That Thinks** tiles concrete and lane markings, reuses the same PhotoCraft logo across Maya's uniform, the trucks and a parcel, and reveals Packing A's dispatch artwork when you assign another robot.
 
 The five PhotoCraft exports total 97,060 bytes in the shared catalog. Each scene adds one short binding per placement and one URL per referenced identity. The browser requests one PNG per unique digest, and the preview requires zero estate reads or runs.
+
+## Binding sound effects
+
+Give a scene an `effects` array to bind retained clips to an object's rig action or to a link arrival. A `cycle` stretches one clip to one cycle of the action, so alternating footsteps keep time with a rig. A `loop` plays continuously while the action is active. A `hit` plays once at the start of each action cycle. A link cue plays at the receiver when the flow arrives. The selected path determines which cues run.
+
+The warehouse binds boots, motors, latches, packing equipment and system tones to its existing actions and links. **Sound effects** controls that mix independently of **Voice**. Playback and effects follow the same clock. The player pauses the effects with the scene, positions them in stereo across the view, and lowers them under dialogue.
+
+The 13 original clips total 392,892 bytes. A scene page carries one URL and duration per clip it uses. The browser loads and decodes each retained clip once after interaction, with zero estate reads or runs.
 
 ## Directing a scene: the camera and the pacing
 
