@@ -64,6 +64,14 @@ test('every placement draws the one figure, as the observation tests hold it', a
   const [, course] = figurePages()[0];
   const address = figureAddresses(await get(course))[0];
   assert.ok(address, 'the course page holds a Reveal flow');
+  await t.test('an invalid Reveal flow selection draws the default figure', async () => {
+    const requested = new URL(address, 'http://localhost');
+    for (const [key, value] of Object.entries({ flows: 'invalid_value,not-declared', focus: 'not-declared', trace: 'not-declared', part: 'invalid_value' })) {
+      requested.searchParams.set(key, value);
+    }
+    const at = requested.pathname + requested.search;
+    assert.deepEqual(figurePageFacts(at, await get(at)).red, []);
+  });
   for (const layout of layoutsOf(/** @type {string} */ (new URL(address, 'http://localhost').pathname.split('/').pop()))) {
     for (const theme of infographicLayer.layer.themes.list) {
       const at = `${address}&layout=${layout.layout}&theme=${theme.id}`;

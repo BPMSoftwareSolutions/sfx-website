@@ -153,13 +153,13 @@
     {
       "class": "is-expanded",
       "styledIn": "/css/workbench-infographic.css",
-      "purpose": "On a figure that is Expanded: it fills the window"
+      "purpose": "On a figure that is Expanded: its look while the scene layer lays it over the page's view (window.SFXScene.layOver), the one way every figure Expands"
     }
   ],
   "checkedClasses": [
     {
       "class": "is-expanded",
-      "purpose": "Whether the figure is Expanded, so Expand toggles and a swap carries it across"
+      "purpose": "Whether the figure, or the scene in its Spatial view, is Expanded: Expand lays the figure over the page's view or back, a swap lays it back and carries it across, and Escape lays it back once its scene is not Expanded itself"
     }
   ],
   "readAttributes": [

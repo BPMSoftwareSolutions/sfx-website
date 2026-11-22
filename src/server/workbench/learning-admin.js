@@ -489,6 +489,8 @@ export function createLearningAdmin({ catalog, copy, sources, sourcePolicy, lang
         const kept = (k) => (typeof q[k] === 'string' ? [...new Set(/** @type {string} */ (q[k]).split(','))].filter((id) => own[k].includes(id)).join(',') : '');
         const placed = Object.fromEntries(FIGURE_PLACEMENT.map((k) => [k, kept(/** @type {'flows' | 'focus'} */ (k))]).filter(([, ids]) => ids));
         const state = { ...Object.fromEntries(FIGURE_STATE.filter((k) => typeof q[k] === 'string').map((k) => [k, q[k]])), ...placed };
+        const offered = placed.flows ? placed.flows.split(',') : own.flows;
+        if (typeof state.trace === 'string' && !offered.includes(state.trace)) delete state.trace;
         const W = infographicLayer.words;
         const description = W.studioFlow.replace('{n}', String(list.length)).replace('{layouts}', list.map((x) => x.label).join(', '));
         return renderPage(req, res, url, viewer, 'learning-flow', { title: diagram.title, description }, { ...ctx.base, project: ctx.project, diagram: route.diagram, state });

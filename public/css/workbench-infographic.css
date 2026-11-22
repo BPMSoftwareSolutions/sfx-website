@@ -13,6 +13,9 @@
 .ig-layout-label{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px}
 .ig-layout select{min-height:30px;padding:3px 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;font-size:13px}
 .ig-layout select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Its list obeys the figure's theme: the browser draws the options on their own ground, so each takes the theme's ground and words (the light theme's
+ * tokens laid over the figure, the dark one's the page's), as the site's form selects do (site.css .field select option). */
+.ig-layout select option{background:var(--bg-2);color:var(--text)}
 .ig-layout-go{min-height:30px;padding:3px 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--panel-2);color:var(--text);font:inherit;font-size:12.5px}
 .ig-layout-go[hidden]{display:none}
 /* Dark | Light in the figure's bar, right after Flat | Spatial, so it stays in sight when the figure is expanded. */
@@ -22,7 +25,8 @@
 /* The figure fills the window below the page's header, its drawing the room the rest leaves, so the caption, the step and the controls over it are
  * always on screen; the drawing fits its frame and the camera frames in the frame's own shape. */
 .ig-figure{display:flex;flex-direction:column;gap:10px;margin:0;min-width:0;flex:1}
-.ig-figure.is-expanded{position:fixed;inset:0;z-index:60;background:var(--bg);padding:12px;overflow:auto}
+/* Expanded: laid over the page's view the one way every figure is (public/js/scene.js layOver; .sl-laid in workbench-scene.css); this is its look there. */
+.ig-figure.is-expanded{background:var(--bg);padding:12px;overflow:auto}
 /* A sheet: a poster of panels; its figure takes the drawing's own shape (--ig-aspect, which the runtime sets), so every
  * panel stands at one scale and the page scrolls; expanded, it fits the window. */
 .ig-figure.is-sheet{flex:none}

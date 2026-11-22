@@ -4,10 +4,11 @@
  * the camera frames all come from the data the figure carries (its data-sl-data attribute: the scene, the object types it uses, the spatial settings,
  * the layer's, and the clip each spoken line is heard in), put there by the server that builds the page; its time is public/js/scene-timeline.js. It
  * holds no color, word or setting of its own, builds no markup (the labels, toolbar, cards, captions, readout and choices are the page's), and sets
- * styles only through custom properties and hidden.
+ * styles only through custom properties, hidden and the classes its hooks contract declares (contracts/ui/scene-hooks.json).
  *
  *   window.SFXScene.start(figure)   plays one figure[data-sl-figure]; a figure already started, or null, is left alone. Every such figure on the page
  *                                   is started when the page loads.
+ *   window.SFXScene.layOver(el, on)  lays a figure over the page's view for Expand, or back (below): the one way every figure Expands.
  *
  * The page tells a figure what to show, never the address: an sl-show event on the figure (detail { choose, at, play, captions }), an sl-hide event
  * (which answers in its detail the moment, whether it played and whether captions showed), and the figure's own sl-end event when it reaches its end.
@@ -694,7 +695,12 @@ const started = new WeakSet();
 	const ms = () => (calm() ? 0 : LY.follow.toolMs);
 	const zoom = (k) => { scene.stop(); scene.following = false; scene.zoomAt(k, 0, 0); press(); };
 	const useTool = (id, b) => {
-		if (id === 'expand') { const on = !figure.classList.contains('is-expanded'); figure.classList.toggle('is-expanded', on); b.setAttribute('aria-pressed', String(on)); return; }
+		if (id === 'expand') {
+			const on = !figure.classList.contains('is-expanded');
+			if (on) { layOver(figure, true); figure.classList.add('is-expanded'); } else { figure.classList.remove('is-expanded'); layOver(figure, false); }
+			b.setAttribute('aria-pressed', String(on));
+			return;
+		}
 		if (id === 'zoom-in' || id === 'zoom-out') { zoom(id === 'zoom-in' ? SP.controls.zoomTool : 1 / SP.controls.zoomTool); return; }
 		if (id === 'top' || id === 'tilted') scene.chosen = id;
 		scene.following = true;
@@ -755,7 +761,7 @@ const started = new WeakSet();
 	};
 	document.addEventListener('keydown', (e) => {
 		if (!figure.isConnected || !figure.contains(e.target) || !inSight()) return;
-		if (e.key === 'Escape') { if (card && !card.hidden) pickThing(null); else if (figure.classList.contains('is-expanded')) { const out = $('[data-sl-tool="expand"]', figure); if (out) out.click(); } return; }
+		if (e.key === 'Escape') { if (card && !card.hidden) { e.preventDefault(); pickThing(null); } else if (figure.classList.contains('is-expanded')) { e.preventDefault(); const out = $('[data-sl-tool="expand"]', figure); if (out) out.click(); } return; }
 		if (e.altKey || e.ctrlKey || e.metaKey) return;
 		const k = e.key, lower = k.toLowerCase();
 		let used = true;
@@ -801,7 +807,46 @@ const started = new WeakSet();
 	figure.setAttribute('data-sl-ready', '');
 }
 
-window.SFXScene = { start };
+/* ------------------------------------------------------------------ Expand: a figure laid over the page's view
+ * Every figure Expands this one way, this layer's and the infographic layer's (public/js/infographic.js), as the workbench's other expanded views lay over
+ * its view (public/js/workbench-estate.js): it becomes a fixed layer exactly over the page's view, #wb-view, which stands beside the workbench's rail and
+ * sidebar and under its header (on a page with none, the window). A fixed layer inside an ancestor that isolates or contains it is placed from that
+ * ancestor's corner and painted in its layer, so it is placed by measure: where it lands at no offset, then onto the view's rectangle, to the pixel (sl-laid,
+ * at --sl-left, --sl-top, --sl-width and --sl-height). While it is laid over, its parent holds the height it took in the page (sl-holds, --sl-hold) and the
+ * view does not scroll under it (sl-locked); it follows the view's size, and once the last figure is laid back the view scrolls where it was. A figure laid
+ * back lays back the figures laid over inside it. */
+const laid = new Map();
+function layOver(el, on) {
+	if (on === laid.has(el)) return;
+	const view = document.getElementById('wb-view');
+	if (!on) {
+		for (const inner of [...laid.keys()]) if (inner !== el && el.contains(inner)) layOver(inner, false);
+		const was = laid.get(el);
+		laid.delete(el);
+		if (was.watch) was.watch.disconnect(); else window.removeEventListener('resize', was.place);
+		for (const k of ['--sl-left', '--sl-top', '--sl-width', '--sl-height']) el.style.removeProperty(k);
+		el.classList.remove('sl-laid');
+		if (was.host) { was.host.classList.remove('sl-holds'); was.host.style.removeProperty('--sl-hold'); }
+		if (view && !laid.size) { view.classList.remove('sl-locked'); view.scrollTop = was.scroll; }
+		return;
+	}
+	const place = () => {
+		const r = view ? view.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }, st = el.style;
+		st.setProperty('--sl-left', '0px'); st.setProperty('--sl-top', '0px');
+		const o = el.getBoundingClientRect();
+		st.setProperty('--sl-left', `${r.left - o.left}px`); st.setProperty('--sl-top', `${r.top - o.top}px`);
+		st.setProperty('--sl-width', `${r.width}px`); st.setProperty('--sl-height', `${r.height}px`);
+	};
+	const host = el.parentElement, watch = view ? new ResizeObserver(place) : null;
+	laid.set(el, { place, watch, host, scroll: view ? view.scrollTop : 0 });
+	if (host) { host.style.setProperty('--sl-hold', `${el.getBoundingClientRect().height}px`); host.classList.add('sl-holds'); }
+	if (view) view.classList.add('sl-locked');
+	el.classList.add('sl-laid');
+	place();
+	if (watch) watch.observe(/** @type {Element} */ (view)); else window.addEventListener('resize', place);
+}
+
+window.SFXScene = { start, layOver };
 const startAll = () => { for (const f of document.querySelectorAll('figure[data-sl-figure]')) void start(f); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startAll); else startAll();
 })();

@@ -51,6 +51,8 @@ function swap(old, url) {
 			if (note && noteSlot) noteSlot.replaceWith(note);
 			const extra = old.querySelector('[data-ig-own="extra"]'), extraSlot = next.querySelector('[data-ig-slot="extra"]');
 			if (extra && extraSlot) extraSlot.replaceWith(extra);
+			// An expanded figure is laid back as its successor takes its place, which opens expanded (start.expand) and lays itself over the view again.
+			if (old.classList.contains('is-expanded')) window.SFXScene.layOver(old, false);
 			old.replaceWith(next);
 			begin(next);
 		})
@@ -469,6 +471,20 @@ function play(figure) {
 	if (layoutPick) layoutPick.addEventListener('change', () => {
 		try { swap(figure, standing(false).href); } catch { layoutPick.form.submit(); }
 	});
+	/* Expand: the figure laid over the page's view the one way every figure is (window.SFXScene.layOver, public/js/scene.js), and back. Escape lays it back
+	 * wherever the focus is, once the scene in it has put away what it shows over the figure (a pick's card, its own Expand), which it does first. */
+	const expand = (on) => {
+		if (on) { window.SFXScene.layOver(figure, true); figure.classList.add('is-expanded'); } else { figure.classList.remove('is-expanded'); window.SFXScene.layOver(figure, false); }
+		pressed(tools.expand, on);
+	};
+	const escape = (e) => {
+		if (!figure.isConnected) { window.removeEventListener('keydown', escape); return; }
+		if (e.key !== 'Escape' || e.defaultPrevented || !figure.classList.contains('is-expanded') || (sceneFigure && sceneFigure.classList.contains('is-expanded'))) return;
+		e.preventDefault();
+		expand(false);
+		tools.expand.focus({ preventScroll: true });
+	};
+	window.addEventListener('keydown', escape);
 	figure.addEventListener('click', (e) => {
 		const chip = e.target.closest('[data-ig-trace]');
 		if (chip) { e.preventDefault(); setTrace(chip.getAttribute('data-ig-trace')); return; }
@@ -480,7 +496,7 @@ function play(figure) {
 		if (id === 'zoom-in') zoomBy(C.step);
 		else if (id === 'zoom-out') zoomBy(1 / C.step);
 		else if (id === 'fit') { following = false; pressed(tools.follow, false); glideTo(homeView(), C.glide, performance.now()); request(); }
-		else if (id === 'expand') { const on = !figure.classList.contains('is-expanded'); figure.classList.toggle('is-expanded', on); pressed(b, on); }
+		else if (id === 'expand') expand(!figure.classList.contains('is-expanded'));
 		else if (id === 'play') { if (still) { still = false; stillEl.checked = false; figure.classList.remove('is-still'); } setPlaying(!playing); }
 		else if (id === 'previous') stepTo(-1);
 		else if (id === 'next') stepTo(1);
@@ -564,8 +580,8 @@ function play(figure) {
 	pressed(tools.play, playing);
 	setView(view);
 	if (flowOf(trace) && trace !== D.trace) markTrace();
-	// A figure opened expanded (start.expand, as the theme switch carries it) fills the window from the start.
-	if (S.expand && tools.expand) { figure.classList.toggle('is-expanded', true); pressed(tools.expand, true); }
+	// A figure opened expanded (start.expand, as a swap carries it) is laid over the page's view from the start.
+	if (S.expand && tools.expand) expand(true);
 	if (S.view === 'spatial') showView('spatial');
 	else whenSceneReady(() => { if (shown === 'flat') sceneFigure.dispatchEvent(new CustomEvent('sl-hide')); });
 	figure.setAttribute('data-ig-ready', '');

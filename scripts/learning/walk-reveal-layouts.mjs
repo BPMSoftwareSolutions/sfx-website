@@ -6,16 +6,19 @@
  * Viewing the Learning Studio reads no store and calls no API, so fixture data shows it as the owner's proof does. Each step is
  * screenshotted and measured:
  *
- *   1. the case study's "who depends" Reveal flow opened: its figure fetched then, playing, its Layout drop-down on the default layout;
+ *   1. the case study's "who depends" Reveal flow opened: its figure fetched then, playing, its Layout drop-down on the default layout, its list
+ *      drawn on the theme's own ground in its own words (the tokens where the figure stands), opaque, readable and in the theme's color scheme;
  *   2. a layout picked: the figure swapped in place for that layout's, playing (its dots move);
  *   3. Spatial: the scene layer's figure of it, drawn;
- *   4. Light: the figure again in the light theme, still Spatial;
+ *   4. Light: the figure again in the light theme, still Spatial, its Layout list in the light theme's ground and words;
  *   5. every trace at once (a sheet), in Flat, playing;
  *   6. the default theme and layout again;
  *   7. the case study's open figure (one batch's path, standing in the page), playing, its topology last in its text version;
- *   8. the lesson's first Reveal flow beside a Reveal code: its figure fetched when opened, on the one flow its code takes, the edges it
+ *   8. Expand: the open figure laid over the workbench's view to the pixel (within half a pixel of each edge), nothing over it, and still so once
+ *      the sidebar is shut; Escape lays it back with the view scrolled where it was; then the Spatial view's own Expand, the same;
+ *   9. the lesson's first Reveal flow beside a Reveal code: its figure fetched when opened, on the one flow its code takes, the edges it
  *      carries out marked (their focus line drawn);
- *   9. the lesson's Explore Reveal flow (the lesson's flows offered, in its order), swapped to the whole diagrams sheet.
+ *  10. the lesson's Explore Reveal flow (the lesson's flows offered, in its order), swapped to the whole diagrams sheet.
  *
  * Every script and console error a page raises is printed. It exits 1 unless every step holds with no script error.
  *
@@ -124,6 +127,18 @@ async function walk() {
   /** The figure a layout shows, in the theme, its view shown. @param {string} reveal */
   const shows = (reveal) => evaluate(`(() => { const f = ${figureIn(reveal)}; if (!f) return null; const sp = f.querySelector('[data-ig-spatial]'); return { layout: f.querySelector('select[name="layout"]')?.value, theme: f.getAttribute('data-theme'), ready: f.hasAttribute('data-ig-ready'), spatial: Boolean(sp && !sp.hidden), scene: Boolean(f.querySelector('[data-sl-ready]')), sheet: f.classList.contains('is-sheet'), width: Math.round(f.getBoundingClientRect().width) }; })()`);
 
+  /** Whether a figure's Layout list obeys its theme: every option drawn on the theme's own ground in its own words (the tokens --bg-2 and --text where
+   * the figure stands), opaque, readable (a contrast of 4.5 or more) and in the theme's color scheme. @param {string} reveal */
+  const listObeys = (reveal) => evaluate(`(() => {
+    const f = ${figureIn(reveal)}, s = f.querySelector('select[name="layout"]'), theme = f.getAttribute('data-theme');
+    const token = document.createElement('i'); token.style.background = 'var(--bg-2)'; token.style.color = 'var(--text)'; s.parentElement.append(token);
+    const want = getComputedStyle(token), ground = want.backgroundColor, words = want.color; token.remove();
+    const lum = (c) => c.match(/[\\d.]+/g).slice(0, 3).map((v) => { const x = Number(v) / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0);
+    const [hi, lo] = [lum(ground), lum(words)].sort((a, b) => b - a), contrast = Math.round(((hi + 0.05) / (lo + 0.05)) * 10) / 10, scheme = getComputedStyle(s).colorScheme;
+    const held = [...s.options].every((o) => { const c = getComputedStyle(o); return c.backgroundColor === ground && c.color === words; }) && !/rgba/.test(ground) && contrast >= 4.5 && scheme === theme;
+    return { theme, scheme, ground, words, contrast, held };
+  })()`);
+
   // The case study's "who depends" Reveal flow: its figure fetched when it opens, then every way the drop-down and the switches take it.
   const people = 'details[data-flow-reveal][data-section="case:people"]';
   const diagram = /** @type {string} */ (learningCaseStudy.diagrams.people);
@@ -136,6 +151,9 @@ async function walk() {
   const opened = await moving(people);
   say('1 open', `fetched on open (${before ? 'already drawn' : 'not in the page before'}), layout ${now?.layout}, ${opened ? 'playing' : 'still'}`, await screenshot('opened', people));
   if (before || now?.layout !== Y.default || !opened) failed.push(`1: the Reveal flow's figure is fetched on open and plays (${JSON.stringify(now)})`);
+  let list = await listObeys(people);
+  say('1 list', `the Layout list in ${list.theme}: ${list.scheme} scheme, ground ${list.ground}, words ${list.words}, contrast ${list.contrast}`);
+  if (!list.held) failed.push(`1: the Layout list draws in the ${list.theme} theme's own ground and words, readable (${JSON.stringify(list)})`);
 
   const night = pick(diagram, 'infographic', 0);
   await choose(people, night);
@@ -160,6 +178,9 @@ async function walk() {
   await pause(1500);
   now = await shows(people);
   say('4 theme', `${now?.layout}, ${now?.theme}, spatial ${now?.spatial}`, await screenshot(other, people));
+  list = await listObeys(people);
+  say('4 list', `the Layout list in ${list.theme}: ${list.scheme} scheme, ground ${list.ground}, words ${list.words}, contrast ${list.contrast}`);
+  if (!list.held) failed.push(`4: the Layout list draws in the ${list.theme} theme's own ground and words, readable (${JSON.stringify(list)})`);
 
   const windows = pick(diagram, 'sheet', 0);
   await choose(people, windows);
@@ -185,38 +206,88 @@ async function walk() {
   say('7 open', `case:follow ${JSON.stringify(open7)}, ${followPlays ? 'playing' : 'still'}`, await screenshot('follow', follow));
   if (!open7?.ready || !open7.extra || !followPlays) failed.push(`7: the open figure plays with its topology in its text version (${JSON.stringify(open7)})`);
 
+  // Expand, the one way every figure takes it: the open figure laid over the workbench's view to the pixel with nothing over it, following the view as
+  // the sidebar shuts; Escape lays it back where the page was. Then the Spatial view's own Expand, the same.
+  const view = 'document.getElementById("wb-view")';
+  /** Where a laid-over figure stands against the view: its largest distance from the view's edges, how many of five points inside it something else
+   * covers, and whether the view is held still. @param {string} sel the figure */
+  const over = (sel) => evaluate(`(() => { const f = document.querySelector(${JSON.stringify(sel)}), v = ${view}; const a = f.getBoundingClientRect(), b = v.getBoundingClientRect(); const off = Math.max(Math.abs(a.left - b.left), Math.abs(a.top - b.top), Math.abs(a.right - b.right), Math.abs(a.bottom - b.bottom)); const covered = [[a.left + 2, a.top + 2], [a.right - 3, a.top + 2], [a.left + 2, a.bottom - 3], [a.right - 3, a.bottom - 3], [(a.left + a.right) / 2, (a.top + a.bottom) / 2]].filter(([x, y]) => !f.contains(document.elementFromPoint(x, y))).length; return { off: Math.round(off * 100) / 100, covered, at: [a.left, a.top, a.width, a.height].map(Math.round), view: [b.left, b.top, b.width, b.height].map(Math.round), held: v.classList.contains('sl-locked') }; })()`);
+  /** Escape, as the keyboard sends it. */
+  const escape = async () => { for (const type of ['keyDown', 'keyUp']) await browser.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 }, sessionId); await pause(300); };
+  /** Press a button as a person does: focused, then clicked. @param {string} sel */
+  const press = (sel) => evaluate(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); b.focus(); b.click(); })()`);
+  await evaluate(`document.querySelector(${JSON.stringify(follow)}).scrollIntoView({ block: 'center' })`);
+  await pause(300);
+  const scrolled = await evaluate(`${view}.scrollTop`);
+  await press(`${follow} [data-ig-tool="expand"]`);
+  await pause(400);
+  const laid = await over(follow);
+  const laidShot = await screenshot('expanded', 'body');
+  // The sidebar shut, as its toggle shuts it: the view widens to the rail, and the figure follows it once the sidebar's slide ends.
+  const viewLeft = `Math.round(${view}.getBoundingClientRect().left)`;
+  await evaluate(`document.querySelector('[data-wb-side-toggle]').click()`);
+  await until(`${viewLeft} === Math.round(document.querySelector('.wb-rail').getBoundingClientRect().right)`, '8: the sidebar shuts and the view widens to the rail', 10_000);
+  await pause(500);
+  const shut = await over(follow);
+  const shutShot = await screenshot('expanded-sidebar-shut', 'body');
+  await evaluate(`document.querySelector('[data-wb-side-toggle]').click()`);
+  await until(`${viewLeft} === ${laid.view[0]}`, '8: the sidebar opens again', 10_000);
+  await pause(500);
+  await escape();
+  const back = await evaluate(`(() => { const f = document.querySelector(${JSON.stringify(follow)}), v = ${view}; return { expanded: f.classList.contains('is-expanded'), held: v.classList.contains('sl-locked'), scroll: v.scrollTop }; })()`);
+  say('8 expand', `laid over the view at ${laid.at} (view ${laid.view}), ${laid.off}px off, ${laid.covered} of 5 points covered`, laidShot);
+  say('', `the sidebar shut: ${shut.at} (view ${shut.view}), ${shut.off}px off, ${shut.covered} covered`, shutShot);
+  say('', `Escape: ${back.expanded ? 'still expanded' : 'laid back'}, the view ${back.held ? 'held' : 'free'}, scrolled ${back.scroll} (was ${scrolled})`);
+  if (laid.off > 0.5 || laid.covered || !laid.held || shut.view[0] >= laid.view[0] || shut.off > 0.5 || shut.covered || back.expanded || back.held || back.scroll !== scrolled) failed.push(`8: Expand lays the figure over the view to the pixel, follows it, and Escape lays it back where the page was (${JSON.stringify({ laid, shut, back, scrolled })})`);
+  await evaluate(`document.querySelector(${JSON.stringify(follow)}).querySelector('[data-ig-view="spatial"]').click()`);
+  await until(`Boolean(document.querySelector(${JSON.stringify(follow)}).querySelector('[data-sl-ready] canvas'))`, "8: the open figure's Spatial view drawn");
+  await pause(1500);
+  const scene = `${follow} [data-sl-figure]`;
+  await press(`${scene} [data-sl-tool="expand"]`);
+  await pause(600);
+  const sceneLaid = await over(scene);
+  const sceneShot = await screenshot('spatial-expanded', 'body');
+  await escape();
+  const sceneBack = await evaluate(`(() => { const s = document.querySelector(${JSON.stringify(scene)}), v = ${view}; return { expanded: s.classList.contains('is-expanded'), held: v.classList.contains('sl-locked'), scroll: v.scrollTop }; })()`);
+  say('', `the Spatial view's own Expand: ${sceneLaid.at} (view ${sceneLaid.view}), ${sceneLaid.off}px off, ${sceneLaid.covered} covered; Escape: ${sceneBack.expanded ? 'still expanded' : 'laid back'}, scrolled ${sceneBack.scroll}`, sceneShot);
+  if (sceneLaid.off > 0.5 || sceneLaid.covered || !sceneLaid.held || sceneBack.expanded || sceneBack.held || sceneBack.scroll !== scrolled) failed.push(`8: the Spatial view's own Expand lays it over the view to the pixel and Escape lays it back (${JSON.stringify({ sceneLaid, sceneBack })})`);
+  await evaluate(`document.querySelector(${JSON.stringify(follow)}).querySelector('[data-ig-view="flat"]').click()`);
+
   // The lesson's first Reveal flow beside a Reveal code: its figure fetched when opened, on its code's one flow, the edges it carries out marked.
   const course = /** @type {any} */ (learningCatalog).courses.find((/** @type {any} */ c) => c.maturity === 'interactive-lesson');
   await open(paths.withQuery(paths.learningLesson(P, course.id, course.lesson.id), { tab: 'predict' }));
   const beside = `details[data-flow-reveal][data-section="reveal:lesson:${course.lesson.id}:predict:1"]`;
-  if (!(await evaluate(`Boolean(document.querySelector(${JSON.stringify(beside)}))`))) failed.push('8: the lesson\'s Predict tab has a Reveal flow beside its first Reveal code');
+  if (!(await evaluate(`Boolean(document.querySelector(${JSON.stringify(beside)}))`))) failed.push('9: the lesson\'s Predict tab has a Reveal flow beside its first Reveal code');
   else {
     const src = await evaluate(`document.querySelector(${JSON.stringify(beside)}).querySelector('[data-ig-src]')?.getAttribute('data-ig-src')`);
     await evaluate(`for (let d = document.querySelector(${JSON.stringify(beside)}); d; d = d.parentElement?.closest('details')) d.open = true`);
-    await until(`${figureIn(beside)}?.matches('[data-ig-ready]')`, '8: the Reveal flow beside the code fetches its figure when it opens');
+    await until(`${figureIn(beside)}?.matches('[data-ig-ready]')`, '9: the Reveal flow beside the code fetches its figure when it opens');
     await pause(1200);
     const marks = await evaluate(`(() => { const f = ${figureIn(beside)}; return { shown: f.querySelectorAll('.ig-focus:not([visibility="hidden"])').length, chips: f.querySelectorAll('[data-ig-trace]').length }; })()`);
     const q = new URL(String(src), 'http://localhost').searchParams;
-    say('8 beside', `trace ${q.get('trace')}, focus ${q.get('focus')}: ${marks.shown} focus parts drawn, ${marks.chips} trace chips`, await screenshot('beside-code', beside));
-    if (!q.get('trace') || !q.get('focus') || marks.shown === 0 || marks.chips !== 0) failed.push(`8: the figure shows its code's one flow with the edges it carries out marked (${JSON.stringify(marks)})`);
+    say('9 beside', `trace ${q.get('trace')}, focus ${q.get('focus')}: ${marks.shown} focus parts drawn, ${marks.chips} trace chips`, await screenshot('beside-code', beside));
+    if (!q.get('trace') || !q.get('focus') || marks.shown === 0 || marks.chips !== 0) failed.push(`9: the figure shows its code's one flow with the edges it carries out marked (${JSON.stringify(marks)})`);
   }
 
   // The lesson's Explore Reveal flow: the lesson's flows offered, in its order, then swapped to the whole diagrams sheet.
   await open(paths.learningLesson(P, course.id, course.lesson.id));
   const lesson = `details[data-flow-reveal][data-section="lesson:${course.lesson.id}"]`;
-  if (!(await evaluate(`Boolean(document.querySelector(${JSON.stringify(lesson)}))`))) failed.push(`9: lesson ${course.lesson.id}'s Explore tab has its Reveal flow`);
+  if (!(await evaluate(`Boolean(document.querySelector(${JSON.stringify(lesson)}))`))) failed.push(`10: lesson ${course.lesson.id}'s Explore tab has its Reveal flow`);
   else {
     await evaluate(`document.querySelector(${JSON.stringify(lesson)}).open = true`);
-    await until(`${figureIn(lesson)}?.matches('[data-ig-ready]')`, "9: the lesson's Reveal flow fetches its figure when it opens");
+    await until(`${figureIn(lesson)}?.matches('[data-ig-ready]')`, "10: the lesson's Reveal flow fetches its figure when it opens");
     const offered = await evaluate(`[...${figureIn(lesson)}.querySelectorAll('[data-ig-trace]')].map((a) => a.getAttribute('data-ig-trace'))`);
     const whole = pick(course.lesson.diagram.id, 'sheet', 1);
     await choose(lesson, whole);
-    await until(`${figureIn(lesson)}?.matches('.is-sheet[data-ig-ready]')`, `9: ${whole} swapped in`);
+    await until(`${figureIn(lesson)}?.matches('.is-sheet[data-ig-ready]')`, `10: ${whole} swapped in`);
+    // Its Spatial view's scene, five panels of it, is built while Flat shows; headless Chrome draws it without a GPU, which holds the page's frames
+    // until it stands, so the motion is sampled once it does.
+    await until(`Boolean(${figureIn(lesson)}?.querySelector('[data-sl-ready]'))`, `10: ${whole}'s Spatial scene stands`, 60_000);
     await pause(1500);
     now = await shows(lesson);
     const wholePlays = await moving(lesson);
-    say('9 lesson', `offered ${offered.join(', ')}; ${now?.layout}, ${wholePlays ? 'playing' : 'still'}`, await screenshot(`lesson-${whole}`, lesson));
-    if (offered.join() !== course.lesson.diagram.flows.join() || !wholePlays) failed.push(`9: the lesson's flows in its order, then the whole diagrams sheet plays (${offered.join()})`);
+    say('10 lesson', `offered ${offered.join(', ')}; ${now?.layout}, ${wholePlays ? 'playing' : 'still'}`, await screenshot(`lesson-${whole}`, lesson));
+    if (offered.join() !== course.lesson.diagram.flows.join() || !wholePlays) failed.push(`10: the lesson's flows in its order, then the whole diagrams sheet plays (${offered.join()})`);
   }
 }
 

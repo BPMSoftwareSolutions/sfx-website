@@ -470,9 +470,16 @@ export function flowAddress(at) {
 function flowPlacement(at) {
   const a = flowAddress(at);
   if (!a) return null;
-  const q = a.query;
+  const q = readQueryValues(querySchemas['workbench-learning'], queryValidators['workbench-learning'], a.query);
+  const diagram = /** @type {any} */ (learningDiagrams.get(a.diagram));
+  const available = flowsOfDiagram(a.diagram).map((/** @type {{id: string}} */ f) => f.id);
+  /** @param {unknown} value @param {string[]} ids */
+  const declared = (value, ids) => typeof value === 'string' ? [...new Set(value.split(','))].filter((id) => ids.includes(id)) : [];
+  const flows = declared(q.flows, available);
+  const focus = declared(q.focus, diagram.spec.edges.map((/** @type {{id: string}} */ e) => e.id));
+  const trace = typeof q.trace === 'string' && (flows.length ? flows : available).includes(q.trace) ? q.trace : undefined;
   const section = `flow:${a.diagram}`;
-  return { section, diagram: a.diagram, flows: q.get('flows')?.split(','), trace: q.get('trace') ?? undefined, focus: q.get('focus')?.split(','), part: q.get('part') ?? figurePrefix(section), context: '', open: true };
+  return { section, diagram: a.diagram, flows: flows.length ? flows : undefined, trace, focus: focus.length ? focus : undefined, part: typeof q.part === 'string' ? q.part : figurePrefix(section), context: '', open: true };
 }
 /** The members a placement's figure address carries: its part, the flows when it offers a subset or another order, the trace it is fixed on, the edges in focus. @param {{diagram: string, section: string, part?: string, flows?: string[], trace?: string, focus?: string[]}} p */
 function addressOf(p) {
@@ -732,7 +739,6 @@ export function spatialFacts(p, h) {
   const rows = (pattern, n) => [...bare.matchAll(pattern)].map((m) => m.slice(1, n + 1).map((x) => decode(x ?? '')));
   const pills = rows(/<button type="button" class="sl-pill" data-sl-label="([^"]*)" aria-pressed="false" hidden>([^<]*)<\/button>/g, 2);
   const chips = rows(/<button type="button" class="sl-chip" data-sl-chip="([^"]*)" aria-pressed="false">([^<]*)<\/button>/g, 2);
-  const noteKind = SC.catalog[infographicLayer.layer.spatial.note].label;
   const bar = element(bare, /<div class="sl-toolbar"/, 'div');
   const camera = tagsOf(bar, /<button [^>]*data-sl-tool="[^"]*"[^>]*>/g);
   const time = tagsOf(bar, /<button [^>]*data-sl-time="[^"]*"[^>]*>/g);
@@ -763,7 +769,7 @@ export function spatialFacts(p, h) {
     return type !== undefined && card.includes(`<p class="sl-card-kind">${escapeHtml(SW.kind.replace('{kind}', type.label))}</p>`) && card.includes(`<h2>${escapeHtml(n.label)}</h2>`) && textOf(card).includes(type.meaning) && same(got, expectedRows(n));
   }) && (spec.notes ?? []).every((/** @type {any} */ n) => same(cardRows(noteThing(n)).rows, [[SW.now, SW.idle]]));
   const sceneHolds = same(pills, [...spec.groups.map((/** @type {any} */ g) => [`${g.id}--group`, g.label]), ...spec.nodes.map((/** @type {any} */ n) => [n.id, n.label])])
-    && same(chips, [...spec.nodes.map((/** @type {any} */ n) => [n.id, n.label]), ...(spec.notes ?? []).map((/** @type {any} */ n) => [noteThing(n), noteKind])])
+    && same(chips, [...spec.nodes.map((/** @type {any} */ n) => [n.id, n.label]), ...(spec.notes ?? []).map((/** @type {any} */ n) => [noteThing(n), n.label])])
     && carries(startOf(bare, /<ul class="sl-chips"[^>]*>/), { 'aria-label': SP.components })
     && bare.includes(`<canvas class="sl-canvas" data-sl-canvas role="img" aria-label="${escapeHtml(SW.scene)}"></canvas>`)
     && carries(startOf(bar, /<div class="sl-toolbar"[^>]*>/), { role: 'toolbar', 'aria-label': SW.camera })

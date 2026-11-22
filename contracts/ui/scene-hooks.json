@@ -105,19 +105,38 @@
     {
       "selector": "[data-sl-time=\"arrows\"]",
       "purpose": "The Arrows toggle: the links' arrows shown or put away, kept in this browser"
+    },
+    {
+      "selector": "#wb-view",
+      "purpose": "The page's view an Expanded figure is laid over: the workbench's scrolling view, beside its rail and sidebar and under its header; it is measured to place the figure and held still while a figure lies over it (a page with none has the window)"
     }
   ],
   "toggledClasses": [
     {
       "class": "is-expanded",
       "styledIn": "/css/workbench-scene.css",
-      "purpose": "On a scene figure that is Expanded: it fills the view"
+      "purpose": "On a scene figure that is Expanded: its look while it is laid over the page's view (sl-laid)"
+    },
+    {
+      "class": "sl-laid",
+      "styledIn": "/css/workbench-scene.css",
+      "purpose": "On a figure laid over the page's view by Expand, this layer's or the infographic layer's (window.SFXScene.layOver): fixed at the view's rectangle, measured to the pixel (--sl-left, --sl-top, --sl-width, --sl-height)"
+    },
+    {
+      "class": "sl-holds",
+      "styledIn": "/css/workbench-scene.css",
+      "purpose": "On the parent of a figure laid over the page's view: it holds the height the figure took in the page (--sl-hold), so the page does not move under it"
+    },
+    {
+      "class": "sl-locked",
+      "styledIn": "/css/workbench-scene.css",
+      "purpose": "On the page's view while a figure is laid over it: it does not scroll under the figure, and scrolls where it was once the last figure is laid back"
     }
   ],
   "checkedClasses": [
     {
       "class": "is-expanded",
-      "purpose": "Whether the figure is Expanded: the Expand button toggles it, and Escape puts it back"
+      "purpose": "Whether the figure is Expanded: the Expand button lays it over the page's view or back, and Escape lays it back"
     }
   ],
   "readAttributes": [
@@ -208,6 +227,26 @@
     {
       "name": "--sl-z",
       "purpose": "A label's stacking order: nearer things over farther ones"
+    },
+    {
+      "name": "--sl-left",
+      "purpose": "Where a figure laid over the page's view stands from the left of its containing block, so it meets the view's left edge to the pixel; the stylesheet reads it"
+    },
+    {
+      "name": "--sl-top",
+      "purpose": "Where a figure laid over the page's view stands from the top of its containing block, so it meets the view's top edge to the pixel; the stylesheet reads it"
+    },
+    {
+      "name": "--sl-width",
+      "purpose": "The width of the page's view, which a figure laid over it takes; the stylesheet reads it"
+    },
+    {
+      "name": "--sl-height",
+      "purpose": "The height of the page's view, which a figure laid over it takes; the stylesheet reads it"
+    },
+    {
+      "name": "--sl-hold",
+      "purpose": "The height a figure laid over the page's view took in the page, which its parent holds meanwhile; the stylesheet reads it"
     }
   ]
 }

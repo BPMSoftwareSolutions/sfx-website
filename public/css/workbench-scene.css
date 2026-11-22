@@ -1,9 +1,15 @@
 /* The scene layer's figure (designs/scene-layer, approved by the owner 2026-11-22; src/views/workbench/scene-figure.js), as every teaching
  * figure's Spatial view: its labels, toolbar, chapter, caption, clock and card sit over the canvas. Colors and type are the app's tokens
- * (public/css/site.css, or the light theme's over the figure around it); public/js/scene.js places labels only through --sl-x, --sl-y and --sl-z
- * and fills meters only through --sl-share. */
+ * (public/css/site.css, or the light theme's over the figure around it); public/js/scene.js places labels only through --sl-x, --sl-y and --sl-z,
+ * fills meters only through --sl-share and lays an expanded figure over the page's view only through sl-laid and its measures. */
 .sl-figure { margin: 0; flex: 1; display: flex; flex-direction: column; min-height: 560px; }
-.sl-figure.is-expanded { position: fixed; inset: 0; z-index: 60; background: var(--bg); padding: 0; }
+.sl-figure.is-expanded { background: var(--bg); padding: 0; }
+/* Expand, the one way every figure takes it (public/js/scene.js layOver, the infographic layer's figure too): laid over the page's view at the rectangle
+ * the script measures to the pixel (--sl-left, --sl-top, --sl-width, --sl-height), above the page's content; the figure's parent holds the height it
+ * took in the page (--sl-hold) and the view does not scroll under it. */
+.sl-laid { position: fixed; left: var(--sl-left, 0); top: var(--sl-top, 0); width: var(--sl-width, 100%); height: var(--sl-height, 100%); margin: 0; box-sizing: border-box; z-index: 60; }
+.sl-holds { min-height: var(--sl-hold, 0); }
+.sl-locked { overflow: hidden; }
 .sl-host { position: relative; flex: 1; min-height: 520px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--bg); touch-action: none; }
 .sl-figure.is-expanded .sl-host { border: 0; border-radius: 0; }
 .sl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
