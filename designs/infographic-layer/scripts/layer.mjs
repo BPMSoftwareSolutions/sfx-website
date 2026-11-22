@@ -146,7 +146,7 @@ export function lookOf(L, id, theme, seen = /** @type {string[]} */ ([])) {
   if (T) {
     const lay = L.looks[T.lay];
     if (!lay) throw new Error(`the ${theme} theme lays the look ${T.lay}, which there is not`);
-    for (const entry of lay.tokens) tokens = merge(tokens, entryTokens(entry));
+    for (const entry of [...lay.tokens, ...(T.tokens ?? [])]) tokens = merge(tokens, entryTokens(entry));
     dim = lay.dim ?? dim;
   }
   return { id, label: raw.label, about: raw.about, tokens, paints: { ...base.paints, ...(raw.paints ?? {}) }, font: raw.font ?? base.font, metrics: json(path.join(ROOT, raw.metrics)), dim, theme: theme ?? drawnFor };

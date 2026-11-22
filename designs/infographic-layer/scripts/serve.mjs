@@ -40,11 +40,12 @@ const HTML = 'text/html; charset=utf-8', TEXT = 'text/plain; charset=utf-8';
 const send = (res, status, type, body, more = {}) => { res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', ...more }); res.end(body); };
 /**
  * The theme a request is drawn in: the one its address asks for (?theme=, which the answer remembers in a cookie for every page after), else the one
- * remembered, else the layer's default. @param {any} L @param {URL} url @param {http.IncomingMessage} req
+ * remembered, else, until the viewer picks, the theme its own look is drawn for (a ledger page opens on its paper), else the layer's default.
+ * @param {any} L @param {URL} url @param {http.IncomingMessage} req @param {string} [look] the look the page is drawn in
  */
-const themeFor = (L, url, req) => {
+const themeFor = (L, url, req, look) => {
   const asked = url.searchParams.get('theme'), kept = /(?:^|;\s*)ig-theme=([a-z]+)/.exec(req.headers.cookie ?? '')?.[1];
-  const theme = themeOf(L, asked ?? kept);
+  const theme = themeOf(L, asked ?? kept ?? (look ? L.looks[look]?.theme ?? 'dark' : undefined));
   return { theme, remember: asked === theme ? { 'set-cookie': `ig-theme=${theme}; Path=/; SameSite=Lax; Max-Age=31536000` } : {} };
 };
 /** Retained bytes, only when they are what their digest says (and, for a PNG or a WAV, what their first bytes say). @param {string} file @param {string} digest */
@@ -85,7 +86,7 @@ async function answer(req, res) {
   // An infographic's page (both its views), and its drawing at rest (and today's, from the studio's renderer) as images.
   for (const [prefix, kind] of [[`${BASE}infographics/`, 'page'], [`${BASE}stills/`, 'still'], [`${BASE}today/`, 'today']]) {
     if (!p.startsWith(prefix)) continue;
-    const L = loadLayer(), id = p.slice(prefix.length).replace(/\.svg$/, ''), { theme, remember } = themeFor(L, url, req);
+    const L = loadLayer(), id = p.slice(prefix.length).replace(/\.svg$/, ''), { theme, remember } = themeFor(L, url, req, L.infographics[id]?.look);
     if (!Object.hasOwn(L.infographics, id)) return send(res, 404, TEXT, `no infographic ${id}`);
     const found = problems(L, id);
     if (kind === 'page') return found.length ? send(res, 422, HTML, refusedOf(L, id, found, undefined, theme), remember) : send(res, 200, HTML, pageOf(L, id, { trace: url.searchParams.get('trace') ?? undefined, theme }), remember);
@@ -96,7 +97,7 @@ async function answer(req, res) {
   }
   // A sheet's page (both its views) and its drawing at rest as an image, after every check its panels and it are held to.
   if (p.startsWith(`${BASE}sheets/`)) {
-    const L = loadLayer(), rest = p.slice(`${BASE}sheets/`.length), still = rest.endsWith('.svg'), id = rest.replace(/\.svg$/, ''), { theme, remember } = themeFor(L, url, req);
+    const L = loadLayer(), rest = p.slice(`${BASE}sheets/`.length), still = rest.endsWith('.svg'), id = rest.replace(/\.svg$/, ''), { theme, remember } = themeFor(L, url, req, L.sheets[id]?.look);
     if (!Object.hasOwn(L.sheets, id)) return send(res, 404, TEXT, `no sheet ${id}`);
     const found = sheetProblems(L, id);
     if (still) return found.length ? send(res, 422, TEXT, found.join('\n')) : send(res, 200, TYPES['.svg'], sheetStillOf(L, id, { theme }));

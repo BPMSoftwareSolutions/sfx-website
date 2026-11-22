@@ -111,6 +111,8 @@ One figure holds both views, and the Flat/Spatial switch shows either one in pla
 
 An address opens either view: `?view=spatial`, with `trace=` and `t=` as Flat takes them.
 
+**Autoplay traces.** An infographic with more than one trace plays them in turn, in either view: when one has played, the next plays from its start, and after the last the first again. So nobody has to pick them. A trace chip still plays its trace at once, and the turn goes on from it. The Autoplay traces toggle sits at the end of the chips, in sight in both views. Turned off, a trace plays again on its own. The layer's `time.tour` starts it on, an infographic's own `time.tour` may say otherwise, and the theme switch carries a viewer's off. The owner, 2026-11-22: “the single sheet infographics with multiple scenarios need to auto-transition through the scenarios so that the user doesn't have click each scenario (but still can on demand).”
+
 Spatial is the same infographic stood up as a scene of the scene layer (`scripts/spatial.mjs`), held to the scene layer's own checks and played by the scene layer's own runtime, with nothing of it changed. The page tells that runtime what to show through three events on its figure: `sl-show`, `sl-hide` and `sl-end` (the scene layer's README has them). How it stands is data (`data/layer.json` spatial):
 - each card is the object its diagram's own scene map names (`src/content/workbench-learning-scenes`, which the studio's Spatial view reads too);
 - a frame is a plate on the ground;
@@ -151,8 +153,8 @@ Three sheets prove it:
 
 Every figure has a Dark | Light switch in its own bar, right after Flat | Spatial, so it stays in sight when the figure is expanded. The review page, which has no figure, has it at the top of its header. The owner, 2026-11-22: “I want to be able to control the theme (dark mode vs light mode).” And, on a first version that put it in the page's header, out of sight once expanded: “Where's the theme toggle buried??”
 
-- **The switch is two links** (`?theme=light`), so it works with no script. The server draws the page in that theme and remembers the pick in a cookie for every page after. With a script, the runtime carries the trace, the view (Flat or Spatial), the moment and Expand across, playing if it was, so the page comes back where it stood.
-- **Each look says the ground it is drawn for** (`theme`: `studio` and `night` dark, `ledger` and the new `daylight` light). On a page in the other theme, that theme's look's own tokens (`data/layer.json` themes `lay`: `daylight` for Light, `studio` for Dark) are laid over the look's: its colors over the look's own measures, motion and effects. So a night look draws white cards with ink lines on a light ground, and the ledger draws dark.
+- **The switch is two links** (`?theme=light`), so it works with no script. The server draws the page in that theme and remembers the pick in a cookie for every page after. Until the viewer picks, a page opens in the theme its own look is drawn for (the ledger infographic on its paper, a night one dark). With a script, the runtime carries the trace, the view (Flat or Spatial), the moment, Expand and Autoplay across, playing if it was, so the page comes back where it stood.
+- **Each look says the ground it is drawn for** (`theme`: `studio` and `night` dark, `ledger` and the new `daylight` light). On a page in the other theme, that theme's look's own tokens (`data/layer.json` themes `lay`: `daylight` for Light, `studio` for Dark), then the theme's own few (`tokens`), are laid over the look's: its colors over the look's own measures, motion and effects. So a night look draws white cards with ink lines on a light ground, and the ledger draws dark, its paper muted as Light mutes the night sky.
 - **`daylight`** is a look like any other: the studio's parts on a cool light ground, the sheets' panels and tabs light, its night photograph muted (`canvas.backdropShare`, a share of the backdrop every look sets).
 - **The page's own colors** are the app's (`site.css`, dark only); `styles/infographic.css` sets them for `[data-theme="light"]`. The Spatial view's overlays use the same variables, so they follow.
 - **The Spatial view** stands in the theme's palette (`data/layer.json` themes `spatial`: the scene layer's ground, floor, grid, rim and plates by name, laid over its palette as the figure is built) with its signs printed in the theme's ground and ink, and its backdrop muted as on the Flat canvas.
@@ -194,7 +196,7 @@ Then it checks what sits around the data:
 
 It has the Learning Studio figure's parts:
 - the tag, the title, Animated, and the Flat/Spatial switch, which shows either view in place;
-- the Trace chips, which are links, so a trace can be picked without a script;
+- the Trace chips, which are links, so a trace can be picked without a script, and Autoplay traces at their end;
 - the drawing, which stands at rest without a script, its off-trace parts dimmed;
 - the stop control and the text version, in the studio's words.
 

@@ -51,6 +51,10 @@
 .ig-trace:hover{border-color:var(--accent-light)}
 .ig-trace[aria-current]{border-color:var(--accent);background:rgba(var(--accent-rgb),.18)}
 .ig-trace:focus-visible,.ig-view:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Autoplay traces: at the end of the trace chips, a chip of its own, lit while every trace plays in turn. */
+.ig-tool.ig-tour{margin-left:auto;min-height:30px;border:1px solid var(--line-2);border-radius:999px;padding:0 11px;gap:6px;color:var(--muted)}
+.ig-tool.ig-tour[aria-pressed="true"]{border-color:var(--accent);background:rgba(var(--accent-rgb),.18);color:var(--text)}
+.ig-tour .ig-word{font-size:12.5px}
 .ig-frame{position:relative;flex:1 1 0;min-height:min(440px,62vh);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);min-width:0}
 .ig-frame:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 

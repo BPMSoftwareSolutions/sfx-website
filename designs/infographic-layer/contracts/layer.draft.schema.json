@@ -373,6 +373,10 @@
           "items": {
             "$ref": "#/$defs/control"
           }
+        },
+        "tour": {
+          "$ref": "#/$defs/control",
+          "description": "The toggle beside the trace chips that plays every trace in turn (time.tour), in sight in both views. Absent: none."
         }
       }
     },
@@ -406,6 +410,10 @@
           "minimum": 0,
           "maximum": 5,
           "description": "Previous goes to the step before when the clock is this near the current step's start."
+        },
+        "tour": {
+          "type": "boolean",
+          "description": "Whether an infographic's traces play each in turn: when one has played the next plays from its start, round again after the last, in both views, so nobody has to pick them; a trace picked plays and the turn goes on from it. An infographic may say otherwise (its time.tour). Absent: false."
         }
       }
     },
@@ -632,6 +640,23 @@
                 "$ref": "#/$defs/name",
                 "description": "The look whose own tokens are laid over a look drawn for the other theme (its colors, over the other's measures)."
               },
+              "tokens": {
+                "type": "array",
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "set"
+                  ],
+                  "properties": {
+                    "set": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "description": "Tokens laid after the lay look's, only on a look drawn for the other theme (a light look's paper photograph muted on a dark page). Absent: none."
+              },
               "spatial": {
                 "type": "object",
                 "additionalProperties": false,
@@ -857,8 +882,10 @@
         },
         "shows": {
           "enum": [
-            "speed"
-          ]
+            "speed",
+            "label"
+          ],
+          "description": "What it shows beside its glyph: the playback speed, or its label as a word. Absent: its glyph alone."
         },
         "needs": {
           "enum": [

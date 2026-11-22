@@ -217,7 +217,14 @@
         "glyph": "restart",
         "label": "Restart"
       }
-    ]
+    ],
+    "tour": {
+      "id": "tour",
+      "glyph": "loop",
+      "label": "Autoplay traces",
+      "toggle": true,
+      "shows": "label"
+    }
   },
   "time": {
     "speeds": [
@@ -227,7 +234,8 @@
       0.5
     ],
     "frameCap": 0.1,
-    "backWithin": 0.5
+    "backWithin": 0.5,
+    "tour": true
   },
   "words": [
     {
@@ -318,7 +326,7 @@
   "themes": {
     "default": "dark",
     "list": [
-      { "id": "dark", "label": "Dark", "lay": "studio", "spatial": { "note": { "ground": "dark", "ink": "white" } } },
+      { "id": "dark", "label": "Dark", "lay": "studio", "tokens": [{ "set": { "canvas": { "backdropShare": 0.15 } } }], "spatial": { "note": { "ground": "dark", "ink": "white" } } },
       { "id": "light", "label": "Light", "lay": "daylight", "spatial": {
         "palette": { "bg": "#eef2f8", "dark": "#dce3ee", "floor": "#e5ebf4", "grid": "#a9b7ce", "rim": "#8ea1c2", "metal": "#b9c4d7", "shadow": "#5f6c85", "slate": "#56627a", "stroke": "#8a99b5" },
         "note": { "ground": "white", "ink": "slate" }

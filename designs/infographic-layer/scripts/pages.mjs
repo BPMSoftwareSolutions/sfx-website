@@ -84,7 +84,7 @@ function pageData(L, X, time) {
     scene: time.scene, settings: time.settings, opened: time.opened,
     flows: time.options.map((/** @type {any} */ o) => ({ id: o.id, label: o.label, from: o.from, to: o.to,
       chapters: time.scene.chapters.filter((/** @type {any} */ c) => c.start >= o.from && c.start < o.to).map((/** @type {any} */ c) => c.id) })),
-    captions: X.time.captions ?? false,
+    captions: X.time.captions ?? false, tour: Boolean(X.time.tour ?? L.layer.time.tour),
     things, types, channels: L.layer.channels, camera: L.layer.camera, time: L.layer.time, parallax: X.ig.backdrop?.parallax ?? 0,
     dot: { count: Math.round(d(trail.count)), lag: d(trail.lag) }, flow: { arrive: L.layer.flow.arrive, pick: L.layer.flow.pick },
     words: { speed: W.speed, stepOf: W.spatial?.stepOf ?? '{k} / {n}', play: W.spatial?.play, pause: W.spatial?.pause, still: W.stillHint, opening: W.opening },
@@ -121,20 +121,25 @@ function figurePage(L, X, time, at) {
   const follows = Boolean((X.direction?.rules ?? L.layer.direction.rules).length);
   /** A camera tool: one the data marks a toggle says whether it is on. @param {any} c */
   const tool = (c) => `<button type="button" class="wb-icon-btn ig-tool" data-ig-tool="${c.id}" aria-label="${esc(c.label)}" title="${esc(c.label)}"${c.toggle ? ' aria-pressed="false"' : ''}>${str(icon(c.glyph, 'wb-i-sm'))}</button>`;
-  /** A time control: a toggle carries its words for each state; one with a pressed glyph (Play) shows it while pressed. @param {any} c */
-  const timeControl = (c) => {
+  /**
+   * A time control: a toggle carries its words for each state; one with a pressed glyph (Play) shows it while pressed; one that shows its speed or its
+   * label says it beside its glyph. @param {any} c @param {string} [more] a class it takes besides
+   */
+  const timeControl = (c, more = '') => {
     const states = c.toggle ? ` aria-pressed="false" data-ig-label-off="${esc(c.label)}" data-ig-label-on="${esc(c.pressedLabel ?? c.label)}"` : '';
-    const word = c.shows === 'speed' ? fill(W.speed, { speed: L.layer.time.speeds[0] }) : '';
+    const word = c.shows === 'speed' ? fill(W.speed, { speed: L.layer.time.speeds[0] }) : c.shows === 'label' ? c.label : '';
     const glyphs = c.pressedGlyph ? `${str(icon(c.glyph, 'wb-i-sm ig-when-off'))}${str(icon(c.pressedGlyph, 'wb-i-sm ig-when-on'))}`
       : `${str(icon(c.glyph, 'wb-i-sm'))}${word ? `<span class="ig-word" data-ig-word>${esc(word)}</span>` : ''}`;
-    return `<button type="button" class="wb-icon-btn ig-tool" data-ig-time="${c.id}"${states} aria-label="${esc(c.label)}" title="${esc(c.label)}">${glyphs}</button>`;
+    return `<button type="button" class="wb-icon-btn ig-tool${more ? ` ${more}` : ''}" data-ig-time="${c.id}"${states} aria-label="${esc(c.label)}" title="${esc(c.label)}">${glyphs}</button>`;
   };
   // A control shows where it has something to work on: Follow where the camera follows, Previous and Next where the time has chapters.
   const timeControls = L.layer.controls.time.filter((/** @type {any} */ c) => (c.needs === 'direction' ? follows : c.needs === 'chapters' ? time.scene.chapters.length > 0 : true));
+  // The trace chips, and the toggle that plays every trace in turn (in sight in both views; the runtime presses it as the page's time says).
+  const tour = L.layer.controls.tour;
   const traces = X.flows.length > 1 && !at.sheet ? `    <nav class="ig-traces" aria-label="${esc(W.trace)}">
       <span class="ig-traces-word">${esc(W.trace)}</span>
 ${X.flows.map((/** @type {any} */ f) => `      <a class="ig-trace" href="${at.flat}?trace=${encodeURIComponent(f.id)}" data-ig-trace="${esc(f.id)}"${f.id === X.trace ? ' aria-current="true"' : ''}>${esc(f.label)}</a>`).join('\n')}
-    </nav>
+${tour ? `      ${timeControl(tour, 'ig-tour')}\n` : ''}    </nav>
 ` : '';
   return `${head(X.title, sp.found.length ? [] : ['/designs/scene-layer/styles/scene.css'], X.look.theme)}
 <body class="ig-page">
@@ -155,7 +160,7 @@ ${traces}    <div class="ig-frame" data-ig-frame tabindex="0" role="region" aria
       <div class="ig-toolbar" role="toolbar" aria-label="${esc(W.camera)}">
         ${L.layer.controls.camera.map(tool).join('')}
         <span class="ig-sep" aria-hidden="true"></span>
-        <span role="group" aria-label="${esc(W.time)}">${timeControls.map(timeControl).join('')}</span>
+        <span role="group" aria-label="${esc(W.time)}">${timeControls.map((/** @type {any} */ c) => timeControl(c)).join('')}</span>
       </div>
       <p class="ig-step" data-ig-step aria-live="off"></p>
     </div>

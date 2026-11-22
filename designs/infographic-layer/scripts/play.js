@@ -78,6 +78,12 @@ const picked = new Map();
 /* A page opened at a moment (?t=<seconds>, as look.mjs opens it) stands there, paused unless it says ?play. */
 const query = new URLSearchParams(location.search);
 if (query.has('t')) { clock = clamp(Number(query.get('t')) || 0, 0, P.seconds); playing = query.has('play'); still = false; }
+/* Autoplay traces: with more than one trace to pick between, each plays in turn, the next from its start as one ends, round again after the last, in
+ * either view; a trace picked plays and the turn goes on from it. The page's time says whether it starts on (?tour=off, as the theme switch carries
+ * a viewer's off, says otherwise), and its toggle beside the chips turns it on and off. */
+let tour = Boolean(D.tour) && query.get('tour') !== 'off';
+const touring = () => tour && Boolean(choice) && D.flows.length > 1;
+const nextTrace = () => { const k = D.flows.findIndex((f) => f.id === trace); return D.flows[(k + 1) % D.flows.length].id; };
 
 /* ------------------------------------------------------------------ how a thing moves: its type's rig */
 const ease = (u) => u * u * (3 - 2 * u);
@@ -248,7 +254,8 @@ function frame(now) {
 	if (playing) {
 		clock += dt * D.time.speeds[speed];
 		if (clock >= traceEnd()) {
-			if (D.scene.time.loop) { clock = traceStart() + ((clock - traceEnd()) % Math.max(1e-6, traceEnd() - traceStart())); lastFocus = null; }
+			if (touring()) setTrace(nextTrace());
+			else if (D.scene.time.loop) { clock = traceStart() + ((clock - traceEnd()) % Math.max(1e-6, traceEnd() - traceStart())); lastFocus = null; }
 			else { clock = traceEnd(); setPlaying(false); }
 		}
 	}
@@ -327,7 +334,11 @@ function showView(next) {
 	}
 }
 /* The scene does not loop itself: at its end it says so, and it plays on as this view does, from the trace's start when the infographic loops. */
-if (sceneFigure) sceneFigure.addEventListener('sl-end', () => { if (shown === 'spatial' && D.scene.time.loop) { clock = traceStart(); tellScene(true); } });
+if (sceneFigure) sceneFigure.addEventListener('sl-end', () => {
+	if (shown !== 'spatial') return;
+	if (touring()) setTrace(nextTrace());
+	else if (D.scene.time.loop) { clock = traceStart(); tellScene(true); }
+});
 function stepTo(delta) {
 	const f = flowOf(trace);
 	if (!f || !f.chapters.length) return;
@@ -361,6 +372,7 @@ for (const a of document.querySelectorAll('[data-ig-theme]')) a.addEventListener
 		u.searchParams.set('t', String(Math.round(at * 1000) / 1000));
 		if (on) u.searchParams.set('play', '');
 		if (figure.classList.contains('is-expanded')) u.searchParams.set('expand', '');
+		if (tools.tour && !tour) u.searchParams.set('tour', 'off');
 		e.preventDefault();
 		location.assign(u.href);
 	} catch { /* the link as it stands */ }
@@ -384,6 +396,7 @@ figure.addEventListener('click', (e) => {
 	else if (id === 'speed') { speed = (speed + 1) % D.time.speeds.length; const w = b.querySelector('[data-ig-word]'); if (w) w.textContent = fill(D.words.speed, { speed: D.time.speeds[speed] }); }
 	else if (id === 'follow') { following = !following; pressed(b, following); lastFocus = null; request(); }
 	else if (id === 'captions') { captions = !captions; pressed(b, captions); store.set('captions', captions ? 'on' : 'off'); request(); }
+	else if (id === 'tour') { tour = !tour; pressed(b, tour); }
 });
 stillEl.addEventListener('change', () => {
 	still = stillEl.checked;
@@ -447,6 +460,7 @@ figure.style.setProperty('--ig-dim', String(D.dim));
 figure.classList.toggle('is-still', still);
 stillEl.checked = still;
 pressed(tools.captions, captions);
+pressed(tools.tour, tour);
 pressed(tools.follow, following);
 pressed(tools.play, playing);
 setView(view);

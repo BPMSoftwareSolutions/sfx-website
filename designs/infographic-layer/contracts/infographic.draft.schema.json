@@ -357,9 +357,12 @@
         },
         "captions": {
           "type": "boolean"
+        },
+        "tour": {
+          "type": "boolean"
         }
       },
-      "description": "Whether a trace plays again from its start when it ends (default true), whether the page starts playing (default true; never when the viewer asks for less motion), and whether its captions show from the start (default false; the viewer's own choice, once made, is kept)."
+      "description": "Whether a trace plays again from its start when it ends (default true), whether the page starts playing (default true; never when the viewer asks for less motion), whether its captions show from the start (default false; the viewer's own choice, once made, is kept), and whether its traces play each in turn, the next as one ends (default the layer's time.tour; the viewer can turn it off)."
     }
   },
   "$defs": {
