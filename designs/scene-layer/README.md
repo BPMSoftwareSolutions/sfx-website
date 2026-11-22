@@ -35,15 +35,15 @@ The catalog is read by reference: the layer's own types (`data/objects`), the Le
 ```
 node designs/scene-layer/scripts/check.mjs
 node designs/scene-layer/scripts/serve.mjs [--port <port>]
-node designs/scene-layer/scripts/look.mjs <scene-id> <out-dir> [seconds ...] [--pick <thing>] [--choose <choice>:<option>,...] [--play <ms>] [--width <px>] [--height <px>]
+node designs/scene-layer/scripts/look.mjs <scene-id> <out-dir> [seconds ... | --live] [--pick <thing>] [--choose <choice>:<option>,...] [--play <ms>] [--press <control>,... [--every <ms>]] [--width <px>] [--height <px>]
 ```
 
-`check.mjs` takes seconds. For every scene it holds the contract and says how many references it resolved. It also holds the scene's time (every track, chapter and option span on it, no two spans overlapping) and its rules on every path the choices can take. Then it holds what sits around the data:
+`check.mjs` takes seconds. For every scene it holds the contract and says how many references it resolved. It also holds the scene's time (every track, chapter and option span on it, no two spans overlapping), its rules on every path the choices can take, and that every moment of every path is a number. That last check sweeps each track's start and end and a hair either side, where a played clock's sums land. It was added when Next blanked the warehouse: a move to the spot a robot already stood on, evaluated a hair before its start, divided by its length of nothing. Then it holds what sits around the data:
 - nothing exists for a scene but its data: the design keeps its contracts, data, tools, runtime and stylesheet, and no page or page data
 - the runtime uses exactly the hooks `data/hooks.json` declares, read from its own text the way the app reads its scripts', and every declared selector is found in the pages the layer builds
 - every class the stylesheet styles is drawn or toggled, and every class drawn is styled
 
-`serve.mjs` answers on this machine only (127.0.0.1). It builds a scene's page (`scripts/pages.mjs`) only from data that holds every check. The page carries the data its runtime plays, and a scene that breaks a check is answered with what was found, not drawn. It serves the app's public folder and the layer's runtime and stylesheet, and none of the layer's data or tools. `look.mjs` opens pages through a server of its own on a free port, closed when it ends, and writes screenshots to a folder you name (throwaway).
+`serve.mjs` answers on this machine only (127.0.0.1). It builds a scene's page (`scripts/pages.mjs`) only from data that holds every check. The page carries the data its runtime plays, and a scene that breaks a check is answered with what was found, not drawn. It serves the app's public folder and the layer's runtime and stylesheet, and none of the layer's data or tools. `look.mjs` opens pages through a server of its own on a free port, closed when it ends, and writes screenshots to a folder you name (throwaway). It opens at a moment (paused), or as a person does (`--live`), and can press the page's controls in turn by their ids (`--press next,next,...`). Beside each screenshot it reports what the page shows, any label whose place is not a number, and how much the canvas holds (a blank canvas holds almost nothing).
 
 **If a scene needs code, the layer is missing a piece.** Add the piece to the layer for every scene (a contract member and the runtime, once), never for the one scene. **When something escapes the invariant, bring it under as data and checks, and keep everything it does** ([the rule](../../docs/contract-driven-spatial.md#a-scene-is-data-building-one-writes-no-code)).
 

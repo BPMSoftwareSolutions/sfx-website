@@ -81,7 +81,9 @@ function make(scene, settings) {
 				let caption = null, shot = null, chapter = null;
 				for (const x of on) {
 					if (x.start > a + EPS) break;
-					const run = a - x.start;
+					// A moment a hair before a start (where a played clock's sums land) counts as the start: never a time before it, which a move that goes
+					// nowhere would divide by its length of nothing.
+					const run = Math.max(0, a - x.start);
 					if (x.move !== undefined) {
 						const p = paths.get(x.path), u = Math.min(1, run / x.seconds);
 						place[x.move] = along(p, u * p.total);
@@ -89,7 +91,7 @@ function make(scene, settings) {
 						else if (x.action && pose[x.move] && pose[x.move].action === x.action) delete pose[x.move];
 					} else if (x.go !== undefined) {
 						const L = legs.get(x);
-						if (run < L.seconds) {
+						if (L.seconds > 0 && run < L.seconds) {
 							place[x.go] = { at: lerp(L.from, x.to, run / L.seconds), facing: L.travel };
 							if (x.action) pose[x.go] = { action: x.action, elapsed: run, loop: true };
 						} else {

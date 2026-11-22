@@ -222,9 +222,25 @@ export function problems(L, id) {
     if (i && s.from < spans[i - 1].to - 1e-9) out.push(`${file} option ${s.id}: its span starts before ${spans[i - 1].id}'s ends`);
   });
   for (const s of scene.series ?? []) s.values.forEach((/** @type {number[]} */ v, /** @type {number} */ i) => { if (i && v[0] < s.values[i - 1][0]) out.push(`${file} series ${s.id}: its values are not in time order at ${i}`); });
+  // Every moment of every path the choices can take is a number: where each thing stands, how it is posed and where each dot is, at every track's
+  // start and end and a hair either side of them, where time sums of a played clock land.
+  const timeline = TIMELINE.make(scene, { turnSeconds: L.layer.motion.turnSeconds, dwell: L.layer.flow.dwell, arrive: L.layer.flow.arrive });
+  if (!out.length) {
+    const finite = (/** @type {any} */ v) => (Array.isArray(v) ? v.every(finite) : typeof v === 'number' ? Number.isFinite(v) : v && typeof v === 'object' ? Object.values(v).every(finite) : true);
+    const edges = [...new Set(scene.tracks.flatMap((/** @type {any} */ x) => [x.start, x.start + (x.seconds ?? 0)]).concat([0, T]))];
+    const moments = [...new Set(edges.flatMap((m) => [m - 1e-10, m, m + 1e-10]).filter((m) => m >= 0 && m <= T))].sort((a, b) => a - b);
+    for (const picked of everyPath(scene.choices ?? [])) {
+      const P = timeline.path(picked), name = Object.values(picked).join(', ') || 'its one path', wrong = [];
+      for (const m of moments) {
+        const st = P.at(m);
+        for (const [thing, v] of [...Object.entries(st.place), ...Object.entries(st.pose)]) if (!finite(v)) wrong.push(`${thing} at ${m} s`);
+        for (const d of st.dots) if (!finite(d.u)) wrong.push(`a dot on ${d.link} at ${m} s`);
+      }
+      if (wrong.length) out.push(`${file} on ${name}: ${wrong.length} moments are not numbers, the first ${[...new Set(wrong)].slice(0, 3).join('; ')}`);
+    }
+  }
   // The series' rules hold on every path the choices can take, at every moment a value changes.
   if ((scene.rules ?? []).length && !out.length) {
-    const timeline = TIMELINE.make(scene, { turnSeconds: L.layer.motion.turnSeconds, dwell: L.layer.flow.dwell, arrive: L.layer.flow.arrive });
     const moments = [...new Set((scene.series ?? []).flatMap((/** @type {any} */ s) => s.values.map((/** @type {number[]} */ v) => v[0])))].sort((a, b) => a - b);
     for (const picked of everyPath(scene.choices ?? [])) {
       const P = timeline.path(picked), name = Object.values(picked).join(', ') || 'its one path';
