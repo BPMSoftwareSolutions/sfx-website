@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "dot",
+  "kind": "dot",
+  "label": "Dot",
+  "meaning": "What travels a flow: a halo and a bright core with a short trail behind, one per link of a step, so a fork splits it and a join brings it back as one.",
+  "layer": "dots",
+  "parts": [
+    { "id": "halo", "circle": { "at": [0, 0], "r": "$motion.dot.halo" }, "fill": "@dot-halo" },
+    { "id": "core", "circle": { "at": [0, 0], "r": "$motion.dot.radius" }, "fill": "$motion.dot.core" }
+  ],
+  "trail": { "count": "$motion.dot.trail", "lag": "$motion.timing.trail.lag", "shrink": "$motion.timing.trail.shrink", "opacity": "$motion.timing.trail.opacity", "fade": "$motion.timing.trail.fade", "r": "$motion.dot.radius", "fill": "$motion.dot.color" }
+}

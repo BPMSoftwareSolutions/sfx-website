@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A 2D type (designs/infographic-layer, draft)",
+  "description": "What a kind of thing looks like and how it moves, drawn flat: its parts in one grammar of 2D shapes, each placed in its box by numbers or expressions over the box's width and height and the look's tokens, painted only by the look (a token or a paint the look declares, never a color here), filtered by declared effects; its faces, where words, a glyph or artwork go; its variants (vars), each a key of a look token; and its rig, the one rig grammar every Spatial object moves by (joints, and actions as keys from at 0 to at 1), in 2D: a part rides a joint that slides (prismatic, along x or y), turns (revolute, about a pivot, in degrees), grows (scale, about a pivot) or lights (light, its opacity). A mark stands in a box; a link runs along a route; a dot rides a flow.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "kind", "label", "meaning", "layer", "parts"],
+  "properties": {
+    "$schema": { "const": "../../contracts/type.draft.schema.json" },
+    "id": { "$ref": "#/$defs/name" },
+    "kind": { "enum": ["mark", "link", "dot"], "description": "A mark stands in a box (a card, a pill, a frame); a link runs between two things along a route; a dot rides a flow's links." },
+    "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "meaning": { "type": "string", "minLength": 1, "maxLength": 240, "description": "What a thing of this type is, in a sentence." },
+    "layer": { "type": "string", "x-ref": "layers", "description": "The layer its parts are drawn in, unless a part names its own (data/layer.json layers, bottom first)." },
+    "vars": {
+      "type": "object",
+      "maxProperties": 8,
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/tokenPath" },
+      "description": "Its variants: each var's values are the keys of the look's token named (tone: node.tones). A token path names one as {var}."
+    },
+    "defaults": {
+      "type": "object",
+      "maxProperties": 8,
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,47}$" },
+      "description": "The value each var takes when a thing does not say."
+    },
+    "faces": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "holds"],
+        "properties": {
+          "id": { "$ref": "#/$defs/name" },
+          "holds": { "enum": ["words", "glyph", "artwork"] },
+          "about": { "type": "string", "maxLength": 200 }
+        }
+      },
+      "description": "Where a thing's words, glyph and artwork go. A thing's label and lines go on its words face named label; its glyph on the glyph face named glyph."
+    },
+    "parts": { "type": "array", "minItems": 1, "maxItems": 48, "items": { "$ref": "#/$defs/part" }, "description": "Drawn in order, each in its layer." },
+    "trail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "lag", "shrink", "opacity", "fade", "r", "fill"],
+      "properties": { "count": { "$ref": "#/$defs/dim" }, "lag": { "$ref": "#/$defs/dim" }, "shrink": { "$ref": "#/$defs/dim" }, "opacity": { "$ref": "#/$defs/dim" }, "fade": { "$ref": "#/$defs/dim" }, "r": { "$ref": "#/$defs/dim" }, "fill": { "$ref": "#/$defs/paint" } },
+      "description": "A dot's trail: how many copies follow it, how many seconds each lags the one ahead, how much smaller (a share of r, each) and fainter (from opacity, by fade each) it is, and its paint."
+    },
+    "rig": { "$ref": "#/$defs/rig" }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$" },
+    "tokenPath": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*(\\.([A-Za-z0-9_-]+|\\{[a-z][a-z0-9-]*\\}))*$", "description": "A path into the look's tokens, its {var} filled from the thing's vars." },
+    "dim": {
+      "oneOf": [
+        { "type": "number" },
+        { "type": "string", "pattern": "^[-+*/(). 0-9a-zA-Z_{}$]{1,160}$", "description": "An expression: numbers, w and h (the box's width and height), $token.paths (numbers of the look), + - * / and brackets." }
+      ]
+    },
+    "paint": {
+      "type": "string",
+      "pattern": "^(none|\\$[A-Za-z][A-Za-z0-9_.{}-]*|@[a-z][a-z0-9-]*)$",
+      "description": "none, a $token (a color of the look) or an @paint (a gradient or pattern the look declares). Never a color written here."
+    },
+    "at": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/dim" }, { "$ref": "#/$defs/dim" }], "minItems": 2, "maxItems": 2 },
+    "place": {
+      "oneOf": [
+        { "$ref": "#/$defs/at" },
+        { "type": "string", "pattern": "^@[a-z][a-z0-9-]{0,47}$", "description": "One of the thing's named points." }
+      ]
+    },
+    "grow": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/dim" }, { "$ref": "#/$defs/dim" }, { "$ref": "#/$defs/dim" }, { "$ref": "#/$defs/dim" }], "minItems": 4, "maxItems": 4, "description": "How far its left, top, right and bottom edges stand outside the box (inside, when negative)." },
+    "glyph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size", "color"],
+      "properties": {
+        "face": { "$ref": "#/$defs/name" },
+        "name": { "type": "string", "x-ref": "glyphs" },
+        "size": { "$ref": "#/$defs/dim" },
+        "color": { "$ref": "#/$defs/paint" },
+        "stroke": { "$ref": "#/$defs/dim" },
+        "solid": { "$ref": "#/$defs/paint" }
+      }
+    },
+    "words": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["face", "size", "weight", "color"],
+      "properties": {
+        "face": { "$ref": "#/$defs/name" },
+        "size": { "$ref": "#/$defs/dim" },
+        "weight": { "$ref": "#/$defs/dim" },
+        "color": { "$ref": "#/$defs/paint" },
+        "lineHeight": { "$ref": "#/$defs/dim" },
+        "lift": { "$ref": "#/$defs/dim" }
+      }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/name" },
+        "layer": { "type": "string", "x-ref": "layers" },
+        "in": { "$ref": "#/$defs/name", "description": "The thing's box it is placed in (box, unless one of its named boxes)." },
+        "joint": { "$ref": "#/$defs/name", "description": "The rig joint that carries it." },
+        "when": { "$ref": "#/$defs/name", "description": "Drawn only when the thing has something on this face (words, a glyph or bound artwork)." },
+        "mark": { "enum": ["focus"], "description": "Hidden until a page marks the thing or link (a Reveal flow's marked edge)." },
+        "rect": { "type": "object", "additionalProperties": false, "properties": { "grow": { "$ref": "#/$defs/grow" }, "r": { "$ref": "#/$defs/dim" } } },
+        "circle": { "type": "object", "additionalProperties": false, "required": ["at", "r"], "properties": { "at": { "$ref": "#/$defs/place" }, "r": { "$ref": "#/$defs/dim" } } },
+        "ellipse": { "type": "object", "additionalProperties": false, "required": ["at", "r"], "properties": { "at": { "$ref": "#/$defs/place" }, "r": { "$ref": "#/$defs/at" } } },
+        "line": { "type": "object", "additionalProperties": false, "required": ["from", "to"], "properties": { "from": { "$ref": "#/$defs/place" }, "to": { "$ref": "#/$defs/place" } } },
+        "path": {
+          "type": "object", "additionalProperties": false, "required": ["d", "units", "box"],
+          "properties": { "d": { "type": "string", "minLength": 1, "maxLength": 4000, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE+-]+$" }, "units": { "type": "number", "exclusiveMinimum": 0 }, "box": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/dim" }, { "$ref": "#/$defs/dim" }, { "$ref": "#/$defs/dim" }, { "$ref": "#/$defs/dim" }], "minItems": 4, "maxItems": 4 } },
+          "description": "A shape drawn in a square of units, scaled into a box placed in the thing's."
+        },
+        "glyph": {
+          "type": "object", "additionalProperties": false, "required": ["at", "size", "color"],
+          "properties": { "at": { "$ref": "#/$defs/place", "description": "The glyph's top-left, its ink starting there." }, "face": { "$ref": "#/$defs/name" }, "name": { "type": "string", "x-ref": "glyphs" }, "size": { "$ref": "#/$defs/dim" }, "color": { "$ref": "#/$defs/paint" }, "stroke": { "$ref": "#/$defs/dim" }, "solid": { "$ref": "#/$defs/paint" } }
+        },
+        "text": {
+          "type": "object", "additionalProperties": false, "required": ["face", "at", "size", "weight", "color"],
+          "properties": {
+            "face": { "$ref": "#/$defs/name" }, "at": { "$ref": "#/$defs/place" }, "size": { "$ref": "#/$defs/dim" }, "weight": { "$ref": "#/$defs/dim" }, "color": { "$ref": "#/$defs/paint" },
+            "anchor": { "enum": ["start", "middle", "end"] }, "italic": { "type": "boolean" }, "tracking": { "$ref": "#/$defs/dim" }, "upper": { "type": "boolean" },
+            "separator": { "type": "string", "minLength": 1, "maxLength": 3, "description": "Set between the face's words, which are spaced out one after another." },
+            "gap": { "$ref": "#/$defs/dim", "description": "Space either side of a separator." }
+          }
+        },
+        "row": {
+          "type": "object", "additionalProperties": false, "required": ["align", "glyph", "gap", "words"],
+          "properties": {
+            "align": { "enum": ["center", "start"], "description": "The glyph and the words as one block, centred in the box or from its left at pad." },
+            "pad": { "$ref": "#/$defs/dim" },
+            "glyph": { "$ref": "#/$defs/glyph" },
+            "gap": { "$ref": "#/$defs/dim" },
+            "words": { "$ref": "#/$defs/words" },
+            "detail": { "$ref": "#/$defs/words", "description": "Words after the words, in their own size and color, when the thing has them." }
+          }
+        },
+        "image": { "type": "object", "additionalProperties": false, "required": ["face"], "properties": { "face": { "$ref": "#/$defs/name" }, "fit": { "enum": ["cover", "contain", "fill"] }, "grow": { "$ref": "#/$defs/grow" } } },
+        "grid": { "type": "object", "additionalProperties": false, "required": ["x0", "dx", "y0", "dy"], "properties": { "x0": { "$ref": "#/$defs/dim" }, "dx": { "$ref": "#/$defs/dim" }, "y0": { "$ref": "#/$defs/dim" }, "dy": { "$ref": "#/$defs/dim" } } },
+        "route": { "type": "object", "additionalProperties": false, "required": ["r", "back"], "properties": { "r": { "$ref": "#/$defs/dim", "description": "Its corners' radius." }, "back": { "$ref": "#/$defs/dim", "description": "How far short of the tip the line ends, so the head covers it." } } },
+        "head": { "type": "object", "additionalProperties": false, "required": ["length", "width", "notch"], "properties": { "length": { "$ref": "#/$defs/dim" }, "width": { "$ref": "#/$defs/dim" }, "notch": { "$ref": "#/$defs/dim" } } },
+        "fill": { "$ref": "#/$defs/paint" },
+        "stroke": { "$ref": "#/$defs/paint" },
+        "width": { "$ref": "#/$defs/dim" },
+        "dash": { "oneOf": [{ "$ref": "#/$defs/tokenPath" }, { "type": "array", "maxItems": 8, "items": { "type": "number", "minimum": 0 } }] },
+        "cap": { "enum": ["round", "butt", "square"] },
+        "join": { "enum": ["round", "miter", "bevel"] },
+        "opacity": { "$ref": "#/$defs/dim" },
+        "fillOpacity": { "$ref": "#/$defs/dim" },
+        "strokeOpacity": { "$ref": "#/$defs/dim" },
+        "filter": { "type": "string", "x-ref": "effects" }
+      },
+      "oneOf": [
+        { "required": ["rect"] }, { "required": ["circle"] }, { "required": ["ellipse"] }, { "required": ["line"] }, { "required": ["path"] },
+        { "required": ["glyph"] }, { "required": ["text"] }, { "required": ["row"] }, { "required": ["image"] }, { "required": ["grid"] },
+        { "required": ["route"] }, { "required": ["head"] }
+      ]
+    },
+    "rig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["joints", "actions"],
+      "properties": {
+        "joints": {
+          "type": "array", "minItems": 1, "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "type", "min", "max", "home"],
+            "properties": {
+              "id": { "$ref": "#/$defs/name" },
+              "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+              "type": { "enum": ["prismatic", "revolute", "scale", "light"], "description": "prismatic: it slides along its axis, in canvas units. revolute: it turns about its pivot, in degrees. scale: it grows about its pivot (1 is its size). light: its parts show this much (0 to 1)." },
+              "axis": { "enum": ["x", "y", "-x", "-y"] },
+              "at": { "$ref": "#/$defs/at", "description": "The pivot a revolute or scale joint turns or grows about, in the box." },
+              "min": { "type": "number" },
+              "max": { "type": "number" },
+              "home": { "type": "number" },
+              "parent": { "$ref": "#/$defs/name" }
+            }
+          }
+        },
+        "actions": {
+          "type": "object", "minProperties": 1, "maxProperties": 6,
+          "propertyNames": { "$ref": "#/$defs/name" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "seconds", "keys"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+              "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 60 },
+              "keys": {
+                "type": "array", "minItems": 2, "maxItems": 24,
+                "items": {
+                  "type": "object", "additionalProperties": false, "required": ["at", "joints"],
+                  "properties": { "at": { "type": "number", "minimum": 0, "maximum": 1 }, "joints": { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "type": "number" } } }
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "How it moves: every mark moves (data/layer.json flow.arrive names the action an arrival and a pick play), by the one rig grammar's actions."
+    }
+  }
+}

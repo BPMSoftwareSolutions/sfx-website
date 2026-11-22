@@ -1,0 +1,182 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "sre-laptop-desk": {
+      "label": "Laptop workbench",
+      "meaning": "A steel standing desk with a slim open laptop, a hinged display and two banks of moving keyboard keys.",
+      "labelHeight": 1.88,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.9, 0], "size": [2.22, 0.13, 1.2], "color": { "mix": ["metal", "slate", 0.38] } },
+        { "mesh": "box", "at": [-0.98, 0.44, 0], "size": [0.11, 0.88, 1.11], "color": "metal", "repeat": { "count": 2, "step": [1.96, 0, 0] } },
+        { "mesh": "box", "at": [0, 0.28, -0.51], "size": [1.96, 0.08, 0.1], "color": "slate" },
+        { "mesh": "box", "at": [0, 0.918, 0.601], "size": [2.1, 0.025, 0.012], "color": { "mix": ["tint", "slate", 0.38] }, "glow": 0.4 },
+        { "mesh": "box", "at": [0, 0.983, 0.024], "size": [1.72, 0.036, 0.99], "color": "slate" },
+        { "mesh": "box", "at": [0, 1.002, 0.024], "size": [1.69, 0.022, 0.945], "color": { "mix": ["slate", "ice", 0.23] } },
+        { "mesh": "box", "at": [0, 1.015, 0], "size": [1.46, 0.01, 0.49], "color": "dark" },
+        { "mesh": "box", "at": [0, 1.015, 0.355], "size": [0.43, 0.009, 0.175], "color": { "mix": ["dark", "slate", 0.38] } },
+        { "mesh": "box", "at": [0, 1.016, 0.205], "size": [0.52, 0.012, 0.038], "color": "metal" },
+        { "mesh": "box", "at": [0, 1.019, -0.454], "size": [1.57, 0.043, 0.065], "color": "dark" },
+        { "mesh": "box", "at": [0.73, 0.988, 0.523], "size": [0.046, 0.012, 0.012], "color": "tint", "glow": 0.74 }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "lid", "label": "Laptop display hinge", "type": "revolute", "axis": "x",
+            "at": [0, 1.019, -0.454], "min": -13, "max": 11, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [0, 1.463, -0.565], "size": [1.72, 0.94, 0.048], "rotate": [-0.245, 0, 0], "color": "slate" },
+              { "mesh": "box", "at": [0, 1.468, -0.536], "size": [1.66, 0.9, 0.019], "rotate": [-0.245, 0, 0], "color": "dark" },
+              { "mesh": "sphere", "at": [0, 1.883, -0.629], "size": [0.012, 0.012, 0.01], "color": "tint", "glow": 0.65 }
+            ]
+          },
+          {
+            "id": "left-keys", "label": "Left keyboard input", "type": "prismatic", "axis": "y",
+            "at": [-0.39, 1.026, 0], "min": -0.012, "max": 0.001, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [-0.713, 1.025, -0.185], "size": [0.012, 0.01, 0.042], "color": "tint", "glow": 0.5, "repeat": { "count": 5, "step": [0, 0, 0.079] } },
+              { "mesh": "box", "at": [-0.387, 1.025, -0.185], "size": [0.61, 0.013, 0.045], "color": "slate", "repeat": { "count": 5, "step": [0, 0, 0.079] } }
+            ]
+          },
+          {
+            "id": "right-keys", "label": "Right keyboard input", "type": "prismatic", "axis": "y",
+            "at": [0.39, 1.026, 0], "min": -0.012, "max": 0.001, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [0.713, 1.025, -0.185], "size": [0.012, 0.01, 0.042], "color": "tint", "glow": 0.5, "repeat": { "count": 5, "step": [0, 0, 0.079] } },
+              { "mesh": "box", "at": [0.387, 1.025, -0.185], "size": [0.61, 0.013, 0.045], "color": "slate", "repeat": { "count": 5, "step": [0, 0, 0.079] } }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Set the laptop display angle", "seconds": 1.55,
+            "keys": [
+              { "at": 0, "joints": { "lid": 0, "left-keys": 0, "right-keys": 0 } },
+              { "at": 0.42, "joints": { "lid": -9, "left-keys": 0, "right-keys": 0 } },
+              { "at": 1, "joints": { "lid": 0, "left-keys": 0, "right-keys": 0 } }
+            ]
+          },
+          "type": {
+            "label": "Register alternating key presses", "seconds": 1.28,
+            "keys": [
+              { "at": 0, "joints": { "lid": 0, "left-keys": 0, "right-keys": 0 } },
+              { "at": 0.16, "joints": { "lid": 0, "left-keys": -0.012, "right-keys": 0 } },
+              { "at": 0.32, "joints": { "lid": 0, "left-keys": 0, "right-keys": -0.012 } },
+              { "at": 0.48, "joints": { "lid": 0, "left-keys": -0.012, "right-keys": 0 } },
+              { "at": 0.64, "joints": { "lid": 0, "left-keys": 0, "right-keys": -0.012 } },
+              { "at": 0.8, "joints": { "lid": 0, "left-keys": -0.012, "right-keys": 0 } },
+              { "at": 1, "joints": { "lid": 0, "left-keys": 0, "right-keys": 0 } }
+            ]
+          },
+          "hold": {
+            "label": "Hold the keys at rest", "seconds": 0.4,
+            "keys": [
+              { "at": 0, "joints": { "lid": 0, "left-keys": 0, "right-keys": 0 } },
+              { "at": 1, "joints": { "lid": 0, "left-keys": 0, "right-keys": 0 } }
+            ]
+          }
+        }
+      },
+      "faces": [
+        { "id": "screen", "at": [0, 1.459, -0.52], "size": [1.58, 0.804], "rotate": [-0.245, 0, 0], "joint": "lid" }
+      ]
+    },
+    "reliability-engineer": {
+      "label": "Site reliability engineer",
+      "meaning": "An engineer at a standing desk, with arms and hands posed for typing and pointing at a display.",
+      "labelHeight": 1.92,
+      "parts": [
+        { "mesh": "box", "at": [-0.11, 0.42, 0], "size": [0.16, 0.73, 0.19], "color": "metal", "repeat": { "count": 2, "step": [0.22, 0, 0] } },
+        { "mesh": "box", "at": [-0.11, 0.075, 0.058], "size": [0.17, 0.11, 0.26], "color": "dark", "repeat": { "count": 2, "step": [0.22, 0, 0] } },
+        { "mesh": "box", "at": [0, 0.994, 0], "size": [0.45, 0.53, 0.27], "color": { "mix": ["metal", "tint", 0.54] } },
+        { "mesh": "box", "at": [0, 1.019, 0.137], "size": [0.018, 0.47, 0.015], "color": "dark" },
+        { "mesh": "box", "at": [0.14, 1.14, 0.143], "size": [0.095, 0.065, 0.015], "color": "ice" },
+        { "mesh": "cylinder", "at": [0, 1.299, 0], "size": [0.081, 0.1, 0.081], "color": { "mix": ["gold", "slate", 0.27] } },
+        { "mesh": "box", "at": [0, 1.15, -0.139], "size": [0.34, 0.035, 0.022], "color": { "mix": ["tint", "ice", 0.38] } }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "head", "label": "Head", "type": "revolute", "axis": "-x",
+            "at": [0, 1.31, 0], "min": -19, "max": 25, "home": 0,
+            "parts": [
+              { "mesh": "sphere", "at": [0, 1.475, 0], "size": [0.151, 0.177, 0.148], "color": { "mix": ["gold", "slate", 0.27] } },
+              { "mesh": "sphere", "at": [0, 1.55, -0.025], "size": [0.154, 0.12, 0.149], "color": "dark" },
+              { "mesh": "box", "at": [-0.057, 1.501, 0.132], "size": [0.078, 0.054, 0.027], "color": { "mix": ["slate", "ice", 0.25] }, "repeat": { "count": 2, "step": [0.114, 0, 0] } },
+              { "mesh": "box", "at": [0, 1.501, 0.149], "size": [0.045, 0.013, 0.018], "color": "metal" },
+              { "mesh": "box", "at": [0, 1.402, 0.133], "size": [0.072, 0.02, 0.02], "color": "dark" }
+            ]
+          },
+          {
+            "id": "mouth", "label": "Mouth", "parent": "head", "type": "prismatic", "axis": "-y",
+            "at": [0, 1.401, 0.144], "min": 0, "max": 0.04, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [0, 1.401, 0.144], "size": [0.071, 0.018, 0.023], "color": { "mix": ["gold", "slate", 0.27] } }
+            ]
+          },
+          {
+            "id": "left", "label": "Left arm", "type": "revolute", "axis": "-x",
+            "at": [-0.25, 1.205, 0.021], "min": -12, "max": 48, "home": 0,
+            "parts": [
+              { "mesh": "sphere", "at": [-0.25, 1.205, 0.021], "size": [0.077, 0.077, 0.077], "color": { "mix": ["metal", "tint", 0.51] } },
+              { "mesh": "box", "at": [-0.25, 1.114, 0.085], "size": [0.114, 0.247, 0.121], "rotate": [-0.61, 0, 0], "color": { "mix": ["metal", "tint", 0.51] } },
+              { "mesh": "box", "at": [-0.251, 1.028, 0.289], "size": [0.102, 0.106, 0.29], "color": { "mix": ["metal", "tint", 0.51] } },
+              { "mesh": "sphere", "at": [-0.25, 1.031, 0.468], "size": [0.057, 0.042, 0.064], "color": { "mix": ["gold", "slate", 0.27] } }
+            ]
+          },
+          {
+            "id": "right", "label": "Right arm", "type": "revolute", "axis": "-x",
+            "at": [0.25, 1.205, 0.021], "min": -12, "max": 48, "home": 0,
+            "parts": [
+              { "mesh": "sphere", "at": [0.25, 1.205, 0.021], "size": [0.077, 0.077, 0.077], "color": { "mix": ["metal", "tint", 0.51] } },
+              { "mesh": "box", "at": [0.25, 1.114, 0.085], "size": [0.114, 0.247, 0.121], "rotate": [-0.61, 0, 0], "color": { "mix": ["metal", "tint", 0.51] } },
+              { "mesh": "box", "at": [0.251, 1.028, 0.289], "size": [0.102, 0.106, 0.29], "color": { "mix": ["metal", "tint", 0.51] } },
+              { "mesh": "sphere", "at": [0.25, 1.031, 0.468], "size": [0.057, 0.042, 0.064], "color": { "mix": ["gold", "slate", 0.27] } }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Type and read the laptop", "seconds": 1.28,
+            "keys": [
+              { "at": 0, "joints": { "head": -12, "left": 5, "right": 5 } },
+              { "at": 0.16, "joints": { "head": -10, "left": -2, "right": 6 } },
+              { "at": 0.32, "joints": { "head": -11, "left": 7, "right": -2 } },
+              { "at": 0.48, "joints": { "head": -13, "left": -2, "right": 6 } },
+              { "at": 0.64, "joints": { "head": -12, "left": 6, "right": -2 } },
+              { "at": 0.8, "joints": { "head": -10, "left": -2, "right": 6 } },
+              { "at": 1, "joints": { "head": -12, "left": 5, "right": 5 } }
+            ]
+          },
+          "point": {
+            "label": "Point at the evidence on screen", "seconds": 3.5,
+            "keys": [
+              { "at": 0, "joints": { "head": 0, "left": 0, "right": 0 } },
+              { "at": 0.2, "joints": { "head": 5, "left": 6, "right": 35 } },
+              { "at": 0.8, "joints": { "head": 6, "left": 6, "right": 35 } },
+              { "at": 1, "joints": { "head": 0, "left": 0, "right": 0 } }
+            ]
+          },
+          "read": {
+            "label": "Read the active telemetry", "seconds": 1.1,
+            "keys": [
+              { "at": 0, "joints": { "head": -12, "left": 5, "right": 5 } },
+              { "at": 1, "joints": { "head": 3, "left": 0, "right": 0 } }
+            ]
+          },
+          "talk": {
+            "label": "Talk", "seconds": 1.6,
+            "keys": [
+              { "at": 0, "joints": { "head": 0, "mouth": 0 } },
+              { "at": 0.13, "joints": { "head": 2, "mouth": 0.027 } },
+              { "at": 0.29, "joints": { "head": 3, "mouth": 0.008 } },
+              { "at": 0.44, "joints": { "head": 1, "mouth": 0.024 } },
+              { "at": 0.62, "joints": { "head": 0, "mouth": 0 } },
+              { "at": 0.79, "joints": { "head": -2, "mouth": 0.02 } },
+              { "at": 1, "joints": { "head": 0, "mouth": 0 } }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

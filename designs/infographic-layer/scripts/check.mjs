@@ -1,0 +1,130 @@
+// @ts-check
+/**
+ * Everything the infographic layer holds, checked in seconds, with no browser and no estate; it prints what it finds, one line each, and exits 1 when
+ * anything is found:
+ *
+ *   - every infographic: its contract, every name it uses, every token it draws with in its look, its types' rig rules, its time on every trace, and
+ *     the geometry its structure is held to (scripts/layer.mjs problems: the checks an agent loop would hold a model's infographic to);
+ *   - its Spatial view: the same infographic stood up as a scene (scripts/spatial.mjs) holds the scene layer's own checks;
+ *   - every type and look on its own, used or not: its contract, its faces and its rig;
+ *   - nothing exists for an infographic but its data: no page, page data or other generated file sits in the design;
+ *   - the artwork: every asset of the layer's catalog retained by a digest that holds, made from a recipe there is, and nothing else in data/artwork;
+ *   - the pages hold no inline style and no inline script (the app's CSP is style-src and script-src 'self');
+ *   - the runtime (scripts/play.js) uses exactly the hooks data/hooks.json declares, read from its own text the way the app reads its scripts'
+ *     (test/helpers/markup.js scriptHooks), and every selector it declares is found in the pages the layer builds;
+ *   - every class the stylesheet styles is drawn by a page or toggled by the runtime, and every class a page draws is styled.
+ *
+ *   node designs/infographic-layer/scripts/check.mjs
+ */
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { DESIGN, ROOT, loadLayer, problems, rigProblems, expand, timeOf } from './layer.mjs';
+import { pageOf, refusedOf, reviewOf, stillOf } from './pages.mjs';
+import { sceneOf } from './spatial.mjs';
+
+const { scriptHooks, selectorParts, renderedHookTargets, renderedClasses } = await import(pathToFileURL(path.join(ROOT, 'test/helpers/markup.js')).href);
+const scenes = await import(pathToFileURL(path.join(ROOT, 'designs/scene-layer/scripts/layer.mjs')).href);
+const started = Date.now();
+const L = loadLayer();
+const read = (/** @type {string} */ p) => fs.readFileSync(p, 'utf8');
+let found = 0;
+const report = (/** @type {string} */ what, /** @type {string[]} */ list, /** @type {string} */ held) => { found += list.length; console.log(list.length ? `${what}: ${list.length} found\n  ${list.join('\n  ')}` : `${what}: holds (${held})`); };
+
+report('layer', L.found, `${Object.keys(L.types).length} types, ${Object.keys(L.looks).length} looks, ${Object.keys(L.effects).length} effects, ${Object.keys(L.artwork).length} artwork assets, ${Object.keys(L.recipes).length} recipes`);
+
+// Every type on its own: its faces, its kind's parts and, for a mark, its rig with the actions an arrival, a pick and a light play.
+const wanted = [...new Set([L.layer.flow.arrive, L.layer.flow.pick, L.layer.flow.lights.action])];
+report('types', Object.values(L.types).flatMap((/** @type {any} */ t) => (t.kind === 'mark' ? rigProblems(t, wanted) : [])), `every mark moves: ${wanted.join(', ')} declared`);
+
+// The infographics, their Spatial views, and the pages the layer builds from those that hold.
+/** @type {string[]} */
+const pages = [];
+const S = scenes.loadLayer();
+for (const id of Object.keys(L.infographics)) {
+  const p = problems(L, id);
+  if (p.length) { report(id, p, ''); continue; }
+  const X = expand(L, id), time = timeOf(L, X), scene = sceneOf(L, X, time);
+  S.scenes[scene.id] = scene;
+  const spatial = scenes.problems(S, scene.id).map((/** @type {string} */ f) => `Spatial: ${f}`);
+  report(id, spatial, `${X.things.length} things, ${X.links.length} links, ${X.flows.length} traces over ${time.scene.time.seconds.toFixed(1)} s, ${time.scene.tracks.length} tracks, ${p.checked} references and moments; Spatial: ${scene.things.length} things as a scene, the scene layer's checks hold`);
+  pages.push(pageOf(L, id), stillOf(L, id));
+}
+const others = [reviewOf(L), refusedOf(L, Object.keys(L.infographics)[0], ['a finding'])];
+
+// Nothing exists for an infographic but its data: the design holds its contracts, data, tools, runtime and stylesheet, and no page or page data.
+const kept = new Set(['README.md', '.gitignore', 'contracts', 'data', 'scripts', 'styles']);
+const fileFindings = [];
+for (const name of fs.readdirSync(DESIGN)) if (!kept.has(name)) fileFindings.push(`${name}: the design keeps no page or page data; every page is built when it is asked for`);
+for (const name of fs.readdirSync(path.join(DESIGN, 'scripts'))) if (!/\.(mjs|js)$/.test(name)) fileFindings.push(`scripts/${name}: not a tool or the runtime`);
+for (const name of fs.readdirSync(path.join(DESIGN, 'styles'))) if (!name.endsWith('.css')) fileFindings.push(`styles/${name}: not a stylesheet`);
+const dataKept = new Set(['infographics', 'types', 'looks', 'recipes', 'artwork', 'layer.json', 'effects.json', 'hooks.json', 'artwork.json']);
+for (const name of fs.readdirSync(path.join(DESIGN, 'data'))) if (!dataKept.has(name)) fileFindings.push(`data/${name}: no contract holds it`);
+for (const dir of ['infographics', 'types', 'looks', 'recipes']) for (const name of fs.readdirSync(path.join(DESIGN, 'data', dir))) if (!name.endsWith('.json')) fileFindings.push(`data/${dir}/${name}: not a JSON document under its contract`);
+report('files', fileFindings, 'nothing for an infographic but its data');
+
+// The layer's artwork: each asset retained once by a digest that holds, its recipe there; no other file in data/artwork; every recipe made.
+const own = Object.entries(L.artwork).filter(([, a]) => a.catalog === 'designs/infographic-layer/data/artwork.json');
+const artFindings = [];
+for (const [id, a] of own) {
+  const file = path.join(a.dir, `${a.sha256}.png`);
+  const bytes = fs.existsSync(file) ? fs.readFileSync(file) : null;
+  if (!bytes) artFindings.push(`${id}: no retained PNG ${a.sha256}`);
+  else if (bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' || createHash('sha256').update(bytes).digest('hex') !== a.sha256) artFindings.push(`${id}: its PNG is not what its digest says`);
+  if (a.recipe && !L.recipes[a.recipe]) artFindings.push(`${id}: its recipe data/recipes/${a.recipe}.json is not there`);
+}
+const digests = new Set(own.map(([, a]) => a.sha256));
+for (const name of fs.readdirSync(path.join(DESIGN, 'data/artwork'))) if (!name.endsWith('.png') || !digests.has(name.slice(0, -4))) artFindings.push(`data/artwork/${name}: outside the layer's artwork catalog`);
+for (const id of Object.keys(L.recipes)) if (!own.some(([, a]) => a.recipe === id)) artFindings.push(`data/recipes/${id}.json: not made yet (node designs/infographic-layer/scripts/art.mjs ${id})`);
+report('artwork', artFindings, `${own.length} PNGs made from recipes and held by digest`);
+
+// The pages: no inline style and no inline script, as the app's CSP allows none.
+const cspFindings = [];
+for (const text of [...pages, ...others]) {
+  if (/\sstyle="/.test(text)) cspFindings.push('a page carries a style attribute');
+  if (/<style[\s>]/.test(text)) cspFindings.push('a page carries a style element');
+  for (const m of text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) if (m[2].trim() && !/type="application\/json"/.test(m[1])) cspFindings.push('a page carries an inline script');
+  if (/\son[a-z]+="/.test(text)) cspFindings.push('a page carries an inline event handler');
+}
+report('pages', [...new Set(cspFindings)], `${pages.length + others.length} pages and drawings, no inline style or script`);
+
+// The runtime's hooks: exactly what it declares, every selector found in the pages, every toggled class styled.
+const hooks = L.hooks;
+const hookFindings = [];
+const used = scriptHooks(read(path.join(ROOT, hooks.script)));
+const declared = {
+  selectors: new Set(hooks.selectors.map((/** @type {any} */ s) => s.selector)),
+  toggled: new Set(hooks.toggledClasses.map((/** @type {any} */ t) => t.class)),
+  containsChecks: new Set(hooks.checkedClasses.map((/** @type {any} */ t) => t.class)),
+  readAttrs: new Set(hooks.readAttributes.map((/** @type {any} */ a) => a.attribute)),
+  setAttrs: new Set(hooks.setAttributes.map((/** @type {any} */ a) => a.attribute)),
+  setVars: new Set(hooks.customProperties.map((/** @type {any} */ p) => p.name)),
+};
+for (const key of /** @type {(keyof typeof declared)[]} */ (Object.keys(declared))) {
+  for (const v of used[key]) if (!declared[key].has(v)) hookFindings.push(`${hooks.script} uses ${key} ${v}, which data/hooks.json does not declare`);
+  for (const v of declared[key]) if (!used[key].has(v)) hookFindings.push(`data/hooks.json declares ${key} ${v}, which ${hooks.script} does not use`);
+}
+const targets = pages.map((text) => renderedHookTargets(text));
+const markup = { classes: new Set(targets.flatMap((m) => [...m.classes])), ids: new Set(targets.flatMap((m) => [...m.ids])), attrs: new Set(targets.flatMap((m) => [...m.attrs])), tags: new Set(targets.flatMap((m) => [...m.tags])) };
+for (const selector of declared.selectors) {
+  const p = selectorParts(selector);
+  const ok = p.classes.every((/** @type {string} */ c) => markup.classes.has(c) || declared.toggled.has(c)) && p.ids.every((/** @type {string} */ i) => markup.ids.has(i))
+    && p.attrs.every((/** @type {string} */ a) => markup.attrs.has(a) || declared.setAttrs.has(a)) && p.tags.every((/** @type {string} */ t) => markup.tags.has(t));
+  if (!ok) hookFindings.push(`${selector}: no page the layer builds has it`);
+}
+report('hooks', hookFindings, `${hooks.selectors.length} selectors, ${hooks.setAttributes.length} attributes set, ${hooks.customProperties.length} custom property, each used and found`);
+
+// The stylesheet: every class it styles is drawn or toggled, and every class drawn is styled by it or the app's own stylesheets.
+const cssClasses = (/** @type {string} */ css) => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '').matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]));
+const ownCss = cssClasses(read(path.join(DESIGN, 'styles/infographic.css')));
+const app = new Set(['public/css/site.css', 'public/css/workbench.css'].flatMap((f) => [...cssClasses(read(path.join(ROOT, f)))]));
+const drawn = new Set([...pages, ...others].flatMap((text) => [...renderedClasses(text)]));
+const toggled = new Set(hooks.toggledClasses.map((/** @type {any} */ t) => t.class));
+const styleFindings = [];
+for (const c of ownCss) if (!drawn.has(c) && !toggled.has(c)) styleFindings.push(`styles/infographic.css styles .${c}, which no page draws and the runtime does not toggle`);
+for (const c of drawn) if (!ownCss.has(c) && !app.has(c)) styleFindings.push(`a page draws class ${c}, which no stylesheet styles`);
+report('stylesheet', styleFindings, `${ownCss.size} classes, each drawn or toggled; every class drawn is styled`);
+
+console.log(`${found ? `${found} found` : 'everything holds'} in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+process.exit(found ? 1 : 0);

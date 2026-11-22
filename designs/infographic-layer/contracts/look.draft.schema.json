@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A look (designs/infographic-layer, draft)",
+  "description": "Every color, size, face and paint an infographic is drawn with. Its tokens are layered, later over earlier: the look it is drawn over (over), then each entry in order, a file read where it lives (from: the Learning Studio's measured theme) or tokens set here. Types name tokens and paints; a look gives them values, so the same infographic can be drawn in another look with no change to it or to any type. Its paints are gradients and patterns whose stops are its own tokens.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "label", "about", "tokens", "font", "metrics"],
+  "properties": {
+    "$schema": { "const": "../../contracts/look.draft.schema.json" },
+    "id": { "$ref": "#/$defs/name" },
+    "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "about": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "over": { "type": "string", "x-ref": "looks", "description": "The look whose tokens and paints this one starts from." },
+    "tokens": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object", "additionalProperties": false, "required": ["from"],
+            "properties": { "from": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+\\.json$", "description": "A JSON file in the repository, read where it lives (its $schema left out)." } }
+          },
+          {
+            "type": "object", "additionalProperties": false, "required": ["set"],
+            "properties": { "set": { "type": "object", "description": "Tokens set over what is before: objects merge member by member; anything else replaces." } }
+          }
+        ]
+      }
+    },
+    "font": { "$ref": "#/$defs/tokenPath", "description": "The token that names the face's family stack." },
+    "metrics": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+\\.json$", "description": "The face's recorded advance widths (as src/policy/learning-diagram-metrics.json records Inter's), so Node lays text out where a browser draws it." },
+    "dim": { "type": "number", "minimum": 0, "maximum": 1, "description": "How much a part off the picked trace shows." },
+    "paints": {
+      "type": "object",
+      "maxProperties": 64,
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/paint" }
+    }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$" },
+    "tokenPath": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*(\\.([A-Za-z0-9_-]+|\\{[a-z][a-z0-9-]*\\}))*$" },
+    "color": { "type": "string", "pattern": "^\\$[A-Za-z][A-Za-z0-9_.{}-]*$", "description": "A token of this look that holds a color." },
+    "stops": {
+      "oneOf": [
+        { "$ref": "#/$defs/color", "description": "A token holding a list of colors, spread evenly." },
+        {
+          "type": "array", "minItems": 2, "maxItems": 12,
+          "items": { "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "$ref": "#/$defs/color" }, { "type": "number", "minimum": 0, "maximum": 1 }], "minItems": 2, "maxItems": 3, "description": "An offset, a color token and its opacity." }
+        }
+      ]
+    },
+    "paint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "linear": {
+          "type": "object", "additionalProperties": false,
+          "properties": { "from": { "$ref": "#/$defs/pair" }, "to": { "$ref": "#/$defs/pair" } },
+          "description": "Along the part's own box, from (default 0 0) to (default 0 1)."
+        },
+        "radial": {
+          "type": "object", "additionalProperties": false,
+          "properties": { "at": { "$ref": "#/$defs/pair" }, "r": { "type": "number", "exclusiveMinimum": 0, "maximum": 4 }, "transform": { "type": "string", "pattern": "^[a-z() .0-9-]{1,120}$" } }
+        },
+        "pattern": {
+          "type": "object", "additionalProperties": false, "required": ["asset", "tile"],
+          "properties": { "asset": { "type": "string", "x-ref": "artwork" }, "tile": { "type": "array", "prefixItems": [{ "type": "number", "exclusiveMinimum": 0 }, { "type": "number", "exclusiveMinimum": 0 }], "minItems": 2, "maxItems": 2 } }
+        },
+        "stops": { "$ref": "#/$defs/stops" }
+      },
+      "oneOf": [
+        { "required": ["linear", "stops"] },
+        { "required": ["radial", "stops"] },
+        { "required": ["pattern"] }
+      ]
+    },
+    "pair": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "minItems": 2, "maxItems": 2 }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "../../contracts/look.draft.schema.json",
+  "id": "studio",
+  "label": "Studio",
+  "about": "The Learning Studio's measured theme, read where it lives (src/policy/learning-diagram-theme.json), so a Reveal flow draws here as it does in the studio today.",
+  "tokens": [
+    { "from": "src/policy/learning-diagram-theme.json" }
+  ],
+  "font": "font.family",
+  "metrics": "src/policy/learning-diagram-metrics.json",
+  "dim": 0.3,
+  "paints": {
+    "canvas": { "linear": {}, "stops": "$canvas.background" },
+    "plate-1": { "linear": { "to": [1, 1] }, "stops": "$header.plates.0.face" },
+    "plate-2": { "linear": { "to": [1, 1] }, "stops": "$header.plates.1.face" },
+    "plate-3": { "linear": { "to": [1, 1] }, "stops": "$header.plates.2.face" },
+    "group-label-fill": { "linear": {}, "stops": "$groupLabel.fill" },
+    "group-label-stroke": { "linear": {}, "stops": "$groupLabel.stroke" },
+    "edge-label-fill": { "linear": {}, "stops": "$edgeLabel.fill" },
+    "edge-label-stroke": { "linear": {}, "stops": "$edgeLabel.stroke" },
+    "bolt": { "linear": {}, "stops": "$edgeLabel.icon" },
+    "note-fill": { "linear": {}, "stops": "$note.fill" },
+    "note-stroke": { "linear": {}, "stops": "$note.stroke" },
+    "card-fill": { "linear": {}, "stops": "$node.tones.{tone}.fill" },
+    "card-stroke": { "linear": {}, "stops": [[0, "$node.tones.{tone}.stroke.0"], [0.14, "$node.tones.{tone}.stroke.1"], [0.55, "$node.tones.{tone}.stroke.2"], [1, "$node.tones.{tone}.stroke.3"]] },
+    "card-inner": { "radial": { "at": [0.1, 0], "r": 0.95, "transform": "translate(.1 0) scale(.75 1) translate(-.1 0)" }, "stops": [[0, "$node.tones.{tone}.inner", 0.55], [0.45, "$node.tones.{tone}.inner", 0.12], [1, "$node.tones.{tone}.inner", 0]] },
+    "dot-halo": { "radial": {}, "stops": [[0, "$motion.dot.color", 0.9], [0.35, "$motion.dot.color", 0.35], [1, "$motion.dot.color", 0]] }
+  }
+}

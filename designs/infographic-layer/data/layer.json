@@ -1,0 +1,292 @@
+{
+  "$schema": "../contracts/layer.draft.schema.json",
+  "types": "designs/infographic-layer/data/types",
+  "looks": "designs/infographic-layer/data/looks",
+  "artwork": [
+    "designs/infographic-layer/data/artwork.json",
+    "designs/scene-layer/data/artwork.json"
+  ],
+  "diagrams": "src/content/workbench-learning-diagrams",
+  "glyphs": {
+    "catalog": "icons.glyphs",
+    "stroke": "icons.stroke",
+    "cut": "icons.cut"
+  },
+  "layers": [
+    "canvas",
+    "header",
+    "outlines",
+    "links",
+    "things",
+    "pills",
+    "notes",
+    "labels",
+    "overlay",
+    "dots"
+  ],
+  "structure": {
+    "canvas": "canvas",
+    "header": "title-block",
+    "group": "frame",
+    "node": "card",
+    "note": "note",
+    "label": "pill",
+    "edge": "arrow",
+    "dot": "dot",
+    "tones": {
+      "md": "blue",
+      "lg": "cyan"
+    }
+  },
+  "channels": {
+    "show": {
+      "about": "How much of it shows, from hidden (0) to whole (1).",
+      "home": 1,
+      "away": 0,
+      "min": 0,
+      "max": 1
+    },
+    "draw": {
+      "about": "How much of a link is drawn from where it leaves, from none (0) to all of it (1).",
+      "home": 1,
+      "away": 0,
+      "min": 0,
+      "max": 1
+    },
+    "rise": {
+      "about": "How far below its place it stands, in canvas units.",
+      "home": 0,
+      "away": 22,
+      "min": 0,
+      "max": 400
+    }
+  },
+  "flow": {
+    "arrive": "run",
+    "pick": "run",
+    "choice": "trace",
+    "timing": {
+      "lead": "motion.timing.lead",
+      "minStep": "motion.timing.minStep",
+      "speed": "motion.speed",
+      "dwell": "motion.dwell",
+      "rest": "motion.rest",
+      "after": "motion.timing.show.after"
+    },
+    "lights": {
+      "action": "run",
+      "sources": "motion.timing.pulse.lead",
+      "notes": "motion.timing.pulse.noteDelay",
+      "labels": "motion.timing.pulse.labelBefore"
+    }
+  },
+  "opening": {
+    "steps": [
+      {
+        "of": "header",
+        "channel": "show",
+        "seconds": 0.5
+      },
+      {
+        "of": "frames",
+        "channel": "show",
+        "seconds": 0.45,
+        "stagger": 0.08,
+        "after": 0.15
+      },
+      {
+        "of": "things",
+        "channel": "show",
+        "seconds": 0.5,
+        "stagger": 0.06,
+        "after": 0.2
+      },
+      {
+        "of": "things",
+        "channel": "rise",
+        "seconds": 0.5,
+        "stagger": 0.06,
+        "after": 0
+      },
+      {
+        "of": "links",
+        "channel": "draw",
+        "seconds": 0.55,
+        "stagger": 0.05,
+        "after": 0.3
+      },
+      {
+        "of": "labels",
+        "channel": "show",
+        "seconds": 0.35,
+        "stagger": 0.05,
+        "after": 0.3
+      }
+    ]
+  },
+  "direction": {
+    "rules": [],
+    "glide": 0.8,
+    "hold": 0.6
+  },
+  "pacing": {
+    "lines": {
+      "min": 1.2,
+      "max": 12
+    }
+  },
+  "camera": {
+    "pad": 56,
+    "most": 5,
+    "glide": 0.8,
+    "ease": [
+      0.2,
+      0.7,
+      0.2,
+      1
+    ],
+    "wheel": 0.0015,
+    "step": 1.25
+  },
+  "controls": {
+    "camera": [
+      {
+        "id": "zoom-out",
+        "glyph": "zoom-out",
+        "label": "Zoom out"
+      },
+      {
+        "id": "zoom-in",
+        "glyph": "zoom-in",
+        "label": "Zoom in"
+      },
+      {
+        "id": "fit",
+        "glyph": "fit",
+        "label": "Fit"
+      },
+      {
+        "id": "expand",
+        "glyph": "expand",
+        "label": "Expand",
+        "toggle": true
+      }
+    ],
+    "time": [
+      {
+        "id": "previous",
+        "glyph": "step-back",
+        "label": "Previous step"
+      },
+      {
+        "id": "play",
+        "glyph": "play",
+        "label": "Play",
+        "pressedGlyph": "pause",
+        "pressedLabel": "Pause",
+        "toggle": true
+      },
+      {
+        "id": "next",
+        "glyph": "step-fwd",
+        "label": "Next step"
+      },
+      {
+        "id": "speed",
+        "glyph": "gauge",
+        "label": "Speed",
+        "shows": "speed"
+      },
+      {
+        "id": "follow",
+        "glyph": "target",
+        "label": "Follow the flow",
+        "toggle": true,
+        "needs": "direction"
+      },
+      {
+        "id": "captions",
+        "glyph": "statement",
+        "label": "Captions",
+        "toggle": true
+      },
+      {
+        "id": "restart",
+        "glyph": "restart",
+        "label": "Restart"
+      }
+    ]
+  },
+  "time": {
+    "speeds": [
+      1,
+      1.5,
+      2,
+      0.5
+    ],
+    "frameCap": 0.1,
+    "backWithin": 0.5
+  },
+  "words": [
+    {
+      "from": "src/content/workbench-learning.json",
+      "at": "/diagram"
+    },
+    {
+      "set": {
+        "design": "Design · never ships",
+        "title": "The infographic layer",
+        "about": "One infographic contract, drawn by one 2D renderer and played by the scene layer's clock, so building an infographic writes data only. Every color, size and paint is its look's; every motion is its types' rig; artwork is PhotoCraft's, kept by digest.",
+        "infographics": "Infographics",
+        "back": "All infographics",
+        "refused": "This infographic breaks its contract, so it is not drawn. What was found:",
+        "views": "Presentation",
+        "stepSaid": "{step} ({about})",
+        "stepAbout": "{label} · {means}",
+        "stepJoin": "; ",
+        "noStep": "Pick a trace to follow it.",
+        "speed": "{speed}×",
+        "trace": "Trace",
+        "camera": "Camera",
+        "time": "Time",
+        "stillHint": "Stopped. Play, step or pick a trace to move it.",
+        "hint": "Drag to move. Scroll to zoom. Pick a card to play it.",
+        "opening": "Opening",
+        "plain": "Plain",
+        "spatialRefused": "The Spatial view of this infographic breaks the scene layer's checks, so it is not drawn. What was found:",
+        "spatialBack": "Back to Flat",
+        "today": "Today: the studio’s renderer (src/lib/learning-diagram.js)",
+        "layer": "This layer: the same diagram, read where it lives, drawn from data",
+        "parity": "The same diagrams, today and here",
+        "parityAbout": "Each Reveal flow below is drawn twice from the same diagram file: by the studio’s renderer, whose card, pill and arrow drawing is code, and by this layer, where the same drawing is the types’ data in the studio’s measured look. Neither picture is a screenshot: both are drawn now, as the page asks for them.",
+        "typesHeading": "Types: what a kind of thing looks like and how it moves",
+        "looksHeading": "Looks: every color, size and paint",
+        "effectsHeading": "Effects: filters as data",
+        "artworkHeading": "Artwork: PhotoCraft exports, kept by digest",
+        "proves": [
+          "An infographic is its JSON and nothing else: its page is built when asked for, after every check, and no page or page data is ever written for one.",
+          "A Learning Studio Reveal flow is read where it lives and laid out by the studio’s own layout: an infographic names it in one line and adds only what it changes.",
+          "What the studio’s renderer draws in code (the card, the pills, the arrow, the dot and their light) is data here: types in one 2D grammar, painted only by a look, filtered only by declared effects.",
+          "Its time is the scene layer’s clock: a trace is a choice, a step is a flow of dots in step (a fork splits it, a join brings it back as one), the camera follows by the same direction rules.",
+          "Every mark moves by the one rig grammar: an arrival, a pick and a light play declared actions.",
+          "Artwork is PhotoCraft’s, made from recipes kept as data and retained by digest; the same recipe makes the same bytes.",
+          "One infographic, both views: Flat is drawn here; Spatial is the same infographic stood up as a scene and played by the scene layer, unchanged."
+        ]
+      }
+    }
+  ],
+  "spatial": {
+    "unit": 115,
+    "objects": "src/content/workbench-learning-scenes",
+    "floor": "studio-floor",
+    "frame": "area",
+    "note": "sign",
+    "noteFace": "name",
+    "fallback": "component",
+    "view": "tilted"
+  },
+  "photocraft": {
+    "version": "0.23.1",
+    "commit": "45066c482"
+  }
+}

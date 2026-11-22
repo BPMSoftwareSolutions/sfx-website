@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Retained infographic artwork (designs/infographic-layer, draft)",
+  "description": "The layer's own catalog of PNG exports, beside the scene layer's (read where it lives, data/layer.json artwork): each retained once under its SHA-256 digest at data/artwork/<sha256>.png, with the recipe it is made from (data/recipes/<id>.json), so scripts/art.mjs makes it again from data and the digest proves it is the same.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "assets"],
+  "properties": {
+    "$schema": { "const": "../contracts/artwork.draft.schema.json" },
+    "assets": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]{0,47}$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sha256", "description", "producer", "recipe", "size"],
+        "properties": {
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "description": { "type": "string", "minLength": 1, "maxLength": 240 },
+          "producer": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "recipe": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "The recipe it is made from: data/recipes/<recipe>.json." },
+          "size": { "type": "array", "prefixItems": [{ "type": "integer", "minimum": 1 }, { "type": "integer", "minimum": 1 }], "minItems": 2, "maxItems": 2, "description": "Its width and height in pixels, as its recipe makes it." }
+        }
+      }
+    }
+  }
+}

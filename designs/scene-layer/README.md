@@ -52,6 +52,21 @@ node designs/scene-layer/scripts/look.mjs <scene-id> <out-dir> [seconds ... | --
 
 **If a scene needs code, the layer is missing a piece.** Add the piece to the layer for every scene (a contract member and the runtime, once), never for the one scene. **When something escapes the invariant, bring it under as data and checks, and keep everything it does** ([the rule](../../docs/contract-driven-spatial.md#a-scene-is-data-building-one-writes-no-code)).
 
+## Lab 04: the customer and the investigation
+
+The `jvm-slo-incident-diagnosis` collection transforms **Reliability & Performance Engineering · Lab 04 — The service is responding, but people are waiting** into two scenes of this same contract. It is a design for review before product integration.
+
+The owner, 2026-11-22: “The customer's experience scene should look very different than the support scene”, and “the SREs need to be actively involved in troubleshooting on their laptops with data, telemetry scrolling”. These are requirements for this collection:
+
+- **The customer’s wait** stays inside Avery’s shop at closing time: timber floor, cream walls, merchandise, checkout counters, a clock and a support phone. Avery needs to reconcile the store. Jules finishes a separate lookup while Avery waits, leaves the portal without a result, and calls Ren. Ren is heard remotely; the technical investigation takes place in the next scene.
+- **Where the time went** is the reliability operations room. Ren brings the correlated case to Devon and Imani. Both SREs work at laptops: their hands type, they read and point, and their screens scroll through request-specific evidence. Devon examines the JVM window; Imani compares the trace, connection checkout and remote span. The team observes the bounded replay and verifies the customer-visible record before closing the case.
+
+The fixtures are reusable object data in `data/objects/retail-shop.json` and `data/objects/sre-workstation.json`. The scenes use the shared page builder, rig grammar and runtime without new per-scene code. Laptop scrolling is a sequence of `print` tracks: older rows move upward and the next evidence row appears. Each row, its time, the SRE's action and the camera shot are declared in the scene.
+
+The measurements remain simulated, correlated to R-104. A remote span locates the wait but does not establish the partner's internal cause. The replay bounds the client wait; it does not prove that the partner stopped working or that production recovered. The learner still has to identify the dominant interval, weigh a competing explanation and state what customer evidence would support closure.
+
+Open `/designs/scene-layer/collections/jvm-slo-incident-diagnosis` on the design server. The two scene files are `data/scenes/settlement-customer-wait.json` and `data/scenes/settlement-support-investigation.json`.
+
 ## Binding artwork
 
 Export a PNG from the artwork tool and add its identity, description, producer and SHA-256 digest to `data/artwork.json`. Keep its bytes once as `data/artwork/<sha256>.png`. The local preview checks the digest before serving the PNG. A scene page carries only the artwork URLs it needs, and the player loads each distinct image once.

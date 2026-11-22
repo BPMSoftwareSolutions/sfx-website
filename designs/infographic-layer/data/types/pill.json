@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "pill",
+  "kind": "mark",
+  "label": "Link label",
+  "meaning": "Words beside a link where the crossing itself is the lesson: a rounded pill on a dashed leader from a junction on the line.",
+  "layer": "labels",
+  "faces": [{ "id": "label", "holds": "words" }, { "id": "glyph", "holds": "glyph" }],
+  "parts": [
+    { "id": "leader", "line": { "from": "@junction", "to": "@cap" }, "stroke": "$edgeLabel.leader.color", "width": "$edgeLabel.leader.width", "dash": "edgeLabel.leader.dash", "cap": "round" },
+    { "id": "junction", "circle": { "at": "@junction", "r": "$edgeLabel.junction.radius" }, "fill": "$edgeLabel.junction.fill" },
+    { "id": "pill", "rect": { "r": "h/2" }, "fill": "@edge-label-fill", "stroke": "@edge-label-stroke", "width": "$edgeLabel.strokeWidth" },
+    { "id": "cap", "circle": { "at": "@cap", "r": "$edgeLabel.cap.radius" }, "fill": "$edgeLabel.leader.color" },
+    { "id": "content", "row": {
+      "align": "center",
+      "glyph": { "face": "glyph", "size": "$edgeLabel.iconSize", "color": "$edgeLabel.icon.1", "solid": "@bolt" },
+      "gap": "$edgeLabel.gap",
+      "words": { "face": "label", "size": "$edgeLabel.size", "weight": "$edgeLabel.weight", "color": "$edgeLabel.color" }
+    } },
+    { "id": "pulse", "layer": "overlay", "joint": "light", "rect": { "r": "h/2" }, "fill": "none", "stroke": "$motion.pulse.color", "width": "$motion.pulse.width", "filter": "pulse" }
+  ],
+  "rig": {
+    "joints": [{ "id": "light", "label": "Light", "type": "light", "min": 0, "max": 1, "home": 0 }],
+    "actions": {
+      "run": { "label": "Light up", "seconds": 1.35, "keys": [{ "at": 0, "joints": { "light": 0 } }, { "at": 0.12, "joints": { "light": 0.95 } }, { "at": 1, "joints": { "light": 0 } }] }
+    }
+  }
+}

@@ -1,0 +1,275 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "retail-floor": {
+      "label": "Shop floor",
+      "meaning": "A honey-toned timber floor with staggered planks and a patch of window light.",
+      "labelHeight": 0.12,
+      "surface": true,
+      "parts": [
+        { "mesh": "box", "at": [0, -0.099, 0], "size": [16, 0.16, 11], "color": { "mix": ["gold", "dark", 0.7] } },
+        { "mesh": "box", "at": [0, -0.01, -5.225], "size": [15.98, 0.02, 0.533], "color": { "mix": ["gold", "dark", 0.37] }, "repeat": { "count": 10, "step": [0, 0, 1.1] } },
+        { "mesh": "box", "at": [0, -0.01, -4.675], "size": [15.98, 0.02, 0.533], "color": { "mix": ["gold", "dark", 0.42] }, "repeat": { "count": 10, "step": [0, 0, 1.1] } },
+        { "mesh": "box", "at": [-4.87, 0, -5.225], "size": [0.018, 0.001, 0.53], "color": { "mix": ["gold", "dark", 0.66] }, "repeat": { "count": 10, "step": [0, 0, 1.1] } },
+        { "mesh": "box", "at": [0.55, 0, -5.225], "size": [0.018, 0.001, 0.53], "color": { "mix": ["gold", "dark", 0.66] }, "repeat": { "count": 10, "step": [0, 0, 1.1] } },
+        { "mesh": "box", "at": [5.68, 0, -5.225], "size": [0.018, 0.001, 0.53], "color": { "mix": ["gold", "dark", 0.66] }, "repeat": { "count": 10, "step": [0, 0, 1.1] } },
+        { "mesh": "box", "at": [-6.59, 0, -4.675], "size": [0.018, 0.001, 0.53], "color": { "mix": ["gold", "dark", 0.66] }, "repeat": { "count": 10, "step": [0, 0, 1.1] } },
+        { "mesh": "box", "at": [-1.71, 0, -4.675], "size": [0.018, 0.001, 0.53], "color": { "mix": ["gold", "dark", 0.66] }, "repeat": { "count": 10, "step": [0, 0, 1.1] } },
+        { "mesh": "box", "at": [3.23, 0, -4.675], "size": [0.018, 0.001, 0.53], "color": { "mix": ["gold", "dark", 0.66] }, "repeat": { "count": 10, "step": [0, 0, 1.1] } }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "window-light", "label": "Window light", "type": "prismatic", "axis": "x", "at": [4.42, 0.003, -3.43],
+            "min": 0, "max": 0.16, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [4.42, 0.003, -3.43], "size": [0.74, 0.002, 0.47], "color": { "mix": ["gold", "dark", 0.33] }, "repeat": { "count": 3, "step": [0.79, 0, 0] } }
+            ]
+          }
+        ],
+        "actions": {
+          "run": { "label": "Window light shifts on the timber", "seconds": 6, "keys": [
+            { "at": 0, "joints": { "window-light": 0 } },
+            { "at": 0.5, "joints": { "window-light": 0.16 } },
+            { "at": 1, "joints": { "window-light": 0 } }
+          ] }
+        }
+      }
+    },
+    "retail-wall": {
+      "label": "Shop wall",
+      "meaning": "A painted plaster wall with oak rails, low paneling and an adjustable brass lamp.",
+      "labelHeight": 3.48,
+      "parts": [
+        { "mesh": "box", "at": [0, 1.65, -0.035], "size": [4.5, 3.3, 0.19], "color": { "mix": ["white", "gold", 0.22] } },
+        { "mesh": "box", "at": [0, 0.47, 0.071], "size": [4.5, 0.94, 0.035], "color": { "mix": ["white", "gold", 0.43] } },
+        { "mesh": "box", "at": [0, 0.065, 0.089], "size": [4.5, 0.13, 0.095], "color": { "mix": ["gold", "dark", 0.55] } },
+        { "mesh": "box", "at": [0, 0.94, 0.087], "size": [4.5, 0.075, 0.095], "color": { "mix": ["gold", "dark", 0.4] } },
+        { "mesh": "box", "at": [0, 3.259, 0.087], "size": [4.5, 0.08, 0.095], "color": { "mix": ["gold", "dark", 0.42] } },
+        { "mesh": "box", "at": [-1.8, 0.51, 0.095], "size": [0.027, 0.75, 0.02], "color": { "mix": ["white", "gold", 0.59] }, "repeat": { "count": 9, "step": [0.45, 0, 0] } },
+        { "mesh": "box", "at": [-1.44, 2.66, 0.094], "size": [0.19, 0.25, 0.07], "color": { "mix": ["gold", "dark", 0.52] } }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "lamp", "label": "Wall lamp shade", "type": "revolute", "axis": "z", "at": [-1.44, 2.66, 0.15],
+            "min": -9, "max": 9, "home": 0,
+            "parts": [
+              { "mesh": "cone", "at": [-1.44, 2.65, 0.19], "size": [0.19, 0.18, 0.112], "taper": 0.42, "color": { "mix": ["gold", "dark", 0.23] } },
+              { "mesh": "cylinder", "at": [-1.44, 2.554, 0.19], "size": [0.164, 0.018, 0.092], "color": { "mix": ["white", "gold", 0.22] }, "glow": 0.6 }
+            ]
+          }
+        ],
+        "actions": {
+          "run": { "label": "The brass lamp shade settles", "seconds": 1.8, "keys": [
+            { "at": 0, "joints": { "lamp": 0 } },
+            { "at": 0.3, "joints": { "lamp": -8 } },
+            { "at": 0.65, "joints": { "lamp": 4 } },
+            { "at": 1, "joints": { "lamp": 0 } }
+          ] }
+        }
+      }
+    },
+    "retail-shelf": {
+      "label": "Merchandise shelves",
+      "meaning": "A freestanding oak fixture stocked with rows of boxed goods, jars, and bottles.",
+      "labelHeight": 2.87,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.15, 0], "size": [2.4, 0.3, 0.6], "color": { "mix": ["gold", "dark", 0.56] } },
+        { "mesh": "box", "at": [-1.14, 1.5, 0], "size": [0.12, 2.4, 0.58], "color": { "mix": ["gold", "dark", 0.38] }, "repeat": { "count": 2, "step": [2.28, 0, 0] } },
+        { "mesh": "box", "at": [0, 1.5, -0.254], "size": [2.23, 2.4, 0.052], "color": { "mix": ["white", "gold", 0.53] } },
+        { "mesh": "box", "at": [0, 0.455, 0.005], "size": [2.2, 0.087, 0.56], "color": { "mix": ["gold", "dark", 0.44] }, "repeat": { "count": 5, "step": [0, 0.55, 0] } },
+        { "mesh": "box", "at": [0, 2.65, 0.027], "size": [2.36, 0.1, 0.53], "color": { "mix": ["gold", "dark", 0.38] } },
+        { "mesh": "box", "at": [0, 1.01, 0.29], "size": [2.18, 0.045, 0.025], "color": { "mix": ["gold", "dark", 0.62] }, "repeat": { "count": 3, "step": [0, 0.55, 0] } },
+        { "mesh": "box", "at": [-0.86, 0.66, 0.095], "size": [0.34, 0.322, 0.28], "color": { "mix": ["teal", "dark", 0.18] }, "repeat": { "count": 3, "step": [0.376, 0, 0] } },
+        { "mesh": "box", "at": [-0.86, 0.666, 0.241], "size": [0.216, 0.097, 0.014], "color": { "mix": ["white", "gold", 0.1] }, "repeat": { "count": 3, "step": [0.376, 0, 0] } },
+        { "mesh": "box", "at": [0.46, 0.706, 0.079], "size": [0.32, 0.41, 0.29], "color": { "mix": ["gold", "dark", 0.09] }, "repeat": { "count": 2, "step": [0.37, 0, 0] } },
+        { "mesh": "box", "at": [0.46, 0.72, 0.231], "size": [0.19, 0.11, 0.014], "color": { "mix": ["white", "gold", 0.16] }, "repeat": { "count": 2, "step": [0.37, 0, 0] } },
+        { "mesh": "cylinder", "at": [-0.91, 1.153, 0.125], "size": [0.105, 0.209, 0.105], "color": { "mix": ["gold", "dark", 0.44] }, "repeat": { "count": 8, "step": [0.26, 0, 0] } },
+        { "mesh": "cylinder", "at": [-0.91, 1.291, 0.125], "size": [0.102, 0.068, 0.102], "color": { "mix": ["gold", "dark", 0.25] }, "repeat": { "count": 8, "step": [0.26, 0, 0] } },
+        { "mesh": "cylinder", "at": [-0.91, 1.161, 0.125], "size": [0.107, 0.092, 0.107], "color": { "mix": ["white", "gold", 0.28] }, "repeat": { "count": 8, "step": [0.26, 0, 0] } },
+        { "mesh": "cylinder", "at": [-0.85, 1.734, 0.1], "size": [0.13, 0.265, 0.13], "color": { "mix": ["teal", "dark", 0.51] }, "repeat": { "count": 6, "step": [0.34, 0, 0] } },
+        { "mesh": "cylinder", "at": [-0.85, 1.772, 0.1], "size": [0.131, 0.104, 0.131], "color": { "mix": ["white", "teal", 0.31] }, "repeat": { "count": 6, "step": [0.34, 0, 0] } },
+        { "mesh": "cone", "at": [-0.85, 1.917, 0.1], "size": [0.13, 0.105, 0.13], "taper": 0.42, "color": { "mix": ["teal", "dark", 0.51] }, "repeat": { "count": 6, "step": [0.34, 0, 0] } },
+        { "mesh": "cylinder", "at": [-0.85, 1.991, 0.1], "size": [0.06, 0.056, 0.06], "color": { "mix": ["gold", "dark", 0.29] }, "repeat": { "count": 6, "step": [0.34, 0, 0] } },
+        { "mesh": "box", "at": [-0.818, 2.3, 0.067], "size": [0.49, 0.30, 0.32], "color": { "mix": ["slate", "teal", 0.43] }, "repeat": { "count": 2, "step": [0.555, 0, 0] } },
+        { "mesh": "box", "at": [0.29, 2.348, 0.067], "size": [0.49, 0.395, 0.32], "color": { "mix": ["white", "gold", 0.62] }, "repeat": { "count": 2, "step": [0.555, 0, 0] } },
+        { "mesh": "box", "at": [-0.818, 2.245, 0.231], "size": [0.31, 0.056, 0.013], "color": { "mix": ["white", "gold", 0.16] }, "repeat": { "count": 4, "step": [0.555, 0, 0] } }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "shelf-tag", "label": "Hinged shelf tag", "type": "revolute", "axis": "x", "at": [0.8, 1.59, 0.3],
+            "min": -19, "max": 0, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [0.8, 1.535, 0.31], "size": [0.26, 0.11, 0.019], "color": { "mix": ["white", "gold", 0.29] } }
+            ]
+          }
+        ],
+        "actions": {
+          "run": { "label": "The shelf tag lifts and settles", "seconds": 1.2, "keys": [
+            { "at": 0, "joints": { "shelf-tag": 0 } },
+            { "at": 0.45, "joints": { "shelf-tag": -18 } },
+            { "at": 1, "joints": { "shelf-tag": 0 } }
+          ] }
+        }
+      }
+    },
+    "retail-checkout": {
+      "label": "Checkout counter",
+      "meaning": "An oak checkout counter with a sales terminal, keyboard, and a receipt printer.",
+      "labelHeight": 2.04,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.09, 0], "size": [2.57, 0.18, 0.86], "color": { "mix": ["gold", "dark", 0.71] } },
+        { "mesh": "box", "at": [0, 0.58, 0], "size": [2.64, 0.88, 0.98], "color": { "mix": ["gold", "dark", 0.47] } },
+        { "mesh": "box", "at": [0, 1.04, 0], "size": [2.8, 0.16, 1.12], "color": { "mix": ["gold", "dark", 0.32] } },
+        { "mesh": "box", "at": [-1.105, 0.565, 0.496], "size": [0.405, 0.725, 0.04], "color": { "mix": ["gold", "dark", 0.39] }, "repeat": { "count": 6, "step": [0.442, 0, 0] } },
+        { "mesh": "box", "at": [0, 0.99, 0.559], "size": [2.69, 0.025, 0.017], "color": { "mix": ["gold", "dark", 0.64] } },
+        { "mesh": "box", "at": [-0.25, 1.146, 0.29], "size": [0.75, 0.052, 0.265], "color": "dark" },
+        { "mesh": "box", "at": [-0.25, 1.177, 0.211], "size": [0.64, 0.017, 0.022], "color": "slate", "repeat": { "count": 5, "step": [0, 0, 0.038] } },
+        { "mesh": "box", "at": [-0.25, 1.155, -0.235], "size": [0.54, 0.07, 0.32], "color": "metal" },
+        { "mesh": "box", "at": [-0.25, 1.25, -0.235], "size": [0.115, 0.16, 0.11], "color": "metal" },
+        { "mesh": "box", "at": [0.575, 1.205, -0.08], "size": [0.34, 0.17, 0.33], "color": "dark" },
+        { "mesh": "box", "at": [0.575, 1.295, -0.08], "size": [0.31, 0.03, 0.31], "color": "metal" },
+        { "mesh": "box", "at": [0.575, 1.313, -0.025], "size": [0.246, 0.009, 0.032], "color": "dark" },
+        { "mesh": "box", "at": [0.575, 1.343, -0.034], "size": [0.2, 0.075, 0.012], "color": { "mix": ["white", "gold", 0.11] }, "rotate": [-0.28, 0, 0] },
+        { "mesh": "box", "at": [0.575, 1.355, -0.021], "size": [0.147, 0.009, 0.009], "color": "slate" }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "display", "label": "Terminal display hinge", "type": "revolute", "axis": "x", "at": [-0.25, 1.33, -0.235],
+            "min": -10, "max": 10, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [-0.25, 1.585, -0.235], "size": [1.11, 0.55, 0.08], "color": "dark" },
+              { "mesh": "box", "at": [-0.25, 1.594, -0.188], "size": [1.016, 0.464, 0.018], "color": { "mix": ["dark", "teal", 0.24] } },
+              { "mesh": "box", "at": [0.224, 1.334, -0.192], "size": [0.031, 0.016, 0.012], "color": "teal", "glow": 0.68 }
+            ]
+          }
+        ],
+        "actions": {
+          "run": { "label": "The checkout terminal tilts", "seconds": 1.4, "keys": [
+            { "at": 0, "joints": { "display": 0 } },
+            { "at": 0.38, "joints": { "display": -8 } },
+            { "at": 1, "joints": { "display": 0 } }
+          ] }
+        }
+      },
+      "faces": [{ "id": "screen", "at": [-0.25, 1.594, -0.175], "size": [1, 0.45], "joint": "display" }]
+    },
+    "retail-window": {
+      "label": "Shop window",
+      "meaning": "A timber-framed three-pane storefront window with a hanging shop-hours sign.",
+      "labelHeight": 3.3,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.39, -0.012], "size": [3.7, 0.78, 0.19], "color": { "mix": ["white", "gold", 0.29] } },
+        { "mesh": "box", "at": [0, 0.063, 0.071], "size": [3.7, 0.126, 0.11], "color": { "mix": ["gold", "dark", 0.55] } },
+        { "mesh": "box", "at": [0, 2.975, -0.012], "size": [3.7, 0.25, 0.19], "color": { "mix": ["white", "gold", 0.29] } },
+        { "mesh": "box", "at": [0, 1.815, -0.08], "size": [3.54, 2.1, 0.035], "color": { "mix": ["dark", "slate", 0.44] } },
+        { "mesh": "box", "at": [-1.115, 1.815, -0.057], "size": [1.12, 2.04, 0.022], "color": { "mix": ["slate", "teal", 0.31] }, "repeat": { "count": 3, "step": [1.115, 0, 0] } },
+        { "mesh": "box", "at": [-1.115, 1.113, -0.039], "size": [1.04, 0.54, 0.016], "color": { "mix": ["slate", "gold", 0.24] }, "repeat": { "count": 3, "step": [1.115, 0, 0] } },
+        { "mesh": "box", "at": [-1.35, 2.238, -0.03], "size": [0.03, 0.8, 0.008], "color": { "mix": ["slate", "white", 0.23] }, "rotate": [0, 0, -0.47], "repeat": { "count": 3, "step": [1.115, 0, 0] } },
+        { "mesh": "box", "at": [-1.225, 2.26, -0.03], "size": [0.017, 0.62, 0.008], "color": { "mix": ["slate", "white", 0.16] }, "rotate": [0, 0, -0.47], "repeat": { "count": 3, "step": [1.115, 0, 0] } },
+        { "mesh": "box", "at": [-1.75, 1.82, 0.025], "size": [0.19, 2.1, 0.18], "color": { "mix": ["gold", "dark", 0.49] }, "repeat": { "count": 2, "step": [3.5, 0, 0] } },
+        { "mesh": "box", "at": [-0.558, 1.82, 0.032], "size": [0.088, 2.07, 0.126], "color": { "mix": ["gold", "dark", 0.45] }, "repeat": { "count": 2, "step": [1.116, 0, 0] } },
+        { "mesh": "box", "at": [0, 0.805, 0.034], "size": [3.7, 0.13, 0.27], "color": { "mix": ["gold", "dark", 0.43] } },
+        { "mesh": "box", "at": [0, 2.813, 0.034], "size": [3.7, 0.12, 0.18], "color": { "mix": ["gold", "dark", 0.49] } },
+        { "mesh": "box", "at": [0, 1.405, 0.031], "size": [3.42, 0.068, 0.12], "color": { "mix": ["gold", "dark", 0.5] } }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "hours-sign", "label": "Hanging hours sign", "type": "revolute", "axis": "z", "at": [0.64, 2.46, 0.19],
+            "min": -12, "max": 12, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [0.48, 2.245, 0.19], "size": [0.026, 0.54, 0.025], "color": "metal", "rotate": [0, 0, -0.63] },
+              { "mesh": "box", "at": [0.80, 2.245, 0.19], "size": [0.026, 0.54, 0.025], "color": "metal", "rotate": [0, 0, 0.63] },
+              { "mesh": "box", "at": [0.64, 1.824, 0.19], "size": [0.92, 0.45, 0.06], "color": { "mix": ["gold", "dark", 0.41] } },
+              { "mesh": "box", "at": [0.64, 1.824, 0.226], "size": [0.842, 0.372, 0.017], "color": { "mix": ["dark", "teal", 0.25] } }
+            ]
+          }
+        ],
+        "actions": {
+          "run": { "label": "The shop-hours sign swings", "seconds": 2.6, "keys": [
+            { "at": 0, "joints": { "hours-sign": 0 } },
+            { "at": 0.27, "joints": { "hours-sign": 10 } },
+            { "at": 0.66, "joints": { "hours-sign": -5 } },
+            { "at": 1, "joints": { "hours-sign": 0 } }
+          ] }
+        }
+      },
+      "faces": [{ "id": "sign", "at": [0.64, 1.824, 0.239], "size": [0.82, 0.35], "joint": "hours-sign" }]
+    },
+    "retail-clock": {
+      "label": "Shop clock",
+      "meaning": "A round brass-rimmed wall clock with a cream dial and separate moving hands.",
+      "labelHeight": 0.86,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.36, 0], "size": [0.35, 0.094, 0.35], "color": { "mix": ["gold", "dark", 0.46] }, "rotate": [1.5707963268, 0, 0] },
+        { "mesh": "cylinder", "at": [0, 0.36, 0.049], "size": [0.302, 0.018, 0.302], "color": { "mix": ["white", "gold", 0.17] }, "rotate": [1.5707963268, 0, 0] },
+        { "mesh": "box", "at": [0, 0.616, 0.061], "size": [0.025, 0.052, 0.012], "color": "dark" },
+        { "mesh": "box", "at": [0, 0.103, 0.061], "size": [0.025, 0.052, 0.012], "color": "dark" },
+        { "mesh": "box", "at": [-0.257, 0.36, 0.061], "size": [0.052, 0.025, 0.012], "color": "dark" },
+        { "mesh": "box", "at": [0.257, 0.36, 0.061], "size": [0.052, 0.025, 0.012], "color": "dark" },
+        { "mesh": "cylinder", "at": [0, 0.36, 0.084], "size": [0.03, 0.023, 0.03], "color": { "mix": ["gold", "dark", 0.49] }, "rotate": [1.5707963268, 0, 0] }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "minute-hand", "label": "Minute hand", "type": "revolute", "axis": "-z", "at": [0, 0.36, 0.075],
+            "min": 0, "max": 360, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [-0.054, 0.453, 0.074], "size": [0.016, 0.222, 0.016], "color": "dark", "rotate": [0, 0, 0.52] }
+            ]
+          },
+          {
+            "id": "hour-hand", "label": "Hour hand", "type": "revolute", "axis": "-z", "at": [0, 0.36, 0.068],
+            "min": 0, "max": 30, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [-0.065, 0.352, 0.068], "size": [0.03, 0.153, 0.014], "color": "dark", "rotate": [0, 0, 1.69] }
+            ]
+          }
+        ],
+        "actions": {
+          "run": { "label": "The hands advance", "seconds": 3.5, "keys": [
+            { "at": 0, "joints": { "minute-hand": 0, "hour-hand": 0 } },
+            { "at": 1, "joints": { "minute-hand": 30, "hour-hand": 2.5 } }
+          ] }
+        }
+      },
+      "faces": [{ "id": "face", "at": [0, 0.23, 0.062], "size": [0.26, 0.086] }]
+    },
+    "retail-phone": {
+      "label": "Counter phone",
+      "meaning": "A small mobile phone propped upright on a charging stand at the counter.",
+      "labelHeight": 0.42,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.023, 0.015], "size": [0.32, 0.046, 0.25], "color": "metal" },
+        { "mesh": "wedge", "at": [0, 0.084, -0.039], "size": [0.18, 0.1, 0.12], "color": "metal", "rotate": [0, 1.5707963268, 0], "apex": 0.78 }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "handset", "label": "Phone on charging stand", "type": "revolute", "axis": "x", "at": [0, 0.045, 0.045],
+            "min": -8, "max": 8, "home": 0,
+            "parts": [
+              { "mesh": "box", "at": [0, 0.164, 0.034], "size": [0.178, 0.248, 0.036], "color": "dark", "rotate": [-0.09, 0, 0] },
+              { "mesh": "box", "at": [0, 0.165, 0.055], "size": [0.151, 0.209, 0.012], "color": { "mix": ["dark", "teal", 0.28] }, "rotate": [-0.09, 0, 0] },
+              { "mesh": "box", "at": [0, 0.279, 0.044], "size": [0.044, 0.006, 0.008], "color": "slate" }
+            ]
+          }
+        ],
+        "actions": {
+          "run": { "label": "The phone buzzes on its stand", "seconds": 0.62, "keys": [
+            { "at": 0, "joints": { "handset": 0 } },
+            { "at": 0.24, "joints": { "handset": -7 } },
+            { "at": 0.48, "joints": { "handset": 6 } },
+            { "at": 0.73, "joints": { "handset": -4 } },
+            { "at": 1, "joints": { "handset": 0 } }
+          ] }
+        }
+      },
+      "faces": [{ "id": "screen", "at": [0, 0.165, 0.063], "size": [0.143, 0.197], "rotate": [-0.09, 0, 0], "joint": "handset" }]
+    }
+  }
+}

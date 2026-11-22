@@ -1,0 +1,5331 @@
+diff --git a/designs/scene-layer/README.md b/designs/scene-layer/README.md
+--- a/designs/scene-layer/README.md
++++ b/designs/scene-layer/README.md
+@@ -52,6 +52,21 @@
+ 
+ **If a scene needs code, the layer is missing a piece.** Add the piece to the layer for every scene (a contract member and the runtime, once), never for the one scene. **When something escapes the invariant, bring it under as data and checks, and keep everything it does** ([the rule](../../docs/contract-driven-spatial.md#a-scene-is-data-building-one-writes-no-code)).
+ 
++## Lab 04: the customer and the investigation
++
++The `jvm-slo-incident-diagnosis` collection transforms **Reliability & Performance Engineering · Lab 04 — The service is responding, but people are waiting** into two scenes of this same contract. It is a design for review before product integration.
++
++The owner, 2026-11-22: “The customer's experience scene should look very different than the support scene”, and “the SREs need to be actively involved in troubleshooting on their laptops with data, telemetry scrolling”. These are requirements for this collection:
++
++- **The customer’s wait** stays inside Avery’s shop at closing time: timber floor, cream walls, merchandise, checkout counters, a clock and a support phone. Avery needs to reconcile the store. Jules finishes a separate lookup while Avery waits, leaves the portal without a result, and calls Ren. Ren is heard remotely; the technical investigation takes place in the next scene.
++- **Where the time went** is the reliability operations room. Ren brings the correlated case to Devon and Imani. Both SREs work at laptops: their hands type, they read and point, and their screens scroll through request-specific evidence. Devon examines the JVM window; Imani compares the trace, connection checkout and remote span. The team observes the bounded replay and verifies the customer-visible record before closing the case.
++
++The fixtures are reusable object data in `data/objects/retail-shop.json` and `data/objects/sre-workstation.json`. The scenes use the shared page builder, rig grammar and runtime without new per-scene code. Laptop scrolling is a sequence of `print` tracks: older rows move upward and the next evidence row appears. Each row, its time, the SRE's action and the camera shot are declared in the scene.
++
++The measurements remain simulated, correlated to R-104. A remote span locates the wait but does not establish the partner's internal cause. The replay bounds the client wait; it does not prove that the partner stopped working or that production recovered. The learner still has to identify the dominant interval, weigh a competing explanation and state what customer evidence would support closure.
++
++Open `/designs/scene-layer/collections/jvm-slo-incident-diagnosis` on the design server. The two scene files are `data/scenes/settlement-customer-wait.json` and `data/scenes/settlement-support-investigation.json`.
++
+ ## Binding artwork
+ 
+ Export a PNG from the artwork tool and add its identity, description, producer and SHA-256 digest to `data/artwork.json`. Keep its bytes once as `data/artwork/<sha256>.png`. The local preview checks the digest before serving the PNG. A scene page carries only the artwork URLs it needs, and the player loads each distinct image once.
+@@ -205,3 +220,4 @@
+ 
+ 1. **The owner tries both pages.** Nothing more is built until the owner confirms (AGENTS.md rule 7).
+ 2. **The consumer's loop gets the same tools.** Built: `scripts/loop.mjs`, above, run live; its stations write a scene under these contracts and `problems()` is the harness's check. Its live verification plan was stated before it was built ([sdlc.md](../../docs/sdlc.md#who-does-what)): the declared contracts read first, one probe run, then each request end to end, each run named in the owner's run table.
++
+diff --git a/designs/scene-layer/data/collections.json b/designs/scene-layer/data/collections.json
+--- a/designs/scene-layer/data/collections.json
++++ b/designs/scene-layer/data/collections.json
+@@ -5,7 +5,7 @@
+       "id": "jvm-slo-incident-diagnosis",
+       "label": "Reliability & Performance Engineering · Lab 04",
+       "title": "The service is responding, but people are waiting",
+-      "about": "A lookup is complete when the browser can show a verified result within the promised wait. Follow a customer who leaves, then use the simulated support case to decide what to measure and how to verify recovery. Bring an incident note that names the request, the interval that dominates, one competing cause the observations weaken, and the browser evidence that supports closure.",
++      "about": "Start in Avery’s shop at closing time, then follow the case into a distinct reliability operations room where two SREs investigate on laptops with scrolling telemetry. A lookup is complete when the customer can see a verified result within the promised wait. Bring an incident note that names the request, the dominant interval, a competing cause the observations weaken, and the browser evidence that supports closure. Measurements and replay outcomes are simulated.",
+       "scenes": ["settlement-customer-wait", "settlement-support-investigation"],
+       "source": {
+         "label": "Original Learning Studio lab",
+@@ -16,3 +16,4 @@
+     }
+   ]
+ }
++
+diff --git a/designs/scene-layer/data/scenes/settlement-customer-wait.json b/designs/scene-layer/data/scenes/settlement-customer-wait.json
+--- a/designs/scene-layer/data/scenes/settlement-customer-wait.json
++++ b/designs/scene-layer/data/scenes/settlement-customer-wait.json
+@@ -1,1178 +1,896 @@
+ {
+- "$schema": "../../contracts/scene.draft.schema.json",
+- "id": "settlement-customer-wait",
+- "title": "The customer’s wait",
+- "about": "Follow Avery’s settlement lookup from the browser to the API and back to a support case. Compare it with another lookup that finishes while Avery is still waiting. Timings are simulated.",
+- "source": {
+-  "description": "A retail support team reports that settlement lookups are taking a long time. The API’s infrastructure dashboard looks mostly normal. CPU usage is moderate, and the service returns HTTP responses. But customers sometimes wait so long that they give up.\n\nThe developer’s first thought is, “Let’s increase the JVM heap and the HTTP timeout.”\n\nBefore we change either setting, what do we need to know?",
+-  "from": "src/content/workbench-learning-labs/jvm-slo-incident-diagnosis.json"
+- },
+- "objects": [
+-  "studio-floor",
+-  "industrial-wall-bay",
+-  "area",
+-  "sign",
+-  "warehouse-coordinator",
+-  "ops-workstation",
+-  "queue",
+-  "check",
+-  "database",
+-  "partner",
+-  "component",
+-  "datacenter-operator"
+- ],
+- "views": [
+-  {
+-   "id": "stage",
+-   "tilt": 58,
+-   "azimuth": 8
++  "$schema": "../../contracts/scene.draft.schema.json",
++  "id": "settlement-customer-wait",
++  "title": "The customer’s wait",
++  "about": "It is closing time in Avery’s shop. Stay at the checkout with the customer: submit the settlement lookup, watch a colleague finish, wait, leave the portal and call retail support. The investigation continues in the separate operations room. Timings are simulated.",
++  "source": {
++    "description": "A retail support team reports that settlement lookups are taking a long time. The API’s infrastructure dashboard looks mostly normal. CPU usage is moderate, and the service returns HTTP responses. But customers sometimes wait so long that they give up.\n\nThe developer’s first thought is, “Let’s increase the JVM heap and the HTTP timeout.”\n\nBefore we change either setting, what do we need to know?",
++    "from": "src/content/workbench-learning-labs/jvm-slo-incident-diagnosis.json"
+   },
+-  {
+-   "id": "evidence",
+-   "tilt": 65,
+-   "azimuth": 0
++  "objects": [
++    "retail-floor",
++    "retail-wall",
++    "retail-window",
++    "retail-shelf",
++    "retail-checkout",
++    "retail-clock",
++    "retail-phone",
++    "warehouse-coordinator"
++  ],
++  "views": [
++    {
++      "id": "shop",
++      "tilt": 70,
++      "azimuth": -10
++    },
++    {
++      "id": "counter",
++      "tilt": 75,
++      "azimuth": 0
++    },
++    {
++      "id": "phone",
++      "tilt": 70,
++      "azimuth": -15
++    }
++  ],
++  "voices": [
++    {
++      "id": "narrator",
++      "natural": "kokoro-heart",
++      "basic": "basic-female",
++      "pace": 0.96
++    },
++    {
++      "id": "avery",
++      "natural": "kokoro-sarah",
++      "basic": "basic-female"
++    },
++    {
++      "id": "ren",
++      "natural": "kokoro-michael",
++      "basic": "basic-male"
++    }
++  ],
++  "things": [
++    {
++      "id": "shop-floor",
++      "object": "retail-floor",
++      "at": [
++        0,
++        0,
++        0
++      ],
++      "ground": true
++    },
++    {
++      "id": "shop-wall",
++      "object": "retail-wall",
++      "at": [
++        -1.2,
++        0,
++        -4.9
++      ],
++      "ground": true
++    },
++    {
++      "id": "stock-wall",
++      "object": "retail-wall",
++      "at": [
++        3.3,
++        0,
++        -4.9
++      ],
++      "ground": true
++    },
++    {
++      "id": "shop-window",
++      "object": "retail-window",
++      "at": [
++        -5.4,
++        0,
++        -4.8
++      ],
++      "ground": true,
++      "faces": {
++        "sign": {
++          "ground": "dark",
++          "lines": [
++            {
++              "text": "CLOSING TIME",
++              "height": 0.3,
++              "color": "gold",
++              "weight": 800
++            },
++            {
++              "text": "One task left.",
++              "height": 0.24,
++              "color": "ice",
++              "weight": 600
++            }
++          ]
++        }
++      }
++    },
++    {
++      "id": "shelf-left",
++      "object": "retail-shelf",
++      "at": [
++        -0.9,
++        0,
++        -3.85
++      ],
++      "tint": "teal"
++    },
++    {
++      "id": "shelf-right",
++      "object": "retail-shelf",
++      "at": [
++        3.1,
++        0,
++        -3.85
++      ],
++      "tint": "gold"
++    },
++    {
++      "id": "shop-clock",
++      "object": "retail-clock",
++      "at": [
++        -1.2,
++        2.45,
++        -4.65
++      ],
++      "ground": true
++    },
++    {
++      "id": "avery",
++      "object": "warehouse-coordinator",
++      "at": [
++        -3.95,
++        0,
++        1.5
++      ],
++      "label": "Avery · store manager",
++      "tint": "gold",
++      "voice": "avery",
++      "facing": 25,
++      "facts": [
++        {
++          "label": "Objective",
++          "text": "Finish reconciling the store’s card sales and go home."
++        },
++        {
++          "label": "What Avery can see",
++          "text": "The settlement portal, its waiting screen, and the support response. Avery cannot see the service’s internal telemetry."
++        },
++        {
++          "label": "Completion evidence",
++          "text": "A verified settlement record displayed in the portal. In this scene, R-104 never reaches that state."
++        }
++      ]
++    },
++    {
++      "id": "browser",
++      "object": "retail-checkout",
++      "at": [
++        -2.2,
++        0,
++        0.65
++      ],
++      "label": "Avery’s checkout",
++      "tint": "gold",
++      "faces": {
++        "screen": {
++          "ground": "dark",
++          "lines": [
++            {
++              "text": "SETTLEMENT LOOKUP",
++              "height": 0.24,
++              "color": "slate",
++              "weight": 800
++            },
++            {
++              "text": "R-104 · READY",
++              "height": 0.37,
++              "color": "ice",
++              "weight": 800
++            }
++          ]
++        }
++      },
++      "facts": [
++        {
++          "label": "Customer task",
++          "text": "Look up the settlement needed to reconcile today’s card sales."
++        },
++        {
++          "label": "Customer evidence",
++          "text": "R-104 starts here. After 5,000 simulated milliseconds Avery leaves with no visible result."
++        }
++      ]
++    },
++    {
++      "id": "comparison-browser",
++      "object": "retail-checkout",
++      "at": [
++        3.2,
++        0,
++        -0.05
++      ],
++      "label": "Second checkout",
++      "tint": "teal",
++      "faces": {
++        "screen": {
++          "ground": "dark",
++          "lines": [
++            {
++              "text": "SETTLEMENT LOOKUP",
++              "height": 0.24,
++              "color": "slate",
++              "weight": 800
++            },
++            {
++              "text": "R-105 · READY",
++              "height": 0.37,
++              "color": "ice",
++              "weight": 800
++            }
++          ]
++        }
++      },
++      "facts": [
++        {
++          "label": "Comparison",
++          "text": "A separate lookup starts at the same time. Its verified result is visible after 870 simulated milliseconds."
++        },
++        {
++          "label": "Request identity",
++          "text": "R-105 is independent of Avery’s R-104; it is not a retry or the same customer outcome."
++        }
++      ]
++    },
++    {
++      "id": "jules",
++      "object": "warehouse-coordinator",
++      "at": [
++        4.98,
++        0,
++        1.3
++      ],
++      "label": "Jules · colleague",
++      "tint": "teal",
++      "facing": -24,
++      "facts": [
++        {
++          "label": "Objective",
++          "text": "Complete the other register’s settlement lookup before the shop closes."
++        },
++        {
++          "label": "Observed outcome",
++          "text": "Jules gets the R-105 result while Avery is still waiting for R-104."
++        }
++      ]
++    },
++    {
++      "id": "support-case",
++      "object": "retail-phone",
++      "on": "browser",
++      "at": [
++        1.04,
++        1.13,
++        0.32
++      ],
++      "label": "Call retail support",
++      "tint": "gold",
++      "faces": {
++        "screen": {
++          "ground": "dark",
++          "lines": [
++            {
++              "text": "SUPPORT",
++              "height": 0.34,
++              "color": "ice",
++              "weight": 800
++            }
++          ]
++        }
++      },
++      "facts": [
++        {
++          "label": "Remote support",
++          "text": "Ren is in the support team’s operations room. Avery calls from the shop; Ren’s voice is heard over this phone."
++        },
++        {
++          "label": "Handoff",
++          "text": "Case R-104 links the browser departure at 5,000 ms to the API’s later HTTP 200 at 8,350 ms. A customer-visible settlement result has not been established."
++        }
++      ]
++    }
++  ],
++  "arrows": {
++    "show": "flowing",
++    "route": "arc"
++  },
++  "links": [
++    {
++      "id": "submit",
++      "from": "avery",
++      "to": "browser",
++      "label": "Avery submits R-104"
++    },
++    {
++      "id": "comparison-submit",
++      "from": "jules",
++      "to": "comparison-browser",
++      "label": "Jules submits independent lookup R-105"
++    },
++    {
++      "id": "comparison-complete",
++      "from": "comparison-browser",
++      "to": "jules",
++      "label": "Jules sees the verified R-105 result"
++    },
++    {
++      "id": "report",
++      "from": "avery",
++      "to": "support-case",
++      "label": "Avery calls support with R-104 and the waiting screen"
++    }
++  ],
++  "effects": [
++    {
++      "link": "submit",
++      "clip": "system-signal",
++      "gain": 0.16
++    },
++    {
++      "link": "comparison-submit",
++      "clip": "system-signal",
++      "gain": 0.16
++    },
++    {
++      "link": "comparison-complete",
++      "clip": "system-signal",
++      "gain": 0.18
++    },
++    {
++      "link": "report",
++      "clip": "system-signal",
++      "gain": 0.12
++    },
++    {
++      "object": "warehouse-coordinator",
++      "action": "walk",
++      "clip": "boot-steps",
++      "mode": "cycle",
++      "gain": 0.34
++    }
++  ],
++  "time": {
++    "seconds": 66,
++    "loop": false,
++    "autoplay": false
++  },
++  "tracks": [
++    {
++      "shot": [
++        "shop-window",
++        "browser",
++        "comparison-browser",
++        "avery",
++        "jules"
++      ],
++      "view": "shop",
++      "start": 0,
++      "fixed": true,
++      "seconds": 5.8,
++      "glide": 0.4,
++      "zoom": 0.9
++    },
++    {
++      "say": "It is closing time. Avery needs a verified settlement result to reconcile the shop’s card sales. Follow the experience at the checkout.",
++      "by": "Narrator",
++      "voice": "narrator",
++      "start": 0,
++      "seconds": 5.6
++    },
++    {
++      "act": "shop-clock",
++      "action": "run",
++      "start": 0,
++      "repeat": "loop"
++    },
++    {
++      "shot": [
++        "avery",
++        "browser"
++      ],
++      "view": "counter",
++      "start": 6,
++      "fixed": true,
++      "seconds": 7.7,
++      "zoom": 1.03
++    },
++    {
++      "say": "I’m closing the store. I need the settlement record so I can reconcile today’s card sales.",
++      "by": "Avery · store manager",
++      "who": "avery",
++      "start": 6,
++      "seconds": 4.7
++    },
++    {
++      "print": "browser",
++      "face": "screen",
++      "start": 6,
++      "show": {
++        "ground": "dark",
++        "lines": [
++          {
++            "text": "LOOKUP R-104",
++            "height": 0.24,
++            "color": "slate",
++            "weight": 800
++          },
++          {
++            "text": "LOOKING UP",
++            "height": 0.37,
++            "color": "ice",
++            "weight": 800
++          }
++        ]
++      }
++    },
++    {
++      "print": "comparison-browser",
++      "face": "screen",
++      "start": 6,
++      "show": {
++        "ground": "dark",
++        "lines": [
++          {
++            "text": "LOOKUP R-105",
++            "height": 0.24,
++            "color": "slate",
++            "weight": 800
++          },
++          {
++            "text": "LOOKING UP",
++            "height": 0.37,
++            "color": "ice",
++            "weight": 800
++          }
++        ]
++      }
++    },
++    {
++      "flow": [
++        "submit",
++        "comparison-submit"
++      ],
++      "start": 6,
++      "seconds": 1.3
++    },
++    {
++      "act": "browser",
++      "action": "run",
++      "start": 7.3,
++      "repeat": "loop"
++    },
++    {
++      "act": "comparison-browser",
++      "action": "run",
++      "start": 7.3,
++      "repeat": "once"
++    },
++    {
++      "act": "avery",
++      "action": "react",
++      "start": 11,
++      "repeat": "once"
++    },
++    {
++      "shot": [
++        "comparison-browser",
++        "jules",
++        "browser",
++        "avery"
++      ],
++      "view": "counter",
++      "start": 14,
++      "fixed": true,
++      "seconds": 4.7,
++      "zoom": 1
++    },
++    {
++      "flow": [
++        "comparison-complete"
++      ],
++      "start": 12,
++      "seconds": 2
++    },
++    {
++      "print": "comparison-browser",
++      "face": "screen",
++      "start": 14,
++      "show": {
++        "ground": "dark",
++        "lines": [
++          {
++            "text": "LOOKUP R-105",
++            "height": 0.24,
++            "color": "slate",
++            "weight": 800
++          },
++          {
++            "text": "VERIFIED RESULT",
++            "height": 0.37,
++            "color": "ok",
++            "weight": 800
++          }
++        ]
++      }
++    },
++    {
++      "print": "browser",
++      "face": "screen",
++      "start": 14,
++      "show": {
++        "ground": "dark",
++        "lines": [
++          {
++            "text": "LOOKUP R-104",
++            "height": 0.24,
++            "color": "slate",
++            "weight": 800
++          },
++          {
++            "text": "STILL WAITING",
++            "height": 0.37,
++            "color": "gold",
++            "weight": 800
++          }
++        ]
++      }
++    },
++    {
++      "say": "Jules can finish the other register. Avery still has no settlement result. The service dashboard looks normal, but that does not help Avery finish.",
++      "by": "Narrator",
++      "voice": "narrator",
++      "start": 14,
++      "seconds": 4.8
++    },
++    {
++      "shot": [
++        "avery",
++        "browser",
++        "shop-clock"
++      ],
++      "view": "shop",
++      "start": 19,
++      "fixed": true,
++      "seconds": 4,
++      "zoom": 1.02
++    },
++    {
++      "say": "It’s still spinning. I have to walk away. I’ll ask retail support to check it.",
++      "by": "Avery · store manager",
++      "who": "avery",
++      "start": 19,
++      "seconds": 4.2
++    },
++    {
++      "print": "browser",
++      "face": "screen",
++      "start": 23,
++      "show": {
++        "ground": "dark",
++        "lines": [
++          {
++            "text": "LOOKUP R-104",
++            "height": 0.24,
++            "color": "slate",
++            "weight": 800
++          },
++          {
++            "text": "BROWSER LEFT",
++            "height": 0.37,
++            "color": "gold",
++            "weight": 800
++          }
++        ]
++      }
++    },
++    {
++      "go": "avery",
++      "to": [
++        -0.5,
++        0,
++        2
++      ],
++      "start": 23.1,
++      "speed": 1.18,
++      "action": "walk",
++      "face": -20
++    },
++    {
++      "shot": [
++        "avery",
++        "browser",
++        "support-case"
++      ],
++      "view": "counter",
++      "start": 23.1,
++      "fixed": true,
++      "seconds": 7.4,
++      "zoom": 1.03
++    },
++    {
++      "say": "The API records HTTP two hundred after Avery has left the portal. The browser record has a departure and no visible settlement result.",
++      "by": "Narrator",
++      "voice": "narrator",
++      "start": 25,
++      "seconds": 5.1
++    },
++    {
++      "shot": [
++        "avery",
++        "support-case"
++      ],
++      "view": "phone",
++      "start": 31,
++      "fixed": true,
++      "seconds": 10.6,
++      "zoom": 1.1
++    },
++    {
++      "print": "support-case",
++      "face": "screen",
++      "start": 31,
++      "show": {
++        "ground": "dark",
++        "lines": [
++          {
++            "text": "SUPPORT",
++            "height": 0.22,
++            "color": "slate",
++            "weight": 600
++          },
++          {
++            "text": "CALLING",
++            "height": 0.32,
++            "color": "gold",
++            "weight": 800
++          }
++        ]
++      }
++    },
++    {
++      "flow": [
++        "report"
++      ],
++      "start": 31,
++      "seconds": 1.7
++    },
++    {
++      "act": "support-case",
++      "action": "run",
++      "start": 31,
++      "repeat": "once"
++    },
++    {
++      "say": "I have R one oh four, the start time and the last thing you saw. I’ll link your departure to the API log and keep your case open.",
++      "by": "Ren · on the phone",
++      "voice": "ren",
++      "start": 32,
++      "seconds": 7.2
++    },
++    {
++      "print": "support-case",
++      "face": "screen",
++      "start": 34.7,
++      "show": {
++        "ground": "dark",
++        "lines": [
++          {
++            "text": "R-104",
++            "height": 0.22,
++            "color": "slate",
++            "weight": 600
++          },
++          {
++            "text": "CASE OPEN",
++            "height": 0.32,
++            "color": "gold",
++            "weight": 800
++          }
++        ]
++      }
++    },
++    {
++      "shot": [
++        "avery",
++        "support-case",
++        "browser"
++      ],
++      "view": "counter",
++      "start": 42,
++      "fixed": true,
++      "seconds": 7.8,
++      "zoom": 1.05
++    },
++    {
++      "say": "We need the customer outcome and the request timings. One server response count leaves the browser’s wait unexplained.",
++      "by": "Ren · on the phone",
++      "voice": "ren",
++      "start": 42,
++      "seconds": 6.4
++    },
++    {
++      "shot": [
++        "avery",
++        "support-case",
++        "browser"
++      ],
++      "view": "counter",
++      "start": 50,
++      "fixed": true,
++      "seconds": 7.8,
++      "zoom": 1.05
++    },
++    {
++      "say": "An HTTP response tells me what the API recorded. You needed a visible settlement result. I’ll capture both records under the same lookup ID.",
++      "by": "Ren · on the phone",
++      "voice": "ren",
++      "start": 50,
++      "seconds": 6.8
++    },
++    {
++      "shot": [
++        "shop-window",
++        "browser",
++        "avery"
++      ],
++      "view": "shop",
++      "start": 58,
++      "fixed": true,
++      "seconds": 7.5,
++      "zoom": 0.98
++    },
++    {
++      "say": "Avery still cannot finish reconciling. Ren hands the linked case to the SREs in their operations room. Next, follow their investigation.",
++      "by": "Narrator",
++      "voice": "narrator",
++      "start": 58,
++      "seconds": 7
++    }
++  ],
++  "chapters": [
++    {
++      "id": "promise",
++      "title": "Closing time: one customer task remains",
++      "start": 0
++    },
++    {
++      "id": "two-requests",
++      "title": "Two checkouts, two separate lookups",
++      "start": 6
++    },
++    {
++      "id": "departure",
++      "title": "Avery leaves the portal without the result",
++      "start": 19
++    },
++    {
++      "id": "handoff",
++      "title": "Avery calls retail support from the shop",
++      "start": 31
++    },
++    {
++      "id": "decision",
++      "title": "Decide what support must hand off",
++      "start": 42
++    },
++    {
++      "id": "decision-response-only",
++      "title": "Decide what support must hand off",
++      "start": 50
++    },
++    {
++      "id": "case-ready",
++      "title": "The case moves to the operations room",
++      "start": 58
++    }
++  ],
++  "choices": [
++    {
++      "id": "what-do-we-know",
++      "ask": "The API logged HTTP 200 and Avery left the portal. What should support hand off?",
++      "stop": true,
++      "chosen": "correlate",
++      "options": [
++        {
++          "id": "correlate",
++          "label": "Link the browser outcome and API log by request ID.",
++          "from": 42,
++          "to": 50
++        },
++        {
++          "id": "http-enough",
++          "label": "Close the case because the API returned HTTP 200.",
++          "from": 50,
++          "to": 58
++        }
++      ]
++    }
++  ],
++  "series": [
++    {
++      "id": "comparison-time",
++      "label": "Jules sees a verified result",
++      "unit": "milliseconds",
++      "values": [
++        [
++          14,
++          870
++        ]
++      ]
++    },
++    {
++      "id": "customer-wait",
++      "label": "Avery leaves the portal",
++      "unit": "milliseconds",
++      "values": [
++        [
++          23,
++          5000
++        ]
++      ]
++    },
++    {
++      "id": "visible-results",
++      "label": "Avery’s visible settlement results",
++      "unit": "count",
++      "values": [
++        [
++          6,
++          0
++        ]
++      ]
++    },
++    {
++      "id": "case-open",
++      "label": "Open support case",
++      "unit": "count",
++      "values": [
++        [
++          0,
++          0
++        ],
++        [
++          34.7,
++          1
++        ]
++      ]
++    }
++  ],
++  "camera": {
++    "view": "shop",
++    "frame": [
++      "shop-window",
++      "browser",
++      "comparison-browser",
++      "avery",
++      "jules"
++    ]
++  },
++  "readout": {
++    "title": "The customer experience · simulated",
++    "series": [
++      "comparison-time",
++      "customer-wait",
++      "visible-results",
++      "case-open"
++    ]
+   }
+- ],
+- "voices": [
+-  {
+-   "id": "narrator",
+-   "natural": "kokoro-heart",
+-   "basic": "basic-female",
+-   "pace": 0.96
+-  },
+-  {
+-   "id": "avery",
+-   "natural": "kokoro-sarah",
+-   "basic": "basic-female"
+-  },
+-  {
+-   "id": "ren",
+-   "natural": "kokoro-michael",
+-   "basic": "basic-male"
+-  }
+- ],
+- "things": [
+-  {
+-   "id": "studio-floor",
+-   "object": "studio-floor",
+-   "at": [
+-    0,
+-    0,
+-    0
+-   ],
+-   "scale": [
+-    0.68,
+-    1,
+-    0.59
+-   ],
+-   "ground": true,
+-   "artwork": {
+-    "surface": {
+-     "asset": "sealed-concrete",
+-     "repeat": [
+-      2.4,
+-      2.4
+-     ]
+-    }
+-   }
+-  },
+-  {
+-   "id": "retail-wall",
+-   "object": "industrial-wall-bay",
+-   "at": [
+-    -6.35,
+-    -0.07,
+-    -5.72
+-   ],
+-   "ground": true,
+-   "scale": [
+-    1.18,
+-    0.58,
+-    1
+-   ]
+-  },
+-  {
+-   "id": "platform-wall",
+-   "object": "industrial-wall-bay",
+-   "at": [
+-    -0.95,
+-    -0.07,
+-    -5.72
+-   ],
+-   "ground": true,
+-   "scale": [
+-    1.18,
+-    0.58,
+-    1
+-   ]
+-  },
+-  {
+-   "id": "support-wall",
+-   "object": "industrial-wall-bay",
+-   "at": [
+-    4.45,
+-    -0.07,
+-    -5.72
+-   ],
+-   "ground": true,
+-   "scale": [
+-    1.18,
+-    0.58,
+-    1
+-   ]
+-  },
+-  {
+-   "id": "retail-area",
+-   "object": "area",
+-   "at": [
+-    -6.2,
+-    0.02,
+-    0.3
+-   ],
+-   "ground": true,
+-   "scale": [
+-    5.5,
+-    1,
+-    6.1
+-   ],
+-   "tint": "teal"
+-  },
+-  {
+-   "id": "platform-area",
+-   "object": "area",
+-   "at": [
+-    0.08,
+-    0.02,
+-    -1.3
+-   ],
+-   "ground": true,
+-   "scale": [
+-    6.95,
+-    1,
+-    5.55
+-   ],
+-   "tint": "blue"
+-  },
+-  {
+-   "id": "support-area",
+-   "object": "area",
+-   "at": [
+-    6.28,
+-    0.02,
+-    1.1
+-   ],
+-   "ground": true,
+-   "scale": [
+-    4.85,
+-    1,
+-    5.6
+-   ],
+-   "tint": "gold"
+-  },
+-  {
+-   "id": "retail-sign",
+-   "object": "sign",
+-   "at": [
+-    -6.2,
+-    0.075,
+-    3.55
+-   ],
+-   "ground": true,
+-   "scale": 1.14,
+-   "faces": {
+-    "name": {
+-     "ground": "dark",
+-     "lines": [
+-      {
+-       "text": "Retail portal",
+-       "height": 0.61,
+-       "color": "ice",
+-       "weight": 800
+-      }
+-     ]
+-    }
+-   }
+-  },
+-  {
+-   "id": "platform-sign",
+-   "object": "sign",
+-   "at": [
+-    0.1,
+-    0.07,
+-    1.68
+-   ],
+-   "ground": true,
+-   "scale": 1.14,
+-   "faces": {
+-    "name": {
+-     "ground": "dark",
+-     "lines": [
+-      {
+-       "text": "Settlement API",
+-       "height": 0.61,
+-       "color": "ice",
+-       "weight": 800
+-      }
+-     ]
+-    }
+-   }
+-  },
+-  {
+-   "id": "support-sign",
+-   "object": "sign",
+-   "at": [
+-    6.28,
+-    0.075,
+-    4.1
+-   ],
+-   "ground": true,
+-   "scale": 1.14,
+-   "faces": {
+-    "name": {
+-     "ground": "dark",
+-     "lines": [
+-      {
+-       "text": "Retail support",
+-       "height": 0.61,
+-       "color": "gold",
+-       "weight": 800
+-      }
+-     ]
+-    }
+-   }
+-  },
+-  {
+-   "id": "avery",
+-   "object": "warehouse-coordinator",
+-   "at": [
+-    -7.92,
+-    0.07,
+-    1.32
+-   ],
+-   "label": "Avery · customer",
+-   "tint": "teal",
+-   "voice": "avery",
+-   "facing": 18,
+-   "facts": [
+-    {
+-     "label": "Responsibility",
+-     "text": "Avery reconciles card sales at store close."
+-    },
+-    {
+-     "label": "Evidence",
+-     "text": "Avery can act once the portal shows a verified settlement record."
+-    }
+-   ]
+-  },
+-  {
+-   "id": "browser",
+-   "object": "ops-workstation",
+-   "at": [
+-    -5.72,
+-    0.07,
+-    1.2
+-   ],
+-   "label": "Customer portal",
+-   "faces": {
+-    "screen": {
+-     "ground": "dark",
+-     "lines": [
+-      {
+-       "text": "SETTLEMENT LOOKUP",
+-       "height": 0.24,
+-       "color": "slate",
+-       "weight": 800
+-      },
+-      {
+-       "text": "R-104 · READY",
+-       "height": 0.37,
+-       "color": "ice",
+-       "weight": 800
+-      }
+-     ]
+-    }
+-   },
+-   "tint": "teal",
+-   "facts": [
+-    {
+-     "label": "Responsibility",
+-     "text": "Accept a settlement reference and show a verified result or an explicit incomplete status."
+-    },
+-    {
+-     "label": "Evidence",
+-     "text": "Browser timestamps record the lookup start, a visible result, or a departure."
+-    }
+-   ]
+-  },
+-  {
+-   "id": "comparison-browser",
+-   "object": "ops-workstation",
+-   "at": [
+-    -5.72,
+-    0.07,
+-    -2.01
+-   ],
+-   "label": "Comparison portal",
+-   "faces": {
+-    "screen": {
+-     "ground": "dark",
+-     "lines": [
+-      {
+-       "text": "SETTLEMENT LOOKUP",
+-       "height": 0.24,
+-       "color": "slate",
+-       "weight": 800
+-      },
+-      {
+-       "text": "R-105 · READY",
+-       "height": 0.37,
+-       "color": "ice",
+-       "weight": 800
+-      }
+-     ]
+-    }
+-   },
+-   "tint": "teal",
+-   "facts": [
+-    {
+-     "label": "Responsibility",
+-     "text": "Start a separate lookup while Avery’s request is also active."
+-    },
+-    {
+-     "label": "Evidence",
+-     "text": "R-105 is a comparison request, with its own identity and visible result."
+-    }
+-   ]
+-  },
+-  {
+-   "id": "queue",
+-   "object": "queue",
+-   "at": [
+-    -2.55,
+-    0.07,
+-    -1.4
+-   ],
+-   "label": "Application queue",
+-   "tint": "blue",
+-   "facts": [
+-    {
+-     "label": "Responsibility",
+-     "text": "Admit and dispatch requests."
+-    },
+-    {
+-     "label": "Evidence",
+-     "text": "Measure queue time and depth using the request identity."
+-    }
+-   ]
+-  },
+-  {
+-   "id": "auth",
+-   "object": "check",
+-   "at": [
+-    -0.51,
+-    0.07,
+-    -1.4
+-   ],
+-   "label": "Authorization",
+-   "tint": "blue"
+-  },
+-  {
+-   "id": "database",
+-   "object": "database",
+-   "at": [
+-    1.55,
+-    0.07,
+-    -1.47
+-   ],
+-   "label": "Settlement database",
+-   "tint": "violet",
+-   "facts": [
+-    {
+-     "label": "Responsibility",
+-     "text": "Read the local settlement record."
+-    },
+-    {
+-     "label": "Evidence",
+-     "text": "Separate checkout time from the database query itself."
+-    }
+-   ]
+-  },
+-  {
+-   "id": "provider",
+-   "object": "partner",
+-   "at": [
+-    2.83,
+-    0.07,
+-    -4
+-   ],
+-   "label": "Settlement partner",
+-   "tint": "gold",
+-   "facts": [
+-    {
+-     "label": "Responsibility",
+-     "text": "Answer lookups that require partner data."
+-    },
+-    {
+-     "label": "Evidence",
+-     "text": "A remote span only has meaning once it is tied to the same request."
+-    }
+-   ]
+-  },
+-  {
+-   "id": "formatting",
+-   "object": "component",
+-   "at": [
+-    2.65,
+-    0.07,
+-    0.45
+-   ],
+-   "label": "Response formatter",
+-   "tint": "blue"
+-  },
+-  {
+-   "id": "infra",
+-   "object": "ops-workstation",
+-   "at": [
+-    -0.1,
+-    0.07,
+-    -4.02
+-   ],
+-   "label": "Infrastructure dashboard",
+-   "faces": {
+-    "screen": {
+-     "ground": "dark",
+-     "lines": [
+-      {
+-       "text": "API INFRASTRUCTURE",
+-       "height": 0.24,
+-       "color": "slate",
+-       "weight": 800
+-      },
+-      {
+-       "text": "CPU 38% · HTTP UP",
+-       "height": 0.37,
+-       "color": "ice",
+-       "weight": 800
+-      }
+-     ]
+-    }
+-   },
+-   "tint": "violet",
+-   "scale": 0.9,
+-   "facts": [
+-    {
+-     "label": "Responsibility",
+-     "text": "Report service availability and resource use."
+-    },
+-    {
+-     "label": "Evidence",
+-     "text": "These signals describe the service. Browser completion needs client-side evidence."
+-    }
+-   ]
+-  },
+-  {
+-   "id": "ren",
+-   "object": "datacenter-operator",
+-   "at": [
+-    6.8,
+-    0.07,
+-    2.62
+-   ],
+-   "label": "Ren · retail support",
+-   "tint": "gold",
+-   "voice": "ren",
+-   "facing": -15,
+-   "facts": [
+-    {
+-     "label": "Responsibility",
+-     "text": "Capture the customer’s report, request identity and last visible state."
+-    },
+-    {
+-     "label": "Evidence",
+-     "text": "The case stays open while support compares browser and API evidence."
+-    }
+-   ]
+-  },
+-  {
+-   "id": "support-case",
+-   "object": "ops-workstation",
+-   "at": [
+-    6,
+-    0.07,
+-    0.32
+-   ],
+-   "label": "Support case",
+-   "faces": {
+-    "screen": {
+-     "ground": "dark",
+-     "lines": [
+-      {
+-       "text": "RETAIL SUPPORT",
+-       "height": 0.24,
+-       "color": "slate",
+-       "weight": 800
+-      },
+-      {
+-       "text": "AWAITING REPORT",
+-       "height": 0.37,
+-       "color": "gold",
+-       "weight": 800
+-      }
+-     ]
+-    }
+-   },
+-   "tint": "gold",
+-   "facts": [
+-    {
+-     "label": "Responsibility",
+-     "text": "Carry a correlated incident into engineering."
+-    },
+-    {
+-     "label": "Evidence",
+-     "text": "The case links the browser departure to the API response log and keeps the investigation open."
+-    }
+-   ]
+-  }
+- ],
+- "arrows": {
+-  "show": "flowing",
+-  "route": "arc"
+- },
+- "links": [
+-  {
+-   "id": "submit",
+-   "from": "browser",
+-   "to": "queue",
+-   "label": "R-104 lookup submitted"
+-  },
+-  {
+-   "id": "comparison-submit",
+-   "from": "comparison-browser",
+-   "to": "queue",
+-   "label": "R-105 lookup submitted"
+-  },
+-  {
+-   "id": "to-auth",
+-   "from": "queue",
+-   "to": "auth",
+-   "label": "Admitted lookup"
+-  },
+-  {
+-   "id": "to-database",
+-   "from": "auth",
+-   "to": "database",
+-   "label": "Authorized database read"
+-  },
+-  {
+-   "id": "local-result",
+-   "from": "database",
+-   "to": "formatting",
+-   "label": "R-105 local record"
+-  },
+-  {
+-   "id": "to-provider",
+-   "from": "database",
+-   "to": "provider",
+-   "label": "R-104 requires a partner read"
+-  },
+-  {
+-   "id": "comparison-complete",
+-   "from": "formatting",
+-   "to": "comparison-browser",
+-   "label": "R-105 result delivered and displayed"
+-  },
+-  {
+-   "id": "to-formatting",
+-   "from": "provider",
+-   "to": "formatting",
+-   "label": "R-104 partner response"
+-  },
+-  {
+-   "id": "late-response",
+-   "from": "formatting",
+-   "to": "infra",
+-   "label": "R-104 server response recorded after browser departure"
+-  },
+-  {
+-   "id": "report",
+-   "from": "avery",
+-   "to": "ren",
+-   "label": "Customer reports the waiting screen"
+-  },
+-  {
+-   "id": "open-case",
+-   "from": "ren",
+-   "to": "support-case",
+-   "label": "Request ID, timestamp, and last visible state"
+-  },
+-  {
+-   "id": "attach-api-log",
+-   "from": "infra",
+-   "to": "support-case",
+-   "label": "Correlate the API log with the browser report"
+-  }
+- ],
+- "effects": [
+-  {
+-   "link": "submit",
+-   "clip": "system-signal",
+-   "gain": 0.21
+-  },
+-  {
+-   "link": "comparison-submit",
+-   "clip": "system-signal",
+-   "gain": 0.21
+-  },
+-  {
+-   "link": "to-auth",
+-   "clip": "system-signal",
+-   "gain": 0.21
+-  },
+-  {
+-   "link": "to-database",
+-   "clip": "system-signal",
+-   "gain": 0.21
+-  },
+-  {
+-   "link": "local-result",
+-   "clip": "system-signal",
+-   "gain": 0.21
+-  },
+-  {
+-   "link": "to-provider",
+-   "clip": "system-signal",
+-   "gain": 0.21
+-  },
+-  {
+-   "link": "comparison-complete",
+-   "clip": "system-signal",
+-   "gain": 0.21
+-  },
+-  {
+-   "link": "to-formatting",
+-   "clip": "system-signal",
+-   "gain": 0.21
+-  },
+-  {
+-   "link": "late-response",
+-   "clip": "system-signal",
+-   "gain": 0.21
+-  },
+-  {
+-   "link": "report",
+-   "clip": "system-signal",
+-   "gain": 0.21
+-  },
+-  {
+-   "link": "open-case",
+-   "clip": "system-signal",
+-   "gain": 0.21
+-  },
+-  {
+-   "link": "attach-api-log",
+-   "clip": "system-signal",
+-   "gain": 0.21
+-  },
+-  {
+-   "object": "warehouse-coordinator",
+-   "action": "walk",
+-   "clip": "boot-steps",
+-   "mode": "cycle",
+-   "gain": 0.62
+-  }
+- ],
+- "time": {
+-  "seconds": 66,
+-  "loop": false,
+-  "autoplay": false
+- },
+- "tracks": [
+-  {
+-   "shot": [
+-    "retail-area",
+-    "platform-area",
+-    "support-area"
+-   ],
+-   "view": "stage",
+-   "start": 0,
+-   "fixed": true,
+-   "seconds": 5.8,
+-   "glide": 0.4
+-  },
+-  {
+-   "say": "A settlement lookup is complete when the browser can show a verified result within the promised wait. Follow what actually reaches Avery.",
+-   "by": "Narrator",
+-   "voice": "narrator",
+-   "start": 0,
+-   "seconds": 5.6
+-  },
+-  {
+-   "shot": [
+-    "avery",
+-    "browser",
+-    "comparison-browser"
+-   ],
+-   "view": "stage",
+-   "start": 6
+-  },
+-  {
+-   "say": "I’m closing the store. I need the settlement record so I can reconcile today’s card sales.",
+-   "by": "Avery · customer",
+-   "who": "avery",
+-   "start": 6,
+-   "seconds": 4.7
+-  },
+-  {
+-   "print": "browser",
+-   "face": "screen",
+-   "start": 6,
+-   "show": {
+-    "ground": "dark",
+-    "lines": [
+-     {
+-      "text": "LOOKUP R-104",
+-      "height": 0.24,
+-      "color": "slate",
+-      "weight": 800
+-     },
+-     {
+-      "text": "LOOKING UP",
+-      "height": 0.37,
+-      "color": "ice",
+-      "weight": 800
+-     }
+-    ]
+-   }
+-  },
+-  {
+-   "print": "comparison-browser",
+-   "face": "screen",
+-   "start": 6,
+-   "show": {
+-    "ground": "dark",
+-    "lines": [
+-     {
+-      "text": "LOOKUP R-105",
+-      "height": 0.24,
+-      "color": "slate",
+-      "weight": 800
+-     },
+-     {
+-      "text": "LOOKING UP",
+-      "height": 0.37,
+-      "color": "ice",
+-      "weight": 800
+-     }
+-    ]
+-   }
+-  },
+-  {
+-   "flow": [
+-    "submit",
+-    "comparison-submit"
+-   ],
+-   "start": 6,
+-   "seconds": 1.3
+-  },
+-  {
+-   "flow": [
+-    "to-auth"
+-   ],
+-   "start": 7.3,
+-   "seconds": 1.2
+-  },
+-  {
+-   "flow": [
+-    "to-database"
+-   ],
+-   "start": 8.5,
+-   "seconds": 1.3
+-  },
+-  {
+-   "flow": [
+-    "local-result",
+-    "to-provider"
+-   ],
+-   "start": 9.8,
+-   "seconds": 2.2
+-  },
+-  {
+-   "flow": [
+-    "comparison-complete"
+-   ],
+-   "start": 12,
+-   "seconds": 2
+-  },
+-  {
+-   "print": "comparison-browser",
+-   "face": "screen",
+-   "start": 14,
+-   "show": {
+-    "ground": "dark",
+-    "lines": [
+-     {
+-      "text": "LOOKUP R-105",
+-      "height": 0.24,
+-      "color": "slate",
+-      "weight": 800
+-     },
+-     {
+-      "text": "VERIFIED RESULT",
+-      "height": 0.37,
+-      "color": "ok",
+-      "weight": 800
+-     }
+-    ]
+-   }
+-  },
+-  {
+-   "print": "browser",
+-   "face": "screen",
+-   "start": 14,
+-   "show": {
+-    "ground": "dark",
+-    "lines": [
+-     {
+-      "text": "LOOKUP R-104",
+-      "height": 0.24,
+-      "color": "slate",
+-      "weight": 800
+-     },
+-     {
+-      "text": "STILL WAITING",
+-      "height": 0.37,
+-      "color": "gold",
+-      "weight": 800
+-     }
+-    ]
+-   }
+-  },
+-  {
+-   "say": "The other lookup has a result. Avery is still staring at the waiting screen. The infrastructure dashboard reports moderate CPU and an answering service.",
+-   "by": "Narrator",
+-   "voice": "narrator",
+-   "start": 14,
+-   "seconds": 4.8
+-  },
+-  {
+-   "shot": [
+-    "avery",
+-    "browser",
+-    "infra"
+-   ],
+-   "view": "evidence",
+-   "start": 17,
+-   "fixed": true,
+-   "seconds": 6,
+-   "glide": 0.7
+-  },
+-  {
+-   "say": "It’s still spinning. I have to walk away. I’ll ask retail support to check it.",
+-   "by": "Avery · customer",
+-   "who": "avery",
+-   "start": 19,
+-   "seconds": 4.2
+-  },
+-  {
+-   "print": "browser",
+-   "face": "screen",
+-   "start": 23,
+-   "show": {
+-    "ground": "dark",
+-    "lines": [
+-     {
+-      "text": "LOOKUP R-104",
+-      "height": 0.24,
+-      "color": "slate",
+-      "weight": 800
+-     },
+-     {
+-      "text": "BROWSER LEFT",
+-      "height": 0.37,
+-      "color": "gold",
+-      "weight": 800
+-     }
+-    ]
+-   }
+-  },
+-  {
+-   "go": "avery",
+-   "to": [
+-    -7.9,
+-    0.07,
+-    2.67
+-   ],
+-   "start": 23.1,
+-   "speed": 1.18,
+-   "action": "walk",
+-   "face": 18
+-  },
+-  {
+-   "flow": [
+-    "to-formatting"
+-   ],
+-   "start": 23.7,
+-   "seconds": 2.3
+-  },
+-  {
+-   "flow": [
+-    "late-response"
+-   ],
+-   "start": 26,
+-   "seconds": 2
+-  },
+-  {
+-   "say": "The API records HTTP two hundred after Avery has left. The browser record has a departure and no visible settlement result.",
+-   "by": "Narrator",
+-   "voice": "narrator",
+-   "start": 25,
+-   "seconds": 5.1
+-  },
+-  {
+-   "shot": [
+-    "ren",
+-    "support-case",
+-    "browser"
+-   ],
+-   "view": "stage",
+-   "start": 31,
+-   "fixed": true,
+-   "seconds": 3.2
+-  },
+-  {
+-   "flow": [
+-    "report"
+-   ],
+-   "start": 31,
+-   "seconds": 1.7
+-  },
+-  {
+-   "flow": [
+-    "open-case"
+-   ],
+-   "start": 33,
+-   "seconds": 1.7
+-  },
+-  {
+-   "print": "support-case",
+-   "face": "screen",
+-   "start": 34.7,
+-   "show": {
+-    "ground": "dark",
+-    "lines": [
+-     { "text": "CASE R-104", "height": 0.24, "color": "slate", "weight": 800 },
+-     { "text": "CASE OPEN", "height": 0.37, "color": "gold", "weight": 800 }
+-    ]
+-   }
+-  },
+-  {
+-   "flow": [
+-    "attach-api-log"
+-   ],
+-   "start": 35,
+-   "seconds": 2
+-  },
+-  {
+-   "say": "I have R one oh four, the start time and the last thing Avery saw. I’ll link the browser’s departure to the API log and leave the case open.",
+-   "by": "Ren · support",
+-   "who": "ren",
+-   "start": 32,
+-   "seconds": 7.2
+-  },
+-  {
+-   "print": "support-case",
+-   "face": "screen",
+-   "start": 37,
+-   "show": {
+-    "ground": "dark",
+-    "lines": [
+-     {
+-      "text": "CASE R-104",
+-      "height": 0.24,
+-      "color": "slate",
+-      "weight": 800
+-     },
+-     {
+-      "text": "EVIDENCE LINKED",
+-      "height": 0.37,
+-      "color": "ok",
+-      "weight": 800
+-     }
+-    ]
+-   }
+-  },
+-  {
+-   "shot": [
+-    "support-case",
+-    "infra"
+-   ],
+-   "view": "evidence",
+-   "start": 42
+-  },
+-  {
+-   "say": "We need the customer outcome and the request timings. One server response count leaves the browser’s wait unexplained.",
+-   "by": "Ren · support",
+-   "who": "ren",
+-   "start": 42,
+-   "seconds": 6.4
+-  },
+-  {
+-   "say": "An HTTP response tells me what the API recorded. Avery needed a visible settlement result. I’ll capture both records under the same lookup ID.",
+-   "by": "Ren · support",
+-   "who": "ren",
+-   "start": 50,
+-   "seconds": 6.8
+-  },
+-  {
+-   "shot": [
+-    "ren",
+-    "support-case"
+-   ],
+-   "view": "evidence",
+-   "start": 58,
+-   "fixed": true,
+-   "seconds": 7.5
+-  },
+-  {
+-   "say": "Support has handed off a case with an abandoned lookup and a late server response. Engineering still needs to locate the delay.",
+-   "by": "Narrator",
+-   "voice": "narrator",
+-   "start": 58,
+-   "seconds": 7
+-  }
+- ],
+- "chapters": [
+-  {
+-   "id": "promise",
+-   "title": "A verified result is the promise",
+-   "start": 0
+-  },
+-  {
+-   "id": "two-requests",
+-   "title": "Two lookups start together",
+-   "start": 6
+-  },
+-  {
+-   "id": "departure",
+-   "title": "The customer leaves while the API is still working",
+-   "start": 17
+-  },
+-  {
+-   "id": "handoff",
+-   "title": "Support joins the customer and API evidence",
+-   "start": 31
+-  },
+-  {
+-   "id": "decision",
+-   "title": "Decide what to establish before tuning",
+-   "start": 42
+-  },
+-  {
+-   "id": "decision-response-only",
+-   "title": "Decide what to establish before tuning",
+-   "start": 50
+-  },
+-  {
+-   "id": "case-ready",
+-   "title": "Hand off the correlated case",
+-   "start": 58
+-  }
+- ],
+- "choices": [
+-  {
+-   "id": "what-do-we-know",
+-   "ask": "The API logged HTTP 200 and Avery left the portal. What should support hand off?",
+-   "stop": true,
+-   "chosen": "correlate",
+-   "options": [
+-    {
+-     "id": "correlate",
+-     "label": "Link the browser outcome and API log by request ID.",
+-     "from": 42,
+-     "to": 50
+-    },
+-    {
+-     "id": "http-enough",
+-     "label": "Close the case because the API returned HTTP 200.",
+-     "from": 50,
+-     "to": 58
+-    }
+-   ]
+-  }
+- ],
+- "series": [
+-  {
+-   "id": "cpu",
+-   "label": "Infrastructure CPU",
+-   "unit": "percent",
+-   "values": [
+-    [
+-     0,
+-     38
+-    ]
+-   ]
+-  },
+-  {
+-   "id": "comparison-time",
+-   "label": "R-105 visible result",
+-   "unit": "milliseconds",
+-   "values": [
+-    [
+-     14,
+-     870
+-    ]
+-   ]
+-  },
+-  {
+-   "id": "customer-wait",
+-   "label": "R-104 browser departure",
+-   "unit": "milliseconds",
+-   "values": [
+-    [
+-     23,
+-     5000
+-    ]
+-   ]
+-  },
+-  {
+-   "id": "api-time",
+-   "label": "R-104 API response",
+-   "unit": "milliseconds",
+-   "values": [
+-    [
+-     28,
+-     8350
+-    ]
+-   ]
+-  },
+-  {
+-   "id": "api-status",
+-   "label": "R-104 API HTTP status",
+-   "unit": "count",
+-   "values": [
+-    [
+-     28,
+-     200
+-    ]
+-   ]
+-  }
+- ],
+- "camera": {
+-  "view": "stage",
+-  "frame": [
+-   "retail-area",
+-   "platform-area",
+-   "support-area"
+-  ]
+- },
+- "readout": {
+-  "title": "Simulated evidence",
+-  "series": [
+-   "cpu",
+-   "comparison-time",
+-   "customer-wait",
+-   "api-time",
+-   "api-status"
+-  ]
+- }
+ }
++
+diff --git a/designs/scene-layer/data/scenes/settlement-support-investigation.json b/designs/scene-layer/data/scenes/settlement-support-investigation.json
+--- a/designs/scene-layer/data/scenes/settlement-support-investigation.json
++++ b/designs/scene-layer/data/scenes/settlement-support-investigation.json
+@@ -2,7 +2,7 @@
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "settlement-support-investigation",
+  "title": "Where the time went",
+- "about": "Take support case R-104 from triage to a bounded response and a verified follow-up. Compare GC, pool wait and partner evidence from the same request. Timings, limits and recovery results are simulated.",
++ "about": "In the reliability operations room, follow Ren and two SREs as they investigate support case R-104, replay a bounded response, and verify what Avery sees. Timings, limits and recovery results are simulated.",
+  "source": {
+   "description": "A retail support team reports that settlement lookups are taking a long time. The API’s infrastructure dashboard looks mostly normal. CPU usage is moderate, and the service returns HTTP responses. But customers sometimes wait so long that they give up.\n\nThe developer’s first thought is, “Let’s increase the JVM heap and the HTTP timeout.”\n\nBefore we change either setting, what do we need to know?",
+   "from": "src/content/workbench-learning-labs/jvm-slo-incident-diagnosis.json"
+@@ -21,18 +21,25 @@
+   "signal",
+   "warehouse-coordinator",
+   "browser",
+-  "record"
++  "record",
++  "sre-laptop-desk",
++  "reliability-engineer"
+  ],
+  "views": [
+   {
+    "id": "stage",
+-   "tilt": 58,
+-   "azimuth": 8
++   "tilt": 66,
++   "azimuth": 12
+   },
+   {
+    "id": "evidence",
++   "tilt": 69,
++   "azimuth": 36
++  },
++  {
++   "id": "console",
+    "tilt": 65,
+-   "azimuth": 0
++   "azimuth": 31
+   }
+  ],
+  "voices": [
+@@ -56,6 +63,11 @@
+    "id": "devon",
+    "natural": "kokoro-fenrir",
+    "basic": "basic-male"
++  },
++  {
++   "id": "imani",
++   "natural": "kokoro-nicole",
++   "basic": "basic-female"
+   }
+  ],
+  "things": [
+@@ -96,7 +108,26 @@
+     1.18,
+     0.58,
+     1
+-   ]
++   ],
++   "faces": {
++    "identity": {
++     "ground": {
++      "mix": [
++       "dark",
++       "blue",
++       0.16
++      ]
++     },
++     "lines": [
++      {
++       "text": "RELIABILITY OPERATIONS",
++       "height": 0.58,
++       "color": "ice",
++       "weight": 800
++      }
++     ]
++    }
++   }
+   },
+   {
+    "id": "investigation-wall",
+@@ -111,7 +142,26 @@
+     1.18,
+     0.58,
+     1
+-   ]
++   ],
++   "faces": {
++    "identity": {
++     "ground": {
++      "mix": [
++       "dark",
++       "blue",
++       0.16
++      ]
++     },
++     "lines": [
++      {
++       "text": "INCIDENT R-104",
++       "height": 0.58,
++       "color": "ice",
++       "weight": 800
++      }
++     ]
++    }
++   }
+   },
+   {
+    "id": "verification-wall",
+@@ -126,7 +176,26 @@
+     1.18,
+     0.58,
+     1
+-   ]
++   ],
++   "faces": {
++    "identity": {
++     "ground": {
++      "mix": [
++       "dark",
++       "blue",
++       0.16
++      ]
++     },
++     "lines": [
++      {
++       "text": "OUTCOME VERIFICATION",
++       "height": 0.58,
++       "color": "ice",
++       "weight": 800
++      }
++     ]
++    }
++   }
+   },
+   {
+    "id": "support-area",
+@@ -142,7 +211,7 @@
+     1,
+     6.5
+    ],
+-   "tint": "gold"
++   "tint": "blue"
+   },
+   {
+    "id": "evidence-area",
+@@ -158,7 +227,7 @@
+     1,
+     7.4
+    ],
+-   "tint": "violet"
++   "tint": "accent"
+   },
+   {
+    "id": "customer-area",
+@@ -188,12 +257,18 @@
+    "scale": 1.14,
+    "faces": {
+     "name": {
+-     "ground": "dark",
++     "ground": {
++      "mix": [
++       "dark",
++       "blue",
++       0.16
++      ]
++     },
+      "lines": [
+       {
+-       "text": "Support and engineering",
+-       "height": 0.61,
+-       "color": "gold",
++       "text": "Incident intake",
++       "height": 0.58,
++       "color": "ice",
+        "weight": 800
+       }
+      ]
+@@ -212,11 +287,17 @@
+    "scale": 1.14,
+    "faces": {
+     "name": {
+-     "ground": "dark",
++     "ground": {
++      "mix": [
++       "dark",
++       "blue",
++       0.16
++      ]
++     },
+      "lines": [
+       {
+-       "text": "Correlated evidence",
+-       "height": 0.61,
++       "text": "SRE workbenches",
++       "height": 0.58,
+        "color": "ice",
+        "weight": 800
+       }
+@@ -236,11 +317,17 @@
+    "scale": 1.14,
+    "faces": {
+     "name": {
+-     "ground": "dark",
++     "ground": {
++      "mix": [
++       "dark",
++       "blue",
++       0.16
++      ]
++     },
+      "lines": [
+       {
+        "text": "Outcome verification",
+-       "height": 0.61,
++       "height": 0.58,
+        "color": "ice",
+        "weight": 800
+       }
+@@ -252,7 +339,7 @@
+    "id": "support-case",
+    "object": "ops-workstation",
+    "at": [
+-    -6.44,
++    -6.35,
+     0.07,
+     -0.2
+    ],
+@@ -276,7 +363,7 @@
+      ]
+     }
+    },
+-   "tint": "gold",
++   "tint": "blue",
+    "facts": [
+     {
+      "label": "Responsibility",
+@@ -292,14 +379,14 @@
+    "id": "ren",
+    "object": "datacenter-operator",
+    "at": [
+-    -8.23,
++    -7.4,
+     0.07,
+-    1.23
+-   ],
+-   "label": "Ren · retail support",
+-   "tint": "gold",
++    1.13
++   ],
++   "label": "Ren · support liaison",
++   "tint": "blue",
+    "voice": "ren",
+-   "facing": 18,
++   "facing": 25,
+    "facts": [
+     {
+      "label": "Responsibility",
+@@ -313,61 +400,79 @@
+   },
+   {
+    "id": "devon",
+-   "object": "datacenter-operator",
++   "object": "reliability-engineer",
+    "at": [
+-    -4.8,
++    -2.79,
+     0.07,
+-    1.33
+-   ],
+-   "label": "Devon · engineer",
+-   "tint": "violet",
++    0.82
++   ],
++   "label": "Devon · SRE",
++   "tint": "blue",
+    "voice": "devon",
+-   "facing": 18,
++   "facing": 180,
+    "facts": [
+     {
+      "label": "Responsibility",
+-     "text": "Separate the competing causes before changing runtime settings."
++     "text": "Inspect JVM telemetry and the sampled thread dump from the same request window."
+     },
+     {
+      "label": "Evidence",
+-     "text": "Use the same request’s spans, pool readings and JVM telemetry."
++     "text": "Zero GC pauses overlap R-104. The handler sample is waiting in the partner client. Its span supplies the wait duration."
+     }
+    ]
+   },
+   {
+    "id": "trace",
+-   "object": "ops-workstation",
++   "object": "sre-laptop-desk",
+    "at": [
+-    -0.1,
++    0.27,
+     0.07,
+-    -0.65
+-   ],
+-   "label": "Correlated trace",
++    0.04
++   ],
++   "label": "Trace and pool laptop",
+    "faces": {
+     "screen": {
+-     "ground": "dark",
++     "ground": {
++      "mix": [
++       "dark",
++       "blue",
++       0.07
++      ]
++     },
+      "lines": [
+       {
+-       "text": "TRACE R-104",
+-       "height": 0.24,
+-       "color": "slate",
++       "text": "R-104 · REQUEST TRACE",
++       "height": 0.17,
++       "color": "accent",
+        "weight": 800
+       },
+       {
+-       "text": "8,350 MS TOTAL",
+-       "height": 0.37,
++       "text": "Awaiting case handoff",
++       "height": 0.15,
+        "color": "ice",
++       "weight": 600
++      },
++      {
++       "text": "Pool and partner spans",
++       "height": 0.15,
++       "color": "ice",
++       "weight": 600
++      },
++      {
++       "text": "Range: request → response",
++       "height": 0.15,
++       "color": "accent",
+        "weight": 800
+       }
+      ]
+     }
+    },
+-   "scale": 1.12,
++   "scale": 1,
+    "tint": "violet",
+    "facts": [
+     {
+      "label": "Responsibility",
+-     "text": "Join browser and API observations by request identity."
++     "text": "Imani’s laptop tracks the pool, partner and request spans from the same request window Devon reads."
+     },
+     {
+      "label": "Evidence",
+@@ -442,9 +547,9 @@
+    "id": "permits",
+    "object": "bulkhead",
+    "at": [
+-    1.83,
++    2.75,
+     0.07,
+-    1.18
++    0.93
+    ],
+    "label": "Partner permits",
+    "tint": "blue",
+@@ -463,9 +568,9 @@
+    "id": "deadline",
+    "object": "signal",
+    "at": [
+-    3.4,
++    3.68,
+     0.07,
+-    1.78
++    1.65
+    ],
+    "label": "Call deadline",
+    "tint": "gold",
+@@ -584,6 +689,87 @@
+      "text": "A verified settlement record with the matching reference permits support to resolve the case."
+     }
+    ]
++  },
++  {
++   "id": "jvm-laptop",
++   "object": "sre-laptop-desk",
++   "at": [
++    -2.68,
++    0.07,
++    -0.06
++   ],
++   "label": "JVM telemetry laptop",
++   "tint": "accent",
++   "faces": {
++    "screen": {
++     "ground": {
++      "mix": [
++       "dark",
++       "blue",
++       0.07
++      ]
++     },
++     "lines": [
++      {
++       "text": "R-104 · JVM TELEMETRY",
++       "height": 0.17,
++       "color": "accent",
++       "weight": 800
++      },
++      {
++       "text": "Awaiting case handoff",
++       "height": 0.15,
++       "color": "ice",
++       "weight": 600
++      },
++      {
++       "text": "GC log and thread sample",
++       "height": 0.15,
++       "color": "ice",
++       "weight": 600
++      },
++      {
++       "text": "Range: request → response",
++       "height": 0.15,
++       "color": "accent",
++       "weight": 800
++      }
++     ]
++    }
++   },
++   "facts": [
++    {
++     "label": "Responsibility",
++     "text": "Devon’s laptop filters JVM telemetry to the start and end of the R-104 request."
++    },
++    {
++     "label": "Evidence",
++     "text": "The simulation shows zero overlapping GC pauses and a handler sampled in the partner client."
++    }
++   ]
++  },
++  {
++   "id": "imani",
++   "object": "reliability-engineer",
++   "at": [
++    0.16,
++    0.07,
++    0.92
++   ],
++   "voice": "imani",
++   "label": "Imani · SRE",
++   "tint": "violet",
++   "facing": 180,
++   "facts": [
++    {
++     "label": "Responsibility",
++     "text": "Compare trace, pool and partner spans for R-104 and observe the bounded replay."
++    },
++    {
++     "label": "Evidence",
++     "text": "Checkout took 18 ms, the query 210 ms and the remote span 7,900 ms within an 8,350 ms request."
++    }
++   ]
+   }
+  ],
+  "arrows": {
+@@ -599,7 +785,7 @@
+   },
+   {
+    "id": "inspect-jvm",
+-   "from": "trace",
++   "from": "jvm-laptop",
+    "to": "jvm",
+    "label": "Collect GC and allocation evidence"
+   },
+@@ -618,7 +804,7 @@
+   {
+    "id": "jvm-evidence",
+    "from": "jvm",
+-   "to": "trace",
++   "to": "jvm-laptop",
+    "label": "Record pause overlap and runtime state"
+   },
+   {
+@@ -692,6 +878,18 @@
+    "from": "browser",
+    "to": "support-case",
+    "label": "Attach verified outcome and resolve case"
++  },
++  {
++   "id": "case-to-jvm-laptop",
++   "from": "support-case",
++   "to": "jvm-laptop",
++   "label": "Send Devon the request identity and time window"
++  },
++  {
++   "id": "compare-window",
++   "from": "jvm-laptop",
++   "to": "trace",
++   "label": "Compare JVM and trace evidence from the same R-104 window"
+   }
+  ],
+  "effects": [
+@@ -777,6 +975,16 @@
+   },
+   {
+    "link": "close-case",
++   "clip": "system-signal",
++   "gain": 0.21
++  },
++  {
++   "link": "case-to-jvm-laptop",
++   "clip": "system-signal",
++   "gain": 0.21
++  },
++  {
++   "link": "compare-window",
+    "clip": "system-signal",
+    "gain": 0.21
+   }
+@@ -789,18 +997,25 @@
+  "tracks": [
+   {
+    "shot": [
+-    "support-area",
+-    "evidence-area",
+-    "customer-area"
++    "support-case",
++    "ren",
++    "jvm",
++    "pool",
++    "provider",
++    "devon",
++    "jvm-laptop",
++    "imani",
++    "trace"
+    ],
+    "view": "stage",
+    "start": 0,
+    "fixed": true,
+-   "seconds": 5.5
++   "seconds": 5.9,
++   "zoom": 1.0
+   },
+   {
+    "say": "We owe Avery a verified settlement result. The case stays open until we can show what reached the browser.",
+-   "by": "Ren · support",
++   "by": "Ren · support liaison",
+    "who": "ren",
+    "start": 0,
+    "seconds": 5.3
+@@ -809,33 +1024,184 @@
+    "shot": [
+     "support-case",
+     "ren",
+-    "devon"
++    "devon",
++    "jvm-laptop"
+    ],
+    "view": "evidence",
+    "start": 6,
+    "fixed": true,
+-   "seconds": 5.7
++   "seconds": 5.9,
++   "zoom": 1.0
+   },
+   {
+    "say": "The service is responding, but the tail is slow. My first thought is to raise the JVM heap and the HTTP timeout.",
+-   "by": "Devon · engineer",
++   "by": "Devon · SRE",
+    "who": "devon",
+    "start": 6,
+    "seconds": 5
+   },
+   {
+-   "say": "Before either change, let’s line up the browser timestamps and trace R one oh four. What were we waiting for when Avery left?",
+-   "by": "Ren · support",
++   "go": "ren",
++   "to": [
++    -4.44,
++    0.07,
++    1.55
++   ],
++   "start": 8.4,
++   "speed": 1.28,
++   "action": "walk",
++   "face": 103
++  },
++  {
++   "shot": [
++    "ren",
++    "devon",
++    "jvm-laptop",
++    "imani",
++    "trace"
++   ],
++   "view": "console",
++   "start": 12,
++   "fixed": true,
++   "seconds": 2.3,
++   "zoom": 1.1
++  },
++  {
++   "say": "Devon, check the JVM. Imani, pull the trace and pool readings. Both use R one oh four, from request start through eight point three five seconds.",
++   "by": "Ren · support liaison",
+    "who": "ren",
+    "start": 12,
+    "seconds": 6
+   },
+   {
+    "flow": [
+-    "case-to-trace"
++    "case-to-trace",
++    "case-to-jvm-laptop"
+    ],
+    "start": 12,
+    "seconds": 2
++  },
++  {
++   "act": "ren",
++   "action": "point",
++   "start": 12,
++   "repeat": "once"
++  },
++  {
++   "act": "jvm-laptop",
++   "action": "run",
++   "start": 12,
++   "repeat": "once"
++  },
++  {
++   "print": "jvm-laptop",
++   "face": "screen",
++   "start": 12,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · JVM TELEMETRY",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "T+0000  Request start",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+8350  Response end",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Filter applied to GC log",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "print": "trace",
++   "face": "screen",
++   "start": 12,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REQUEST TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "T+0000  Request start",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+8350  Response end",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Filter R-104 spans",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "act": "trace",
++   "action": "run",
++   "start": 12.3,
++   "repeat": "once"
++  },
++  {
++   "act": "devon",
++   "action": "run",
++   "start": 13.55,
++   "repeat": "loop"
++  },
++  {
++   "act": "jvm-laptop",
++   "action": "type",
++   "start": 13.55,
++   "repeat": "loop"
++  },
++  {
++   "act": "imani",
++   "action": "run",
++   "start": 13.85,
++   "repeat": "loop"
++  },
++  {
++   "act": "trace",
++   "action": "type",
++   "start": 13.85,
++   "repeat": "loop"
+   },
+   {
+    "flow": [
+@@ -847,6 +1213,179 @@
+    "seconds": 3
+   },
+   {
++   "print": "jvm-laptop",
++   "face": "screen",
++   "start": 14,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · JVM TELEMETRY",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "T+8350  Response end",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Filter applied to GC log",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Load allocation sample",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "print": "trace",
++   "face": "screen",
++   "start": 14.2,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REQUEST TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Filter R-104 spans",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+0080  Queue 80 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+0105  Auth 25 ms",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "shot": [
++    "devon",
++    "jvm-laptop",
++    "imani",
++    "trace"
++   ],
++   "view": "console",
++   "start": 14.3,
++   "fixed": true,
++   "seconds": 2.8,
++   "zoom": 1.23
++  },
++  {
++   "print": "jvm-laptop",
++   "face": "screen",
++   "start": 16.25,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · JVM TELEMETRY",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Filter applied to GC log",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Load allocation sample",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Read GC overlap",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "print": "trace",
++   "face": "screen",
++   "start": 16.25,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REQUEST TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "T+0080  Queue 80 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+0105  Auth 25 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+0123  Checkout 18 ms",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
+    "flow": [
+     "jvm-evidence",
+     "pool-evidence",
+@@ -856,22 +1395,183 @@
+    "seconds": 3.8
+   },
+   {
++   "shot": [
++    "jvm-laptop",
++    "devon"
++   ],
++   "view": "evidence",
++   "start": 17.1,
++   "fixed": true,
++   "seconds": 3.7,
++   "zoom": 1.5
++  },
++  {
++   "print": "jvm-laptop",
++   "face": "screen",
++   "start": 17.7,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · JVM TELEMETRY",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Load allocation sample",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Read GC overlap",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+0000–8350  0 pauses",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
+    "print": "trace",
+    "face": "screen",
+-   "start": 20.8,
+-   "show": {
+-    "ground": "dark",
+-    "lines": [
+-     {
+-      "text": "TRACE R-104",
+-      "height": 0.24,
+-      "color": "slate",
+-      "weight": 800
+-     },
+-     {
+-      "text": "COMPARE THE WAITS",
+-      "height": 0.37,
+-      "color": "ice",
++   "start": 17.8,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REQUEST TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "T+0105  Auth 25 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+0123  Checkout 18 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+0333  Query 210 ms",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "act": "devon",
++   "action": "point",
++   "start": 18.8,
++   "repeat": "once"
++  },
++  {
++   "act": "jvm-laptop",
++   "action": "hold",
++   "start": 18.8,
++   "repeat": "once"
++  },
++  {
++   "print": "jvm-laptop",
++   "face": "screen",
++   "start": 19.1,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · JVM TELEMETRY",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Read GC overlap",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+0000–8350  0 pauses",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Sample: partner client wait",
++      "height": 0.15,
++      "color": "gold",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "print": "trace",
++   "face": "screen",
++   "start": 19.3,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REQUEST TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "T+0123  Checkout 18 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+0333  Query 210 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+8233  Partner 7,900 ms",
++      "height": 0.15,
++      "color": "gold",
+       "weight": 800
+      }
+     ]
+@@ -880,186 +1580,641 @@
+   {
+    "shot": [
+     "trace",
+-    "jvm",
+-    "pool",
+-    "provider"
++    "imani"
+    ],
+    "view": "evidence",
+-   "start": 21,
++   "start": 20.8,
+    "fixed": true,
+-   "seconds": 3
+-  },
+-  {
+-   "say": "The three readings belong to the same request window. Use them to explain the wait.",
+-   "by": "Narrator",
+-   "voice": "narrator",
++   "seconds": 3.2,
++   "zoom": 1.5
++  },
++  {
++   "flow": [
++    "compare-window"
++   ],
++   "start": 20.8,
++   "seconds": 2.1
++  },
++  {
++   "print": "trace",
++   "face": "screen",
++   "start": 20.8,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REQUEST TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "T+0333  Query 210 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+8233  Partner 7,900 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+8350  Delivery 117 ms",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "say": "Pool, GC, and partner readings are all from those same eight point three five seconds.",
++   "by": "Imani · SRE",
++   "who": "imani",
+    "start": 21,
+    "seconds": 2.8
+   },
+   {
++   "print": "jvm-laptop",
++   "face": "screen",
++   "start": 21,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · JVM TELEMETRY",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "T+0000–8350  0 pauses",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Sample: partner client wait",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Matched to R-104 trace",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "print": "trace",
++   "face": "screen",
++   "start": 22.1,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REQUEST TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "T+8233  Partner 7,900 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+8350  Delivery 117 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Total elapsed: 8,350 ms",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "act": "devon",
++   "action": "run",
++   "start": 22.35,
++   "repeat": "loop"
++  },
++  {
++   "act": "jvm-laptop",
++   "action": "type",
++   "start": 22.35,
++   "repeat": "loop"
++  },
++  {
+    "shot": [
+     "trace",
+-    "provider"
++    "imani"
+    ],
+    "view": "evidence",
+    "start": 24,
+    "fixed": true,
+-   "seconds": 7.8
+-  },
+-  {
+-   "print": "trace",
+-   "face": "screen",
+-   "start": 24,
+-   "show": {
+-    "ground": "dark",
+-    "lines": [
+-     {
+-      "text": "DOMINANT INTERVAL",
+-      "height": 0.24,
+-      "color": "slate",
+-      "weight": 800
+-     },
+-     {
+-      "text": "PARTNER · 7,900 MS",
+-      "height": 0.37,
+-      "color": "gold",
+-      "weight": 800
+-     }
+-    ]
+-   }
++   "seconds": 7.9,
++   "zoom": 1.42
+   },
+   {
+    "say": "The remote span uses seven thousand nine hundred of eighty-three hundred and fifty milliseconds. We have located the wait. We still need the partner’s own evidence to explain its internal cause.",
+-   "by": "Devon · engineer",
+-   "who": "devon",
++   "by": "Imani · SRE",
++   "who": "imani",
+    "start": 24,
+    "seconds": 7.5
+   },
+   {
++   "act": "devon",
++   "action": "read",
++   "start": 24,
++   "repeat": "once"
++  },
++  {
++   "act": "jvm-laptop",
++   "action": "hold",
++   "start": 24,
++   "repeat": "once"
++  },
++  {
++   "act": "imani",
++   "action": "point",
++   "start": 24,
++   "repeat": "once"
++  },
++  {
++   "act": "trace",
++   "action": "hold",
++   "start": 24,
++   "repeat": "once"
++  },
++  {
++   "print": "trace",
++   "face": "screen",
++   "start": 24,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REQUEST TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "T+0333 → T+8233",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "7,900 of 8,350 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Dominant interval: partner",
++      "height": 0.15,
++      "color": "gold",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
+    "shot": [
+     "trace",
+-    "pool"
++    "imani"
+    ],
+    "view": "evidence",
+    "start": 32,
+    "fixed": true,
+-   "seconds": 7.8
+-  },
+-  {
+-   "print": "trace",
+-   "face": "screen",
+-   "start": 32,
+-   "show": {
+-    "ground": "dark",
+-    "lines": [
+-     {
+-      "text": "POOL CHECKOUT",
+-      "height": 0.24,
+-      "color": "slate",
+-      "weight": 800
+-     },
+-     {
+-      "text": "18 MS",
+-      "height": 0.37,
+-      "color": "ice",
+-      "weight": 800
+-     }
+-    ]
+-   }
++   "seconds": 7.9,
++   "zoom": 1.42
+   },
+   {
+    "say": "Pool exhaustion would show long connection acquisition and a saturated pool. We saw eighteen milliseconds for checkout and two hundred and ten for the query. Compare both with the partner’s span.",
+-   "by": "Devon · engineer",
+-   "who": "devon",
++   "by": "Imani · SRE",
++   "who": "imani",
+    "start": 32,
+    "seconds": 7.5
+   },
+   {
++   "act": "devon",
++   "action": "read",
++   "start": 32,
++   "repeat": "once"
++  },
++  {
++   "act": "jvm-laptop",
++   "action": "hold",
++   "start": 32,
++   "repeat": "once"
++  },
++  {
++   "act": "imani",
++   "action": "point",
++   "start": 32,
++   "repeat": "once"
++  },
++  {
++   "act": "trace",
++   "action": "hold",
++   "start": 32,
++   "repeat": "once"
++  },
++  {
++   "print": "trace",
++   "face": "screen",
++   "start": 32,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REQUEST TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "T+0123  Checkout 18 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+0333  Query 210 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Pool below limit",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
+    "shot": [
+-    "trace",
+-    "jvm"
++    "jvm-laptop",
++    "devon"
+    ],
+    "view": "evidence",
+    "start": 40,
+    "fixed": true,
+-   "seconds": 7.8
+-  },
+-  {
+-   "print": "trace",
+-   "face": "screen",
+-   "start": 40,
+-   "show": {
+-    "ground": "dark",
+-    "lines": [
+-     {
+-      "text": "JVM SAMPLE",
+-      "height": 0.24,
+-      "color": "slate",
+-      "weight": 800
+-     },
+-     {
+-      "text": "NO OVERLAPPING PAUSE",
+-      "height": 0.37,
+-      "color": "ice",
+-      "weight": 800
+-     }
+-    ]
+-   }
++   "seconds": 7.9,
++   "zoom": 1.42
+   },
+   {
+    "say": "A GC explanation needs pauses or allocation pressure aligned with the slow request. This case has no overlapping GC pause. Follow the much longer span and keep the heap setting fixed.",
+-   "by": "Devon · engineer",
++   "by": "Devon · SRE",
+    "who": "devon",
+    "start": 40,
+    "seconds": 7.5
+   },
+   {
++   "act": "devon",
++   "action": "point",
++   "start": 40,
++   "repeat": "once"
++  },
++  {
++   "act": "jvm-laptop",
++   "action": "hold",
++   "start": 40,
++   "repeat": "once"
++  },
++  {
++   "act": "imani",
++   "action": "read",
++   "start": 40,
++   "repeat": "once"
++  },
++  {
++   "act": "trace",
++   "action": "hold",
++   "start": 40,
++   "repeat": "once"
++  },
++  {
++   "print": "jvm-laptop",
++   "face": "screen",
++   "start": 40,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · JVM TELEMETRY",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "T+0000–8350  0 pauses",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Handler in partner client",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Keep JVM heap setting",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "shot": [
++    "devon",
++    "jvm-laptop",
++    "imani",
++    "trace"
++   ],
++   "view": "console",
++   "start": 48,
++   "fixed": true,
++   "seconds": 5.9,
++   "zoom": 1.16
++  },
++  {
++   "say": "For this replay, cap concurrent partner calls at eight and set a twelve-hundred-millisecond client deadline. Keep other lookups on their own capacity.",
++   "by": "Imani · SRE",
++   "who": "imani",
++   "start": 48,
++   "seconds": 7.3
++  },
++  {
++   "act": "devon",
++   "action": "run",
++   "start": 48,
++   "repeat": "loop"
++  },
++  {
++   "act": "jvm-laptop",
++   "action": "type",
++   "start": 48,
++   "repeat": "loop"
++  },
++  {
++   "print": "jvm-laptop",
++   "face": "screen",
++   "start": 48,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · HANDLER REPLAY",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Filter: R-104 replay",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Keep JVM heap setting",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Watch affected handler",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "print": "trace",
++   "face": "screen",
++   "start": 48,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REPLAY TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Replay both lookups",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Separate partner capacity",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Retain R-104 correlation",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "act": "imani",
++   "action": "run",
++   "start": 48.3,
++   "repeat": "loop"
++  },
++  {
++   "act": "trace",
++   "action": "type",
++   "start": 48.3,
++   "repeat": "loop"
++  },
++  {
++   "flow": [
++    "apply-budget"
++   ],
++   "start": 51,
++   "seconds": 2
++  },
++  {
++   "print": "jvm-laptop",
++   "face": "screen",
++   "start": 51,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · HANDLER REPLAY",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Keep JVM heap setting",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Watch affected handler",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Partner call budget: 8",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "print": "trace",
++   "face": "screen",
++   "start": 51.3,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REPLAY TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Separate partner capacity",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Retain R-104 correlation",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Partner call budget: 8",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "go": "ren",
++   "to": [
++    -7.4,
++    0.07,
++    1.13
++   ],
++   "start": 53.1,
++   "speed": 1.37,
++   "action": "walk",
++   "face": 25
++  },
++  {
+    "shot": [
+     "trace",
++    "imani",
+     "permits",
+-    "deadline",
+-    "provider"
+-   ],
+-   "view": "stage",
+-   "start": 48,
++    "deadline"
++   ],
++   "view": "evidence",
++   "start": 54,
+    "fixed": true,
+-   "seconds": 5.6
+-  },
+-  {
+-   "print": "trace",
+-   "face": "screen",
+-   "start": 48,
+-   "show": {
+-    "ground": "dark",
+-    "lines": [
+-     {
+-      "text": "FIRST RESPONSE",
+-      "height": 0.24,
+-      "color": "slate",
+-      "weight": 800
+-     },
+-     {
+-      "text": "BOUND PARTNER WAIT",
+-      "height": 0.37,
+-      "color": "ok",
+-      "weight": 800
+-     }
+-    ]
+-   }
+-  },
+-  {
+-   "say": "Cap calls to this partner at eight and set a twelve-hundred-millisecond client deadline in the replay. Keep other lookups on their own capacity.",
+-   "by": "Devon · engineer",
+-   "who": "devon",
+-   "start": 48,
+-   "seconds": 7.3
+-  },
+-  {
+-   "flow": [
+-    "apply-budget"
+-   ],
+-   "start": 51,
+-   "seconds": 2
++   "seconds": 3.3,
++   "zoom": 1.11
+   },
+   {
+    "flow": [
+@@ -1071,13 +2226,244 @@
+    "seconds": 3.2
+   },
+   {
++   "print": "trace",
++   "face": "screen",
++   "start": 54,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REPLAY TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Retain R-104 correlation",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Partner call budget: 8",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Partner call sent",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "print": "jvm-laptop",
++   "face": "screen",
++   "start": 54.3,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · HANDLER REPLAY",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Watch affected handler",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Partner call budget: 8",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Remote deadline: 1,200 ms",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
+    "say": "I’ll tell Avery the lookup is pending when our wait ends. We need the settlement record before we can confirm the result.",
+-   "by": "Ren · support",
++   "by": "Ren · support liaison",
+    "who": "ren",
+    "start": 56,
+    "seconds": 5.6
+   },
+   {
++   "print": "trace",
++   "face": "screen",
++   "start": 57.2,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REPLAY TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Partner call budget: 8",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Partner call sent",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+0870  Independent result",
++      "height": 0.15,
++      "color": "ok",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "shot": [
++    "deadline",
++    "browser",
++    "ren"
++   ],
++   "view": "stage",
++   "start": 57.3,
++   "fixed": true,
++   "seconds": 4.6,
++   "zoom": 1.1
++  },
++  {
++   "flow": [
++    "pending-response"
++   ],
++   "start": 57.4,
++   "seconds": 1.6
++  },
++  {
++   "act": "imani",
++   "action": "point",
++   "start": 57.4,
++   "repeat": "once"
++  },
++  {
++   "act": "trace",
++   "action": "hold",
++   "start": 57.4,
++   "repeat": "once"
++  },
++  {
++   "print": "jvm-laptop",
++   "face": "screen",
++   "start": 57.4,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · HANDLER REPLAY",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Partner call budget: 8",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Remote deadline: 1,200 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Client wait ended",
++      "height": 0.15,
++      "color": "gold",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "print": "trace",
++   "face": "screen",
++   "start": 57.4,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REPLAY TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Partner call sent",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+0870  Independent result",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "CALL+1200  Deadline",
++      "height": 0.15,
++      "color": "gold",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
+    "print": "browser",
+    "face": "screen",
+    "start": 59,
+@@ -1100,11 +2486,84 @@
+    }
+   },
+   {
+-   "flow": [
+-    "pending-response"
+-   ],
+-   "start": 57.4,
+-   "seconds": 1.6
++   "print": "jvm-laptop",
++   "face": "screen",
++   "start": 59,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · HANDLER REPLAY",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Remote deadline: 1,200 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Client wait ended",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Pending shown: 1,250 ms",
++      "height": 0.15,
++      "color": "gold",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "print": "trace",
++   "face": "screen",
++   "start": 59,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REPLAY TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "T+0870  Independent result",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "CALL+1200  Deadline",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+1250  Pending in browser",
++      "height": 0.15,
++      "color": "gold",
++      "weight": 800
++     }
++    ]
++   }
+   },
+   {
+    "flow": [
+@@ -1136,36 +2595,297 @@
+    }
+   },
+   {
++   "act": "imani",
++   "action": "run",
++   "start": 61.55,
++   "repeat": "loop"
++  },
++  {
++   "act": "trace",
++   "action": "type",
++   "start": 61.55,
++   "repeat": "loop"
++  },
++  {
+    "shot": [
+-    "browser",
+-    "comparison-browser",
+-    "deadline"
++    "trace",
++    "imani"
+    ],
+    "view": "evidence",
+    "start": 62,
+    "fixed": true,
+-   "seconds": 6.5
++   "seconds": 5.8,
++   "zoom": 1.42
+   },
+   {
+    "say": "With the same two lookups, the comparison still completes at eight hundred and seventy milliseconds. Avery sees pending at twelve hundred and fifty milliseconds. The client deadline settled how long we waited.",
+-   "by": "Narrator",
+-   "voice": "narrator",
++   "by": "Imani · SRE",
+    "start": 62,
+-   "seconds": 7
++   "seconds": 7,
++   "who": "imani"
++  },
++  {
++   "print": "jvm-laptop",
++   "face": "screen",
++   "start": 62,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · HANDLER REPLAY",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Client wait ended",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Pending shown: 1,250 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Partner state unconfirmed",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "print": "trace",
++   "face": "screen",
++   "start": 63.6,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REPLAY TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "T+0870  Independent result",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "T+1250  Pending in browser",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Follow-up required",
++      "height": 0.15,
++      "color": "accent",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "act": "imani",
++   "action": "point",
++   "start": 64.45,
++   "repeat": "once"
++  },
++  {
++   "act": "trace",
++   "action": "hold",
++   "start": 64.45,
++   "repeat": "once"
++  },
++  {
++   "shot": [
++    "comparison-browser",
++    "browser",
++    "avery"
++   ],
++   "view": "stage",
++   "start": 67.8,
++   "fixed": true,
++   "seconds": 4.1,
++   "zoom": 1.12
+   },
+   {
+    "say": "The partner may still be working. We can check the authoritative settlement record before anyone closes the case.",
+-   "by": "Devon · engineer",
++   "by": "Devon · SRE",
+    "who": "devon",
+    "start": 70,
+    "seconds": 5
+   },
+   {
++   "shot": [
++    "jvm-laptop",
++    "devon",
++    "trace",
++    "imani"
++   ],
++   "view": "console",
++   "start": 71.9,
++   "fixed": true,
++   "seconds": 6.0,
++   "zoom": 1.13
++  },
++  {
++   "act": "imani",
++   "action": "run",
++   "start": 71.95,
++   "repeat": "loop"
++  },
++  {
++   "act": "trace",
++   "action": "type",
++   "start": 71.95,
++   "repeat": "loop"
++  },
++  {
+    "flow": [
+     "check-record"
+    ],
+    "start": 73,
+    "seconds": 4.6
++  },
++  {
++   "print": "jvm-laptop",
++   "face": "screen",
++   "start": 73,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · HANDLER REPLAY",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Pending shown: 1,250 ms",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Partner state unconfirmed",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Check settlement record",
++      "height": 0.15,
++      "color": "gold",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "print": "trace",
++   "face": "screen",
++   "start": 73,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REPLAY TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "T+1250  Pending in browser",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Follow-up required",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Query settlement record",
++      "height": 0.15,
++      "color": "gold",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "print": "trace",
++   "face": "screen",
++   "start": 77.6,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REPLAY TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Follow-up required",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Query settlement record",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Matching record returned",
++      "height": 0.15,
++      "color": "ok",
++      "weight": 800
++     }
++    ]
++   }
+   },
+   {
+    "shot": [
+@@ -1173,10 +2893,11 @@
+     "browser",
+     "avery"
+    ],
+-   "view": "evidence",
++   "view": "stage",
+    "start": 78,
+    "fixed": true,
+-   "seconds": 5.2
++   "seconds": 5.9,
++   "zoom": 1.18
+   },
+   {
+    "flow": [
+@@ -1209,8 +2930,7 @@
+   },
+   {
+    "flow": [
+-    "customer-confirms",
+-    "close-case"
++    "customer-confirms"
+    ],
+    "start": 80,
+    "seconds": 2
+@@ -1223,9 +2943,131 @@
+    "seconds": 4
+   },
+   {
++   "act": "devon",
++   "action": "read",
++   "start": 80,
++   "repeat": "once"
++  },
++  {
++   "act": "jvm-laptop",
++   "action": "hold",
++   "start": 80,
++   "repeat": "once"
++  },
++  {
++   "act": "imani",
++   "action": "read",
++   "start": 80,
++   "repeat": "once"
++  },
++  {
++   "act": "trace",
++   "action": "hold",
++   "start": 80,
++   "repeat": "once"
++  },
++  {
++   "print": "jvm-laptop",
++   "face": "screen",
++   "start": 80,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · HANDLER REPLAY",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Check settlement record",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Matching record verified",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Verified in Avery’s browser",
++      "height": 0.15,
++      "color": "ok",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "print": "trace",
++   "face": "screen",
++   "start": 80,
++   "show": {
++    "ground": {
++     "mix": [
++      "dark",
++      "blue",
++      0.07
++     ]
++    },
++    "lines": [
++     {
++      "text": "R-104 · REPLAY TRACE",
++      "height": 0.17,
++      "color": "accent",
++      "weight": 800
++     },
++     {
++      "text": "Query settlement record",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Matching record returned",
++      "height": 0.15,
++      "color": "ice",
++      "weight": 600
++     },
++     {
++      "text": "Avery sees verified result",
++      "height": 0.15,
++      "color": "ok",
++      "weight": 800
++     }
++    ]
++   }
++  },
++  {
++   "shot": [
++    "ren",
++    "support-case"
++   ],
++   "view": "stage",
++   "start": 84,
++   "fixed": true,
++   "seconds": 7.9,
++   "zoom": 1.27
++  },
++  {
++   "flow": [
++    "close-case"
++   ],
++   "start": 84,
++   "seconds": 1.6
++  },
++  {
+    "print": "support-case",
+    "face": "screen",
+-   "start": 82,
++   "start": 85.6,
+    "show": {
+     "ground": "dark",
+     "lines": [
+@@ -1245,22 +3087,11 @@
+    }
+   },
+   {
+-   "shot": [
+-    "ren",
+-    "support-case",
+-    "browser"
+-   ],
+-   "view": "stage",
+-   "start": 85,
+-   "fixed": true,
+-   "seconds": 6
+-  },
+-  {
+    "say": "I can close Avery’s case with the confirmed record and the browser outcome. For release, rerun this experiment under representative load and measure visible completions, departures and the backlog of pending lookups.",
+-   "by": "Ren · support",
++   "by": "Ren · support liaison",
+    "who": "ren",
+-   "start": 85,
+-   "seconds": 6.4
++   "start": 85.6,
++   "seconds": 6.3
+   }
+  ],
+  "chapters": [
+@@ -1474,9 +3305,15 @@
+  "camera": {
+   "view": "stage",
+   "frame": [
+-   "support-area",
+-   "evidence-area",
+-   "customer-area"
++   "support-case",
++   "ren",
++   "jvm",
++   "pool",
++   "provider",
++   "devon",
++   "jvm-laptop",
++   "imani",
++   "trace"
+   ]
+  },
+  "readout": {
+diff --git a/designs/scene-layer/data/objects/retail-shop.json b/designs/scene-layer/data/objects/retail-shop.json
+new file mode 100644
+--- /dev/null
++++ b/designs/scene-layer/data/objects/retail-shop.json
+@@ -0,0 +1,275 @@
++{
++  "$schema": "../../contracts/objects.draft.schema.json",
++  "types": {
++    "retail-floor": {
++      "label": "Shop floor",
++      "meaning": "A honey-toned timber floor with staggered planks and a patch of window light.",
++      "labelHeight": 0.12,
++      "surface": true,
++      "parts": [
++        { "mesh": "box", "at": [0, -0.099, 0], "size": [16, 0.16, 11], "color": { "mix": ["gold", "dark", 0.7] } },
++        { "mesh": "box", "at": [0, -0.01, -5.225], "size": [15.98, 0.02, 0.533], "color": { "mix": ["gold", "dark", 0.37] }, "repeat": { "count": 10, "step": [0, 0, 1.1] } },
++        { "mesh": "box", "at": [0, -0.01, -4.675], "size": [15.98, 0.02, 0.533], "color": { "mix": ["gold", "dark", 0.42] }, "repeat": { "count": 10, "step": [0, 0, 1.1] } },
++        { "mesh": "box", "at": [-4.87, 0, -5.225], "size": [0.018, 0.001, 0.53], "color": { "mix": ["gold", "dark", 0.66] }, "repeat": { "count": 10, "step": [0, 0, 1.1] } },
++        { "mesh": "box", "at": [0.55, 0, -5.225], "size": [0.018, 0.001, 0.53], "color": { "mix": ["gold", "dark", 0.66] }, "repeat": { "count": 10, "step": [0, 0, 1.1] } },
++        { "mesh": "box", "at": [5.68, 0, -5.225], "size": [0.018, 0.001, 0.53], "color": { "mix": ["gold", "dark", 0.66] }, "repeat": { "count": 10, "step": [0, 0, 1.1] } },
++        { "mesh": "box", "at": [-6.59, 0, -4.675], "size": [0.018, 0.001, 0.53], "color": { "mix": ["gold", "dark", 0.66] }, "repeat": { "count": 10, "step": [0, 0, 1.1] } },
++        { "mesh": "box", "at": [-1.71, 0, -4.675], "size": [0.018, 0.001, 0.53], "color": { "mix": ["gold", "dark", 0.66] }, "repeat": { "count": 10, "step": [0, 0, 1.1] } },
++        { "mesh": "box", "at": [3.23, 0, -4.675], "size": [0.018, 0.001, 0.53], "color": { "mix": ["gold", "dark", 0.66] }, "repeat": { "count": 10, "step": [0, 0, 1.1] } }
++      ],
++      "rig": {
++        "joints": [
++          {
++            "id": "window-light", "label": "Window light", "type": "prismatic", "axis": "x", "at": [4.42, 0.003, -3.43],
++            "min": 0, "max": 0.16, "home": 0,
++            "parts": [
++              { "mesh": "box", "at": [4.42, 0.003, -3.43], "size": [0.74, 0.002, 0.47], "color": { "mix": ["gold", "dark", 0.33] }, "repeat": { "count": 3, "step": [0.79, 0, 0] } }
++            ]
++          }
++        ],
++        "actions": {
++          "run": { "label": "Window light shifts on the timber", "seconds": 6, "keys": [
++            { "at": 0, "joints": { "window-light": 0 } },
++            { "at": 0.5, "joints": { "window-light": 0.16 } },
++            { "at": 1, "joints": { "window-light": 0 } }
++          ] }
++        }
++      }
++    },
++    "retail-wall": {
++      "label": "Shop wall",
++      "meaning": "A painted plaster wall with oak rails, low paneling and an adjustable brass lamp.",
++      "labelHeight": 3.48,
++      "parts": [
++        { "mesh": "box", "at": [0, 1.65, -0.035], "size": [4.5, 3.3, 0.19], "color": { "mix": ["white", "gold", 0.22] } },
++        { "mesh": "box", "at": [0, 0.47, 0.071], "size": [4.5, 0.94, 0.035], "color": { "mix": ["white", "gold", 0.43] } },
++        { "mesh": "box", "at": [0, 0.065, 0.089], "size": [4.5, 0.13, 0.095], "color": { "mix": ["gold", "dark", 0.55] } },
++        { "mesh": "box", "at": [0, 0.94, 0.087], "size": [4.5, 0.075, 0.095], "color": { "mix": ["gold", "dark", 0.4] } },
++        { "mesh": "box", "at": [0, 3.259, 0.087], "size": [4.5, 0.08, 0.095], "color": { "mix": ["gold", "dark", 0.42] } },
++        { "mesh": "box", "at": [-1.8, 0.51, 0.095], "size": [0.027, 0.75, 0.02], "color": { "mix": ["white", "gold", 0.59] }, "repeat": { "count": 9, "step": [0.45, 0, 0] } },
++        { "mesh": "box", "at": [-1.44, 2.66, 0.094], "size": [0.19, 0.25, 0.07], "color": { "mix": ["gold", "dark", 0.52] } }
++      ],
++      "rig": {
++        "joints": [
++          {
++            "id": "lamp", "label": "Wall lamp shade", "type": "revolute", "axis": "z", "at": [-1.44, 2.66, 0.15],
++            "min": -9, "max": 9, "home": 0,
++            "parts": [
++              { "mesh": "cone", "at": [-1.44, 2.65, 0.19], "size": [0.19, 0.18, 0.112], "taper": 0.42, "color": { "mix": ["gold", "dark", 0.23] } },
++              { "mesh": "cylinder", "at": [-1.44, 2.554, 0.19], "size": [0.164, 0.018, 0.092], "color": { "mix": ["white", "gold", 0.22] }, "glow": 0.6 }
++            ]
++          }
++        ],
++        "actions": {
++          "run": { "label": "The brass lamp shade settles", "seconds": 1.8, "keys": [
++            { "at": 0, "joints": { "lamp": 0 } },
++            { "at": 0.3, "joints": { "lamp": -8 } },
++            { "at": 0.65, "joints": { "lamp": 4 } },
++            { "at": 1, "joints": { "lamp": 0 } }
++          ] }
++        }
++      }
++    },
++    "retail-shelf": {
++      "label": "Merchandise shelves",
++      "meaning": "A freestanding oak fixture stocked with rows of boxed goods, jars, and bottles.",
++      "labelHeight": 2.87,
++      "parts": [
++        { "mesh": "box", "at": [0, 0.15, 0], "size": [2.4, 0.3, 0.6], "color": { "mix": ["gold", "dark", 0.56] } },
++        { "mesh": "box", "at": [-1.14, 1.5, 0], "size": [0.12, 2.4, 0.58], "color": { "mix": ["gold", "dark", 0.38] }, "repeat": { "count": 2, "step": [2.28, 0, 0] } },
++        { "mesh": "box", "at": [0, 1.5, -0.254], "size": [2.23, 2.4, 0.052], "color": { "mix": ["white", "gold", 0.53] } },
++        { "mesh": "box", "at": [0, 0.455, 0.005], "size": [2.2, 0.087, 0.56], "color": { "mix": ["gold", "dark", 0.44] }, "repeat": { "count": 5, "step": [0, 0.55, 0] } },
++        { "mesh": "box", "at": [0, 2.65, 0.027], "size": [2.36, 0.1, 0.53], "color": { "mix": ["gold", "dark", 0.38] } },
++        { "mesh": "box", "at": [0, 1.01, 0.29], "size": [2.18, 0.045, 0.025], "color": { "mix": ["gold", "dark", 0.62] }, "repeat": { "count": 3, "step": [0, 0.55, 0] } },
++        { "mesh": "box", "at": [-0.86, 0.66, 0.095], "size": [0.34, 0.322, 0.28], "color": { "mix": ["teal", "dark", 0.18] }, "repeat": { "count": 3, "step": [0.376, 0, 0] } },
++        { "mesh": "box", "at": [-0.86, 0.666, 0.241], "size": [0.216, 0.097, 0.014], "color": { "mix": ["white", "gold", 0.1] }, "repeat": { "count": 3, "step": [0.376, 0, 0] } },
++        { "mesh": "box", "at": [0.46, 0.706, 0.079], "size": [0.32, 0.41, 0.29], "color": { "mix": ["gold", "dark", 0.09] }, "repeat": { "count": 2, "step": [0.37, 0, 0] } },
++        { "mesh": "box", "at": [0.46, 0.72, 0.231], "size": [0.19, 0.11, 0.014], "color": { "mix": ["white", "gold", 0.16] }, "repeat": { "count": 2, "step": [0.37, 0, 0] } },
++        { "mesh": "cylinder", "at": [-0.91, 1.153, 0.125], "size": [0.105, 0.209, 0.105], "color": { "mix": ["gold", "dark", 0.44] }, "repeat": { "count": 8, "step": [0.26, 0, 0] } },
++        { "mesh": "cylinder", "at": [-0.91, 1.291, 0.125], "size": [0.102, 0.068, 0.102], "color": { "mix": ["gold", "dark", 0.25] }, "repeat": { "count": 8, "step": [0.26, 0, 0] } },
++        { "mesh": "cylinder", "at": [-0.91, 1.161, 0.125], "size": [0.107, 0.092, 0.107], "color": { "mix": ["white", "gold", 0.28] }, "repeat": { "count": 8, "step": [0.26, 0, 0] } },
++        { "mesh": "cylinder", "at": [-0.85, 1.734, 0.1], "size": [0.13, 0.265, 0.13], "color": { "mix": ["teal", "dark", 0.51] }, "repeat": { "count": 6, "step": [0.34, 0, 0] } },
++        { "mesh": "cylinder", "at": [-0.85, 1.772, 0.1], "size": [0.131, 0.104, 0.131], "color": { "mix": ["white", "teal", 0.31] }, "repeat": { "count": 6, "step": [0.34, 0, 0] } },
++        { "mesh": "cone", "at": [-0.85, 1.917, 0.1], "size": [0.13, 0.105, 0.13], "taper": 0.42, "color": { "mix": ["teal", "dark", 0.51] }, "repeat": { "count": 6, "step": [0.34, 0, 0] } },
++        { "mesh": "cylinder", "at": [-0.85, 1.991, 0.1], "size": [0.06, 0.056, 0.06], "color": { "mix": ["gold", "dark", 0.29] }, "repeat": { "count": 6, "step": [0.34, 0, 0] } },
++        { "mesh": "box", "at": [-0.818, 2.3, 0.067], "size": [0.49, 0.30, 0.32], "color": { "mix": ["slate", "teal", 0.43] }, "repeat": { "count": 2, "step": [0.555, 0, 0] } },
++        { "mesh": "box", "at": [0.29, 2.348, 0.067], "size": [0.49, 0.395, 0.32], "color": { "mix": ["white", "gold", 0.62] }, "repeat": { "count": 2, "step": [0.555, 0, 0] } },
++        { "mesh": "box", "at": [-0.818, 2.245, 0.231], "size": [0.31, 0.056, 0.013], "color": { "mix": ["white", "gold", 0.16] }, "repeat": { "count": 4, "step": [0.555, 0, 0] } }
++      ],
++      "rig": {
++        "joints": [
++          {
++            "id": "shelf-tag", "label": "Hinged shelf tag", "type": "revolute", "axis": "x", "at": [0.8, 1.59, 0.3],
++            "min": -19, "max": 0, "home": 0,
++            "parts": [
++              { "mesh": "box", "at": [0.8, 1.535, 0.31], "size": [0.26, 0.11, 0.019], "color": { "mix": ["white", "gold", 0.29] } }
++            ]
++          }
++        ],
++        "actions": {
++          "run": { "label": "The shelf tag lifts and settles", "seconds": 1.2, "keys": [
++            { "at": 0, "joints": { "shelf-tag": 0 } },
++            { "at": 0.45, "joints": { "shelf-tag": -18 } },
++            { "at": 1, "joints": { "shelf-tag": 0 } }
++          ] }
++        }
++      }
++    },
++    "retail-checkout": {
++      "label": "Checkout counter",
++      "meaning": "An oak checkout counter with a sales terminal, keyboard, and a receipt printer.",
++      "labelHeight": 2.04,
++      "parts": [
++        { "mesh": "box", "at": [0, 0.09, 0], "size": [2.57, 0.18, 0.86], "color": { "mix": ["gold", "dark", 0.71] } },
++        { "mesh": "box", "at": [0, 0.58, 0], "size": [2.64, 0.88, 0.98], "color": { "mix": ["gold", "dark", 0.47] } },
++        { "mesh": "box", "at": [0, 1.04, 0], "size": [2.8, 0.16, 1.12], "color": { "mix": ["gold", "dark", 0.32] } },
++        { "mesh": "box", "at": [-1.105, 0.565, 0.496], "size": [0.405, 0.725, 0.04], "color": { "mix": ["gold", "dark", 0.39] }, "repeat": { "count": 6, "step": [0.442, 0, 0] } },
++        { "mesh": "box", "at": [0, 0.99, 0.559], "size": [2.69, 0.025, 0.017], "color": { "mix": ["gold", "dark", 0.64] } },
++        { "mesh": "box", "at": [-0.25, 1.146, 0.29], "size": [0.75, 0.052, 0.265], "color": "dark" },
++        { "mesh": "box", "at": [-0.25, 1.177, 0.211], "size": [0.64, 0.017, 0.022], "color": "slate", "repeat": { "count": 5, "step": [0, 0, 0.038] } },
++        { "mesh": "box", "at": [-0.25, 1.155, -0.235], "size": [0.54, 0.07, 0.32], "color": "metal" },
++        { "mesh": "box", "at": [-0.25, 1.25, -0.235], "size": [0.115, 0.16, 0.11], "color": "metal" },
++        { "mesh": "box", "at": [0.575, 1.205, -0.08], "size": [0.34, 0.17, 0.33], "color": "dark" },
++        { "mesh": "box", "at": [0.575, 1.295, -0.08], "size": [0.31, 0.03, 0.31], "color": "metal" },
++        { "mesh": "box", "at": [0.575, 1.313, -0.025], "size": [0.246, 0.009, 0.032], "color": "dark" },
++        { "mesh": "box", "at": [0.575, 1.343, -0.034], "size": [0.2, 0.075, 0.012], "color": { "mix": ["white", "gold", 0.11] }, "rotate": [-0.28, 0, 0] },
++        { "mesh": "box", "at": [0.575, 1.355, -0.021], "size": [0.147, 0.009, 0.009], "color": "slate" }
++      ],
++      "rig": {
++        "joints": [
++          {
++            "id": "display", "label": "Terminal display hinge", "type": "revolute", "axis": "x", "at": [-0.25, 1.33, -0.235],
++            "min": -10, "max": 10, "home": 0,
++            "parts": [
++              { "mesh": "box", "at": [-0.25, 1.585, -0.235], "size": [1.11, 0.55, 0.08], "color": "dark" },
++              { "mesh": "box", "at": [-0.25, 1.594, -0.188], "size": [1.016, 0.464, 0.018], "color": { "mix": ["dark", "teal", 0.24] } },
++              { "mesh": "box", "at": [0.224, 1.334, -0.192], "size": [0.031, 0.016, 0.012], "color": "teal", "glow": 0.68 }
++            ]
++          }
++        ],
++        "actions": {
++          "run": { "label": "The checkout terminal tilts", "seconds": 1.4, "keys": [
++            { "at": 0, "joints": { "display": 0 } },
++            { "at": 0.38, "joints": { "display": -8 } },
++            { "at": 1, "joints": { "display": 0 } }
++          ] }
++        }
++      },
++      "faces": [{ "id": "screen", "at": [-0.25, 1.594, -0.175], "size": [1, 0.45], "joint": "display" }]
++    },
++    "retail-window": {
++      "label": "Shop window",
++      "meaning": "A timber-framed three-pane storefront window with a hanging shop-hours sign.",
++      "labelHeight": 3.3,
++      "parts": [
++        { "mesh": "box", "at": [0, 0.39, -0.012], "size": [3.7, 0.78, 0.19], "color": { "mix": ["white", "gold", 0.29] } },
++        { "mesh": "box", "at": [0, 0.063, 0.071], "size": [3.7, 0.126, 0.11], "color": { "mix": ["gold", "dark", 0.55] } },
++        { "mesh": "box", "at": [0, 2.975, -0.012], "size": [3.7, 0.25, 0.19], "color": { "mix": ["white", "gold", 0.29] } },
++        { "mesh": "box", "at": [0, 1.815, -0.08], "size": [3.54, 2.1, 0.035], "color": { "mix": ["dark", "slate", 0.44] } },
++        { "mesh": "box", "at": [-1.115, 1.815, -0.057], "size": [1.12, 2.04, 0.022], "color": { "mix": ["slate", "teal", 0.31] }, "repeat": { "count": 3, "step": [1.115, 0, 0] } },
++        { "mesh": "box", "at": [-1.115, 1.113, -0.039], "size": [1.04, 0.54, 0.016], "color": { "mix": ["slate", "gold", 0.24] }, "repeat": { "count": 3, "step": [1.115, 0, 0] } },
++        { "mesh": "box", "at": [-1.35, 2.238, -0.03], "size": [0.03, 0.8, 0.008], "color": { "mix": ["slate", "white", 0.23] }, "rotate": [0, 0, -0.47], "repeat": { "count": 3, "step": [1.115, 0, 0] } },
++        { "mesh": "box", "at": [-1.225, 2.26, -0.03], "size": [0.017, 0.62, 0.008], "color": { "mix": ["slate", "white", 0.16] }, "rotate": [0, 0, -0.47], "repeat": { "count": 3, "step": [1.115, 0, 0] } },
++        { "mesh": "box", "at": [-1.75, 1.82, 0.025], "size": [0.19, 2.1, 0.18], "color": { "mix": ["gold", "dark", 0.49] }, "repeat": { "count": 2, "step": [3.5, 0, 0] } },
++        { "mesh": "box", "at": [-0.558, 1.82, 0.032], "size": [0.088, 2.07, 0.126], "color": { "mix": ["gold", "dark", 0.45] }, "repeat": { "count": 2, "step": [1.116, 0, 0] } },
++        { "mesh": "box", "at": [0, 0.805, 0.034], "size": [3.7, 0.13, 0.27], "color": { "mix": ["gold", "dark", 0.43] } },
++        { "mesh": "box", "at": [0, 2.813, 0.034], "size": [3.7, 0.12, 0.18], "color": { "mix": ["gold", "dark", 0.49] } },
++        { "mesh": "box", "at": [0, 1.405, 0.031], "size": [3.42, 0.068, 0.12], "color": { "mix": ["gold", "dark", 0.5] } }
++      ],
++      "rig": {
++        "joints": [
++          {
++            "id": "hours-sign", "label": "Hanging hours sign", "type": "revolute", "axis": "z", "at": [0.64, 2.46, 0.19],
++            "min": -12, "max": 12, "home": 0,
++            "parts": [
++              { "mesh": "box", "at": [0.48, 2.245, 0.19], "size": [0.026, 0.54, 0.025], "color": "metal", "rotate": [0, 0, -0.63] },
++              { "mesh": "box", "at": [0.80, 2.245, 0.19], "size": [0.026, 0.54, 0.025], "color": "metal", "rotate": [0, 0, 0.63] },
++              { "mesh": "box", "at": [0.64, 1.824, 0.19], "size": [0.92, 0.45, 0.06], "color": { "mix": ["gold", "dark", 0.41] } },
++              { "mesh": "box", "at": [0.64, 1.824, 0.226], "size": [0.842, 0.372, 0.017], "color": { "mix": ["dark", "teal", 0.25] } }
++            ]
++          }
++        ],
++        "actions": {
++          "run": { "label": "The shop-hours sign swings", "seconds": 2.6, "keys": [
++            { "at": 0, "joints": { "hours-sign": 0 } },
++            { "at": 0.27, "joints": { "hours-sign": 10 } },
++            { "at": 0.66, "joints": { "hours-sign": -5 } },
++            { "at": 1, "joints": { "hours-sign": 0 } }
++          ] }
++        }
++      },
++      "faces": [{ "id": "sign", "at": [0.64, 1.824, 0.239], "size": [0.82, 0.35], "joint": "hours-sign" }]
++    },
++    "retail-clock": {
++      "label": "Shop clock",
++      "meaning": "A round brass-rimmed wall clock with a cream dial and separate moving hands.",
++      "labelHeight": 0.86,
++      "parts": [
++        { "mesh": "cylinder", "at": [0, 0.36, 0], "size": [0.35, 0.094, 0.35], "color": { "mix": ["gold", "dark", 0.46] }, "rotate": [1.5707963268, 0, 0] },
++        { "mesh": "cylinder", "at": [0, 0.36, 0.049], "size": [0.302, 0.018, 0.302], "color": { "mix": ["white", "gold", 0.17] }, "rotate": [1.5707963268, 0, 0] },
++        { "mesh": "box", "at": [0, 0.616, 0.061], "size": [0.025, 0.052, 0.012], "color": "dark" },
++        { "mesh": "box", "at": [0, 0.103, 0.061], "size": [0.025, 0.052, 0.012], "color": "dark" },
++        { "mesh": "box", "at": [-0.257, 0.36, 0.061], "size": [0.052, 0.025, 0.012], "color": "dark" },
++        { "mesh": "box", "at": [0.257, 0.36, 0.061], "size": [0.052, 0.025, 0.012], "color": "dark" },
++        { "mesh": "cylinder", "at": [0, 0.36, 0.084], "size": [0.03, 0.023, 0.03], "color": { "mix": ["gold", "dark", 0.49] }, "rotate": [1.5707963268, 0, 0] }
++      ],
++      "rig": {
++        "joints": [
++          {
++            "id": "minute-hand", "label": "Minute hand", "type": "revolute", "axis": "-z", "at": [0, 0.36, 0.075],
++            "min": 0, "max": 360, "home": 0,
++            "parts": [
++              { "mesh": "box", "at": [-0.054, 0.453, 0.074], "size": [0.016, 0.222, 0.016], "color": "dark", "rotate": [0, 0, 0.52] }
++            ]
++          },
++          {
++            "id": "hour-hand", "label": "Hour hand", "type": "revolute", "axis": "-z", "at": [0, 0.36, 0.068],
++            "min": 0, "max": 30, "home": 0,
++            "parts": [
++              { "mesh": "box", "at": [-0.065, 0.352, 0.068], "size": [0.03, 0.153, 0.014], "color": "dark", "rotate": [0, 0, 1.69] }
++            ]
++          }
++        ],
++        "actions": {
++          "run": { "label": "The hands advance", "seconds": 3.5, "keys": [
++            { "at": 0, "joints": { "minute-hand": 0, "hour-hand": 0 } },
++            { "at": 1, "joints": { "minute-hand": 30, "hour-hand": 2.5 } }
++          ] }
++        }
++      },
++      "faces": [{ "id": "face", "at": [0, 0.23, 0.062], "size": [0.26, 0.086] }]
++    },
++    "retail-phone": {
++      "label": "Counter phone",
++      "meaning": "A small mobile phone propped upright on a charging stand at the counter.",
++      "labelHeight": 0.42,
++      "parts": [
++        { "mesh": "box", "at": [0, 0.023, 0.015], "size": [0.32, 0.046, 0.25], "color": "metal" },
++        { "mesh": "wedge", "at": [0, 0.084, -0.039], "size": [0.18, 0.1, 0.12], "color": "metal", "rotate": [0, 1.5707963268, 0], "apex": 0.78 }
++      ],
++      "rig": {
++        "joints": [
++          {
++            "id": "handset", "label": "Phone on charging stand", "type": "revolute", "axis": "x", "at": [0, 0.045, 0.045],
++            "min": -8, "max": 8, "home": 0,
++            "parts": [
++              { "mesh": "box", "at": [0, 0.164, 0.034], "size": [0.178, 0.248, 0.036], "color": "dark", "rotate": [-0.09, 0, 0] },
++              { "mesh": "box", "at": [0, 0.165, 0.055], "size": [0.151, 0.209, 0.012], "color": { "mix": ["dark", "teal", 0.28] }, "rotate": [-0.09, 0, 0] },
++              { "mesh": "box", "at": [0, 0.279, 0.044], "size": [0.044, 0.006, 0.008], "color": "slate" }
++            ]
++          }
++        ],
++        "actions": {
++          "run": { "label": "The phone buzzes on its stand", "seconds": 0.62, "keys": [
++            { "at": 0, "joints": { "handset": 0 } },
++            { "at": 0.24, "joints": { "handset": -7 } },
++            { "at": 0.48, "joints": { "handset": 6 } },
++            { "at": 0.73, "joints": { "handset": -4 } },
++            { "at": 1, "joints": { "handset": 0 } }
++          ] }
++        }
++      },
++      "faces": [{ "id": "screen", "at": [0, 0.165, 0.063], "size": [0.143, 0.197], "rotate": [-0.09, 0, 0], "joint": "handset" }]
++    }
++  }
++}
+diff --git a/designs/scene-layer/data/objects/sre-workstation.json b/designs/scene-layer/data/objects/sre-workstation.json
+new file mode 100644
+--- /dev/null
++++ b/designs/scene-layer/data/objects/sre-workstation.json
+@@ -0,0 +1,182 @@
++{
++  "$schema": "../../contracts/objects.draft.schema.json",
++  "types": {
++    "sre-laptop-desk": {
++      "label": "Laptop workbench",
++      "meaning": "A steel standing desk with a slim open laptop, a hinged display and two banks of moving keyboard keys.",
++      "labelHeight": 1.88,
++      "parts": [
++        { "mesh": "box", "at": [0, 0.9, 0], "size": [2.22, 0.13, 1.2], "color": { "mix": ["metal", "slate", 0.38] } },
++        { "mesh": "box", "at": [-0.98, 0.44, 0], "size": [0.11, 0.88, 1.11], "color": "metal", "repeat": { "count": 2, "step": [1.96, 0, 0] } },
++        { "mesh": "box", "at": [0, 0.28, -0.51], "size": [1.96, 0.08, 0.1], "color": "slate" },
++        { "mesh": "box", "at": [0, 0.918, 0.601], "size": [2.1, 0.025, 0.012], "color": { "mix": ["tint", "slate", 0.38] }, "glow": 0.4 },
++        { "mesh": "box", "at": [0, 0.983, 0.024], "size": [1.72, 0.036, 0.99], "color": "slate" },
++        { "mesh": "box", "at": [0, 1.002, 0.024], "size": [1.69, 0.022, 0.945], "color": { "mix": ["slate", "ice", 0.23] } },
++        { "mesh": "box", "at": [0, 1.015, 0], "size": [1.46, 0.01, 0.49], "color": "dark" },
++        { "mesh": "box", "at": [0, 1.015, 0.355], "size": [0.43, 0.009, 0.175], "color": { "mix": ["dark", "slate", 0.38] } },
++        { "mesh": "box", "at": [0, 1.016, 0.205], "size": [0.52, 0.012, 0.038], "color": "metal" },
++        { "mesh": "box", "at": [0, 1.019, -0.454], "size": [1.57, 0.043, 0.065], "color": "dark" },
++        { "mesh": "box", "at": [0.73, 0.988, 0.523], "size": [0.046, 0.012, 0.012], "color": "tint", "glow": 0.74 }
++      ],
++      "rig": {
++        "joints": [
++          {
++            "id": "lid", "label": "Laptop display hinge", "type": "revolute", "axis": "x",
++            "at": [0, 1.019, -0.454], "min": -13, "max": 11, "home": 0,
++            "parts": [
++              { "mesh": "box", "at": [0, 1.463, -0.565], "size": [1.72, 0.94, 0.048], "rotate": [-0.245, 0, 0], "color": "slate" },
++              { "mesh": "box", "at": [0, 1.468, -0.536], "size": [1.66, 0.9, 0.019], "rotate": [-0.245, 0, 0], "color": "dark" },
++              { "mesh": "sphere", "at": [0, 1.883, -0.629], "size": [0.012, 0.012, 0.01], "color": "tint", "glow": 0.65 }
++            ]
++          },
++          {
++            "id": "left-keys", "label": "Left keyboard input", "type": "prismatic", "axis": "y",
++            "at": [-0.39, 1.026, 0], "min": -0.012, "max": 0.001, "home": 0,
++            "parts": [
++              { "mesh": "box", "at": [-0.713, 1.025, -0.185], "size": [0.012, 0.01, 0.042], "color": "tint", "glow": 0.5, "repeat": { "count": 5, "step": [0, 0, 0.079] } },
++              { "mesh": "box", "at": [-0.387, 1.025, -0.185], "size": [0.61, 0.013, 0.045], "color": "slate", "repeat": { "count": 5, "step": [0, 0, 0.079] } }
++            ]
++          },
++          {
++            "id": "right-keys", "label": "Right keyboard input", "type": "prismatic", "axis": "y",
++            "at": [0.39, 1.026, 0], "min": -0.012, "max": 0.001, "home": 0,
++            "parts": [
++              { "mesh": "box", "at": [0.713, 1.025, -0.185], "size": [0.012, 0.01, 0.042], "color": "tint", "glow": 0.5, "repeat": { "count": 5, "step": [0, 0, 0.079] } },
++              { "mesh": "box", "at": [0.387, 1.025, -0.185], "size": [0.61, 0.013, 0.045], "color": "slate", "repeat": { "count": 5, "step": [0, 0, 0.079] } }
++            ]
++          }
++        ],
++        "actions": {
++          "run": {
++            "label": "Set the laptop display angle", "seconds": 1.55,
++            "keys": [
++              { "at": 0, "joints": { "lid": 0, "left-keys": 0, "right-keys": 0 } },
++              { "at": 0.42, "joints": { "lid": -9, "left-keys": 0, "right-keys": 0 } },
++              { "at": 1, "joints": { "lid": 0, "left-keys": 0, "right-keys": 0 } }
++            ]
++          },
++          "type": {
++            "label": "Register alternating key presses", "seconds": 1.28,
++            "keys": [
++              { "at": 0, "joints": { "lid": 0, "left-keys": 0, "right-keys": 0 } },
++              { "at": 0.16, "joints": { "lid": 0, "left-keys": -0.012, "right-keys": 0 } },
++              { "at": 0.32, "joints": { "lid": 0, "left-keys": 0, "right-keys": -0.012 } },
++              { "at": 0.48, "joints": { "lid": 0, "left-keys": -0.012, "right-keys": 0 } },
++              { "at": 0.64, "joints": { "lid": 0, "left-keys": 0, "right-keys": -0.012 } },
++              { "at": 0.8, "joints": { "lid": 0, "left-keys": -0.012, "right-keys": 0 } },
++              { "at": 1, "joints": { "lid": 0, "left-keys": 0, "right-keys": 0 } }
++            ]
++          },
++          "hold": {
++            "label": "Hold the keys at rest", "seconds": 0.4,
++            "keys": [
++              { "at": 0, "joints": { "lid": 0, "left-keys": 0, "right-keys": 0 } },
++              { "at": 1, "joints": { "lid": 0, "left-keys": 0, "right-keys": 0 } }
++            ]
++          }
++        }
++      },
++      "faces": [
++        { "id": "screen", "at": [0, 1.459, -0.52], "size": [1.58, 0.804], "rotate": [-0.245, 0, 0], "joint": "lid" }
++      ]
++    },
++    "reliability-engineer": {
++      "label": "Site reliability engineer",
++      "meaning": "An engineer at a standing desk, with arms and hands posed for typing and pointing at a display.",
++      "labelHeight": 1.92,
++      "parts": [
++        { "mesh": "box", "at": [-0.11, 0.42, 0], "size": [0.16, 0.73, 0.19], "color": "metal", "repeat": { "count": 2, "step": [0.22, 0, 0] } },
++        { "mesh": "box", "at": [-0.11, 0.075, 0.058], "size": [0.17, 0.11, 0.26], "color": "dark", "repeat": { "count": 2, "step": [0.22, 0, 0] } },
++        { "mesh": "box", "at": [0, 0.994, 0], "size": [0.45, 0.53, 0.27], "color": { "mix": ["metal", "tint", 0.54] } },
++        { "mesh": "box", "at": [0, 1.019, 0.137], "size": [0.018, 0.47, 0.015], "color": "dark" },
++        { "mesh": "box", "at": [0.14, 1.14, 0.143], "size": [0.095, 0.065, 0.015], "color": "ice" },
++        { "mesh": "cylinder", "at": [0, 1.299, 0], "size": [0.081, 0.1, 0.081], "color": { "mix": ["gold", "slate", 0.27] } },
++        { "mesh": "box", "at": [0, 1.15, -0.139], "size": [0.34, 0.035, 0.022], "color": { "mix": ["tint", "ice", 0.38] } }
++      ],
++      "rig": {
++        "joints": [
++          {
++            "id": "head", "label": "Head", "type": "revolute", "axis": "-x",
++            "at": [0, 1.31, 0], "min": -19, "max": 25, "home": 0,
++            "parts": [
++              { "mesh": "sphere", "at": [0, 1.475, 0], "size": [0.151, 0.177, 0.148], "color": { "mix": ["gold", "slate", 0.27] } },
++              { "mesh": "sphere", "at": [0, 1.55, -0.025], "size": [0.154, 0.12, 0.149], "color": "dark" },
++              { "mesh": "box", "at": [-0.057, 1.501, 0.132], "size": [0.078, 0.054, 0.027], "color": { "mix": ["slate", "ice", 0.25] }, "repeat": { "count": 2, "step": [0.114, 0, 0] } },
++              { "mesh": "box", "at": [0, 1.501, 0.149], "size": [0.045, 0.013, 0.018], "color": "metal" },
++              { "mesh": "box", "at": [0, 1.402, 0.133], "size": [0.072, 0.02, 0.02], "color": "dark" }
++            ]
++          },
++          {
++            "id": "mouth", "label": "Mouth", "parent": "head", "type": "prismatic", "axis": "-y",
++            "at": [0, 1.401, 0.144], "min": 0, "max": 0.04, "home": 0,
++            "parts": [
++              { "mesh": "box", "at": [0, 1.401, 0.144], "size": [0.071, 0.018, 0.023], "color": { "mix": ["gold", "slate", 0.27] } }
++            ]
++          },
++          {
++            "id": "left", "label": "Left arm", "type": "revolute", "axis": "-x",
++            "at": [-0.25, 1.205, 0.021], "min": -12, "max": 48, "home": 0,
++            "parts": [
++              { "mesh": "sphere", "at": [-0.25, 1.205, 0.021], "size": [0.077, 0.077, 0.077], "color": { "mix": ["metal", "tint", 0.51] } },
++              { "mesh": "box", "at": [-0.25, 1.114, 0.085], "size": [0.114, 0.247, 0.121], "rotate": [-0.61, 0, 0], "color": { "mix": ["metal", "tint", 0.51] } },
++              { "mesh": "box", "at": [-0.251, 1.028, 0.289], "size": [0.102, 0.106, 0.29], "color": { "mix": ["metal", "tint", 0.51] } },
++              { "mesh": "sphere", "at": [-0.25, 1.031, 0.468], "size": [0.057, 0.042, 0.064], "color": { "mix": ["gold", "slate", 0.27] } }
++            ]
++          },
++          {
++            "id": "right", "label": "Right arm", "type": "revolute", "axis": "-x",
++            "at": [0.25, 1.205, 0.021], "min": -12, "max": 48, "home": 0,
++            "parts": [
++              { "mesh": "sphere", "at": [0.25, 1.205, 0.021], "size": [0.077, 0.077, 0.077], "color": { "mix": ["metal", "tint", 0.51] } },
++              { "mesh": "box", "at": [0.25, 1.114, 0.085], "size": [0.114, 0.247, 0.121], "rotate": [-0.61, 0, 0], "color": { "mix": ["metal", "tint", 0.51] } },
++              { "mesh": "box", "at": [0.251, 1.028, 0.289], "size": [0.102, 0.106, 0.29], "color": { "mix": ["metal", "tint", 0.51] } },
++              { "mesh": "sphere", "at": [0.25, 1.031, 0.468], "size": [0.057, 0.042, 0.064], "color": { "mix": ["gold", "slate", 0.27] } }
++            ]
++          }
++        ],
++        "actions": {
++          "run": {
++            "label": "Type and read the laptop", "seconds": 1.28,
++            "keys": [
++              { "at": 0, "joints": { "head": -12, "left": 5, "right": 5 } },
++              { "at": 0.16, "joints": { "head": -10, "left": -2, "right": 6 } },
++              { "at": 0.32, "joints": { "head": -11, "left": 7, "right": -2 } },
++              { "at": 0.48, "joints": { "head": -13, "left": -2, "right": 6 } },
++              { "at": 0.64, "joints": { "head": -12, "left": 6, "right": -2 } },
++              { "at": 0.8, "joints": { "head": -10, "left": -2, "right": 6 } },
++              { "at": 1, "joints": { "head": -12, "left": 5, "right": 5 } }
++            ]
++          },
++          "point": {
++            "label": "Point at the evidence on screen", "seconds": 3.5,
++            "keys": [
++              { "at": 0, "joints": { "head": 0, "left": 0, "right": 0 } },
++              { "at": 0.2, "joints": { "head": 5, "left": 6, "right": 35 } },
++              { "at": 0.8, "joints": { "head": 6, "left": 6, "right": 35 } },
++              { "at": 1, "joints": { "head": 0, "left": 0, "right": 0 } }
++            ]
++          },
++          "read": {
++            "label": "Read the active telemetry", "seconds": 1.1,
++            "keys": [
++              { "at": 0, "joints": { "head": -12, "left": 5, "right": 5 } },
++              { "at": 1, "joints": { "head": 3, "left": 0, "right": 0 } }
++            ]
++          },
++          "talk": {
++            "label": "Talk", "seconds": 1.6,
++            "keys": [
++              { "at": 0, "joints": { "head": 0, "mouth": 0 } },
++              { "at": 0.13, "joints": { "head": 2, "mouth": 0.027 } },
++              { "at": 0.29, "joints": { "head": 3, "mouth": 0.008 } },
++              { "at": 0.44, "joints": { "head": 1, "mouth": 0.024 } },
++              { "at": 0.62, "joints": { "head": 0, "mouth": 0 } },
++              { "at": 0.79, "joints": { "head": -2, "mouth": 0.02 } },
++              { "at": 1, "joints": { "head": 0, "mouth": 0 } }
++            ]
++          }
++        }
++      }
++    }
++  }
++}

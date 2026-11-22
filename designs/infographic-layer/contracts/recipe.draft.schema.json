@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A PhotoCraft recipe (designs/infographic-layer, draft)",
+  "description": "How one piece of artwork is made: a new document and the PhotoCraft commands run on it in order (photocraft-cli run --no-gpu, metadata stripped), exported as one PNG. Only commands that come out the same every run are allowed: every noise, cloud, fiber and diffuse names its seed, and no text is baked in (words are the renderer's, from data, so they stay crisp and never depend on the fonts a machine has). scripts/art.mjs makes each recipe's PNG, retains it under its digest and records it in data/artwork.json; run again, the same recipe makes the same bytes. The parameters are PhotoCraft 0.23.1's (photocraft-cli commands --json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "description", "document", "ops"],
+  "properties": {
+    "$schema": { "const": "../../contracts/recipe.draft.schema.json" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "Its name: the file's own (data/recipes/<id>.json), and the artwork's." },
+    "description": { "type": "string", "minLength": 1, "maxLength": 240, "description": "What the artwork is, for the catalog." },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "background"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1, "maximum": 4096 },
+        "height": { "type": "integer", "minimum": 1, "maximum": 4096 },
+        "background": { "oneOf": [{ "enum": ["transparent", "white", "black"] }, { "$ref": "#/$defs/hex" }] }
+      }
+    },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/op" }
+    }
+  },
+  "$defs": {
+    "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "pair": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "minItems": 2, "maxItems": 2 },
+    "rect": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number" }, { "type": "number" }], "minItems": 4, "maxItems": 4 },
+    "blend": { "type": "string", "pattern": "^[A-Za-z ]{3,24}$" },
+    "fill": {
+      "oneOf": [
+        { "$ref": "#/$defs/hex" },
+        { "type": "null" },
+        {
+          "type": "object", "additionalProperties": false, "required": ["gradient"],
+          "properties": {
+            "gradient": {
+              "type": "object", "additionalProperties": false, "required": ["stops"],
+              "properties": {
+                "stops": { "type": "array", "minItems": 2, "maxItems": 16, "items": { "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "$ref": "#/$defs/hex" }], "minItems": 2, "maxItems": 2 } },
+                "opacityStops": { "type": "array", "minItems": 2, "maxItems": 16, "items": { "type": "array", "prefixItems": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "type": "number", "minimum": 0, "maximum": 1 }], "minItems": 2, "maxItems": 2 } },
+                "angle": { "type": "number" },
+                "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+                "style": { "enum": ["linear", "radial", "angle", "reflected", "diamond"] },
+                "reverse": { "type": "boolean" },
+                "offset": { "$ref": "#/$defs/pair" },
+                "dither": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "stroke": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object", "additionalProperties": false, "required": ["width", "color"],
+          "properties": {
+            "width": { "type": "number", "exclusiveMinimum": 0 }, "color": { "$ref": "#/$defs/hex" }, "opacity": { "type": "number", "minimum": 0, "maximum": 100 },
+            "align": { "enum": ["inside", "center", "outside"] }, "cap": { "enum": ["butt", "round", "square"] }, "join": { "enum": ["miter", "round", "bevel"] },
+            "dashes": { "type": "array", "maxItems": 8, "items": { "type": "number", "minimum": 0 } }, "dashOffset": { "type": "number" }
+          }
+        }
+      ]
+    },
+    "knot": { "oneOf": [{ "$ref": "#/$defs/pair" }, { "type": "object", "additionalProperties": false, "required": ["anchor"], "properties": { "anchor": { "$ref": "#/$defs/pair" }, "in": { "$ref": "#/$defs/pair" }, "out": { "$ref": "#/$defs/pair" }, "smooth": { "type": "boolean" } } }] },
+    "style": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "color": { "$ref": "#/$defs/hex" }, "opacity": { "type": "number", "minimum": 0, "maximum": 100 }, "blend": { "$ref": "#/$defs/blend" },
+        "technique": { "enum": ["softer", "precise"] }, "source": { "enum": ["edge", "center"] }, "spread": { "type": "number", "minimum": 0, "maximum": 100 }, "choke": { "type": "number", "minimum": 0, "maximum": 100 },
+        "size": { "type": "number", "minimum": 0 }, "range": { "type": "number", "minimum": 1, "maximum": 100 }, "noise": { "type": "number", "minimum": 0, "maximum": 100 },
+        "angle": { "type": "number" }, "distance": { "type": "number", "minimum": 0 }, "position": { "enum": ["inside", "outside", "center"] }
+      }
+    },
+    "op": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        { "enum": ["shape.create", "edit.fill", "filter.noise.addNoise", "filter.blur.gaussianBlur", "filter.blur.motionBlur", "filter.render.clouds", "filter.render.fibers", "filter.stylize.diffuse", "filter.distort.ripple", "image.adjustments.threshold", "layer.rasterize.shape", "layer.setProps", "layer.new.layer", "layer.duplicate", "layer.translate", "layer.mergeDown", "layer.layerStyle.outerGlow", "layer.layerStyle.innerGlow", "layer.layerStyle.dropShadow"] },
+        { "type": "object" }
+      ],
+      "allOf": [
+        { "if": { "prefixItems": [{ "const": "shape.create" }] }, "then": { "prefixItems": [true, {
+          "type": "object", "additionalProperties": false, "required": ["kind"],
+          "properties": {
+            "kind": { "enum": ["rect", "roundedRect", "ellipse", "polygon", "star", "line", "path"] }, "rect": { "$ref": "#/$defs/rect" },
+            "radii": { "oneOf": [{ "type": "number", "minimum": 0 }, { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number", "minimum": 0 } }] },
+            "sides": { "type": "integer", "minimum": 3, "maximum": 100 }, "starRatio": { "type": "number", "minimum": 0, "maximum": 1 }, "cornerRadius": { "type": "number", "minimum": 0 },
+            "from": { "$ref": "#/$defs/pair" }, "to": { "$ref": "#/$defs/pair" }, "weight": { "type": "number", "exclusiveMinimum": 0 },
+            "path": { "type": "object", "additionalProperties": false, "required": ["subpaths"], "properties": { "subpaths": { "type": "array", "minItems": 1, "maxItems": 32, "items": { "type": "object", "additionalProperties": false, "required": ["knots"], "properties": { "closed": { "type": "boolean" }, "op": { "enum": ["combine", "subtract", "intersect", "exclude"] }, "knots": { "type": "array", "minItems": 2, "maxItems": 128, "items": { "$ref": "#/$defs/knot" } } } } }, "fillRule": { "enum": ["nonzero", "evenodd"] } } },
+            "fill": { "$ref": "#/$defs/fill" }, "stroke": { "$ref": "#/$defs/stroke" }, "name": { "type": "string", "maxLength": 60 }
+          }
+        }] } },
+        { "if": { "prefixItems": [{ "const": "edit.fill" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "required": ["contents", "color"], "properties": { "contents": { "const": "color" }, "color": { "$ref": "#/$defs/hex" }, "mode": { "type": "string", "maxLength": 24 }, "opacity": { "type": "number", "minimum": 0, "maximum": 100 } } }] } },
+        { "if": { "prefixItems": [{ "const": "filter.noise.addNoise" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "required": ["amount", "seed"], "properties": { "amount": { "type": "number", "minimum": 0.1, "maximum": 400 }, "distribution": { "enum": ["uniform", "gaussian"] }, "monochromatic": { "type": "boolean" }, "seed": { "$ref": "#/$defs/seed" } } }] } },
+        { "if": { "prefixItems": [{ "const": "filter.blur.gaussianBlur" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "required": ["radius"], "properties": { "radius": { "type": "number", "minimum": 0.1, "maximum": 1000 } } }] } },
+        { "if": { "prefixItems": [{ "const": "filter.blur.motionBlur" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "required": ["angle", "distance"], "properties": { "angle": { "type": "number", "minimum": -360, "maximum": 360 }, "distance": { "type": "number", "minimum": 1, "maximum": 2000 } } }] } },
+        { "if": { "prefixItems": [{ "const": "filter.render.clouds" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "required": ["seed", "foreground", "background"], "properties": { "seed": { "$ref": "#/$defs/seed" }, "foreground": { "$ref": "#/$defs/hex" }, "background": { "$ref": "#/$defs/hex" } } }] } },
+        { "if": { "prefixItems": [{ "const": "filter.render.fibers" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "required": ["seed", "foreground", "background"], "properties": { "variance": { "type": "number", "minimum": 1, "maximum": 64 }, "strength": { "type": "number", "minimum": 1, "maximum": 64 }, "seed": { "$ref": "#/$defs/seed" }, "foreground": { "$ref": "#/$defs/hex" }, "background": { "$ref": "#/$defs/hex" } } }] } },
+        { "if": { "prefixItems": [{ "const": "filter.stylize.diffuse" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "required": ["seed"], "properties": { "mode": { "enum": ["normal", "darkenOnly", "lightenOnly", "anisotropic"] }, "seed": { "$ref": "#/$defs/seed" } } }] } },
+        { "if": { "prefixItems": [{ "const": "filter.distort.ripple" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "required": ["amount"], "properties": { "amount": { "type": "number", "minimum": -999, "maximum": 999 }, "size": { "enum": ["small", "medium", "large"] } } }] } },
+        { "if": { "prefixItems": [{ "const": "image.adjustments.threshold" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "required": ["level"], "properties": { "level": { "type": "integer", "minimum": 1, "maximum": 255 } } }] } },
+        { "if": { "prefixItems": [{ "enum": ["layer.rasterize.shape", "layer.duplicate", "layer.mergeDown"] }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "properties": { "name": { "type": "string", "maxLength": 60 } } }] } },
+        { "if": { "prefixItems": [{ "const": "layer.setProps" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "minProperties": 1, "properties": { "name": { "type": "string", "maxLength": 60 }, "visible": { "type": "boolean" }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 }, "fill": { "type": "number", "minimum": 0, "maximum": 1 }, "blend": { "$ref": "#/$defs/blend" } } }] } },
+        { "if": { "prefixItems": [{ "const": "layer.new.layer" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "properties": { "name": { "type": "string", "maxLength": 60 }, "mode": { "$ref": "#/$defs/blend" }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 } } }] } },
+        { "if": { "prefixItems": [{ "const": "layer.translate" }] }, "then": { "prefixItems": [true, { "type": "object", "additionalProperties": false, "required": ["dx", "dy"], "properties": { "dx": { "type": "integer" }, "dy": { "type": "integer" }, "wrap": { "type": "boolean" } } }] } },
+        { "if": { "prefixItems": [{ "enum": ["layer.layerStyle.outerGlow", "layer.layerStyle.innerGlow", "layer.layerStyle.dropShadow"] }] }, "then": { "prefixItems": [true, { "$ref": "#/$defs/style" }] } }
+      ]
+    }
+  }
+}

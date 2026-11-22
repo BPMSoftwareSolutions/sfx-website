@@ -1,0 +1,71 @@
+{
+  "$schema": "../contracts/hooks.draft.schema.json",
+  "script": "designs/infographic-layer/scripts/play.js",
+  "selectors": [
+    { "selector": "[data-ig-figure]", "purpose": "The figure the runtime plays: its controls, traces and drawing are all inside it." },
+    { "selector": "script[data-ig-data]", "purpose": "The data the page carries for the runtime: the time on the scene layer's clock, the things' boxes and rigs, the settings and words." },
+    { "selector": "[data-ig-svg]", "purpose": "The drawing: its viewBox is the camera." },
+    { "selector": "[data-ig-frame]", "purpose": "The frame around the drawing, which takes the keys." },
+    { "selector": "[data-ig-caption]", "purpose": "The caption the clock's line shows in." },
+    { "selector": "[data-ig-step]", "purpose": "Which step of the trace is playing, in words." },
+    { "selector": "[data-ig-still]", "purpose": "The checkbox that stops the animation." },
+    { "selector": "[data-ig-thing]", "purpose": "A thing's group in one layer, named by the thing's id." },
+    { "selector": "[data-ig-body]", "purpose": "What a thing's or a link's channels move: how shown it is, how far it has risen or moved." },
+    { "selector": "[data-ig-joint]", "purpose": "The parts a joint of a thing's rig carries." },
+    { "selector": "[data-ig-face]", "purpose": "Words printed on a face of a thing, which a print track changes." },
+    { "selector": "[data-ig-link]", "purpose": "A link's group, named by the link's id." },
+    { "selector": "[data-ig-route]", "purpose": "A link's motion route, run to its tip, which the dots ride." },
+    { "selector": "[data-ig-draw]", "purpose": "A drawn link's mask, which reveals the link from where it leaves." },
+    { "selector": "[data-ig-dot]", "purpose": "One copy of a dot of the pool: the head or a trail copy." },
+    { "selector": "[data-ig-on]", "purpose": "A part that lies on some traces: dimmed when the picked trace is not one of them." },
+    { "selector": "[data-ig-art]", "purpose": "Artwork bound to a face; the backdrop's moves with the camera by its parallax." },
+    { "selector": "[data-ig-time]", "purpose": "A time control: play, step, speed, follow, captions, restart." },
+    { "selector": "[data-ig-tool]", "purpose": "A camera control: zoom out, zoom in, fit, expand." },
+    { "selector": "[data-ig-trace]", "purpose": "A trace link: picking it plays that trace in place." },
+    { "selector": "[data-ig-tool], [data-ig-time]", "purpose": "Any control, as a click finds it." },
+    { "selector": "[data-ig-word]", "purpose": "The word inside a control that shows a value (the speed)." }
+  ],
+  "toggledClasses": [
+    { "class": "is-off", "styledIn": "designs/infographic-layer/styles/infographic.css", "purpose": "A part off the picked trace, dimmed to the look's dim." },
+    { "class": "is-expanded", "styledIn": "designs/infographic-layer/styles/infographic.css", "purpose": "The figure filling the window." },
+    { "class": "is-still", "styledIn": "designs/infographic-layer/styles/infographic.css", "purpose": "The figure stopped: its dots hidden, the drawing at rest." }
+  ],
+  "checkedClasses": [
+    { "class": "is-expanded", "purpose": "Expand turns the figure's state over." }
+  ],
+  "readAttributes": [
+    { "attribute": "data-ig-thing", "purpose": "Which thing a group draws." },
+    { "attribute": "data-ig-joint", "purpose": "Which joint a group of parts rides." },
+    { "attribute": "data-ig-face", "purpose": "Which face words are printed on." },
+    { "attribute": "data-ig-link", "purpose": "Which link a group draws." },
+    { "attribute": "data-ig-route", "purpose": "Which link a motion route is." },
+    { "attribute": "data-ig-draw", "purpose": "Which link a mask draws." },
+    { "attribute": "data-ig-dot", "purpose": "Which dot of the pool a copy belongs to." },
+    { "attribute": "data-ig-trail", "purpose": "Which copy of its dot it is: the head (0) or how far back in the trail." },
+    { "attribute": "data-ig-shows", "purpose": "How much a dot's copy shows when it is out." },
+    { "attribute": "data-ig-label-on", "purpose": "A toggle's word while pressed." },
+    { "attribute": "data-ig-label-off", "purpose": "A toggle's word while not pressed." },
+    { "attribute": "data-ig-time", "purpose": "Which time control was pressed." },
+    { "attribute": "data-ig-tool", "purpose": "Which camera control was pressed." },
+    { "attribute": "data-ig-on", "purpose": "The traces a part lies on." },
+    { "attribute": "data-ig-trace", "purpose": "Which trace a trace link plays." }
+  ],
+  "setAttributes": [
+    { "attribute": "opacity", "purpose": "How much a joint's light, a thing's or link's body, or a dot shows." },
+    { "attribute": "transform", "purpose": "Where a joint, a body or a dot stands." },
+    { "attribute": "viewbox", "purpose": "The camera: the part of the canvas the drawing shows." },
+    { "attribute": "x", "purpose": "The backdrop's place as the camera moves." },
+    { "attribute": "y", "purpose": "The backdrop's place as the camera moves." },
+    { "attribute": "width", "purpose": "The backdrop's size as the camera moves." },
+    { "attribute": "height", "purpose": "The backdrop's size as the camera moves." },
+    { "attribute": "stroke-dashoffset", "purpose": "How much of a drawn link its mask reveals." },
+    { "attribute": "aria-pressed", "purpose": "Whether a toggle is on." },
+    { "attribute": "aria-label", "purpose": "A toggle's word for its state." },
+    { "attribute": "title", "purpose": "A toggle's word for its state, as a tip." },
+    { "attribute": "aria-current", "purpose": "The trace link playing." },
+    { "attribute": "data-ig-ready", "purpose": "The runtime has taken the figure over (look.mjs waits for it)." }
+  ],
+  "customProperties": [
+    { "name": "--ig-dim", "purpose": "How much a part off the picked trace shows: the look's dim." }
+  ]
+}

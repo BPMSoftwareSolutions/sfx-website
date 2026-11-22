@@ -1,0 +1,17 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "arrow",
+  "kind": "link",
+  "label": "Arrow",
+  "meaning": "Something crossing from one thing to another, drawn as what it means (each meaning its dash): a soft glow, the line with rounded corners and its head, and the same again in the focus color, hidden until a page marks it.",
+  "layer": "links",
+  "vars": { "means": "meanings.edges" },
+  "defaults": { "means": "invocation" },
+  "parts": [
+    { "id": "glow", "route": { "r": "$edge.radius", "back": "$edge.head.length - $edge.head.notch - 0.5" }, "fill": "none", "stroke": "$edge.glow.color", "width": "$edge.glow.width", "strokeOpacity": "$edge.glow.opacity", "cap": "round", "join": "round", "filter": "edge-glow" },
+    { "id": "line", "route": { "r": "$edge.radius", "back": "$edge.head.length - $edge.head.notch - 0.5" }, "fill": "none", "stroke": "$edge.color", "width": "$edge.width", "cap": "round", "join": "round", "dash": "meanings.edges.{means}.dash" },
+    { "id": "head", "head": { "length": "$edge.head.length", "width": "$edge.head.width", "notch": "$edge.head.notch" }, "fill": "$edge.color", "stroke": "$edge.color", "width": 1, "join": "round" },
+    { "id": "focus-line", "mark": "focus", "route": { "r": "$edge.radius", "back": "$edge.head.length - $edge.head.notch - 0.5" }, "fill": "none", "stroke": "$edge.focus.color", "width": "$edge.focus.width", "strokeOpacity": "$edge.focus.opacity", "cap": "round", "join": "round", "dash": "meanings.edges.{means}.dash" },
+    { "id": "focus-head", "mark": "focus", "head": { "length": "$edge.head.length", "width": "$edge.head.width", "notch": "$edge.head.notch" }, "fill": "$edge.focus.color", "fillOpacity": "$edge.focus.opacity", "stroke": "$edge.focus.color", "width": 1, "join": "round" }
+  ]
+}

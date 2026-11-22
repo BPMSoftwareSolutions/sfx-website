@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "case-who-depends",
+  "about": "The case study's people placed on the settlement system, read where it lives and drawn in the studio's measured look: the parity page, as the studio draws it today.",
+  "source": {
+    "description": "The Learning Studio's case-study diagram of who depends on settlement: the store operator, the operations team and the integration developer, each a trace.",
+    "from": "src/content/workbench-learning-diagrams/case-who-depends.json"
+  },
+  "structure": { "diagram": "case-who-depends" },
+  "look": "studio",
+  "opening": false
+}

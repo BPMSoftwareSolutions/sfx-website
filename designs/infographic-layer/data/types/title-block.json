@@ -1,0 +1,38 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "title-block",
+  "kind": "mark",
+  "label": "Title block",
+  "meaning": "An infographic's name: the stacked plates, a divider, the title and the spaced words under it.",
+  "layer": "header",
+  "faces": [{ "id": "title", "holds": "words" }, { "id": "subtitle", "holds": "words", "about": "Its words, spaced out with a dot between each." }],
+  "parts": [
+    { "id": "plate-3-side", "joint": "settle", "path": { "d": "M4 44.4L30 56.8L56 44.4L56 48L30 60.4L4 48Z", "units": 60, "box": ["$header.icon.x", "$header.icon.y", "$header.icon.size", "$header.icon.size"] }, "fill": "$header.plates.2.side", "stroke": "$header.plates.2.side", "width": 2.4, "join": "round" },
+    { "id": "plate-3-face", "joint": "settle", "path": { "d": "M30 32L56 44.4L30 56.8L4 44.4Z", "units": 60, "box": ["$header.icon.x", "$header.icon.y", "$header.icon.size", "$header.icon.size"] }, "fill": "@plate-3", "stroke": "@plate-3", "width": 2.6, "join": "round" },
+    { "id": "plate-3-rim", "joint": "settle", "path": { "d": "M5.4 43.8L29.3 32.4", "units": 60, "box": ["$header.icon.x", "$header.icon.y", "$header.icon.size", "$header.icon.size"] }, "fill": "none", "stroke": "$header.plates.2.rim", "width": 1.2, "cap": "round", "opacity": 0.9 },
+    { "id": "plate-2-side", "joint": "middle", "path": { "d": "M4 29.4L30 41.8L56 29.4L56 33L30 45.4L4 33Z", "units": 60, "box": ["$header.icon.x", "$header.icon.y", "$header.icon.size", "$header.icon.size"] }, "fill": "$header.plates.1.side", "stroke": "$header.plates.1.side", "width": 2.4, "join": "round" },
+    { "id": "plate-2-face", "joint": "middle", "path": { "d": "M30 17L56 29.4L30 41.8L4 29.4Z", "units": 60, "box": ["$header.icon.x", "$header.icon.y", "$header.icon.size", "$header.icon.size"] }, "fill": "@plate-2", "stroke": "@plate-2", "width": 2.6, "join": "round" },
+    { "id": "plate-2-rim", "joint": "middle", "path": { "d": "M5.4 28.8L29.3 17.4", "units": 60, "box": ["$header.icon.x", "$header.icon.y", "$header.icon.size", "$header.icon.size"] }, "fill": "none", "stroke": "$header.plates.1.rim", "width": 1.2, "cap": "round", "opacity": 0.9 },
+    { "id": "plate-1-side", "joint": "top", "path": { "d": "M4 14.4L30 26.8L56 14.4L56 18L30 30.4L4 18Z", "units": 60, "box": ["$header.icon.x", "$header.icon.y", "$header.icon.size", "$header.icon.size"] }, "fill": "$header.plates.0.side", "stroke": "$header.plates.0.side", "width": 2.4, "join": "round" },
+    { "id": "plate-1-face", "joint": "top", "path": { "d": "M30 2L56 14.4L30 26.8L4 14.4Z", "units": 60, "box": ["$header.icon.x", "$header.icon.y", "$header.icon.size", "$header.icon.size"] }, "fill": "@plate-1", "stroke": "@plate-1", "width": 2.6, "join": "round" },
+    { "id": "plate-1-rim", "joint": "top", "path": { "d": "M5.4 13.8L29.3 2.4", "units": 60, "box": ["$header.icon.x", "$header.icon.y", "$header.icon.size", "$header.icon.size"] }, "fill": "none", "stroke": "$header.plates.0.rim", "width": 1.2, "cap": "round", "opacity": 0.9 },
+    { "id": "divider", "line": { "from": ["$header.divider.x", "$header.divider.y1"], "to": ["$header.divider.x", "$header.divider.y2"] }, "stroke": "$header.divider.color", "width": "$header.divider.width" },
+    { "id": "title", "text": { "face": "title", "at": ["$header.title.x", "$header.title.baseline"], "size": "$header.title.size", "weight": "$header.title.weight", "color": "$header.title.color" } },
+    { "id": "subtitle", "when": "subtitle", "text": { "face": "subtitle", "at": ["$header.subtitle.x", "$header.subtitle.baseline"], "size": "$header.subtitle.size", "weight": "$header.subtitle.weight", "color": "$header.subtitle.color", "tracking": "$header.subtitle.letterSpacing", "upper": true, "separator": "·", "gap": "$header.subtitle.separatorGap" } }
+  ],
+  "rig": {
+    "joints": [
+      { "id": "top", "label": "Top plate", "type": "prismatic", "axis": "-y", "min": 0, "max": 9, "home": 0 },
+      { "id": "middle", "label": "Middle plate", "type": "prismatic", "axis": "-y", "min": 0, "max": 5, "home": 0 },
+      { "id": "settle", "label": "Bottom plate", "type": "prismatic", "axis": "-y", "min": 0, "max": 2, "home": 0 }
+    ],
+    "actions": {
+      "run": { "label": "Stack the plates", "seconds": 1.1, "keys": [
+        { "at": 0, "joints": { "top": 0, "middle": 0, "settle": 0 } },
+        { "at": 0.3, "joints": { "top": 9, "middle": 4, "settle": 1 } },
+        { "at": 0.65, "joints": { "top": 2, "middle": 1, "settle": 0 } },
+        { "at": 1, "joints": { "top": 0, "middle": 0, "settle": 0 } }
+      ] }
+    }
+  }
+}

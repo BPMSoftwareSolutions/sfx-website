@@ -1,0 +1,896 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "settlement-customer-wait",
+  "title": "The customer’s wait",
+  "about": "It is closing time in Avery’s shop. Stay at the checkout with the customer: submit the settlement lookup, watch a colleague finish, wait, leave the portal and call retail support. The investigation continues in the separate operations room. Timings are simulated.",
+  "source": {
+    "description": "A retail support team reports that settlement lookups are taking a long time. The API’s infrastructure dashboard looks mostly normal. CPU usage is moderate, and the service returns HTTP responses. But customers sometimes wait so long that they give up.\n\nThe developer’s first thought is, “Let’s increase the JVM heap and the HTTP timeout.”\n\nBefore we change either setting, what do we need to know?",
+    "from": "src/content/workbench-learning-labs/jvm-slo-incident-diagnosis.json"
+  },
+  "objects": [
+    "retail-floor",
+    "retail-wall",
+    "retail-window",
+    "retail-shelf",
+    "retail-checkout",
+    "retail-clock",
+    "retail-phone",
+    "warehouse-coordinator"
+  ],
+  "views": [
+    {
+      "id": "shop",
+      "tilt": 70,
+      "azimuth": -10
+    },
+    {
+      "id": "counter",
+      "tilt": 75,
+      "azimuth": 0
+    },
+    {
+      "id": "phone",
+      "tilt": 70,
+      "azimuth": -15
+    }
+  ],
+  "voices": [
+    {
+      "id": "narrator",
+      "natural": "kokoro-heart",
+      "basic": "basic-female",
+      "pace": 0.96
+    },
+    {
+      "id": "avery",
+      "natural": "kokoro-sarah",
+      "basic": "basic-female"
+    },
+    {
+      "id": "ren",
+      "natural": "kokoro-michael",
+      "basic": "basic-male"
+    }
+  ],
+  "things": [
+    {
+      "id": "shop-floor",
+      "object": "retail-floor",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "ground": true
+    },
+    {
+      "id": "shop-wall",
+      "object": "retail-wall",
+      "at": [
+        -1.2,
+        0,
+        -4.9
+      ],
+      "ground": true
+    },
+    {
+      "id": "stock-wall",
+      "object": "retail-wall",
+      "at": [
+        3.3,
+        0,
+        -4.9
+      ],
+      "ground": true
+    },
+    {
+      "id": "shop-window",
+      "object": "retail-window",
+      "at": [
+        -5.4,
+        0,
+        -4.8
+      ],
+      "ground": true,
+      "faces": {
+        "sign": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "CLOSING TIME",
+              "height": 0.3,
+              "color": "gold",
+              "weight": 800
+            },
+            {
+              "text": "One task left.",
+              "height": 0.24,
+              "color": "ice",
+              "weight": 600
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "shelf-left",
+      "object": "retail-shelf",
+      "at": [
+        -0.9,
+        0,
+        -3.85
+      ],
+      "tint": "teal"
+    },
+    {
+      "id": "shelf-right",
+      "object": "retail-shelf",
+      "at": [
+        3.1,
+        0,
+        -3.85
+      ],
+      "tint": "gold"
+    },
+    {
+      "id": "shop-clock",
+      "object": "retail-clock",
+      "at": [
+        -1.2,
+        2.45,
+        -4.65
+      ],
+      "ground": true
+    },
+    {
+      "id": "avery",
+      "object": "warehouse-coordinator",
+      "at": [
+        -3.95,
+        0,
+        1.5
+      ],
+      "label": "Avery · store manager",
+      "tint": "gold",
+      "voice": "avery",
+      "facing": 25,
+      "facts": [
+        {
+          "label": "Objective",
+          "text": "Finish reconciling the store’s card sales and go home."
+        },
+        {
+          "label": "What Avery can see",
+          "text": "The settlement portal, its waiting screen, and the support response. Avery cannot see the service’s internal telemetry."
+        },
+        {
+          "label": "Completion evidence",
+          "text": "A verified settlement record displayed in the portal. In this scene, R-104 never reaches that state."
+        }
+      ]
+    },
+    {
+      "id": "browser",
+      "object": "retail-checkout",
+      "at": [
+        -2.2,
+        0,
+        0.65
+      ],
+      "label": "Avery’s checkout",
+      "tint": "gold",
+      "faces": {
+        "screen": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SETTLEMENT LOOKUP",
+              "height": 0.24,
+              "color": "slate",
+              "weight": 800
+            },
+            {
+              "text": "R-104 · READY",
+              "height": 0.37,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Customer task",
+          "text": "Look up the settlement needed to reconcile today’s card sales."
+        },
+        {
+          "label": "Customer evidence",
+          "text": "R-104 starts here. After 5,000 simulated milliseconds Avery leaves with no visible result."
+        }
+      ]
+    },
+    {
+      "id": "comparison-browser",
+      "object": "retail-checkout",
+      "at": [
+        3.2,
+        0,
+        -0.05
+      ],
+      "label": "Second checkout",
+      "tint": "teal",
+      "faces": {
+        "screen": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SETTLEMENT LOOKUP",
+              "height": 0.24,
+              "color": "slate",
+              "weight": 800
+            },
+            {
+              "text": "R-105 · READY",
+              "height": 0.37,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Comparison",
+          "text": "A separate lookup starts at the same time. Its verified result is visible after 870 simulated milliseconds."
+        },
+        {
+          "label": "Request identity",
+          "text": "R-105 is independent of Avery’s R-104; it is not a retry or the same customer outcome."
+        }
+      ]
+    },
+    {
+      "id": "jules",
+      "object": "warehouse-coordinator",
+      "at": [
+        4.98,
+        0,
+        1.3
+      ],
+      "label": "Jules · colleague",
+      "tint": "teal",
+      "facing": -24,
+      "facts": [
+        {
+          "label": "Objective",
+          "text": "Complete the other register’s settlement lookup before the shop closes."
+        },
+        {
+          "label": "Observed outcome",
+          "text": "Jules gets the R-105 result while Avery is still waiting for R-104."
+        }
+      ]
+    },
+    {
+      "id": "support-case",
+      "object": "retail-phone",
+      "on": "browser",
+      "at": [
+        1.04,
+        1.13,
+        0.32
+      ],
+      "label": "Call retail support",
+      "tint": "gold",
+      "faces": {
+        "screen": {
+          "ground": "dark",
+          "lines": [
+            {
+              "text": "SUPPORT",
+              "height": 0.34,
+              "color": "ice",
+              "weight": 800
+            }
+          ]
+        }
+      },
+      "facts": [
+        {
+          "label": "Remote support",
+          "text": "Ren is in the support team’s operations room. Avery calls from the shop; Ren’s voice is heard over this phone."
+        },
+        {
+          "label": "Handoff",
+          "text": "Case R-104 links the browser departure at 5,000 ms to the API’s later HTTP 200 at 8,350 ms. A customer-visible settlement result has not been established."
+        }
+      ]
+    }
+  ],
+  "arrows": {
+    "show": "flowing",
+    "route": "arc"
+  },
+  "links": [
+    {
+      "id": "submit",
+      "from": "avery",
+      "to": "browser",
+      "label": "Avery submits R-104"
+    },
+    {
+      "id": "comparison-submit",
+      "from": "jules",
+      "to": "comparison-browser",
+      "label": "Jules submits independent lookup R-105"
+    },
+    {
+      "id": "comparison-complete",
+      "from": "comparison-browser",
+      "to": "jules",
+      "label": "Jules sees the verified R-105 result"
+    },
+    {
+      "id": "report",
+      "from": "avery",
+      "to": "support-case",
+      "label": "Avery calls support with R-104 and the waiting screen"
+    }
+  ],
+  "effects": [
+    {
+      "link": "submit",
+      "clip": "system-signal",
+      "gain": 0.16
+    },
+    {
+      "link": "comparison-submit",
+      "clip": "system-signal",
+      "gain": 0.16
+    },
+    {
+      "link": "comparison-complete",
+      "clip": "system-signal",
+      "gain": 0.18
+    },
+    {
+      "link": "report",
+      "clip": "system-signal",
+      "gain": 0.12
+    },
+    {
+      "object": "warehouse-coordinator",
+      "action": "walk",
+      "clip": "boot-steps",
+      "mode": "cycle",
+      "gain": 0.34
+    }
+  ],
+  "time": {
+    "seconds": 66,
+    "loop": false,
+    "autoplay": false
+  },
+  "tracks": [
+    {
+      "shot": [
+        "shop-window",
+        "browser",
+        "comparison-browser",
+        "avery",
+        "jules"
+      ],
+      "view": "shop",
+      "start": 0,
+      "fixed": true,
+      "seconds": 5.8,
+      "glide": 0.4,
+      "zoom": 0.9
+    },
+    {
+      "say": "It is closing time. Avery needs a verified settlement result to reconcile the shop’s card sales. Follow the experience at the checkout.",
+      "by": "Narrator",
+      "voice": "narrator",
+      "start": 0,
+      "seconds": 5.6
+    },
+    {
+      "act": "shop-clock",
+      "action": "run",
+      "start": 0,
+      "repeat": "loop"
+    },
+    {
+      "shot": [
+        "avery",
+        "browser"
+      ],
+      "view": "counter",
+      "start": 6,
+      "fixed": true,
+      "seconds": 7.7,
+      "zoom": 1.03
+    },
+    {
+      "say": "I’m closing the store. I need the settlement record so I can reconcile today’s card sales.",
+      "by": "Avery · store manager",
+      "who": "avery",
+      "start": 6,
+      "seconds": 4.7
+    },
+    {
+      "print": "browser",
+      "face": "screen",
+      "start": 6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "LOOKUP R-104",
+            "height": 0.24,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "LOOKING UP",
+            "height": 0.37,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "comparison-browser",
+      "face": "screen",
+      "start": 6,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "LOOKUP R-105",
+            "height": 0.24,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "LOOKING UP",
+            "height": 0.37,
+            "color": "ice",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "submit",
+        "comparison-submit"
+      ],
+      "start": 6,
+      "seconds": 1.3
+    },
+    {
+      "act": "browser",
+      "action": "run",
+      "start": 7.3,
+      "repeat": "loop"
+    },
+    {
+      "act": "comparison-browser",
+      "action": "run",
+      "start": 7.3,
+      "repeat": "once"
+    },
+    {
+      "act": "avery",
+      "action": "react",
+      "start": 11,
+      "repeat": "once"
+    },
+    {
+      "shot": [
+        "comparison-browser",
+        "jules",
+        "browser",
+        "avery"
+      ],
+      "view": "counter",
+      "start": 14,
+      "fixed": true,
+      "seconds": 4.7,
+      "zoom": 1
+    },
+    {
+      "flow": [
+        "comparison-complete"
+      ],
+      "start": 12,
+      "seconds": 2
+    },
+    {
+      "print": "comparison-browser",
+      "face": "screen",
+      "start": 14,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "LOOKUP R-105",
+            "height": 0.24,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "VERIFIED RESULT",
+            "height": 0.37,
+            "color": "ok",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "print": "browser",
+      "face": "screen",
+      "start": 14,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "LOOKUP R-104",
+            "height": 0.24,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "STILL WAITING",
+            "height": 0.37,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "say": "Jules can finish the other register. Avery still has no settlement result. The service dashboard looks normal, but that does not help Avery finish.",
+      "by": "Narrator",
+      "voice": "narrator",
+      "start": 14,
+      "seconds": 4.8
+    },
+    {
+      "shot": [
+        "avery",
+        "browser",
+        "shop-clock"
+      ],
+      "view": "shop",
+      "start": 19,
+      "fixed": true,
+      "seconds": 4,
+      "zoom": 1.02
+    },
+    {
+      "say": "It’s still spinning. I have to walk away. I’ll ask retail support to check it.",
+      "by": "Avery · store manager",
+      "who": "avery",
+      "start": 19,
+      "seconds": 4.2
+    },
+    {
+      "print": "browser",
+      "face": "screen",
+      "start": 23,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "LOOKUP R-104",
+            "height": 0.24,
+            "color": "slate",
+            "weight": 800
+          },
+          {
+            "text": "BROWSER LEFT",
+            "height": 0.37,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "go": "avery",
+      "to": [
+        -0.5,
+        0,
+        2
+      ],
+      "start": 23.1,
+      "speed": 1.18,
+      "action": "walk",
+      "face": -20
+    },
+    {
+      "shot": [
+        "avery",
+        "browser",
+        "support-case"
+      ],
+      "view": "counter",
+      "start": 23.1,
+      "fixed": true,
+      "seconds": 7.4,
+      "zoom": 1.03
+    },
+    {
+      "say": "The API records HTTP two hundred after Avery has left the portal. The browser record has a departure and no visible settlement result.",
+      "by": "Narrator",
+      "voice": "narrator",
+      "start": 25,
+      "seconds": 5.1
+    },
+    {
+      "shot": [
+        "avery",
+        "support-case"
+      ],
+      "view": "phone",
+      "start": 31,
+      "fixed": true,
+      "seconds": 10.6,
+      "zoom": 1.1
+    },
+    {
+      "print": "support-case",
+      "face": "screen",
+      "start": 31,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "SUPPORT",
+            "height": 0.22,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "CALLING",
+            "height": 0.32,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "flow": [
+        "report"
+      ],
+      "start": 31,
+      "seconds": 1.7
+    },
+    {
+      "act": "support-case",
+      "action": "run",
+      "start": 31,
+      "repeat": "once"
+    },
+    {
+      "say": "I have R one oh four, the start time and the last thing you saw. I’ll link your departure to the API log and keep your case open.",
+      "by": "Ren · on the phone",
+      "voice": "ren",
+      "start": 32,
+      "seconds": 7.2
+    },
+    {
+      "print": "support-case",
+      "face": "screen",
+      "start": 34.7,
+      "show": {
+        "ground": "dark",
+        "lines": [
+          {
+            "text": "R-104",
+            "height": 0.22,
+            "color": "slate",
+            "weight": 600
+          },
+          {
+            "text": "CASE OPEN",
+            "height": 0.32,
+            "color": "gold",
+            "weight": 800
+          }
+        ]
+      }
+    },
+    {
+      "shot": [
+        "avery",
+        "support-case",
+        "browser"
+      ],
+      "view": "counter",
+      "start": 42,
+      "fixed": true,
+      "seconds": 7.8,
+      "zoom": 1.05
+    },
+    {
+      "say": "We need the customer outcome and the request timings. One server response count leaves the browser’s wait unexplained.",
+      "by": "Ren · on the phone",
+      "voice": "ren",
+      "start": 42,
+      "seconds": 6.4
+    },
+    {
+      "shot": [
+        "avery",
+        "support-case",
+        "browser"
+      ],
+      "view": "counter",
+      "start": 50,
+      "fixed": true,
+      "seconds": 7.8,
+      "zoom": 1.05
+    },
+    {
+      "say": "An HTTP response tells me what the API recorded. You needed a visible settlement result. I’ll capture both records under the same lookup ID.",
+      "by": "Ren · on the phone",
+      "voice": "ren",
+      "start": 50,
+      "seconds": 6.8
+    },
+    {
+      "shot": [
+        "shop-window",
+        "browser",
+        "avery"
+      ],
+      "view": "shop",
+      "start": 58,
+      "fixed": true,
+      "seconds": 7.5,
+      "zoom": 0.98
+    },
+    {
+      "say": "Avery still cannot finish reconciling. Ren hands the linked case to the SREs in their operations room. Next, follow their investigation.",
+      "by": "Narrator",
+      "voice": "narrator",
+      "start": 58,
+      "seconds": 7
+    }
+  ],
+  "chapters": [
+    {
+      "id": "promise",
+      "title": "Closing time: one customer task remains",
+      "start": 0
+    },
+    {
+      "id": "two-requests",
+      "title": "Two checkouts, two separate lookups",
+      "start": 6
+    },
+    {
+      "id": "departure",
+      "title": "Avery leaves the portal without the result",
+      "start": 19
+    },
+    {
+      "id": "handoff",
+      "title": "Avery calls retail support from the shop",
+      "start": 31
+    },
+    {
+      "id": "decision",
+      "title": "Decide what support must hand off",
+      "start": 42
+    },
+    {
+      "id": "decision-response-only",
+      "title": "Decide what support must hand off",
+      "start": 50
+    },
+    {
+      "id": "case-ready",
+      "title": "The case moves to the operations room",
+      "start": 58
+    }
+  ],
+  "choices": [
+    {
+      "id": "what-do-we-know",
+      "ask": "The API logged HTTP 200 and Avery left the portal. What should support hand off?",
+      "stop": true,
+      "chosen": "correlate",
+      "options": [
+        {
+          "id": "correlate",
+          "label": "Link the browser outcome and API log by request ID.",
+          "from": 42,
+          "to": 50
+        },
+        {
+          "id": "http-enough",
+          "label": "Close the case because the API returned HTTP 200.",
+          "from": 50,
+          "to": 58
+        }
+      ]
+    }
+  ],
+  "series": [
+    {
+      "id": "comparison-time",
+      "label": "Jules sees a verified result",
+      "unit": "milliseconds",
+      "values": [
+        [
+          14,
+          870
+        ]
+      ]
+    },
+    {
+      "id": "customer-wait",
+      "label": "Avery leaves the portal",
+      "unit": "milliseconds",
+      "values": [
+        [
+          23,
+          5000
+        ]
+      ]
+    },
+    {
+      "id": "visible-results",
+      "label": "Avery’s visible settlement results",
+      "unit": "count",
+      "values": [
+        [
+          6,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "case-open",
+      "label": "Open support case",
+      "unit": "count",
+      "values": [
+        [
+          0,
+          0
+        ],
+        [
+          34.7,
+          1
+        ]
+      ]
+    }
+  ],
+  "camera": {
+    "view": "shop",
+    "frame": [
+      "shop-window",
+      "browser",
+      "comparison-browser",
+      "avery",
+      "jules"
+    ]
+  },
+  "readout": {
+    "title": "The customer experience · simulated",
+    "series": [
+      "comparison-time",
+      "customer-wait",
+      "visible-results",
+      "case-open"
+    ]
+  }
+}
+

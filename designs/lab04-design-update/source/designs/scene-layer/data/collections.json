@@ -1,0 +1,19 @@
+{
+  "$schema": "../contracts/collections.draft.schema.json",
+  "collections": [
+    {
+      "id": "jvm-slo-incident-diagnosis",
+      "label": "Reliability & Performance Engineering · Lab 04",
+      "title": "The service is responding, but people are waiting",
+      "about": "Start in Avery’s shop at closing time, then follow the case into a distinct reliability operations room where two SREs investigate on laptops with scrolling telemetry. A lookup is complete when the customer can see a verified result within the promised wait. Bring an incident note that names the request, the dominant interval, a competing cause the observations weaken, and the browser evidence that supports closure. Measurements and replay outcomes are simulated.",
+      "scenes": ["settlement-customer-wait", "settlement-support-investigation"],
+      "source": {
+        "label": "Original Learning Studio lab",
+        "url": "https://www.sidefx.io/admin/workbench/p/learning-studio/learning/courses/reliability-performance/lessons/jvm-slo-incident-diagnosis",
+        "revision": "15f0249b0cac7b2afc105d3b37118cb536dcc1f9",
+        "path": "src/content/workbench-learning-labs/jvm-slo-incident-diagnosis.json"
+      }
+    }
+  ]
+}
+

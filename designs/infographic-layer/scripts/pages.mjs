@@ -1,0 +1,240 @@
+// @ts-check
+/**
+ * The infographic layer's pages, built when they are asked for (scripts/serve.mjs) from the data and nothing else; no page and no page data is ever
+ * written to a file. An infographic is its data (data/infographics/<id>.json) and what it names, read where it lives: nothing exists for it beside it.
+ * Its page draws it at rest as one SVG (scripts/draw.mjs), which shows with no script: every part in place, the parts off the picked trace dimmed, its
+ * traces as links, its steps as text. The runtime (scripts/play.js) then plays its time over that same SVG, on the scene layer's clock, from the
+ * data the page carries. Every word comes from the data (data/layer.json words, read first where the Learning Studio keeps its figure's words; the
+ * infographic's own; its structure's); every glyph is the app's, named in the data. A model writes an infographic's JSON; it never writes a page.
+ *
+ *   import { pageOf, refusedOf, reviewOf, stillOf, todayOf } from './pages.mjs';
+ *   pageOf(L, id, { trace })   the page of an infographic that holds every check (the caller checks first: scripts/layer.mjs problems)
+ *   refusedOf(L, id, found)    the page that says why one that breaks its checks is not drawn
+ *   reviewOf(L)                the review page: what the design proves, every infographic, and today's render beside this layer's
+ *   stillOf(L, id)             its SVG at rest, on its own (an image)
+ *   todayOf(L, id)             the app's own renderer's SVG of the diagram it reads, on its own (an image), for the review's parity
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { renderDiagram } from '../../../src/lib/learning-diagram.js';
+import { ROOT, BASE, ARTWORK_PATH, expand, timeOf, fill, stepWords, lookOf } from './layer.mjs';
+import { drawSvg, dimOf, tokenAt, wordsOn } from './draw.mjs';
+
+const { icon, iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
+const esc = (/** @type {unknown} */ s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const str = (/** @type {unknown} */ v) => String(v);
+export { BASE, ARTWORK_PATH };
+const pageUrl = (/** @type {string} */ id) => `${BASE}infographics/${encodeURIComponent(id)}`;
+const spatialUrl = (/** @type {string} */ id) => `${BASE}spatial/${encodeURIComponent(id)}`;
+
+const head = (/** @type {string} */ title) => `<!doctype html>
+<!-- built by designs/infographic-layer/scripts/pages.mjs when asked for; a design never ships -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<link rel="stylesheet" href="/public/css/site.css">
+<link rel="stylesheet" href="/public/css/workbench.css">
+<link rel="stylesheet" href="${BASE}styles/infographic.css">
+</head>`;
+const header = (/** @type {any} */ W, /** @type {string} */ title, /** @type {string} */ about, back = true) => `  <header class="ig-head">
+    <p class="ig-badge">${esc(W.design)}</p>
+    <h1>${esc(title)}</h1>
+    <p>${esc(about)}</p>
+${back ? `    <p><a href="${BASE}">${esc(W.back)}</a></p>\n` : ''}  </header>`;
+
+/**
+ * The data an infographic's page carries for its runtime: its time on the scene layer's clock, where each thing stands and how its type moves, the
+ * channels, camera, controls' settings and words.
+ * @param {import('./layer.mjs').Layer} L @param {import('./layer.mjs').Expanded} X @param {ReturnType<typeof timeOf>} time
+ */
+function pageData(L, X, time) {
+  const Tk = X.look.tokens;
+  /** @type {Record<string, any>} */
+  const types = {};
+  /** @type {Record<string, any>} */
+  const things = {};
+  for (const t of X.things) {
+    const type = L.types[t.object], vars = { ...(type.defaults ?? {}), ...(t.vars ?? {}) };
+    if (type.rig && !types[t.object]) types[t.object] = { joints: type.rig.joints.map((/** @type {any} */ j) => ({ id: j.id, type: j.type, axis: j.axis ?? null, home: j.home, parent: j.parent ?? null })), actions: type.rig.actions };
+    const [x, y, w, h] = t.box;
+    const pivots = Object.fromEntries((type.rig?.joints ?? []).filter((/** @type {any} */ j) => j.at).map((/** @type {any} */ j) => [j.id, [x + dimOf(j.at[0], { w, h, tokens: Tk, vars }), y + dimOf(j.at[1], { w, h, tokens: Tk, vars })]]));
+    things[t.id] = { box: t.box, type: t.object, pivots, ...(t.artwork?.backdrop ? { backdrop: true } : {}) };
+  }
+  const dot = L.types[X.dot], trail = dot.trail, d = (/** @type {any} */ v) => dimOf(v, { w: 0, h: 0, tokens: Tk, vars: {} });
+  const W = L.words;
+  return {
+    id: X.id, W: X.W, H: X.H, trace: X.trace, dim: X.look.dim,
+    scene: time.scene, settings: time.settings, opened: time.opened,
+    flows: time.options.map((/** @type {any} */ o) => ({ id: o.id, label: o.label, from: o.from, to: o.to,
+      chapters: time.scene.chapters.filter((/** @type {any} */ c) => c.start >= o.from && c.start < o.to).map((/** @type {any} */ c) => c.id) })),
+    captions: X.time.captions ?? false,
+    things, types, channels: L.layer.channels, camera: L.layer.camera, time: L.layer.time, parallax: X.ig.backdrop?.parallax ?? 0,
+    dot: { count: Math.round(d(trail.count)), lag: d(trail.lag) }, flow: { arrive: L.layer.flow.arrive, pick: L.layer.flow.pick },
+    words: { speed: W.speed, stepOf: W.spatial?.stepOf ?? '{k} / {n}', play: W.spatial?.play, pause: W.spatial?.pause, still: W.stillHint, opening: W.opening },
+  };
+}
+
+/** The page of an infographic that holds every check. @param {import('./layer.mjs').Layer} L @param {string} id @param {{ trace?: string }} [options] */
+export function pageOf(L, id, options = {}) {
+  const W = L.words, X = expand(L, id, options), time = timeOf(L, X), data = pageData(L, X, time);
+  const svg = drawSvg(X, { prefix: `ig-${id}` });
+  const follows = Boolean((X.direction?.rules ?? L.layer.direction.rules).length);
+  /** A camera tool: one the data marks a toggle says whether it is on. @param {any} c */
+  const tool = (c) => `<button type="button" class="wb-icon-btn ig-tool" data-ig-tool="${c.id}" aria-label="${esc(c.label)}" title="${esc(c.label)}"${c.toggle ? ' aria-pressed="false"' : ''}>${str(icon(c.glyph, 'wb-i-sm'))}</button>`;
+  /** A time control: a toggle carries its words for each state; one with a pressed glyph (Play) shows it while pressed. @param {any} c */
+  const timeControl = (c) => {
+    const states = c.toggle ? ` aria-pressed="false" data-ig-label-off="${esc(c.label)}" data-ig-label-on="${esc(c.pressedLabel ?? c.label)}"` : '';
+    const word = c.shows === 'speed' ? fill(W.speed, { speed: L.layer.time.speeds[0] }) : '';
+    const glyphs = c.pressedGlyph ? `${str(icon(c.glyph, 'wb-i-sm ig-when-off'))}${str(icon(c.pressedGlyph, 'wb-i-sm ig-when-on'))}`
+      : `${str(icon(c.glyph, 'wb-i-sm'))}${word ? `<span class="ig-word" data-ig-word>${esc(word)}</span>` : ''}`;
+    return `<button type="button" class="wb-icon-btn ig-tool" data-ig-time="${c.id}"${states} aria-label="${esc(c.label)}" title="${esc(c.label)}">${glyphs}</button>`;
+  };
+  const timeControls = L.layer.controls.time.filter((/** @type {any} */ c) => c.needs !== 'direction' || follows);
+  const traces = X.flows.length > 1 ? `    <nav class="ig-traces" aria-label="${esc(W.trace)}">
+      <span class="ig-traces-word">${esc(W.trace)}</span>
+${X.flows.map((f) => `      <a class="ig-trace" href="${pageUrl(id)}?trace=${encodeURIComponent(f.id)}" data-ig-trace="${esc(f.id)}"${f.id === X.trace ? ' aria-current="true"' : ''}>${esc(f.label)}</a>`).join('\n')}
+    </nav>
+` : '';
+  return `${head(X.title)}
+<body class="ig-page">
+${str(iconSprite())}
+<main class="ig-main">
+${header(W, X.title, X.ig.about)}
+  <figure class="ig-figure" data-ig-figure>
+    <figcaption class="ig-cap">
+${X.tag ? `      <span class="ig-tag">${esc(W.tag)}</span>\n` : ''}      <span class="ig-title">${esc(X.title)}</span>
+${X.flows.length ? `      <span class="ig-meta">${esc(W.animated)}</span>\n` : ''}      <nav class="ig-views" aria-label="${esc(W.views)}">
+        <a class="ig-view" href="${pageUrl(id)}" aria-current="page">${esc(W.spatial.flat)}</a>
+        <a class="ig-view" href="${spatialUrl(id)}">${esc(W.spatial.spatial)}</a>
+      </nav>
+    </figcaption>
+${traces}    <div class="ig-frame" data-ig-frame tabindex="0" role="region" aria-label="${esc(X.title)}">
+      ${svg}
+      <p class="ig-caption" data-ig-caption aria-live="polite" hidden></p>
+      <div class="ig-toolbar" role="toolbar" aria-label="${esc(W.camera)}">
+        ${L.layer.controls.camera.map(tool).join('')}
+        <span class="ig-sep" aria-hidden="true"></span>
+        <span role="group" aria-label="${esc(W.time)}">${timeControls.map(timeControl).join('')}</span>
+      </div>
+      <p class="ig-step" data-ig-step aria-live="off"></p>
+    </div>
+    <div class="ig-tools">
+      <label class="ig-still"><input type="checkbox" data-ig-still> ${esc(W.stop)}</label>
+      <span class="ig-hint">${esc(W.hint)}</span>
+    </div>
+${textVersion(L, X)}
+  </figure>
+</main>
+<script type="application/json" data-ig-data>${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>
+<script src="/designs/scene-layer/scripts/timeline.js"></script>
+<script src="${BASE}scripts/play.js"></script>
+</body>
+</html>
+`;
+}
+
+/** The infographic read as text: its frames and what is in them, and each trace's steps in the Learning Studio's words. @param {any} L @param {any} X */
+function textVersion(L, X) {
+  const W = L.words, things = new Map(X.things.map((/** @type {any} */ t) => [t.id, t]));
+  const name = (/** @type {string} */ tid) => { const t = things.get(tid); return t?.label ?? t?.lines?.join(' ') ?? tid; };
+  const frames = X.spec ? X.spec.groups.map((/** @type {any} */ g) => `        <li><b>${esc(g.label)}</b>: ${esc(g.nodes.map(name).join(', '))}</li>`).join('\n') : '';
+  const links = new Map(X.links.map((/** @type {any} */ l) => [l.id, l]));
+  const flows = X.flows.map((/** @type {any} */ f) => `      <p class="ig-text-flow"><b>${esc(f.label)}</b></p>
+      <ol class="ig-text-steps" data-ig-text="${esc(f.id)}">
+${f.steps.map((/** @type {string[]} */ s) => `        <li>${esc(stepWords(L, X, s.map((lid) => links.get(lid))))}</li>`).join('\n')}
+      </ol>`).join('\n');
+  return `    <details class="ig-text">
+      <summary>${esc(W.text)}</summary>
+${frames ? `      <ul class="ig-text-frames">\n${frames}\n      </ul>\n` : ''}${flows}
+    </details>`;
+}
+
+/** The page of an infographic that breaks its checks: what was found, and no drawing. @param {any} L @param {string} id @param {string[]} found @param {string} [words] */
+export function refusedOf(L, id, found, words) {
+  const W = L.words, title = L.infographics[id]?.title ?? id;
+  return `${head(title)}
+<body class="ig-page">
+<main class="ig-main ig-review">
+${header(W, title, words ?? W.refused)}
+  <ul class="ig-found">
+${found.map((f) => `    <li>${esc(f)}</li>`).join('\n')}
+  </ul>
+</main>
+</body>
+</html>
+`;
+}
+
+/** An infographic at rest, on its own: its SVG with its font. @param {any} L @param {string} id */
+export function stillOf(L, id) {
+  return drawSvg(expand(L, id), { prefix: `still-${id}` });
+}
+
+/** The app's own renderer's drawing of the diagram an infographic reads, at rest, on its own: its font the look's, as the studio's stylesheet sets it. @param {any} L @param {string} id */
+export function todayOf(L, id) {
+  const X = expand(L, id);
+  if (!X.spec) return null;
+  const svg = renderDiagram(X.spec, { theme: X.look.tokens, metrics: X.look.metrics }, { idPrefix: `today-${id}` });
+  return svg.replace('<svg ', `<svg font-family="${esc(tokenAt(X.look.tokens, X.look.font))}" `);
+}
+
+/** The review page: what the design proves; every infographic, at rest; today's render beside this layer's; the types, looks, effects and artwork. @param {any} L */
+export function reviewOf(L) {
+  const W = L.words;
+  const entries = Object.keys(L.infographics).map((id) => {
+    const ig = L.infographics[id], look = L.looks[ig.look];
+    return `    <li class="ig-entry">
+      <a class="ig-entry-still" href="${pageUrl(id)}"><img src="${BASE}stills/${encodeURIComponent(id)}.svg" alt="" loading="lazy"></a>
+      <div>
+        <h3><a href="${pageUrl(id)}">${esc(ig.title ?? id)}</a></h3>
+        <p>${esc(ig.about)}</p>
+        <p class="ig-entry-facts">${esc(look?.label ?? ig.look)} · <code>data/infographics/${esc(id)}.json</code> · ${esc(fs.statSync(path.join(ROOT, 'designs/infographic-layer/data/infographics', `${id}.json`)).size)} bytes · <a href="${spatialUrl(id)}">${esc(W.spatial.spatial)}</a></p>
+      </div>
+    </li>`;
+  }).join('\n');
+  const parity = Object.keys(L.infographics).filter((id) => L.infographics[id].structure && L.infographics[id].look === 'studio').map((id) => `    <figure class="ig-parity">
+      <figcaption>${esc(L.infographics[id].title ?? id)}</figcaption>
+      <div><p>${esc(W.today)}</p><img src="${BASE}today/${encodeURIComponent(id)}.svg" alt=""></div>
+      <div><p>${esc(W.layer)}</p><img src="${BASE}stills/${encodeURIComponent(id)}.svg" alt=""></div>
+    </figure>`).join('\n');
+  const types = Object.values(L.types).map((/** @type {any} */ t) => `    <li><b>${esc(t.label)}</b> <code>${esc(t.id)}</code> · ${esc(t.kind)}<span>${esc(t.meaning)}</span></li>`).join('\n');
+  const looks = Object.values(L.looks).map((/** @type {any} */ l) => `    <li><b>${esc(l.label)}</b> <code>${esc(l.id)}</code>${l.over ? ` · over <code>${esc(l.over)}</code>` : ''}<span>${esc(l.about)}</span></li>`).join('\n');
+  const effects = Object.entries(L.effects).map(([k, e]) => `    <li><code>${esc(k)}</code><span>${esc(/** @type {any} */ (e).about)}</span></li>`).join('\n');
+  const art = Object.entries(L.artwork).map(([k, a]) => `    <li class="ig-art"><img src="${a.catalog.startsWith('designs/scene-layer') ? '/designs/scene-layer/artwork/' : ARTWORK_PATH}${a.sha256}.png" alt="" loading="lazy"><div><b><code>${esc(k)}</code></b><span>${esc(a.description)}</span><span class="ig-entry-facts">${esc(a.producer)}${a.recipe ? ` · recipe <code>data/recipes/${esc(a.recipe)}.json</code>` : ''} · ${esc(a.catalog)} · ${esc(a.sha256.slice(0, 12))}</span></div></li>`).join('\n');
+  return `${head(W.title)}
+<body class="ig-page">
+<main class="ig-main ig-review">
+${header(W, W.title, W.about, false)}
+  <ul class="ig-proves">
+${(W.proves ?? []).map((/** @type {string} */ p) => `    <li>${esc(p)}</li>`).join('\n')}
+  </ul>
+  <h2>${esc(W.infographics)}</h2>
+  <ul class="ig-entries">
+${entries}
+  </ul>
+${parity ? `  <h2>${esc(W.parity)}</h2>\n  <p class="ig-note">${esc(W.parityAbout)}</p>\n${parity}\n` : ''}  <h2>${esc(W.typesHeading)}</h2>
+  <ul class="ig-list">
+${types}
+  </ul>
+  <h2>${esc(W.looksHeading)}</h2>
+  <ul class="ig-list">
+${looks}
+  </ul>
+  <h2>${esc(W.effectsHeading)}</h2>
+  <ul class="ig-list">
+${effects}
+  </ul>
+  <h2>${esc(W.artworkHeading)}</h2>
+  <ul class="ig-list ig-arts">
+${art}
+  </ul>
+</main>
+</body>
+</html>
+`;
+}
+
+export { lookOf, wordsOn };

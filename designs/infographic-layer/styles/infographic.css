@@ -1,0 +1,93 @@
+/* The infographic layer's stylesheet (designs/infographic-layer, a design that never ships). It styles the pages the layer builds and the states its
+ * runtime toggles (data/hooks.json), and nothing of any infographic: every color, size and paint an infographic draws with is its look's, in the SVG
+ * itself. The face the studio's metrics were recorded from (public/fonts, policy/learning-diagram-metrics) is the one the drawings use. scripts/check.mjs
+ * holds that every class styled here is drawn or toggled, and every class drawn is styled here or in the app's site.css and workbench.css. */
+@font-face{font-family:Inter;font-style:normal;font-weight:400 700;font-display:swap;src:url('/public/fonts/inter-latin.woff2') format('woff2')}
+@font-face{font-family:Inter;font-style:italic;font-weight:400 700;font-display:swap;src:url('/public/fonts/inter-latin-italic.woff2') format('woff2')}
+
+.ig-page{margin:0;background:var(--bg);color:var(--text);font-family:var(--font)}
+.ig-main{display:flex;flex-direction:column;gap:14px;max-width:1280px;margin:0 auto;padding:16px;box-sizing:border-box;min-height:100vh}
+.ig-head h1{margin:0;font-size:22px;font-weight:600}
+.ig-head p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:80ch}
+.ig-head .ig-badge{margin:0 0 6px;color:var(--accent-2);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.ig-head a{color:var(--accent-light)}
+
+/* The figure: what it is and its views, its traces, the drawing with its controls, caption and step, the stop control and the text version. */
+.ig-figure{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0;min-width:0}
+.ig-figure.is-expanded{position:fixed;inset:0;z-index:50;background:var(--bg);padding:12px;overflow:auto;align-content:start}
+.ig-cap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}
+.ig-tag{padding:2px 8px;border:1px solid var(--line-2);border-radius:999px;color:var(--muted);font-size:12px}
+.ig-title{font-weight:600}
+.ig-meta,.ig-hint{color:var(--muted);font-size:12.5px}
+.ig-views{margin-left:auto;display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.ig-view{padding:4px 12px;border-radius:8px;color:var(--muted);font-size:13px;text-decoration:none}
+.ig-view:hover{color:var(--text)}
+.ig-view[aria-current]{background:var(--panel-2);color:var(--text);font-weight:600}
+.ig-traces{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ig-traces-word{color:var(--muted);font-size:12.5px;margin-right:4px}
+.ig-trace{display:inline-flex;align-items:center;min-height:30px;padding:4px 11px;border:1px solid var(--line-2);border-radius:999px;color:var(--text);font-size:12.5px;text-decoration:none;max-width:100%;box-sizing:border-box}
+.ig-trace:hover{border-color:var(--accent-light)}
+.ig-trace[aria-current]{border-color:var(--accent);background:rgba(var(--accent-rgb),.18)}
+.ig-trace:focus-visible,.ig-view:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ig-frame{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);min-width:0}
+.ig-frame:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ig-figure.is-expanded .ig-frame{max-height:calc(100vh - 160px)}
+
+/* The drawing: its type; a part off the picked trace dims (the look's dim, set by the runtime; the studio's .3 without it); the motion hides when the
+ * person stops it or asks for less motion. */
+.ig{display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none}
+.ig:active{cursor:grabbing}
+.ig text{font-kerning:normal;text-rendering:geometricPrecision}
+.ig-part{transition:opacity .3s}
+.ig-part.is-off{opacity:var(--ig-dim,.3)}
+.ig-focus{pointer-events:none}
+.ig-figure.is-still .ig-motion{display:none}
+@media (prefers-reduced-motion:reduce){.ig-motion{display:none}.ig-part{transition:none}}
+
+/* Over the drawing: the controls, the step and the caption. */
+.ig-toolbar{position:absolute;top:10px;right:10px;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px;border-radius:12px;background:var(--panel);border:1px solid var(--line);max-width:calc(100% - 20px);box-sizing:border-box}
+.ig-toolbar [role="group"]{display:flex;flex-wrap:wrap;gap:2px}
+.ig-sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.ig-tool[aria-pressed="true"]{color:var(--text);background:var(--panel-2)}
+.ig-tool:has(.ig-word){width:auto;padding:0 8px;display:inline-flex;align-items:center;gap:4px}
+.ig-word{font-size:11.5px;font-variant-numeric:tabular-nums}
+.ig-when-on{display:none}
+.ig-tool[aria-pressed="true"] .ig-when-on{display:block}
+.ig-tool[aria-pressed="true"] .ig-when-off{display:none}
+.ig-step{position:absolute;top:16px;left:16px;margin:0;color:var(--muted);font-size:12.5px;pointer-events:none}
+.ig-caption{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;padding:8px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:14px;line-height:1.4;text-align:center;pointer-events:none}
+.ig-caption[hidden]{display:none}
+@media (max-width:767px){.ig-toolbar{position:static;margin:8px;max-width:none}.ig-step{position:static;margin:0 8px 8px}.ig-caption{position:static;transform:none;width:auto;margin:0 8px 8px}.ig-views{margin-left:0}}
+
+.ig-tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.ig-still{display:inline-flex;align-items:center;gap:7px;font-size:13px;cursor:pointer}
+.ig-still input{width:15px;height:15px;accent-color:var(--accent)}
+.ig-text>summary{color:var(--accent-light);font-size:13px;cursor:pointer}
+.ig-text-frames,.ig-text-steps{margin:6px 0;padding-left:22px;display:grid;gap:3px;font-size:13.5px}
+.ig-text-flow{margin:8px 0 0;font-size:13.5px}
+
+/* The review page and the refusal. */
+.ig-review{max-width:1100px}
+.ig-review h2{margin:18px 0 0;font-size:17px;font-weight:600}
+.ig-proves{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;max-width:90ch}
+.ig-entries{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.ig-entry{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.ig-entry-still img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.ig-entry h3{margin:0;font-size:15px}
+.ig-entry h3 a{color:var(--text)}
+.ig-entry p{margin:6px 0 0;color:var(--muted);font-size:13.5px}
+.ig-entry-facts{font-size:12.5px;color:var(--muted)}
+.ig-entry-facts a{color:var(--accent-light)}
+.ig-note{color:var(--muted);font-size:13.5px;max-width:90ch;margin:6px 0 0}
+.ig-parity{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:12px 0 0}
+.ig-parity figcaption{grid-column:1/-1;font-weight:600;font-size:14px}
+.ig-parity p{margin:0 0 4px;color:var(--muted);font-size:12.5px}
+.ig-parity img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.ig-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;font-size:13.5px}
+.ig-list span{display:block;color:var(--muted)}
+.ig-list code{font-family:var(--mono);font-size:12px;color:var(--accent-light)}
+.ig-arts{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.ig-art{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:start}
+.ig-art img{width:120px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:repeating-conic-gradient(var(--panel) 0 25%,var(--panel-2) 0 50%) 0 0/12px 12px}
+.ig-found{color:var(--danger);font-size:13.5px;display:grid;gap:4px}
+@media (max-width:767px){.ig-entry{grid-template-columns:minmax(0,1fr)}.ig-parity{grid-template-columns:minmax(0,1fr)}}

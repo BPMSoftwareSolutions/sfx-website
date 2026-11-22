@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The infographic layer's hooks (designs/infographic-layer, draft)",
+  "description": "Every selector, class, attribute and custom property the layer's runtime (scripts/play.js) uses, declared as the app declares its scripts' (contracts/ui/*-hooks.json, held by contracts/editor/ui/hooks.schema.json, whose definitions this reuses). scripts/check.mjs compares the declaration with the runtime's own text, both ways, and finds each selector in the pages the layer builds; a class it toggles is styled in the layer's stylesheet. Draft: a design never ships.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "script", "selectors", "toggledClasses", "checkedClasses", "readAttributes", "setAttributes", "customProperties"],
+  "properties": {
+    "$schema": { "const": "../contracts/hooks.draft.schema.json" },
+    "script": { "const": "designs/infographic-layer/scripts/play.js" },
+    "selectors": { "type": "array", "items": { "$ref": "hooks#/$defs/selector" } },
+    "toggledClasses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["class", "styledIn", "purpose"],
+        "properties": {
+          "class": { "$ref": "hooks#/$defs/className" },
+          "styledIn": { "const": "designs/infographic-layer/styles/infographic.css", "description": "The stylesheet that draws the state." },
+          "purpose": { "$ref": "hooks#/$defs/purpose" }
+        }
+      }
+    },
+    "checkedClasses": { "type": "array", "items": { "$ref": "hooks#/$defs/classHook" } },
+    "readAttributes": { "type": "array", "items": { "$ref": "hooks#/$defs/attribute" } },
+    "setAttributes": { "type": "array", "items": { "$ref": "hooks#/$defs/attribute" } },
+    "customProperties": { "type": "array", "items": { "$ref": "hooks#/$defs/customProperty" } }
+  }
+}

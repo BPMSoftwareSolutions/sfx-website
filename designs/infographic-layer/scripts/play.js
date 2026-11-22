@@ -1,0 +1,363 @@
+/* The infographic layer's runtime (designs/infographic-layer/scripts/play.js): plays an infographic's time over the SVG its page drew, on the scene
+ * layer's clock (window.SFXTimeline, designs/scene-layer/scripts/timeline.js), from the data the page carries (script[data-ig-data]). It builds no
+ * markup and holds no word, color, size or timing of its own: what moves and when is the clock's answer for the moment; how a thing moves is its
+ * type's rig, keyed in the data; the camera's pad, limits, glide and ease, the speeds and every word are the layer's. Each frame it asks the clock
+ * where the picked trace is and sets, through the hooks the page drew (data/hooks.json): each dot on its link's route, its trail behind it; each
+ * thing's joints (a slide, a turn, a growth, a light) for the action it plays (an arrival, a light, a pick); each channel a tween moves (how shown
+ * a part is, how much of a link is drawn, how far a thing has risen); the words printed on a face; the caption; the step; and the camera, which frames
+ * what the direction turns it to and glides there, until the person moves it. Without a script the page stands at rest, its traces links.
+ */
+(function () {
+'use strict';
+const figure = document.querySelector('[data-ig-figure]');
+const source = document.querySelector('script[data-ig-data]');
+if (!figure || !source || !window.SFXTimeline) return;
+const D = JSON.parse(source.textContent);
+const svg = figure.querySelector('[data-ig-svg]');
+const frameEl = figure.querySelector('[data-ig-frame]');
+const captionEl = figure.querySelector('[data-ig-caption]');
+const stepEl = figure.querySelector('[data-ig-step]');
+const stillEl = figure.querySelector('[data-ig-still]');
+const TIME = window.SFXTimeline.make(D.scene, D.settings);
+const choice = D.scene.choices.length ? D.scene.choices[0].id : null;
+const fmt = (n) => String(Math.round(n * 100) / 100);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+const store = { get(k) { try { return localStorage.getItem('sfx.infographic-layer.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('sfx.infographic-layer.' + k, v); } catch { /* a private window keeps nothing */ } } };
+
+/* What the page drew, found once by its hooks: each thing's groups (one per layer it is drawn in), the bodies its channels move and its joints; each
+ * link's group and body; each route the dots ride; each drawn link's mask; the dot pool and each trail copy. */
+const things = new Map();
+for (const g of svg.querySelectorAll('[data-ig-thing]')) {
+	const id = g.getAttribute('data-ig-thing');
+	if (!things.has(id)) things.set(id, { groups: [], bodies: [], joints: new Map(), faces: [], set: new Map() });
+	const t = things.get(id);
+	t.groups.push(g);
+	const body = g.querySelector('[data-ig-body]');
+	if (body) t.bodies.push(body);
+	for (const j of g.querySelectorAll('[data-ig-joint]')) {
+		const jid = j.getAttribute('data-ig-joint');
+		if (!t.joints.has(jid)) t.joints.set(jid, []);
+		t.joints.get(jid).push(j);
+	}
+	for (const f of g.querySelectorAll('[data-ig-face]')) t.faces.push({ el: f, face: f.getAttribute('data-ig-face'), was: f.textContent });
+}
+const links = new Map();
+for (const g of svg.querySelectorAll('[data-ig-link]')) links.set(g.getAttribute('data-ig-link'), { group: g, body: g.querySelector('[data-ig-body]'), set: new Map() });
+const routes = new Map();
+for (const p of svg.querySelectorAll('[data-ig-route]')) routes.set(p.getAttribute('data-ig-route'), { path: p, length: p.getTotalLength() });
+const draws = new Map();
+for (const p of svg.querySelectorAll('[data-ig-draw]')) draws.set(p.getAttribute('data-ig-draw'), p);
+const dots = [];
+for (const g of svg.querySelectorAll('[data-ig-dot]')) {
+	const k = Number(g.getAttribute('data-ig-dot')), j = Number(g.getAttribute('data-ig-trail'));
+	(dots[k] = dots[k] || [])[j] = { el: g, shows: g.getAttribute('data-ig-shows'), on: false };
+}
+const onParts = svg.querySelectorAll('[data-ig-on]');
+const backdropId = Object.keys(D.things).find((id) => D.things[id].backdrop);
+const backdrop = backdropId && things.has(backdropId) ? things.get(backdropId).groups.map((g) => g.querySelector('[data-ig-art]')).find(Boolean) : null;
+
+/* Whether a value an element was last given changes: each attribute is set, by name, only when it does. */
+const memo = new Map();
+const changes = (el, key, value) => { let m = memo.get(el); if (!m) memo.set(el, (m = {})); if (m[key] === value) return false; m[key] = value; return true; };
+
+/* ------------------------------------------------------------------ the trace and its path on the clock */
+let trace = D.trace, P = TIME.path(choice ? { [choice]: trace } : {});
+const flowOf = (id) => D.flows.find((f) => f.id === id);
+const traceStart = () => (flowOf(trace) ? P.played(flowOf(trace).from) : 0);
+const traceEnd = () => (flowOf(trace) ? P.played(flowOf(trace).to) : P.seconds);
+const reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+let still = reduce.matches;
+let clock = still || !D.scene.time.autoplay ? traceStart() : 0;
+let playing = !still && D.scene.time.autoplay;
+let speed = 0;
+let following = Boolean((D.scene.direction && D.scene.direction.rules && D.scene.direction.rules.length) || (D.settings.direction.rules || []).length);
+let captions = store.get('captions') === null ? D.captions : store.get('captions') === 'on';
+const picked = new Map();
+/* A page opened at a moment (?t=<seconds>, as look.mjs opens it) stands there, paused unless it says ?play. */
+const query = new URLSearchParams(location.search);
+if (query.has('t')) { clock = clamp(Number(query.get('t')) || 0, 0, P.seconds); playing = query.has('play'); still = false; }
+
+/* ------------------------------------------------------------------ how a thing moves: its type's rig */
+const ease = (u) => u * u * (3 - 2 * u);
+/** The joints an action sets, elapsed seconds in: between its two keys either side, eased; held at its last key once it ends, or round again when it loops. */
+function keysAt(action, elapsed, loop) {
+	const u = loop ? ((elapsed / action.seconds) % 1 + 1) % 1 : clamp(elapsed / action.seconds, 0, 1), keys = action.keys;
+	let i = 0;
+	while (i < keys.length - 2 && keys[i + 1].at < u) i++;
+	const a = keys[i], b = keys[i + 1], span = b.at - a.at, f = span > 0 ? ease(clamp((u - a.at) / span, 0, 1)) : 1, out = {};
+	for (const j of Object.keys(Object.assign({}, a.joints, b.joints))) { const va = j in a.joints ? a.joints[j] : b.joints[j], vb = j in b.joints ? b.joints[j] : va; out[j] = va + (vb - va) * f; }
+	return out;
+}
+/** A joint's transform at a value, its parent's first. */
+function transformOf(type, J, v, values, pivots) {
+	const parent = J.parent ? type.joints.find((x) => x.id === J.parent) : null;
+	const before = parent ? transformOf(type, parent, values[parent.id] !== undefined ? values[parent.id] : parent.home, values, pivots) + ' ' : '';
+	const [px, py] = pivots[J.id] || [0, 0];
+	if (J.type === 'prismatic') { const s = J.axis[0] === '-' ? -1 : 1; return before + (J.axis.slice(-1) === 'x' ? `translate(${fmt(s * v)} 0)` : `translate(0 ${fmt(s * v)})`); }
+	if (J.type === 'revolute') return before + `rotate(${fmt(v)} ${fmt(px)} ${fmt(py)})`;
+	if (J.type === 'scale') return before + `translate(${fmt(px)} ${fmt(py)}) scale(${fmt(v)}) translate(${fmt(-px)} ${fmt(-py)})`;
+	return before;
+}
+function pose(id, values) {
+	const t = things.get(id), info = D.things[id], type = info && D.types[info.type];
+	if (!t || !type) return;
+	for (const J of type.joints) {
+		const els = t.joints.get(J.id);
+		if (!els) continue;
+		const v = values && values[J.id] !== undefined ? values[J.id] : J.home;
+		for (const el of els) {
+			if (J.type === 'light') { const o = fmt(v); if (changes(el, 'opacity', o)) el.setAttribute('opacity', o); }
+			else { const tf = transformOf(type, J, v, values || {}, info.pivots); if (changes(el, 'transform', tf)) el.setAttribute('transform', tf); }
+		}
+	}
+}
+
+/* ------------------------------------------------------------------ the camera: a view of the canvas, framing what the direction turns it to */
+const home = [0, 0, D.W, D.H], C = D.camera;
+let view = home.slice(), glide = null, lastFocus = null;
+const aspect = D.W / D.H;
+function fitted(box, zoom) {
+	let [x, y, w, h] = box;
+	x -= C.pad; y -= C.pad; w += 2 * C.pad; h += 2 * C.pad;
+	if (w / h > aspect) { const nh = w / aspect; y -= (nh - h) / 2; h = nh; } else { const nw = h * aspect; x -= (nw - w) / 2; w = nw; }
+	const cx = x + w / 2, cy = y + h / 2, z = clamp(D.W / (w / (zoom || 1)), 1 / C.most, C.most), nw = D.W / z, nh = nw / aspect;
+	return [cx - nw / 2, cy - nh / 2, nw, nh];
+}
+function framing(ids, zoom) {
+	const boxes = ids.map((id) => D.things[id] && D.things[id].box).filter(Boolean);
+	if (!boxes.length) return home.slice();
+	const x0 = Math.min(...boxes.map((b) => b[0])), y0 = Math.min(...boxes.map((b) => b[1])), x1 = Math.max(...boxes.map((b) => b[0] + b[2])), y1 = Math.max(...boxes.map((b) => b[1] + b[3]));
+	return fitted([x0, y0, x1 - x0, y1 - y0], zoom);
+}
+const [e1, e2, e3, e4] = C.ease;
+/** The camera's ease: a cubic Bézier through (e1, e2) and (e3, e4), as the layer's data gives it. */
+function bezier(u) {
+	let t = u;
+	for (let i = 0; i < 8; i++) { const x = 3 * (1 - t) * (1 - t) * t * e1 + 3 * (1 - t) * t * t * e3 + t * t * t - u, dx = 3 * (1 - t) * (1 - t) * e1 + 6 * (1 - t) * t * (e3 - e1) + 3 * t * t * (1 - e3); if (Math.abs(x) < 1e-5 || !dx) break; t = clamp(t - x / dx, 0, 1); }
+	return 3 * (1 - t) * (1 - t) * t * e2 + 3 * (1 - t) * t * t * e4 + t * t * t;
+}
+function glideTo(target, seconds, now) {
+	if (!seconds) { glide = null; setView(target); return; }
+	glide = { from: view.slice(), to: target, t0: now, seconds };
+}
+function setView(v) {
+	view = v;
+	const box = v.map(fmt).join(' ');
+	if (changes(svg, 'viewBox', box)) svg.setAttribute('viewBox', box);
+	if (backdrop && D.parallax) {
+		const k = D.parallax, r = home.map((h, i) => h + (v[i] - h) * k);
+		if (changes(backdrop, 'rect', r.map(fmt).join(' '))) { backdrop.setAttribute('x', fmt(r[0])); backdrop.setAttribute('y', fmt(r[1])); backdrop.setAttribute('width', fmt(r[2])); backdrop.setAttribute('height', fmt(r[3])); }
+	}
+}
+function aim(focus, now) {
+	const key = focus ? focus.key : null;
+	if (!following || key === lastFocus) return;
+	lastFocus = key;
+	glideTo(focus ? framing(focus.frame, focus.zoom) : home.slice(), focus ? focus.glide : C.glide, now);
+}
+
+/* ------------------------------------------------------------------ one moment, drawn */
+const home1 = (name) => (D.channels[name] ? D.channels[name].home : 0);
+function draw(now) {
+	const a = P.authored(clock), s = P.at(a);
+	// Each thing: its joints for the action it plays (a pick over the clock's), its channels, where a move has it.
+	for (const [id, t] of things) {
+		const info = D.things[id], type = info && D.types[info.type];
+		let values = null;
+		const pick = picked.get(id);
+		if (pick !== undefined && type && type.actions[D.flow.pick] && (now - pick) / 1000 < type.actions[D.flow.pick].seconds) values = keysAt(type.actions[D.flow.pick], (now - pick) / 1000, false);
+		else {
+			const p = s.pose[id];
+			if (p && type && type.actions[p.action]) values = keysAt(type.actions[p.action], p.elapsed, p.loop);
+		}
+		if (type) pose(id, values);
+		const show = id + '|show' in s.opacity ? s.opacity[id + '|show'] : home1('show'), rise = id + '|rise' in s.opacity ? s.opacity[id + '|rise'] : home1('rise');
+		let dx = 0, dy = rise;
+		if (s.place[id] && info) { dx = s.place[id].at[0] - (info.box[0] + info.box[2] / 2); dy += s.place[id].at[2] - (info.box[1] + info.box[3] / 2); }
+		const o = fmt(show), tf = `translate(${fmt(dx)} ${fmt(dy)})`;
+		for (const body of t.bodies) { if (changes(body, 'opacity', o)) body.setAttribute('opacity', o); if (changes(body, 'transform', tf)) body.setAttribute('transform', tf); }
+		for (const f of t.faces) { const printed = s.printing[id + '|' + f.face]; const words = printed ? printed.show : f.was; if (f.el.textContent !== words) f.el.textContent = words; }
+	}
+	for (const [id, l] of links) {
+		const show = id + '|show' in s.opacity ? s.opacity[id + '|show'] : home1('show'), drawn = id + '|draw' in s.opacity ? s.opacity[id + '|draw'] : home1('draw');
+		const o = fmt(show), off = fmt(1 - drawn);
+		if (l.body && changes(l.body, 'opacity', o)) l.body.setAttribute('opacity', o);
+		const mask = draws.get(id);
+		if (mask && changes(mask, 'stroke-dashoffset', off)) mask.setAttribute('stroke-dashoffset', off);
+	}
+	// The dots: each where its link's route has it, its trail where the clock had it a moment before.
+	const ago = [s];
+	for (let j = 1; j <= D.dot.count; j++) ago.push(P.at(P.authored(Math.max(0, clock - j * D.dot.lag))));
+	for (let k = 0; k < dots.length; k++) {
+		const head = s.dots[k];
+		for (let j = 0; j < dots[k].length; j++) {
+			const d = dots[k][j];
+			if (!d) continue;
+			const at = head && !still ? (j === 0 ? head : ago[j].dots.find((x) => x.link === head.link)) : null;
+			const r = at && routes.get(at.link);
+			if (!r) { if (d.on) { d.el.setAttribute('opacity', '0'); changes(d.el, 'opacity', '0'); d.on = false; } continue; }
+			const p = r.path.getPointAtLength(at.u * r.length), tf = `translate(${fmt(p.x)} ${fmt(p.y)})`;
+			if (changes(d.el, 'transform', tf)) d.el.setAttribute('transform', tf);
+			if (changes(d.el, 'opacity', d.shows)) d.el.setAttribute('opacity', d.shows);
+			d.on = true;
+		}
+	}
+	// The caption, the step, and the camera.
+	const said = captions && s.caption ? s.caption.text : '';
+	if (captionEl.textContent !== said) captionEl.textContent = said;
+	captionEl.hidden = !said;
+	const f = flowOf(trace), k = f && s.chapter ? f.chapters.indexOf(s.chapter.id) : -1;
+	const step = k >= 0 ? fill(D.words.stepOf, { k: k + 1, n: f.chapters.length }) : clock < traceStart() - 1e-6 ? D.words.opening : '';
+	if (stepEl.textContent !== step) stepEl.textContent = step;
+	aim(s.focus, now);
+	if (glide) {
+		const u = clamp((now - glide.t0) / 1000 / glide.seconds, 0, 1), e = bezier(u);
+		setView(glide.from.map((v, i) => v + (glide.to[i] - v) * e));
+		if (u >= 1) glide = null;
+	}
+}
+
+/* ------------------------------------------------------------------ the loop */
+let raf = 0, last = 0;
+function frame(now) {
+	raf = 0;
+	const dt = last ? Math.min(D.time.frameCap, (now - last) / 1000) : 0;
+	last = now;
+	if (playing) {
+		clock += dt * D.time.speeds[speed];
+		if (clock >= traceEnd()) {
+			if (D.scene.time.loop) { clock = traceStart() + ((clock - traceEnd()) % Math.max(1e-6, traceEnd() - traceStart())); lastFocus = null; }
+			else { clock = traceEnd(); setPlaying(false); }
+		}
+	}
+	draw(now);
+	if (playing || glide || picked.size) {
+		for (const [id, at] of picked) { const type = D.types[(D.things[id] || {}).type]; if (!type || !type.actions[D.flow.pick] || (now - at) / 1000 > type.actions[D.flow.pick].seconds) picked.delete(id); }
+		raf = requestAnimationFrame(frame);
+	} else last = 0;
+}
+const request = () => { if (!raf) raf = requestAnimationFrame(frame); };
+
+/* ------------------------------------------------------------------ the controls */
+const pressed = (b, on) => {
+	if (!b) return;
+	b.setAttribute('aria-pressed', on ? 'true' : 'false');
+	const word = on ? b.getAttribute('data-ig-label-on') : b.getAttribute('data-ig-label-off');
+	if (word) { b.setAttribute('aria-label', word); b.setAttribute('title', word); }
+};
+const tools = {};
+for (const b of figure.querySelectorAll('[data-ig-time]')) tools[b.getAttribute('data-ig-time')] = b;
+for (const b of figure.querySelectorAll('[data-ig-tool]')) tools[b.getAttribute('data-ig-tool')] = b;
+function setPlaying(on) {
+	playing = on;
+	pressed(tools.play, on);
+	if (on) { if (clock >= traceEnd() - 1e-6) clock = traceStart(); last = 0; request(); }
+}
+function setTrace(id) {
+	if (!flowOf(id)) return;
+	trace = id;
+	P = TIME.path(choice ? { [choice]: trace } : {});
+	for (const part of onParts) part.classList.toggle('is-off', !(part.getAttribute('data-ig-on') || '').split(' ').includes(trace));
+	for (const a of figure.querySelectorAll('[data-ig-trace]')) { if (a.getAttribute('data-ig-trace') === id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
+	try { const u = new URL(location.href); u.searchParams.set('trace', id); history.replaceState(null, '', u); } catch { /* a page without history keeps its address */ }
+	clock = traceStart();
+	lastFocus = null;
+	if (!still) setPlaying(true);
+	request();
+}
+function stepTo(delta) {
+	const f = flowOf(trace);
+	if (!f || !f.chapters.length) return;
+	const starts = f.chapters.map((id) => (P.chapters.find((c) => c.id === id) || { start: traceStart() }).start);
+	let k = starts.length - 1;
+	while (k > 0 && starts[k] > clock + 1e-6) k--;
+	if (delta < 0 && clock - starts[k] > D.time.backWithin) delta = 0;
+	clock = starts[clamp(k + delta, 0, starts.length - 1)] + 1e-4;
+	lastFocus = null;
+	request();
+}
+function zoomBy(k, cx, cy) {
+	following = false;
+	pressed(tools.follow, false);
+	const z = clamp((D.W / view[2]) * k, 1 / C.most, C.most), w = D.W / z, h = w / aspect;
+	const px = cx === undefined ? view[0] + view[2] / 2 : cx, py = cy === undefined ? view[1] + view[3] / 2 : cy;
+	const fx = (px - view[0]) / view[2], fy = (py - view[1]) / view[3];
+	glide = null;
+	setView([px - fx * w, py - fy * h, w, h]);
+	request();
+}
+
+figure.addEventListener('click', (e) => {
+	const chip = e.target.closest('[data-ig-trace]');
+	if (chip) { e.preventDefault(); setTrace(chip.getAttribute('data-ig-trace')); return; }
+	const b = e.target.closest('[data-ig-tool], [data-ig-time]');
+	if (!b) return;
+	const id = b.getAttribute('data-ig-tool') || b.getAttribute('data-ig-time');
+	if (id === 'zoom-in') zoomBy(C.step);
+	else if (id === 'zoom-out') zoomBy(1 / C.step);
+	else if (id === 'fit') { following = false; pressed(tools.follow, false); glideTo(home.slice(), C.glide, performance.now()); request(); }
+	else if (id === 'expand') { const on = !figure.classList.contains('is-expanded'); figure.classList.toggle('is-expanded', on); pressed(b, on); }
+	else if (id === 'play') { if (still) { still = false; stillEl.checked = false; figure.classList.remove('is-still'); } setPlaying(!playing); }
+	else if (id === 'previous') stepTo(-1);
+	else if (id === 'next') stepTo(1);
+	else if (id === 'restart') { clock = 0; lastFocus = null; if (!still) setPlaying(true); request(); }
+	else if (id === 'speed') { speed = (speed + 1) % D.time.speeds.length; const w = b.querySelector('[data-ig-word]'); if (w) w.textContent = fill(D.words.speed, { speed: D.time.speeds[speed] }); }
+	else if (id === 'follow') { following = !following; pressed(b, following); lastFocus = null; request(); }
+	else if (id === 'captions') { captions = !captions; pressed(b, captions); store.set('captions', captions ? 'on' : 'off'); request(); }
+});
+stillEl.addEventListener('change', () => {
+	still = stillEl.checked;
+	figure.classList.toggle('is-still', still);
+	if (still) { setPlaying(false); clock = traceStart(); } else setPlaying(true);
+	request();
+});
+
+/* Moving the camera by hand: a drag moves it, a wheel or a pinch zooms about the pointer; a press without a drag picks a thing, which plays its pick. */
+const pointers = new Map();
+let drag = null;
+const toCanvas = (e) => { const r = svg.getBoundingClientRect(), k = Math.max(view[2] / r.width, view[3] / r.height); return [view[0] + (e.clientX - r.left - (r.width - view[2] / k) / 2) * k, view[1] + (e.clientY - r.top - (r.height - view[3] / k) / 2) * k, k]; };
+svg.addEventListener('pointerdown', (e) => { pointers.set(e.pointerId, e); drag = { x: e.clientX, y: e.clientY, view: view.slice(), moved: false, pinch: pointers.size === 2 ? null : undefined }; svg.setPointerCapture(e.pointerId); });
+svg.addEventListener('pointermove', (e) => {
+	if (!drag || !pointers.has(e.pointerId)) return;
+	pointers.set(e.pointerId, e);
+	if (pointers.size === 2) {
+		const [a, b] = [...pointers.values()], dist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+		if (drag.pinch) { const [cx, cy] = toCanvas({ clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 }); zoomBy(dist / drag.pinch, cx, cy); }
+		drag.pinch = dist; drag.moved = true;
+		return;
+	}
+	const [, , k] = toCanvas(e), dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k;
+	if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
+	drag.moved = true;
+	following = false; pressed(tools.follow, false); glide = null;
+	setView([drag.view[0] - dx, drag.view[1] - dy, drag.view[2], drag.view[3]]);
+	request();
+});
+const release = (e) => {
+	pointers.delete(e.pointerId);
+	if (drag && !drag.moved && pointers.size === 0) {
+		const hit = e.target.closest && e.target.closest('[data-ig-thing]'), id = hit && hit.getAttribute('data-ig-thing'), info = id && D.things[id];
+		if (info && D.types[info.type] && D.types[info.type].actions[D.flow.pick] && !D.things[id].backdrop) { picked.set(id, performance.now()); request(); }
+	}
+	if (!pointers.size) drag = null;
+};
+svg.addEventListener('pointerup', release);
+svg.addEventListener('pointercancel', release);
+svg.addEventListener('wheel', (e) => { e.preventDefault(); const [cx, cy] = toCanvas(e); zoomBy(Math.exp(-e.deltaY * C.wheel), cx, cy); }, { passive: false });
+frameEl.addEventListener('keydown', (e) => {
+	const keys = { ' ': () => tools.play && tools.play.click(), '[': () => stepTo(-1), ']': () => stepTo(1), '+': () => zoomBy(C.step), '=': () => zoomBy(C.step), '-': () => zoomBy(1 / C.step), '0': () => tools.fit && tools.fit.click() };
+	if (keys[e.key]) { e.preventDefault(); keys[e.key](); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) last = 0; else request(); });
+
+/* The start: the picked trace's parts lit, the rest dimmed; the toggles as they stand; playing unless the person asks for less motion. */
+figure.style.setProperty('--ig-dim', String(D.dim));
+figure.classList.toggle('is-still', still);
+stillEl.checked = still;
+pressed(tools.captions, captions);
+pressed(tools.follow, following);
+pressed(tools.play, playing);
+figure.setAttribute('data-ig-ready', '');
+request();
+})();

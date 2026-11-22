@@ -1,0 +1,223 @@
+# The scene layer (design)
+
+**2026-11-21 · a design: it never ships.** Start it with `node --watch designs/scene-layer/scripts/serve.mjs` and open the address it prints (http://127.0.0.1:4180/designs/scene-layer/). The review page links the individual scenes and collections. Ctrl+C stops it. Data, the runtime and the stylesheet are read on every request, the contracts again when one changes, and `--watch` restarts the server when the layer's own code changes.
+
+**A scene is its data, and nothing else exists for it.** Its page is built when it is asked for, from `data/scenes/<id>.json` and the object types it names where they live, after every check. No page, page data or other file is ever written for a scene. The owner, 2026-11-21, on the page and page-data files written for each scene: “So I'm still confused and very concerned about these bespoke files that the scenes depend on”; “the models can't generate html and js code”. A model writes a scene's JSON, and that is all a scene is.
+
+## Why
+
+The owner, 2026-11-21, comparing how a coding agent builds a new scene with how the consumer's agent loop builds one: “If a coding agent needs to write additional code to build a new scene then we are missing tooling that enables the process to be data-driven. If you have to write new code to build a scene then the consumer agent will have a limitation.” And: “that means we're missing the foundational invariant that the architecture requires for this level of variability.” The rule is in [docs/contract-driven-spatial.md](../../docs/contract-driven-spatial.md#a-scene-is-data-building-one-writes-no-code).
+
+Each kind of scene had its own code until now: a teaching pattern, a capability estate and a living business each have their own composer, assembler and player. The warehouse episode was built by writing player code: following a robot, a part's card, the population's tally and the path a choice takes. A map of both surfaces found 214 places where a scene's variability lives in code or in a contract written for one kind of scene, and the consumer's loop can only recast the three kinds that exist, from a fixed kit.
+
+This design proves the invariant those places are missing: **one scene contract, played by one runtime, so building a scene writes data only.**
+
+## What a scene is
+
+| What | Where | Its contract |
+|---|---|---|
+| A scene: the object types it uses; the things placed in it (on a holder, turned, sized, named, with what its card says and words printed on its faces); the links between things; the paths things move along; its time and the tracks on it (a move along a path, a go to a point, an action, a flow along links, a line said, a shot) and the opening camera. And the layers a scene may add: chapters, choices that branch its time, series with a readout and the rules they keep, camera views of its own | `data/scenes/<id>.json` | `contracts/scene.draft.schema.json` |
+| An ordered collection of scenes with a pinned teaching source | `data/collections.json` | `contracts/collections.draft.schema.json` |
+| An object type: its parts, its rig (joints and actions) and the faces a scene can print on | `data/objects/<id>.json`, or a catalog read where it is | `contracts/objects.draft.schema.json` |
+| Retained artwork shared by scenes, with one PNG export per digest | `data/artwork.json` and `data/artwork/<sha256>.png` | `contracts/artwork.draft.schema.json` |
+| Retained sound effects shared by scenes, with one mono PCM WAV per digest | `data/sound.json` and `data/sound/<sha256>.wav` | `contracts/sound.draft.schema.json` |
+| What every scene's page shares: where the catalog is, the controls with their glyphs and which show a pressed state or need a layer, what a pick and an arrival play, how things turn and the camera follows, how the time is stepped and written, how dots shine, how many labels show, the sizes of what sits over the canvas, how faces print, how values are written, every word | `data/layer.json` | `contracts/layer.draft.schema.json` |
+| Every selector, class, attribute and custom property the runtime uses | `data/hooks.json` | `contracts/hooks.draft.schema.json` (the app's hooks definitions) |
+| How an episode of the business world is carried over: where it is read and every choice of how it is written as a scene | `data/carry/business-world.json` | `contracts/carry.draft.schema.json` |
+| The clips the scenes' lines are spoken in, and their list: made again from the data by `scripts/voice.mjs`, never committed | `voice/clips.json` and `voice/<name>.wav` | `contracts/voice.draft.schema.json` |
+
+The runtime (`scripts/scene.js`, on the shared `public/js/spatial-engine.js`) and the time (`scripts/timeline.js`, a pure function of the scene, the clock and the choices made) name no scene. Every reference a scene makes (a thing's type, its holder, a link's ends, a path, an action of a thing's type, a face of its type, a view, a series, a choice's option) is declared in the contract (`x-ids`, `x-ref`, `x-ref-keys`) and resolved by one resolver (`scripts/layer.mjs`). A new member that names something is checked by declaring it, with no code.
+
+The catalog is read by reference: the layer's own types (`data/objects`), the Learning Studio's 60 (`src/content/workbench-learning-objects.json`) and the business world's people and machines, each type held to the layer's type contract where it lives. Nothing is copied.
+
+## Building a scene
+
+1. Write the object types the scene needs that the catalog lacks: one file each in `data/objects/`, parts and rig in the one grammar every Spatial object uses, and `run`, the action a pick and an arrival play.
+2. Write the scene: `data/scenes/<id>.json`. That is all: the server shows it on the next request.
+3. Check it and look at it:
+
+```
+node designs/scene-layer/scripts/check.mjs
+FILMCRAFT_CLI=<filmcraft-cli> node designs/scene-layer/scripts/voice.mjs [--voices basic]
+node --watch designs/scene-layer/scripts/serve.mjs [--port <port>]
+node designs/scene-layer/scripts/look.mjs <scene-id> <out-dir> [seconds ... | --live] [--pick <thing>] [--choose <choice>:<option>,...] [--play <ms>] [--press <control>,... [--every <ms>]] [--width <px>] [--height <px>]
+```
+
+`check.mjs` takes seconds. For every scene it holds the contract and says how many references it resolved. It also holds the scene's time (every track, chapter and option span on it, no two spans overlapping), its rules on every path the choices can take, and that every moment of every path is a number. That last check sweeps each track's start and end and a hair either side, where a played clock's sums land. It was added when Next blanked the warehouse: a move to the spot a robot already stood on, evaluated a hair before its start, divided by its length of nothing. Then it holds what sits around the data:
+- nothing exists for a scene but its data: the design keeps its contracts, data, tools, runtime and stylesheet, and no page or page data; the spoken clips, never committed, are each named once by their list, and each scene says how many of its lines are spoken
+- the runtime uses exactly the hooks `data/hooks.json` declares, read from its own text the way the app reads its scripts', and every declared selector is found in the pages the layer builds
+- every class the stylesheet styles is drawn or toggled, and every class drawn is styled
+
+`serve.mjs` answers on this machine only (127.0.0.1). It builds a scene's page (`scripts/pages.mjs`) only from data that holds every check. The page carries the data its runtime plays, and a scene that breaks a check is answered with what was found, not drawn. It serves the app's public folder and the layer's runtime and stylesheet, and none of the layer's data or tools. `look.mjs` opens pages through a server of its own on a free port, closed when it ends, and writes screenshots to a folder you name (throwaway). It opens at a moment (paused), or as a person does (`--live`), and can press the page's controls in turn by their ids (`--press next,next,...`). Beside each screenshot it reports what the page shows, any label whose place is not a number, and how much the canvas holds (a blank canvas holds almost nothing).
+
+**If a scene needs code, the layer is missing a piece.** Add the piece to the layer for every scene (a contract member and the runtime, once), never for the one scene. **When something escapes the invariant, bring it under as data and checks, and keep everything it does** ([the rule](../../docs/contract-driven-spatial.md#a-scene-is-data-building-one-writes-no-code)).
+
+## Lab 04: the customer and the investigation
+
+The `jvm-slo-incident-diagnosis` collection transforms **Reliability & Performance Engineering · Lab 04 — The service is responding, but people are waiting** into two scenes of this same contract. It is a design for review before product integration.
+
+The owner, 2026-11-22: “The customer's experience scene should look very different than the support scene”, and “the SREs need to be actively involved in troubleshooting on their laptops with data, telemetry scrolling”. These are requirements for this collection:
+
+- **The customer’s wait** stays inside Avery’s shop at closing time: timber floor, cream walls, merchandise, checkout counters, a clock and a support phone. Avery needs to reconcile the store. Jules finishes a separate lookup while Avery waits, leaves the portal without a result, and calls Ren. Ren is heard remotely; the technical investigation takes place in the next scene.
+- **Where the time went** is the reliability operations room. Ren brings the correlated case to Devon and Imani. Both SREs work at laptops: their hands type, they read and point, and their screens scroll through request-specific evidence. Devon examines the JVM window; Imani compares the trace, connection checkout and remote span. The team observes the bounded replay and verifies the customer-visible record before closing the case.
+
+The fixtures are reusable object data in `data/objects/retail-shop.json` and `data/objects/sre-workstation.json`. The scenes use the shared page builder, rig grammar and runtime without new per-scene code. Laptop scrolling is a sequence of `print` tracks: older rows move upward and the next evidence row appears. Each row, its time, the SRE's action and the camera shot are declared in the scene.
+
+The measurements remain simulated, correlated to R-104. A remote span locates the wait but does not establish the partner's internal cause. The replay bounds the client wait; it does not prove that the partner stopped working or that production recovered. The learner still has to identify the dominant interval, weigh a competing explanation and state what customer evidence would support closure.
+
+Open `/designs/scene-layer/collections/jvm-slo-incident-diagnosis` on the design server. The two scene files are `data/scenes/settlement-customer-wait.json` and `data/scenes/settlement-support-investigation.json`.
+
+## Binding artwork
+
+Export a PNG from the artwork tool and add its identity, description, producer and SHA-256 digest to `data/artwork.json`. Keep its bytes once as `data/artwork/<sha256>.png`. The local preview checks the digest before serving the PNG. A scene page carries only the artwork URLs it needs, and the player loads each distinct image once.
+
+Bind an artwork identity to a thing's named face in the thing's `artwork` map. The type declares where the face sits, which way it points, how large it is and which rig joint carries it, if any. A `repeat` pair gives the horizontal and vertical tile span in world units. A face carrying one image uses the full face. A distant scenery panel uses the same binding, positioned behind the foreground geometry.
+
+A `print` track changes the text on a named face at a point in the timeline. The last print on the selected path holds. A workstation can show a new customer or operations state as the surrounding scene plays.
+
+A `fade` track declares the thing, face, start, duration, endpoint opacities and easing. Put the track within a choice option's span to play it on that path. Scrubbing and replaying derive opacity from the selected path and clock.
+
+- **A burger billboard by the freeway** places a PhotoCraft panorama behind the moving car and billboard.
+- **The Warehouse That Thinks** tiles concrete and lane markings, reuses the same PhotoCraft logo across Maya's uniform, the trucks and a parcel, and reveals Packing A's dispatch artwork when you assign another robot.
+
+The five PhotoCraft exports total 97,060 bytes in the shared catalog. Each scene adds one short binding per placement and one URL per referenced identity. The browser requests one PNG per unique digest, and the preview requires zero estate reads or runs.
+
+## Binding sound effects
+
+Give a scene an `effects` array to bind retained clips to an object's rig action or to a link arrival. A `cycle` stretches one clip to one cycle of the action, so alternating footsteps keep time with a rig. A `loop` plays continuously while the action is active. A `hit` plays once at the start of each action cycle. A link cue plays at the receiver when the flow arrives. The selected path determines which cues run.
+
+The warehouse binds boots, motors, latches, packing equipment and system tones to its existing actions and links. **Sound effects** controls that mix independently of **Voice**. Playback and effects follow the same clock. The player pauses the effects with the scene, positions them in stereo across the view, and lowers them under dialogue.
+
+The 13 original clips total 392,892 bytes. A scene page carries one URL and duration per clip it uses. The browser loads and decodes each retained clip once after interaction, with zero estate reads or runs.
+
+## Directing a scene: the camera and the pacing
+
+All of it is data in the scene, over the layer's house defaults (`data/layer.json`). A scene that says nothing gets the house's.
+
+**The camera follows the direction.** The house direction turns the camera, in order:
+1. to a flow under way, framed by its two ends (AGENTS.md rule 6: a scene that plays an execution follows it)
+2. to a line said by a person or a thing, from in front of them (`front`), so their face shows as they talk
+3. to a person or a machine going somewhere
+
+It holds on each for a moment after it ends so it does not hop, and glides between them. A scene's own `direction` replaces the house's:
+
+```json
+"direction": {
+  "rules": [
+    { "on": "say", "listener": true, "view": "two", "zoom": 1.2 },
+    { "on": "flow", "also": ["ops-dashboard"], "glide": 0.6 },
+    { "on": "go", "orbit": 8 }
+  ],
+  "glide": 0.9,
+  "hold": 1.2
+}
+```
+
+A rule says:
+- `on`: what it turns to (`say`, `flow`, `go` or `act`)
+- `listener`: frame the one spoken to as well (the last other person who spoke in the chapter)
+- `front`: come round to the front of the one it turns to (a line's speaker): the view's azimuth is measured from the way that thing faces. The camera takes the short way round. In the warehouse everyone faces their station, away from every view the scene declares, so without it a line shows the back of the speaker's head
+- `also`: things kept in frame with it
+- `view`: the view it frames from
+- `zoom`: closer (over 1) or wider (under 1)
+- `orbit`: degrees a second the camera turns round them
+- `glide`: seconds to come there, 0 to cut
+- `hold`: seconds to stay after it ends
+
+**Shots are the director's.** A shot (`{ "shot": [things], "view", "start" }`) also takes:
+- `seconds`: how long it holds
+- `glide`, `zoom` and `orbit`, as a rule's
+- `fixed`: lock it, so the rules leave it alone while it holds
+
+The chapters' shots frame what no rule is turning to.
+
+**People talk.** While a line is said (its voice heard, or, unspoken, its caption shown), the person saying it plays the layer's talk (`data/layer.json` say) over whatever else they are doing: the joints the talk moves (the head nodding, the mouth opening and closing) take its motion, and the rest keep theirs, so a person walking or pointing still does that. A line can name another action of its speaker instead (`"action": "react"`). Every type a scene has say a line declares the talk, and the checks hold it. The business world's people each have a mouth: a lip on the head and a `mouth` joint under it, with a dark inside that shows as it slides open (`designs/business-world/data/objects/people/AUTHORING.md`).
+
+**People are heard.** A scene's `voices` are the voices its lines are spoken in, each FilmCraft's natural voice, the built-in one it falls back to, a pitch and a pace (`{ "id": "maya", "natural": "kokoro-sarah", "basic": "basic-female" }`). A person's thing names the one it speaks in (`"voice": "maya"`), and a line said by no one in the scene names its own (`"voice": "narrator"`). A scene with voices has every line spoken, and the checks hold it. The names a voice takes are the layer's (`data/layer.json` voice.speech: FilmCraft's).
+- `scripts/voice.mjs` has FilmCraft speak every line, in one run, into `voice/` (never committed), with their list (`voice/clips.json`). A clip is named by its words, voice, pitch and pace: an unchanged line keeps its clip, a line two scenes say alike is one clip, and a clip no scene says any more is removed. FilmCraft is found through `FILMCRAFT_CLI` (`data/layer.json` voice.filmcraft: the release the business world's film speaks with, 0.20.1); on the owner's machine it is the portable release at `C:\temp\filmcraft-0.20.1\app\filmcraft-0.20.1-windows-x64-portable\filmcraft-cli.exe`, which spoke the business world's clips too.
+- **Every voice is heard whole.** A spoken line's stretch of the scene, to the next spoken line, plays no faster than its clip and the gap after it take (`data/layer.json` voice.gap): where the scene's own time gives a line less, everything in that stretch plays that much slower, so a line is never cut off and stays with what it is about. The business world's pages cut 35 of the warehouse's 55 lines off at the next line; here none is. Two spoken lines that start together, or a chapter whose limit is shorter than its lines need, are findings.
+- **The mouth and the head follow the voice.** `voice.mjs` also measures each clip's loudness, moment by moment, into its `open` (`data/layer.json` voice.open: how many moments a second, the gate under which a moment is a pause, the reference loudness, and how fast a mouth closes). While a spoken line is heard, each joint the layer's say moves (`say.moves`) stands as far from home as the voice is loud: `reach` is how far at the loudest, as a share of the way to an end of the joint's range (toward its max above 0, its min below), and `smooth` how many seconds of the voice it follows at once. The mouth (`reach` 1, following each syllable) shuts at a comma or a period and opens with the words; the head (`reach` 0.12, about 4 degrees, following 0.4 seconds at a time) rises with each phrase, a moment before its first word, and settles in the pauses. Maya's "One hundred new orders. Floor is already moving — let's get them accepted and stocked." shuts her mouth and settles her head for 1.4 seconds after "orders.", and her mouth for 0.3 after "moving". A negative `reach` nods the head down instead. The measuring is redone on every run from the clips as they are, in under a second, so changing voice.open needs no speaking. FilmCraft's speech keeps no word timings (its Whisper transcript would, after a 154 to 293 MB download); its own pause finder measures loudness the same way.
+- The page plays each line's clip while the line is said: from where the scene is in it, at the speed the scene plays, paused with the scene and while the page is hidden, never two at once. While a voice is heard, its clip keeps the scene's time (what is seen follows what is heard, and a clip still on its way holds the scene), so a slow frame never makes a voice skip; a clip that falls behind is put back in step past `voice.drift`. **Voice** and **Captions** turn each on and off (they show on a scene with voices), and the viewer's choice is kept in their browser. On a scene whose lines are not spoken yet, Voice says so, and Captions stay on.
+
+**Size.** A thing's `scale` stands it that many times its type's size: one number, or one each along x, y and z. A truck at `"scale": 2` stands twice its type's height. What stands near it is placed for the size it had, so it may need to move too: its `at`, and the `to` of the tracks that bring it there.
+
+**Pacing.** A scene's `pacing` sets:
+- `pace`: the whole scene's speed (1 as written, 1.5 faster)
+- `chapters`: a chapter's own `pace`, or a `limit` in seconds it is fitted to, as in `{ "reserve-stock": { "limit": 20 } }`
+- `chapterMax`: a cap every other chapter keeps
+- `lines`: the least and most a line's caption shows, as played (the house keeps 1.2 to 12 seconds)
+
+Everything in a chapter (moves, actions, lines, flows) plays at its rate, and the clock, the chapters and the choice's stop move with it. The checks resolve every chapter a pacing names and every thing and view a rule names, and hold every moment of every path, paced, to a number.
+
+**Viewers** have Speed beside Play: the layer's speeds in turn (1×, 1.5×, 2×, 0.5×).
+
+**The camera frames clear of the panels:** the toolbar and chapter at the top, the caption and clock at the bottom, and, on a wide canvas, the readout beside it (`data/layer.json` layout clear).
+
+**Zoom is the layer's own.** The camera is held to `data/layer.json` camera.limits, not the app diagrams' limits: it comes up to 40 times closer than the scene's whole view (the diagrams stop at 3), close enough for a face. A scene borrows no limit set for another kind of thing (AGENTS.md rule 13); the warehouse used to stop at 3.
+
+**Arrows are declared.** A link's arrow is drawn as its own `show` and `route` say, else the scene's `arrows`, else the layer's (`data/layer.json` arrows: always, on an arc):
+- `show`: `always` (dim until something flows along it, bright while it flows and after), `flowing` (only while something flows along it) or `never`
+- `route`: `arc` (through the air) or `floor` (straight from the top of the ground under one end to the top of the ground under the other, `arrows.floor` above it; between two levels it slopes from one floor to the other)
+
+A flow's dots go the link's way whether its arrow shows or not, riding on it on the floor. **Arrows** beside Captions puts them all away and back (on a scene with links), and the viewer's choice is kept in their browser. The warehouse declares `"arrows": { "show": "flowing" }`.
+
+## The first scene: a billboard by a freeway
+
+The owner's request: “Create a build board with a McDonald's Burger on sale and a freeway with a car driving pass it”. Building it wrote data only: five object types (grass field, freeway, billboard, burger, car) and one scene. The car drives the east lane with its wheels rolling. The billboard's lamps turn to the panel as it approaches, and the burger's top bun hops as it passes. The traffic camera pans and the grass sways. The panel prints the advert from the scene's words. Picking a thing opens its card and plays its action. The checks resolve 26 references.
+
+## The second scene: the warehouse, on the same runtime
+
+The business world's warehouse episode plays here as a scene of the same contract: 47 things, 16 links, 220 tracks, 16 chapters, one choice and 12 series, with 546 references resolved. Its people and machines are the business world's own, and its systems are the Learning Studio's types, all read where they live. The layer gained what a living business needs, each piece once for every scene:
+- links with the information flowing along them
+- a person or machine going to a point at its speed
+- lines as captions
+- chapters with Previous and Next
+- a choice that stops for the person, whose options take their own spans of the time
+- series in a readout, with rules kept on every path
+- each thing's facts, links and what it is doing on its card, with Follow
+- labels kept to a budget per shot
+
+On the story's own path it plays in 303.5 seconds, as the business world's does.
+
+It is carried over by `scripts/carry-business-world.mjs <episode-id>`. That moves an episode written under the business world's contracts onto this one, reading the business world's resolved page data where it lives, and its output is held to every check a scene is.
+
+Every choice of how the episode is written as a scene lives in its profile (`data/carry/business-world.json`), not in code:
+- the objects for the floor, places, signs and pedestals
+- how a sign prints
+- the words that label cards, links and the readout
+- what a whole-floor shot frames
+- the rules, the repair and the time
+
+The code only reads the business world's own format: where its plates and terraces stand, where its marks are, when its beats, lines, steps and moves start, and how fast people and machines go. The profile-driven tool writes the warehouse byte for byte as the first version did.
+
+It leaves the lesson's layers (conditions, the story's elements, the record a request is judged by, the debrief cards) and the editions (simulation, training, tabletop, film), each a layer to add the same way.
+
+**What the layer's rules found.** The warehouse's counts fall after the decision, on every path the decision can take. Fulfilled orders, for one, go from 80 to 72 after “Assign another robot”, and packed goes from 92 to 90 whichever option is chosen. The beats after the branch carry tallies lower than every option leaves. The business world's checks and the Scene Builder's plan rules (`src/lib/learning-scene-world-plan.js`, `designs/learning-studio-scene-builder/world.mjs`) test each beat's tally alone. None follows a count along a path, though the composer's prompt says a count never goes down. Here the rule is data (`{"rising": "<series>"}`), checked on every path. The carry tool raises the three counts to the most an option left them, and prints each repair. The episode's own data is still wrong at its source.
+
+## Making a scene with the models: the agent loop
+
+`scripts/loop.mjs` makes a scene from a request in words with the estate's models, holding it to the same checks an agent's scene is held to, and writes `data/scenes/<id>.json` and nothing else. It is new, written clean on this layer: nothing of the consumer's old Scene Builder is used or followed (the owner, 2026-11-21: "It was implemented wrong and never made it to production grade and is therefore throwaway code. … No context contamination allowed.").
+
+```
+node scripts/proof/cli-session.mjs | node designs/scene-layer/scripts/loop.mjs <scene-id> --request "<words>" [--again]
+node designs/scene-layer/scripts/loop.mjs --account <scene-id>                      the scene as the judge reads it; no session, no run
+node scripts/proof/cli-session.mjs | node designs/scene-layer/scripts/loop.mjs --declared   the models' declared contracts; reads only
+```
+
+- **The models.** `ask-model` writes (a governed model request, the answer's JSON Schema in its response policy; the estate resolves the provider, DeepSeek Flash by default today). `ask-system-one` judges: TypeSafe's System One, typed questions about a state, answered by probabilities, no text. Both are asked through the Host API's own admission, output and evidence operations, as the signed-in person, whose CLI session comes on stdin and is never shown; every run is in their run table.
+- **The stations**, each its own loop with no cap on rounds, stopping when a round changes nothing (`data/loop.json`, `contracts/loop.draft.schema.json`): the **brief** (title, about, and every item the scene must show, `contracts/brief.draft.schema.json`); the **work** (the scene, held to `problems()`, each finding told back in its conversation, and any item no scene of this layer can show declined with why); the **review** (one noul per item over the scene told in words, `--account`; an item under 0.7, or a decline the judge does not accept, goes back to the work's conversation). What the review still does not find is said, never hidden. A run with no answer is asked again, three in a row stop it; a provider's refusal, failure or an uncertain admission stops it, as it is (no other provider, no retry of an uncertain admission).
+- **What the live runs taught the layer** (2026-11-21): one `ask-model` run wrote a billboard scene that held every check, yet its car drove on the grass and its burger floated far from the board. So types declare **ways** (the freeway's four lanes) and a move names one (`along`), never coordinates; types that are stood on are **surfaces**; and the **space** checks (`data/layer.json` space) measure what a viewer would see: a thing on a holder stands within it and is not sized by it, and no two things stand in each other, at home or where the scene leaves them. The account tells the judge which way each printed face looks (toward, side-on or away from the road beside it and the camera), and the brief says whom a thing meant to be read faces.
+- **The results.** The billboard request: 4 runs, about 28,000 tokens in and 1,500 out; every item found, the board facing the freeway, the car on the east lane, the burger on the board. A talking scene at the loading dock: the lines spoken and heard, 7 of 10 items found, and three the layer cannot yet show or the judge cannot yet read (a head turning to look; where the camera stands; a sign the dock has no face for). Its second try stopped when an admission took longer than its 15-second timeout.
+- **Next.** The labels and frames a viewer sees, measured from the camera's own math before a scene lands (labels clear of each other within a shot's budget, a shot's things large enough to read); the account telling where the camera stands; and then the old Scene Builder and the business world's story player removed from the product together, once the owner has seen this loop work (the owner's choice, 2026-11-21).
+
+## What promotion moves
+
+- **Into the engine** (`public/js/spatial-engine.js`): the camera's hand (gestures) and printing an image on a square. The runtime holds them once for every scene; the business world's stage and the estate's view each hold a copy today.
+- **Out of the part grammar:** its 10-world-unit bound on every coordinate and size. That limit was set for objects standing on a diagram's cells; an object of a scene (a 50 m freeway, a 10 m billboard) is another kind and borrows no limit (AGENTS.md rule 13). The objects draft keeps the grammar's members, meanings and rig rules exactly; only its bounds differ.
+- **The three runtimes** (the Learning Studio figure, the estate view, the business world's stage) become scenes under this contract, played by this runtime.
+
+## Next
+
+1. **The owner tries both pages.** Nothing more is built until the owner confirms (AGENTS.md rule 7).
+2. **The consumer's loop gets the same tools.** Built: `scripts/loop.mjs`, above, run live; its stations write a scene under these contracts and `problems()` is the harness's check. Its live verification plan was stated before it was built ([sdlc.md](../../docs/sdlc.md#who-does-what)): the declared contracts read first, one probe run, then each request end to end, each run named in the owner's run table.
+

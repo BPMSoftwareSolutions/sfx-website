@@ -1,0 +1,20 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "canvas",
+  "kind": "mark",
+  "label": "Canvas",
+  "meaning": "What everything stands on: its ground, any artwork behind it and its faint grid.",
+  "layer": "canvas",
+  "faces": [{ "id": "backdrop", "holds": "artwork", "about": "Artwork laid over the ground, under the grid." }],
+  "parts": [
+    { "id": "ground", "rect": {}, "fill": "@canvas" },
+    { "id": "backdrop", "image": { "face": "backdrop", "fit": "cover" }, "when": "backdrop", "joint": "backdrop" },
+    { "id": "grid", "grid": { "x0": "$canvas.grid.x0", "dx": "$canvas.grid.dx", "y0": "$canvas.grid.y0", "dy": "$canvas.grid.dy" }, "fill": "none", "stroke": "$canvas.grid.color", "strokeOpacity": "$canvas.grid.opacity", "width": "$canvas.grid.width" }
+  ],
+  "rig": {
+    "joints": [{ "id": "backdrop", "label": "Backdrop light", "type": "light", "min": 0, "max": 1, "home": 1 }],
+    "actions": {
+      "run": { "label": "Breathe", "seconds": 4, "keys": [{ "at": 0, "joints": { "backdrop": 1 } }, { "at": 0.5, "joints": { "backdrop": 0.82 } }, { "at": 1, "joints": { "backdrop": 1 } }] }
+    }
+  }
+}

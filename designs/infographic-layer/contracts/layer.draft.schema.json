@@ -1,0 +1,583 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The infographic layer's house settings (designs/infographic-layer, draft)",
+  "description": "What every infographic page shares: where the types, looks, artwork catalogs and Learning Studio diagrams are read; the layers parts are drawn in, bottom first; the types a diagram's parts take; the channels a tween can move; how a flow's steps become time and what lights as the dot passes (timings named as the look's tokens, so a look sets the pace); the house opening, direction, pacing and camera; the controls with their glyphs; every word (read where the Learning Studio keeps its figure's words, then the layer's own); and how an infographic is projected as a scene for its Spatial view.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "types",
+    "looks",
+    "artwork",
+    "diagrams",
+    "glyphs",
+    "layers",
+    "structure",
+    "channels",
+    "flow",
+    "opening",
+    "direction",
+    "pacing",
+    "camera",
+    "controls",
+    "time",
+    "words",
+    "spatial",
+    "photocraft"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/layer.draft.schema.json"
+    },
+    "types": {
+      "$ref": "#/$defs/folder",
+      "description": "The folder of 2D types, one file each."
+    },
+    "looks": {
+      "$ref": "#/$defs/folder",
+      "description": "The folder of looks, one file each."
+    },
+    "artwork": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/file"
+      },
+      "description": "The artwork catalogs read where they live, each under the artwork contract; an asset's id names one entry across them all."
+    },
+    "diagrams": {
+      "$ref": "#/$defs/folder",
+      "description": "Where the Learning Studio's diagrams live (content/workbench-learning-diagram), read by reference."
+    },
+    "glyphs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalog",
+        "stroke",
+        "cut"
+      ],
+      "properties": {
+        "catalog": {
+          "$ref": "#/$defs/tokenPath",
+          "description": "The look token holding the glyphs a thing or a part may name, each its shapes and ink."
+        },
+        "stroke": {
+          "$ref": "#/$defs/tokenPath",
+          "description": "The look token holding a glyph's stroke width, unless its part says."
+        },
+        "cut": {
+          "$ref": "#/$defs/tokenPath",
+          "description": "The look token holding how a glyph's cut shapes are stroked (color, width)."
+        }
+      },
+      "description": "Where the look keeps its glyphs."
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 16,
+      "x-ids": "layers",
+      "items": {
+        "$ref": "#/$defs/name"
+      },
+      "description": "The layers parts are drawn in, bottom first."
+    },
+    "structure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canvas",
+        "header",
+        "group",
+        "node",
+        "note",
+        "label",
+        "edge",
+        "dot",
+        "tones"
+      ],
+      "properties": {
+        "canvas": {
+          "type": "string",
+          "x-ref": "types"
+        },
+        "header": {
+          "type": "string",
+          "x-ref": "types"
+        },
+        "group": {
+          "type": "string",
+          "x-ref": "types"
+        },
+        "node": {
+          "type": "string",
+          "x-ref": "types"
+        },
+        "note": {
+          "type": "string",
+          "x-ref": "types"
+        },
+        "label": {
+          "type": "string",
+          "x-ref": "types"
+        },
+        "edge": {
+          "type": "string",
+          "x-ref": "types"
+        },
+        "dot": {
+          "type": "string",
+          "x-ref": "types"
+        },
+        "tones": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 8,
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/name"
+          },
+          "description": "The tone a diagram node takes by its size when it names none (the studio: an lg row's cards are cyan)."
+        }
+      },
+      "description": "The type each part of a diagram becomes, and the dot every flow rides."
+    },
+    "channels": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 12,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "about",
+          "home",
+          "away",
+          "min",
+          "max"
+        ],
+        "properties": {
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "home": {
+            "type": "number"
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "away": {
+            "type": "number",
+            "description": "Its value before an opening brings it in."
+          }
+        }
+      },
+      "description": "What a tween can move on a thing or a link, each with its value at rest and its range."
+    },
+    "flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arrive",
+        "pick",
+        "choice",
+        "timing",
+        "lights"
+      ],
+      "properties": {
+        "arrive": {
+          "$ref": "#/$defs/name",
+          "description": "The action a thing plays when a dot arrives at it."
+        },
+        "pick": {
+          "$ref": "#/$defs/name",
+          "description": "The action a thing plays when the viewer picks it."
+        },
+        "choice": {
+          "$ref": "#/$defs/name",
+          "description": "The choice an infographic's flows become, each an option the viewer picks as a trace."
+        },
+        "timing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lead",
+            "minStep",
+            "speed",
+            "dwell",
+            "rest",
+            "after"
+          ],
+          "properties": {
+            "lead": {
+              "$ref": "#/$defs/tokenPath",
+              "description": "Seconds before a trace's first step."
+            },
+            "minStep": {
+              "$ref": "#/$defs/tokenPath",
+              "description": "The least a step lasts."
+            },
+            "speed": {
+              "$ref": "#/$defs/tokenPath",
+              "description": "Canvas units a dot goes in a second."
+            },
+            "dwell": {
+              "$ref": "#/$defs/tokenPath",
+              "description": "Seconds between one step's arrival and the next step's start."
+            },
+            "rest": {
+              "$ref": "#/$defs/tokenPath",
+              "description": "Seconds after a trace's last arrival before it plays again."
+            },
+            "after": {
+              "$ref": "#/$defs/tokenPath",
+              "description": "Seconds a dot stays at its tip once it arrives."
+            }
+          }
+        },
+        "lights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action",
+            "sources",
+            "notes",
+            "labels"
+          ],
+          "properties": {
+            "action": {
+              "$ref": "#/$defs/name",
+              "description": "The action a light plays."
+            },
+            "sources": {
+              "$ref": "#/$defs/tokenPath",
+              "description": "Seconds before the first step that the things it sets out from light."
+            },
+            "notes": {
+              "$ref": "#/$defs/tokenPath",
+              "description": "Seconds after a thing lights that its note does."
+            },
+            "labels": {
+              "$ref": "#/$defs/tokenPath",
+              "description": "Seconds before a step's middle that a label on its links lights."
+            }
+          }
+        }
+      }
+    },
+    "opening": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "steps"
+      ],
+      "properties": {
+        "steps": {
+          "$ref": "infographic.draft.schema.json#/$defs/opening/properties/steps"
+        }
+      },
+      "description": "How an infographic comes in, unless it says otherwise: each step brings parts of one kind from their channel's away value to its home."
+    },
+    "direction": {
+      "$ref": "infographic.draft.schema.json#/properties/direction"
+    },
+    "pacing": {
+      "$ref": "infographic.draft.schema.json#/properties/pacing"
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pad",
+        "most",
+        "glide",
+        "ease",
+        "wheel",
+        "step"
+      ],
+      "properties": {
+        "pad": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 400,
+          "description": "Canvas units kept around what a shot frames."
+        },
+        "most": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 40,
+          "description": "How many times closer than the whole infographic the camera comes."
+        },
+        "glide": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "ease": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "The glide's cubic-bezier."
+        },
+        "wheel": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "How much one unit of a wheel zooms."
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 1,
+          "maximum": 4,
+          "description": "How much Zoom in and Zoom out change it."
+        }
+      }
+    },
+    "controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "camera",
+        "time"
+      ],
+      "properties": {
+        "camera": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/control"
+          }
+        },
+        "time": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/control"
+          }
+        }
+      }
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "speeds",
+        "frameCap",
+        "backWithin"
+      ],
+      "properties": {
+        "speeds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 8
+          }
+        },
+        "frameCap": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "The most seconds one frame advances the clock."
+        },
+        "backWithin": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5,
+          "description": "Previous goes to the step before when the clock is this near the current step's start."
+        }
+      }
+    },
+    "words": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "at"
+            ],
+            "properties": {
+              "from": {
+                "$ref": "#/$defs/file"
+              },
+              "at": {
+                "type": "string",
+                "pattern": "^(/[A-Za-z0-9_-]+)*$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "set"
+            ],
+            "properties": {
+              "set": {
+                "type": "object"
+              }
+            }
+          }
+        ]
+      },
+      "description": "Every word the pages draw: a file's member read where it lives (the Learning Studio's figure words), then the layer's own over it."
+    },
+    "spatial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "objects",
+        "floor",
+        "frame",
+        "note",
+        "noteFace",
+        "fallback",
+        "view"
+      ],
+      "properties": {
+        "unit": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Canvas units to one world unit."
+        },
+        "objects": {
+          "$ref": "#/$defs/folder",
+          "description": "Where each diagram's node-to-object map lives (content/workbench-learning-scene), read by reference."
+        },
+        "frame": {
+          "$ref": "#/$defs/name",
+          "description": "The scene layer's object a frame stands as."
+        },
+        "note": {
+          "$ref": "#/$defs/name",
+          "description": "The scene layer's object a note stands as."
+        },
+        "fallback": {
+          "$ref": "#/$defs/name",
+          "description": "The object a thing stands as when nothing names one."
+        },
+        "view": {
+          "$ref": "#/$defs/name",
+          "description": "The scene layer's view the Spatial page opens in."
+        },
+        "floor": {
+          "$ref": "#/$defs/name",
+          "description": "The scene layer's object everything stands on."
+        },
+        "noteFace": {
+          "$ref": "#/$defs/name",
+          "description": "The face of the note's object its words are printed on."
+        }
+      },
+      "description": "How an infographic stands as a scene of the scene layer (its Spatial view): each card as the object its diagram's scene map names, each frame as a plate, each note as a sign, its links, flows and time as they are."
+    },
+    "photocraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "commit"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^d+.d+.d+$"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$"
+        }
+      },
+      "description": "The PhotoCraft release the recipes are made with (scripts/art.mjs checks the CLI is it), so the same recipe makes the same bytes."
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+    },
+    "folder": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_./-]+$"
+    },
+    "file": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_./-]+\\.json$"
+    },
+    "tokenPath": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*(\\.([A-Za-z0-9_-]+|\\{[a-z][a-z0-9-]*\\}))*$"
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "glyph",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "glyph": {
+          "type": "string",
+          "x-ref": "icons"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "toggle": {
+          "type": "boolean"
+        },
+        "pressedGlyph": {
+          "type": "string",
+          "x-ref": "icons"
+        },
+        "pressedLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "shows": {
+          "enum": [
+            "speed"
+          ]
+        },
+        "needs": {
+          "enum": [
+            "direction"
+          ],
+          "description": "Shown only on an infographic whose camera follows something."
+        }
+      }
+    }
+  }
+}
