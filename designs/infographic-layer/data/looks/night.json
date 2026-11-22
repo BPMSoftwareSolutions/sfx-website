@@ -1,0 +1,25 @@
+{
+  "$schema": "../../contracts/look.draft.schema.json",
+  "id": "night",
+  "label": "Night",
+  "about": "The studio's look in deeper night: a darker ground that lets a PhotoCraft field show through, stronger light along the links, a brighter dot with a longer trail, and the bloom, haze and stamp the rising and sealed cards draw with.",
+  "over": "studio",
+  "tokens": [
+    { "set": {
+      "canvas": { "background": ["#0a0f1d", "#070b16", "#04070e"], "grid": { "opacity": 0.022 } },
+      "node": { "glow": { "opacity": 0.24, "blur": 10 } },
+      "edge": { "glow": { "opacity": 0.32, "width": 10 } },
+      "motion": {
+        "dot": { "core": "#f4fbff", "color": "#7fd4ff", "halo": 30, "trail": 4 },
+        "pulse": { "color": "#b4e7ff", "width": 4, "blur": 8 },
+        "timing": { "trail": { "lag": 0.04, "shrink": 0.16, "opacity": 0.6, "fade": 0.12 } }
+      },
+      "bloom": { "blur": 5 },
+      "haze": { "blur": 16 },
+      "stamp": { "rough": 3.5, "glyph": "#ffd894" }
+    } }
+  ],
+  "font": "font.family",
+  "metrics": "src/policy/learning-diagram-metrics.json",
+  "dim": 0.22
+}

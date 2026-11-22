@@ -1,0 +1,41 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "card-lift",
+  "kind": "mark",
+  "label": "Rising card",
+  "meaning": "A card that answers the dot: as it arrives the card rises off its shadow, its glyph and name swell a little, and a wide light blooms under it and fades.",
+  "layer": "things",
+  "vars": { "tone": "node.tones", "size": "node.sizes" },
+  "defaults": { "tone": "blue", "size": "md" },
+  "faces": [{ "id": "label", "holds": "words" }, { "id": "glyph", "holds": "glyph" }],
+  "parts": [
+    { "id": "haze", "layer": "outlines", "joint": "light", "rect": { "grow": [14, 14, 14, 14], "r": "$node.radius + 14" }, "fill": "$node.tones.{tone}.glow", "opacity": 0.5, "filter": "haze" },
+    { "id": "shadow", "rect": { "grow": [1.5, 0.5, 1.5, 2.5], "r": "$node.radius" }, "fill": "$node.shadow.color", "opacity": "$node.shadow.opacity", "filter": "soft-shadow" },
+    { "id": "glow", "rect": { "r": "$node.radius" }, "fill": "none", "stroke": "$node.tones.{tone}.glow", "width": 6, "opacity": "$node.glow.opacity", "filter": "soft-glow" },
+    { "id": "body", "joint": "lift", "rect": { "r": "$node.radius" }, "fill": "@card-fill" },
+    { "id": "inner", "joint": "lift", "rect": { "r": "$node.radius" }, "fill": "@card-inner" },
+    { "id": "rim", "joint": "lift", "rect": { "grow": [-0.5, -0.5, -0.5, -0.5], "r": "$node.radius" }, "fill": "none", "stroke": "@card-stroke", "width": "$node.strokeWidth" },
+    { "id": "content", "joint": "pop", "row": {
+      "align": "center",
+      "glyph": { "face": "glyph", "size": "$node.sizes.{size}.iconSize", "color": "$node.tones.{tone}.icon", "stroke": "$node.sizes.{size}.iconStroke" },
+      "gap": "$node.sizes.{size}.iconGap",
+      "words": { "face": "label", "size": "$node.sizes.{size}.text", "weight": "$node.weight", "color": "$node.color", "lineHeight": "$node.sizes.{size}.lineHeight", "lift": "$node.twoLineLift" }
+    } },
+    { "id": "pulse", "layer": "overlay", "joint": "light", "rect": { "r": "$node.radius" }, "fill": "none", "stroke": "$motion.pulse.color", "width": "$motion.pulse.width", "filter": "bloom" }
+  ],
+  "rig": {
+    "joints": [
+      { "id": "light", "label": "Light", "type": "light", "min": 0, "max": 1, "home": 0 },
+      { "id": "lift", "label": "Lift", "type": "prismatic", "axis": "-y", "min": 0, "max": 6, "home": 0 },
+      { "id": "pop", "label": "Glyph and name", "type": "scale", "at": ["w/2", "h/2"], "min": 0.9, "max": 1.2, "home": 1, "parent": "lift" }
+    ],
+    "actions": {
+      "run": { "label": "Rise and light", "seconds": 1.2, "keys": [
+        { "at": 0, "joints": { "light": 0, "lift": 0, "pop": 1 } },
+        { "at": 0.12, "joints": { "light": 0.95, "lift": 4, "pop": 1.06 } },
+        { "at": 0.4, "joints": { "light": 0.6, "lift": 3, "pop": 1.02 } },
+        { "at": 1, "joints": { "light": 0, "lift": 0, "pop": 1 } }
+      ] }
+    }
+  }
+}

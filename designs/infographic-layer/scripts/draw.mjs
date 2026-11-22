@@ -301,6 +301,10 @@ export function drawSvg(X, options) {
         });
         return `<text y="${num(y)}" ${face}${track ? ` letter-spacing="${num(track)}"` : ''}>${runs.join('')}</text>`;
       }
+      if (W.lineHeight !== undefined) {
+        const lh = d(W.lineHeight), first = y - ((words.length - 1) * lh) / 2;
+        return words.map((line, i) => `<text x="${num(x)}" y="${num(first + i * lh)}"${W.anchor && W.anchor !== 'start' ? ` text-anchor="${W.anchor}"` : ''} ${face} data-ig-face="${esc(W.face)}">${esc(W.upper ? line.toUpperCase() : line)}</text>`).join('');
+      }
       const shown = words.join(' ');
       return `<text x="${num(x)}" y="${num(y)}"${W.anchor && W.anchor !== 'start' ? ` text-anchor="${W.anchor}"` : ''} ${face} data-ig-face="${esc(W.face)}">${esc(W.upper ? shown.toUpperCase() : shown)}</text>`;
     }
@@ -308,8 +312,8 @@ export function drawSvg(X, options) {
       // The glyph and the words as one block: centred in the box, or from its left at pad; the words' first baseline set so the lines sit around
       // the box's middle (the studio's card, pill and note content).
       const R = p.row, G = R.glyph, Wd = R.words;
-      const name = G.name ?? t.glyph, lines = wordsOn(t, Wd.face) ?? [];
-      const gsize = d(G.size), ink = name ? inkOf(name, gsize) : { left: 0, width: 0 }, gap = name ? d(R.gap) : 0;
+      const name = G ? G.name ?? t.glyph : undefined, lines = wordsOn(t, Wd.face) ?? [];
+      const gsize = name ? d(G.size) : 0, ink = name ? inkOf(name, gsize) : { left: 0, width: 0 }, gap = name ? d(R.gap) : 0;
       const size = d(Wd.size), weight = d(Wd.weight), detail = R.detail ? wordsOn(t, R.detail.face) : null;
       const textW = Math.max(0, ...lines.map((l) => textWidth(M, l, size, weight)));
       const detailW = detail ? textWidth(M, ` ${detail.join(' ')}`, d(R.detail.size), d(R.detail.weight)) : 0;
@@ -344,15 +348,32 @@ export function drawSvg(X, options) {
     throw new Error(`${type.id} ${p.id ?? ''}: a link type's parts are routes and heads`);
   };
 
+  /**
+   * A joint at home, as the runtime stands it (scripts/play.js): a slide along its axis, a turn or a growth about its pivot, its parent's first; a
+   * light's opacity. @param {any} type @param {any} J @param {Thing | null} t
+   */
+  const homeOf = (type, J, t) => {
+    const joints = type.rig.joints, B = t ? box(t.box) : { x: 0, y: 0, w: 0, h: 0 }, vars = { ...(type.defaults ?? {}), ...(t?.vars ?? {}) };
+    const chain = (/** @type {any} */ j) => {
+      const parent = j.parent ? joints.find((/** @type {any} */ x) => x.id === j.parent) : null, before = parent ? chain(parent) : '';
+      const v = j.home, [px, py] = j.at ? j.at.map((/** @type {any} */ a, /** @type {number} */ i) => (i ? B.y : B.x) + dimOf(a, { w: B.w, h: B.h, tokens: T, vars })) : [0, 0];
+      const own = j.type === 'prismatic' ? (v ? (j.axis.slice(-1) === 'x' ? `translate(${num((j.axis[0] === '-' ? -1 : 1) * v)} 0)` : `translate(0 ${num((j.axis[0] === '-' ? -1 : 1) * v)})`) : '')
+        : j.type === 'revolute' ? (v ? `rotate(${num(v)} ${num(px)} ${num(py)})` : '')
+        : j.type === 'scale' ? (v !== 1 ? `translate(${num(px)} ${num(py)}) scale(${num(v)}) translate(${num(-px)} ${num(-py)})` : '') : '';
+      return [before, own].filter(Boolean).join(' ');
+    };
+    const tf = chain(J);
+    return `${tf ? ` transform="${tf}"` : ''}${J.type === 'light' ? ` opacity="${num(J.home)}"` : ''}`;
+  };
   /** A thing's or a link's parts in one layer, each run of parts on one joint wrapped in that joint's group, at home. */
-  const partsIn = (/** @type {any[]} */ parts, /** @type {any} */ type, /** @type {(p: any) => string} */ one) => {
+  const partsIn = (/** @type {any[]} */ parts, /** @type {any} */ type, /** @type {(p: any) => string} */ one, /** @type {Thing | null} */ t = null) => {
     let out = '', open = '';
     const joints = new Map((type.rig?.joints ?? []).map((/** @type {any} */ j) => [j.id, j]));
     for (const p of parts) {
       const j = p.joint ?? '';
       if (j !== open) {
         if (open) out += '</g>';
-        if (j) { const J = joints.get(j); out += `<g data-ig-joint="${j}"${J.type === 'light' ? ` opacity="${num(J.home)}"` : ''}>`; }
+        if (j) out += `<g data-ig-joint="${j}"${homeOf(type, joints.get(j), t)}>`;
         open = j;
       }
       out += one(p);
@@ -366,7 +387,7 @@ export function drawSvg(X, options) {
     for (const t of X.things) {
       const type = X.types[t.object], parts = type.parts.filter((/** @type {any} */ p) => (p.layer ?? type.layer) === layer && (!p.when || hasFace(t, p.when)));
       if (!parts.length) continue;
-      out += `<g data-ig-thing="${esc(t.id)}"${offOn(t.on)}><g data-ig-body="">${partsIn(parts, type, (p) => partSvg(p, t, type))}</g></g>`;
+      out += `<g data-ig-thing="${esc(t.id)}"${offOn(t.on)}><g data-ig-body="">${partsIn(parts, type, (p) => partSvg(p, t, type), t)}</g></g>`;
     }
     for (const l of X.links) {
       const type = X.types[l.object], parts = type.parts.filter((/** @type {any} */ p) => (p.layer ?? type.layer) === layer);

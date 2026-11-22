@@ -4,57 +4,148 @@
   "description": "A 2D infographic is this file and nothing else: what stands where (things, each of a 2D type), what joins them (links), the named paths through them (flows), what happens when (tracks), how the camera follows, the look it is drawn in and the artwork it binds. It may read its structure where it lives (a Learning Studio diagram, laid out by the app's own layout) and add only what it changes. Its words of time are the scene layer's (things, links, tracks, chapters, choices), so one clock (designs/scene-layer/scripts/timeline.js) plays both, and one resolver checks every name it uses (x-ids, x-ref, x-ref-keys).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "id", "about", "source", "look"],
+  "required": [
+    "$schema",
+    "id",
+    "about",
+    "source",
+    "look"
+  ],
   "properties": {
-    "$schema": { "const": "../../contracts/infographic.draft.schema.json" },
-    "id": { "$ref": "#/$defs/id", "description": "Its name: the file's own (data/infographics/<id>.json)." },
-    "title": { "$ref": "#/$defs/words", "description": "Its title. Absent: the structure's (a diagram's title). An infographic with no structure gives one." },
-    "about": { "$ref": "#/$defs/words", "description": "One sentence on what it shows, for the review page." },
+    "$schema": {
+      "const": "../../contracts/infographic.draft.schema.json"
+    },
+    "id": {
+      "$ref": "#/$defs/id",
+      "description": "Its name: the file's own (data/infographics/<id>.json)."
+    },
+    "title": {
+      "$ref": "#/$defs/words",
+      "description": "Its title. Absent: the structure's (a diagram's title). An infographic with no structure gives one."
+    },
+    "about": {
+      "$ref": "#/$defs/words",
+      "description": "One sentence on what it shows, for the review page."
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["description"],
+      "required": [
+        "description"
+      ],
       "properties": {
-        "description": { "$ref": "#/$defs/words", "description": "What its words, parts and paths are taken from. It says only what that source says." },
-        "from": { "type": "string", "minLength": 1, "maxLength": 240, "description": "Where the source lives in the repository, when it is a file." }
+        "description": {
+          "$ref": "#/$defs/words",
+          "description": "What its words, parts and paths are taken from. It says only what that source says."
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Where the source lives in the repository, when it is a file."
+        }
       }
     },
     "structure": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["diagram"],
+      "required": [
+        "diagram"
+      ],
       "properties": {
-        "diagram": { "type": "string", "x-ref": "diagrams", "description": "A Learning Studio diagram (content/workbench-learning-diagram), read where it lives and laid out by the app's own layoutDiagram in this infographic's look: its groups, nodes, notes, edge labels and header become things of the types the layer's structure names (data/layer.json structure), its edges links and its flows the flows here. Nothing of it is copied." },
+        "diagram": {
+          "type": "string",
+          "x-ref": "diagrams",
+          "description": "A Learning Studio diagram (content/workbench-learning-diagram), read where it lives and laid out by the app's own layoutDiagram in this infographic's look: its groups, nodes, notes, edge labels and header become things of the types the layer's structure names (data/layer.json structure), its edges links and its flows the flows here. Nothing of it is copied."
+        },
         "types": {
           "type": "object",
           "additionalProperties": false,
           "minProperties": 1,
           "properties": {
-            "canvas": { "type": "string", "x-ref": "types" }, "header": { "type": "string", "x-ref": "types" }, "group": { "type": "string", "x-ref": "types" }, "node": { "type": "string", "x-ref": "types" },
-            "note": { "type": "string", "x-ref": "types" }, "label": { "type": "string", "x-ref": "types" }, "edge": { "type": "string", "x-ref": "types" }, "dot": { "type": "string", "x-ref": "types" }
+            "canvas": {
+              "type": "string",
+              "x-ref": "types"
+            },
+            "header": {
+              "type": "string",
+              "x-ref": "types"
+            },
+            "group": {
+              "type": "string",
+              "x-ref": "types"
+            },
+            "node": {
+              "type": "string",
+              "x-ref": "types"
+            },
+            "note": {
+              "type": "string",
+              "x-ref": "types"
+            },
+            "label": {
+              "type": "string",
+              "x-ref": "types"
+            },
+            "edge": {
+              "type": "string",
+              "x-ref": "types"
+            },
+            "dot": {
+              "type": "string",
+              "x-ref": "types"
+            }
           },
           "description": "The types its structure's parts take here, over the layer's (data/layer.json structure): every card as another type, say, with one line."
         }
       },
       "description": "Where its structure is read from. Absent: the things, links and flows here are all there is."
     },
-    "look": { "type": "string", "x-ref": "looks", "description": "The look it is drawn in (data/looks/<id>.json): every color, size, type face and paint. A thing's type names tokens; the look gives their values." },
+    "look": {
+      "type": "string",
+      "x-ref": "looks",
+      "description": "The look it is drawn in (data/looks/<id>.json): every color, size, type face and paint. A thing's type names tokens; the look gives their values."
+    },
     "canvas": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["size"],
-      "properties": { "size": { "$ref": "#/$defs/size" } },
+      "required": [
+        "size"
+      ],
+      "properties": {
+        "size": {
+          "$ref": "#/$defs/size"
+        }
+      },
       "description": "Its canvas, in its own units. With a structure, the layout's."
     },
     "backdrop": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["asset"],
+      "required": [
+        "asset"
+      ],
       "properties": {
-        "asset": { "type": "string", "x-ref": "artwork", "description": "Retained artwork laid over the canvas, under everything else." },
-        "fit": { "enum": ["cover", "contain", "fill"], "description": "How it fills the canvas: covering it (cropped), inside it, or stretched. Absent: cover." },
-        "opacity": { "$ref": "#/$defs/share" },
-        "parallax": { "$ref": "#/$defs/share", "description": "How far it stays with the viewer as the camera moves: 0 stays with the canvas, 1 stays with the view. Absent: 0." }
+        "asset": {
+          "type": "string",
+          "x-ref": "artwork",
+          "description": "Retained artwork laid over the canvas, under everything else."
+        },
+        "fit": {
+          "enum": [
+            "cover",
+            "contain",
+            "fill"
+          ],
+          "description": "How it fills the canvas: covering it (cropped), inside it, or stretched. Absent: cover."
+        },
+        "opacity": {
+          "$ref": "#/$defs/share"
+        },
+        "parallax": {
+          "$ref": "#/$defs/share",
+          "description": "How far it stays with the viewer as the camera moves: 0 stays with the canvas, 1 stays with the view. Absent: 0."
+        }
       },
       "description": "Artwork behind the whole infographic."
     },
@@ -62,21 +153,27 @@
       "type": "array",
       "maxItems": 400,
       "x-ids": "things",
-      "items": { "$ref": "#/$defs/thing" },
+      "items": {
+        "$ref": "#/$defs/thing"
+      },
       "description": "What stands on it. With a structure, a thing of the structure's own id takes what is declared here over it (its type, words, faces, artwork, vars); any other is placed where it says."
     },
     "links": {
       "type": "array",
       "maxItems": 400,
       "x-ids": "links",
-      "items": { "$ref": "#/$defs/link" },
+      "items": {
+        "$ref": "#/$defs/link"
+      },
       "description": "What joins two things. With a structure, its edges; a link here of an edge's id takes what is declared over it."
     },
     "flows": {
       "type": "array",
       "maxItems": 64,
       "x-ids": "flows",
-      "items": { "$ref": "#/$defs/flow" },
+      "items": {
+        "$ref": "#/$defs/flow"
+      },
       "description": "The named paths through it, each a trace the viewer picks. With a structure, its flows. A flow's steps become its span of the time, one dot along the step's links in step (a fork when there are several), each step as long as its longest link takes at the look's speed."
     },
     "paths": {
@@ -86,15 +183,32 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "points"],
-        "properties": { "id": { "$ref": "#/$defs/id" }, "points": { "type": "array", "minItems": 2, "maxItems": 64, "items": { "$ref": "#/$defs/point" } } }
+        "required": [
+          "id",
+          "points"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "points": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 64,
+            "items": {
+              "$ref": "#/$defs/point"
+            }
+          }
+        }
       },
       "description": "Points a thing can move along, in canvas units. Not drawn."
     },
     "tracks": {
       "type": "array",
       "maxItems": 2000,
-      "items": { "$ref": "#/$defs/track" },
+      "items": {
+        "$ref": "#/$defs/track"
+      },
       "description": "What happens when, beside the flows' own: words said, words printed, actions played, numbers tweened, shots, moves. A track with a trace plays on that trace's path only, its start counted from the trace's start."
     },
     "chapters": {
@@ -104,8 +218,26 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "title", "start"],
-        "properties": { "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/words" }, "start": { "$ref": "#/$defs/start" }, "trace": { "type": "string", "x-ref": "flows" } }
+        "required": [
+          "id",
+          "title",
+          "start"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "title": {
+            "$ref": "#/$defs/words"
+          },
+          "start": {
+            "$ref": "#/$defs/start"
+          },
+          "trace": {
+            "type": "string",
+            "x-ref": "flows"
+          }
+        }
       },
       "description": "Named stretches of the time, stepped through with Previous and Next. Each step of a flow is one already."
     },
@@ -116,11 +248,36 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "label", "values"],
+        "required": [
+          "id",
+          "label",
+          "values"
+        ],
         "properties": {
-          "id": { "$ref": "#/$defs/id" },
-          "label": { "$ref": "#/$defs/words" },
-          "values": { "type": "array", "minItems": 1, "maxItems": 400, "items": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/start" }, { "type": "number" }], "minItems": 2, "maxItems": 2 } }
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "label": {
+            "$ref": "#/$defs/words"
+          },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 400,
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/start"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
         }
       },
       "description": "Numbers that change over the time, each holding its last value; a thing's face shows one by naming it (faces: {face: {series}})."
@@ -129,9 +286,19 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "rules": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/rule" } },
-        "glide": { "$ref": "#/$defs/seconds" },
-        "hold": { "$ref": "#/$defs/seconds" }
+        "rules": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/rule"
+          }
+        },
+        "glide": {
+          "$ref": "#/$defs/seconds"
+        },
+        "hold": {
+          "$ref": "#/$defs/seconds"
+        }
       },
       "description": "How the camera follows what plays, over the layer's house direction (data/layer.json direction): the first rule with something under way frames it. Absent everywhere: the camera stays on the whole infographic."
     },
@@ -139,109 +306,362 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "pace": { "type": "number", "exclusiveMinimum": 0, "maximum": 8 },
-        "chapterMax": { "$ref": "#/$defs/seconds" },
-        "lines": { "type": "object", "additionalProperties": false, "required": ["min", "max"], "properties": { "min": { "$ref": "#/$defs/seconds" }, "max": { "$ref": "#/$defs/seconds" } } }
+        "pace": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 8
+        },
+        "chapterMax": {
+          "$ref": "#/$defs/seconds"
+        },
+        "lines": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min",
+            "max"
+          ],
+          "properties": {
+            "min": {
+              "$ref": "#/$defs/seconds"
+            },
+            "max": {
+              "$ref": "#/$defs/seconds"
+            }
+          }
+        }
       },
       "description": "How fast it plays, as the scene layer paces a scene."
     },
     "opening": {
       "oneOf": [
-        { "const": false, "description": "No opening: everything stands from the start." },
-        { "$ref": "#/$defs/opening" }
+        {
+          "const": false,
+          "description": "No opening: everything stands from the start."
+        },
+        {
+          "$ref": "#/$defs/opening"
+        }
       ],
       "description": "How it comes in before its traces, over the layer's house opening. It plays once; a picked trace starts after it."
     },
     "time": {
       "type": "object",
       "additionalProperties": false,
-      "properties": { "loop": { "type": "boolean" }, "autoplay": { "type": "boolean" } },
-      "description": "Whether a trace plays again from its start when it ends (default true), and whether the page starts playing (default true; never when the viewer asks for less motion)."
+      "properties": {
+        "loop": {
+          "type": "boolean"
+        },
+        "autoplay": {
+          "type": "boolean"
+        },
+        "captions": {
+          "type": "boolean"
+        }
+      },
+      "description": "Whether a trace plays again from its start when it ends (default true), whether the page starts playing (default true; never when the viewer asks for less motion), and whether its captions show from the start (default false; the viewer's own choice, once made, is kept)."
     }
   },
   "$defs": {
-    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
-    "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$" },
-    "words": { "type": "string", "minLength": 1, "maxLength": 600 },
-    "share": { "type": "number", "minimum": 0, "maximum": 1 },
-    "seconds": { "type": "number", "minimum": 0, "maximum": 3600 },
-    "start": { "type": "number", "minimum": 0, "maximum": 36000 },
-    "point": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "minItems": 2, "maxItems": 2 },
-    "size": { "type": "array", "prefixItems": [{ "type": "number", "exclusiveMinimum": 0, "maximum": 20000 }, { "type": "number", "exclusiveMinimum": 0, "maximum": 20000 }], "minItems": 2, "maxItems": 2 },
-    "box": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number", "minimum": 0 }, { "type": "number", "minimum": 0 }], "minItems": 4, "maxItems": 4, "description": "x, y, width and height in canvas units." },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+    },
+    "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    },
+    "share": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "seconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3600
+    },
+    "start": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 36000
+    },
+    "point": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "size": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 20000
+        },
+        {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 20000
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "box": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "number",
+          "minimum": 0
+        }
+      ],
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "x, y, width and height in canvas units."
+    },
     "thing": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "object": { "type": "string", "x-ref": "types", "description": "Its 2D type (data/types/<id>.json): its parts, faces and rig. With a structure, the structure's own type for it unless named here." },
-        "box": { "$ref": "#/$defs/box", "description": "Where it stands. A structure's thing stands where the layout puts it." },
-        "boxes": { "type": "object", "maxProperties": 8, "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "$ref": "#/$defs/box" }, "description": "More named boxes its type's parts can be drawn in (a frame's label pill)." },
-        "points": { "type": "object", "maxProperties": 8, "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "$ref": "#/$defs/point" }, "description": "Named canvas points its type's parts can reach (a leader's ends, a caption's place)." },
-        "label": { "$ref": "#/$defs/words", "description": "What it is called, on its words face unless its faces say otherwise." },
-        "lines": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/words" }, "description": "Its name as lines, when it is printed over several." },
-        "glyph": { "type": "string", "x-ref": "glyphs", "description": "The glyph on its glyph face: one of the look's (icons.glyphs)." },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "object": {
+          "type": "string",
+          "x-ref": "types",
+          "description": "Its 2D type (data/types/<id>.json): its parts, faces and rig. With a structure, the structure's own type for it unless named here."
+        },
+        "box": {
+          "$ref": "#/$defs/box",
+          "description": "Where it stands. A structure's thing stands where the layout puts it."
+        },
+        "boxes": {
+          "type": "object",
+          "maxProperties": 8,
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/box"
+          },
+          "description": "More named boxes its type's parts can be drawn in (a frame's label pill)."
+        },
+        "points": {
+          "type": "object",
+          "maxProperties": 8,
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/point"
+          },
+          "description": "Named canvas points its type's parts can reach (a leader's ends, a caption's place)."
+        },
+        "label": {
+          "$ref": "#/$defs/words",
+          "description": "What it is called, on its words face unless its faces say otherwise."
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/words"
+          },
+          "description": "Its name as lines, when it is printed over several."
+        },
+        "glyph": {
+          "type": "string",
+          "x-ref": "glyphs",
+          "description": "The glyph on its glyph face: one of the look's (icons.glyphs)."
+        },
         "faces": {
           "type": "object",
-          "x-ref-keys": { "faceOfObject": "object" },
+          "x-ref-keys": {
+            "faceOfObject": "object"
+          },
           "additionalProperties": {
             "oneOf": [
-              { "$ref": "#/$defs/words" },
-              { "type": "array", "minItems": 1, "maxItems": 12, "items": { "$ref": "#/$defs/words" } },
-              { "type": "object", "additionalProperties": false, "required": ["series"], "properties": { "series": { "type": "string", "x-ref": "series" } } }
+              {
+                "$ref": "#/$defs/words"
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 12,
+                "items": {
+                  "$ref": "#/$defs/words"
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "series"
+                ],
+                "properties": {
+                  "series": {
+                    "type": "string",
+                    "x-ref": "series"
+                  }
+                }
+              }
             ]
           },
           "description": "The words on its faces: one, several (lines, or words a part spaces out), or a series' value as it plays."
         },
         "artwork": {
           "type": "object",
-          "x-ref-keys": { "faceOfObject": "object" },
+          "x-ref-keys": {
+            "faceOfObject": "object"
+          },
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["asset"],
-            "properties": { "asset": { "type": "string", "x-ref": "artwork" }, "opacity": { "$ref": "#/$defs/share" } }
+            "required": [
+              "asset"
+            ],
+            "properties": {
+              "asset": {
+                "type": "string",
+                "x-ref": "artwork"
+              },
+              "opacity": {
+                "$ref": "#/$defs/share"
+              },
+              "fit": {
+                "enum": ["cover", "contain", "fill"],
+                "description": "How it fills its face: covering it (cropped), inside it, or stretched. Absent: the type's."
+              }
+            }
           },
           "description": "Retained artwork bound to its faces, by the asset's id in the artwork catalogs."
         },
         "vars": {
           "type": "object",
           "maxProperties": 8,
-          "propertyNames": { "$ref": "#/$defs/name" },
-          "additionalProperties": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,47}$" },
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,47}$"
+          },
           "description": "Its variants: each a key of the look's token its type's vars name (a tone of node.tones, a size of node.sizes, a meaning)."
         },
-        "nudge": { "$ref": "#/$defs/point", "description": "How far its content block moves inside it." }
+        "nudge": {
+          "$ref": "#/$defs/point",
+          "description": "How far its content block moves inside it."
+        }
       }
     },
     "link": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "from": { "type": "string", "x-ref": "things" },
-        "to": { "type": "string", "x-ref": "things" },
-        "object": { "type": "string", "x-ref": "types", "description": "Its link type. Absent: the structure's (data/layer.json structure.edge)." },
-        "means": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "What crossing it means (invocation, event, return, evidence, dependency, cancellation): a key of the look's meanings.edges, drawn as that meaning's dash." },
-        "via": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "$ref": "#/$defs/point" }, "description": "Points it turns at, between where it leaves its first thing and enters its second." },
-        "route": { "type": "array", "minItems": 2, "maxItems": 32, "items": { "$ref": "#/$defs/point" }, "description": "Every point it runs through, from where it leaves its first thing to its tip at the second. A structure's link runs where the layout routes it." }
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "from": {
+          "type": "string",
+          "x-ref": "things"
+        },
+        "to": {
+          "type": "string",
+          "x-ref": "things"
+        },
+        "object": {
+          "type": "string",
+          "x-ref": "types",
+          "description": "Its link type. Absent: the structure's (data/layer.json structure.edge)."
+        },
+        "means": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,47}$",
+          "description": "What crossing it means (invocation, event, return, evidence, dependency, cancellation): a key of the look's meanings.edges, drawn as that meaning's dash."
+        },
+        "via": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "description": "Points it turns at, between where it leaves its first thing and enters its second."
+        },
+        "route": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/point"
+          },
+          "description": "Every point it runs through, from where it leaves its first thing to its tip at the second. A structure's link runs where the layout routes it."
+        }
       }
     },
     "flow": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "label", "steps"],
+      "required": [
+        "id",
+        "label",
+        "steps"
+      ],
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "label": { "$ref": "#/$defs/words" },
-        "unit": { "type": "string", "maxLength": 64 },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/words"
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 64
+        },
         "steps": {
           "type": "array",
           "minItems": 1,
           "maxItems": 64,
-          "items": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "type": "string", "x-ref": "links" } },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "x-ref": "links"
+            }
+          },
           "description": "In order: the links that set out together and arrive together. Several in a step split the dot, which moves in sync and rejoins as one."
         }
       }
@@ -249,19 +669,47 @@
     "rule": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["on"],
+      "required": [
+        "on"
+      ],
       "properties": {
-        "on": { "enum": ["flow", "say", "act", "go"], "description": "What the camera turns to: a flow under way (framed by its ends), a line said by a thing, a thing acting, a thing going somewhere." },
-        "also": { "type": "array", "maxItems": 16, "items": { "type": "string", "x-ref": "things" } },
-        "zoom": { "type": "number", "exclusiveMinimum": 0, "maximum": 8, "description": "Closer than the framing (over 1) or wider (under 1)." },
-        "glide": { "$ref": "#/$defs/seconds" },
-        "hold": { "$ref": "#/$defs/seconds" }
+        "on": {
+          "enum": [
+            "flow",
+            "say",
+            "act",
+            "go"
+          ],
+          "description": "What the camera turns to: a flow under way (framed by its ends), a line said by a thing, a thing acting, a thing going somewhere."
+        },
+        "also": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "x-ref": "things"
+          }
+        },
+        "zoom": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 8,
+          "description": "Closer than the framing (over 1) or wider (under 1)."
+        },
+        "glide": {
+          "$ref": "#/$defs/seconds"
+        },
+        "hold": {
+          "$ref": "#/$defs/seconds"
+        }
       }
     },
     "opening": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["steps"],
+      "required": [
+        "steps"
+      ],
       "properties": {
         "steps": {
           "type": "array",
@@ -270,13 +718,39 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["of", "channel", "seconds"],
+            "required": [
+              "of",
+              "channel",
+              "seconds"
+            ],
             "properties": {
-              "of": { "enum": ["frames", "things", "links", "labels", "header", "backdrop"], "description": "Which parts come in: the structure's frames, its things (cards), its links, its labels and notes, its header, or the backdrop." },
-              "channel": { "type": "string", "x-ref": "channels", "description": "How each comes in: a channel of the layer's (data/layer.json channels)." },
-              "seconds": { "$ref": "#/$defs/seconds" },
-              "stagger": { "$ref": "#/$defs/seconds", "description": "How long after the one before each starts, in reading order." },
-              "after": { "$ref": "#/$defs/seconds", "description": "How long after the step before this one starts." }
+              "of": {
+                "enum": [
+                  "frames",
+                  "things",
+                  "links",
+                  "labels",
+                  "header",
+                  "backdrop"
+                ],
+                "description": "Which parts come in: the structure's frames, its things (cards), its links, its labels and notes, its header, or the backdrop."
+              },
+              "channel": {
+                "type": "string",
+                "x-ref": "channels",
+                "description": "How each comes in: a channel of the layer's (data/layer.json channels)."
+              },
+              "seconds": {
+                "$ref": "#/$defs/seconds"
+              },
+              "stagger": {
+                "$ref": "#/$defs/seconds",
+                "description": "How long after the one before each starts, in reading order."
+              },
+              "after": {
+                "$ref": "#/$defs/seconds",
+                "description": "How long after the step before this one starts."
+              }
             }
           }
         }
@@ -285,38 +759,259 @@
     "track": {
       "oneOf": [
         {
-          "type": "object", "additionalProperties": false, "required": ["say", "start", "seconds"],
-          "properties": { "say": { "$ref": "#/$defs/words" }, "who": { "type": "string", "x-ref": "things" }, "start": { "$ref": "#/$defs/start" }, "seconds": { "$ref": "#/$defs/seconds" }, "trace": { "type": "string", "x-ref": "flows" } },
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "say",
+            "start",
+            "seconds"
+          ],
+          "properties": {
+            "say": {
+              "$ref": "#/$defs/words"
+            },
+            "who": {
+              "type": "string",
+              "x-ref": "things"
+            },
+            "start": {
+              "$ref": "#/$defs/start"
+            },
+            "seconds": {
+              "$ref": "#/$defs/seconds"
+            },
+            "trace": {
+              "type": "string",
+              "x-ref": "flows"
+            }
+          },
           "description": "Words shown as the caption from start for seconds, said by a thing (who) or by no one."
         },
         {
-          "type": "object", "additionalProperties": false, "required": ["print", "face", "start", "show"],
-          "properties": { "print": { "type": "string", "x-ref": "things" }, "face": { "$ref": "#/$defs/name" }, "start": { "$ref": "#/$defs/start" }, "show": { "$ref": "#/$defs/words" }, "trace": { "type": "string", "x-ref": "flows" } },
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "print",
+            "face",
+            "start",
+            "show"
+          ],
+          "properties": {
+            "print": {
+              "type": "string",
+              "x-ref": "things"
+            },
+            "face": {
+              "$ref": "#/$defs/name"
+            },
+            "start": {
+              "$ref": "#/$defs/start"
+            },
+            "show": {
+              "$ref": "#/$defs/words"
+            },
+            "trace": {
+              "type": "string",
+              "x-ref": "flows"
+            }
+          },
           "description": "At start, print these words on a thing's face; the last print on the path holds."
         },
         {
-          "type": "object", "additionalProperties": false, "required": ["act", "action", "start", "repeat"],
-          "properties": { "act": { "type": "string", "x-ref": "things" }, "action": { "type": "string", "x-ref": { "actionOfThing": "act" } }, "start": { "$ref": "#/$defs/start" }, "repeat": { "enum": ["once", "loop"] }, "trace": { "type": "string", "x-ref": "flows" } },
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "act",
+            "action",
+            "start",
+            "repeat"
+          ],
+          "properties": {
+            "act": {
+              "type": "string",
+              "x-ref": "things"
+            },
+            "action": {
+              "type": "string",
+              "x-ref": {
+                "actionOfThing": "act"
+              }
+            },
+            "start": {
+              "$ref": "#/$defs/start"
+            },
+            "repeat": {
+              "enum": [
+                "once",
+                "loop"
+              ]
+            },
+            "trace": {
+              "type": "string",
+              "x-ref": "flows"
+            }
+          },
           "description": "A thing plays an action of its type's rig from start, once (holding its last key) or looping."
         },
         {
-          "type": "object", "additionalProperties": false, "required": ["tween", "channel", "start", "seconds", "from", "to"],
-          "properties": { "tween": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$", "description": "A thing or a link." }, "channel": { "type": "string", "x-ref": "channels" }, "start": { "$ref": "#/$defs/start" }, "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 3600 }, "from": { "type": "number" }, "to": { "type": "number" }, "easing": { "enum": ["linear", "smooth"] }, "trace": { "type": "string", "x-ref": "flows" } },
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tween",
+            "channel",
+            "start",
+            "seconds",
+            "from",
+            "to"
+          ],
+          "properties": {
+            "tween": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+              "description": "A thing or a link."
+            },
+            "channel": {
+              "type": "string",
+              "x-ref": "channels"
+            },
+            "start": {
+              "$ref": "#/$defs/start"
+            },
+            "seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 3600
+            },
+            "from": {
+              "type": "number"
+            },
+            "to": {
+              "type": "number"
+            },
+            "easing": {
+              "enum": [
+                "linear",
+                "smooth"
+              ]
+            },
+            "trace": {
+              "type": "string",
+              "x-ref": "flows"
+            }
+          },
           "description": "A channel of a thing or a link (how shown it is, how much of a link is drawn, how far risen) going from one value to another; the last tween on the path holds its end."
         },
         {
-          "type": "object", "additionalProperties": false, "required": ["shot", "start"],
-          "properties": { "shot": { "type": "array", "minItems": 1, "maxItems": 32, "items": { "type": "string", "x-ref": "things" } }, "start": { "$ref": "#/$defs/start" }, "seconds": { "$ref": "#/$defs/seconds" }, "zoom": { "type": "number", "exclusiveMinimum": 0, "maximum": 8 }, "glide": { "$ref": "#/$defs/seconds" }, "fixed": { "type": "boolean" }, "trace": { "type": "string", "x-ref": "flows" } },
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "shot",
+            "start"
+          ],
+          "properties": {
+            "shot": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "type": "string",
+                "x-ref": "things"
+              }
+            },
+            "start": {
+              "$ref": "#/$defs/start"
+            },
+            "seconds": {
+              "$ref": "#/$defs/seconds"
+            },
+            "zoom": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 8
+            },
+            "glide": {
+              "$ref": "#/$defs/seconds"
+            },
+            "fixed": {
+              "type": "boolean"
+            },
+            "trace": {
+              "type": "string",
+              "x-ref": "flows"
+            }
+          },
           "description": "The camera frames these things from start, for seconds or until the next shot; fixed keeps the direction's rules off it while it holds."
         },
         {
-          "type": "object", "additionalProperties": false, "required": ["move", "path", "start", "seconds"],
-          "properties": { "move": { "type": "string", "x-ref": "things" }, "path": { "type": "string", "x-ref": "paths" }, "start": { "$ref": "#/$defs/start" }, "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 3600 }, "action": { "type": "string", "x-ref": { "actionOfThing": "move" } }, "trace": { "type": "string", "x-ref": "flows" } },
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "move",
+            "path",
+            "start",
+            "seconds"
+          ],
+          "properties": {
+            "move": {
+              "type": "string",
+              "x-ref": "things"
+            },
+            "path": {
+              "type": "string",
+              "x-ref": "paths"
+            },
+            "start": {
+              "$ref": "#/$defs/start"
+            },
+            "seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 3600
+            },
+            "action": {
+              "type": "string",
+              "x-ref": {
+                "actionOfThing": "move"
+              }
+            },
+            "trace": {
+              "type": "string",
+              "x-ref": "flows"
+            }
+          },
           "description": "A thing moving along a path, start to end, holding the end; its centre rides the path."
         },
         {
-          "type": "object", "additionalProperties": false, "required": ["flow", "start", "seconds"],
-          "properties": { "flow": { "type": "array", "minItems": 1, "maxItems": 16, "items": { "type": "string", "x-ref": "links" } }, "start": { "$ref": "#/$defs/start" }, "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 3600 }, "trace": { "type": "string", "x-ref": "flows" } },
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "flow",
+            "start",
+            "seconds"
+          ],
+          "properties": {
+            "flow": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "string",
+                "x-ref": "links"
+              }
+            },
+            "start": {
+              "$ref": "#/$defs/start"
+            },
+            "seconds": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 3600
+            },
+            "trace": {
+              "type": "string",
+              "x-ref": "flows"
+            }
+          },
           "description": "One dot along each of these links, in step, outside any flow's own steps."
         }
       ]

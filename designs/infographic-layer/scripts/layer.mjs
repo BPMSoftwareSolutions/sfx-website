@@ -438,7 +438,7 @@ function typeProblems(type) {
     const id = p.id ?? '?';
     if (p.when && !faces.has(p.when)) out.push(`${name} part ${id}: ${p.when} is no face of it`);
     if (p.text) needs(p.text.face, 'words', id);
-    if (p.row) { needs(p.row.glyph.face, 'glyph', id); needs(p.row.words.face, 'words', id); if (p.row.detail) needs(p.row.detail.face, 'words', id); }
+    if (p.row) { needs(p.row.glyph?.face, 'glyph', id); needs(p.row.words.face, 'words', id); if (p.row.detail) needs(p.row.detail.face, 'words', id); }
     if (p.glyph) needs(p.glyph.face, 'glyph', id);
     if (p.image) needs(p.image.face, 'artwork', id);
     const linkPart = Boolean(p.route || p.head);

@@ -492,6 +492,94 @@
         "noteFace": {
           "$ref": "#/$defs/name",
           "description": "The face of the note's object its words are printed on."
+        },
+        "art": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "backdrop",
+            "faces"
+          ],
+          "properties": {
+            "backdrop": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "object",
+                "face",
+                "at",
+                "scale"
+              ],
+              "properties": {
+                "object": {
+                  "$ref": "#/$defs/name"
+                },
+                "face": {
+                  "$ref": "#/$defs/name"
+                },
+                "at": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "scale": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              },
+              "description": "The scene layer's object an infographic's backdrop stands on, far behind everything, and where."
+            },
+            "faces": {
+              "type": "object",
+              "maxProperties": 12,
+              "propertyNames": {
+                "$ref": "#/$defs/name"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "object",
+                  "face",
+                  "width",
+                  "lift",
+                  "behind",
+                  "seconds"
+                ],
+                "properties": {
+                  "object": {
+                    "$ref": "#/$defs/name"
+                  },
+                  "face": {
+                    "$ref": "#/$defs/name"
+                  },
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "lift": {
+                    "type": "number"
+                  },
+                  "behind": {
+                    "type": "number"
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              },
+              "description": "A 2D face's artwork, by the face's name, stood as a panel by its thing (width world units wide, lifted and set behind it), shown as each flow arrives at the thing, over seconds, and kept: the seal a sent effect takes."
+            }
+          },
+          "description": "How a 2D infographic's artwork stands in its Spatial view."
         }
       },
       "description": "How an infographic stands as a scene of the scene layer (its Spatial view): each card as the object its diagram's scene map names, each frame as a plate, each note as a sign, its links, flows and time as they are."
@@ -506,7 +594,7 @@
       "properties": {
         "version": {
           "type": "string",
-          "pattern": "^d+.d+.d+$"
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
         },
         "commit": {
           "type": "string",

@@ -1,0 +1,296 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "deep-field",
+  "description": "A dark night-blue backdrop of soft overlapping glows (blue, violet, cyan) with a vignette, laid behind a diagram of glowing blue cards.",
+  "document": {
+    "width": 1600,
+    "height": 1150,
+    "background": "#060912"
+  },
+  "ops": [
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          -200,
+          -100,
+          1000,
+          800
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#0d1a38"
+              ],
+              [
+                1,
+                "#0d1a38"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.8
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "style": "radial",
+            "scale": 100
+          }
+        },
+        "stroke": null,
+        "name": "haze a"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          600,
+          300,
+          1200,
+          900
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#0d1a38"
+              ],
+              [
+                1,
+                "#0d1a38"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.7
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "style": "radial",
+            "scale": 100
+          }
+        },
+        "stroke": null,
+        "name": "haze b"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          300,
+          -200,
+          900,
+          600
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#0d1a38"
+              ],
+              [
+                1,
+                "#0d1a38"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.5
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "style": "radial",
+            "scale": 100
+          }
+        },
+        "stroke": null,
+        "name": "haze c"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          -100,
+          -150,
+          1100,
+          900
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#1d4fae"
+              ],
+              [
+                1,
+                "#1d4fae"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.4
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "style": "radial",
+            "scale": 100
+          }
+        },
+        "stroke": null,
+        "name": "glow blue"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          700,
+          500,
+          1200,
+          950
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#4a2fa6"
+              ],
+              [
+                1,
+                "#4a2fa6"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.28
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "style": "radial",
+            "scale": 100
+          }
+        },
+        "stroke": null,
+        "name": "glow violet"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          800,
+          150,
+          1000,
+          800
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#1aa0c8"
+              ],
+              [
+                1,
+                "#1aa0c8"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0.12
+              ],
+              [
+                1,
+                0
+              ]
+            ],
+            "style": "radial",
+            "scale": 100
+          }
+        },
+        "stroke": null,
+        "name": "glow cyan"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          -800,
+          -575,
+          3200,
+          2300
+        ],
+        "fill": {
+          "gradient": {
+            "stops": [
+              [
+                0,
+                "#000000"
+              ],
+              [
+                1,
+                "#000000"
+              ]
+            ],
+            "opacityStops": [
+              [
+                0,
+                0
+              ],
+              [
+                0.55,
+                0
+              ],
+              [
+                1,
+                0.7
+              ]
+            ],
+            "style": "radial",
+            "scale": 100
+          }
+        },
+        "stroke": null,
+        "name": "vignette"
+      }
+    ]
+  ]
+}

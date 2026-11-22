@@ -1,4 +1,45 @@
 {
   "$schema": "../contracts/artwork.draft.schema.json",
-  "assets": {}
+  "assets": {
+    "deep-field": {
+      "sha256": "fcd275b6281603a04dd06dba4b858242ff6d8e4e9a66cd02f18310c1796c10fb",
+      "description": "A dark night-blue backdrop of soft overlapping glows (blue, violet, cyan) with a vignette, laid behind a diagram of glowing blue cards.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "deep-field",
+      "size": [
+        1600,
+        1150
+      ]
+    },
+    "ink-portrait": {
+      "sha256": "4a3891fd4272c9d82fd71f1e465f47d73085ec1354781eb2140921afc3210671",
+      "description": "An ink-wash bust silhouette with no face, a blue wash fading lighter toward the bottom, for the cards of people in a diagram.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "ink-portrait",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "ledger-paper": {
+      "sha256": "2eefb1e494043df92631180ac871bdbc308160dcad63e097be43ee408ff29d88",
+      "description": "Light ledger paper: soft mottling, pale blue ruled lines every 46px, a red margin line and a warm edge vignette (PhotoCraft filters unavailable here, so no fibers or grain).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "ledger-paper",
+      "size": [
+        1600,
+        1150
+      ]
+    },
+    "seal-ring": {
+      "sha256": "1b71e15daf91fc84c484a45700e75aac563907f79f7fc4b40a877be7fa054ec0",
+      "description": "An amber rubber-stamp ring: a heavy outer ring, a thin inner ring and a ring of seal teeth between them, centre empty, with a faint ink-bleed glow.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "seal-ring",
+      "size": [
+        512,
+        512
+      ]
+    }
+  }
 }

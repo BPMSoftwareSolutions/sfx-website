@@ -80,13 +80,15 @@ if (query.has('t')) { clock = clamp(Number(query.get('t')) || 0, 0, P.seconds); 
 
 /* ------------------------------------------------------------------ how a thing moves: its type's rig */
 const ease = (u) => u * u * (3 - 2 * u);
-/** The joints an action sets, elapsed seconds in: between its two keys either side, eased; held at its last key once it ends, or round again when it loops. */
+/** The joints an action sets, elapsed seconds in: each joint eased between the keys either side that name it, held at its last once the action ends
+ * (or round again when it loops), so a key need name only the joints it moves. */
 function keysAt(action, elapsed, loop) {
-	const u = loop ? ((elapsed / action.seconds) % 1 + 1) % 1 : clamp(elapsed / action.seconds, 0, 1), keys = action.keys;
-	let i = 0;
-	while (i < keys.length - 2 && keys[i + 1].at < u) i++;
-	const a = keys[i], b = keys[i + 1], span = b.at - a.at, f = span > 0 ? ease(clamp((u - a.at) / span, 0, 1)) : 1, out = {};
-	for (const j of Object.keys(Object.assign({}, a.joints, b.joints))) { const va = j in a.joints ? a.joints[j] : b.joints[j], vb = j in b.joints ? b.joints[j] : va; out[j] = va + (vb - va) * f; }
+	const u = loop ? ((elapsed / action.seconds) % 1 + 1) % 1 : clamp(elapsed / action.seconds, 0, 1), out = {};
+	for (const j of new Set(action.keys.flatMap((k) => Object.keys(k.joints)))) {
+		let a = null, b = null;
+		for (const k of action.keys) { if (!(j in k.joints)) continue; if (k.at <= u) a = k; else { b = k; break; } }
+		out[j] = !a ? b.joints[j] : !b ? a.joints[j] : a.joints[j] + (b.joints[j] - a.joints[j]) * ease(clamp((u - a.at) / (b.at - a.at), 0, 1));
+	}
 	return out;
 }
 /** A joint's transform at a value, its parent's first. */
@@ -107,26 +109,41 @@ function pose(id, values) {
 		if (!els) continue;
 		const v = values && values[J.id] !== undefined ? values[J.id] : J.home;
 		for (const el of els) {
-			if (J.type === 'light') { const o = fmt(v); if (changes(el, 'opacity', o)) el.setAttribute('opacity', o); }
+			if (J.type === 'light') {
+				const o = fmt(v);
+				if (changes(el, 'opacity', o)) el.setAttribute('opacity', o);
+				// A light riding a joint that slides, turns or grows stands where that joint puts it.
+				const tf = J.parent ? transformOf(type, J, v, values || {}, info.pivots) : '';
+				if (tf && changes(el, 'transform', tf)) el.setAttribute('transform', tf);
+			}
 			else { const tf = transformOf(type, J, v, values || {}, info.pivots); if (changes(el, 'transform', tf)) el.setAttribute('transform', tf); }
 		}
 	}
 }
 
 /* ------------------------------------------------------------------ the camera: a view of the canvas, framing what the direction turns it to */
-const home = [0, 0, D.W, D.H], C = D.camera;
-let view = home.slice(), glide = null, lastFocus = null;
-const aspect = D.W / D.H;
+const C = D.camera, canvas = [0, 0, D.W, D.H];
+/* The camera frames in the drawing's own shape, as the page lays it out, so what it frames fills the frame: the whole canvas at home, centred. */
+let aspect = D.W / D.H;
+const measure = () => { const r = svg.getBoundingClientRect(); if (r.width > 0 && r.height > 0) aspect = r.width / r.height; };
+const homeView = () => (aspect > D.W / D.H ? [(D.W - D.H * aspect) / 2, 0, D.H * aspect, D.H] : [0, (D.H - D.W / aspect) / 2, D.W, D.W / aspect]);
+measure();
+let view = homeView(), glide = null, lastFocus = null;
 function fitted(box, zoom) {
 	let [x, y, w, h] = box;
 	x -= C.pad; y -= C.pad; w += 2 * C.pad; h += 2 * C.pad;
 	if (w / h > aspect) { const nh = w / aspect; y -= (nh - h) / 2; h = nh; } else { const nw = h * aspect; x -= (nw - w) / 2; w = nw; }
-	const cx = x + w / 2, cy = y + h / 2, z = clamp(D.W / (w / (zoom || 1)), 1 / C.most, C.most), nw = D.W / z, nh = nw / aspect;
-	return [cx - nw / 2, cy - nh / 2, nw, nh];
+	const full = homeView()[2], cx = x + w / 2, cy = y + h / 2, z = clamp(full / (w / (zoom || 1)), 1, C.most), nw = full / z, nh = nw / aspect;
+	return bounded([cx - nw / 2, cy - nh / 2, nw, nh]);
+}
+/** A view kept on the canvas: one smaller than the canvas stays inside it; one larger is centred on it. */
+function bounded(v) {
+	const [x, y, w, h] = v;
+	return [w <= D.W ? clamp(x, 0, D.W - w) : (D.W - w) / 2, h <= D.H ? clamp(y, 0, D.H - h) : (D.H - h) / 2, w, h];
 }
 function framing(ids, zoom) {
 	const boxes = ids.map((id) => D.things[id] && D.things[id].box).filter(Boolean);
-	if (!boxes.length) return home.slice();
+	if (!boxes.length) return homeView();
 	const x0 = Math.min(...boxes.map((b) => b[0])), y0 = Math.min(...boxes.map((b) => b[1])), x1 = Math.max(...boxes.map((b) => b[0] + b[2])), y1 = Math.max(...boxes.map((b) => b[1] + b[3]));
 	return fitted([x0, y0, x1 - x0, y1 - y0], zoom);
 }
@@ -146,7 +163,7 @@ function setView(v) {
 	const box = v.map(fmt).join(' ');
 	if (changes(svg, 'viewBox', box)) svg.setAttribute('viewBox', box);
 	if (backdrop && D.parallax) {
-		const k = D.parallax, r = home.map((h, i) => h + (v[i] - h) * k);
+		const k = D.parallax, r = canvas.map((h, i) => h + (v[i] - h) * k);
 		if (changes(backdrop, 'rect', r.map(fmt).join(' '))) { backdrop.setAttribute('x', fmt(r[0])); backdrop.setAttribute('y', fmt(r[1])); backdrop.setAttribute('width', fmt(r[2])); backdrop.setAttribute('height', fmt(r[3])); }
 	}
 }
@@ -154,7 +171,7 @@ function aim(focus, now) {
 	const key = focus ? focus.key : null;
 	if (!following || key === lastFocus) return;
 	lastFocus = key;
-	glideTo(focus ? framing(focus.frame, focus.zoom) : home.slice(), focus ? focus.glide : C.glide, now);
+	glideTo(focus ? framing(focus.frame, focus.zoom) : homeView(), focus ? focus.glide : C.glide, now);
 }
 
 /* ------------------------------------------------------------------ one moment, drawn */
@@ -280,11 +297,11 @@ function stepTo(delta) {
 function zoomBy(k, cx, cy) {
 	following = false;
 	pressed(tools.follow, false);
-	const z = clamp((D.W / view[2]) * k, 1 / C.most, C.most), w = D.W / z, h = w / aspect;
+	const full = homeView()[2], z = clamp((full / view[2]) * k, 1, C.most), w = full / z, h = w / aspect;
 	const px = cx === undefined ? view[0] + view[2] / 2 : cx, py = cy === undefined ? view[1] + view[3] / 2 : cy;
 	const fx = (px - view[0]) / view[2], fy = (py - view[1]) / view[3];
 	glide = null;
-	setView([px - fx * w, py - fy * h, w, h]);
+	setView(bounded([px - fx * w, py - fy * h, w, h]));
 	request();
 }
 
@@ -296,7 +313,7 @@ figure.addEventListener('click', (e) => {
 	const id = b.getAttribute('data-ig-tool') || b.getAttribute('data-ig-time');
 	if (id === 'zoom-in') zoomBy(C.step);
 	else if (id === 'zoom-out') zoomBy(1 / C.step);
-	else if (id === 'fit') { following = false; pressed(tools.follow, false); glideTo(home.slice(), C.glide, performance.now()); request(); }
+	else if (id === 'fit') { following = false; pressed(tools.follow, false); glideTo(homeView(), C.glide, performance.now()); request(); }
 	else if (id === 'expand') { const on = !figure.classList.contains('is-expanded'); figure.classList.toggle('is-expanded', on); pressed(b, on); }
 	else if (id === 'play') { if (still) { still = false; stillEl.checked = false; figure.classList.remove('is-still'); } setPlaying(!playing); }
 	else if (id === 'previous') stepTo(-1);
@@ -331,7 +348,7 @@ svg.addEventListener('pointermove', (e) => {
 	if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
 	drag.moved = true;
 	following = false; pressed(tools.follow, false); glide = null;
-	setView([drag.view[0] - dx, drag.view[1] - dy, drag.view[2], drag.view[3]]);
+	setView(bounded([drag.view[0] - dx, drag.view[1] - dy, drag.view[2], drag.view[3]]));
 	request();
 });
 const release = (e) => {
@@ -350,6 +367,7 @@ frameEl.addEventListener('keydown', (e) => {
 	if (keys[e.key]) { e.preventDefault(); keys[e.key](); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) last = 0; else request(); });
+window.addEventListener('resize', () => { const cx = view[0] + view[2] / 2, cy = view[1] + view[3] / 2, z = homeView()[2] / view[2]; measure(); const w = homeView()[2] / z, h = w / aspect; glide = null; setView(bounded([cx - w / 2, cy - h / 2, w, h])); lastFocus = null; request(); });
 
 /* The start: the picked trace's parts lit, the rest dimmed; the toggles as they stand; playing unless the person asks for less motion. */
 figure.style.setProperty('--ig-dim', String(D.dim));
@@ -358,6 +376,7 @@ stillEl.checked = still;
 pressed(tools.captions, captions);
 pressed(tools.follow, following);
 pressed(tools.play, playing);
+setView(view);
 figure.setAttribute('data-ig-ready', '');
 request();
 })();

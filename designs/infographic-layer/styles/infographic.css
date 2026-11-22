@@ -6,7 +6,7 @@
 @font-face{font-family:Inter;font-style:italic;font-weight:400 700;font-display:swap;src:url('/public/fonts/inter-latin-italic.woff2') format('woff2')}
 
 .ig-page{margin:0;background:var(--bg);color:var(--text);font-family:var(--font)}
-.ig-main{display:flex;flex-direction:column;gap:14px;max-width:1280px;margin:0 auto;padding:16px;box-sizing:border-box;min-height:100vh}
+.ig-main{display:flex;flex-direction:column;gap:14px;width:100%;max-width:1280px;margin:0 auto;padding:16px;box-sizing:border-box;min-height:100vh}
 .ig-head h1{margin:0;font-size:22px;font-weight:600}
 .ig-head p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:80ch}
 .ig-head .ig-badge{margin:0 0 6px;color:var(--accent-2);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
@@ -35,7 +35,8 @@
 
 /* The drawing: its type; a part off the picked trace dims (the look's dim, set by the runtime; the studio's .3 without it); the motion hides when the
  * person stops it or asks for less motion. */
-.ig{display:block;width:100%;height:auto;touch-action:none;cursor:grab;user-select:none}
+.ig{display:block;width:100%;height:auto;max-height:calc(100vh - 120px);touch-action:none;cursor:grab;user-select:none}
+.ig-figure.is-expanded .ig{max-height:calc(100vh - 180px)}
 .ig:active{cursor:grabbing}
 .ig text{font-kerning:normal;text-rendering:geometricPrecision}
 .ig-part{transition:opacity .3s}

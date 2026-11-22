@@ -170,8 +170,16 @@ ${found.map((f) => `    <li>${esc(f)}</li>`).join('\n')}
 
 /** An infographic at rest, on its own: its SVG with its font. @param {any} L @param {string} id */
 export function stillOf(L, id) {
-  return drawSvg(expand(L, id), { prefix: `still-${id}` });
+  // An image's SVG fetches nothing, so the artwork it draws travels inside it, each PNG as a data URI (images: 'self' or data:, as the app allows).
+  const X = expand(L, id);
+  for (const asset of Object.keys(X.artwork)) {
+    const a = L.artwork[asset], bytes = fs.readFileSync(path.join(a.dir, `${a.sha256}.png`));
+    X.artwork[asset] = `data:image/png;base64,${bytes.toString('base64')}`;
+  }
+  return drawSvg(X, { prefix: `still-${id}` });
 }
+/** An infographic's title: its own, else its structure's. @param {any} L @param {string} id */
+const titleOf = (L, id) => { try { return expand(L, id).title; } catch { return L.infographics[id].title ?? id; } };
 
 /** The app's own renderer's drawing of the diagram an infographic reads, at rest, on its own: its font the look's, as the studio's stylesheet sets it. @param {any} L @param {string} id */
 export function todayOf(L, id) {
@@ -189,14 +197,14 @@ export function reviewOf(L) {
     return `    <li class="ig-entry">
       <a class="ig-entry-still" href="${pageUrl(id)}"><img src="${BASE}stills/${encodeURIComponent(id)}.svg" alt="" loading="lazy"></a>
       <div>
-        <h3><a href="${pageUrl(id)}">${esc(ig.title ?? id)}</a></h3>
+        <h3><a href="${pageUrl(id)}">${esc(titleOf(L, id))}</a></h3>
         <p>${esc(ig.about)}</p>
         <p class="ig-entry-facts">${esc(look?.label ?? ig.look)} · <code>data/infographics/${esc(id)}.json</code> · ${esc(fs.statSync(path.join(ROOT, 'designs/infographic-layer/data/infographics', `${id}.json`)).size)} bytes · <a href="${spatialUrl(id)}">${esc(W.spatial.spatial)}</a></p>
       </div>
     </li>`;
   }).join('\n');
   const parity = Object.keys(L.infographics).filter((id) => L.infographics[id].structure && L.infographics[id].look === 'studio').map((id) => `    <figure class="ig-parity">
-      <figcaption>${esc(L.infographics[id].title ?? id)}</figcaption>
+      <figcaption>${esc(titleOf(L, id))}</figcaption>
       <div><p>${esc(W.today)}</p><img src="${BASE}today/${encodeURIComponent(id)}.svg" alt=""></div>
       <div><p>${esc(W.layer)}</p><img src="${BASE}stills/${encodeURIComponent(id)}.svg" alt=""></div>
     </figure>`).join('\n');

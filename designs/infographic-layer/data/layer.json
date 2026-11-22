@@ -271,7 +271,8 @@
           "Every mark moves by the one rig grammar: an arrival, a pick and a light play declared actions.",
           "Artwork is PhotoCraft’s, made from recipes kept as data and retained by digest; the same recipe makes the same bytes.",
           "One infographic, both views: Flat is drawn here; Spatial is the same infographic stood up as a scene and played by the scene layer, unchanged."
-        ]
+        ],
+        "flatOnly": "Drawn in Flat only for now: {art}. The scene layer reads its own artwork catalog alone, so this layer's PhotoCraft art stands here once it reads this layer's catalog too."
       }
     }
   ],
@@ -283,7 +284,33 @@
     "note": "sign",
     "noteFace": "name",
     "fallback": "component",
-    "view": "tilted"
+    "view": "tilted",
+    "art": {
+      "backdrop": {
+        "object": "scenery-panel",
+        "face": "view",
+        "at": [
+          0,
+          -2,
+          -14
+        ],
+        "scale": [
+          2.4,
+          2.4,
+          1
+        ]
+      },
+      "faces": {
+        "seal": {
+          "object": "scenery-panel",
+          "face": "view",
+          "width": 1.3,
+          "lift": 1.9,
+          "behind": 0.9,
+          "seconds": 0.35
+        }
+      }
+    }
   },
   "photocraft": {
     "version": "0.23.1",

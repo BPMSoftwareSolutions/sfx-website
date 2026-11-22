@@ -45,10 +45,10 @@ const S = scenes.loadLayer();
 for (const id of Object.keys(L.infographics)) {
   const p = problems(L, id);
   if (p.length) { report(id, p, ''); continue; }
-  const X = expand(L, id), time = timeOf(L, X), scene = sceneOf(L, X, time);
+  const X = expand(L, id), time = timeOf(L, X), { flatOnly, ...scene } = sceneOf(L, X, time, S.catalog, S.artwork);
   S.scenes[scene.id] = scene;
   const spatial = scenes.problems(S, scene.id).map((/** @type {string} */ f) => `Spatial: ${f}`);
-  report(id, spatial, `${X.things.length} things, ${X.links.length} links, ${X.flows.length} traces over ${time.scene.time.seconds.toFixed(1)} s, ${time.scene.tracks.length} tracks, ${p.checked} references and moments; Spatial: ${scene.things.length} things as a scene, the scene layer's checks hold`);
+  report(id, spatial, `${X.things.length} things, ${X.links.length} links, ${X.flows.length} traces over ${time.scene.time.seconds.toFixed(1)} s, ${time.scene.tracks.length} tracks, ${p.checked} references and moments; Spatial: ${scene.things.length} things as a scene, the scene layer's checks hold${flatOnly.length ? `; flat only until the scene layer reads this layer's artwork: ${flatOnly.join(', ')}` : ''}`);
   pages.push(pageOf(L, id), stillOf(L, id));
 }
 const others = [reviewOf(L), refusedOf(L, Object.keys(L.infographics)[0], ['a finding'])];

@@ -1,0 +1,84 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "seal-ring",
+  "description": "An amber rubber-stamp ring: a heavy outer ring, a thin inner ring and a ring of seal teeth between them, centre empty, with a faint ink-bleed glow.",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": [
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          40,
+          40,
+          432,
+          432
+        ],
+        "fill": null,
+        "stroke": {
+          "width": 22,
+          "color": "#ffc861",
+          "align": "center"
+        },
+        "name": "outer"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          116,
+          116,
+          280,
+          280
+        ],
+        "fill": null,
+        "stroke": {
+          "width": 6,
+          "color": "#ffc861",
+          "align": "center"
+        },
+        "name": "inner"
+      }
+    ],
+    [
+      "shape.create",
+      {
+        "kind": "ellipse",
+        "rect": [
+          78,
+          78,
+          356,
+          356
+        ],
+        "fill": null,
+        "stroke": {
+          "width": 14,
+          "color": "#ffc861",
+          "align": "center",
+          "dashes": [
+            0.6,
+            0.5
+          ],
+          "cap": "butt"
+        },
+        "name": "teeth"
+      }
+    ],
+    [
+      "layer.layerStyle.outerGlow",
+      {
+        "color": "#ffc861",
+        "opacity": 30,
+        "size": 10,
+        "spread": 0,
+        "technique": "softer"
+      }
+    ]
+  ]
+}

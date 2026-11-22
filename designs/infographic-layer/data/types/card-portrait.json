@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "card-portrait",
+  "kind": "mark",
+  "label": "Person card",
+  "meaning": "A person in the system: a card whose glyph is their portrait, which nods when the dot reaches them, so the people stand apart from the systems they use.",
+  "layer": "things",
+  "vars": { "tone": "node.tones", "size": "node.sizes" },
+  "defaults": { "tone": "blue", "size": "md" },
+  "faces": [{ "id": "label", "holds": "words" }, { "id": "portrait", "holds": "artwork", "about": "Their portrait, standing at the card's left." }],
+  "parts": [
+    { "id": "shadow", "rect": { "grow": [1.5, 0.5, 1.5, 2.5], "r": "$node.radius" }, "fill": "$node.shadow.color", "opacity": "$node.shadow.opacity", "filter": "soft-shadow" },
+    { "id": "glow", "rect": { "r": "$node.radius" }, "fill": "none", "stroke": "$node.tones.{tone}.glow", "width": 6, "opacity": "$node.glow.opacity", "filter": "soft-glow" },
+    { "id": "body", "rect": { "r": "$node.radius" }, "fill": "@card-fill" },
+    { "id": "inner", "rect": { "r": "$node.radius" }, "fill": "@card-inner" },
+    { "id": "rim", "rect": { "grow": [-0.5, -0.5, -0.5, -0.5], "r": "$node.radius" }, "fill": "none", "stroke": "@card-stroke", "width": "$node.strokeWidth" },
+    { "id": "portrait", "joint": "nod", "when": "portrait", "image": { "face": "portrait", "fit": "contain", "grow": [-10, -6, "h - 2 - w", -6] } },
+    { "id": "content", "row": {
+      "align": "start", "pad": "h + 6", "gap": 0,
+      "words": { "face": "label", "size": "$node.sizes.{size}.text", "weight": "$node.weight", "color": "$node.color", "lineHeight": "$node.sizes.{size}.lineHeight", "lift": "$node.twoLineLift" }
+    } },
+    { "id": "pulse", "layer": "overlay", "joint": "light", "rect": { "r": "$node.radius" }, "fill": "none", "stroke": "$motion.pulse.color", "width": "$motion.pulse.width", "filter": "pulse" }
+  ],
+  "rig": {
+    "joints": [
+      { "id": "light", "label": "Light", "type": "light", "min": 0, "max": 1, "home": 0 },
+      { "id": "nod", "label": "Nod", "type": "revolute", "at": ["10 + (h - 12)/2", "h - 6"], "min": -8, "max": 8, "home": 0 }
+    ],
+    "actions": {
+      "run": { "label": "Light and nod", "seconds": 1.3, "keys": [
+        { "at": 0, "joints": { "light": 0, "nod": 0 } },
+        { "at": 0.12, "joints": { "light": 0.95, "nod": -5 } },
+        { "at": 0.3, "joints": { "nod": 4 } },
+        { "at": 0.5, "joints": { "nod": 0 } },
+        { "at": 1, "joints": { "light": 0, "nod": 0 } }
+      ] }
+    }
+  }
+}

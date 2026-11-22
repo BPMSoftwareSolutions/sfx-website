@@ -13,6 +13,7 @@
  *   --trace    opens on that trace
  *   --press    presses the page's controls in turn by the ids data/layer.json gives them (next, play, zoom-in, fit ...), a screenshot after each,
  *              --every milliseconds apart (default 1200)
+ *   --settle   milliseconds a page opened at a moment is left before the screenshot, so the camera's glide ends (default 1300)
  *   --reduced  asks for less motion, as a person's device can
  *   --spatial  opens the infographic's Spatial view (the scene layer's page of it) and looks after that many milliseconds
  *   --parity   draws the diagram it reads twice at rest, by the studio's renderer and by this layer, each onto a canvas in Chrome, and prints how
@@ -30,7 +31,7 @@ const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); r
 const flag = (/** @type {string} */ f) => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true; };
 const live = option('--live'), trace = option('--trace'), press = option('--press'), every = Number(option('--every') ?? 1200);
 const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900), spatial = option('--spatial');
-const reduced = flag('--reduced'), parity = flag('--parity');
+const reduced = flag('--reduced'), parity = flag('--parity'), settle = Number(option('--settle') ?? 1300);
 const [id, out, ...moments] = args;
 if (!id || !out) { console.error('usage: look.mjs <infographic-id> <out-dir> [seconds ... | --live <ms>] [--trace <id>] [--press ids] [--parity] [--spatial <ms>]'); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
@@ -84,7 +85,7 @@ if (parity) {
   for (const t of shots) {
     await page.goto(t === null ? `${base}${q ? `?${q}` : ''}` : `${base}?${[q, `t=${t}`].filter(Boolean).join('&')}`);
     await page.until('document.querySelector("[data-ig-figure][data-ig-ready]") || document.querySelector(".ig-found")', 30000).catch(() => null);
-    await sleep(t === null ? Number(live ?? 600) : 400);
+    await sleep(t === null ? Number(live ?? 600) : settle);
     await shoot(`${id}${trace ? `-${trace}` : ''}${t === null ? '-live' : `-t${t}`}`);
     for (const [k, control] of (press ? press.split(',') : []).entries()) {
       await page.evaluate(`(document.querySelector('[data-ig-time="${control}"]') || document.querySelector('[data-ig-tool="${control}"]') || { click() {} }).click()`);

@@ -14,11 +14,15 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, BASE, expand, timeOf } from './layer.mjs';
+import { ROOT, BASE, expand, timeOf, fill } from './layer.mjs';
 import { refusedOf } from './pages.mjs';
 
-/** The scene an expanded infographic stands as, under the scene layer's contract. @param {any} L @param {any} X @param {any} time */
-export function sceneOf(L, X, time) {
+/**
+ * The scene an expanded infographic stands as, under the scene layer's contract; catalog is the scene layer's object types (how wide a panel's face
+ * is) and artwork the assets it can show. Art it cannot show yet is left out and named (scene.flatOnly), so its page says so.
+ * @param {any} L @param {any} X @param {any} time @param {Record<string, any>} catalog @param {Record<string, any>} artwork
+ */
+export function sceneOf(L, X, time, catalog, artwork) {
   const P = L.layer.spatial, unit = P.unit, shift = time.opened;
   const map = X.spec && fs.existsSync(path.join(ROOT, P.objects, `${X.spec.id}.json`)) ? JSON.parse(fs.readFileSync(path.join(ROOT, P.objects, `${X.spec.id}.json`), 'utf8')).objects : {};
   const at = (/** @type {number[]} */ b) => [Number(((b[0] + b[2] / 2 - X.W / 2) / unit).toFixed(3)), 0, Number(((b[1] + b[3] / 2 - X.H / 2) / unit).toFixed(3))];
@@ -47,6 +51,20 @@ export function sceneOf(L, X, time) {
     else if (x.act !== undefined && kept.has(x.act)) tracks.push({ act: x.act, action: x.action, start, repeat: x.repeat });
     else if (x.shot !== undefined) { const frame = x.shot.filter((/** @type {string} */ id) => kept.has(id)); if (frame.length) tracks.push({ shot: frame, view: P.view, start, ...(x.seconds ? { seconds: x.seconds } : {}), ...(x.zoom ? { zoom: x.zoom } : {}), ...(x.glide !== undefined ? { glide: x.glide } : {}), ...(x.fixed ? { fixed: true } : {}) }); }
   }
+  // The artwork: the backdrop on a panel far behind; a face the profile names (the seal) on a panel by its thing, shown as each flow arrives there.
+  const flatOnly = new Set(), shows = (/** @type {string} */ asset) => (Object.hasOwn(artwork, asset) ? true : (flatOnly.add(asset), false));
+  const A = P.art, faceWidth = (/** @type {string} */ object, /** @type {string} */ face) => catalog[object].faces.find((/** @type {any} */ x) => x.id === face).size[0];
+  if (X.ig.backdrop && shows(X.ig.backdrop.asset)) things.push({ id: 'backdrop', object: A.backdrop.object, at: A.backdrop.at, scale: A.backdrop.scale, ground: true, artwork: { [A.backdrop.face]: { asset: X.ig.backdrop.asset } } });
+  for (const t of X.things) for (const [face, bound] of Object.entries(t.artwork ?? {})) {
+    const rule = A.faces[face], stand = things.find((x) => x.id === t.id);
+    if (!rule || !stand || !shows(/** @type {any} */ (bound).asset)) continue;
+    const id = `${t.id}-${face}`, k = Number((rule.width / faceWidth(rule.object, rule.face)).toFixed(4));
+    things.push({ id, object: rule.object, at: [stand.at[0], rule.lift, Number((stand.at[2] - rule.behind).toFixed(3))], scale: [k, k, 1], artwork: { [rule.face]: { asset: /** @type {any} */ (bound).asset } } });
+    tracks.push({ fade: id, face: rule.face, start: 0, seconds: 0.001, from: 0, to: 0, easing: 'linear' });
+    for (const x of time.scene.tracks) if (x.flow && x.flow.some((/** @type {string} */ lid) => X.links.find((/** @type {any} */ l) => l.id === lid)?.to === t.id)) {
+      tracks.push({ fade: id, face: rule.face, start: Number(Math.max(0, x.start + x.seconds - shift).toFixed(4)), seconds: rule.seconds, from: 0, to: 1, easing: 'smooth' });
+    }
+  }
   const objects = [...new Set(things.map((t) => t.object))];
   const spans = time.scene.choices.map((/** @type {any} */ c) => ({ ...c, options: c.options.map((/** @type {any} */ o) => ({ ...o, from: Number((o.from - shift).toFixed(4)), to: Number((o.to - shift).toFixed(4)) })) }));
   return {
@@ -62,7 +80,8 @@ export function sceneOf(L, X, time) {
     tracks: tracks.filter((x) => !x.flow || x.flow.length),
     ...(time.scene.chapters.length ? { chapters: time.scene.chapters.map((/** @type {any} */ c) => ({ ...c, start: Number(Math.max(0, c.start - shift).toFixed(4)) })) } : {}),
     ...(spans.length && spans[0].options.length > 1 ? { choices: spans } : {}),
-    camera: { view: P.view, frame: things.filter((t) => !t.ground && roles.get(t.id) !== 'note').map((t) => t.id) },
+    camera: { view: P.view, frame: things.filter((t) => !t.ground && roles.has(t.id) && roles.get(t.id) !== 'note').map((t) => t.id) },
+    flatOnly: [...flatOnly],
   };
 }
 
@@ -73,10 +92,11 @@ export function sceneOf(L, X, time) {
  */
 export async function spatialPage(L, id) {
   const scenes = await import('../../scene-layer/scripts/layer.mjs'), pages = await import('../../scene-layer/scripts/pages.mjs');
-  const X = expand(L, id), scene = sceneOf(L, X, timeOf(L, X)), S = scenes.loadLayer();
+  const S = scenes.loadLayer(), X = expand(L, id), { flatOnly, ...scene } = sceneOf(L, X, timeOf(L, X), S.catalog, S.artwork);
   S.scenes[scene.id] = scene;
   const found = scenes.problems(S, scene.id);
   if (found.length) return { status: 422, html: refusedOf(L, id, found, L.words.spatialRefused) };
-  const back = `<nav class="sl-scenes" aria-label="${L.words.views}"><a href="${BASE}infographics/${encodeURIComponent(id)}">${L.words.spatialBack}</a></nav>`;
+  const flat = flatOnly.length ? `<p class="sl-hint">${fill(L.words.flatOnly, { art: flatOnly.join(', ') })}</p>` : '';
+  const back = `${flat}<nav class="sl-scenes" aria-label="${L.words.views}"><a href="${BASE}infographics/${encodeURIComponent(id)}">${L.words.spatialBack}</a></nav>`;
   return { status: 200, html: pages.pageOf(S, scene.id).replace('</main>', `${back}\n</main>`) };
 }

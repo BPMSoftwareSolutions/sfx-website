@@ -1,0 +1,49 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "card-sealed",
+  "kind": "mark",
+  "label": "Sealed card",
+  "meaning": "A rising card that takes a seal when the dot reaches it: the seal presses down onto its corner, turned, and stays for the rest of the trace, as an effect that was sent and cannot be taken back.",
+  "layer": "things",
+  "vars": { "tone": "node.tones", "size": "node.sizes" },
+  "defaults": { "tone": "blue", "size": "md" },
+  "faces": [{ "id": "label", "holds": "words" }, { "id": "glyph", "holds": "glyph" }, { "id": "seal", "holds": "artwork", "about": "The seal's ring, stamped over the card's corner." }],
+  "parts": [
+    { "id": "haze", "layer": "outlines", "joint": "light", "rect": { "grow": [14, 14, 14, 14], "r": "$node.radius + 14" }, "fill": "$node.tones.{tone}.glow", "opacity": 0.5, "filter": "haze" },
+    { "id": "shadow", "rect": { "grow": [1.5, 0.5, 1.5, 2.5], "r": "$node.radius" }, "fill": "$node.shadow.color", "opacity": "$node.shadow.opacity", "filter": "soft-shadow" },
+    { "id": "glow", "rect": { "r": "$node.radius" }, "fill": "none", "stroke": "$node.tones.{tone}.glow", "width": 6, "opacity": "$node.glow.opacity", "filter": "soft-glow" },
+    { "id": "body", "joint": "lift", "rect": { "r": "$node.radius" }, "fill": "@card-fill" },
+    { "id": "inner", "joint": "lift", "rect": { "r": "$node.radius" }, "fill": "@card-inner" },
+    { "id": "rim", "joint": "lift", "rect": { "grow": [-0.5, -0.5, -0.5, -0.5], "r": "$node.radius" }, "fill": "none", "stroke": "@card-stroke", "width": "$node.strokeWidth" },
+    { "id": "content", "joint": "pop", "row": {
+      "align": "center",
+      "glyph": { "face": "glyph", "size": "$node.sizes.{size}.iconSize", "color": "$node.tones.{tone}.icon", "stroke": "$node.sizes.{size}.iconStroke" },
+      "gap": "$node.sizes.{size}.iconGap",
+      "words": { "face": "label", "size": "$node.sizes.{size}.text", "weight": "$node.weight", "color": "$node.color", "lineHeight": "$node.sizes.{size}.lineHeight", "lift": "$node.twoLineLift" }
+    } },
+    { "id": "pulse", "layer": "overlay", "joint": "light", "rect": { "r": "$node.radius" }, "fill": "none", "stroke": "$motion.pulse.color", "width": "$motion.pulse.width", "filter": "bloom" },
+    { "id": "seal", "layer": "overlay", "joint": "stamp", "when": "seal", "image": { "face": "seal", "fit": "contain", "grow": ["0.825*h - w", "0.385*h", "0.275*h", "-0.285*h"] }, "filter": "ink" },
+    { "id": "seal-glyph", "layer": "overlay", "joint": "stamp", "when": "seal", "glyph": { "name": "shield-check", "at": ["w - 0.485*h", "-0.045*h"], "size": "0.42*h", "color": "$stamp.glyph", "stroke": 1.9 } }
+  ],
+  "rig": {
+    "joints": [
+      { "id": "light", "label": "Light", "type": "light", "min": 0, "max": 1, "home": 0 },
+      { "id": "lift", "label": "Lift", "type": "prismatic", "axis": "-y", "min": 0, "max": 6, "home": 0 },
+      { "id": "pop", "label": "Glyph and name", "type": "scale", "at": ["w/2", "h/2"], "min": 0.9, "max": 1.2, "home": 1, "parent": "lift" },
+      { "id": "tilt", "label": "Seal's turn", "type": "revolute", "at": ["w - 0.275*h", "0.165*h"], "min": -20, "max": 0, "home": -12 },
+      { "id": "press", "label": "Seal's press", "type": "scale", "at": ["w - 0.275*h", "0.165*h"], "min": 0.9, "max": 1.8, "home": 1, "parent": "tilt" },
+      { "id": "stamp", "label": "Seal", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "press" }
+    ],
+    "actions": {
+      "run": { "label": "Rise, light and take the seal", "seconds": 1.6, "keys": [
+        { "at": 0, "joints": { "light": 0, "lift": 0, "pop": 1, "stamp": 0, "press": 1.7 } },
+        { "at": 0.1, "joints": { "light": 0.95, "lift": 4, "pop": 1.06, "stamp": 0, "press": 1.7 } },
+        { "at": 0.2, "joints": { "stamp": 0.9, "press": 1.15 } },
+        { "at": 0.26, "joints": { "stamp": 1, "press": 0.94 } },
+        { "at": 0.34, "joints": { "light": 0.6, "lift": 3, "pop": 1.02, "press": 1.02 } },
+        { "at": 0.42, "joints": { "press": 1 } },
+        { "at": 1, "joints": { "light": 0, "lift": 0, "pop": 1, "stamp": 1, "press": 1 } }
+      ] }
+    }
+  }
+}
