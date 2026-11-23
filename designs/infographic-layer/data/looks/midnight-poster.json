@@ -24,6 +24,7 @@
         "print": {
           "ink": {
             "white": "#EFF7FF",
+            "knockout": "#EFF7FF",
             "muted": "#AAC2D3",
             "ice": "#CEE7FA",
             "red": "#FF7665",
