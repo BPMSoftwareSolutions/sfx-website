@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-redis",
+  "description": "Redis: its mark, for Redis, drawn from its vector (GitHub).",
+  "original": "9f70c28de7ddac557aade519680813b98074705b720bb957a5d581cd4b7c7aa8.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

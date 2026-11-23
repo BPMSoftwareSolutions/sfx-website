@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-mem0",
+  "description": "Mem0: its mark, for Mem0, drawn from its vector (GitHub).",
+  "original": "23a7611a0c04068c961487558cf0f33ffc5cab80b8b2905cd3551503030c5a60.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

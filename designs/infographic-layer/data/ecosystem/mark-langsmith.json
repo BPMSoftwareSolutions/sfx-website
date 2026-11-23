@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-langsmith",
+  "description": "LangSmith: its mark, for LangSmith, drawn from its vector (jsDelivr).",
+  "original": "83671f6cef1f1344ed6661a453f84854fcc7fa91c0f7421d71060085b3ec8168.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-make",
+  "description": "Make: its mark, for Make, drawn from its vector (jsDelivr).",
+  "original": "4a1feec705645e5af0c9e9b923e0e34c85c9ac2d99fde01fbec6d685010e03b5.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

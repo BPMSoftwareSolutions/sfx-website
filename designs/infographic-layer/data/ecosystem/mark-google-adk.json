@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-google-adk",
+  "description": "Google Agent Development Kit: its mark, for Google ADK, drawn from its vector (GitHub).",
+  "original": "d8cc9f9d9531aa2429040f962131a4dbdd5c2e7b66962f2ba334cab71c274811.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

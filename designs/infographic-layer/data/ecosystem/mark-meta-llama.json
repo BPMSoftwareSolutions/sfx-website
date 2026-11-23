@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-meta-llama",
+  "description": "Meta: its mark, for Meta Llama, drawn from its vector (jsDelivr).",
+  "original": "79dc13c12e682e90f3790efaa081248a2b78e5145fba8106ba77082275c64430.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

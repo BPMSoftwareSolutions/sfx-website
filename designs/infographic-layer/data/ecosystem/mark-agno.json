@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-agno",
+  "description": "Agno: its mark, for Agno, drawn from its vector (GitHub).",
+  "original": "dc12c4fd54337ca97a8bc663b5e5ee866bdf3442c6f84ad542354ec06cf24f5e.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

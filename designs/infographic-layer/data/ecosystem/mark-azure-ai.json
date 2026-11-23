@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-azure-ai",
+  "description": "Azure AI Foundry: its mark, for Azure AI Content Safety, Azure AI Foundry Agent Service, drawn from its vector (jsDelivr).",
+  "original": "9915a366583829c34140cbce6b652951ccdf11911012b4600dc2ae9af6bef521.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

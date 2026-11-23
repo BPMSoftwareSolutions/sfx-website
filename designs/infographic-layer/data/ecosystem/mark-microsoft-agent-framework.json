@@ -1,0 +1,49 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-microsoft-agent-framework",
+  "description": "Microsoft Agent Framework: its mark, for Microsoft Agent Framework, cropped from the ecosystem's example and scaled up (no public vector).",
+  "crop": {
+    "from": "The Modern AI Ecosystem - Tech Stack.png",
+    "sha256": "78bab70c66b5a6954fb8eafcf829301b2a63342988326166b62f6305dd576737",
+    "at": [
+      65,
+      122
+    ],
+    "size": [
+      22,
+      22
+    ],
+    "outline": [
+      [
+        10,
+        3
+      ],
+      [
+        19,
+        6.2
+      ],
+      [
+        19,
+        16
+      ],
+      [
+        10,
+        20
+      ],
+      [
+        3,
+        16
+      ],
+      [
+        3,
+        6.2
+      ]
+    ]
+  },
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

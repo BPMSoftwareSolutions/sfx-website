@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-hugging-face",
+  "description": "Hugging Face: its mark, for Hugging Face, drawn from its vector (jsDelivr).",
+  "original": "68997a8f3aa6bdd0793b94f8a6396ffd4ed40de8aaa14cbea4cba18eadc0b90d.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

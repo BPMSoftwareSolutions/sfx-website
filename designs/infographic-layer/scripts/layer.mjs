@@ -52,7 +52,7 @@ await import(pathToFileURL(path.join(ROOT, 'designs/scene-layer/scripts/timeline
 const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
 
 /** The contracts the layer holds its data to, as their files stand, compiled again whenever one changes. */
-const DRAFTS = ['infographic', 'type', 'look', 'effects', 'layer', 'hooks', 'recipe', 'motif', 'artwork', 'sheet', 'flow-layouts', 'flow-layouts-observed', 'metrics'];
+const DRAFTS = ['infographic', 'type', 'look', 'effects', 'layer', 'hooks', 'recipe', 'motif', 'artwork', 'sheet', 'flow-layouts', 'flow-layouts-observed', 'metrics', 'marks'];
 const FILES = [...DRAFTS.map((n) => path.join(DESIGN, 'contracts', `${n}.draft.schema.json`)), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json'), path.join(ROOT, 'designs/scene-layer/contracts/artwork.draft.schema.json')];
 /** @type {{ stamp: string, SCHEMAS: Record<string, any>, validators: Record<string, import('ajv').ValidateFunction>, ajv: any }} */
 let compiled = { stamp: '', SCHEMAS: {}, validators: {}, ajv: null };
@@ -139,13 +139,19 @@ export function loadLayer() {
   // The faces' recorded metrics a look may name, each held to its contract.
   const metricsDir = path.join(DESIGN, 'data/metrics');
   if (fs.existsSync(metricsDir)) for (const [id, m] of Object.entries(folder(metricsDir))) if (!validators.metrics(m)) found.push(...said(`data/metrics/${id}.json`, validators.metrics.errors));
+  // An ecosystem's product marks (scripts/marks.mjs makes their recipes), each held to its contract.
+  const marksDir = path.join(DESIGN, 'data/marks'), marks = fs.existsSync(marksDir) ? folder(marksDir) : {};
+  for (const [id, m] of Object.entries(marks)) {
+    if (!validators.marks(m)) found.push(...said(`data/marks/${id}.json`, validators.marks.errors));
+    else if (m.id !== id) found.push(`data/marks/${id}.json: its id is ${m.id}, not its file's name`);
+  }
   const infographics = placedIn(folder(path.join(DESIGN, 'data/infographics')), found, validators.infographic);
   // The sheets, each held to its contract when it is checked (scripts/sheet.mjs sheetProblems), as an infographic is.
   const sheets = layer.sheet ? folder(path.join(ROOT, layer.sheet.folder)) : {};
   const diagrams = new Set(fs.readdirSync(path.join(ROOT, layer.diagrams)).filter((n) => n.endsWith('.json')).map((n) => path.basename(n, '.json')));
   // The engine reads the files the data names through the layer (src/lib/infographic/engine.js), and serves its artwork from here.
   const read = (/** @type {string} */ p) => json(path.join(ROOT, p)), exists = (/** @type {string} */ p) => fs.existsSync(path.join(ROOT, p));
-  return { layer, words, types, looks, effects: effects.effects ?? {}, hooks, artwork, motifs, recipes, recipeSet, infographics, sheets, diagrams, found, read, exists, artworkPath: ARTWORK_PATH };
+  return { layer, words, types, looks, effects: effects.effects ?? {}, hooks, artwork, motifs, recipes, recipeSet, marks, infographics, sheets, diagrams, found, read, exists, artworkPath: ARTWORK_PATH };
 }
 /** @typedef {ReturnType<typeof loadLayer>} Layer */
 

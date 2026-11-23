@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-prefect",
+  "description": "Prefect: its mark, for Prefect, drawn from its vector (jsDelivr).",
+  "original": "d05b7f33b9dbf9e60da246b8779ac09f57ade3f2d384a32b4f1409433a014c7e.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

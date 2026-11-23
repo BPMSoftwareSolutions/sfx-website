@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-power-automate",
+  "description": "Microsoft Power Automate: its mark, for Microsoft Power Automate, drawn from its vector (download.microsoft.com).",
+  "original": "51dc2620fff2143227ab2aa352b95308edc9007cad60ee7d9bd68c4033a4aa5d.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

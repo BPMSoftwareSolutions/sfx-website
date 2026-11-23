@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-mistral-ai",
+  "description": "Mistral AI: its mark, for Mistral AI, drawn from its vector (jsDelivr).",
+  "original": "a5b83816819047a6875c840501df8366b1d83b83631b137b5c95c243865cd7a1.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

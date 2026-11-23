@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-neo4j",
+  "description": "Neo4j: its mark, for Neo4j, drawn from its vector (jsDelivr).",
+  "original": "5e6495cd14d3f89e4e97078b726b17cfd09e58ccfa47d81aa4271b3fb667e742.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-slack",
+  "description": "Slack: its mark, for Slack MCP Server, drawn from its vector (a.slack-edge.com).",
+  "original": "87ec62d03624161af859a600ec51527e973e8dfb3558ae4f5243a5bb3965bfa1.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

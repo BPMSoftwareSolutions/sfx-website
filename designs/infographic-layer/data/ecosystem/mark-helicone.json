@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-helicone",
+  "description": "Helicone: its mark, for Helicone, drawn from its vector (GitHub).",
+  "original": "f08a27305c0c2daa38b78dfa379ccfc7893e4185796062b80f51018f1751e0bc.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

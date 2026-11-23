@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-zapier",
+  "description": "Zapier: its mark, for Zapier, drawn from its vector (jsDelivr).",
+  "original": "11e7008783c06547b0087fc8f035d55dd2ffb98f48122171798d4f7d0783e9cb.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

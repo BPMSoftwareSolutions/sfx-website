@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-google-drive",
+  "description": "Google Drive: its mark, for Google Drive MCP Server, drawn from its vector (fonts.gstatic.com).",
+  "original": "4c8952cb58603eee77ff99552ffa331970135542f75e6ea4d77cbfe6eb961515.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

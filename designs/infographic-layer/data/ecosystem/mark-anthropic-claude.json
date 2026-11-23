@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-anthropic-claude",
+  "description": "Anthropic Claude: its mark, for Anthropic Claude, drawn from its vector (jsDelivr).",
+  "original": "22c00271c056458a6c4e79d609b95f34d30ff4c2eedccab2e55682519d3057b7.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

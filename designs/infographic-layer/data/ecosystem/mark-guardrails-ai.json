@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-guardrails-ai",
+  "description": "Guardrails AI: its mark, for Guardrails AI, drawn from its vector (GitHub).",
+  "original": "661ddc9b8d642e6b0e893b1952622160d88fa93909863feeeef1dfe693036560.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

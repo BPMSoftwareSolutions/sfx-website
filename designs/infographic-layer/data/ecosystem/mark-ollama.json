@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-ollama",
+  "description": "Ollama: its mark, for Ollama, drawn from its vector (jsDelivr).",
+  "original": "81a78483d7149455d40a160de7015919842c2f74b320679d997f2fcaace552b7.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

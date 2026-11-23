@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-milvus",
+  "description": "Milvus: its mark, for Milvus, drawn from its vector (jsDelivr).",
+  "original": "8b6e6981333de8bffccb8525fa801d9dc7e6f0114383985fb107b45df45e397b.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

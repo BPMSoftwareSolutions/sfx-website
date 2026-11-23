@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-vertex-ai",
+  "description": "Google Vertex AI: its mark, for Google Vertex AI Embeddings, drawn from its vector (jsDelivr).",
+  "original": "e727fb8d5518a55da56826db0809c9aed0bf7131c97a9de97f486834ca732ced.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

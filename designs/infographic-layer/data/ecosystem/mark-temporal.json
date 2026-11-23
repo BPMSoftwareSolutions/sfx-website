@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-temporal",
+  "description": "Temporal: its mark, for Temporal, drawn from its vector (jsDelivr).",
+  "original": "1d2db446c3875f657b5ce7207f0627b549812c5017c658b8482205473c98422c.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

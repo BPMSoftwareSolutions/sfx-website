@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-sentence-transformers",
+  "description": "Sentence Transformers: its mark, for Sentence Transformers, drawn from its vector (GitHub).",
+  "original": "220c102b739b1ccff8de78ff455fd45d6d6cbb6502ca8b579d3968bd76b322da.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

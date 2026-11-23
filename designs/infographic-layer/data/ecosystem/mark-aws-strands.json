@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-aws-strands",
+  "description": "Strands Agents: its mark, for AWS Strands Agents, drawn from its vector (GitHub).",
+  "original": "68a767587a79c0394f562f2156daccc451d4b7545e5b02c4d8909a36fe9e1cef.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

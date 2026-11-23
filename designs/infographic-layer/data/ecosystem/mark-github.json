@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-github",
+  "description": "GitHub: its mark, for GitHub MCP Server, drawn from its vector (jsDelivr).",
+  "original": "a1860197155388581d3c04862df526ffb06f72bd8a76bf2d35b584fe7201615f.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

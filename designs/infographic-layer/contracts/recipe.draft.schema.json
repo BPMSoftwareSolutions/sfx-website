@@ -6,8 +6,8 @@
   "additionalProperties": false,
   "required": ["$schema", "id", "description", "document", "ops"],
   "allOf": [
-    { "if": { "required": ["crop"] }, "then": { "not": { "required": ["original"] }, "properties": { "document": { "properties": { "background": { "const": "transparent" } } } } },
-      "else": { "properties": { "ops": { "minItems": 1 } } } }
+    { "if": { "required": ["crop"] }, "then": { "not": { "required": ["original"] }, "properties": { "document": { "properties": { "background": { "const": "transparent" } } } } } },
+    { "if": { "not": { "anyOf": [{ "required": ["crop"] }, { "required": ["original"] }] } }, "then": { "properties": { "ops": { "minItems": 1 } } } }
   ],
   "properties": {
     "crop": {
@@ -24,7 +24,7 @@
     "$schema": { "const": "../../contracts/recipe.draft.schema.json" },
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "Its name: the file's own (<its set's recipes folder>/<id>.json, data/layer.json photocraft sets), and the artwork's." },
     "description": { "type": "string", "minLength": 1, "maxLength": 240, "description": "What the artwork is, for the catalog." },
-    "original": { "type": "string", "pattern": "^[a-f0-9]{64}\\.(jpg|png)$", "description": "An optional photographic source in data/originals, named by its SHA-256 and format. PhotoCraft places it in the document before applying the recipe." },
+    "original": { "type": "string", "pattern": "^[a-f0-9]{64}\\.(jpg|png|svg)$", "description": "An optional source in data/originals, named by its SHA-256 and format: a photograph, or a vector sized to the document (a product's mark, scripts/marks.mjs). PhotoCraft places it in the document, centred, before applying the recipe." },
     "subject": {
       "type": "object", "additionalProperties": false, "required": ["kind", "namespace", "id", "digest"],
       "description": "The estate object the artwork stands for, named by its identity and the digest of the definition it was drawn from, never copied (docs/composition-by-reference.md). scripts/providers.mjs reads the estate and says which of its providers have a piece drawn from their current definition.",

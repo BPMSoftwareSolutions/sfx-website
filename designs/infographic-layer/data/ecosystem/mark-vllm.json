@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-vllm",
+  "description": "vLLM: its mark, for vLLM, drawn from its vector (jsDelivr).",
+  "original": "c2fb05ae362fd40be5019f62feb4de78b373ef83e19eee2af30fc79646553b58.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

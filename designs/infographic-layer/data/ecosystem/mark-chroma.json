@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-chroma",
+  "description": "Chroma: its mark, for Chroma, drawn from its vector (GitHub).",
+  "original": "2f1366c1f7556de22c2296d185b41f59ffe6505ff5d878252073f883d5b57e07.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

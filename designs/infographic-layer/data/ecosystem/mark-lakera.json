@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-lakera",
+  "description": "Lakera: its mark, for Lakera Guard, drawn from its vector (cdn.prod.website-files.com).",
+  "original": "80731423abf2ef4ecf3330c571a35ddd7252b236055778b3da11424b16b90c78.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-weights-and-biases",
+  "description": "Weights & Biases: its mark, for Weights & Biases Weave, drawn from its vector (jsDelivr).",
+  "original": "555495c9e0d17ffc63ab196ff130a82800d327076f3830cb49af6b9ffb68b098.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

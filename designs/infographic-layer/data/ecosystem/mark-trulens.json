@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-trulens",
+  "description": "TruLens: its mark, for TruLens, drawn from its vector (GitHub).",
+  "original": "656c9a2ccb22d263d97444c9b373f81ca854f0f9b90cd89f5978c58358bca2e3.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

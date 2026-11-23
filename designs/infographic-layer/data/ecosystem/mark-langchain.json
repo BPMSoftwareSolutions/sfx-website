@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-langchain",
+  "description": "LangChain: its mark, for LangChain, LangChain Agents, drawn from its vector (jsDelivr).",
+  "original": "71ad267393ebcd77d18a56fdb6198184b3672d7340d272af6e5e4a7fc1399169.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

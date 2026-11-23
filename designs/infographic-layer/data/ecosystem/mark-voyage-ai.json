@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-voyage-ai",
+  "description": "Voyage AI: its mark, for Voyage AI, drawn from its vector (jsDelivr).",
+  "original": "41588a568c8753152f70aeeaf704d7b50506a5a51bd60ec15948dbb2862088a9.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

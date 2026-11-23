@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-nvidia",
+  "description": "NVIDIA: its mark, for NVIDIA NeMo Guardrails, drawn from its vector (jsDelivr).",
+  "original": "9ac794110c76e4fd9bb5e35f38a2852757598b42992c3a8718969b3d63644894.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

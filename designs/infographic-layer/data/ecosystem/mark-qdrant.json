@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-qdrant",
+  "description": "Qdrant: its mark, for Qdrant, drawn from its vector (GitHub).",
+  "original": "8fdfa980a20e9bc0cbdce46788fafe83536d8a043435947e2247ab1530250fea.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

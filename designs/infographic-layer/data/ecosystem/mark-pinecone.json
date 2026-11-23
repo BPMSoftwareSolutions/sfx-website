@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-pinecone",
+  "description": "Pinecone: its mark, for Pinecone, drawn from its vector (www.pinecone.io).",
+  "original": "7ef913f5f5a407581ef718cd4e1f7cd4774092497e4477c0b9651cde6a10c5d8.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

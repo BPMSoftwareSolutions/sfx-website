@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-llamaindex",
+  "description": "LlamaIndex: its mark, for LlamaIndex Workflows, LlamaIndex, drawn from its vector (jsDelivr).",
+  "original": "f71d49dc3aaceda124686596b5ba853efd26df71cbb6f0996cfed5f38d58c97a.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

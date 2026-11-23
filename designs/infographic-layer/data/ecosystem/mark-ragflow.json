@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-ragflow",
+  "description": "RAGFlow: its mark, for RAGFlow, drawn from its vector (GitHub).",
+  "original": "efa97b9c563794050dbd32aec9f5c0f484b7d79b47c8aed2da7e526d4222b396.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

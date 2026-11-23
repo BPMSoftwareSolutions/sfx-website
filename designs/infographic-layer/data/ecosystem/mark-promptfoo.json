@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-promptfoo",
+  "description": "Promptfoo: its mark, for Promptfoo, drawn from its vector (GitHub).",
+  "original": "123705928f8ee52cec5bf1206571811eb45f5104737d5842db071ee246f0c75c.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-microsoft-presidio",
+  "description": "Microsoft Presidio: its mark, for Microsoft Presidio, drawn from its vector (GitHub).",
+  "original": "4d271f0ac42b5dfa34cebbe4a7e785511d36773f666dda9d09ed3330f94f82d7.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

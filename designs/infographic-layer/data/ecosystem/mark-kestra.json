@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-kestra",
+  "description": "Kestra: its mark, for Kestra, drawn from its vector (GitHub).",
+  "original": "a79b083832cd5875f50ae290dec82c7d9419cd89ebcdab50fe6145aa01a7785d.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

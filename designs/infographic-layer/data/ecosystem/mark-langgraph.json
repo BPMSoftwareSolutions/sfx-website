@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-langgraph",
+  "description": "LangGraph: its mark, for LangGraph, LangGraph Memory, drawn from its vector (jsDelivr).",
+  "original": "4dea4c4ed3103174a0e6102fd19f28d1ef326759ddb358a5a6c2e769e9b666f4.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

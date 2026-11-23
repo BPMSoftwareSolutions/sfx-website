@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-camel",
+  "description": "CAMEL-AI: its mark, for CAMEL, drawn from its vector (GitHub).",
+  "original": "70ebbc2005f4b73852fff5a1cc4cb9a1fe208cbb1e80e22cea8b43d45fe4a386.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

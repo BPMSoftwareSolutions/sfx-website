@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-prompt-security",
+  "description": "Prompt Security: its mark, for Prompt Security, drawn from its vector (GitHub).",
+  "original": "51542ab42597d876b011420a42d8e49f5258e5053fe7dee3c3679099ff8691a5.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

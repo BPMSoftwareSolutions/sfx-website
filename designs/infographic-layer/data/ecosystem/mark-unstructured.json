@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-unstructured",
+  "description": "Unstructured: its mark, for Unstructured, drawn from its vector (jsDelivr).",
+  "original": "8896f70b03f328d5ed8d7b13b4eafc93712bd47955727683f373c90cdd10a602.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-dspy",
+  "description": "DSPy: its mark, for DSPy, drawn from its vector (GitHub).",
+  "original": "cdcaeb66b317db9874d9a089ba9331b7ca83bba247af5ca4266a2695e6a503f0.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

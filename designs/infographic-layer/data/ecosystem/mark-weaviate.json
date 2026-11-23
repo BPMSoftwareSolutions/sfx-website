@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-weaviate",
+  "description": "Weaviate: its mark, for Weaviate, drawn from its vector (GitHub).",
+  "original": "6c1336b554f834a26bcddd2ec62a36010e33a19b06989b5278ba66e0ebae07fc.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

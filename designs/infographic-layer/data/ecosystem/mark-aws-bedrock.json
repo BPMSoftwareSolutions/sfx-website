@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-aws-bedrock",
+  "description": "Amazon Bedrock: its mark, for AWS Bedrock Guardrails, AWS Bedrock Agents, drawn from its vector (jsDelivr).",
+  "original": "2c6ec14b24f2b66335ae6595c85ad85e97c8a9e68af181e4670cca9d7a3e32e9.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

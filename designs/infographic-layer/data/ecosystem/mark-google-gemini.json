@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-google-gemini",
+  "description": "Google Gemini: its mark, for Google Gemini, drawn from its vector (jsDelivr).",
+  "original": "d21f3cf78d938c15f8bc2c46e9dd5d0e94b311236f79704dfd82e56580a13ef6.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

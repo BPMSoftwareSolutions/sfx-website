@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-azure-openai",
+  "description": "Microsoft Azure: its mark, for Azure OpenAI Embeddings, drawn from its vector (jsDelivr).",
+  "original": "e78a1a1db63364003c0a6cb34674e29d8fd1bfd9e5747f2231d6dad2a98d65cb.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

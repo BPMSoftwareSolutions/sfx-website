@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-apache-airflow",
+  "description": "Apache Airflow: its mark, for Apache Airflow, drawn from its vector (GitHub).",
+  "original": "aa9ca96a47b8d88af56cd6f3ce91b3082d80196e8e49b024deae099d8c61cbe0.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

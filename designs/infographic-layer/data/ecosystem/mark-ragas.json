@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-ragas",
+  "description": "Ragas: its mark, for Ragas, drawn from its vector (GitHub).",
+  "original": "7a4393ed98b95f5809b8a3d81a265b5d95deee0d3785eaf29473b1773271172e.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

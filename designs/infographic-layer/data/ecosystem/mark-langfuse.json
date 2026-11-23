@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-langfuse",
+  "description": "Langfuse: its mark, for Langfuse, drawn from its vector (jsDelivr).",
+  "original": "e9d881f78138dd33f78a26b1bec68c06a0dc1d6c825e7b6af48e4e28e690c0f2.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

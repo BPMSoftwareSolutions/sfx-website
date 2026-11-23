@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-zep",
+  "description": "Zep: its mark, for Zep, drawn from its vector (GitHub).",
+  "original": "70ad4518b5ea8a7ca6eadcef0dfc842380387451ea61d21fdaaa1851dfd60401.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

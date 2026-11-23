@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-microsoft-autogen",
+  "description": "Microsoft AutoGen: its mark, for Microsoft AutoGen, drawn from its vector (GitHub).",
+  "original": "610605108be95982fb0794f2061047cfa11266d9106e45bf7ce5fa8ca1559ddf.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

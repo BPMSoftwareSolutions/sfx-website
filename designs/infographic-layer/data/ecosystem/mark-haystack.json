@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-haystack",
+  "description": "Haystack: its mark, for Haystack, drawn from its vector (GitHub).",
+  "original": "f0b72771d2c532c36f8c208e9d2f055c350ffee542b4ec9baf6c58a3d2a73d1a.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

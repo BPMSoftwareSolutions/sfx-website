@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-bge",
+  "description": "BAAI (BGE): its mark, for BGE, drawn from its vector (jsDelivr).",
+  "original": "09cccfd86fe13954599a9454858cebca13c664d44e049fee177db25c22d0eb08.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

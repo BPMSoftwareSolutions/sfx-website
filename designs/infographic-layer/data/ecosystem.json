@@ -1,0 +1,755 @@
+{
+  "$schema": "../contracts/artwork.draft.schema.json",
+  "assets": {
+    "mark-agno": {
+      "sha256": "6f4709e71cc4b79a79fdbaa20b65be5f7f23a47b0451b76b75ad890f5ea36c40",
+      "description": "Agno: its mark, for Agno, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-agno",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-anthropic-claude": {
+      "sha256": "308553d7a14c401efb934d4ded92f98e2c74fde1f051a44a987ae51821b1239c",
+      "description": "Anthropic Claude: its mark, for Anthropic Claude, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-anthropic-claude",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-apache-airflow": {
+      "sha256": "73fac43729c7482a199ac7db90428ff4706eaaaaac902fef1ddbe434e2fe90cc",
+      "description": "Apache Airflow: its mark, for Apache Airflow, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-apache-airflow",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-arize-phoenix": {
+      "sha256": "85844a45bb98b2b81ed30fdeb908556e46ac2b9f417d78dc5e3f7a1d11114979",
+      "description": "Arize Phoenix: its mark, for Arize Phoenix, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-arize-phoenix",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-aws-bedrock": {
+      "sha256": "ffec73dbb017e4528917ebbdfec082e80bb3efac9513ee1665d17aa9ade201d5",
+      "description": "Amazon Bedrock: its mark, for AWS Bedrock Guardrails, AWS Bedrock Agents, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-aws-bedrock",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-aws-strands": {
+      "sha256": "6efa7c55cfef8660609db6f68459a51c2aac20c5d28d835b35134ff69121aac8",
+      "description": "Strands Agents: its mark, for AWS Strands Agents, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-aws-strands",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-azure-ai": {
+      "sha256": "86e3a739e73a4e4f0955329ef56a50f49c3960c8f159ca295ff532856ac2ff16",
+      "description": "Azure AI Foundry: its mark, for Azure AI Content Safety, Azure AI Foundry Agent Service, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-azure-ai",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-azure-openai": {
+      "sha256": "203a2f7950a4ba9c04b0c3ca6a97a60012772d9b8ac7c22141b2606f040dda2e",
+      "description": "Microsoft Azure: its mark, for Azure OpenAI Embeddings, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-azure-openai",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-bge": {
+      "sha256": "7ede12e934753fbcf8eacb10b12801c7514ce39fad42e98dd45a64e50b1a8b91",
+      "description": "BAAI (BGE): its mark, for BGE, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-bge",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-camel": {
+      "sha256": "3452d813eef67d83aeff96bef794bc6c6c572a33dd7ed64a557d48cabc32f8d8",
+      "description": "CAMEL-AI: its mark, for CAMEL, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-camel",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-chroma": {
+      "sha256": "fb8525d02cfb956e767be9e849101b9ec84d87bc31dcf9adb04044ccf0d2b80c",
+      "description": "Chroma: its mark, for Chroma, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-chroma",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-cohere": {
+      "sha256": "883a2769640fe7a40c2a089e0cc034852b6b3e0d44680c76adf338e72b34b2aa",
+      "description": "Cohere: its mark, for Cohere, Cohere Embed, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-cohere",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-crewai": {
+      "sha256": "6cf5f5b43d2d059c03fdc38947b8b2224ea17c46132791557e420e102b5298a4",
+      "description": "CrewAI: its mark, for CrewAI, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-crewai",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-dspy": {
+      "sha256": "7f4612213c9ff44fd4de2c344da843bf19ead180aee8cc584b95a17fb6a8f662",
+      "description": "DSPy: its mark, for DSPy, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-dspy",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-elasticsearch": {
+      "sha256": "d709a5ad49d5081efadd107a5bab7329550c349a6570e41d894abb67a16f00a0",
+      "description": "Elasticsearch: its mark, for Elasticsearch, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-elasticsearch",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-embedchain": {
+      "sha256": "ba572e9eb36aa3db54d17cff265e5f6b5f1b62c8f22f1274ccc25c0100e23ef4",
+      "description": "Embedchain: its mark, for Embed-Chain, cropped from the ecosystem's example and scaled up (no public vector).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-embedchain",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-fastmcp": {
+      "sha256": "16f685731c05b99f5c9fdfabc40662d5074b0980622247366f836ce62331710d",
+      "description": "FastMCP: its mark, for FastMCP, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-fastmcp",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-github": {
+      "sha256": "92eac3e302d767ba12a750fe32a1c31a15246b7dd01f8d4c24389db09f23fe13",
+      "description": "GitHub: its mark, for GitHub MCP Server, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-github",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-google-adk": {
+      "sha256": "78d5dc6328ed778fe14c9425c4bf43d5db10422772f5d48c7f8212fa08e63dcc",
+      "description": "Google Agent Development Kit: its mark, for Google ADK, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-google-adk",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-google-drive": {
+      "sha256": "d3867020905999c292410f995b22081edcd0f13564b4cc906a3cf59f039fc5d1",
+      "description": "Google Drive: its mark, for Google Drive MCP Server, drawn from its vector (fonts.gstatic.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-google-drive",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-google-gemini": {
+      "sha256": "aef5a4b87467693504290638ab31374510fe86a03c83ce3c765e4fee004b515c",
+      "description": "Google Gemini: its mark, for Google Gemini, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-google-gemini",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-graphrag": {
+      "sha256": "016e4ab8df2685df980b07ad02299d2f37eb26bd0e21119a755a45d58eeb3d72",
+      "description": "Microsoft GraphRAG: its mark, for GraphRAG, cropped from the ecosystem's example and scaled up (no public vector).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-graphrag",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-guardrails-ai": {
+      "sha256": "0cdc980f442d4fa7d07c7bd75c614648b1fa9d9d0ab7e62b72ee33a576c642eb",
+      "description": "Guardrails AI: its mark, for Guardrails AI, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-guardrails-ai",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-haystack": {
+      "sha256": "ada12d0a85ad2a5a3625f5b8c8d7f20cc66c8bb892e425accfe5f1f94e8fd516",
+      "description": "Haystack: its mark, for Haystack, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-haystack",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-helicone": {
+      "sha256": "4957ada2f42cfc02b16748d2d37614642f3e7c7a2811ceb7f266461cace68f07",
+      "description": "Helicone: its mark, for Helicone, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-helicone",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-hugging-face": {
+      "sha256": "077e3f16c624e937105a37576c2f19cbbcca80a69fd5877e10dbf38eb471296e",
+      "description": "Hugging Face: its mark, for Hugging Face, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-hugging-face",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-kestra": {
+      "sha256": "2941bcd3ad39fefc3a7a56f9f419bdfd2b66b15468d762c01416ad66a81f21f1",
+      "description": "Kestra: its mark, for Kestra, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-kestra",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-lakera": {
+      "sha256": "39141fdfa212132af9b987fee1af1f10327afc0ca111104847aff15cba0c8d28",
+      "description": "Lakera: its mark, for Lakera Guard, drawn from its vector (cdn.prod.website-files.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-lakera",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-langchain": {
+      "sha256": "49abe42da27357ce847f81889fd2ee07429d2c60a017fe75e2557fb090b7880b",
+      "description": "LangChain: its mark, for LangChain, LangChain Agents, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-langchain",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-langfuse": {
+      "sha256": "4ed3a02b8b073027ce61d50e9a8ec50a442f93957bceee076181167a5b52130e",
+      "description": "Langfuse: its mark, for Langfuse, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-langfuse",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-langgraph": {
+      "sha256": "735face766f78e744e1b6bfdb2ce717bd40476ec4374b583991b4a84989a58b2",
+      "description": "LangGraph: its mark, for LangGraph, LangGraph Memory, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-langgraph",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-langsmith": {
+      "sha256": "a513d9c481b1679d18e90b1f776606f6d2487eade8ec7ac8ccb13ffedee2d351",
+      "description": "LangSmith: its mark, for LangSmith, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-langsmith",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-letta": {
+      "sha256": "958f0b932156b14efefdb9ab4e225064fb8841f8e4b6f95cceec11f003956492",
+      "description": "Letta: its mark, for Letta, drawn from its vector (docs.letta.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-letta",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-llamaindex": {
+      "sha256": "8bbaf76c81f0802bd855f7761bcc8f595b811fe974e3537c91cf4e8d4741d6dd",
+      "description": "LlamaIndex: its mark, for LlamaIndex Workflows, LlamaIndex, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-llamaindex",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-make": {
+      "sha256": "e3a48a6957f1ac9aca1f77cacaaf24c5c9ef5356d8452b6c0a39a3d0a0f68746",
+      "description": "Make: its mark, for Make, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-make",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-mcp": {
+      "sha256": "1c992dfe21f101686a56ab7d80207737402fbcf9251084cf0c65e05f9acfbc08",
+      "description": "Model Context Protocol: its mark, for MCP SDK, MCP Registry, Filesystem MCP Server, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-mcp",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-mem0": {
+      "sha256": "992368748fac75f6c810cd58da6069c5e90b41e51fb55b4fb14a6f8cc05a8dbe",
+      "description": "Mem0: its mark, for Mem0, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-mem0",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-meta-llama": {
+      "sha256": "5655c78ad3d5c0a2248ef1a4f35773195958134f3cc7a3bd5d1c38b21a7f3016",
+      "description": "Meta: its mark, for Meta Llama, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-meta-llama",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-microsoft-agent-framework": {
+      "sha256": "e7e69c799d1f8ba558ba613f8283f31a67d0be7adec6ec902677c1026f96ecde",
+      "description": "Microsoft Agent Framework: its mark, for Microsoft Agent Framework, cropped from the ecosystem's example and scaled up (no public vector).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-microsoft-agent-framework",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-microsoft-autogen": {
+      "sha256": "eabcd0639c7c5047241e8e5129a00ee414ee5baaa47fcfb067be2a904473b78d",
+      "description": "Microsoft AutoGen: its mark, for Microsoft AutoGen, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-microsoft-autogen",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-microsoft-presidio": {
+      "sha256": "f5899be6cb067652adba55691f291de7ad9510946685e8b872f6067e78c97f44",
+      "description": "Microsoft Presidio: its mark, for Microsoft Presidio, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-microsoft-presidio",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-milvus": {
+      "sha256": "19e1decda04ce8b3f02a392156795dc822f3c230bcb36bcb029d8fc9521a2d98",
+      "description": "Milvus: its mark, for Milvus, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-milvus",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-mistral-ai": {
+      "sha256": "251d80e474fe6f0b2bac76e69333bab16f70c19efe279e29c74c2e19d934f83d",
+      "description": "Mistral AI: its mark, for Mistral AI, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-mistral-ai",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-mongodb": {
+      "sha256": "830cb6baa3396b0a0d054942e70e00da83d347d619e338e1d7e753134ecff41f",
+      "description": "MongoDB: its mark, for MongoDB Atlas Vector Search, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-mongodb",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-n8n": {
+      "sha256": "ad674df0e3e68d21b662241482276fe9165cd9a9ff95bbcc3a147c64fcb5760b",
+      "description": "n8n: its mark, for n8n, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-n8n",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-neo4j": {
+      "sha256": "43e18af70a57b8e07411ecd9bebfb14350dd4f7642942c4c91225186811656ae",
+      "description": "Neo4j: its mark, for Neo4j, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-neo4j",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-nvidia": {
+      "sha256": "4704c4ce3f2c954548fe140f75bb645caec839368d2e470ab09fc8c4c2d92a1c",
+      "description": "NVIDIA: its mark, for NVIDIA NeMo Guardrails, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-nvidia",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-ollama": {
+      "sha256": "f9ebd2ebefe4fde27bc5d533cec3cafceb7cacdc76e3c7ff3ee92ed1a107a7c1",
+      "description": "Ollama: its mark, for Ollama, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-ollama",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-openai": {
+      "sha256": "8ae089308bdcc0211ed7d33441075a295e9bd05f8cf59ebbd5e6de66acfb2e55",
+      "description": "OpenAI: its mark, for OpenAI GPT, OpenAI Embeddings, OpenAI Agents SDK, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-openai",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-pinecone": {
+      "sha256": "e73b5be970511995075e9361f3e1d9971b4a1b6f9d7585aee9ac858725a648b3",
+      "description": "Pinecone: its mark, for Pinecone, drawn from its vector (www.pinecone.io).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-pinecone",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-pipedream": {
+      "sha256": "7ecd92bb227b7edb8921ff1eb1d922d29d561f89cb249f10c551e513f0cb42ce",
+      "description": "Pipedream: its mark, for Pipedream, drawn from its vector (mintcdn.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-pipedream",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-postgresql": {
+      "sha256": "8b37ed2a65485de7f69589b0e008d166eaaf1cf2e0fbb291bbb1db8b480fdc27",
+      "description": "PostgreSQL: its mark, for PostgreSQL MCP Server, PostgreSQL, pgvector, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-postgresql",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-power-automate": {
+      "sha256": "c3112bed989a7410816a49dbd8d13789a20602c7e46eaf81538f093f19347209",
+      "description": "Microsoft Power Automate: its mark, for Microsoft Power Automate, drawn from its vector (download.microsoft.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-power-automate",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-prefect": {
+      "sha256": "912e74bcadd6cef2ba68b8f66234c792c415c952b2ba11343fcf51437f6e7a81",
+      "description": "Prefect: its mark, for Prefect, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-prefect",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-prompt-security": {
+      "sha256": "fa8fa50ec5236b142722967178261ca1fa77ed5a366e1e2168d28fd41764176a",
+      "description": "Prompt Security: its mark, for Prompt Security, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-prompt-security",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-promptfoo": {
+      "sha256": "85126078820de744b3e162d91f3e213347ebf589b4963e105777f3ba5d4d9ccc",
+      "description": "Promptfoo: its mark, for Promptfoo, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-promptfoo",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-protect-ai": {
+      "sha256": "c61ea8366290dcd9a84edcc14ecb9cf0d7a10a3580e5094a6dd07de521b4b271",
+      "description": "Protect AI: its mark, for Protect AI, cropped from the ecosystem's example and scaled up (no public vector).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-protect-ai",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-pydanticai": {
+      "sha256": "61f3bd1e5c081df925f3d6c5f29a583b43eed09acffdfd4d645ba0f91a7f1150",
+      "description": "PydanticAI: its mark, for PydanticAI, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-pydanticai",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-qdrant": {
+      "sha256": "dc03bd089303eb8b0b3ebc3c30f795170b5b835ce9116cd8462f543f7aac4cc9",
+      "description": "Qdrant: its mark, for Qdrant, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-qdrant",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-ragas": {
+      "sha256": "61f35c2af8b6c499d0081f664c1e2b4db84f5aedd84cf4e67c335bc19f574164",
+      "description": "Ragas: its mark, for Ragas, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-ragas",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-ragflow": {
+      "sha256": "65ba9adcbf4a929f526a58ec9fafce03b74132ea493a13dc38dc6a9eaccdd23f",
+      "description": "RAGFlow: its mark, for RAGFlow, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-ragflow",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-redis": {
+      "sha256": "ace79634e912197bbba2850f79f38cc3db59a13b6d220c1f3242bb39d90e090b",
+      "description": "Redis: its mark, for Redis, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-redis",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-semantic-kernel": {
+      "sha256": "498726307765f1acc9758364445ba392e37e1515dad12992109a2c972cb1104f",
+      "description": "Microsoft Semantic Kernel: its mark, for Semantic Kernel, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-semantic-kernel",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-sentence-transformers": {
+      "sha256": "46a7259c721a7f09383ca500c3d2d15f3d15f503cb8cabb056464e8861d9e2b6",
+      "description": "Sentence Transformers: its mark, for Sentence Transformers, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-sentence-transformers",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-slack": {
+      "sha256": "baddecb2f50573fabc3954d3bce935031d31246984ef7b63baa3065a4e3f85af",
+      "description": "Slack: its mark, for Slack MCP Server, drawn from its vector (a.slack-edge.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-slack",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-temporal": {
+      "sha256": "95508f1e8f6c0662e2fe7ee7a15f14c7983e379e8f3aa25795052a0eb35a87ed",
+      "description": "Temporal: its mark, for Temporal, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-temporal",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-trulens": {
+      "sha256": "5c1307466971940e4f14b679d70bf47f6c1e2e58aa702238a4bbfd3a731fc9d0",
+      "description": "TruLens: its mark, for TruLens, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-trulens",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-unstructured": {
+      "sha256": "f580d8c3f8b61db3d7ddc922f96f84ee6194e5f21f44611933c695c8113589eb",
+      "description": "Unstructured: its mark, for Unstructured, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-unstructured",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-vertex-ai": {
+      "sha256": "2d113671d8ba315e1b50e6d61824d2a648a7352f450d1e347ac68c385fda548a",
+      "description": "Google Vertex AI: its mark, for Google Vertex AI Embeddings, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-vertex-ai",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-vllm": {
+      "sha256": "018ee030aab8182e8bb7e620559af04be9e62d91ac2a08b41a6a5c0d3b9894a4",
+      "description": "vLLM: its mark, for vLLM, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-vllm",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-voyage-ai": {
+      "sha256": "c2381d4133af8b9c836bf6c31bdec3189c728b24cee62d07f6519b63f1dbaae3",
+      "description": "Voyage AI: its mark, for Voyage AI, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-voyage-ai",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-weaviate": {
+      "sha256": "90eca96b5991351537dc8abfec5642f6dfc84dae8c28ba89d3aad0d88ea8aa14",
+      "description": "Weaviate: its mark, for Weaviate, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-weaviate",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-weights-and-biases": {
+      "sha256": "0492c1417360532ee9c8d0bc06c507efdb4a5ecdbcc174b3cea865ff94eb8f9b",
+      "description": "Weights & Biases: its mark, for Weights & Biases Weave, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-weights-and-biases",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-zapier": {
+      "sha256": "6d5334bd93533d6761fba698d033acb6bee140084615605b47dee27630dd4e2b",
+      "description": "Zapier: its mark, for Zapier, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-zapier",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-zep": {
+      "sha256": "07713e020d8f6286281bd30ce35dde1cf65053b64c8ffc861c21c1e872c5fb47",
+      "description": "Zep: its mark, for Zep, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-zep",
+      "size": [
+        512,
+        512
+      ]
+    }
+  }
+}

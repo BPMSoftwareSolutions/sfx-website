@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/designs/infographic-layer/marks.draft.json",
+  "title": "Marks",
+  "description": "An ecosystem's product marks, each made an icon tile by PhotoCraft: where each mark's vector comes from, pinned, under what terms, and which of the ecosystem's tiles it stands for. A mark with no public vector is cropped from the ecosystem's example instead. scripts/marks.mjs fetches each vector, sizes it (and colors a single-color one), retains it in data/originals by its digest and writes its recipe into the set; scripts/art.mjs makes the tiles.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "title", "source", "set", "tile", "marks"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$", "description": "Its file's name."},
+    "title": {"type": "string", "minLength": 1, "maxLength": 120},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "from"],
+      "properties": {
+        "description": {"type": "string", "minLength": 1, "maxLength": 400},
+        "from": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]*\\.(png|jpg|jpeg)$", "description": "The ecosystem's example, at the design's root: what a mark with no vector is cropped from."},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "set": {"type": "string", "pattern": "^designs/infographic-layer/data/[a-z][a-z0-9-]*$", "description": "The recipes folder of the PhotoCraft set (data/layer.json photocraft sets) its tiles are made in."},
+    "tile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size", "mark"],
+      "properties": {
+        "size": {"type": "integer", "minimum": 64, "maximum": 4096, "description": "Each tile's width and height, in pixels, on a transparent ground."},
+        "mark": {"type": "integer", "minimum": 16, "maximum": 4096, "description": "The longer side of the mark, centred in the tile."}
+      }
+    },
+    "marks": {"type": "array", "minItems": 1, "maxItems": 200, "x-ids": "marks", "items": {"$ref": "#/$defs/mark"}}
+  },
+  "$defs": {
+    "hex": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+    "mark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "tiles"],
+      "oneOf": [{"required": ["from"]}, {"required": ["crop"]}],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$", "description": "Its tile's recipe and asset are mark-<id>, in the ids every set and catalog share."},
+        "title": {"type": "string", "minLength": 1, "maxLength": 80, "description": "Whose mark it is."},
+        "tiles": {"type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 80}, "description": "The ecosystem's tiles it stands for, as they are labelled."},
+        "from": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["url", "terms"],
+          "if": {"properties": {"url": {"pattern": "\\.zip$"}}}, "then": {"required": ["entry"]}, "else": {"not": {"required": ["entry"]}},
+          "properties": {
+            "url": {"type": "string", "pattern": "^https://[^\\s]+\\.(svg|png|zip)$", "description": "The vector, pinned to a release or commit (or a content-addressed file) so it never changes; a PNG where the owner publishes the mark only as one; the owner's icon download (a zip) with the entry that is the mark."},
+            "entry": {"type": "string", "pattern": "^[^\\s].*\\.(svg|png)$", "maxLength": 300, "description": "The file in the zip that is the mark."},
+            "terms": {"type": "string", "minLength": 1, "maxLength": 300, "description": "The license it is published under and whose trademark it is."},
+            "page": {"type": "string", "pattern": "^https://", "description": "Where it is published, or its owner's brand guidelines."}
+          }
+        },
+        "viewBox": {"type": "string", "pattern": "^-?[\\d.]+ -?[\\d.]+ [\\d.]+ [\\d.]+$", "description": "Where the vector is a lockup, the part of it that is the mark (the symbol without its wordmark), as the vector's own viewBox."},
+        "fill": {"$ref": "#/$defs/hex", "description": "The brand color a single-color mark is drawn in throughout (in place of every color it names and of currentColor): for a vector that names none, or one published in white for dark grounds."},
+        "crop": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["at", "size"],
+          "description": "No public vector: the mark cropped from the example, cut to its own shape, and scaled up to the mark's size in the tile, soft.",
+          "properties": {
+            "at": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}},
+            "size": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1}},
+            "cut": {
+              "description": "The icon's own shape, so what stands around it in the example is left out: the circle the crop is drawn round, or a polygon in the crop's pixels.",
+              "oneOf": [{"const": "circle"}, {"type": "array", "minItems": 3, "maxItems": 64, "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0}}}]
+            }
+          }
+        }
+      }
+    }
+  }
+}

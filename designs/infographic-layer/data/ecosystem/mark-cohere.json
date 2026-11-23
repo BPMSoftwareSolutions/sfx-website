@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-cohere",
+  "description": "Cohere: its mark, for Cohere, Cohere Embed, drawn from its vector (jsDelivr).",
+  "original": "05bd48546b7a1ace3cb0c430c0310d558eefda313f8992e339bfbb4db4165597.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

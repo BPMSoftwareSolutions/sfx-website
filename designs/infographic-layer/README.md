@@ -127,6 +127,26 @@ The authoring altitudes climb: the marker on altitude 01 is at the foot of the p
 
 **What it costs.** A recipe is 0.6 to 0.9 KB and a motif 0.4 to 4.6 KB. An emblem is a 256 px PNG, 30 KB on average, 6.0 MB for all 199. Making all 199 takes about 35 seconds. The gallery loads each emblem lazily, as it scrolls into view. The estate costs one read per `providers.mjs`, about 0.7 MB. `scripts/infographic/promote.mjs` copies only `data/artwork.json`, so no emblem reaches the app until an infographic there binds one. A change to a motif makes every emblem that uses it again.
 
+## Ecosystem marks: every product's own logo, as a tile
+
+Open `/designs/infographic-layer/ecosystem`: 75 tiles, one for each mark in *The Modern AI Ecosystem - Tech Stack* (the example at the design's root). They cover all 89 of its product tiles, since some marks stand for several (LangChain's for LangChain and LangChain Agents, PostgreSQL's for four). The owner, 2026-11-23: “Let's use photocraft to create individual high-fidelity images of each of these icons within the ecosystem.” The example is 547 by 685 pixels, so its icons are about 20 pixels across. The owner chose to rebuild them from official vectors.
+
+- **The data:** `data/marks/modern-ai-ecosystem.json` (`contracts/marks.draft.schema.json`). It gives each mark the tiles it stands for and where its vector comes from, pinned to a release or a commit, with the terms it is published under. Sources:
+  - [Simple Icons](https://simpleicons.org) 16.37.0 (CC0) and [LobeHub Icons](https://github.com/lobehub/lobe-icons) 1.102.0 (MIT), where they have the mark in its full colors.
+  - Otherwise the project's own repository, site or brand kit, including Microsoft's Power Platform icon download.
+  - A single-color mark is drawn in its brand color (`fill`).
+  - A lockup is cut to its symbol (`viewBox`: Redis's cube without the wordmark).
+  - A mark published only as a PNG (Agno, CAMEL, Semantic Kernel) is held in a vector document at its own size.
+- **The four with no official file** (Microsoft Agent Framework, GraphRAG, Embedchain, Protect AI) are cropped from the example. Each crop is measured to its icon pixel by pixel and cut to the icon's own shape, so they stand at the same size, soft.
+- **The tool:** `scripts/marks.mjs <id>` fetches each vector and sizes it so its longer side is 400 px. It keeps the vector in `data/originals` by its digest and writes its recipe as `mark-<id>` into the `ecosystem` set. `scripts/art.mjs` then places each on a transparent 512 px tile with `file.placeEmbedded`, sharp at any size. `scripts/marks.mjs <id> --export <dir>` copies the tiles out named for their marks.
+- **What it costs:** a vector is 0.3 to 30 KB, and a tile 5 to 60 KB, 1.9 MB for all 75. Making all 75 takes about 30 seconds.
+
+Each mark is its owner's trademark, shown to name the product. Five marks follow the owner's current brand rather than the example:
+- LangChain's 2025 mark replaces the parrot.
+- Zapier's app icon is the orange tile with its name.
+- Azure AI Foundry's icon stands for both Azure AI tiles.
+- Haystack, Mem0, Pipedream, AutoGen and FastMCP keep the rounded tiles their owners publish.
+
 ## A capability, as an infographic: data only
 
 The owner, 2026-11-22: “Let's generate an infographic for this capability: generate-executive-financial-report.” And: “We've already built the infrastructure for infographics to be generated via data only. If you find something missing that prevents the variability then that's different. The foundational invariants must remain generic.”
@@ -442,10 +462,10 @@ There are no estate reads or runs.
 - **An infographic's time can play every trace together** (`time.together`), as a sheet's traces play. Each flow starts as the opening ends, there is no trace to choose and no chapters, and the time lasts as long as the longest flow. The loader sets the engine's own `together` for it (`scripts/layer.mjs` `expand`). It also sizes the dot pool as a sheet's is: the sum of each flow's widest step, so all sixteen dots can move at once.
 - **The edition** places the flow edition with `time.together`. One fixed shot holds the whole poster for the length of the longest flow, over the cards' own shots, so even the page's Follow holds still.
 - **Credited to its author.** The owner, 2026-11-23: “update the GIF to include my picture as the author of this artwork.”
-  - The edition's canvas runs 144 units taller than the poster's, and Sidney Jones's credit stands at its bottom right below the takeaways.
+  - Sidney Jones's credit stands to the right of the When to Use? badge, centered on it, in the gap between the DPU card and the DPU tile, its right edge on the cards'. The owner, 2026-11-23, pointing there: “We need to move my credit image in the Gif here.” The canvas stays the poster's own.
   - The credit is an `author-credit`: the portrait in a ring on a lifted disc, “Created by” above the name, the words sized to the photo.
   - The portrait is the supplied picture at the design root (`Sidney Jones portrait.png`), cut to a circle inside its own ring by the recipe `author-sidney-jones`.
-- **The GIF:** `video.mjs processors-powering-modern-ai-flows-at-once <out.gif> --theme light --camera still --width 1200 --height 1341 --fps 15 --lead 0.8 --tail 0.8`. With `--camera still` Follow is never pressed, and an `.gif` out makes one palette from all its frames (each frame only what changed) and loops forever. It is 9.6 seconds and 1.5 MB.
+- **The GIF:** `video.mjs processors-powering-modern-ai-flows-at-once <out.gif> --theme light --camera still --width 1200 --height 1270 --fps 15 --lead 0.8 --tail 0.8`. With `--camera still` Follow is never pressed, and an `.gif` out makes one palette from all its frames (each frame only what changed) and loops forever. It is 9.6 seconds and 1.5 MB.
 
 **Recreating the next one.**
 1. Put the example at the design's root.

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-pipedream",
+  "description": "Pipedream: its mark, for Pipedream, drawn from its vector (mintcdn.com).",
+  "original": "ce82b51cb7e72c280eba50d174e726d6c0d6be5effb9ac10cef4ffd8971924a9.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

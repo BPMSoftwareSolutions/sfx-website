@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-elasticsearch",
+  "description": "Elasticsearch: its mark, for Elasticsearch, drawn from its vector (GitHub).",
+  "original": "aad6a6eac76c992e46f9792c3b2bf824c0d932302b287224cffd69be6d67a75e.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

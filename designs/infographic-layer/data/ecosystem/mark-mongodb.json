@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-mongodb",
+  "description": "MongoDB: its mark, for MongoDB Atlas Vector Search, drawn from its vector (jsDelivr).",
+  "original": "e1f12e2e85c0fe9f43a72b35ceeb58cf70a1e164cd10a78aaa7a0b1c54de0971.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

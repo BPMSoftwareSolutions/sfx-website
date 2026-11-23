@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-crewai",
+  "description": "CrewAI: its mark, for CrewAI, drawn from its vector (jsDelivr).",
+  "original": "2364757f0eb5f002ffeff2db4cd35d83a03ef5175c6182a2d56e67838522e864.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

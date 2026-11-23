@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-arize-phoenix",
+  "description": "Arize Phoenix: its mark, for Arize Phoenix, drawn from its vector (GitHub).",
+  "original": "654c4db0d194b2042f2ce680775ea589e988ab0e2845968dbf0cf06de7928c3a.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

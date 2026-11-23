@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-openai",
+  "description": "OpenAI: its mark, for OpenAI GPT, OpenAI Embeddings, OpenAI Agents SDK, drawn from its vector (jsDelivr).",
+  "original": "2d72f6c4e5a4b0e110058c798c85ba33cfefe9f35bdab4f6d7c1759b4594f13a.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

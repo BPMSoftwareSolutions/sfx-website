@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-fastmcp",
+  "description": "FastMCP: its mark, for FastMCP, drawn from its vector (GitHub).",
+  "original": "040d9615c629e77181ab4722b4a364293ce86d20101b319c2e9a7b8c1d840643.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

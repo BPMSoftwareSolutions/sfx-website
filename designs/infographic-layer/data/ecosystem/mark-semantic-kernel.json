@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-semantic-kernel",
+  "description": "Microsoft Semantic Kernel: its mark, for Semantic Kernel, drawn from its vector (GitHub).",
+  "original": "17212c339c6d5db67fbe4758771c1fac65b5cbb3cf9db94339c9f3af4ea99117.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

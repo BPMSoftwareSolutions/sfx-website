@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-pydanticai",
+  "description": "PydanticAI: its mark, for PydanticAI, drawn from its vector (jsDelivr).",
+  "original": "2705b9c26e8f3baf1ad257c8e820306695264815db7ed260c6263a352d270bbc.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

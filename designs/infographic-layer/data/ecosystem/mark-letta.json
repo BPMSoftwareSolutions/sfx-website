@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-letta",
+  "description": "Letta: its mark, for Letta, drawn from its vector (docs.letta.com).",
+  "original": "996532a4e8c12334366599541421ebdd394cc374aa96e5fb6ffe14ac99072d0b.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

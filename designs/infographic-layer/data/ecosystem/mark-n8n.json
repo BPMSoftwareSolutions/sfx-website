@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-n8n",
+  "description": "n8n: its mark, for n8n, drawn from its vector (jsDelivr).",
+  "original": "a1a579f375b6e997f96a3fe1f656e525798c3a67cc6095d1e057488dae6fef32.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

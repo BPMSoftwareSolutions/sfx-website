@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-mcp",
+  "description": "Model Context Protocol: its mark, for MCP SDK, MCP Registry, Filesystem MCP Server, drawn from its vector (jsDelivr).",
+  "original": "5f170a80d363cdeab4ff48293dd25346eb34df7ee2317c24e225e134d6aa8450.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}
