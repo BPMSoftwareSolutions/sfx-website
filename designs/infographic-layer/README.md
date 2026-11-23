@@ -437,6 +437,12 @@ There are no estate reads or runs.
   The edition is the branded poster with its six cards swapped for their flow versions (`scripts/layer.mjs` `placedIn`, `contracts/infographic.draft.schema.json`).
 - **Two branded photographs are made whole.** The supplied illustration's Pros panel covered a corner of the GPU's and the DPU's, so their crops leave that corner out. With no Pros panel, it would show. `nvidia-rtx-6000-ada-whole` and `nvidia-bluefield-3-whole` crop the whole rectangle and content-aware fill the corner (`select.rect`, `edit.contentAwareFill`, now in the recipe contract). The GPU's fill samples only the board below the card (`sampling: custom`), so it copies none of the card's lettering. The flow edition binds them in place of the cut ones.
 
+**Every flow at once, as a GIF** (`processors-powering-modern-ai-flows-at-once`). The owner, 2026-11-23: “we need to create a GIF out of this … We do not want the camera to move, and we want all flows to run concurrently.”
+
+- **An infographic's time can play every trace together** (`time.together`), as a sheet's traces play. Each flow starts as the opening ends, there is no trace to choose and no chapters, and the time lasts as long as the longest flow. The loader sets the engine's own `together` for it (`scripts/layer.mjs` `expand`). It also sizes the dot pool as a sheet's is: the sum of each flow's widest step, so all sixteen dots can move at once.
+- **The edition** places the flow edition with `time.together`. One fixed shot holds the whole poster for the length of the longest flow, over the cards' own shots, so even the page's Follow holds still.
+- **The GIF:** `video.mjs processors-powering-modern-ai-flows-at-once <out.gif> --theme light --camera still --width 1200 --height 1270 --fps 15 --lead 0.8 --tail 0.8`. With `--camera still` Follow is never pressed, and an `.gif` out makes one palette from all its frames (each frame only what changed) and loops forever. It is 9.6 seconds and 1.4 MB.
+
 **Recreating the next one.**
 1. Put the example at the design's root.
 2. Read it with `parity.mjs`: regions at 4× with a 5-pixel grid, and its colors with `--sample`.

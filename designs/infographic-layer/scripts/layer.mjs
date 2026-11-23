@@ -23,7 +23,20 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { lintDiagram, textWidth } from '../../../src/lib/learning-diagram.js';
-import { merge, fill, themeOf, lookOf, expand, kitOf, stepWords, timeOf } from '../../../src/lib/infographic/engine.js';
+import { merge, fill, themeOf, lookOf, expand as expandIn, kitOf, stepWords, timeOf } from '../../../src/lib/infographic/engine.js';
+
+/**
+ * The engine's infographic laid out, and played as a sheet is where its time asks for every trace at once (time.together): each flow from the end
+ * of the opening, no trace to choose and no chapters, the time as long as the longest flow (the engine's timeOf, together).
+ * @param {any} L @param {string} id @param {any} [options] @returns {any}
+ */
+const expand = (L, id, options) => {
+  const X = expandIn(L, id, options);
+  if (!L.infographics[id]?.time?.together) return X;
+  // Every flow moving at once needs a dot for each of their widest steps together, as a sheet's pool has (src/lib/infographic/sheet.js).
+  const pool = X.flows.reduce((/** @type {number} */ a, /** @type {any} */ f) => a + Math.max(1, ...f.steps.map((/** @type {string[]} */ s) => s.length)), 0);
+  return Object.assign(X, { together: true, pool: Math.max(X.pool, pool) });
+};
 import { references } from '../../scene-layer/scripts/layer.mjs';
 import { tokenAt, dimOf, drawSvg, wordsOn, drawn as partDrawn } from './draw.mjs';
 
