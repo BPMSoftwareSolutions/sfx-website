@@ -1,15 +1,28 @@
 {
   "$schema": "../../contracts/sheet.draft.schema.json",
   "id": "financial-report-today-and-at-once",
-  "title": "generate-executive-financial-report, today and with its sources at once",
-  "subtitle": ["Today", "The sources at once"],
-  "about": "Both orchestrations side by side, playing together: on the left as run 321bffd5 ran it, one operation after another; on the right with analyze's seven sources fetched at once and everything else in today's order. Each dot moves along its path, not by the time a step took: each card says how long its operation took, and each title the whole.",
+  "title": "generate-executive-financial-report, today and as designed",
+  "subtitle": [
+    "Today",
+    "As designed"
+  ],
+  "about": "Both orchestrations side by side, playing together: on the left as run 321bffd5 ran it, one operation after another; on the right as designed, the analysis and the company information at once. Each dot moves along its path, not by the time a step took: each card says how long its operation took, and each title the whole.",
   "look": "night",
-  "backdrop": { "asset": "deep-field", "opacity": 1, "fit": "cover" },
+  "backdrop": {
+    "asset": "deep-field",
+    "opacity": 1,
+    "fit": "cover"
+  },
   "frame": "whole",
   "columns": 2,
   "panels": [
-    { "infographic": "generate-executive-financial-report", "trace": "today" },
-    { "infographic": "generate-executive-financial-report-at-once", "trace": "at-once" }
+    {
+      "infographic": "generate-executive-financial-report",
+      "trace": "today"
+    },
+    {
+      "infographic": "generate-executive-financial-report-at-once",
+      "trace": "at-once"
+    }
   ]
 }
