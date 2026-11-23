@@ -1,0 +1,10 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "hardware-lpu",
+  "description": "A conceptual language inference accelerator. Long passive cooling fins cover the board behind its perforated mounting bracket.",
+  "original": "80267830859a57ba95e358862a85cb52a0e8f016d36e531f84dc26b9deff9800.jpg",
+  "document": { "width": 1536, "height": 1024, "background": "black" },
+  "ops": [
+    { "motif": "photographic-finish", "with": { "frame": [0, 0, 1536, 1024], "accent": "#5A437E" } }
+  ]
+}

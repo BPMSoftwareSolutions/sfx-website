@@ -1,0 +1,212 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "server-image-inference",
+  "title": "How a server classifies an image",
+  "about": "Follow one request through a DPU-equipped server with a host CPU and GPU, from network ingress to class scores.",
+  "source": {
+    "description": "An illustrative image-classification request using BlueField-style networking and the CUDA host/device programming model. References are in the design’s hardware field guide.",
+    "from": "designs/infographic-layer/README.md"
+  },
+  "look": "field-guide",
+  "canvas": {
+    "size": [
+      1820,
+      840
+    ]
+  },
+  "opening": false,
+  "things": [
+    {
+      "id": "title",
+      "role": "header",
+      "object": "title-block",
+      "box": [
+        0,
+        0,
+        1820,
+        126
+      ],
+      "faces": {
+        "title": "How a server classifies an image",
+        "subtitle": [
+          "SideFX Learning Studio",
+          "Hosted inference",
+          "Example request path"
+        ]
+      }
+    },
+    {
+      "id": "dpu",
+      "role": "node",
+      "object": "illustrated-profile",
+      "label": "DPU",
+      "box": [
+        40,
+        140,
+        540,
+        660
+      ],
+      "boxes": {
+        "image": [
+          41,
+          215,
+          538,
+          265
+        ]
+      },
+      "vars": {
+        "tint": "teal"
+      },
+      "artwork": {
+        "photograph": {
+          "asset": "hardware-dpu"
+        }
+      },
+      "faces": {
+        "name": "Data processing unit",
+        "role": "Receive the request",
+        "description": [
+          "At the server’s network port, the DPU",
+          "steers the image request to the host."
+        ],
+        "step-one": "Receive",
+        "step-two": "Match flow",
+        "step-three": "Forward",
+        "qualifier": "Handoff to the CPU",
+        "limit": [
+          "Host memory receives the image bytes.",
+          "The model has yet to run."
+        ]
+      }
+    },
+    {
+      "id": "cpu",
+      "role": "node",
+      "object": "illustrated-profile",
+      "label": "CPU",
+      "box": [
+        640,
+        140,
+        540,
+        660
+      ],
+      "boxes": {
+        "image": [
+          641,
+          215,
+          538,
+          265
+        ]
+      },
+      "vars": {
+        "tint": "blue"
+      },
+      "artwork": {
+        "photograph": {
+          "asset": "hardware-cpu"
+        }
+      },
+      "faces": {
+        "name": "Central processing unit",
+        "role": "Prepare the image",
+        "description": [
+          "The host application decodes the image,",
+          "resizes it and prepares a tensor."
+        ],
+        "step-one": "Decode",
+        "step-two": "Normalize",
+        "step-three": "Dispatch",
+        "qualifier": "Handoff to the GPU",
+        "limit": [
+          "The CPU submits a batch to the GPU.",
+          "Its shape must match the model input."
+        ]
+      }
+    },
+    {
+      "id": "gpu",
+      "role": "node",
+      "object": "illustrated-profile",
+      "label": "GPU",
+      "box": [
+        1240,
+        140,
+        540,
+        660
+      ],
+      "boxes": {
+        "image": [
+          1241,
+          215,
+          538,
+          265
+        ]
+      },
+      "vars": {
+        "tint": "green"
+      },
+      "artwork": {
+        "photograph": {
+          "asset": "hardware-gpu"
+        }
+      },
+      "faces": {
+        "name": "Graphics processing unit",
+        "role": "Score the classes",
+        "description": [
+          "The GPU evaluates the model over the input",
+          "tensor and produces one score per class."
+        ],
+        "step-one": "Read tensor",
+        "step-two": "Run kernels",
+        "step-three": "Write scores",
+        "qualifier": "Handoff to the application",
+        "limit": [
+          "The host reads the scores, selects a label",
+          "and returns it to the client."
+        ]
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "ingress",
+      "from": "dpu",
+      "to": "cpu",
+      "means": "event"
+    },
+    {
+      "id": "batch",
+      "from": "cpu",
+      "to": "gpu",
+      "means": "invocation"
+    }
+  ],
+  "flows": [
+    {
+      "id": "request",
+      "label": "Follow an image request",
+      "steps": [
+        [
+          "ingress"
+        ],
+        [
+          "batch"
+        ]
+      ]
+    }
+  ],
+  "direction": {
+    "rules": [
+      {
+        "on": "flow",
+        "zoom": 0.78,
+        "glide": 0.9,
+        "hold": 0.5
+      }
+    ]
+  },
+  "time": {
+    "captions": true
+  }
+}

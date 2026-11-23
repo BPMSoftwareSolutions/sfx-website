@@ -1,0 +1,27 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "feature-panel",
+  "kind": "mark",
+  "label": "Feature panel",
+  "meaning": "A tinted section with a heading. Its tone distinguishes a process, a benefit or a trade-off.",
+  "layer": "outlines",
+  "vars": {"tone": "sheet.tones"},
+  "defaults": {"tone": "green"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "paper", "rect": {"r": 19}, "fill": "$sheet.panel.fill"},
+    {"id": "wash", "rect": {"r": 19}, "fill": "@feature-wash", "stroke": "$sheet.tones.{tone}.edge", "width": 1.65},
+    {"id": "label", "text": {"face": "label", "at": [22, 40], "size": 27, "weight": 700, "color": "$sheet.tones.{tone}.text"}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 19}, "fill": "none", "stroke": "$sheet.tones.{tone}.edge", "width": 3}
+  ],
+  "rig": {
+    "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
+    "actions": {
+      "run": {
+        "label": "Highlight feature panel",
+        "seconds": 0.8,
+        "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]
+      }
+    }
+  }
+}

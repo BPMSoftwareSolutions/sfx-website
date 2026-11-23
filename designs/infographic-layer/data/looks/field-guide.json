@@ -1,0 +1,61 @@
+{
+  "$schema": "../../contracts/look.draft.schema.json",
+  "id": "field-guide",
+  "label": "Field guide",
+  "theme": "light",
+  "about": "A photographic field guide with a paper ground and color bands for each family.",
+  "over": "daylight",
+  "tokens": [
+    {
+      "set": {
+        "canvas": {
+          "background": [
+            "#f8fafb",
+            "#f1f5f9",
+            "#e8eef5"
+          ],
+          "grid": {
+            "opacity": 0
+          }
+        },
+        "header": {
+          "icon": {
+            "x": 42,
+            "y": 38,
+            "size": 57
+          },
+          "divider": {
+            "x": 122,
+            "y1": 38,
+            "y2": 98
+          },
+          "title": {
+            "x": 152,
+            "baseline": 66,
+            "size": 47,
+            "weight": 700
+          },
+          "subtitle": {
+            "x": 154,
+            "baseline": 101,
+            "size": 16,
+            "letterSpacing": 2.1
+          }
+        },
+        "specimen": {
+          "accent": {
+            "blue": "#225BB9",
+            "green": "#147148",
+            "berry": "#A52467",
+            "amber": "#A34A12",
+            "violet": "#654CA2",
+            "teal": "#14717A"
+          }
+        }
+      }
+    }
+  ],
+  "font": "font.family",
+  "metrics": "src/policy/learning-diagram-metrics.json",
+  "dim": 0.32
+}

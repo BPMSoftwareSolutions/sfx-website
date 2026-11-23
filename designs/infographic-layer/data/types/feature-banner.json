@@ -1,0 +1,52 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "feature-banner",
+  "kind": "mark",
+  "label": "Feature banner",
+  "meaning": "A short product name in a curved tab, a headline, a descriptor and a positioning badge.",
+  "layer": "header",
+  "faces": [
+    {"id": "label", "holds": "words", "required": true},
+    {"id": "headline", "holds": "words", "required": true},
+    {"id": "descriptor", "holds": "words", "required": true},
+    {"id": "claim", "holds": "words", "required": true}
+  ],
+  "parts": [
+    {"id": "ribbon", "rect": {"r": 27}, "fill": "@feature-ribbon", "stroke": "$feature.edge", "width": 2},
+    {
+      "id": "tab",
+      "path": {"d": "M0 25Q0 0 10 0H100V44Q100 99 81 100H0Z", "units": 100, "box": [0, 0, "w * 0.226", "h"]},
+      "fill": "@feature-tab",
+      "stroke": "$feature.edge",
+      "width": 1.2
+    },
+    {
+      "id": "rim",
+      "path": {"d": "M1 43Q1 1 3 1H97Q99 1 99.6 19", "units": 100, "box": [1, 1, "w - 2", "h - 2"]},
+      "fill": "none",
+      "stroke": "$feature.glint",
+      "width": 1.6,
+      "opacity": 0.78
+    },
+    {"id": "label", "text": {"face": "label", "at": ["w * 0.111", "h * 0.77"], "size": 80, "weight": 700, "color": "$feature.white", "anchor": "middle"}},
+    {"id": "headline", "text": {"face": "headline", "at": ["w * 0.252", "h * 0.46"], "size": 36, "weight": 700, "color": "$feature.white"}},
+    {"id": "descriptor", "text": {"face": "descriptor", "at": ["w * 0.252", "h * 0.77"], "size": 21, "weight": 500, "color": "$feature.white"}},
+    {"id": "pill", "in": "badge", "rect": {"r": "h / 2"}, "fill": "@feature-badge", "stroke": "$feature.glint", "width": 1.5},
+    {
+      "id": "claim",
+      "in": "badge",
+      "text": {"face": "claim", "at": ["w / 2", "h / 2 + 9"], "size": 27, "weight": 700, "color": "$feature.white", "anchor": "middle"}
+    },
+    {"id": "shine", "joint": "light", "layer": "overlay", "rect": {"r": 27}, "fill": "none", "stroke": "$feature.glint", "width": 3}
+  ],
+  "rig": {
+    "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
+    "actions": {
+      "run": {
+        "label": "Highlight feature banner",
+        "seconds": 0.8,
+        "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]
+      }
+    }
+  }
+}

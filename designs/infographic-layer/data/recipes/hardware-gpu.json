@@ -1,0 +1,10 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "hardware-gpu",
+  "description": "A dual-fan graphics card with exposed PCIe contacts, a metal mounting bracket and copper heat pipes under its shroud.",
+  "original": "00ff61f5c8c9e6b12cb7db4347f063a5d6edbcfd864327aad8b143fd63b18b84.jpg",
+  "document": { "width": 1536, "height": 1024, "background": "black" },
+  "ops": [
+    { "motif": "photographic-finish", "with": { "frame": [0, 0, 1536, 1024], "accent": "#226641" } }
+  ]
+}

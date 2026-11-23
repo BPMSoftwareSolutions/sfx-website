@@ -160,7 +160,7 @@ const fileFindings = [];
 for (const name of fs.readdirSync(DESIGN)) if (!kept.has(name)) fileFindings.push(`${name}: the design keeps no page or page data; every page is built when it is asked for`);
 for (const name of fs.readdirSync(path.join(DESIGN, 'scripts'))) if (!/\.(mjs|js)$/.test(name)) fileFindings.push(`scripts/${name}: not a tool or the runtime`);
 for (const name of fs.readdirSync(path.join(DESIGN, 'styles'))) if (!name.endsWith('.css')) fileFindings.push(`styles/${name}: not a stylesheet`);
-const dataKept = new Set(['infographics', 'sheets', 'types', 'looks', 'recipes', 'motifs', 'emblems', 'artwork', 'layer.json', 'effects.json', 'hooks.json', 'artwork.json', 'emblems.json']);
+const dataKept = new Set(['infographics', 'sheets', 'types', 'looks', 'recipes', 'motifs', 'emblems', 'artwork', 'originals', 'layer.json', 'effects.json', 'hooks.json', 'artwork.json', 'emblems.json']);
 for (const name of fs.readdirSync(path.join(DESIGN, 'data'))) if (!dataKept.has(name)) fileFindings.push(`data/${name}: no contract holds it`);
 for (const dir of ['infographics', 'sheets', 'types', 'looks', 'recipes', 'motifs', 'emblems']) for (const name of fs.readdirSync(path.join(DESIGN, 'data', dir))) if (!name.endsWith('.json')) fileFindings.push(`data/${dir}/${name}: not a JSON document under its contract`);
 report('files', fileFindings, 'nothing for an infographic but its data');
@@ -171,6 +171,11 @@ report('files', fileFindings, 'nothing for an infographic but its data');
 const sets = L.layer.photocraft.sets, catalogs = new Set(sets.map((/** @type {any} */ s) => s.catalog));
 const own = Object.entries(L.artwork).filter(([, a]) => catalogs.has(a.catalog));
 const artFindings = [];
+const originals = new Set(Object.values(L.recipes).map((r) => r.original).filter(Boolean));
+const originalsDir = path.join(DESIGN, 'data/originals');
+if (fs.existsSync(originalsDir)) {
+  for (const name of fs.readdirSync(originalsDir)) if (!originals.has(name)) artFindings.push(`data/originals/${name}: no recipe names it`);
+}
 for (const [id, a] of own) {
   const file = path.join(a.dir, `${a.sha256}.png`);
   const bytes = fs.existsSync(file) ? fs.readFileSync(file) : null;

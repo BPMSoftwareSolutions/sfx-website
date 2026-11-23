@@ -18,6 +18,7 @@
  * resolved by the scene layer's one resolver (references(), x-ids, x-ref, x-ref-keys), so a new member that names something is checked by declaring it.
  */
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
@@ -162,7 +163,14 @@ export function recipeOps(L, r) {
   }
   const { validators } = contracts();
   if (!found.length && !validators.recipe({ ...r, ops })) found.push(...said(`${r.id}, its commands put in place,`, validators.recipe.errors));
-  return { ops, found };
+  let original;
+  if (!found.length && r.original) {
+    original = path.join(DESIGN, 'data/originals', r.original);
+    if (!fs.existsSync(original) || createHash('sha256').update(fs.readFileSync(original)).digest('hex') !== path.parse(original).name) {
+      found.push(`${r.id}: missing or mismatched original ${r.original}`);
+    }
+  }
+  return { ops, found, original };
 }
 
 /** @typedef {import('../../../src/lib/infographic/engine.js').Expanded} Expanded */
@@ -282,6 +290,12 @@ export function standingProblems(L, file, X) {
     const type = L.types[t.object];
     if (type.kind !== 'mark') out.push(`${file} thing ${t.id}: ${t.object} is a ${type.kind}, not a mark`);
     if (!t.box) out.push(`${file} thing ${t.id}: it stands nowhere (no box)`);
+    for (const face of type.faces ?? []) {
+      if (!face.required) continue;
+      const content = face.holds === 'glyph' ? t.glyph : face.holds === 'artwork' ? t.artwork?.[face.id]?.asset
+        : t.faces?.[face.id] ?? wordsOn(t, face.id);
+      if (!content) out.push(`${file} thing ${t.id}: ${type.id} requires ${face.holds} on its ${face.id} face`);
+    }
     const drawn = type.parts.filter((/** @type {any} */ p) => partDrawn(p, t, X.look));
     for (const p of drawn) if (p.in && !t.boxes?.[p.in]) out.push(`${file} thing ${t.id}: its type draws in its ${p.in} box, which it has not`);
     for (const p of drawn) for (const ref of [p.line?.from, p.line?.to, p.circle?.at, p.ellipse?.at, p.text?.at, p.glyph?.at].filter((v) => typeof v === 'string')) {

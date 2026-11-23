@@ -88,6 +88,10 @@
               "artwork"
             ]
           },
+          "required": {
+            "type": "boolean",
+            "description": "When true, every thing of this type supplies this face's content, directly or from its structure."
+          },
           "about": {
             "type": "string",
             "maxLength": 200

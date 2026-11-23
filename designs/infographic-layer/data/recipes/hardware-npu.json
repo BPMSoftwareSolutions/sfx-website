@@ -1,0 +1,10 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "hardware-npu",
+  "description": "An opened phone showing a mobile system-on-chip beside the cameras. The NPU is integrated inside the package.",
+  "original": "ac5ff5b14e4b75c4158460839cee092ab5784941a125a1bcdbaa802fcf7efef9.jpg",
+  "document": { "width": 1536, "height": 1024, "background": "black" },
+  "ops": [
+    { "motif": "photographic-finish", "with": { "frame": [0, 0, 1536, 1024], "accent": "#915D2B" } }
+  ]
+}

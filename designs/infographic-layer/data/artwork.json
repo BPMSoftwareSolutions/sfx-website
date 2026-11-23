@@ -50,6 +50,66 @@
         256,
         256
       ]
+    },
+    "hardware-gpu": {
+      "sha256": "a9fccf988eb60f38bbcce08b53cac15ccd391309a5ab5c73d819777ca9d5a48f",
+      "description": "A dual-fan graphics card with exposed PCIe contacts, a metal mounting bracket and copper heat pipes under its shroud.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "hardware-gpu",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    "hardware-cpu": {
+      "sha256": "7df95a65672cad50f4289d5f2a59648ee106ee2ec124757039c9c94cb5f2b57f",
+      "description": "A socketed CPU under a metal retention frame. Its brushed heat spreader covers the processor die.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "hardware-cpu",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    "hardware-tpu": {
+      "sha256": "3fcca8138215ee01823d4ec22d3af46464c87e8a7b97e2c1008c966623ff0b4a",
+      "description": "Four passive heatsinks on a conceptual tensor accelerator board. Each fin stack draws heat away from a package beneath it.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "hardware-tpu",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    "hardware-npu": {
+      "sha256": "4bb8b948ec2121557776c6b3ac8dd7a87f8ce75498d92fa16a5f4aa6547a4632",
+      "description": "An opened phone showing a mobile system-on-chip beside the cameras. The NPU is integrated inside the package.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "hardware-npu",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    "hardware-lpu": {
+      "sha256": "88f3ba5380fc97415fd9fa4bb69e55a8575f3f931442de30f5a76c81c69fa393",
+      "description": "A conceptual language inference accelerator. Long passive cooling fins cover the board behind its perforated mounting bracket.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "hardware-lpu",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    "hardware-dpu": {
+      "sha256": "e2a60ed1fdb81040b38a2af8fd7a45e62e427facd15dbd36df1211a0ba430021",
+      "description": "A data processing unit on a network adapter. The two port cages face outward while the PCIe edge connects to the host.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "hardware-dpu",
+      "size": [
+        1536,
+        1024
+      ]
     }
   }
 }

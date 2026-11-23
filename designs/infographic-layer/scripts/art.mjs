@@ -50,12 +50,13 @@ try {
     const draft = item.endsWith('.json'), r = draft ? JSON.parse(fs.readFileSync(item, 'utf8')) : L.recipes[item], id = draft ? String(r?.id) : item;
     if (!r) { console.error(`${id}: no such recipe`); differ += 1; continue; }
     if (draft && !preview) { console.error(`${item}: a draft recipe is only made into --preview <dir>`); differ += 1; continue; }
-    const { ops, found } = recipeOps(L, r);
+    const { ops, found, original } = recipeOps(L, r);
     if (found.length) { console.error(`${id}: ${found.join('; ')}`); differ += 1; continue; }
     const set = draft ? null : L.recipeSet[id], catalog = set ? catalogs.get(set.catalog) : { assets: {} };
     // One run of the CLI: the new document, each command with its parameters, the PNG with no metadata. Arguments go as an array, never a shell
     // string (a shell would strip the JSON's quotes or rewrite its paths).
     const file = path.join(scratch, `${id}.png`), argv = ['run', '--no-gpu', '--new', JSON.stringify(r.document)];
+    if (original) argv.push('--cmd', 'file.placeEmbedded', '--params', JSON.stringify({ path: original, fit: true, smartObject: false }));
     for (const [command, params] of ops) argv.push('--cmd', command, '--params', JSON.stringify(params));
     argv.push('--out', file, '--metadata', 'none');
     for (let attempt = 1; ; attempt++) {

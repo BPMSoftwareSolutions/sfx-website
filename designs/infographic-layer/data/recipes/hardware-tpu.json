@@ -1,0 +1,10 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "hardware-tpu",
+  "description": "Four passive heatsinks on a conceptual tensor accelerator board. Each fin stack draws heat away from a package beneath it.",
+  "original": "ee7dd005e6503b0d66fc979770847193c16cc7f547149eabcae2ce3421c8fc03.jpg",
+  "document": { "width": 1536, "height": 1024, "background": "black" },
+  "ops": [
+    { "motif": "photographic-finish", "with": { "frame": [0, 0, 1536, 1024], "accent": "#743956" } }
+  ]
+}

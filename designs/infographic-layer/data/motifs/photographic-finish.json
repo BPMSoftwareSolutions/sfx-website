@@ -1,0 +1,11 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "photographic-finish",
+  "label": "Photographic finish",
+  "description": "A restrained split-tone wash that picks up the material's edge light and holds shadow detail across a photograph.",
+  "params": { "frame": {}, "accent": {} },
+  "ops": [
+    ["shape.create", { "kind": "rect", "name": "Split tone", "rect": "@frame", "fill": { "gradient": { "style": "linear", "angle": 24, "stops": [[0, "#102337"], [0.52, "#889198"], [1, "@accent"]] } } }],
+    ["layer.setProps", { "blend": "softLight", "opacity": 0.16 }]
+  ]
+}

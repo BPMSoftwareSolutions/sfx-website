@@ -1,0 +1,328 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "illustrated-profile",
+  "kind": "mark",
+  "label": "Illustrated profile",
+  "meaning": "A photograph with its subject, role, three ordered steps and a qualification.",
+  "layer": "things",
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words"
+    },
+    {
+      "id": "name",
+      "holds": "words"
+    },
+    {
+      "id": "role",
+      "holds": "words"
+    },
+    {
+      "id": "description",
+      "holds": "words"
+    },
+    {
+      "id": "step-one",
+      "holds": "words"
+    },
+    {
+      "id": "step-two",
+      "holds": "words"
+    },
+    {
+      "id": "step-three",
+      "holds": "words"
+    },
+    {
+      "id": "qualifier",
+      "holds": "words"
+    },
+    {
+      "id": "limit",
+      "holds": "words"
+    },
+    {
+      "id": "photograph",
+      "holds": "artwork"
+    }
+  ],
+  "vars": {
+    "tint": "specimen.accent"
+  },
+  "defaults": {
+    "tint": "blue"
+  },
+  "parts": [
+    {
+      "id": "paper",
+      "rect": {
+        "r": 4
+      },
+      "fill": "$sheet.panel.fill",
+      "stroke": "$sheet.panel.stroke",
+      "width": 1.3
+    },
+    {
+      "id": "band",
+      "rect": {
+        "grow": [
+          0,
+          0,
+          0,
+          "7 - h"
+        ]
+      },
+      "fill": "$specimen.accent.{tint}"
+    },
+    {
+      "id": "label",
+      "text": {
+        "face": "label",
+        "at": [
+          20,
+          56
+        ],
+        "size": 44,
+        "weight": 700,
+        "color": "$header.title.color"
+      }
+    },
+    {
+      "id": "name",
+      "text": {
+        "face": "name",
+        "at": [
+          126,
+          52
+        ],
+        "size": 21,
+        "weight": 500,
+        "color": "$header.subtitle.color"
+      }
+    },
+    {
+      "id": "photo",
+      "in": "image",
+      "image": {
+        "face": "photograph",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "role",
+      "text": {
+        "face": "role",
+        "at": [
+          20,
+          383
+        ],
+        "size": 30,
+        "weight": 700,
+        "color": "$header.title.color"
+      }
+    },
+    {
+      "id": "description",
+      "text": {
+        "face": "description",
+        "at": [
+          20,
+          426
+        ],
+        "size": 21,
+        "weight": 400,
+        "color": "$header.subtitle.color",
+        "lineHeight": 27
+      }
+    },
+    {
+      "id": "rail",
+      "line": {
+        "from": [
+          43,
+          491
+        ],
+        "to": [
+          "w - 43",
+          491
+        ]
+      },
+      "stroke": "$sheet.panel.stroke",
+      "width": 2.2
+    },
+    {
+      "id": "point-start",
+      "circle": {
+        "at": [
+          44,
+          491
+        ],
+        "r": 5.7
+      },
+      "fill": "$specimen.accent.{tint}"
+    },
+    {
+      "id": "point-middle",
+      "circle": {
+        "at": [
+          "w / 2",
+          491
+        ],
+        "r": 5.7
+      },
+      "fill": "$specimen.accent.{tint}"
+    },
+    {
+      "id": "point-end",
+      "circle": {
+        "at": [
+          "w - 44",
+          491
+        ],
+        "r": 5.7
+      },
+      "fill": "$specimen.accent.{tint}"
+    },
+    {
+      "id": "step-one",
+      "text": {
+        "face": "step-one",
+        "at": [
+          20,
+          524
+        ],
+        "size": 18,
+        "weight": 600,
+        "color": "$header.title.color"
+      }
+    },
+    {
+      "id": "step-two",
+      "text": {
+        "face": "step-two",
+        "at": [
+          "w / 2",
+          524
+        ],
+        "size": 18,
+        "weight": 600,
+        "color": "$header.title.color",
+        "anchor": "middle"
+      }
+    },
+    {
+      "id": "step-three",
+      "text": {
+        "face": "step-three",
+        "at": [
+          "w - 20",
+          524
+        ],
+        "size": 18,
+        "weight": 600,
+        "color": "$header.title.color",
+        "anchor": "end"
+      }
+    },
+    {
+      "id": "divider",
+      "line": {
+        "from": [
+          20,
+          548
+        ],
+        "to": [
+          "w - 20",
+          548
+        ]
+      },
+      "stroke": "$sheet.panel.stroke",
+      "width": 1.2
+    },
+    {
+      "id": "qualifier",
+      "text": {
+        "face": "qualifier",
+        "at": [
+          20,
+          582
+        ],
+        "size": 16,
+        "weight": 700,
+        "color": "$header.subtitle.color",
+        "upper": true,
+        "tracking": 1.5
+      }
+    },
+    {
+      "id": "limit",
+      "text": {
+        "face": "limit",
+        "at": [
+          20,
+          619
+        ],
+        "size": 21,
+        "weight": 400,
+        "color": "$header.title.color",
+        "lineHeight": 26
+      }
+    },
+    {
+      "id": "light",
+      "line": {
+        "from": [
+          0,
+          6
+        ],
+        "to": [
+          "w",
+          6
+        ]
+      },
+      "stroke": "$motion.pulse.color",
+      "width": 5,
+      "joint": "light",
+      "layer": "overlay"
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "Edge highlight",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Highlight the subject",
+        "seconds": 0.9,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.2,
+            "joints": {
+              "light": 1
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

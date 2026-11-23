@@ -1,0 +1,10 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "hardware-dpu",
+  "description": "A data processing unit on a network adapter. The two port cages face outward while the PCIe edge connects to the host.",
+  "original": "a7d4ca43f1e2c90b2501d56375e3ccc3412e87708e7e6e570fd08307dc84cb63.jpg",
+  "document": { "width": 1536, "height": 1024, "background": "black" },
+  "ops": [
+    { "motif": "photographic-finish", "with": { "frame": [0, 0, 1536, 1024], "accent": "#1B6770" } }
+  ]
+}

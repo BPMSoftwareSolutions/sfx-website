@@ -1,0 +1,10 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "hardware-cpu",
+  "description": "A socketed CPU under a metal retention frame. Its brushed heat spreader covers the processor die.",
+  "original": "5f22d7d2028b4a09041cf20f3edcbad477704808a4e70ab933ebe7d0ff7ccb6a.jpg",
+  "document": { "width": 1536, "height": 1024, "background": "black" },
+  "ops": [
+    { "motif": "photographic-finish", "with": { "frame": [0, 0, 1536, 1024], "accent": "#315888" } }
+  ]
+}

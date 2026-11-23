@@ -1,0 +1,29 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "process-step",
+  "kind": "mark",
+  "label": "Illustrated step",
+  "meaning": "An icon above a short caption. Other steps connect to it by the links of a trace.",
+  "layer": "things",
+  "vars": {"tone": "sheet.tones"},
+  "defaults": {"tone": "green"},
+  "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "glyph", "holds": "glyph", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "light", "circle": {"at": ["w / 2", "h / 2"], "r": 37}, "fill": "$feature.halo"},
+    {"id": "symbol", "glyph": {"face": "glyph", "at": ["w / 2 - 25", "h / 2 - 25"], "size": 50, "color": "$sheet.tones.{tone}.text", "stroke": 1.8}},
+    {
+      "id": "label",
+      "text": {"face": "label", "at": ["w / 2", "h + 29"], "size": 21, "weight": 600, "color": "$header.title.color", "anchor": "middle", "lineHeight": 23}
+    }
+  ],
+  "rig": {
+    "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
+    "actions": {
+      "run": {
+        "label": "Highlight illustrated step",
+        "seconds": 0.8,
+        "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]
+      }
+    }
+  }
+}

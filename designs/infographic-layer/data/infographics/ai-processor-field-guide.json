@@ -1,0 +1,303 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "ai-processor-field-guide",
+  "title": "Six processors behind modern AI",
+  "about": "Compare the work, execution pattern and workload fit of six processor architectures.",
+  "source": {
+    "description": "Architecture references and illustration provenance are recorded in the hardware field guide section of the infographic layer design.",
+    "from": "designs/infographic-layer/README.md"
+  },
+  "look": "field-guide",
+  "canvas": {
+    "size": [
+      1736,
+      1506
+    ]
+  },
+  "opening": false,
+  "things": [
+    {
+      "id": "title",
+      "role": "header",
+      "object": "title-block",
+      "box": [
+        0,
+        0,
+        1736,
+        126
+      ],
+      "faces": {
+        "title": "Six processors behind modern AI",
+        "subtitle": [
+          "SideFX Learning Studio",
+          "Hardware field guide",
+          "Conceptual illustrations"
+        ]
+      }
+    },
+    {
+      "id": "cpu",
+      "role": "node",
+      "object": "illustrated-profile",
+      "label": "CPU",
+      "box": [
+        40,
+        140,
+        540,
+        660
+      ],
+      "boxes": {
+        "image": [
+          41,
+          215,
+          538,
+          265
+        ]
+      },
+      "vars": {
+        "tint": "blue"
+      },
+      "artwork": {
+        "photograph": {
+          "asset": "hardware-cpu"
+        }
+      },
+      "faces": {
+        "name": "Central processing unit",
+        "role": "Control and orchestration",
+        "description": [
+          "A CPU handles branches and system calls as",
+          "it prepares data and dispatches other work."
+        ],
+        "step-one": "Fetch",
+        "step-two": "Decode",
+        "step-three": "Execute",
+        "qualifier": "Workload fit",
+        "limit": [
+          "Branch-heavy code fits well. Large batches of",
+          "independent arithmetic favor more parallelism."
+        ]
+      }
+    },
+    {
+      "id": "gpu",
+      "role": "node",
+      "object": "illustrated-profile",
+      "label": "GPU",
+      "box": [
+        598,
+        140,
+        540,
+        660
+      ],
+      "boxes": {
+        "image": [
+          599,
+          215,
+          538,
+          265
+        ]
+      },
+      "vars": {
+        "tint": "green"
+      },
+      "artwork": {
+        "photograph": {
+          "asset": "hardware-gpu"
+        }
+      },
+      "faces": {
+        "name": "Graphics processing unit",
+        "role": "Parallel computation",
+        "description": [
+          "A GPU runs many threads across data, from",
+          "image pixels to the tiles of a matrix product."
+        ],
+        "step-one": "Launch kernel",
+        "step-two": "Run threads",
+        "step-three": "Store results",
+        "qualifier": "Workload fit",
+        "limit": [
+          "Training and inference can fill the device.",
+          "Small batches can leave compute units idle."
+        ]
+      }
+    },
+    {
+      "id": "tpu",
+      "role": "node",
+      "object": "illustrated-profile",
+      "label": "TPU",
+      "box": [
+        1156,
+        140,
+        540,
+        660
+      ],
+      "boxes": {
+        "image": [
+          1157,
+          215,
+          538,
+          265
+        ]
+      },
+      "vars": {
+        "tint": "berry"
+      },
+      "artwork": {
+        "photograph": {
+          "asset": "hardware-tpu"
+        }
+      },
+      "faces": {
+        "name": "Tensor processing unit",
+        "role": "Matrix multiplication",
+        "description": [
+          "Google’s TPU passes operands through an",
+          "array of multiply–accumulate units."
+        ],
+        "step-one": "Load tiles",
+        "step-two": "Multiply",
+        "step-three": "Accumulate",
+        "qualifier": "Workload fit",
+        "limit": [
+          "Dense tensor operations use the array well.",
+          "Tensor shapes affect its utilization."
+        ]
+      }
+    },
+    {
+      "id": "npu",
+      "role": "node",
+      "object": "illustrated-profile",
+      "label": "NPU",
+      "box": [
+        40,
+        820,
+        540,
+        660
+      ],
+      "boxes": {
+        "image": [
+          41,
+          895,
+          538,
+          265
+        ]
+      },
+      "vars": {
+        "tint": "amber"
+      },
+      "artwork": {
+        "photograph": {
+          "asset": "hardware-npu"
+        }
+      },
+      "faces": {
+        "name": "Neural processing unit",
+        "role": "On-device inference",
+        "description": [
+          "In this phone, the NPU is part of the main",
+          "chip. It can run a vision model locally."
+        ],
+        "step-one": "Prepare input",
+        "step-two": "Run model",
+        "step-three": "Read scores",
+        "qualifier": "Workload fit",
+        "limit": [
+          "Local execution saves a network round trip.",
+          "The runtime must support the model’s operators."
+        ]
+      }
+    },
+    {
+      "id": "lpu",
+      "role": "node",
+      "object": "illustrated-profile",
+      "label": "LPU",
+      "box": [
+        598,
+        820,
+        540,
+        660
+      ],
+      "boxes": {
+        "image": [
+          599,
+          895,
+          538,
+          265
+        ]
+      },
+      "vars": {
+        "tint": "violet"
+      },
+      "artwork": {
+        "photograph": {
+          "asset": "hardware-lpu"
+        }
+      },
+      "faces": {
+        "name": "Language processing unit",
+        "role": "Token generation",
+        "description": [
+          "Groq’s compiler schedules operations and",
+          "data movement ahead of inference."
+        ],
+        "step-one": "Load state",
+        "step-two": "Run schedule",
+        "step-three": "Emit logits",
+        "qualifier": "Workload fit",
+        "limit": [
+          "On-chip SRAM holds local weights and state.",
+          "Larger models can span several chips."
+        ]
+      }
+    },
+    {
+      "id": "dpu",
+      "role": "node",
+      "object": "illustrated-profile",
+      "label": "DPU",
+      "box": [
+        1156,
+        820,
+        540,
+        660
+      ],
+      "boxes": {
+        "image": [
+          1157,
+          895,
+          538,
+          265
+        ]
+      },
+      "vars": {
+        "tint": "teal"
+      },
+      "artwork": {
+        "photograph": {
+          "asset": "hardware-dpu"
+        }
+      },
+      "faces": {
+        "name": "Data processing unit",
+        "role": "Infrastructure offload",
+        "description": [
+          "A DPU can steer traffic, enforce security",
+          "rules and move storage data for a host."
+        ],
+        "step-one": "Receive",
+        "step-two": "Apply policy",
+        "step-three": "Forward",
+        "qualifier": "Workload fit",
+        "limit": [
+          "Offload frees host CPU cycles when traffic",
+          "matches rules supported by the adapter."
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "cpu-product-brief",
+  "title": "Central Processing Unit (CPU)",
+  "about": "How a CPU serves an application request, with the strengths and trade-offs of general-purpose execution.",
+  "source": {
+    "description": "Visual direction from the supplied processor comparison. Conceptual PhotoCraft portrait and architecture sources are documented in the hardware field guide.",
+    "from": "designs/infographic-layer/README.md"
+  },
+  "look": "feature-blue",
+  "canvas": {"size": [1280, 532]},
+  "opening": false,
+  "things": [
+    {
+      "id": "banner",
+      "role": "header",
+      "object": "feature-banner",
+      "box": [18, 12, 1244, 103],
+      "label": "CPU",
+      "boxes": {"badge": [918, 33, 317, 59]},
+      "faces": {"headline": "Central Processing Unit", "descriptor": "General-purpose compute · Control · Orchestration", "claim": "The Backbone"}
+    },
+    {
+      "id": "portrait",
+      "role": "node",
+      "object": "image-plate",
+      "box": [20, 119, 484, 394],
+      "label": "Processor in its motherboard socket",
+      "artwork": {"picture": {"asset": "hardware-cpu"}}
+    },
+    {"id": "how", "role": "group", "object": "feature-panel", "box": [516, 124, 744, 181], "label": "How it Works", "vars": {"tone": "blue"}},
+    {
+      "id": "request",
+      "role": "node",
+      "object": "process-step",
+      "box": [562, 185, 64, 52],
+      "label": "Receive a request",
+      "lines": ["Receive", "request"],
+      "glyph": "user",
+      "vars": {"tone": "blue"}
+    },
+    {
+      "id": "schedule",
+      "role": "node",
+      "object": "process-step",
+      "box": [705, 185, 64, 52],
+      "label": "Schedule work",
+      "lines": ["Schedule", "work"],
+      "glyph": "schedule",
+      "vars": {"tone": "blue"}
+    },
+    {
+      "id": "execute",
+      "role": "node",
+      "object": "process-step",
+      "box": [848, 185, 64, 52],
+      "label": "Run instructions",
+      "lines": ["Run", "instructions"],
+      "glyph": "chip",
+      "vars": {"tone": "blue"}
+    },
+    {
+      "id": "manage",
+      "role": "node",
+      "object": "process-step",
+      "box": [991, 185, 64, 52],
+      "label": "Manage I/O",
+      "lines": ["Manage", "I/O"],
+      "glyph": "gear",
+      "vars": {"tone": "blue"}
+    },
+    {
+      "id": "return",
+      "role": "node",
+      "object": "process-step",
+      "box": [1134, 185, 64, 52],
+      "label": "Return result",
+      "lines": ["Return", "result"],
+      "glyph": "check-circle",
+      "vars": {"tone": "blue"}
+    },
+    {"id": "benefits", "role": "group", "object": "feature-panel", "box": [516, 316, 366, 197], "label": "Pros", "vars": {"tone": "green"}},
+    {"id": "trade-offs", "role": "group", "object": "feature-panel", "box": [894, 316, 366, 197], "label": "Cons", "vars": {"tone": "rose"}},
+    {
+      "id": "benefit-1",
+      "role": "note",
+      "object": "comparison-point",
+      "box": [540, 374, 328, 34],
+      "label": "Handles branches well",
+      "glyph": "tick",
+      "vars": {"tone": "green"}
+    },
+    {
+      "id": "benefit-2",
+      "role": "note",
+      "object": "comparison-point",
+      "box": [540, 416, 328, 34],
+      "label": "Runs OS and application code",
+      "glyph": "tick",
+      "vars": {"tone": "green"}
+    },
+    {
+      "id": "benefit-3",
+      "role": "note",
+      "object": "comparison-point",
+      "box": [540, 458, 328, 34],
+      "label": "Fits mixed workloads",
+      "glyph": "tick",
+      "vars": {"tone": "green"}
+    },
+    {
+      "id": "trade-off-1",
+      "role": "note",
+      "object": "comparison-point",
+      "box": [918, 374, 328, 34],
+      "label": "Fewer parallel compute lanes",
+      "glyph": "cross-mark",
+      "vars": {"tone": "rose"}
+    },
+    {
+      "id": "trade-off-2",
+      "role": "note",
+      "object": "comparison-point",
+      "box": [918, 416, 328, 34],
+      "label": "Large tensor jobs can run slowly",
+      "glyph": "cross-mark",
+      "vars": {"tone": "rose"}
+    },
+    {
+      "id": "trade-off-3",
+      "role": "note",
+      "object": "comparison-point",
+      "box": [918, 458, 328, 34],
+      "label": "Cache misses can stall a core",
+      "glyph": "cross-mark",
+      "vars": {"tone": "rose"}
+    }
+  ],
+  "links": [
+    {"id": "request--schedule", "from": "request", "to": "schedule", "means": "sequence"},
+    {"id": "schedule--execute", "from": "schedule", "to": "execute", "means": "sequence"},
+    {"id": "execute--manage", "from": "execute", "to": "manage", "means": "sequence"},
+    {"id": "manage--return", "from": "manage", "to": "return", "means": "sequence"}
+  ],
+  "flows": [
+    {
+      "id": "process",
+      "label": "One application request",
+      "steps": [["request--schedule"], ["schedule--execute"], ["execute--manage"], ["manage--return"]]
+    }
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}
