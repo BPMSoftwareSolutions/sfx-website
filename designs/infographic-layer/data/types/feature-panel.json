@@ -2,26 +2,17 @@
   "$schema": "../../contracts/type.draft.schema.json",
   "id": "feature-panel",
   "kind": "mark",
-  "label": "Feature panel",
-  "meaning": "A tinted section with a heading. Its tone distinguishes a process, a benefit or a trade-off.",
+  "label": "Verdict panel",
+  "meaning": "A tinted panel headed in its tone's ink: a product's benefits (pros) or its trade-offs (cons).",
   "layer": "outlines",
-  "vars": {"tone": "sheet.tones"},
-  "defaults": {"tone": "green"},
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "pros"},
   "faces": [{"id": "label", "holds": "words", "required": true}],
   "parts": [
-    {"id": "paper", "rect": {"r": 19}, "fill": "$sheet.panel.fill"},
-    {"id": "wash", "rect": {"r": 19}, "fill": "@feature-wash", "stroke": "$sheet.tones.{tone}.edge", "width": 1.65},
-    {"id": "label", "text": {"face": "label", "at": [22, 40], "size": 27, "weight": 700, "color": "$sheet.tones.{tone}.text"}},
-    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 19}, "fill": "none", "stroke": "$sheet.tones.{tone}.edge", "width": 3}
+    {"id": "paper", "rect": {"r": 18}, "fill": "$feature.white"},
+    {"id": "band", "rect": {"r": 18}, "fill": "$feature.tones.{tone}.band", "stroke": "$feature.tones.{tone}.edge", "width": 2.4},
+    {"id": "label", "text": {"face": "label", "at": [22.5, 34.5], "size": 31, "weight": 700, "color": "$feature.tones.{tone}.ink"}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 18}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 3}
   ],
-  "rig": {
-    "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
-    "actions": {
-      "run": {
-        "label": "Highlight feature panel",
-        "seconds": 0.8,
-        "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]
-      }
-    }
-  }
+  "rig": {"joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}], "actions": {"run": {"label": "Highlight verdict panel", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}}
 }

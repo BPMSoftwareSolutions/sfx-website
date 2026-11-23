@@ -153,6 +153,33 @@
       },
       "description": "Artwork behind the whole infographic."
     },
+    "placed": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["infographic", "at"],
+        "properties": {
+          "infographic": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "description": "Another infographic of the layer (data/infographics/<id>.json), with no structure and placing none of this one."
+          },
+          "at": {
+            "$ref": "#/$defs/point",
+            "description": "How far its things move, right and down, in this one's units: its own canvas's corner stands here."
+          },
+          "as": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}$",
+            "description": "The prefix its ids take here (default: its id), so the same one can stand twice."
+          }
+        }
+      },
+      "description": "Other infographics drawn in this one, by reference: each one's things, links and flows are read where they live and put in when this one is read, their ids prefixed and every box, point and route moved by at, before this one's own things. Nothing of them is copied, so a card made once stands on every page that places it; this one's look draws them."
+    },
     "things": {
       "type": "array",
       "maxItems": 400,

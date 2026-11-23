@@ -1,0 +1,58 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "id": "poster-tpu",
+ "description": "The four-heatsink tensor board, lit magenta along its edge with warm copper below, for the processor poster's TPU card.",
+ "original": "ee7dd005e6503b0d66fc979770847193c16cc7f547149eabcae2ce3421c8fc03.jpg",
+ "document": {
+  "width": 768,
+  "height": 512,
+  "background": "black"
+ },
+ "ops": [
+  {
+   "motif": "product-light",
+   "with": {
+    "color": "#C8326A",
+    "keyAt": [
+     440,
+     -80,
+     520,
+     640
+    ],
+    "keyPower": 0.95,
+    "rimColor": "#e0893a",
+    "rimAt": [
+     -140,
+     250,
+     600,
+     400
+    ],
+    "rimPower": 0.7,
+    "line": {
+     "subpaths": [
+      {
+       "closed": false,
+       "knots": [
+        [
+         748,
+         70
+        ],
+        [
+         742,
+         250
+        ],
+        [
+         640,
+         468
+        ]
+       ]
+      }
+     ]
+    },
+    "lineColor": "#ff8cc0",
+    "lineWidth": 3,
+    "grade": 0.28
+   }
+  }
+ ]
+}

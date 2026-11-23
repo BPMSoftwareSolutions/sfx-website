@@ -4,6 +4,8 @@
  * holds that every class styled here is drawn or toggled, and every class drawn is styled here or in the app's site.css and workbench.css. */
 @font-face{font-family:Inter;font-style:normal;font-weight:400 700;font-display:swap;src:url('/public/fonts/inter-latin.woff2') format('woff2')}
 @font-face{font-family:Inter;font-style:italic;font-weight:400 700;font-display:swap;src:url('/public/fonts/inter-latin-italic.woff2') format('woff2')}
+/* A look may name another face, with metrics recorded from it (scripts/metrics.mjs): the poster's condensed face (fonts/OFL.txt). */
+@font-face{font-family:'Roboto Condensed';font-style:normal;font-weight:100 900;font-display:swap;src:url('/designs/infographic-layer/fonts/roboto-condensed-latin-wght-normal.woff2') format('woff2')}
 
 .ig-page{margin:0;background:var(--bg);color:var(--text);font-family:var(--font)}
 .ig-main{display:flex;flex-direction:column;gap:14px;width:100%;max-width:1280px;margin:0 auto;padding:16px;box-sizing:border-box;min-height:100vh}

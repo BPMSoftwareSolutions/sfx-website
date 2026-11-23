@@ -1,0 +1,59 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "id": "poster-lpu",
+ "description": "The long finned inference card, lit purple along its heatsink, for the processor poster's LPU card.",
+ "original": "80267830859a57ba95e358862a85cb52a0e8f016d36e531f84dc26b9deff9800.jpg",
+ "document": {
+  "width": 768,
+  "height": 512,
+  "background": "black"
+ },
+ "ops": [
+  {
+   "motif": "product-light",
+   "with": {
+    "color": "#8458F0",
+    "keyAt": [
+     200,
+     -100,
+     640,
+     420
+    ],
+    "keyPower": 1,
+    "rimColor": "#c090ff",
+    "rimAt": [
+     -140,
+     240,
+     520,
+     320
+    ],
+    "rimPower": 0.6,
+    "line": {
+     "subpaths": [
+      {
+       "closed": false,
+       "knots": [
+        [
+         70,
+         314
+        ],
+        [
+         400,
+         226
+        ],
+        [
+         760,
+         130
+        ]
+       ]
+      }
+     ]
+    },
+    "lineColor": "#d0b8ff",
+    "lineWidth": 4,
+    "linePower": 1,
+    "grade": 0.35
+   }
+  }
+ ]
+}

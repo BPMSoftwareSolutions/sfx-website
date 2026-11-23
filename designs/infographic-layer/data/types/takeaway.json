@@ -1,0 +1,149 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "takeaway",
+  "kind": "mark",
+  "label": "Takeaway",
+  "meaning": "One takeaway on a takeaway bar: a rule at its left, a checked ring, its title, and its words under the title with the first line always at the same place; the box is 104 units tall for one line and 35 more for each line after.",
+  "layer": "things",
+  "vars": {
+    "mark": "feature.marks"
+  },
+  "defaults": {
+    "mark": "gold"
+  },
+  "faces": [
+    {
+      "id": "title",
+      "holds": "words",
+      "required": true
+    },
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "rule",
+      "line": {
+        "from": [
+          0,
+          0
+        ],
+        "to": [
+          0,
+          140
+        ]
+      },
+      "stroke": "$feature.bar.rule",
+      "width": 3
+    },
+    {
+      "id": "ring",
+      "glyph": {
+        "name": "ring",
+        "at": [
+          31,
+          11.4
+        ],
+        "size": 44,
+        "color": "$feature.marks.{mark}.ring",
+        "stroke": 2.2
+      }
+    },
+    {
+      "id": "check",
+      "glyph": {
+        "name": "tick",
+        "at": [
+          40,
+          22
+        ],
+        "size": 26,
+        "color": "$feature.marks.{mark}.check",
+        "stroke": 3.4
+      }
+    },
+    {
+      "id": "title",
+      "text": {
+        "face": "title",
+        "at": [
+          90,
+          42.6
+        ],
+        "size": 32.5,
+        "weight": 700,
+        "color": "$feature.white"
+      }
+    },
+    {
+      "id": "label",
+      "text": {
+        "face": "label",
+        "at": [
+          90,
+          "h / 2 + 39.4"
+        ],
+        "size": 29.5,
+        "weight": 400,
+        "color": "$feature.bar.text",
+        "lineHeight": 35
+      }
+    },
+    {
+      "id": "glow",
+      "joint": "light",
+      "layer": "overlay",
+      "glyph": {
+        "name": "ring",
+        "at": [
+          31,
+          11.4
+        ],
+        "size": 44,
+        "color": "$feature.white",
+        "stroke": 3.4
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "Highlight",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Highlight takeaway",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.2,
+            "joints": {
+              "light": 0.9
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

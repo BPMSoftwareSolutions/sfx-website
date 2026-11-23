@@ -1,0 +1,102 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "steps-panel",
+  "kind": "mark",
+  "label": "Steps panel",
+  "meaning": "A white panel lifted off what it stands on, headed in its tone's ink, that holds a product's steps (How it Works).",
+  "layer": "outlines",
+  "vars": {
+    "tone": "feature.tones"
+  },
+  "defaults": {
+    "tone": "blue"
+  },
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "shadow",
+      "rect": {
+        "r": 18
+      },
+      "fill": "$feature.white",
+      "filter": "drop"
+    },
+    {
+      "id": "paper",
+      "rect": {
+        "r": 18
+      },
+      "fill": "$feature.tones.{tone}.band",
+      "stroke": "$feature.hairline",
+      "width": 2
+    },
+    {
+      "id": "label",
+      "text": {
+        "face": "label",
+        "at": [
+          30.5,
+          54
+        ],
+        "size": 32,
+        "weight": 700,
+        "color": "$feature.tones.{tone}.ink"
+      }
+    },
+    {
+      "id": "edge-light",
+      "joint": "light",
+      "layer": "overlay",
+      "rect": {
+        "r": 18
+      },
+      "fill": "none",
+      "stroke": "$feature.tones.{tone}.edge",
+      "width": 3
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "Highlight",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Highlight steps panel",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.2,
+            "joints": {
+              "light": 0.9
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -3,22 +3,12 @@
   "id": "image-plate",
   "kind": "mark",
   "label": "Image plate",
-  "meaning": "A reusable photograph at the size of its box, with a fine frame.",
-  "layer": "things",
+  "meaning": "A photograph cropped to its box, under whatever stands over it (a card's panels).",
+  "layer": "header",
   "faces": [{"id": "picture", "holds": "artwork", "required": true}],
   "parts": [
     {"id": "picture", "image": {"face": "picture", "fit": "cover"}},
-    {"id": "rim", "rect": {}, "fill": "none", "stroke": "$sheet.panel.stroke", "width": 2},
-    {"id": "light", "joint": "light", "layer": "overlay", "rect": {}, "fill": "none", "stroke": "$motion.pulse.color", "width": 3}
+    {"id": "light", "joint": "light", "layer": "overlay", "rect": {}, "fill": "none", "stroke": "$feature.white", "width": 4}
   ],
-  "rig": {
-    "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
-    "actions": {
-      "run": {
-        "label": "Highlight image plate",
-        "seconds": 0.8,
-        "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]
-      }
-    }
-  }
+  "rig": {"joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}], "actions": {"run": {"label": "Highlight image plate", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}}
 }

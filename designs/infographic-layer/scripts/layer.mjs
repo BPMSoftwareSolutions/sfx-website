@@ -22,10 +22,10 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
-import { lintDiagram } from '../../../src/lib/learning-diagram.js';
+import { lintDiagram, textWidth } from '../../../src/lib/learning-diagram.js';
 import { merge, fill, themeOf, lookOf, expand, kitOf, stepWords, timeOf } from '../../../src/lib/infographic/engine.js';
 import { references } from '../../scene-layer/scripts/layer.mjs';
-import { tokenAt, drawSvg, wordsOn, drawn as partDrawn } from './draw.mjs';
+import { tokenAt, dimOf, drawSvg, wordsOn, drawn as partDrawn } from './draw.mjs';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '..', '..');
@@ -39,7 +39,7 @@ await import(pathToFileURL(path.join(ROOT, 'designs/scene-layer/scripts/timeline
 const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
 
 /** The contracts the layer holds its data to, as their files stand, compiled again whenever one changes. */
-const DRAFTS = ['infographic', 'type', 'look', 'effects', 'layer', 'hooks', 'recipe', 'motif', 'artwork', 'sheet', 'flow-layouts', 'flow-layouts-observed'];
+const DRAFTS = ['infographic', 'type', 'look', 'effects', 'layer', 'hooks', 'recipe', 'motif', 'artwork', 'sheet', 'flow-layouts', 'flow-layouts-observed', 'metrics'];
 const FILES = [...DRAFTS.map((n) => path.join(DESIGN, 'contracts', `${n}.draft.schema.json`)), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json'), path.join(ROOT, 'designs/scene-layer/contracts/artwork.draft.schema.json')];
 /** @type {{ stamp: string, SCHEMAS: Record<string, any>, validators: Record<string, import('ajv').ValidateFunction>, ajv: any }} */
 let compiled = { stamp: '', SCHEMAS: {}, validators: {}, ajv: null };
@@ -123,7 +123,10 @@ export function loadLayer() {
     }
     if (!(layer.artwork ?? []).includes(set.catalog)) found.push(`data/layer.json photocraft sets: ${set.catalog} is none of the layer's artwork catalogs`);
   }
-  const infographics = folder(path.join(DESIGN, 'data/infographics'));
+  // The faces' recorded metrics a look may name, each held to its contract.
+  const metricsDir = path.join(DESIGN, 'data/metrics');
+  if (fs.existsSync(metricsDir)) for (const [id, m] of Object.entries(folder(metricsDir))) if (!validators.metrics(m)) found.push(...said(`data/metrics/${id}.json`, validators.metrics.errors));
+  const infographics = placedIn(folder(path.join(DESIGN, 'data/infographics')), found, validators.infographic);
   // The sheets, each held to its contract when it is checked (scripts/sheet.mjs sheetProblems), as an infographic is.
   const sheets = layer.sheet ? folder(path.join(ROOT, layer.sheet.folder)) : {};
   const diagrams = new Set(fs.readdirSync(path.join(ROOT, layer.diagrams)).filter((n) => n.endsWith('.json')).map((n) => path.basename(n, '.json')));
@@ -132,6 +135,34 @@ export function loadLayer() {
   return { layer, words, types, looks, effects: effects.effects ?? {}, hooks, artwork, motifs, recipes, recipeSet, infographics, sheets, diagrams, found, read, exists, artworkPath: ARTWORK_PATH };
 }
 /** @typedef {ReturnType<typeof loadLayer>} Layer */
+
+/**
+ * The infographics as everything else reads them: one that places others (its placed) has their things, links and flows put in before its own,
+ * read where they live, their ids prefixed and every box, point and route moved by where each stands. One that breaks its contract stays as it is,
+ * so its own check says why; a placement that cannot be made is found.
+ * @param {Record<string, any>} raw @param {string[]} found @param {import('ajv').ValidateFunction} valid @returns {Record<string, any>}
+ */
+function placedIn(raw, found, valid) {
+  /** @type {Record<string, any>} */
+  const out = {};
+  for (const [id, doc] of Object.entries(raw)) {
+    if (!doc?.placed || !valid(doc)) { out[id] = doc; continue; }
+    /** @type {any[]} */ const things = [], links = [], flows = [];
+    for (const p of doc.placed) {
+      const src = raw[p.infographic], pre = `${p.as ?? p.infographic}-`, [dx, dy] = p.at;
+      if (!src) { found.push(`data/infographics/${id}.json placed: ${p.infographic} is none of the layer's infographics`); continue; }
+      if (src.structure || src.placed) { found.push(`data/infographics/${id}.json placed: ${p.infographic} ${src.structure ? 'reads a structure' : 'places others'}, and only things, links and flows are placed`); continue; }
+      const point = (/** @type {number[]} */ q) => [q[0] + dx, q[1] + dy], box = (/** @type {number[]} */ b) => [b[0] + dx, b[1] + dy, b[2], b[3]];
+      const each = (/** @type {Record<string, number[]>} */ o, /** @type {(v: number[]) => number[]} */ f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
+      for (const t of src.things ?? []) things.push({ ...t, id: pre + t.id, ...(t.box ? { box: box(t.box) } : {}), ...(t.boxes ? { boxes: each(t.boxes, box) } : {}), ...(t.points ? { points: each(t.points, point) } : {}) });
+      for (const l of src.links ?? []) links.push({ ...l, id: pre + l.id, from: pre + l.from, to: pre + l.to, ...(l.via ? { via: l.via.map(point) } : {}), ...(l.route ? { route: l.route.map(point) } : {}) });
+      for (const f of src.flows ?? []) flows.push({ ...f, id: pre + f.id, steps: f.steps.map((/** @type {string[]} */ s) => s.map((x) => pre + x)), ...(f.said ? { said: { ...f.said, thing: pre + f.said.thing } } : {}) });
+    }
+    const { placed, ...own } = doc;
+    out[id] = { ...own, things: [...things, ...(doc.things ?? [])], links: [...links, ...(doc.links ?? [])], flows: [...flows, ...(doc.flows ?? [])] };
+  }
+  return out;
+}
 
 /**
  * The commands a recipe comes to: each command as it is, and each motif it uses put in place, every "@name" in the motif's commands the value the
@@ -273,10 +304,78 @@ export function problems(L, id) {
   return done(refs.checked + standing.checked);
 }
 
+/** How far a line of words may pass an edge and still sit on it, in pixels. */
+const TOLERANCE = 0.5;
+/** The part of a line's height below its baseline, as a share of its size, when it has a character that descends; capitals and most figures sit on it. */
+const DESCENT = 0.25;
+const descends = (/** @type {string} */ line) => /[gjpqy,;()[\]{}|_@$]/.test(line);
+
+/**
+ * The lines of words a thing draws, each as the renderer places it (src/lib/infographic/draw.js partSvg, its text and row branches): the line, its
+ * left and right x and top and bottom y, the named box its part is drawn in (none: the thing's own), and whether its words are anchored inside that
+ * box (a text part's point lies in it; a row is laid out in it, so it always is).
+ * @param {any} X @param {any} glyphs @param {any} t @param {any} type
+ */
+function wordRuns(X, glyphs, t, type) {
+  const M = X.look.metrics, runs = [];
+  for (const p of type.parts) {
+    if (!(p.text || p.row) || !partDrawn(p, t, X.look)) continue;
+    const vars = { ...(type.defaults ?? {}), ...(t.vars ?? {}) }, B = p.in ? t.boxes[p.in] : t.box, box = p.in;
+    const d = (/** @type {any} */ v) => dimOf(v, { w: B[2], h: B[3], tokens: X.look.tokens, vars });
+    const cap = (/** @type {number} */ size, /** @type {number} */ weight) => (M.capHeight[String(weight)] * size) / 1000;
+    if (p.text) {
+      const W = p.text, words = wordsOn(t, W.face);
+      if (!words) continue;
+      const [x, y] = typeof W.at === 'string' ? t.points[W.at.slice(1)] : [B[0] + d(W.at[0]), B[1] + d(W.at[1])];
+      const size = d(W.size), weight = d(W.weight), upper = (/** @type {string} */ s) => (W.upper ? s.toUpperCase() : s);
+      const anchored = x >= B[0] - TOLERANCE && x <= B[0] + B[2] + TOLERANCE && y >= B[1] - TOLERANCE && y <= B[1] + B[3] + TOLERANCE;
+      const put = (/** @type {string} */ line, /** @type {number} */ x0, /** @type {number} */ x1, /** @type {number} */ base) => runs.push({ line, x0, x1, y0: base - cap(size, weight), y1: base + (descends(line) ? DESCENT : 0) * size, box, anchored });
+      if (W.separator) {
+        // Runs placed one after another, the separator between each; the last tracking is space, not ink.
+        const track = W.tracking !== undefined ? d(W.tracking) : 0, gap = W.gap !== undefined ? d(W.gap) : 0;
+        let cx = x;
+        words.forEach((item, i) => {
+          cx += textWidth(M, upper(item), size, weight, false, track) + track;
+          if (i < words.length - 1) cx += gap + textWidth(M, W.separator, size, weight) + gap;
+        });
+        put(words.map(upper).join(` ${W.separator} `), x, cx - track, y);
+      } else {
+        const lines = W.lineHeight !== undefined ? words : [words.join(' ')], lh = W.lineHeight !== undefined ? d(W.lineHeight) : 0, first = y - ((lines.length - 1) * lh) / 2;
+        lines.forEach((line, i) => {
+          const w = textWidth(M, upper(line), size, weight, Boolean(W.italic));
+          put(upper(line), W.anchor === 'middle' ? x - w / 2 : W.anchor === 'end' ? x - w : x, W.anchor === 'middle' ? x + w / 2 : W.anchor === 'end' ? x : x + w, first + i * lh);
+        });
+      }
+      continue;
+    }
+    const R = p.row, G = R.glyph, Wd = R.words, name = G ? G.name ?? t.glyph : undefined, lines = wordsOn(t, Wd.face) ?? [], detail = R.detail ? wordsOn(t, R.detail.face) : null;
+    const gsize = name ? d(G.size) : 0, [l, r] = name ? glyphs[name].ink : [0, 0], ink = ((r - l) * gsize) / 24, gap = name ? d(R.gap) : 0;
+    const size = d(Wd.size), weight = d(Wd.weight), detailW = detail ? textWidth(M, ` ${detail.join(' ')}`, d(R.detail.size), d(R.detail.weight)) : 0;
+    const widths = lines.map((/** @type {string} */ s) => textWidth(M, s, size, weight)), content = ink + gap + Math.max(0, ...widths) + detailW, [nx, ny] = t.nudge ?? [0, 0];
+    const left = R.align === 'center' ? B[0] + B[2] / 2 - content / 2 + nx : B[0] + d(R.pad ?? 0) + nx, middle = B[1] + B[3] / 2 + ny;
+    const lh = Wd.lineHeight !== undefined ? d(Wd.lineHeight) : 0, lift = Wd.lift !== undefined && lines.length > 1 ? d(Wd.lift) : 0;
+    const first = middle - ((lines.length - 1) * lh) / 2 + cap(size, weight) / 2 - lift, tx = left + ink + gap;
+    /** @param {string} line @param {number} w @param {number} base */
+    const put = (line, w, base) => runs.push({ line, x0: tx, x1: tx + w, y0: base - cap(size, weight), y1: base + (descends(line) ? DESCENT : 0) * size, box, anchored: true });
+    if (detail) put(`${lines.join(' ')} ${detail.join(' ')}`, textWidth(M, lines.join(' '), size, weight) + detailW, first);
+    else lines.forEach((/** @type {string} */ line, /** @type {number} */ i) => put(line, widths[i], first + i * lh));
+  }
+  return runs;
+}
+
+/** The first edge a run of words passes in a box, and by how much: [side, pixels], or null when it stays inside. @param {any} r @param {number[]} b */
+function passes(r, b) {
+  if (r.x0 < b[0] - TOLERANCE) return ['left', b[0] - r.x0];
+  if (r.x1 > b[0] + b[2] + TOLERANCE) return ['right', r.x1 - b[0] - b[2]];
+  if (r.y0 < b[1] - TOLERANCE) return ['top', b[1] - r.y0];
+  if (r.y1 > b[1] + b[3] + TOLERANCE) return ['bottom', r.y1 - b[1] - b[3]];
+  return null;
+}
+
 /**
  * What a laid-out infographic, or a sheet laid out as one, breaks as it stands: each thing's and link's type the kind it is, each var a key of its
  * look's token, each type's rig rules and glyphs; every token, paint and effect it draws with (it is drawn once, here, as its page draws it); its time
- * on every path, every moment a number; a Learning Studio diagram's own gates; every thing inside the canvas. [] when it holds.
+ * on every path, every moment a number; a Learning Studio diagram's own gates; every thing inside the canvas, every line of words inside its box, its panels and the canvas. [] when it holds.
  * @param {Layer} L @param {string} file @param {any} X @returns {string[] & { checked: number }}
  */
 export function standingProblems(L, file, X) {
@@ -304,8 +403,11 @@ export function standingProblems(L, file, X) {
     for (const [v, tokenPath] of Object.entries(type.vars ?? {})) {
       const value = t.vars?.[v] ?? type.defaults?.[v];
       checked += 1;
+      // A look that lacks the token a var names is found, not thrown: every other finding still stands.
+      let values = null;
+      try { values = tokenAt(X.look.tokens, /** @type {string} */ (tokenPath)); } catch { out.push(`${file} thing ${t.id}: ${t.object} takes its ${v} from ${tokenPath}, which the ${X.look.id} look has not`); continue; }
       if (value === undefined) out.push(`${file} thing ${t.id}: its ${v} is not given and ${t.object} has no default`);
-      else if (!Object.hasOwn(tokenAt(X.look.tokens, /** @type {string} */ (tokenPath)), value)) out.push(`${file} thing ${t.id}: ${v} ${value} is none of the look's ${tokenPath}`);
+      else if (!Object.hasOwn(values, value)) out.push(`${file} thing ${t.id}: ${v} ${value} is none of the look's ${tokenPath}`);
     }
     for (const v of Object.keys(t.vars ?? {})) if (!type.vars?.[v]) out.push(`${file} thing ${t.id}: ${t.object} has no var ${v}`);
   }
@@ -366,6 +468,22 @@ export function standingProblems(L, file, X) {
     const [x, y, w, h] = t.box;
     if (x < -1e-6 || y < -1e-6 || x + w > X.W + 1e-6 || y + h > X.H + 1e-6) out.push(`${file} thing ${t.id}: it stands outside the canvas`);
   }
+  // Every line of words a thing draws stays inside the box it is drawn in, then the panels that hold the thing (innermost first), then the canvas: the first it runs out of is said.
+  const spilled = new Set();
+  for (const t of X.things) {
+    const panels = X.things.filter((o) => o !== t && o.box[0] <= t.box[0] + TOLERANCE && o.box[1] <= t.box[1] + TOLERANCE && o.box[0] + o.box[2] >= t.box[0] + t.box[2] - TOLERANCE && o.box[1] + o.box[3] >= t.box[1] + t.box[3] - TOLERANCE)
+      .sort((a, b) => a.box[2] * a.box[3] - b.box[2] * b.box[3]);
+    for (const r of wordRuns(X, glyphs, t, L.types[t.object])) {
+      const holders = [...(r.anchored ? [[r.box ? `its ${r.box} box` : 'its box', r.box ? t.boxes[r.box] : t.box]] : []), ...panels.map((o) => [o.id, o.box]), ['the canvas', [0, 0, X.W, X.H]]];
+      for (const [where, b] of holders) {
+        const hit = passes(r, b);
+        if (!hit) continue;
+        spilled.add(`${file} thing ${t.id}: its words "${r.line}" run ${Math.round(hit[1])} past the ${hit[0]} edge of ${where}`);
+        break;
+      }
+    }
+  }
+  out.push(...spilled);
   return done();
 }
 

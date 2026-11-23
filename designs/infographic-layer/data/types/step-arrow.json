@@ -1,0 +1,19 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-arrow",
+  "kind": "mark",
+  "label": "Step arrow",
+  "meaning": "The short arrow from one step to the next, in the product's tone. The flow's dot rides an undrawn path beside it.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "parts": [
+    {"id": "glow", "joint": "light", "line": {"from": [0, "h / 2"], "to": ["w - 6", "h / 2"]}, "stroke": "$feature.tones.{tone}.glow", "width": 10, "cap": "round"},
+    {"id": "shaft", "line": {"from": [0, "h / 2"], "to": ["w - 8", "h / 2"]}, "stroke": "$feature.tones.{tone}.icon", "width": 3.6, "cap": "round"},
+    {"id": "head", "path": {"d": "M0 0L100 50L0 100Z", "units": 100, "box": ["w - 14", "h / 2 - 7", 14, 14]}, "fill": "$feature.tones.{tone}.icon"}
+  ],
+  "rig": {
+    "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
+    "actions": {"run": {"label": "Highlight step arrow", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}
+  }
+}

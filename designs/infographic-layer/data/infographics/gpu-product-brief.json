@@ -2,152 +2,21 @@
   "$schema": "../../contracts/infographic.draft.schema.json",
   "id": "gpu-product-brief",
   "title": "Graphics Processing Unit (GPU)",
-  "about": "How a GPU processes a training batch, with the strengths and trade-offs of parallel execution.",
+  "about": "How a GPU trains a model, its strengths and trade-offs, and when to use one.",
   "source": {
-    "description": "Visual direction from the supplied processor comparison. Conceptual PhotoCraft portrait and architecture sources are documented in the hardware field guide.",
-    "from": "designs/infographic-layer/README.md"
+    "description": "The GPU card of the owner's processor poster, placed by reference, and when to use a GPU in the posters' own words.",
+    "from": "designs/infographic-layer/Processors Powering Modern AI.png"
   },
-  "look": "feature-green",
-  "canvas": {"size": [1280, 532]},
+  "look": "poster",
+  "canvas": {"size": [1223, 821]},
   "opening": false,
+  "placed": [{"infographic": "gpu-card", "at": [0, 0], "as": "card"}],
   "things": [
-    {
-      "id": "banner",
-      "role": "header",
-      "object": "feature-banner",
-      "box": [18, 12, 1244, 103],
-      "label": "GPU",
-      "boxes": {"badge": [918, 33, 317, 59]},
-      "faces": {"headline": "Graphics Processing Unit", "descriptor": "Massively parallel compute · High-throughput AI & HPC", "claim": "Massive Parallelism"}
-    },
-    {
-      "id": "portrait",
-      "role": "node",
-      "object": "image-plate",
-      "box": [20, 119, 484, 394],
-      "label": "Dual-fan graphics card",
-      "artwork": {"picture": {"asset": "hardware-gpu"}}
-    },
-    {"id": "how", "role": "group", "object": "feature-panel", "box": [516, 124, 744, 181], "label": "How it Works", "vars": {"tone": "green"}},
-    {
-      "id": "load-model",
-      "role": "node",
-      "object": "process-step",
-      "box": [562, 185, 64, 52],
-      "label": "Load model",
-      "lines": ["Load", "model"],
-      "glyph": "server",
-      "vars": {"tone": "green"}
-    },
-    {
-      "id": "distribute",
-      "role": "node",
-      "object": "process-step",
-      "box": [705, 185, 64, 52],
-      "label": "Distribute work",
-      "lines": ["Distribute", "work"],
-      "glyph": "compute-grid",
-      "vars": {"tone": "green"}
-    },
-    {
-      "id": "multiply",
-      "role": "node",
-      "object": "process-step",
-      "box": [848, 185, 64, 52],
-      "label": "Multiply matrices",
-      "lines": ["Multiply", "matrices"],
-      "glyph": "matrix-product",
-      "vars": {"tone": "green"}
-    },
-    {
-      "id": "backpropagate",
-      "role": "node",
-      "object": "process-step",
-      "box": [991, 185, 64, 52],
-      "label": "Backpropagate",
-      "lines": ["Backpropagate"],
-      "glyph": "nodes",
-      "vars": {"tone": "green"}
-    },
-    {
-      "id": "update",
-      "role": "node",
-      "object": "process-step",
-      "box": [1134, 185, 64, 52],
-      "label": "Update weights",
-      "lines": ["Update", "weights"],
-      "glyph": "gear",
-      "vars": {"tone": "green"}
-    },
-    {"id": "benefits", "role": "group", "object": "feature-panel", "box": [516, 316, 366, 197], "label": "Pros", "vars": {"tone": "green"}},
-    {"id": "trade-offs", "role": "group", "object": "feature-panel", "box": [894, 316, 366, 197], "label": "Cons", "vars": {"tone": "rose"}},
-    {
-      "id": "benefit-1",
-      "role": "note",
-      "object": "comparison-point",
-      "box": [540, 374, 328, 34],
-      "label": "Massive data parallelism",
-      "glyph": "tick",
-      "vars": {"tone": "green"}
-    },
-    {
-      "id": "benefit-2",
-      "role": "note",
-      "object": "comparison-point",
-      "box": [540, 416, 328, 34],
-      "label": "High training throughput",
-      "glyph": "tick",
-      "vars": {"tone": "green"}
-    },
-    {
-      "id": "benefit-3",
-      "role": "note",
-      "object": "comparison-point",
-      "box": [540, 458, 328, 34],
-      "label": "Mature GPU libraries",
-      "glyph": "tick",
-      "vars": {"tone": "green"}
-    },
-    {
-      "id": "trade-off-1",
-      "role": "note",
-      "object": "comparison-point",
-      "box": [918, 374, 328, 34],
-      "label": "Can draw substantial power",
-      "glyph": "cross-mark",
-      "vars": {"tone": "rose"}
-    },
-    {
-      "id": "trade-off-2",
-      "role": "note",
-      "object": "comparison-point",
-      "box": [918, 416, 328, 34],
-      "label": "Accelerators can be costly",
-      "glyph": "cross-mark",
-      "vars": {"tone": "rose"}
-    },
-    {
-      "id": "trade-off-3",
-      "role": "note",
-      "object": "comparison-point",
-      "box": [918, 458, 328, 34],
-      "label": "Small jobs can leave cores idle",
-      "glyph": "cross-mark",
-      "vars": {"tone": "rose"}
-    }
-  ],
-  "links": [
-    {"id": "load-model--distribute", "from": "load-model", "to": "distribute", "means": "sequence"},
-    {"id": "distribute--multiply", "from": "distribute", "to": "multiply", "means": "sequence"},
-    {"id": "multiply--backpropagate", "from": "multiply", "to": "backpropagate", "means": "sequence"},
-    {"id": "backpropagate--update", "from": "backpropagate", "to": "update", "means": "sequence"}
-  ],
-  "flows": [
-    {
-      "id": "process",
-      "label": "One training update",
-      "steps": [["load-model--distribute"], ["distribute--multiply"], ["multiply--backpropagate"], ["backpropagate--update"]]
-    }
+    {"id": "when", "role": "label", "object": "section-divider", "box": [12, 585, 1199, 70], "label": "When to Use?", "boxes": {"badge": [431.5, 585, 360, 70]}, "vars": {"tone": "green"}},
+    {"id": "use-training", "role": "note", "object": "use-tile", "box": [12, 677, 286.25, 120], "label": "Training and deep learning", "lines": ["Training &", "deep learning"], "glyph": "nodes", "vars": {"tone": "green"}},
+    {"id": "use-inference", "role": "note", "object": "use-tile", "box": [316.25, 677, 286.25, 120], "label": "Large-scale inference", "lines": ["Large-scale", "inference"], "glyph": "bolt", "vars": {"tone": "green"}},
+    {"id": "use-media", "role": "note", "object": "use-tile", "box": [620.5, 677, 286.25, 120], "label": "Image and video processing", "lines": ["Image & video", "processing"], "glyph": "eye", "vars": {"tone": "green"}},
+    {"id": "use-science", "role": "note", "object": "use-tile", "box": [924.75, 677, 286.25, 120], "label": "Scientific computing (HPC)", "lines": ["Scientific", "computing (HPC)"], "glyph": "gauge", "vars": {"tone": "green"}}
   ],
   "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
   "time": {"autoplay": false, "loop": false, "captions": true}

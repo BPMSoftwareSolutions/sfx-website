@@ -1,0 +1,21 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "use-tile",
+  "kind": "mark",
+  "label": "Use tile",
+  "meaning": "One workload a product suits: its glyph beside a short phrase on a white tile, edged and lit in its tone.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "glyph", "holds": "glyph", "required": true}],
+  "parts": [
+    {"id": "glow", "rect": {"r": 24}, "fill": "none", "stroke": "$feature.tones.{tone}.glow", "width": 8, "filter": "soft-glow", "opacity": 0.7},
+    {"id": "face", "rect": {"r": 24}, "fill": "@tile-face", "stroke": "$feature.tones.{tone}.edge", "width": 3},
+    {"id": "content", "row": {"align": "center", "glyph": {"face": "glyph", "size": 64, "color": "$feature.tones.{tone}.name", "stroke": 1.9}, "gap": 18, "words": {"face": "label", "size": 28, "weight": 700, "color": "$feature.text", "lineHeight": 32}}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 24}, "fill": "none", "stroke": "$feature.tones.{tone}.name", "width": 4}
+  ],
+  "rig": {
+    "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
+    "actions": {"run": {"label": "Highlight use tile", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}
+  }
+}

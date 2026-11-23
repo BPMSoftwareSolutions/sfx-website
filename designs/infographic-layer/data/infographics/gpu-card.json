@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "gpu-card",
+  "title": "Graphics Processing Unit (GPU)",
+  "about": "The GPU's card: how it trains a model, and its pros and cons. Placed on the processor poster and the GPU brief.",
+  "source": {
+    "description": "The GPU card of the owner's processor poster: its words, layout and colors. The photograph is the hardware field guide's PhotoCraft artwork.",
+    "from": "designs/infographic-layer/Processors Powering Modern AI.png"
+  },
+  "look": "poster",
+  "canvas": {"size": [1223, 567]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 543], "label": "GPU", "vars": {"tone": "green"}},
+    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 612, 439], "label": "Workstation graphics card", "artwork": {"picture": {"asset": "poster-gpu"}}},
+    {
+      "id": "banner",
+      "role": "header",
+      "object": "feature-banner",
+      "box": [12, 12, 1199, 104],
+      "label": "GPU",
+      "boxes": {"words": [312, 12, 551, 104], "badge": [871, 37, 315, 58.5]},
+      "faces": {"headline": "Graphics Processing Unit", "descriptor": "Massively parallel compute · High-throughput AI & HPC", "claim": "Massive Parallelism"},
+      "vars": {"tone": "green"}
+    },
+    {"id": "how", "role": "group", "object": "steps-panel", "box": [609, 125.5, 587, 224], "label": "How it Works", "vars": {"tone": "green"}},
+    {"id": "load", "role": "node", "object": "process-step", "box": [602, 199, 130, 129.5], "label": "Load model", "lines": ["Load", "Model"], "glyph": "server-rack", "vars": {"tone": "green"}},
+    {"id": "distribute", "role": "node", "object": "process-step", "box": [711.6, 199, 130, 129.5], "label": "Distribute across cores", "lines": ["Distribute", "Across Cores"], "glyph": "compute-grid", "vars": {"tone": "green"}},
+    {"id": "multiply", "role": "node", "object": "process-step", "box": [831.4, 199, 130, 129.5], "label": "Matrix multiply", "lines": ["Matrix", "Multiply"], "glyph": "matrix-grid", "vars": {"tone": "green"}},
+    {"id": "backpropagate", "role": "node", "object": "process-step", "box": [948.4, 199, 144, 102], "label": "Backpropagate", "lines": ["Backpropagate"], "glyph": "triangle-graph", "vars": {"tone": "green"}},
+    {"id": "update", "role": "node", "object": "process-step", "box": [1080, 199, 130, 129.5], "label": "Update weights", "lines": ["Update", "Weights"], "glyph": "cog", "vars": {"tone": "green"}},
+    {"id": "arrow-1", "role": "label", "object": "step-arrow", "box": [705.8, 218, 28.6, 18], "label": "then", "vars": {"tone": "green"}},
+    {"id": "arrow-2", "role": "label", "object": "step-arrow", "box": [819.2, 218, 28.6, 18], "label": "then", "vars": {"tone": "green"}},
+    {"id": "arrow-3", "role": "label", "object": "step-arrow", "box": [944.4, 218, 30, 18], "label": "then", "vars": {"tone": "green"}},
+    {"id": "arrow-4", "role": "label", "object": "step-arrow", "box": [1066.4, 218, 29.4, 18], "label": "then", "vars": {"tone": "green"}},
+    {"id": "pros", "role": "group", "object": "feature-panel", "box": [515, 366.5, 351, 173.5], "label": "Pros", "vars": {"tone": "pros"}},
+    {"id": "cons", "role": "group", "object": "feature-panel", "box": [883, 366.5, 310, 173.5], "label": "Cons", "vars": {"tone": "cons"}},
+    {"id": "pro-1", "role": "note", "object": "comparison-point", "box": [539, 417, 326, 37.5], "label": "Massive parallelism", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "pro-2", "role": "note", "object": "comparison-point", "box": [539, 455, 326, 37.5], "label": "Great for training and inference", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "pro-3", "role": "note", "object": "comparison-point", "box": [539, 493, 326, 37.5], "label": "Huge software ecosystem (CUDA)", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "con-1", "role": "note", "object": "comparison-point", "box": [909, 417, 280, 37.5], "label": "High power draw", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "con-2", "role": "note", "object": "comparison-point", "box": [909, 455, 280, 37.5], "label": "Very expensive", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "con-3", "role": "note", "object": "comparison-point", "box": [909, 493, 280, 37.5], "label": "Overkill for small tasks", "glyph": "cross-mark", "vars": {"tone": "cons"}}
+  ],
+  "links": [
+    {"id": "load--distribute", "object": "flow-path", "from": "load", "to": "distribute", "route": [[695, 227], [748.6, 227]]},
+    {"id": "distribute--multiply", "object": "flow-path", "from": "distribute", "to": "multiply", "route": [[804.6, 227], [868.4, 227]]},
+    {"id": "multiply--backpropagate", "object": "flow-path", "from": "multiply", "to": "backpropagate", "route": [[924.4, 227], [992.4, 227]]},
+    {"id": "backpropagate--update", "object": "flow-path", "from": "backpropagate", "to": "update", "route": [[1048.4, 227], [1117, 227]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How a GPU works", "steps": [["load--distribute"], ["distribute--multiply"], ["multiply--backpropagate"], ["backpropagate--update"]]}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

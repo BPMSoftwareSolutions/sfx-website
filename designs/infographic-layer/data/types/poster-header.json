@@ -1,0 +1,125 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "poster-header",
+  "kind": "mark",
+  "label": "Poster header",
+  "meaning": "A poster's dark header: its photograph under a veil that darkens toward the middle, a glowing floor line, and its subtitle at its subtitle point flanked by rules between its rule points. The headline's words stand over it.",
+  "layer": "header",
+  "faces": [
+    {
+      "id": "picture",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "subtitle",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "backdrop",
+      "image": {
+        "face": "picture",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "veil",
+      "rect": {},
+      "fill": "@veil"
+    },
+    {
+      "id": "floor",
+      "rect": {
+        "grow": [
+          0,
+          "4 - h",
+          0,
+          0
+        ]
+      },
+      "fill": "@floor",
+      "filter": "edge-glow"
+    },
+    {
+      "id": "rule-left",
+      "line": {
+        "from": "@rule-left-a",
+        "to": "@rule-left-b"
+      },
+      "stroke": "$feature.subtitle",
+      "width": 3,
+      "cap": "round"
+    },
+    {
+      "id": "rule-right",
+      "line": {
+        "from": "@rule-right-a",
+        "to": "@rule-right-b"
+      },
+      "stroke": "$feature.subtitle",
+      "width": 3,
+      "cap": "round"
+    },
+    {
+      "id": "subtitle",
+      "text": {
+        "face": "subtitle",
+        "at": "@subtitle",
+        "size": 44,
+        "weight": 400,
+        "color": "$feature.subtitle",
+        "anchor": "middle"
+      }
+    },
+    {
+      "id": "light",
+      "joint": "light",
+      "layer": "overlay",
+      "rect": {},
+      "fill": "none",
+      "stroke": "$feature.words.accent",
+      "width": 4
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "Highlight",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Highlight poster header",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.2,
+            "joints": {
+              "light": 0.9
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

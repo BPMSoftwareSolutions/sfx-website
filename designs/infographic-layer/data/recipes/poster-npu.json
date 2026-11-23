@@ -1,0 +1,63 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "id": "poster-npu",
+ "description": "The opened phone's logic board, an orange glow round its system chip, for the processor poster's NPU card.",
+ "original": "ac5ff5b14e4b75c4158460839cee092ab5784941a125a1bcdbaa802fcf7efef9.jpg",
+ "document": {
+  "width": 768,
+  "height": 512,
+  "background": "black"
+ },
+ "ops": [
+  {
+   "motif": "product-light",
+   "with": {
+    "color": "#E8892A",
+    "keyAt": [
+     200,
+     40,
+     420,
+     400
+    ],
+    "keyPower": 1,
+    "rimColor": "#ffb04a",
+    "rimAt": [
+     430,
+     -120,
+     500,
+     420
+    ],
+    "rimPower": 0.4,
+    "line": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         322,
+         158
+        ],
+        [
+         488,
+         158
+        ],
+        [
+         488,
+         298
+        ],
+        [
+         322,
+         298
+        ]
+       ]
+      }
+     ]
+    },
+    "lineColor": "#ffc060",
+    "lineWidth": 4,
+    "linePower": 1,
+    "grade": 0.3
+   }
+  }
+ ]
+}

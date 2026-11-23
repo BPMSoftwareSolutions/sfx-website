@@ -3,27 +3,18 @@
   "id": "process-step",
   "kind": "mark",
   "label": "Illustrated step",
-  "meaning": "An icon above a short caption. Other steps connect to it by the links of a trace.",
+  "meaning": "A step of a product's process: its icon at the top of its box in its tone, its caption under it with the first line always at the same place; the box is 102 units tall for one line and 27.5 more for each line after.",
   "layer": "things",
-  "vars": {"tone": "sheet.tones"},
-  "defaults": {"tone": "green"},
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
   "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "glyph", "holds": "glyph", "required": true}],
   "parts": [
-    {"id": "halo", "joint": "light", "circle": {"at": ["w / 2", "h / 2"], "r": 37}, "fill": "$feature.halo"},
-    {"id": "symbol", "glyph": {"face": "glyph", "at": ["w / 2 - 25", "h / 2 - 25"], "size": 50, "color": "$sheet.tones.{tone}.text", "stroke": 1.8}},
-    {
-      "id": "label",
-      "text": {"face": "label", "at": ["w / 2", "h + 29"], "size": 21, "weight": 600, "color": "$header.title.color", "anchor": "middle", "lineHeight": 23}
-    }
+    {"id": "halo", "joint": "light", "circle": {"at": ["w / 2", 28], "r": 40}, "fill": "$feature.tones.{tone}.halo"},
+    {"id": "symbol", "glyph": {"face": "glyph", "at": ["w / 2 - 28", 0], "size": 56, "color": "$feature.tones.{tone}.icon", "stroke": 1.9}},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", "h / 2 + 42"], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
   ],
   "rig": {
     "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
-    "actions": {
-      "run": {
-        "label": "Highlight illustrated step",
-        "seconds": 0.8,
-        "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]
-      }
-    }
+    "actions": {"run": {"label": "Highlight illustrated step", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}
   }
 }

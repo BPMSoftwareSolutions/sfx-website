@@ -155,14 +155,17 @@ others.push(...L.layer.themes.list.map((/** @type {any} */ t) => studioOf(L2, { 
 report('layouts', layoutFindings, `${Y.flows.length} Reveal flows, ${offered} layouts offered, ${made} made from a layout's members and held to every check in both themes and both views; each Reveal flow's view data and pages held to the Learning Studio's drafted contracts`);
 
 // Nothing exists for an infographic but its data: the design holds its contracts, data, tools, runtime and stylesheet, and no page or page data.
-const kept = new Set(['README.md', '.gitignore', 'contracts', 'data', 'scripts', 'styles']);
+// The owner's examples an infographic is drawn to stand at the design's root as they were given: images, never a page.
+// The faces a look may name are kept in fonts/, each with its license.
+const kept = new Set(['README.md', '.gitignore', 'contracts', 'data', 'scripts', 'styles', 'fonts']);
 const fileFindings = [];
-for (const name of fs.readdirSync(DESIGN)) if (!kept.has(name)) fileFindings.push(`${name}: the design keeps no page or page data; every page is built when it is asked for`);
+for (const name of fs.readdirSync(DESIGN)) if (!kept.has(name) && !/\.(png|jpe?g|webp)$/i.test(name)) fileFindings.push(`${name}: the design keeps no page or page data; every page is built when it is asked for`);
+if (fs.existsSync(path.join(DESIGN, 'fonts'))) for (const name of fs.readdirSync(path.join(DESIGN, 'fonts'))) if (!/\.woff2$/.test(name) && name !== 'OFL.txt') fileFindings.push(`fonts/${name}: not a face or its license`);
 for (const name of fs.readdirSync(path.join(DESIGN, 'scripts'))) if (!/\.(mjs|js)$/.test(name)) fileFindings.push(`scripts/${name}: not a tool or the runtime`);
 for (const name of fs.readdirSync(path.join(DESIGN, 'styles'))) if (!name.endsWith('.css')) fileFindings.push(`styles/${name}: not a stylesheet`);
-const dataKept = new Set(['infographics', 'sheets', 'types', 'looks', 'recipes', 'motifs', 'emblems', 'artwork', 'originals', 'layer.json', 'effects.json', 'hooks.json', 'artwork.json', 'emblems.json']);
+const dataKept = new Set(['infographics', 'sheets', 'types', 'looks', 'recipes', 'motifs', 'emblems', 'artwork', 'originals', 'metrics', 'layer.json', 'effects.json', 'hooks.json', 'artwork.json', 'emblems.json']);
 for (const name of fs.readdirSync(path.join(DESIGN, 'data'))) if (!dataKept.has(name)) fileFindings.push(`data/${name}: no contract holds it`);
-for (const dir of ['infographics', 'sheets', 'types', 'looks', 'recipes', 'motifs', 'emblems']) for (const name of fs.readdirSync(path.join(DESIGN, 'data', dir))) if (!name.endsWith('.json')) fileFindings.push(`data/${dir}/${name}: not a JSON document under its contract`);
+for (const dir of ['infographics', 'sheets', 'types', 'looks', 'recipes', 'motifs', 'emblems', 'metrics']) for (const name of fs.readdirSync(path.join(DESIGN, 'data', dir))) if (!name.endsWith('.json')) fileFindings.push(`data/${dir}/${name}: not a JSON document under its contract`);
 report('files', fileFindings, 'nothing for an infographic but its data');
 
 // The layer's artwork, in every set (data/layer.json photocraft sets): each asset retained once by a digest that holds, made from a recipe of its own

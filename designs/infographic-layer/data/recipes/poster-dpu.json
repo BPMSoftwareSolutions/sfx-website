@@ -1,0 +1,59 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "id": "poster-dpu",
+ "description": "The network adapter card, lit teal and blue, for the processor poster's DPU card.",
+ "original": "a7d4ca43f1e2c90b2501d56375e3ccc3412e87708e7e6e570fd08307dc84cb63.jpg",
+ "document": {
+  "width": 768,
+  "height": 512,
+  "background": "black"
+ },
+ "ops": [
+  {
+   "motif": "product-light",
+   "with": {
+    "color": "#22A0A6",
+    "keyAt": [
+     360,
+     -120,
+     560,
+     440
+    ],
+    "keyPower": 1,
+    "rimColor": "#3a9aff",
+    "rimAt": [
+     -140,
+     240,
+     600,
+     340
+    ],
+    "rimPower": 0.7,
+    "line": {
+     "subpaths": [
+      {
+       "closed": false,
+       "knots": [
+        [
+         520,
+         305
+        ],
+        [
+         640,
+         262
+        ],
+        [
+         705,
+         236
+        ]
+       ]
+      }
+     ]
+    },
+    "lineColor": "#7be8ec",
+    "lineWidth": 4,
+    "linePower": 1,
+    "grade": 0.35
+   }
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "id": "poster-cpu",
+ "description": "The CPU in its socket, lit blue along the board, for the processor poster's CPU card.",
+ "original": "5f22d7d2028b4a09041cf20f3edcbad477704808a4e70ab933ebe7d0ff7ccb6a.jpg",
+ "document": {
+  "width": 768,
+  "height": 512,
+  "background": "black"
+ },
+ "ops": [
+  {
+   "motif": "product-light",
+   "with": {
+    "color": "#2C66C8",
+    "keyAt": [
+     -260,
+     160,
+     700,
+     520
+    ],
+    "keyPower": 1,
+    "rimColor": "#58b0ff",
+    "rimAt": [
+     380,
+     -160,
+     560,
+     400
+    ],
+    "rimPower": 0.6,
+    "line": {
+     "subpaths": [
+      {
+       "closed": false,
+       "knots": [
+        [
+         130,
+         120
+        ],
+        [
+         215,
+         450
+        ]
+       ]
+      }
+     ]
+    },
+    "lineColor": "#a8d8ff",
+    "lineWidth": 3,
+    "linePower": 1,
+    "grade": 0.35
+   }
+  }
+ ]
+}

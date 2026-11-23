@@ -110,6 +110,76 @@
         1536,
         1024
       ]
+    },
+    "datacenter-aisle": {
+      "sha256": "ce622733f2c6006cdaaff28c3fd97145fec4a837241c615453364b3bcfc0712c",
+      "description": "A text-free datacenter aisle for the processor poster's header: server racks with rows of blue, white and cyan lights receding at either end, a few amber ones at the left, a soft blue haze and glowing floor light, over a dark navy middle.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "datacenter-aisle",
+      "size": [
+        2438,
+        202
+      ]
+    },
+    "poster-cpu": {
+      "sha256": "424fef12865446f463026a34c6917111824e508d0cba4146f85ded60ab27533e",
+      "description": "The CPU in its socket, lit blue along the board, for the processor poster's CPU card.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "poster-cpu",
+      "size": [
+        768,
+        512
+      ]
+    },
+    "poster-gpu": {
+      "sha256": "dc03fdb32e480911e26be43774020022a20c6b74de0825393f1ef0c983453ec0",
+      "description": "The dual-fan graphics card, lit green under its shroud and along its gold fingers, for the processor poster's GPU card.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "poster-gpu",
+      "size": [
+        768,
+        512
+      ]
+    },
+    "poster-tpu": {
+      "sha256": "2ebd9d525823a5a567b16cc168d627848f08e598c416cca52c07fa3cdc34e5ed",
+      "description": "The four-heatsink tensor board, lit magenta along its edge with warm copper below, for the processor poster's TPU card.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "poster-tpu",
+      "size": [
+        768,
+        512
+      ]
+    },
+    "poster-npu": {
+      "sha256": "9d1c30d7436b196328cdf0dedb895db98607618d3ec12817941d5c991bd45cc5",
+      "description": "The opened phone's logic board, an orange glow round its system chip, for the processor poster's NPU card.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "poster-npu",
+      "size": [
+        768,
+        512
+      ]
+    },
+    "poster-lpu": {
+      "sha256": "c3b1b06beeaee565c1bd8eab40d5fc167905a7d63bd34d56f07b2a340cc5a728",
+      "description": "The long finned inference card, lit purple along its heatsink, for the processor poster's LPU card.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "poster-lpu",
+      "size": [
+        768,
+        512
+      ]
+    },
+    "poster-dpu": {
+      "sha256": "cae7a1247f9f8976ae7e456030b72edd07a0f30d6627bb7e54c56df5290b1c76",
+      "description": "The network adapter card, lit teal and blue, for the processor poster's DPU card.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "poster-dpu",
+      "size": [
+        768,
+        512
+      ]
     }
   }
 }

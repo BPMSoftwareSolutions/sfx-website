@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "npu-card",
+  "title": "Neural Processing Unit (NPU)",
+  "about": "The NPU's card: how it serves a user's request on the device, and its pros and cons. Placed on the processor poster and the NPU brief.",
+  "source": {
+    "description": "The NPU card of the owner's processor poster: its words, layout and colors. The photograph is the hardware field guide's PhotoCraft artwork.",
+    "from": "designs/infographic-layer/Processors Powering Modern AI.png"
+  },
+  "look": "poster",
+  "canvas": {"size": [1223, 566]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "product-card", "box": [13, 13, 1198, 539], "label": "NPU", "vars": {"tone": "orange"}},
+    {"id": "portrait", "role": "node", "object": "image-plate", "box": [13, 117, 521, 435], "label": "Mobile system-on-chip", "artwork": {"picture": {"asset": "poster-npu"}}},
+    {
+      "id": "banner",
+      "role": "header",
+      "object": "feature-banner",
+      "box": [13, 13, 1198, 104],
+      "label": "NPU",
+      "boxes": {"words": [313, 13, 588, 104], "badge": [909, 37.5, 277, 58]},
+      "faces": {"headline": "Neural Processing Unit", "descriptor": "Efficient on-device AI · Low power · Real-time inference", "claim": "AI in Your Pocket"},
+      "vars": {"tone": "orange"}
+    },
+    {"id": "how", "role": "group", "object": "steps-panel", "box": [533.2, 116, 662, 233], "label": "How it Works", "vars": {"tone": "orange"}},
+    {"id": "input", "role": "node", "object": "process-step", "box": [532, 189, 130, 129.5], "label": "User input", "lines": ["User", "Input"], "glyph": "phone", "vars": {"tone": "orange"}},
+    {"id": "activate", "role": "node", "object": "process-step", "box": [658.2, 189, 130, 157], "label": "On-device NPU activates", "lines": ["On-Device", "NPU", "Activates"], "glyph": "chip", "vars": {"tone": "orange"}},
+    {"id": "quantize", "role": "node", "object": "process-step", "box": [796.4, 189, 130, 129.5], "label": "INT8/INT4 quantized", "lines": ["INT8/INT4", "Quantized"], "glyph": "quant-grid", "vars": {"tone": "orange"}},
+    {"id": "infer", "role": "node", "object": "process-step", "box": [942.6, 189, 130, 157], "label": "Inference in milliseconds", "lines": ["Inference", "in", "Milliseconds"], "glyph": "gauge", "vars": {"tone": "orange"}},
+    {"id": "respond", "role": "node", "object": "process-step", "box": [1084.4, 189, 130, 129.5], "label": "Instant response", "lines": ["Instant", "Response"], "glyph": "bolt-outline", "vars": {"tone": "orange"}},
+    {"id": "arrow-1", "role": "label", "object": "step-arrow", "box": [641.2, 208.4, 30, 18], "label": "then", "vars": {"tone": "orange"}},
+    {"id": "arrow-2", "role": "label", "object": "step-arrow", "box": [775.2, 208.4, 29, 18], "label": "then", "vars": {"tone": "orange"}},
+    {"id": "arrow-3", "role": "label", "object": "step-arrow", "box": [917.5, 208.4, 30, 18], "label": "then", "vars": {"tone": "orange"}},
+    {"id": "arrow-4", "role": "label", "object": "step-arrow", "box": [1067.5, 208.4, 29.5, 18], "label": "then", "vars": {"tone": "orange"}},
+    {"id": "pros", "role": "group", "object": "feature-panel", "box": [519.2, 366, 271, 166], "label": "Pros", "vars": {"tone": "pros"}},
+    {"id": "cons", "role": "group", "object": "feature-panel", "box": [808.8, 366, 385.7, 166], "label": "Cons", "vars": {"tone": "cons"}},
+    {"id": "pro-1", "role": "note", "object": "comparison-point", "box": [538.5, 414.2, 245, 37.5], "label": "Very low power", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "pro-2", "role": "note", "object": "comparison-point", "box": [538.5, 450.2, 245, 37.5], "label": "No cloud latency", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "pro-3", "role": "note", "object": "comparison-point", "box": [538.5, 486.2, 245, 37.5], "label": "Keeps data on device", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "con-1", "role": "note", "object": "comparison-point", "box": [831, 414.2, 363, 37.5], "label": "Inference only (not for training)", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "con-2", "role": "note", "object": "comparison-point", "box": [831, 450.2, 363, 37.5], "label": "Limited model size", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "con-3", "role": "note", "object": "comparison-point", "box": [831, 486.2, 363, 37.5], "label": "Less flexible than larger accelerators", "glyph": "cross-mark", "vars": {"tone": "cons"}}
+  ],
+  "links": [
+    {"id": "input--activate", "object": "flow-path", "from": "input", "to": "activate", "route": [[625, 217], [695.2, 217]]},
+    {"id": "activate--quantize", "object": "flow-path", "from": "activate", "to": "quantize", "route": [[751.2, 217], [833.4, 217]]},
+    {"id": "quantize--infer", "object": "flow-path", "from": "quantize", "to": "infer", "route": [[889.4, 217], [979.6, 217]]},
+    {"id": "infer--respond", "object": "flow-path", "from": "infer", "to": "respond", "route": [[1035.6, 217], [1121.4, 217]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How an NPU works", "steps": [["input--activate"], ["activate--quantize"], ["quantize--infer"], ["infer--respond"]]}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "product-light",
+  "label": "Product light",
+  "description": "Light in a card's tone falling on a product photograph: a key glow where the light lands, a softer rim glow, a glowing line along the part it traces, a faint grade of the whole frame and a darkened edge. Restrained, no text.",
+  "params": {
+    "frame": { "default": [0, 0, 768, 512], "about": "The photograph's frame." },
+    "color": { "about": "The card's tone: the key light, the grade and the glow of the line." },
+    "keyAt": { "about": "Where the key light lands: the rect of its ellipse." },
+    "keyPower": { "default": 0.55, "about": "The key light's opacity, 0 to 1." },
+    "rimColor": { "default": "#ffffff", "about": "The rim light's color: a second light, often warmer or lighter than the tone." },
+    "rimAt": { "about": "Where the rim light falls: the rect of its ellipse." },
+    "rimPower": { "default": 0.3, "about": "The rim light's opacity, 0 to 1." },
+    "line": { "about": "The part the light traces: the path of a glowing line (subpaths of knots)." },
+    "lineColor": { "default": "#ffffff", "about": "The glowing line's core color." },
+    "lineWidth": { "default": 3, "about": "The glowing line's width." },
+    "linePower": { "default": 0.8, "about": "The glowing line's opacity, 0 to 1." },
+    "grade": { "default": 0.16, "about": "How strongly the tone grades the whole frame, 0 to 1." },
+    "shade": { "default": 0.45, "about": "How dark the frame's edge falls, 0 to 1." }
+  },
+  "ops": [
+    ["shape.create", { "kind": "ellipse", "rect": "@keyAt", "name": "key light", "fill": { "gradient": { "style": "radial", "scale": 100, "stops": [[0, "@color"], [1, "@color"]], "opacityStops": [[0, 1], [1, 0]] } }, "stroke": null }],
+    ["layer.setProps", { "blend": "Screen", "opacity": "@keyPower" }],
+    ["shape.create", { "kind": "ellipse", "rect": "@rimAt", "name": "rim light", "fill": { "gradient": { "style": "radial", "scale": 100, "stops": [[0, "@rimColor"], [1, "@rimColor"]], "opacityStops": [[0, 1], [1, 0]] } }, "stroke": null }],
+    ["layer.setProps", { "blend": "Screen", "opacity": "@rimPower" }],
+    ["shape.create", { "kind": "path", "path": "@line", "name": "traced line", "fill": null, "stroke": { "width": "@lineWidth", "color": "@lineColor", "align": "center", "cap": "round", "join": "round" } }],
+    ["layer.rasterize.shape", {}],
+    ["layer.layerStyle.outerGlow", { "color": "@color", "opacity": 90, "size": 16, "spread": 20, "technique": "softer" }],
+    ["layer.setProps", { "blend": "Screen", "opacity": "@linePower" }],
+    ["shape.create", { "kind": "rect", "rect": "@frame", "name": "grade", "fill": "@color", "stroke": null }],
+    ["layer.setProps", { "blend": "softLight", "opacity": "@grade" }],
+    ["shape.create", { "kind": "ellipse", "rect": [-300, -220, 1368, 952], "name": "shade", "fill": { "gradient": { "style": "radial", "scale": 100, "stops": [[0, "#000000"], [1, "#000000"]], "opacityStops": [[0, 0], [0.62, 0], [1, 1]] } }, "stroke": null }],
+    ["layer.setProps", { "opacity": "@shade" }]
+  ]
+}

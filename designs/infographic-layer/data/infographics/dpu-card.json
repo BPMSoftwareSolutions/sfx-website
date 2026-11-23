@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "dpu-card",
+  "title": "Data Processing Unit (DPU)",
+  "about": "The DPU's card: how it offloads a data center's network, security and storage work from the CPU, and its pros and cons. Placed on the processor poster.",
+  "source": {
+    "description": "The DPU card of the owner's processor poster: its words, layout and colors. The photograph is the hardware field guide's PhotoCraft artwork.",
+    "from": "designs/infographic-layer/Processors Powering Modern AI.png"
+  },
+  "look": "poster",
+  "canvas": {"size": [1221, 593]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1197, 569], "label": "DPU", "vars": {"tone": "teal"}},
+    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 465], "label": "Data processing unit network card", "artwork": {"picture": {"asset": "poster-dpu"}}},
+    {
+      "id": "banner",
+      "role": "header",
+      "object": "feature-banner",
+      "box": [12, 12, 1197, 104],
+      "label": "DPU",
+      "boxes": {"words": [313, 12, 515, 104], "badge": [836, 34.2, 350.6, 58.6]},
+      "faces": {"headline": "Data Processing Unit", "descriptor": "Infrastructure offload · Network · Security · Storage", "claim": "The Infrastructure Engine"},
+      "vars": {"tone": "teal"}
+    },
+    {"id": "how", "role": "group", "object": "steps-panel", "box": [539.6, 117.5, 657, 238.7], "label": "How it Works", "vars": {"tone": "teal"}},
+    {"id": "network", "role": "node", "object": "process-step", "box": [535.6, 191.5, 130, 129.5], "label": "Network traffic", "lines": ["Network", "Traffic"], "glyph": "hub", "vars": {"tone": "teal"}},
+    {"id": "intercept", "role": "node", "object": "process-step", "box": [667.1, 191.5, 130, 157], "label": "DPU intercepts & offloads", "lines": ["DPU", "Intercepts", "& Offloads"], "glyph": "layers", "vars": {"tone": "teal"}},
+    {"id": "secure", "role": "node", "object": "process-step", "box": [807.5, 191.5, 130, 129.5], "label": "Encrypts & secures", "lines": ["Encrypts", "& Secures"], "glyph": "lock", "vars": {"tone": "teal"}},
+    {"id": "storage", "role": "node", "object": "process-step", "box": [941, 191.5, 130, 157], "label": "Storage I/O handling", "lines": ["Storage", "I/O", "Handling"], "glyph": "database", "vars": {"tone": "teal"}},
+    {"id": "free", "role": "node", "object": "process-step", "box": [1071.6, 191.5, 130, 157], "label": "Frees CPU for applications", "lines": ["Frees", "CPU for", "Applications"], "glyph": "chip", "vars": {"tone": "teal"}},
+    {"id": "arrow-1", "role": "label", "object": "step-arrow", "box": [649.6, 210.5, 27.5, 18], "label": "then", "vars": {"tone": "teal"}},
+    {"id": "arrow-2", "role": "label", "object": "step-arrow", "box": [787.1, 210.5, 30, 18], "label": "then", "vars": {"tone": "teal"}},
+    {"id": "arrow-3", "role": "label", "object": "step-arrow", "box": [923.1, 210.5, 29, 18], "label": "then", "vars": {"tone": "teal"}},
+    {"id": "arrow-4", "role": "label", "object": "step-arrow", "box": [1055.6, 210.5, 29, 18], "label": "then", "vars": {"tone": "teal"}},
+    {"id": "pros", "role": "group", "object": "feature-panel", "box": [430.6, 372.2, 390.6, 197.4], "label": "Pros", "vars": {"tone": "pros"}},
+    {"id": "cons", "role": "group", "object": "feature-panel", "box": [838, 372.2, 356.6, 187.4], "label": "Cons", "vars": {"tone": "cons"}},
+    {"id": "pro-1", "role": "note", "object": "comparison-point", "box": [459, 419.6, 356, 37.5], "label": "Frees CPU for applications", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "pro-2", "role": "note", "object": "comparison-point", "box": [459, 455.7, 356, 67.5], "label": "Hardware-level security (isolation, encryption)", "lines": ["Hardware-level security", "(isolation, encryption)"], "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "pro-3", "role": "note", "object": "comparison-point", "box": [459, 517.2, 356, 37.5], "label": "High-speed networking and storage", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "con-1", "role": "note", "object": "comparison-point", "box": [857, 418.6, 336.6, 37.5], "label": "Not for typical application workloads", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "con-2", "role": "note", "object": "comparison-point", "box": [857, 455.3, 336.6, 37.5], "label": "Can be complex to configure", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "con-3", "role": "note", "object": "comparison-point", "box": [857, 491.8, 336.6, 37.5], "label": "Niche infrastructure use case", "glyph": "cross-mark", "vars": {"tone": "cons"}}
+  ],
+  "links": [
+    {"id": "network--intercept", "object": "flow-path", "from": "network", "to": "intercept", "route": [[628.6, 219.5], [704.1, 219.5]]},
+    {"id": "intercept--secure", "object": "flow-path", "from": "intercept", "to": "secure", "route": [[760.1, 219.5], [844.5, 219.5]]},
+    {"id": "secure--storage", "object": "flow-path", "from": "secure", "to": "storage", "route": [[900.5, 219.5], [978, 219.5]]},
+    {"id": "storage--free", "object": "flow-path", "from": "storage", "to": "free", "route": [[1034, 219.5], [1108.6, 219.5]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How a DPU works", "steps": [["network--intercept"], ["intercept--secure"], ["secure--storage"], ["storage--free"]]}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

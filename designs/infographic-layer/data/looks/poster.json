@@ -1,0 +1,87 @@
+{
+  "$schema": "../../contracts/look.draft.schema.json",
+  "id": "poster",
+  "label": "Product poster",
+  "theme": "light",
+  "about": "A marketing poster's product cards, tiles and takeaways in the condensed face, each product in its own tone: a glossy ribbon and tab, a badge, tinted panels, and its icons. Colors sampled from the owner's poster (references/).",
+  "over": "poster-icons",
+  "tokens": [
+    {
+      "set": {
+        "poster": {"font": "'Roboto Condensed', 'Arial Narrow', sans-serif"},
+        "canvas": {"background": ["#F3F6FB", "#F0F4FA", "#E6EEF6"], "grid": {"opacity": 0}, "backdropShare": 1},
+        "header": {"title": {"color": "#1E2533"}},
+        "drop": {"blur": 7, "y": 4, "color": "#23324F", "opacity": 0.16},
+        "motion": {"dot": {"core": "#FFFFFF", "color": "#1F5FD0"}, "pulse": {"color": "#1F5FD0"}},
+        "feature": {
+          "white": "#FFFFFF",
+          "text": "#1E2533",
+          "shade": "#00102E",
+          "words": {"plain": "#FFFFFF", "accent": "#17C5F1"},
+          "subtitle": "#E9EEF5",
+          "hairline": "#D9E3EF",
+          "veil": "#0B1D38",
+          "floor": ["#FF5FB0", "#B366F2", "#5A8FE0", "#3FD0FF", "#1FE3FF"],
+          "bar": {"fill": ["#2A4664", "#163652", "#0B2C4A"], "text": "#DDE6F0", "rule": "#7D90A8", "glint": "#5C7898"},
+          "marks": {"green": {"ring": "#21A65A", "check": "#FFFFFF"}, "gold": {"ring": "#F2C230", "check": "#F2C230"}},
+          "tones": {
+            "blue": {
+              "ink": "#1A2F72", "icon": "#1D3A8A", "edge": "#2C66C8", "glow": "#9CCBF5", "glint": "#A5D8FF", "halo": "#DCEBFF", "band": "#F4FAFE",
+              "ribbon": ["#033278", "#0062BA", "#0589E5", "#16A8FB"], "tab": ["#0A64D0", "#0046AF", "#002A70"], "badge": ["#0A8BF0", "#0352B8", "#023A8A"],
+              "tile": "#E2F0FE", "name": "#1F4FB2", "pill": ["#0D2550", "#0F3570", "#0A5BB8"], "rule": "#A9D0F2"
+            },
+            "green": {
+              "ink": "#173F1F", "icon": "#1E7A32", "edge": "#2EA046", "glow": "#A6E8B2", "glint": "#BDF7C6", "halo": "#DDF5E2", "band": "#F6FCF8",
+              "ribbon": ["#065A24", "#22904A", "#3DBB63", "#4CC873"], "tab": ["#5CC452", "#01862D", "#015124"], "badge": ["#34B321", "#089A0E", "#056F0A"],
+              "tile": "#EDFAF3", "name": "#1E7F2E", "pill": ["#0B3D1C", "#0F5A28", "#1C8A3E"], "rule": "#A8DDB6"
+            },
+            "magenta": {
+              "ink": "#5E0F2C", "icon": "#A8124C", "edge": "#C8326A", "glow": "#F6B0CB", "glint": "#FFC6DA", "halo": "#FCE1EC", "band": "#FFF7FA",
+              "ribbon": ["#B71153", "#DB3A73", "#F4518C", "#FC6B9B"], "tab": ["#D4416B", "#B20F46", "#8C0A38"], "badge": ["#D8246C", "#B20455", "#880341"],
+              "tile": "#FEEAEC", "name": "#C8102E", "pill": ["#5A0A28", "#8C0F40", "#C2185B"], "rule": "#F4B3CA"
+            },
+            "orange": {
+              "ink": "#6B2C08", "icon": "#D35B00", "edge": "#E8892A", "glow": "#FFD098", "glint": "#FFE2AE", "halo": "#FFEBD6", "band": "#FFFAF4",
+              "ribbon": ["#BB6003", "#EE8F1C", "#FCB247", "#FEC265"], "tab": ["#EBA33A", "#C26502", "#A04C01"], "badge": ["#F98C10", "#CF5A04", "#A84503"],
+              "tile": "#FEF4EA", "name": "#E26A00", "pill": ["#6B2C08", "#A04C01", "#E8892A"], "rule": "#FFD3A3"
+            },
+            "purple": {
+              "ink": "#24175C", "icon": "#5A2DC0", "edge": "#8458F0", "glow": "#C9B5F8", "glint": "#DCCBFF", "halo": "#ECE5FD", "band": "#FAF8FF",
+              "ribbon": ["#5E1FC2", "#8650EA", "#7E50DC", "#7A52D0"], "tab": ["#934CDF", "#401096", "#35137F"], "badge": ["#4C14C6", "#4204B5", "#30058A"],
+              "tile": "#F5F2FD", "name": "#4D20AE", "pill": ["#24175C", "#3A1A8C", "#5E1FC2"], "rule": "#CDBDF7"
+            },
+            "teal": {
+              "ink": "#152F52", "icon": "#1C4B6E", "edge": "#22A0A6", "glow": "#99E2E8", "glint": "#B9F1F3", "halo": "#DDF5F6", "band": "#F5FCFD",
+              "ribbon": ["#046270", "#1C9FAE", "#23A6B2", "#2CC4CF"], "tab": ["#3DC0CC", "#01707B", "#004756"], "badge": ["#068F72", "#016F51", "#01533C"],
+              "tile": "#EDFBFC", "name": "#0B7C86", "pill": ["#0A3540", "#01606B", "#1C9FAE"], "rule": "#A7E3E8"
+            },
+            "navy": {
+              "ink": "#0F2547", "icon": "#0F2547", "edge": "#1C4F9C", "glow": "#7FC4F5", "glint": "#8FD6FF", "halo": "#DCEBFF", "band": "#F4FAFE",
+              "ribbon": ["#0D2550", "#123A78", "#1C5BB0", "#2A78D0"], "tab": ["#123A78", "#0D2550", "#081A3A"], "badge": ["#0A5BB5", "#0D2F6B", "#071D48"],
+              "tile": "#E2F0FE", "name": "#1F4FB2", "pill": ["#0C2148", "#0E2F66", "#0B56B0"], "rule": "#9DC4E8"
+            },
+            "pros": {"ink": "#0A7D14", "icon": "#1F9638", "edge": "#A9D3BE", "glow": "#BFE8CC", "glint": "#D7F5E0", "halo": "#E3F7EA", "band": "#EFFAF4"},
+            "cons": {"ink": "#D7141C", "icon": "#D3221B", "edge": "#E9B3BD", "glow": "#F5C9D0", "glint": "#FBDDE2", "halo": "#FDE7EA", "band": "#FDF0F3"}
+          }
+        }
+      }
+    }
+  ],
+  "font": "poster.font",
+  "metrics": "designs/infographic-layer/data/metrics/roboto-condensed.json",
+  "dim": 1,
+  "paints": {
+    "ribbon": {"linear": {"from": [0, 0.5], "to": [1, 0.5]}, "stops": "$feature.tones.{tone}.ribbon"},
+    "banner-shade": {"linear": {}, "stops": [[0, "$feature.shade", 0], [0.55, "$feature.shade", 0], [1, "$feature.shade", 0.32]]},
+    "tab": {"linear": {"from": [0.05, 0], "to": [0.95, 1]}, "stops": "$feature.tones.{tone}.tab"},
+    "badge": {"linear": {}, "stops": "$feature.tones.{tone}.badge"},
+    "sheen": {"linear": {}, "stops": [[0, "$feature.white", 0.3], [1, "$feature.white", 0]]},
+    "rim-gloss": {"linear": {}, "stops": [[0, "$feature.tones.{tone}.glint", 1], [0.45, "$feature.tones.{tone}.glint", 0.35], [0.8, "$feature.tones.{tone}.glint", 0]]},
+    "tile-face": {"linear": {}, "stops": [[0, "$feature.white", 1], [1, "$feature.tones.{tone}.tile", 1]]},
+    "pill": {"linear": {"from": [0, 0.5], "to": [1, 0.5]}, "stops": "$feature.tones.{tone}.pill"},
+    "streak": {"linear": {"from": [0, 0.5], "to": [1, 0.5]}, "stops": [[0, "$feature.tones.{tone}.rule", 0], [0.1, "$feature.tones.{tone}.rule", 0.45], [0.24, "$feature.tones.{tone}.rule", 1], [0.76, "$feature.tones.{tone}.rule", 1], [0.9, "$feature.tones.{tone}.rule", 0.45], [1, "$feature.tones.{tone}.rule", 0]]},
+    "bar": {"linear": {}, "stops": "$feature.bar.fill"},
+    "veil": {"linear": {"from": [0, 0.5], "to": [1, 0.5]}, "stops": [[0, "$feature.veil", 0], [0.2, "$feature.veil", 0.72], [0.5, "$feature.veil", 0.9], [0.8, "$feature.veil", 0.72], [1, "$feature.veil", 0]]},
+    "floor": {"linear": {"from": [0, 0.5], "to": [1, 0.5]}, "stops": "$feature.floor"}
+  }
+}

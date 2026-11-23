@@ -1,0 +1,22 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "product-card",
+  "kind": "mark",
+  "label": "Product card",
+  "meaning": "One product's card on a poster: a white body edged and lit in the product's tone, its corners rounded over everything that stands inside it (its banner, its photograph).",
+  "layer": "header",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "body", "rect": {"r": 28}, "fill": "$feature.white"},
+    {"id": "corner-nw", "layer": "pills", "path": {"d": "M0 0H28A28 28 0 0 0 0 28Z", "units": 28, "box": [0, 0, 28, 28]}, "fill": "$canvas.background.1"},
+    {"id": "corner-ne", "layer": "pills", "path": {"d": "M0 0A28 28 0 0 1 28 28V0Z", "units": 28, "box": ["w - 28", 0, 28, 28]}, "fill": "$canvas.background.1"},
+    {"id": "corner-sw", "layer": "pills", "path": {"d": "M0 0A28 28 0 0 0 28 28H0Z", "units": 28, "box": [0, "h - 28", 28, 28]}, "fill": "$canvas.background.1"},
+    {"id": "corner-se", "layer": "pills", "path": {"d": "M28 0A28 28 0 0 1 0 28H28Z", "units": 28, "box": ["w - 28", "h - 28", 28, 28]}, "fill": "$canvas.background.1"},
+    {"id": "glow", "layer": "pills", "rect": {"r": 28}, "fill": "none", "stroke": "$feature.tones.{tone}.glow", "width": 7, "filter": "soft-glow", "opacity": 0.75},
+    {"id": "edge", "layer": "pills", "rect": {"r": 28}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 3},
+    {"id": "light", "joint": "light", "layer": "overlay", "rect": {"r": 28}, "fill": "none", "stroke": "$feature.tones.{tone}.glint", "width": 6}
+  ],
+  "rig": {"joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}], "actions": {"run": {"label": "Highlight product card", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}}
+}

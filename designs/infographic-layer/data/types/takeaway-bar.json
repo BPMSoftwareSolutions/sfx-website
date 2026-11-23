@@ -1,0 +1,128 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "takeaway-bar",
+  "kind": "mark",
+  "label": "Takeaway bar",
+  "meaning": "A dark bar that closes a poster: its glyph and its heading at the left, its takeaways standing on it to the right.",
+  "layer": "header",
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    },
+    {
+      "id": "glyph",
+      "holds": "glyph",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "shadow",
+      "rect": {
+        "r": 28
+      },
+      "fill": "$feature.veil",
+      "filter": "drop"
+    },
+    {
+      "id": "fill",
+      "rect": {
+        "r": 28
+      },
+      "fill": "@bar"
+    },
+    {
+      "id": "glint",
+      "line": {
+        "from": [
+          28,
+          2
+        ],
+        "to": [
+          "w - 28",
+          2
+        ]
+      },
+      "stroke": "$feature.bar.glint",
+      "width": 2,
+      "opacity": 0.7
+    },
+    {
+      "id": "symbol",
+      "glyph": {
+        "face": "glyph",
+        "at": [
+          48,
+          55
+        ],
+        "size": 86,
+        "color": "$feature.white",
+        "stroke": 1.9
+      }
+    },
+    {
+      "id": "label",
+      "text": {
+        "face": "label",
+        "at": [
+          168,
+          117
+        ],
+        "size": 54,
+        "weight": 700,
+        "color": "$feature.white"
+      }
+    },
+    {
+      "id": "light",
+      "joint": "light",
+      "layer": "overlay",
+      "rect": {
+        "r": 28
+      },
+      "fill": "none",
+      "stroke": "$feature.bar.glint",
+      "width": 4
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "Highlight",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Highlight takeaway bar",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.2,
+            "joints": {
+              "light": 0.9
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

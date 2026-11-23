@@ -1,0 +1,44 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "rack-lights",
+  "label": "A rack of lights",
+  "description": "One server cabinet, 140 by 202, drawn at the origin on a layer of its own: a dark door in a frame with eight rows of small status lights that glow, for a recipe to scale and place.",
+  "params": {
+    "body": {
+      "default": "#0a1424",
+      "about": "The cabinet's dark edge."
+    },
+    "light": {
+      "default": "#35a0ff",
+      "about": "The status lights most rows show."
+    },
+    "accent": {
+      "default": "#ffffff",
+      "about": "Every third row's lights."
+    },
+    "warm": {
+      "default": "#35a0ff",
+      "about": "The two lower rows' lights; amber makes a warm cabinet."
+    },
+    "bloom": {
+      "default": 60,
+      "about": "The lights' outer glow opacity, in percent."
+    }
+  },
+  "ops": [
+    ["shape.create", {"kind": "rect", "rect": [0, 0, 140, 202], "name": "cabinet", "fill": {"gradient": {"style": "linear", "angle": 0, "stops": [[0, "#050b17"], [0.5, "#07101f"], [1, "#050b17"]]}}, "stroke": {"width": 10, "color": "@body", "align": "inside"}}],
+    ["layer.rasterize.shape", {}],
+    ["layer.new.layer", {"name": "lights"}],
+    ["shape.create", {"kind": "path", "path": {"subpaths": [{"closed": false, "knots": [[16, 22], [124, 22]]}, {"closed": false, "knots": [[18, 64], [124, 64]]}, {"closed": false, "knots": [[15, 85], [124, 85]]}, {"closed": false, "knots": [[19, 127], [124, 127]]}]}, "name": "lights blue", "fill": null, "stroke": {"width": 5, "color": "@light", "align": "center", "dashes": [0.05, 2.4], "cap": "round"}}],
+    ["layer.rasterize.shape", {}],
+    ["layer.mergeDown", {}],
+    ["shape.create", {"kind": "path", "path": {"subpaths": [{"closed": false, "knots": [[17, 43], [124, 43]]}, {"closed": false, "knots": [[16, 106], [124, 106]]}]}, "name": "lights white", "fill": null, "stroke": {"width": 5, "color": "@accent", "align": "center", "dashes": [0.05, 3], "cap": "round"}}],
+    ["layer.rasterize.shape", {}],
+    ["layer.mergeDown", {}],
+    ["shape.create", {"kind": "path", "path": {"subpaths": [{"closed": false, "knots": [[16, 148], [124, 148]]}, {"closed": false, "knots": [[18, 169], [124, 169]]}]}, "name": "lights warm", "fill": null, "stroke": {"width": 5, "color": "@warm", "align": "center", "dashes": [0.05, 2.4], "cap": "round"}}],
+    ["layer.rasterize.shape", {}],
+    ["layer.mergeDown", {}],
+    ["layer.layerStyle.outerGlow", {"color": "@light", "opacity": "@bloom", "size": 7, "spread": 10, "technique": "softer"}],
+    ["layer.mergeDown", {}]
+  ]
+}

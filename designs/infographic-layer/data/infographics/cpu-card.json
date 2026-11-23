@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "cpu-card",
+  "title": "Central Processing Unit (CPU)",
+  "about": "The CPU's card: how it serves a user's request, and its pros and cons. Placed on the processor poster and the CPU brief.",
+  "source": {
+    "description": "The CPU card of the owner's processor poster: its words, layout and colors. The photograph is the hardware field guide's PhotoCraft artwork.",
+    "from": "designs/infographic-layer/Processors Powering Modern AI.png"
+  },
+  "look": "poster",
+  "canvas": {"size": [1223, 566]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 542], "label": "CPU", "vars": {"tone": "blue"}},
+    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 438], "label": "Processor in its motherboard socket", "artwork": {"picture": {"asset": "poster-cpu"}}},
+    {
+      "id": "banner",
+      "role": "header",
+      "object": "feature-banner",
+      "box": [12, 12, 1199, 104],
+      "label": "CPU",
+      "boxes": {"words": [336, 12, 558, 104], "badge": [902, 34.5, 278, 58.5]},
+      "faces": {"headline": "Central Processing Unit", "descriptor": "General-purpose compute · Control · Orchestration", "claim": "The Backbone"},
+      "vars": {"tone": "blue"}
+    },
+    {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 227.5], "label": "How it Works", "vars": {"tone": "blue"}},
+    {"id": "request", "role": "node", "object": "process-step", "box": [511.8, 197, 130, 129.5], "label": "User request", "lines": ["User", "Request"], "glyph": "user", "vars": {"tone": "blue"}},
+    {"id": "schedule", "role": "node", "object": "process-step", "box": [639.5, 197, 130, 129.5], "label": "CPU schedules", "lines": ["CPU", "Schedules"], "glyph": "calendar", "vars": {"tone": "blue"}},
+    {"id": "execute", "role": "node", "object": "process-step", "box": [776.5, 197, 130, 129.5], "label": "Executes instructions", "lines": ["Executes", "Instructions"], "glyph": "chip", "vars": {"tone": "blue"}},
+    {"id": "manage", "role": "node", "object": "process-step", "box": [922.2, 197, 130, 129.5], "label": "Manages I/O and memory", "lines": ["Manages", "I/O & Memory"], "glyph": "cog", "vars": {"tone": "blue"}},
+    {"id": "return", "role": "node", "object": "process-step", "box": [1065, 197, 130, 129.5], "label": "Returns result", "lines": ["Returns", "Result"], "glyph": "check-circle", "vars": {"tone": "blue"}},
+    {"id": "arrow-1", "role": "label", "object": "step-arrow", "box": [622, 216.5, 30, 18], "label": "then", "vars": {"tone": "blue"}},
+    {"id": "arrow-2", "role": "label", "object": "step-arrow", "box": [755, 216.5, 31, 18], "label": "then", "vars": {"tone": "blue"}},
+    {"id": "arrow-3", "role": "label", "object": "step-arrow", "box": [900, 216.5, 30, 18], "label": "then", "vars": {"tone": "blue"}},
+    {"id": "arrow-4", "role": "label", "object": "step-arrow", "box": [1043.5, 216.5, 30, 18], "label": "then", "vars": {"tone": "blue"}},
+    {"id": "pros", "role": "group", "object": "feature-panel", "box": [517, 365.5, 340, 173.5], "label": "Pros", "vars": {"tone": "pros"}},
+    {"id": "cons", "role": "group", "object": "feature-panel", "box": [873.5, 365.5, 316.5, 173.5], "label": "Cons", "vars": {"tone": "cons"}},
+    {"id": "pro-1", "role": "note", "object": "comparison-point", "box": [541, 417, 310, 37.5], "label": "Handles any task", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "pro-2", "role": "note", "object": "comparison-point", "box": [541, 454.5, 310, 37.5], "label": "Best single-thread performance", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "pro-3", "role": "note", "object": "comparison-point", "box": [541, 492, 310, 37.5], "label": "Runs OS and orchestration", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "con-1", "role": "note", "object": "comparison-point", "box": [901, 417, 288, 37.5], "label": "Slower at massive parallel work", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "con-2", "role": "note", "object": "comparison-point", "box": [901, 454.5, 288, 37.5], "label": "Cannot train large models well", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "con-3", "role": "note", "object": "comparison-point", "box": [901, 492, 288, 37.5], "label": "Lower AI throughput", "glyph": "cross-mark", "vars": {"tone": "cons"}}
+  ],
+  "links": [
+    {"id": "request--schedule", "object": "flow-path", "from": "request", "to": "schedule", "route": [[604.8, 225], [676.5, 225]]},
+    {"id": "schedule--execute", "object": "flow-path", "from": "schedule", "to": "execute", "route": [[732.5, 225], [813.5, 225]]},
+    {"id": "execute--manage", "object": "flow-path", "from": "execute", "to": "manage", "route": [[869.5, 225], [959.2, 225]]},
+    {"id": "manage--return", "object": "flow-path", "from": "manage", "to": "return", "route": [[1015.2, 225], [1102, 225]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How a CPU works", "steps": [["request--schedule"], ["schedule--execute"], ["execute--manage"], ["manage--return"]]}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

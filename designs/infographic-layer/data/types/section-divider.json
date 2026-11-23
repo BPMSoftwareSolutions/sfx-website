@@ -1,0 +1,154 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "section-divider",
+  "kind": "mark",
+  "label": "Section divider",
+  "meaning": "A section's heading in a glowing pill (its badge box) on a light streak across its box that fades out at both ends.",
+  "layer": "header",
+  "vars": {
+    "tone": "feature.tones"
+  },
+  "defaults": {
+    "tone": "navy"
+  },
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "streak-soft",
+      "rect": {
+        "grow": [
+          0,
+          "12 - h / 2",
+          0,
+          "12 - h / 2"
+        ]
+      },
+      "fill": "@streak",
+      "opacity": 0.6
+    },
+    {
+      "id": "streak",
+      "rect": {
+        "grow": [
+          0,
+          "3 - h / 2",
+          0,
+          "3 - h / 2"
+        ]
+      },
+      "fill": "@streak"
+    },
+    {
+      "id": "pill-glow",
+      "in": "badge",
+      "rect": {
+        "r": "h / 2"
+      },
+      "fill": "none",
+      "stroke": "$feature.tones.{tone}.glow",
+      "width": 9,
+      "filter": "soft-glow"
+    },
+    {
+      "id": "pill",
+      "in": "badge",
+      "rect": {
+        "r": "h / 2"
+      },
+      "fill": "@pill",
+      "stroke": "$feature.tones.{tone}.glint",
+      "width": 2.4
+    },
+    {
+      "id": "sheen",
+      "in": "badge",
+      "rect": {
+        "grow": [
+          -4,
+          -3,
+          -4,
+          "3 - h / 2"
+        ],
+        "r": "h / 2 - 4"
+      },
+      "fill": "@sheen"
+    },
+    {
+      "id": "label",
+      "in": "badge",
+      "text": {
+        "face": "label",
+        "at": [
+          "w / 2",
+          "h / 2 + 12"
+        ],
+        "size": 52,
+        "weight": 700,
+        "color": "$feature.white",
+        "anchor": "middle"
+      }
+    },
+    {
+      "id": "light",
+      "joint": "light",
+      "layer": "overlay",
+      "in": "badge",
+      "rect": {
+        "grow": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "r": "h / 2 + 4"
+      },
+      "fill": "none",
+      "stroke": "$feature.tones.{tone}.glint",
+      "width": 4
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "Highlight",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Highlight section divider",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.2,
+            "joints": {
+              "light": 0.9
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

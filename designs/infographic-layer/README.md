@@ -16,11 +16,12 @@ This design proves the invariant those are missing: **one infographic contract, 
 
 | What | Where | Its contract |
 |---|---|---|
-| An infographic: its structure (a Learning Studio diagram read where it lives, or its own things and links), its look, its backdrop, its things (each of a 2D type), links, flows (traces), tracks, camera direction, pacing and opening | `data/infographics/<id>.json` | `contracts/infographic.draft.schema.json` |
+| An infographic: its structure (a Learning Studio diagram read where it lives, or its own things and links), the infographics it places by reference, its look, its backdrop, its things (each of a 2D type), links, flows (traces), tracks, camera direction, pacing and opening | `data/infographics/<id>.json` | `contracts/infographic.draft.schema.json` |
 | A sheet: several infographics' traces at once, by reference, each in its own panel, its columns, its frame (each trace's window, or the whole diagram with the rest dimmed), its words and look | `data/sheets/<id>.json` | `contracts/sheet.draft.schema.json` |
 | A 2D type: its parts in one grammar of 2D shapes (rect, circle, ellipse, line, path, glyph, text, row, image, grid; a link's route and head), its faces and variants, and its rig in the one rig grammar | `data/types/<id>.json` | `contracts/type.draft.schema.json` |
 | A look: every color, size, face and paint (gradients and patterns whose stops are its own tokens), layered over another look or a file read where it lives, and the ground it is drawn for (dark or light) | `data/looks/<id>.json` | `contracts/look.draft.schema.json` |
 | Every filter a part can be drawn through, as SVG filter primitives whose numbers and colors are the look's | `data/effects.json` | `contracts/effects.draft.schema.json` |
+| A face a look names (its file in `fonts/`, with its license) and its advance widths, recorded from Chrome by `scripts/metrics.mjs` | `data/metrics/<id>.json` | `contracts/metrics.draft.schema.json` |
 | How each piece of artwork is made: a PhotoCraft document and the commands run on it | `data/recipes/<id>.json` | `contracts/recipe.draft.schema.json` |
 | The artwork made, retained once by digest, with its recipe | `data/artwork.json`, `data/artwork/<sha256>.png` | `contracts/artwork.draft.schema.json` |
 | What every page shares: where types, looks and catalogs are read, layers, the types a diagram's parts become, channels, how flows become time and what lights, the house opening, direction and camera, controls, every word, how an infographic stands as a scene, the themes, and how a sheet stands its panels | `data/layer.json` | `contracts/layer.draft.schema.json` |
@@ -257,9 +258,10 @@ node designs/infographic-layer/scripts/look.mjs <id> <out-dir> [seconds ... | --
 `check.mjs` takes under a second. For every infographic it checks:
 - its contract, and every name it uses, through the one resolver;
 - every token, paint and effect it draws with in its look, by drawing it once;
-- its types' faces and rigs;
+- its types' faces and rigs, and every face a type requires given;
 - every moment of every trace's path, each a number;
 - a diagram's own geometry gates (the app's `lintDiagram`, in its look);
+- every line of words inside its box, the panels that hold it and the canvas;
 - its Spatial view, against the scene layer's own checks.
 
 Then it checks what sits around the data:
@@ -329,3 +331,79 @@ With `PHOTOCRAFT_CLI` set to the pinned release, this command checks the six exp
 ```powershell
 node designs/infographic-layer/scripts/art.mjs --check hardware-cpu hardware-gpu hardware-tpu hardware-npu hardware-lpu hardware-dpu
 ```
+
+## Marketing material at parity: the processor poster
+
+The owner, 2026-11-22: “Let's cultivate creating infographics like this as well in the JSON so that we can master marketing capabilities in the infographic JSON contracts.” Then: “We need to be able to recreate our market material exactly like this in JSON at parity … This is important because our training classes will be using these chips (pay by the hour).” The example is `Processors Powering Modern AI.png` at the design's root, kept as the owner gave it with the two other posters (`check.mjs` lets the root hold images and nothing else beside the design's own folders).
+
+[The poster](http://127.0.0.1:4181/designs/infographic-layer/infographics/processors-powering-modern-ai) is that example recreated as data at twice its size: 2438 × 2580 units, 2 units for each of its pixels, so every box in the JSON is the example's own position doubled. It is one infographic that places six cards by reference and draws:
+- its header (a PhotoCraft datacenter aisle under a veil), the title's words and the subtitle between its rules;
+- When to Use? and its six tiles;
+- the Key Takeaways bar and its three takeaways.
+
+Its six traces are the six cards' How it Works. Autoplay traces plays them in turn, and the camera follows each card's dot. Nothing is dimmed at rest (the poster look's `dim` is 1): the traces are six processes, not paths through one diagram.
+
+**A card is made once and placed by reference.** An infographic's `placed` names others and where each stands. When the layer is read, each one's things, links and flows are put in before the infographic's own: ids prefixed, and every box, point and route moved (`layer.mjs` `placedIn`). Nothing is copied. `cpu-card` … `dpu-card` stand on the poster, and the CPU and GPU briefs place the same cards, so each card's words live in one file.
+
+**One look, every product.** The `poster` look (over `poster-icons`, over `daylight`) holds the CPU's blue, the GPU's green, the TPU's magenta, the NPU's orange, the LPU's purple, the DPU's teal, a navy for the poster's own parts, and the pros and cons verdicts, in `feature.tones`. Each type reads its thing's tone, and so do the paints (`"stops": "$feature.tones.{tone}.ribbon"`). The colors were sampled from the example (`parity.mjs --sample`).
+
+**The face.** The example's cards are set in a condensed face. Roboto Condensed (SIL OFL, kept in `fonts/` with its license) is recorded by `scripts/metrics.mjs` into `data/metrics/roboto-condensed.json`, every weight from 400 to 900, and the look names it (`font`, `metrics`). Card words land within a few percent of the example's widths and heights: “Central Processing Unit” is 332 units here against its 329.
+
+| Part | Type | What it draws |
+|---|---|---|
+| Card | `product-card` | a white body edged and lit in the product's tone, its corners rounded over what stands in it, in the page's own color (`$canvas.background.1`, so in either theme) |
+| Banner | `feature-banner` | the short name on a glossy tab, the headline and descriptor in its `words` box, the claim in its `badge` box, on a ribbon that brightens across |
+| Photograph | `image-plate` | a retained artwork asset, cropped to its box, under the card's panels |
+| How it Works | `steps-panel` | a white panel lifted off the photograph, headed in the tone's ink |
+| Step | `process-step` | the icon at the top of its box in the tone, the caption under it |
+| Arrow | `step-arrow` | the short arrow between steps, in the tone (a link takes no tone, so the flow's dot rides an undrawn `flow-path` beside it) |
+| Pros, Cons | `feature-panel` | a tinted panel in the pros or cons tone |
+| Point | `comparison-point` | a tick or a cross on its first line, then its words |
+| Header | `poster-header` | the photograph, the veil, the floor's glow, the subtitle at its point between rules at its points |
+| Title word | `headline-word` | one word of a headline whose words are inked differently (a name in white, vs in cyan) |
+| Divider | `section-divider` | a heading in a glowing pill on a streak that fades out both ways |
+| Tile | `product-tile` | a product's icon and name over what it is for, with a heavier lip |
+| Takeaways | `takeaway-bar`, `takeaway` | the dark bar with its icon and heading; each takeaway's rule, checked ring, title and words |
+| Brief tile | `use-tile` | a glyph beside a short phrase |
+
+**Words line up whatever their count.** A step's caption, a point and a takeaway keep their first line in one place: the type sets its words at the middle of its box plus a constant, and the box grows by one line's height for each line after the first. So a three-line caption hangs from the same first line as a two-line one, as the example's do.
+
+**The icons are data.** The glyphs the cards, tiles and takeaways draw are in `poster-icons`. Those whose shapes are computed (the badge's scallops, the dashed ring, the fan's blades, the graph's trimmed lines, the dot grids) are written by `scripts/glyphs.mjs`, and `glyphs.mjs --sheet <dir>` draws them all on a contact sheet.
+
+**The artwork is PhotoCraft's.** `datacenter-aisle` is the header: racks of lights receding at both ends, a haze, and floor streaks, drawn from shapes, glows and blurs with the motif `rack-lights`, text-free. `poster-cpu` … `poster-dpu` are the field guide's photographs, the same digest-pinned originals, lit in each card's tone by the motif `product-light` at 768 × 512. Each is under a third of the size of the field guide's PNG it starts from.
+
+**Checked, and looked at beside the example.**
+- The check holds every card, both briefs and the poster like any infographic, the words-fit gate included. The gate now counts a descent only for a line that has a character that descends, and a look that lacks the token a var names is a finding, not a crash.
+- `node designs/infographic-layer/scripts/parity.mjs "<example.png>" <dir> --id <infographic> [<name>=<x>,<y>,<w>,<h> ...]` draws the infographic beside the example, region by region, in the page's faces, with a grid in the example's pixels. `--place <x>,<y>,<scale>` puts a card alone over its region, `--onion` lays the drawing over the example, and `--sample <name>=<x>,<y>` reads the example's colors. Without `--id` it shows the example alone, to read and measure it.
+- `node designs/infographic-layer/scripts/measure.mjs <look> <size> <weight> "<words>"` gives words' width in a look's face, and `--fit <width>` the size that fills a width.
+
+**Where it departs from the example, and why.**
+- **Vendor marks.** The example's chip photographs carry vendors' names and its TPU tile a vendor's logo. Here the photographs are unbranded and the TPU tile draws a tensor cube.
+- **Two misspellings corrected.** The LPU's “deterministitc” is now “deterministic”, and “Weighs Loaded into SRAM” is now “Weights Loaded into SRAM”.
+- **One face.** The example sets its subtitle, When to Use? and the tiles' phrases in a wider face than its cards. A look draws in one face. A text part that names a second face needs a renderer piece in the app's engine (`src/lib/infographic/draw.js`), which is met when this design is built. Until then those words are condensed, sized between the example's width and its height.
+- **Photographs.** The example's chip shots are its own. These are the field guide's subjects (a socketed CPU, a dual-fan card, a four-heatsink board, an opened phone's logic board, a finned inference card, a network card), lit to match.
+
+**The briefs.** [CPU](http://127.0.0.1:4181/designs/infographic-layer/infographics/cpu-product-brief) and [GPU](http://127.0.0.1:4181/designs/infographic-layer/infographics/gpu-product-brief) each place their card and add their own When to Use? with four tiles in the posters' words. The emerald and sapphire looks they were first drawn in are gone: the poster look draws them.
+
+**What it costs.**
+
+| Piece | Size |
+|---|---|
+| The poster's JSON | 6.0 KB |
+| A card | 5.3 to 5.5 KB |
+| A brief | 1.9 KB |
+| The sixteen types they use | 30 KB |
+| The two looks | 14 KB |
+| The face's metrics | 10 KB |
+| The face | 51 KB, cached once |
+| The poster's page | 313 KB, plus its artwork |
+| A card's page | 93 KB |
+| The artwork, by digest, cached once | 3.96 MB: the aisle 229 KB, each photograph 566 to 687 KB |
+
+There are no estate reads or runs.
+
+**Recreating the next one.**
+1. Put the example at the design's root.
+2. Read it with `parity.mjs`: regions at 4× with a 5-pixel grid, and its colors with `--sample`.
+3. Make its repeated parts once, as infographics of their own, and place them; write the rest as things, at twice the example's pixels.
+4. Check it, and look at it beside the example with `parity.mjs --id`.

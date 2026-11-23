@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "lpu-card",
+  "title": "Language Processing Unit (LPU)",
+  "about": "The LPU's card: how it serves a prompt, and its pros and cons. Placed on the processor poster.",
+  "source": {
+    "description": "The LPU card of the owner's processor poster: its words, layout and colors. The photograph is the hardware field guide's PhotoCraft artwork.",
+    "from": "designs/infographic-layer/Processors Powering Modern AI.png"
+  },
+  "look": "poster",
+  "canvas": {"size": [1223, 590]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 566], "label": "LPU", "vars": {"tone": "purple"}},
+    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 527, 462], "label": "Language inference accelerator", "artwork": {"picture": {"asset": "poster-lpu"}}},
+    {
+      "id": "banner",
+      "role": "header",
+      "object": "feature-banner",
+      "box": [12, 12, 1199, 104],
+      "label": "LPU",
+      "boxes": {"words": [287, 12, 510, 104], "badge": [805, 36, 389, 58.5]},
+      "faces": {"headline": "Language Processing Unit", "descriptor": "Optimized for low-latency, deterministic inference", "claim": "Fast, Deterministic Inference"},
+      "vars": {"tone": "purple"}
+    },
+    {"id": "how", "role": "group", "object": "steps-panel", "box": [526, 122, 666, 232], "label": "How it Works", "vars": {"tone": "purple"}},
+    {"id": "prompt", "role": "node", "object": "process-step", "box": [530.4, 194, 130, 129.5], "label": "Prompt input", "lines": ["Prompt", "Input"], "glyph": "chat", "vars": {"tone": "purple"}},
+    {"id": "weights", "role": "node", "object": "process-step", "box": [665, 194, 130, 157], "label": "Weights loaded into SRAM", "lines": ["Weights", "Loaded", "into SRAM"], "glyph": "systolic", "vars": {"tone": "purple"}},
+    {"id": "execute", "role": "node", "object": "process-step", "box": [806.2, 194, 130, 129.5], "label": "Deterministic execution", "lines": ["Deterministic", "Execution"], "glyph": "bolt-ring", "vars": {"tone": "purple"}},
+    {"id": "tokens", "role": "node", "object": "process-step", "box": [941, 194, 130, 129.5], "label": "Token generation", "lines": ["Token", "Generation"], "glyph": "tokens", "vars": {"tone": "purple"}},
+    {"id": "respond", "role": "node", "object": "process-step", "box": [1069.2, 194, 130, 129.5], "label": "Fast response", "lines": ["Fast", "Response"], "glyph": "gauge", "vars": {"tone": "purple"}},
+    {"id": "arrow-1", "role": "label", "object": "step-arrow", "box": [645, 213, 28, 18], "label": "then", "vars": {"tone": "purple"}},
+    {"id": "arrow-2", "role": "label", "object": "step-arrow", "box": [787, 213, 28, 18], "label": "then", "vars": {"tone": "purple"}},
+    {"id": "arrow-3", "role": "label", "object": "step-arrow", "box": [926, 213, 28, 18], "label": "then", "vars": {"tone": "purple"}},
+    {"id": "arrow-4", "role": "label", "object": "step-arrow", "box": [1053.5, 213, 28, 18], "label": "then", "vars": {"tone": "purple"}},
+    {"id": "pros", "role": "group", "object": "feature-panel", "box": [517, 373, 340.6, 187], "label": "Pros", "vars": {"tone": "pros"}},
+    {"id": "cons", "role": "group", "object": "feature-panel", "box": [875.8, 373, 315.4, 187], "label": "Cons", "vars": {"tone": "cons"}},
+    {"id": "pro-1", "role": "note", "object": "comparison-point", "box": [542, 422, 309, 37.5], "label": "Extremely low latency", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "pro-2", "role": "note", "object": "comparison-point", "box": [542, 458.5, 309, 37.5], "label": "Zero cache-miss style design", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "pro-3", "role": "note", "object": "comparison-point", "box": [542, 494.5, 309, 37.5], "label": "Deterministic execution", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "con-1", "role": "note", "object": "comparison-point", "box": [902, 422, 288, 37.5], "label": "Inference only", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "con-2", "role": "note", "object": "comparison-point", "box": [902, 458.5, 288, 37.5], "label": "Limited memory per chip", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "con-3", "role": "note", "object": "comparison-point", "box": [902, 494.5, 288, 67.5], "label": "Often needs other chips (works together)", "lines": ["Often needs other chips", "(works together)"], "glyph": "cross-mark", "vars": {"tone": "cons"}}
+  ],
+  "links": [
+    {"id": "prompt--weights", "object": "flow-path", "from": "prompt", "to": "weights", "route": [[623.4, 222], [702, 222]]},
+    {"id": "weights--execute", "object": "flow-path", "from": "weights", "to": "execute", "route": [[758, 222], [843.2, 222]]},
+    {"id": "execute--tokens", "object": "flow-path", "from": "execute", "to": "tokens", "route": [[899.2, 222], [978, 222]]},
+    {"id": "tokens--respond", "object": "flow-path", "from": "tokens", "to": "respond", "route": [[1034, 222], [1106.2, 222]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How an LPU works", "steps": [["prompt--weights"], ["weights--execute"], ["execute--tokens"], ["tokens--respond"]]}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

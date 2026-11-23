@@ -1,0 +1,90 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "headline-word",
+  "kind": "mark",
+  "label": "Headline word",
+  "meaning": "One word of a headline whose words are inked differently (a name, then vs): its baseline 22.6 units above its box's foot.",
+  "layer": "labels",
+  "vars": {
+    "ink": "feature.words"
+  },
+  "defaults": {
+    "ink": "plain"
+  },
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "word",
+      "text": {
+        "face": "label",
+        "at": [
+          0,
+          "h - 22.6"
+        ],
+        "size": 98,
+        "weight": 800,
+        "color": "$feature.words.{ink}"
+      }
+    },
+    {
+      "id": "glow",
+      "joint": "light",
+      "layer": "overlay",
+      "text": {
+        "face": "label",
+        "at": [
+          0,
+          "h - 22.6"
+        ],
+        "size": 98,
+        "weight": 800,
+        "color": "$feature.words.accent"
+      },
+      "filter": "soft-glow"
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "Highlight",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Highlight headline word",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.2,
+            "joints": {
+              "light": 0.9
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

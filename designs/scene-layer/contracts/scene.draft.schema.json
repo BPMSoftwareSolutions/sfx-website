@@ -613,6 +613,31 @@
           "maximum": 1,
           "description": "How bright it stands: its colors and glow drawn at this share, as a figure dims a part its trace does not reach. Absent: 1."
         },
+        "trace": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "choice",
+            "options"
+          ],
+          "properties": {
+            "choice": {
+              "$ref": "#/$defs/id",
+              "x-ref": "choices",
+              "description": "The scene's choice that picks the trace a person follows."
+            },
+            "options": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "description": "The options of that choice it lies on."
+            }
+          },
+          "description": "The traces it lies on, for a scene that plays one trace at a time: it stands at its dim, which it carries, while another option of the choice plays, and at full brightness while one of its own plays. Absent: it stands as its dim says on every option."
+        },
         "label": {
           "$ref": "#/$defs/words",
           "description": "Its name, shown over it and on its card. Absent: no label, and its type's label on its card."

@@ -3,32 +3,18 @@
   "id": "comparison-point",
   "kind": "mark",
   "label": "Comparison point",
-  "meaning": "One checked or crossed statement. A point can wrap to multiple lines.",
+  "meaning": "One checked or crossed statement, its mark on its first line: the box is 37.5 units tall for one line and 30 more for each line after.",
   "layer": "things",
-  "vars": {"tone": "sheet.tones"},
-  "defaults": {"tone": "green"},
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "pros"},
   "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "glyph", "holds": "glyph", "required": true}],
   "parts": [
-    {
-      "id": "content",
-      "row": {
-        "align": "start",
-        "pad": 0,
-        "glyph": {"face": "glyph", "size": 22, "color": "$sheet.tones.{tone}.text", "stroke": 3.25},
-        "gap": 9,
-        "words": {"face": "label", "size": 21, "weight": 600, "color": "$header.title.color", "lineHeight": 23}
-      }
-    },
-    {"id": "underline", "line": {"from": [0, "h - 1"], "to": ["w", "h - 1"]}, "stroke": "$sheet.tones.{tone}.edge", "width": 2, "joint": "light"}
+    {"id": "mark", "glyph": {"face": "glyph", "at": [0, 8.5], "size": 20, "color": "$feature.tones.{tone}.icon", "stroke": 3.2}},
+    {"id": "label", "text": {"face": "label", "at": [34, "h / 2 + 7.25"], "size": 20, "weight": 500, "color": "$feature.text", "lineHeight": 30}},
+    {"id": "underline", "joint": "light", "layer": "overlay", "line": {"from": [34, "h - 2"], "to": ["w", "h - 2"]}, "stroke": "$feature.tones.{tone}.edge", "width": 2}
   ],
   "rig": {
     "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
-    "actions": {
-      "run": {
-        "label": "Highlight comparison point",
-        "seconds": 0.8,
-        "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]
-      }
-    }
+    "actions": {"run": {"label": "Highlight comparison point", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}
   }
 }

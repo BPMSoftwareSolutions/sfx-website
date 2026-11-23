@@ -1,0 +1,59 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "id": "poster-gpu",
+ "description": "The dual-fan graphics card, lit green under its shroud and along its gold fingers, for the processor poster's GPU card.",
+ "original": "00ff61f5c8c9e6b12cb7db4347f063a5d6edbcfd864327aad8b143fd63b18b84.jpg",
+ "document": {
+  "width": 768,
+  "height": 512,
+  "background": "black"
+ },
+ "ops": [
+  {
+   "motif": "product-light",
+   "with": {
+    "color": "#2EA046",
+    "keyAt": [
+     160,
+     230,
+     720,
+     420
+    ],
+    "keyPower": 0.9,
+    "rimColor": "#8cff50",
+    "rimAt": [
+     470,
+     -60,
+     420,
+     420
+    ],
+    "rimPower": 0.45,
+    "line": {
+     "subpaths": [
+      {
+       "closed": false,
+       "knots": [
+        [
+         230,
+         458
+        ],
+        [
+         520,
+         372
+        ],
+        [
+         700,
+         326
+        ]
+       ]
+      }
+     ]
+    },
+    "lineColor": "#9dff6a",
+    "lineWidth": 4,
+    "linePower": 1,
+    "grade": 0.35
+   }
+  }
+ ]
+}

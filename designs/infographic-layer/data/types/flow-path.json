@@ -1,0 +1,9 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "flow-path",
+  "kind": "link",
+  "label": "Flow path",
+  "meaning": "The path a flow's dot rides between two things, drawn by nothing: a poster draws its own arrows, as marks in each product's tone.",
+  "layer": "links",
+  "parts": [{"id": "path", "route": {"r": 0, "back": 0}, "fill": "none", "stroke": "none"}]
+}

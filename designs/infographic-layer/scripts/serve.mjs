@@ -32,6 +32,7 @@ const STATIC = [
   { prefix: '/public/', dir: path.join(ROOT, 'public'), only: null },
   { prefix: `${BASE}scripts/`, dir: path.join(DESIGN, 'scripts'), only: ['play.js'] },
   { prefix: `${BASE}styles/`, dir: path.join(DESIGN, 'styles'), only: ['infographic.css'] },
+  { prefix: `${BASE}fonts/`, dir: path.join(DESIGN, 'fonts'), only: null },
   { prefix: '/designs/scene-layer/scripts/', dir: path.join(SCENE, 'scripts'), only: ['timeline.js', 'scene.js'] },
   { prefix: '/designs/scene-layer/styles/', dir: path.join(SCENE, 'styles'), only: ['scene.css'] },
 ];

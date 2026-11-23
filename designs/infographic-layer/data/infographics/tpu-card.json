@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "tpu-card",
+  "title": "Tensor Processing Unit (TPU)",
+  "about": "The TPU's card: how it serves a model's training, and its pros and cons. Placed on the processor poster and the TPU brief.",
+  "source": {
+    "description": "The TPU card of the owner's processor poster: its words, layout and colors. The photograph is the hardware field guide's PhotoCraft artwork.",
+    "from": "designs/infographic-layer/Processors Powering Modern AI.png"
+  },
+  "look": "poster",
+  "canvas": {"size": [1223, 566]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1197, 538], "label": "TPU", "vars": {"tone": "magenta"}},
+    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 548, 434], "label": "Tensor accelerator board", "artwork": {"picture": {"asset": "poster-tpu"}}},
+    {
+      "id": "banner",
+      "role": "header",
+      "object": "feature-banner",
+      "box": [12, 12, 1197, 104],
+      "label": "TPU",
+      "boxes": {"words": [316, 12, 589, 104], "badge": [913, 38, 269.6, 57.4]},
+      "faces": {"headline": "Tensor Processing Unit", "descriptor": "Specialized for large-scale ML · Tensor computation", "claim": "Google-Scale AI"},
+      "vars": {"tone": "magenta"}
+    },
+    {"id": "how", "role": "group", "object": "steps-panel", "box": [539.8, 124, 652.4, 228], "label": "How it Works", "vars": {"tone": "magenta"}},
+    {"id": "load", "role": "node", "object": "process-step", "box": [532.2, 191, 130, 129.5], "label": "Load model", "lines": ["Load", "Model"], "glyph": "user-circle", "vars": {"tone": "magenta"}},
+    {"id": "systolic", "role": "node", "object": "process-step", "box": [663.8, 191, 130, 157], "label": "Systolic array processing", "lines": ["Systolic", "Array", "Processing"], "glyph": "systolic", "vars": {"tone": "magenta"}},
+    {"id": "matrix", "role": "node", "object": "process-step", "box": [809.4, 191, 130, 129.5], "label": "Matrix ops (on-chip)", "lines": ["Matrix Ops", "(On-Chip)"], "glyph": "matrix-ops", "vars": {"tone": "magenta"}},
+    {"id": "scale", "role": "node", "object": "process-step", "box": [947.6, 191, 130, 157], "label": "Scale across TPUs", "lines": ["Scale", "Across", "TPUs"], "glyph": "scale-pods", "vars": {"tone": "magenta"}},
+    {"id": "trained", "role": "node", "object": "process-step", "box": [1074.6, 191, 130, 129.5], "label": "Trained model", "lines": ["Trained", "Model"], "glyph": "badge-check", "vars": {"tone": "magenta"}},
+    {"id": "arrow-1", "role": "label", "object": "step-arrow", "box": [643.8, 210, 29, 18], "label": "then", "vars": {"tone": "magenta"}},
+    {"id": "arrow-2", "role": "label", "object": "step-arrow", "box": [785.6, 210, 30.2, 18], "label": "then", "vars": {"tone": "magenta"}},
+    {"id": "arrow-3", "role": "label", "object": "step-arrow", "box": [932.2, 210, 29.4, 18], "label": "then", "vars": {"tone": "magenta"}},
+    {"id": "arrow-4", "role": "label", "object": "step-arrow", "box": [1063.2, 210, 29, 18], "label": "then", "vars": {"tone": "magenta"}},
+    {"id": "pros", "role": "group", "object": "feature-panel", "box": [522.2, 367, 348.4, 166], "label": "Pros", "vars": {"tone": "pros"}},
+    {"id": "cons", "role": "group", "object": "feature-panel", "box": [881.2, 367, 309.4, 166], "label": "Cons", "vars": {"tone": "cons"}},
+    {"id": "pro-1", "role": "note", "object": "comparison-point", "box": [531.2, 413.6, 339.4, 37.5], "label": "Lower cost for large tensor workloads", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "pro-2", "role": "note", "object": "comparison-point", "box": [531.2, 450.4, 339.4, 37.5], "label": "Better performance per watt", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "pro-3", "role": "note", "object": "comparison-point", "box": [531.2, 487, 339.4, 37.5], "label": "Scales well in pods", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "con-1", "role": "note", "object": "comparison-point", "box": [906.2, 413.6, 284, 37.5], "label": "Mostly tied to Google Cloud", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "con-2", "role": "note", "object": "comparison-point", "box": [906.2, 450.4, 284, 37.5], "label": "Less flexible than GPU", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "con-3", "role": "note", "object": "comparison-point", "box": [906.2, 487, 284, 37.5], "label": "Limited framework support", "glyph": "cross-mark", "vars": {"tone": "cons"}}
+  ],
+  "links": [
+    {"id": "load--systolic", "object": "flow-path", "from": "load", "to": "systolic", "route": [[625.2, 219], [700.8, 219]]},
+    {"id": "systolic--matrix", "object": "flow-path", "from": "systolic", "to": "matrix", "route": [[756.8, 219], [846.4, 219]]},
+    {"id": "matrix--scale", "object": "flow-path", "from": "matrix", "to": "scale", "route": [[902.4, 219], [984.6, 219]]},
+    {"id": "scale--trained", "object": "flow-path", "from": "scale", "to": "trained", "route": [[1040.6, 219], [1111.6, 219]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How a TPU works", "steps": [["load--systolic"], ["systolic--matrix"], ["matrix--scale"], ["scale--trained"]]}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "processors-powering-modern-ai",
+  "title": "CPU vs GPU vs TPU vs NPU vs LPU vs DPU",
+  "about": "The six processors powering modern AI, cloud and data infrastructure: how each works, its pros and cons, when to use each, and the key takeaways.",
+  "source": {
+    "description": "The owner's poster, recreated as data at twice its size: its words, layout and colors. The chip photographs are the hardware field guide's PhotoCraft artwork, unbranded, and the TPU's tile carries a tensor glyph, not a vendor's logo.",
+    "from": "designs/infographic-layer/Processors Powering Modern AI.png"
+  },
+  "look": "poster",
+  "canvas": {"size": [2438, 2580]},
+  "opening": false,
+  "placed": [
+    {"infographic": "cpu-card", "at": [1, 208], "as": "cpu"},
+    {"infographic": "gpu-card", "at": [1221, 208], "as": "gpu"},
+    {"infographic": "tpu-card", "at": [0.8, 776], "as": "tpu"},
+    {"infographic": "npu-card", "at": [1221, 775], "as": "npu"},
+    {"infographic": "lpu-card", "at": [1, 1337], "as": "lpu"},
+    {"infographic": "dpu-card", "at": [1221.4, 1338.8], "as": "dpu"}
+  ],
+  "things": [
+    {
+      "id": "header",
+      "role": "header",
+      "object": "poster-header",
+      "box": [0, 0, 2438, 202],
+      "label": "The 6 Processors Powering Modern AI, Cloud, and Data Infrastructure",
+      "faces": {"subtitle": "The 6 Processors Powering Modern AI, Cloud, and Data Infrastructure"},
+      "artwork": {"picture": {"asset": "datacenter-aisle"}},
+      "points": {"subtitle": [1240.4, 147.4], "rule-left-a": [553.4, 135], "rule-left-b": [616.4, 135], "rule-right-a": [1864.4, 135], "rule-right-b": [1927.4, 135]}
+    },
+    {"id": "title-cpu", "role": "label", "object": "headline-word", "box": [406.9, 8, 172.3, 94], "label": "CPU"},
+    {"id": "title-vs-1", "role": "label", "object": "headline-word", "box": [601.2, 8, 93, 94], "label": "vs", "vars": {"ink": "accent"}},
+    {"id": "title-gpu", "role": "label", "object": "headline-word", "box": [716.2, 8, 173.9, 94], "label": "GPU"},
+    {"id": "title-vs-2", "role": "label", "object": "headline-word", "box": [912.1, 8, 93, 94], "label": "vs", "vars": {"ink": "accent"}},
+    {"id": "title-tpu", "role": "label", "object": "headline-word", "box": [1027.1, 8, 170.1, 94], "label": "TPU"},
+    {"id": "title-vs-3", "role": "label", "object": "headline-word", "box": [1219.2, 8, 93, 94], "label": "vs", "vars": {"ink": "accent"}},
+    {"id": "title-npu", "role": "label", "object": "headline-word", "box": [1334.2, 8, 176.1, 94], "label": "NPU"},
+    {"id": "title-vs-4", "role": "label", "object": "headline-word", "box": [1532.3, 8, 93, 94], "label": "vs", "vars": {"ink": "accent"}},
+    {"id": "title-lpu", "role": "label", "object": "headline-word", "box": [1647.3, 8, 163.3, 94], "label": "LPU"},
+    {"id": "title-vs-5", "role": "label", "object": "headline-word", "box": [1832.6, 8, 93, 94], "label": "vs", "vars": {"ink": "accent"}},
+    {"id": "title-dpu", "role": "label", "object": "headline-word", "box": [1947.6, 8, 171.5, 94], "label": "DPU"},
+    {"id": "when", "role": "label", "object": "section-divider", "box": [500, 1946, 1438, 78.6], "label": "When to Use?", "boxes": {"badge": [934.6, 1946, 568, 78.6]}, "vars": {"tone": "navy"}},
+    {"id": "use-cpu", "role": "note", "object": "product-tile", "box": [28, 2047, 372, 196], "label": "CPU: orchestration and general computing", "lines": ["Orchestration &", "General Computing"], "faces": {"name": "CPU"}, "glyph": "chip", "vars": {"tone": "blue"}},
+    {"id": "use-gpu", "role": "note", "object": "product-tile", "box": [433.7, 2047, 372, 196], "label": "GPU: training and deep learning", "lines": ["Training &", "Deep Learning"], "faces": {"name": "GPU"}, "glyph": "fan", "vars": {"tone": "green"}},
+    {"id": "use-tpu", "role": "note", "object": "product-tile", "box": [839.4, 2047, 372, 196], "label": "TPU: large-scale tensor workloads", "lines": ["Large-Scale", "Tensor Workloads"], "faces": {"name": "TPU"}, "glyph": "tensor", "vars": {"tone": "magenta"}},
+    {"id": "use-npu", "role": "note", "object": "product-tile", "box": [1245.1, 2047, 372, 196], "label": "NPU: edge and mobile inference", "lines": ["Edge / Mobile", "Inference"], "faces": {"name": "NPU"}, "glyph": "phone", "vars": {"tone": "orange"}},
+    {"id": "use-lpu", "role": "note", "object": "product-tile", "box": [1650.8, 2047, 372, 196], "label": "LPU: real-time LLM serving", "lines": ["Real-Time", "LLM Serving"], "faces": {"name": "LPU"}, "glyph": "gauge", "vars": {"tone": "purple"}},
+    {"id": "use-dpu", "role": "note", "object": "product-tile", "box": [2056.5, 2047, 372, 196], "label": "DPU: data center infrastructure", "lines": ["Data Center", "Infrastructure"], "faces": {"name": "DPU"}, "glyph": "server-stack", "vars": {"tone": "teal"}},
+    {"id": "takeaways", "role": "group", "object": "takeaway-bar", "box": [16, 2312, 2412, 190], "label": "Key Takeaways", "glyph": "target"},
+    {"id": "takeaway-1", "role": "note", "object": "takeaway", "box": [561.4, 2340, 650, 104], "label": "Each is optimized for a distinct class of work.", "faces": {"title": "Different processors, different strengths"}, "vars": {"mark": "green"}},
+    {"id": "takeaway-2", "role": "note", "object": "takeaway", "box": [1222.6, 2340, 625, 139], "label": "Consider latency, parallelism, power, cost, and scale.", "lines": ["Consider latency, parallelism, power, cost,", "and scale."], "faces": {"title": "Match the workload to the hardware"}},
+    {"id": "takeaway-3", "role": "note", "object": "takeaway", "box": [1858, 2340, 560, 139], "label": "Modern AI systems often use a mix (e.g., CPU + GPU + DPU + NPU).", "lines": ["Modern AI systems often use a mix", "(e.g., CPU + GPU + DPU + NPU)."], "faces": {"title": "They work together"}}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.6, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}
