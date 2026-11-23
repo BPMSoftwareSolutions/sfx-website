@@ -1,0 +1,52 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "tpu-flow-card",
+  "title": "Tensor Processing Unit (TPU) · How it flows",
+  "about": "The TPU's card with its How it Works drawn as an orchestrated flow in the room its pros and cons took: the model runs down the chip's pipeline (its systolic array, then its matrix ops on-chip), then scales across the TPUs of a pod at once, which join in the trained model. Placed on the processor poster's flow edition.",
+  "source": {
+    "description": "The TPU card, placed by reference without its arrows, pros and cons: its banner, photograph and steps, each step's words and icon a component of the diagram.",
+    "from": "designs/infographic-layer/Processors Powering Modern AI.png"
+  },
+  "look": "poster",
+  "canvas": {"size": [1223, 566]},
+  "opening": false,
+  "placed": [{
+    "infographic": "tpu-card", "at": [0, 0], "as": "",
+    "without": ["arrow-1", "arrow-2", "arrow-3", "arrow-4", "pros", "cons", "pro-1", "pro-2", "pro-3", "con-1", "con-2", "con-3",
+      "load--systolic", "systolic--matrix", "matrix--scale", "scale--trained"]
+  }],
+  "things": [
+    {"id": "how", "box": [539.8, 124, 652.4, 414]},
+    {"id": "load", "object": "flow-node", "box": [566, 212, 128, 62]},
+    {"id": "systolic", "object": "flow-node", "box": [566, 306, 180, 62], "lines": ["Systolic Array", "Processing"]},
+    {"id": "matrix", "object": "flow-node", "box": [566, 414, 160, 62]},
+    {"id": "scale", "role": "group", "object": "flow-zone", "box": [790, 206, 210, 290], "lines": ["Scale Across TPUs"]},
+    {"id": "tpu-1", "role": "node", "object": "flow-unit", "box": [830, 246, 120, 62], "label": "TPU 1", "glyph": "tensor", "vars": {"tone": "magenta"}},
+    {"id": "tpu-2", "role": "node", "object": "flow-unit", "box": [830, 330, 120, 62], "label": "TPU 2", "glyph": "tensor", "vars": {"tone": "magenta"}},
+    {"id": "tpu-3", "role": "node", "object": "flow-unit", "box": [830, 414, 120, 62], "label": "TPU 3", "glyph": "tensor", "vars": {"tone": "magenta"}},
+    {"id": "trained", "object": "flow-node", "box": [1036, 330, 140, 62]}
+  ],
+  "links": [
+    {"id": "load--systolic", "object": "flow-arrow", "from": "load", "to": "systolic", "route": [[610, 274], [610, 306]]},
+    {"id": "systolic--matrix", "object": "flow-arrow", "from": "systolic", "to": "matrix", "route": [[610, 368], [610, 414]]},
+    {"id": "matrix--tpu-1", "object": "flow-arrow", "from": "matrix", "to": "tpu-1", "route": [[726, 445], [760, 445], [760, 277], [830, 277]]},
+    {"id": "matrix--tpu-2", "object": "flow-arrow", "from": "matrix", "to": "tpu-2", "route": [[726, 445], [760, 445], [760, 361], [830, 361]]},
+    {"id": "matrix--tpu-3", "object": "flow-arrow", "from": "matrix", "to": "tpu-3", "route": [[726, 445], [830, 445]]},
+    {"id": "tpu-1--trained", "object": "flow-arrow", "from": "tpu-1", "to": "trained", "route": [[950, 277], [1010, 277], [1010, 361], [1036, 361]]},
+    {"id": "tpu-2--trained", "object": "flow-arrow", "from": "tpu-2", "to": "trained", "route": [[950, 361], [1036, 361]]},
+    {"id": "tpu-3--trained", "object": "flow-arrow", "from": "tpu-3", "to": "trained", "route": [[950, 445], [1010, 445], [1010, 361], [1036, 361]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How a TPU works", "rest": 1.5, "steps": [
+      ["load--systolic"],
+      ["systolic--matrix"],
+      ["matrix--tpu-1", "matrix--tpu-2", "matrix--tpu-3"],
+      ["tpu-1--trained", "tpu-2--trained", "tpu-3--trained"]
+    ]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 5.68, "fixed": true, "glide": 0.8, "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

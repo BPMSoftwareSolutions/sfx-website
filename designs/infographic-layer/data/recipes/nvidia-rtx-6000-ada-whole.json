@@ -1,0 +1,80 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "nvidia-rtx-6000-ada-whole",
+  "description": "NVIDIA RTX 6000 Ada Generation graphics card from the supplied illustration, vendor markings kept, made whole: the corner its Pros panel covered is content-aware filled from the photograph around it.",
+  "crop": {
+    "from": "Processors Powering Modern AI.png",
+    "sha256": "b12380b0d4ebd5becbb180d4d3e19eb67b6e74e0446d20c8e1e94fcf2c03d0d5",
+    "at": [
+      618,
+      164
+    ],
+    "outline": [
+      [
+        0,
+        0
+      ],
+      [
+        296,
+        0
+      ],
+      [
+        296,
+        216
+      ],
+      [
+        19,
+        216
+      ],
+      [
+        12,
+        214
+      ],
+      [
+        5,
+        209
+      ],
+      [
+        1,
+        200
+      ],
+      [
+        0,
+        194
+      ]
+    ]
+  },
+  "document": {
+    "width": 296,
+    "height": 216,
+    "background": "transparent"
+  },
+  "ops": [
+    [
+      "select.rect",
+      {
+        "x": 243,
+        "y": 115,
+        "width": 53,
+        "height": 101
+      }
+    ],
+    [
+      "edit.contentAwareFill",
+      {
+        "sampling": "custom",
+        "area": [
+          140,
+          150,
+          105,
+          66
+        ],
+        "seed": 7
+      }
+    ],
+    [
+      "select.deselect",
+      {}
+    ]
+  ]
+}

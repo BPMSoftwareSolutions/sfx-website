@@ -1,0 +1,30 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "processors-powering-modern-ai-flows",
+  "title": "CPU vs GPU vs TPU vs NPU vs LPU vs DPU · How each one flows",
+  "about": "The branded six-processor poster with each card's How it Works drawn as an orchestrated flow diagram in the room its pros and cons took: the CPU dispatching and joining, the GPU's cores multiplying at once and looping, the TPU scaling across a pod, the NPU's quantized lanes, the LPU's chips and token loop, and the DPU offloading at once.",
+  "source": {
+    "description": "The branded poster, placed by reference, each card swapped for its flow version.",
+    "from": "designs/infographic-layer/Processors Powering Modern AI.png"
+  },
+  "look": "poster",
+  "canvas": {"size": [2438, 2580]},
+  "opening": false,
+  "placed": [{
+    "infographic": "processors-powering-modern-ai-branded", "at": [0, 0], "as": "",
+    "swap": {
+      "cpu-card": "cpu-flow-card",
+      "gpu-card": "gpu-flow-card",
+      "tpu-card": "tpu-flow-card",
+      "npu-card": "npu-flow-card",
+      "lpu-card": "lpu-flow-card",
+      "dpu-card": "dpu-flow-card"
+    }
+  }],
+  "things": [
+    {"id": "gpu-portrait", "artwork": {"picture": {"asset": "nvidia-rtx-6000-ada-whole"}}},
+    {"id": "dpu-portrait", "artwork": {"picture": {"asset": "nvidia-bluefield-3-whole"}}}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.6, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

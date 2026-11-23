@@ -20,6 +20,7 @@
           "words": {"plain": "#FFFFFF", "accent": "#17C5F1"},
           "subtitle": "#E9EEF5",
           "hairline": "#D9E3EF",
+          "wire": "#5F6F87",
           "veil": "#0B1D38",
           "floor": ["#FF5FB0", "#B366F2", "#5A8FE0", "#3FD0FF", "#1FE3FF"],
           "bar": {"fill": ["#2A4664", "#163652", "#0B2C4A"], "text": "#DDE6F0", "rule": "#7D90A8", "glint": "#5C7898"},

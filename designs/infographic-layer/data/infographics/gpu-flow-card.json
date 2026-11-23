@@ -1,0 +1,57 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "gpu-flow-card",
+  "title": "Graphics Processing Unit (GPU) · How it flows",
+  "about": "The GPU's card with its How it Works drawn as an orchestrated flow in the room its pros and cons took: the model's work is distributed across cores that multiply at once, joins to backpropagate, updates the weights and loops back for the next pass. Placed on the processor poster's flow edition.",
+  "source": {
+    "description": "The GPU card, placed by reference without its arrows, pros and cons: its banner, photograph and steps, each step's words and icon a component of the diagram.",
+    "from": "designs/infographic-layer/Processors Powering Modern AI.png"
+  },
+  "look": "poster",
+  "canvas": {"size": [1223, 567]},
+  "opening": false,
+  "placed": [{
+    "infographic": "gpu-card", "at": [0, 0], "as": "",
+    "without": ["arrow-1", "arrow-2", "arrow-3", "arrow-4", "pros", "cons", "pro-1", "pro-2", "pro-3", "con-1", "con-2", "con-3",
+      "load--distribute", "distribute--multiply", "multiply--backpropagate", "backpropagate--update"]
+  }],
+  "things": [
+    {"id": "how", "box": [609, 125.5, 587, 417.5]},
+    {"id": "load", "object": "flow-node", "box": [628, 214, 128, 62]},
+    {"id": "distribute", "object": "flow-node", "box": [800, 214, 176, 62]},
+    {"id": "multiply", "role": "group", "object": "flow-zone", "box": [628, 306, 520, 114], "lines": ["Matrix Multiply"]},
+    {"id": "core-1", "role": "node", "object": "flow-unit", "box": [760, 340, 84, 68], "label": "Core 1", "glyph": "matrix-grid", "vars": {"tone": "green"}},
+    {"id": "core-2", "role": "node", "object": "flow-unit", "box": [858, 340, 84, 68], "label": "Core 2", "glyph": "matrix-grid", "vars": {"tone": "green"}},
+    {"id": "core-3", "role": "node", "object": "flow-unit", "box": [956, 340, 84, 68], "label": "Core 3", "glyph": "matrix-grid", "vars": {"tone": "green"}},
+    {"id": "core-4", "role": "node", "object": "flow-unit", "box": [1054, 340, 84, 68], "label": "Core 4", "glyph": "matrix-grid", "vars": {"tone": "green"}},
+    {"id": "backpropagate", "object": "flow-node", "box": [708, 456, 188, 62]},
+    {"id": "update", "object": "flow-node", "box": [944, 456, 140, 62]}
+  ],
+  "links": [
+    {"id": "load--distribute", "object": "flow-arrow", "from": "load", "to": "distribute", "route": [[756, 245], [800, 245]]},
+    {"id": "distribute--core-1", "object": "flow-arrow", "from": "distribute", "to": "core-1", "route": [[888, 276], [888, 294], [802, 294], [802, 340]]},
+    {"id": "distribute--core-2", "object": "flow-arrow", "from": "distribute", "to": "core-2", "route": [[888, 276], [888, 294], [900, 294], [900, 340]]},
+    {"id": "distribute--core-3", "object": "flow-arrow", "from": "distribute", "to": "core-3", "route": [[888, 276], [888, 294], [998, 294], [998, 340]]},
+    {"id": "distribute--core-4", "object": "flow-arrow", "from": "distribute", "to": "core-4", "route": [[888, 276], [888, 294], [1096, 294], [1096, 340]]},
+    {"id": "core-1--backpropagate", "object": "flow-arrow", "from": "core-1", "to": "backpropagate", "route": [[802, 408], [802, 456]]},
+    {"id": "core-2--backpropagate", "object": "flow-arrow", "from": "core-2", "to": "backpropagate", "route": [[900, 408], [900, 436], [802, 436], [802, 456]]},
+    {"id": "core-3--backpropagate", "object": "flow-arrow", "from": "core-3", "to": "backpropagate", "route": [[998, 408], [998, 436], [802, 436], [802, 456]]},
+    {"id": "core-4--backpropagate", "object": "flow-arrow", "from": "core-4", "to": "backpropagate", "route": [[1096, 408], [1096, 436], [802, 436], [802, 456]]},
+    {"id": "backpropagate--update", "object": "flow-arrow", "from": "backpropagate", "to": "update", "route": [[896, 487], [944, 487]]},
+    {"id": "update--distribute", "object": "flow-arrow", "from": "update", "to": "distribute", "route": [[1084, 487], [1166, 487], [1166, 245], [976, 245]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How a GPU works", "rest": 1.5, "steps": [
+      ["load--distribute"],
+      ["distribute--core-1", "distribute--core-2", "distribute--core-3", "distribute--core-4"],
+      ["core-1--backpropagate", "core-2--backpropagate", "core-3--backpropagate", "core-4--backpropagate"],
+      ["backpropagate--update"],
+      ["update--distribute"]
+    ]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 7.97, "fixed": true, "glide": 0.8, "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

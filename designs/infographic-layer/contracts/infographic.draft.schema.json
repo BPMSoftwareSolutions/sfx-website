@@ -175,6 +175,22 @@
             "type": "string",
             "pattern": "^([a-z][a-z0-9-]{0,31})?$",
             "description": "The prefix its ids take here (default: its id). An empty prefix preserves the placed poster's thing ids and trace links for another edition."
+          },
+          "without": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "items": {"$ref": "#/$defs/id"},
+            "description": "Its things and links left out here, by their ids in it (a version of a card without its panels). Also left out: a link from or to a thing left out, a flow that plays a link left out, and a track on a thing or a trace left out. Each id must be one of its things or links."
+          },
+          "swap": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 16,
+            "propertyNames": {"pattern": "^[a-z][a-z0-9-]{0,63}$"},
+            "additionalProperties": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$"},
+            "description": "Infographics placed beneath it, at any depth, each drawn as another in its place: at its spot and with its prefix (another edition of a poster, its cards swapped for another version of each). The one swapped in is read without that swap, so it may place the one it stands in for. Each key must be placed beneath it."
           }
         }
       },

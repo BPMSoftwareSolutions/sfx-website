@@ -140,31 +140,57 @@ export function loadLayer() {
  * The infographics as everything else reads them: one that places others (its placed) has their things, links and flows put in before its own,
  * read where they live, their ids prefixed and every box, point and route moved by where each stands. One that breaks its contract stays as it is,
  * so its own check says why; a placement that cannot be made is found.
+ *
+ * A placement may leave things out (without): the things and links it names, every link from or to a thing left out, every flow that plays a link
+ * left out, and every track on a thing or a trace left out. And it may swap infographics placed beneath it for others (swap: a card for another
+ * version of it): each is drawn in the other's place, at its spot and with its prefix, and the one swapped in is read without that swap, so it
+ * may place the one it stands in for.
  * @param {Record<string, any>} raw @param {string[]} found @param {import('ajv').ValidateFunction} valid @returns {Record<string, any>}
  */
 function placedIn(raw, found, valid) {
   /** @type {Record<string, any>} */
   const out = {};
   const active = new Set();
-  /** @param {string} id @returns {any} */
-  function resolve(id) {
-    if (Object.hasOwn(out, id)) return out[id];
+  /** @param {string} id @param {Map<string, { to: string, used: boolean }>} [swaps] the swaps an edition above makes @returns {any} */
+  function resolve(id, swaps = new Map()) {
+    const plain = !swaps.size;
+    if (plain && Object.hasOwn(out, id)) return out[id];
     const doc = raw[id];
-    if (!doc?.placed || !valid(doc)) return out[id] = doc;
+    if (!doc?.placed || !valid(doc)) return plain ? (out[id] = doc) : doc;
     active.add(id);
     /** @type {any[]} */ const things = [], links = [], flows = [], tracks = [];
     for (const p of doc.placed) {
-      if (!Object.hasOwn(raw, p.infographic)) { found.push(`data/infographics/${id}.json placed: ${p.infographic} is none of the layer's infographics`); continue; }
-      if (active.has(p.infographic)) { found.push(`data/infographics/${id}.json: placement cycle through ${p.infographic}`); continue; }
-      const src = resolve(p.infographic), pre = p.as === '' ? '' : `${p.as ?? p.infographic}-`, [dx, dy] = p.at;
-      if (src.structure) { found.push(`data/infographics/${id}.json placed: ${p.infographic} reads a structure, and only things, links and flows are placed`); continue; }
+      const swapped = swaps.get(p.infographic), name = swapped ? swapped.to : p.infographic;
+      if (swapped) swapped.used = true;
+      const below = new Map([...swaps].filter(([k]) => k !== p.infographic));
+      /** @type {[string, { to: string, used: boolean }][]} */ const declared = [];
+      for (const [from, to] of Object.entries(p.swap ?? {})) {
+        if (!Object.hasOwn(raw, to)) { found.push(`data/infographics/${id}.json placed ${p.infographic}: swaps in ${to}, which is none of the layer's infographics`); continue; }
+        if (below.has(from)) continue;
+        const s = { to: /** @type {string} */ (to), used: false };
+        below.set(from, s);
+        declared.push([from, s]);
+      }
+      if (!Object.hasOwn(raw, name)) { found.push(`data/infographics/${id}.json placed: ${name} is none of the layer's infographics`); continue; }
+      if (active.has(name)) { found.push(`data/infographics/${id}.json: placement cycle through ${name}`); continue; }
+      const src = resolve(name, below), pre = p.as === '' ? '' : `${p.as ?? p.infographic}-`, [dx, dy] = p.at;
+      for (const [from] of declared.filter(([, s]) => !s.used)) found.push(`data/infographics/${id}.json placed ${p.infographic}: swaps ${from}, which nothing it places places`);
+      if (src.structure) { found.push(`data/infographics/${id}.json placed: ${name} reads a structure, and only things, links and flows are placed`); continue; }
+      // What it leaves out, and what goes with it.
+      const left = new Set(p.without ?? []);
+      for (const w of left) if (!(src.things ?? []).some((/** @type {any} */ t) => t.id === w) && !(src.links ?? []).some((/** @type {any} */ l) => l.id === w)) found.push(`data/infographics/${id}.json placed ${p.infographic}: leaves out ${w}, which is none of its things or links`);
+      const goneLinks = new Set((src.links ?? []).filter((/** @type {any} */ l) => left.has(l.id) || left.has(l.from) || left.has(l.to)).map((/** @type {any} */ l) => l.id));
+      const goneFlows = new Set((src.flows ?? []).filter((/** @type {any} */ f) => f.steps.some((/** @type {string[]} */ s) => s.some((x) => goneLinks.has(x)))).map((/** @type {any} */ f) => f.id));
+      const goneTrack = (/** @type {any} */ x) => ['act', 'print', 'who', 'move', 'tween'].some((k) => left.has(x[k])) || (x.shot ?? []).some((/** @type {string} */ v) => left.has(v))
+        || goneFlows.has(x.trace) || (Array.isArray(x.flow) && x.flow.some((/** @type {string} */ v) => goneFlows.has(v)));
       const point = (/** @type {number[]} */ q) => [q[0] + dx, q[1] + dy], box = (/** @type {number[]} */ b) => [b[0] + dx, b[1] + dy, b[2], b[3]];
       const each = (/** @type {Record<string, number[]>} */ o, /** @type {(v: number[]) => number[]} */ f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
-      for (const t of src.things ?? []) things.push({ ...t, id: pre + t.id, ...(t.box ? { box: box(t.box) } : {}), ...(t.boxes ? { boxes: each(t.boxes, box) } : {}), ...(t.points ? { points: each(t.points, point) } : {}) });
-      for (const l of src.links ?? []) links.push({ ...l, id: pre + l.id, from: pre + l.from, to: pre + l.to, ...(l.via ? { via: l.via.map(point) } : {}), ...(l.route ? { route: l.route.map(point) } : {}) });
-      for (const f of src.flows ?? []) flows.push({ ...f, id: pre + f.id, steps: f.steps.map((/** @type {string[]} */ s) => s.map((x) => pre + x)), ...(f.said ? { said: { ...f.said, thing: pre + f.said.thing } } : {}) });
+      for (const t of src.things ?? []) if (!left.has(t.id)) things.push({ ...t, id: pre + t.id, ...(t.box ? { box: box(t.box) } : {}), ...(t.boxes ? { boxes: each(t.boxes, box) } : {}), ...(t.points ? { points: each(t.points, point) } : {}) });
+      for (const l of src.links ?? []) if (!goneLinks.has(l.id)) links.push({ ...l, id: pre + l.id, from: pre + l.from, to: pre + l.to, ...(l.via ? { via: l.via.map(point) } : {}), ...(l.route ? { route: l.route.map(point) } : {}) });
+      for (const f of src.flows ?? []) if (!goneFlows.has(f.id)) flows.push({ ...f, id: pre + f.id, steps: f.steps.map((/** @type {string[]} */ s) => s.map((x) => pre + x)), ...(f.said ? { said: { ...f.said, thing: pre + f.said.thing } } : {}) });
       // Its tracks, each thing, link and trace they name prefixed (a card's shot on itself, its panels' pops); a move along a path is not placed.
       for (const x of src.tracks ?? []) {
+        if (goneTrack(x)) continue;
         if (x.path !== undefined) { found.push(`data/infographics/${id}.json placed: ${p.infographic} moves a thing along a path, and paths are not placed`); continue; }
         const y = { ...x };
         for (const k of ['act', 'print', 'who', 'move', 'tween', 'trace']) if (typeof y[k] === 'string') y[k] = pre + y[k];
@@ -184,7 +210,8 @@ function placedIn(raw, found, valid) {
       const i = byId.get(t.id);
       if (i === undefined) things.push(t); else things[i] = merge(things[i], t);
     }
-    return out[id] = { ...own, things, links: [...links, ...(doc.links ?? [])], flows: [...flows, ...(doc.flows ?? [])], ...(tracks.length || doc.tracks ? { tracks: [...tracks, ...(doc.tracks ?? [])] } : {}) };
+    const made = { ...own, things, links: [...links, ...(doc.links ?? [])], flows: [...flows, ...(doc.flows ?? [])], ...(tracks.length || doc.tracks ? { tracks: [...tracks, ...(doc.tracks ?? [])] } : {}) };
+    return plain ? (out[id] = made) : made;
   }
   for (const id of Object.keys(raw)) resolve(id);
   return out;

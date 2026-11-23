@@ -1,0 +1,46 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "cpu-flow-card",
+  "title": "Central Processing Unit (CPU) · How it flows",
+  "about": "The CPU's card with its How it Works drawn as an orchestrated flow in the room its pros and cons took: a user's request reaches the CPU, which schedules it and dispatches execution and I/O and memory at once, and returns the result when both are done. Placed on the processor poster's flow edition.",
+  "source": {
+    "description": "The CPU card, placed by reference without its arrows, pros and cons: its banner, photograph and steps, each step's words and icon a component of the diagram.",
+    "from": "designs/infographic-layer/Processors Powering Modern AI.png"
+  },
+  "look": "poster",
+  "canvas": {"size": [1223, 566]},
+  "opening": false,
+  "placed": [{
+    "infographic": "cpu-card", "at": [0, 0], "as": "",
+    "without": ["arrow-1", "arrow-2", "arrow-3", "arrow-4", "pros", "cons", "pro-1", "pro-2", "pro-3", "con-1", "con-2", "con-3",
+      "request--schedule", "schedule--execute", "execute--manage", "manage--return"]
+  }],
+  "things": [
+    {"id": "how", "box": [509, 121.5, 686, 420.5]},
+    {"id": "zone", "role": "group", "object": "flow-zone", "box": [712, 196, 456, 222], "label": "CPU", "vars": {"tone": "blue"}},
+    {"id": "request", "object": "flow-node", "box": [540, 212, 140, 62]},
+    {"id": "schedule", "object": "flow-node", "box": [862, 212, 156, 62]},
+    {"id": "execute", "object": "flow-node", "box": [740, 322, 168, 62]},
+    {"id": "manage", "object": "flow-node", "box": [960, 322, 180, 62]},
+    {"id": "return", "object": "flow-node", "box": [870, 450, 140, 62]}
+  ],
+  "links": [
+    {"id": "request--schedule", "object": "flow-arrow", "from": "request", "to": "schedule", "route": [[680, 243], [862, 243]]},
+    {"id": "schedule--execute", "object": "flow-arrow", "from": "schedule", "to": "execute", "route": [[940, 274], [940, 298], [824, 298], [824, 322]]},
+    {"id": "schedule--manage", "object": "flow-arrow", "from": "schedule", "to": "manage", "route": [[940, 274], [940, 298], [1050, 298], [1050, 322]]},
+    {"id": "execute--return", "object": "flow-arrow", "from": "execute", "to": "return", "route": [[824, 384], [824, 430], [940, 430], [940, 450]]},
+    {"id": "manage--return", "object": "flow-arrow", "from": "manage", "to": "return", "route": [[1050, 384], [1050, 430], [940, 430], [940, 450]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How a CPU works", "rest": 1.5, "steps": [
+      ["request--schedule"],
+      ["schedule--execute", "schedule--manage"],
+      ["execute--return", "manage--return"]
+    ]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 4.44, "fixed": true, "glide": 0.8, "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

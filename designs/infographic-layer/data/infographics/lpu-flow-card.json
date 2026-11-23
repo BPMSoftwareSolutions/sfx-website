@@ -1,0 +1,55 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "lpu-flow-card",
+  "title": "Language Processing Unit (LPU) · How it flows",
+  "about": "The LPU's card with its How it Works drawn as an orchestrated flow in the room its pros and cons took: a prompt reaches chips that work together, each with weights loaded into its SRAM, which join in deterministic execution; token generation loops back for the next token, then the response comes back fast. Placed on the processor poster's flow edition.",
+  "source": {
+    "description": "The LPU card, placed by reference without its arrows, pros and cons: its banner, photograph and steps, each step's words and icon a component of the diagram. The chips that work together are the card's own (it often needs other chips).",
+    "from": "designs/infographic-layer/Processors Powering Modern AI.png"
+  },
+  "look": "poster",
+  "canvas": {"size": [1223, 590]},
+  "opening": false,
+  "placed": [{
+    "infographic": "lpu-card", "at": [0, 0], "as": "",
+    "without": ["arrow-1", "arrow-2", "arrow-3", "arrow-4", "pros", "cons", "pro-1", "pro-2", "pro-3", "con-1", "con-2", "con-3",
+      "prompt--weights", "weights--execute", "execute--tokens", "tokens--respond"]
+  }],
+  "things": [
+    {"id": "how", "box": [526, 122, 666, 444]},
+    {"id": "prompt", "object": "flow-node", "box": [546, 314, 134, 62]},
+    {"id": "weights", "role": "group", "object": "flow-zone", "box": [706, 204, 220, 256], "lines": ["Weights Loaded into SRAM"]},
+    {"id": "chip-1", "role": "node", "object": "flow-unit", "box": [756, 244, 120, 58], "label": "Chip 1", "glyph": "chip", "vars": {"tone": "purple"}},
+    {"id": "chip-2", "role": "node", "object": "flow-unit", "box": [756, 316, 120, 58], "label": "Chip 2", "glyph": "chip", "vars": {"tone": "purple"}},
+    {"id": "chip-3", "role": "node", "object": "flow-unit", "box": [756, 388, 120, 58], "label": "Chip 3", "glyph": "chip", "vars": {"tone": "purple"}},
+    {"id": "execute", "object": "flow-node", "box": [968, 314, 176, 62]},
+    {"id": "tokens", "object": "flow-node", "box": [976, 470, 160, 62]},
+    {"id": "respond", "object": "flow-node", "box": [770, 470, 150, 62]}
+  ],
+  "links": [
+    {"id": "prompt--chip-1", "object": "flow-arrow", "from": "prompt", "to": "chip-1", "route": [[680, 345], [730, 345], [730, 273], [756, 273]]},
+    {"id": "prompt--chip-2", "object": "flow-arrow", "from": "prompt", "to": "chip-2", "route": [[680, 345], [756, 345]]},
+    {"id": "prompt--chip-3", "object": "flow-arrow", "from": "prompt", "to": "chip-3", "route": [[680, 345], [730, 345], [730, 417], [756, 417]]},
+    {"id": "chip-1--execute", "object": "flow-arrow", "from": "chip-1", "to": "execute", "route": [[876, 273], [940, 273], [940, 345], [968, 345]]},
+    {"id": "chip-2--execute", "object": "flow-arrow", "from": "chip-2", "to": "execute", "route": [[876, 345], [968, 345]]},
+    {"id": "chip-3--execute", "object": "flow-arrow", "from": "chip-3", "to": "execute", "route": [[876, 417], [940, 417], [940, 345], [968, 345]]},
+    {"id": "execute--tokens", "object": "flow-arrow", "from": "execute", "to": "tokens", "route": [[1056, 376], [1056, 470]]},
+    {"id": "tokens--execute", "object": "flow-arrow", "from": "tokens", "to": "execute", "route": [[1136, 501], [1168, 501], [1168, 345], [1144, 345]]},
+    {"id": "tokens--respond", "object": "flow-arrow", "from": "tokens", "to": "respond", "route": [[976, 501], [920, 501]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How an LPU works", "rest": 1.5, "steps": [
+      ["prompt--chip-1", "prompt--chip-2", "prompt--chip-3"],
+      ["chip-1--execute", "chip-2--execute", "chip-3--execute"],
+      ["execute--tokens"],
+      ["tokens--execute"],
+      ["execute--tokens"],
+      ["tokens--respond"]
+    ]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 7.61, "fixed": true, "glide": 0.8, "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

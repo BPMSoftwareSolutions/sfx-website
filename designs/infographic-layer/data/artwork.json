@@ -320,6 +320,26 @@
         612,
         405
       ]
+    },
+    "nvidia-rtx-6000-ada-whole": {
+      "sha256": "394c02f82cc8790301fa467b988dfa99a75eb5271385fd50c2e5d451f263358a",
+      "description": "NVIDIA RTX 6000 Ada Generation graphics card from the supplied illustration, vendor markings kept, made whole: the corner its Pros panel covered is content-aware filled from the photograph around it.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "nvidia-rtx-6000-ada-whole",
+      "size": [
+        296,
+        216
+      ]
+    },
+    "nvidia-bluefield-3-whole": {
+      "sha256": "b7bd926c7a018a42441b1bc2aab7813224dc2ec95918918e37db1925389c1c25",
+      "description": "NVIDIA BlueField-3 DPU network adapter from the supplied illustration, vendor markings kept, made whole: the corner its Pros panel covered is content-aware filled from the photograph around it.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "nvidia-bluefield-3-whole",
+      "size": [
+        262,
+        231
+      ]
     }
   }
 }

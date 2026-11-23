@@ -1,0 +1,38 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "flow-node",
+  "kind": "mark",
+  "label": "Flow component",
+  "meaning": "A component of a product's flow diagram: a white box edged in its tone, its icon on a tinted disc at its left and its words beside it. As the flow reaches it, its edge lights and its icon springs.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "glyph", "holds": "glyph", "required": true}],
+  "parts": [
+    {"id": "shadow", "rect": {"r": 12}, "fill": "$feature.white", "filter": "drop"},
+    {"id": "body", "rect": {"r": 12}, "fill": "$feature.white", "stroke": "$feature.tones.{tone}.edge", "width": 2},
+    {"id": "disc", "circle": {"at": [31, "h / 2"], "r": 22}, "fill": "$feature.tones.{tone}.halo"},
+    {"id": "symbol", "joint": "spring", "glyph": {"face": "glyph", "at": [14, "h / 2 - 17"], "size": 34, "color": "$feature.tones.{tone}.icon", "stroke": 1.8}},
+    {"id": "label", "text": {"face": "label", "at": [60, "h / 2 + 6.5"], "size": 18, "weight": 600, "color": "$feature.text", "lineHeight": 21}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 12}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 4}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "spring", "label": "Icon spring", "type": "scale", "at": [31, "h / 2"], "min": 0.9, "max": 1.4, "home": 1}
+    ],
+    "actions": {
+      "run": {
+        "label": "Lights and springs its icon as the flow arrives",
+        "seconds": 0.8,
+        "keys": [
+          {"at": 0, "joints": {"light": 0, "spring": 1}},
+          {"at": 0.2, "joints": {"light": 0.9, "spring": 1.25}},
+          {"at": 0.42, "joints": {"spring": 0.95}},
+          {"at": 0.6, "joints": {"spring": 1.04}},
+          {"at": 1, "joints": {"light": 0, "spring": 1}}
+        ]
+      }
+    }
+  }
+}

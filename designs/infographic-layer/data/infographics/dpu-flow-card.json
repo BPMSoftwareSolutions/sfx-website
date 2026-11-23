@@ -1,0 +1,46 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "dpu-flow-card",
+  "title": "Data Processing Unit (DPU) · How it flows",
+  "about": "The DPU's card with its How it Works drawn as an orchestrated flow in the room its pros and cons took: network traffic enters the DPU, which intercepts and offloads it, encrypting and securing it while it handles the storage I/O, and both join to free the CPU for applications. Placed on the processor poster's flow edition.",
+  "source": {
+    "description": "The DPU card, placed by reference without its arrows, pros and cons: its banner, photograph and steps, each step's words and icon a component of the diagram.",
+    "from": "designs/infographic-layer/Processors Powering Modern AI.png"
+  },
+  "look": "poster",
+  "canvas": {"size": [1221, 593]},
+  "opening": false,
+  "placed": [{
+    "infographic": "dpu-card", "at": [0, 0], "as": "",
+    "without": ["arrow-1", "arrow-2", "arrow-3", "arrow-4", "pros", "cons", "pro-1", "pro-2", "pro-3", "con-1", "con-2", "con-3",
+      "network--intercept", "intercept--secure", "secure--storage", "storage--free"]
+  }],
+  "things": [
+    {"id": "how", "box": [539.6, 117.5, 657, 451.5]},
+    {"id": "zone", "role": "group", "object": "flow-zone", "box": [590, 320, 580, 190], "label": "DPU", "vars": {"tone": "teal"}},
+    {"id": "network", "object": "flow-node", "box": [640, 236, 140, 62]},
+    {"id": "intercept", "object": "flow-node", "box": [616, 390, 188, 62], "lines": ["DPU Intercepts", "& Offloads"]},
+    {"id": "secure", "object": "flow-node", "box": [880, 346, 154, 62]},
+    {"id": "storage", "object": "flow-node", "box": [880, 434, 170, 62], "lines": ["Storage", "I/O Handling"]},
+    {"id": "free", "object": "flow-node", "box": [990, 236, 180, 62], "lines": ["Frees CPU for", "Applications"]}
+  ],
+  "links": [
+    {"id": "network--intercept", "object": "flow-arrow", "from": "network", "to": "intercept", "route": [[710, 298], [710, 390]]},
+    {"id": "intercept--secure", "object": "flow-arrow", "from": "intercept", "to": "secure", "route": [[804, 421], [842, 421], [842, 377], [880, 377]]},
+    {"id": "intercept--storage", "object": "flow-arrow", "from": "intercept", "to": "storage", "route": [[804, 421], [842, 421], [842, 465], [880, 465]]},
+    {"id": "secure--free", "object": "flow-arrow", "from": "secure", "to": "free", "route": [[1034, 377], [1080, 377], [1080, 298]]},
+    {"id": "storage--free", "object": "flow-arrow", "from": "storage", "to": "free", "route": [[1050, 465], [1080, 465], [1080, 298]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How a DPU works", "rest": 1.5, "steps": [
+      ["network--intercept"],
+      ["intercept--secure", "intercept--storage"],
+      ["secure--free", "storage--free"]
+    ]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 4.44, "fixed": true, "glide": 0.8, "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "flow-arrow",
+  "kind": "link",
+  "label": "Flow arrow",
+  "meaning": "The way a product's flow runs from one component to the next, in the poster's wire ink with rounded corners and a head. Where the flow forks or joins, its arrows share a trunk.",
+  "layer": "links",
+  "parts": [
+    {"id": "line", "route": {"r": 8, "back": 7.5}, "fill": "none", "stroke": "$feature.wire", "width": 2.4, "cap": "round", "join": "round"},
+    {"id": "head", "head": {"length": 10, "width": 10, "notch": 2}, "fill": "$feature.wire", "stroke": "$feature.wire", "width": 1, "join": "round"}
+  ]
+}

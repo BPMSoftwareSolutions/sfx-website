@@ -1,0 +1,49 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "npu-flow-card",
+  "title": "Neural Processing Unit (NPU) · How it flows",
+  "about": "The NPU's card with its How it Works drawn as an orchestrated flow in the room its pros and cons took: a user's input activates the NPU on the device, which runs its INT8 and INT4 quantized lanes at once, joins them in inference in milliseconds and answers at once. Placed on the processor poster's flow edition.",
+  "source": {
+    "description": "The NPU card, placed by reference without its arrows, pros and cons: its banner, photograph and steps, each step's words and icon a component of the diagram.",
+    "from": "designs/infographic-layer/Processors Powering Modern AI.png"
+  },
+  "look": "poster",
+  "canvas": {"size": [1223, 566]},
+  "opening": false,
+  "placed": [{
+    "infographic": "npu-card", "at": [0, 0], "as": "",
+    "without": ["arrow-1", "arrow-2", "arrow-3", "arrow-4", "pros", "cons", "pro-1", "pro-2", "pro-3", "con-1", "con-2", "con-3",
+      "input--activate", "activate--quantize", "quantize--infer", "infer--respond"]
+  }],
+  "things": [
+    {"id": "how", "box": [533.2, 116, 662, 424]},
+    {"id": "input", "object": "flow-node", "box": [556, 206, 120, 62]},
+    {"id": "activate", "object": "flow-node", "box": [712, 206, 190, 62], "lines": ["On-Device NPU", "Activates"]},
+    {"id": "quantize", "role": "group", "object": "flow-zone", "box": [944, 196, 204, 214], "lines": ["INT8/INT4 Quantized"]},
+    {"id": "int8", "role": "node", "object": "flow-unit", "box": [996, 230, 100, 70], "label": "INT8", "glyph": "quant-grid", "vars": {"tone": "orange"}},
+    {"id": "int4", "role": "node", "object": "flow-unit", "box": [996, 318, 100, 70], "label": "INT4", "glyph": "quant-grid", "vars": {"tone": "orange"}},
+    {"id": "infer", "object": "flow-node", "box": [894, 456, 172, 62], "lines": ["Inference in", "Milliseconds"]},
+    {"id": "respond", "object": "flow-node", "box": [600, 456, 150, 62]}
+  ],
+  "links": [
+    {"id": "input--activate", "object": "flow-arrow", "from": "input", "to": "activate", "route": [[676, 237], [712, 237]]},
+    {"id": "activate--int8", "object": "flow-arrow", "from": "activate", "to": "int8", "route": [[902, 237], [924, 237], [924, 265], [996, 265]]},
+    {"id": "activate--int4", "object": "flow-arrow", "from": "activate", "to": "int4", "route": [[902, 237], [924, 237], [924, 353], [996, 353]]},
+    {"id": "int8--infer", "object": "flow-arrow", "from": "int8", "to": "infer", "route": [[1096, 265], [1166, 265], [1166, 436], [980, 436], [980, 456]]},
+    {"id": "int4--infer", "object": "flow-arrow", "from": "int4", "to": "infer", "route": [[1096, 353], [1166, 353], [1166, 436], [980, 436], [980, 456]]},
+    {"id": "infer--respond", "object": "flow-arrow", "from": "infer", "to": "respond", "route": [[894, 487], [750, 487]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How an NPU works", "rest": 1.5, "steps": [
+      ["input--activate"],
+      ["activate--int8", "activate--int4"],
+      ["int8--infer", "int4--infer"],
+      ["infer--respond"]
+    ]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 6.17, "fixed": true, "glide": 0.8, "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

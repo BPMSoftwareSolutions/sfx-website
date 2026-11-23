@@ -1,0 +1,37 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "flow-unit",
+  "kind": "mark",
+  "label": "Flow unit",
+  "meaning": "One of several units that work at once in a product's flow (a core, a chip, a lane): a tile tinted in its tone, its icon over its name. As the flow reaches it, its edge lights and its icon springs.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "glyph", "holds": "glyph", "required": true}],
+  "parts": [
+    {"id": "shadow", "rect": {"r": 10}, "fill": "$feature.white", "filter": "drop"},
+    {"id": "body", "rect": {"r": 10}, "fill": "@tile-face", "stroke": "$feature.tones.{tone}.edge", "width": 1.6},
+    {"id": "symbol", "joint": "spring", "glyph": {"face": "glyph", "at": ["w / 2 - 13", "h / 2 - 22"], "size": 26, "color": "$feature.tones.{tone}.icon", "stroke": 1.8}},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", "h / 2 + 18"], "size": 15, "weight": 600, "color": "$feature.tones.{tone}.ink", "anchor": "middle"}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 10}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 3.5}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "spring", "label": "Icon spring", "type": "scale", "at": ["w / 2", "h / 2 - 9"], "min": 0.9, "max": 1.4, "home": 1}
+    ],
+    "actions": {
+      "run": {
+        "label": "The unit lights and its icon springs as the flow arrives",
+        "seconds": 0.8,
+        "keys": [
+          {"at": 0, "joints": {"light": 0, "spring": 1}},
+          {"at": 0.2, "joints": {"light": 0.9, "spring": 1.25}},
+          {"at": 0.42, "joints": {"spring": 0.95}},
+          {"at": 0.6, "joints": {"spring": 1.04}},
+          {"at": 1, "joints": {"light": 0, "spring": 1}}
+        ]
+      }
+    }
+  }
+}

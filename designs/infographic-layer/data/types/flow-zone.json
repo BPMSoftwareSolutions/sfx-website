@@ -1,0 +1,26 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "flow-zone",
+  "kind": "mark",
+  "label": "Flow zone",
+  "meaning": "Where part of a product's flow happens (the chip, a pod, a set of lanes): a pale field with a dashed edge in its tone, named at its top left. Its components and units stand in it.",
+  "layer": "outlines",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "field", "rect": {"r": 14}, "fill": "$feature.white", "fillOpacity": 0.72, "stroke": "$feature.tones.{tone}.edge", "width": 1.6, "dash": [7, 5]},
+    {"id": "label", "text": {"face": "label", "at": [14, 23], "size": 16, "weight": 700, "color": "$feature.tones.{tone}.ink"}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 14}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 3}
+  ],
+  "rig": {
+    "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
+    "actions": {
+      "run": {
+        "label": "Highlight the zone",
+        "seconds": 0.8,
+        "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]
+      }
+    }
+  }
+}

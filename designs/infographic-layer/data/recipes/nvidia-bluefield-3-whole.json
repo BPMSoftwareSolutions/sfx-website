@@ -1,0 +1,70 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "nvidia-bluefield-3-whole",
+  "description": "NVIDIA BlueField-3 DPU network adapter from the supplied illustration, vendor markings kept, made whole: the corner its Pros panel covered is content-aware filled from the photograph around it.",
+  "crop": {
+    "from": "Processors Powering Modern AI.png",
+    "sha256": "b12380b0d4ebd5becbb180d4d3e19eb67b6e74e0446d20c8e1e94fcf2c03d0d5",
+    "at": [
+      618,
+      728
+    ],
+    "outline": [
+      [
+        0,
+        0
+      ],
+      [
+        262,
+        0
+      ],
+      [
+        262,
+        231
+      ],
+      [
+        18,
+        231
+      ],
+      [
+        10,
+        227
+      ],
+      [
+        4,
+        222
+      ],
+      [
+        0,
+        215
+      ]
+    ]
+  },
+  "document": {
+    "width": 262,
+    "height": 231,
+    "background": "transparent"
+  },
+  "ops": [
+    [
+      "select.rect",
+      {
+        "x": 204,
+        "y": 120,
+        "width": 58,
+        "height": 111
+      }
+    ],
+    [
+      "edit.contentAwareFill",
+      {
+        "sampling": "auto",
+        "seed": 7
+      }
+    ],
+    [
+      "select.deselect",
+      {}
+    ]
+  ]
+}

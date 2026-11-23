@@ -415,6 +415,28 @@ There are no estate reads or runs.
 
 **As a video.** `node designs/infographic-layer/scripts/video.mjs <infographic> <out.mp4> [--theme light|dark] [--width 1920] [--height 1080] [--fps 30]` films an infographic's traces in turn: the drawing alone fills the frame, opening and closing on the whole. The page's clock is stepped one frame at a time (its `performance.now` and `requestAnimationFrame`), so every frame is the exact moment however long a screenshot takes. ffmpeg encodes the frames to H.264 MP4. The owner, 2026-11-23: “Now, let's convert this into a video in light mode.” The branded poster in Light is 47.9 seconds: 2 on the whole poster, the six cards' 7.4 each, and 1.5 to close.
 
+**The flow edition** (`processors-powering-modern-ai-flows`). Each card's How it Works becomes an orchestrated flow diagram, and its Pros and Cons are left out to make room for it. The owner, 2026-11-23: “We want to replace the icons in "How it Works" with orchestrated 2D-diagrams for each chip, and remove the pros and cons sections so that we have all the space needed for the diagrams that will show the flow.” And: “we can leverage the icons for the diagram components. However, make sure the diagrams are not just linear. The need to have some example of orchestration.”
+
+- **Each card has a flow version** (`cpu-flow-card` … `dpu-flow-card`). It places its card by reference, leaving out the step arrows, the Pros and Cons panels and points, and the old step links. Its steps are rebound as the diagram's components, keeping their words and icons. Its How it Works panel fills the freed room. Each diagram branches in its own way:
+
+  | Card | Its orchestration |
+  | --- | --- |
+  | CPU | The scheduler dispatches execution and I/O and memory at once, and both join in the result. |
+  | GPU | Four cores multiply at once, join to backpropagate, then the flow loops back to distribute. |
+  | TPU | A pipeline down the chip, then three TPUs of a pod at once, joining in the trained model. |
+  | NPU | INT8 and INT4 quantized lanes at once, joining in inference. |
+  | LPU | Three chips with weights in their SRAM, then deterministic execution and token generation looping for the next token. |
+  | DPU | Inside the DPU, security and storage are offloaded at once, then join to free the CPU. |
+
+  Forks and joins are a flow's steps with several links, so one dot splits, moves in sync and rejoins.
+- **Four types draw a diagram.** `flow-node` is a component: icon on a tinted disc, words beside it; it lights and its icon springs as the flow arrives. `flow-unit` is one of several units that work at once. `flow-zone` is a dashed field named at its top left. `flow-arrow` is a drawn link in the look's `feature.wire`, its arrows sharing a trunk where the flow forks or joins.
+- **Placement can leave out and swap.**
+  - `without` names things and links left out of a placed infographic. A link from or to a left-out thing goes with it, as does a flow that plays a left-out link and a track on a left-out thing or trace.
+  - `swap` draws another infographic in the place of one placed beneath it, at any depth, at its spot and with its prefix. The swapped-in one is read without that swap, so it may place the one it stands in for.
+
+  The edition is the branded poster with its six cards swapped for their flow versions (`scripts/layer.mjs` `placedIn`, `contracts/infographic.draft.schema.json`).
+- **Two branded photographs are made whole.** The supplied illustration's Pros panel covered a corner of the GPU's and the DPU's, so their crops leave that corner out. With no Pros panel, it would show. `nvidia-rtx-6000-ada-whole` and `nvidia-bluefield-3-whole` crop the whole rectangle and content-aware fill the corner (`select.rect`, `edit.contentAwareFill`, now in the recipe contract). The GPU's fill samples only the board below the card (`sampling: custom`), so it copies none of the card's lettering. The flow edition binds them in place of the cut ones.
+
 **Recreating the next one.**
 1. Put the example at the design's root.
 2. Read it with `parity.mjs`: regions at 4× with a 5-pixel grid, and its colors with `--sample`.
