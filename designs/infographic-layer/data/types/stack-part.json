@@ -1,0 +1,32 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-part",
+  "kind": "mark",
+  "label": "Estate part",
+  "meaning": "One part of an estate (a runtime, a service, a shared dependency, a capability): its mark or glyph above its name on a small tile. A finding on it glows orange; the footprint the finding can reach tints blue; each stays until cleared.",
+  "layer": "things",
+  "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "logo", "holds": "artwork"}, {"id": "glyph", "holds": "glyph"}],
+  "parts": [
+    {"id": "tile", "rect": {"r": 12}, "fill": "$feature.white", "stroke": "$feature.tones.slate.rule", "width": 2},
+    {"id": "reach", "joint": "reach", "rect": {"r": 12}, "fill": "$feature.tones.blue.halo", "stroke": "$feature.tones.blue.edge", "width": 3},
+    {"id": "hot", "joint": "hot", "rect": {"r": 12}, "fill": "$feature.tones.orange.halo", "stroke": "$feature.tones.orange.edge", "width": 4},
+    {"id": "logo", "when": "logo", "joint": "spring", "image": {"face": "logo", "fit": "contain", "grow": ["20 - w / 2", -10, "20 - w / 2", "50 - h"]}},
+    {"id": "glyph", "when": "glyph", "joint": "spring", "glyph": {"face": "glyph", "at": ["w / 2 - 17", 13], "size": 34, "color": "$feature.tones.slate.icon", "stroke": 1.9}},
+    {"id": "name", "text": {"face": "label", "at": ["w / 2", "h - 13"], "size": 18, "weight": 700, "color": "$feature.text", "anchor": "middle"}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"grow": [2, 2, 2, 2], "r": 14}, "fill": "none", "stroke": "$feature.tones.blue.edge", "width": 3}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "hot", "label": "Finding", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "reach", "label": "In the footprint", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "spring", "label": "Spring", "type": "scale", "at": ["w / 2", 30], "min": 0.85, "max": 1.35, "home": 1}
+    ],
+    "actions": {
+      "run": {"label": "Highlight the part", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0, "spring": 1}}, {"at": 0.2, "joints": {"light": 0.9, "spring": 1.2}}, {"at": 0.45, "joints": {"spring": 0.95}}, {"at": 1, "joints": {"light": 0, "spring": 1}}]},
+      "hot": {"label": "Finding found here", "seconds": 0.6, "keys": [{"at": 0, "joints": {"hot": 0}}, {"at": 0.4, "joints": {"hot": 1}}, {"at": 1, "joints": {"hot": 1}}]},
+      "reach": {"label": "In the footprint", "seconds": 0.6, "keys": [{"at": 0, "joints": {"reach": 0}}, {"at": 0.4, "joints": {"reach": 1}}, {"at": 1, "joints": {"reach": 1}}]},
+      "clear": {"label": "Clear", "seconds": 0.4, "keys": [{"at": 0, "joints": {"hot": 1, "reach": 1}}, {"at": 1, "joints": {"hot": 0, "reach": 0}}]}
+    }
+  }
+}

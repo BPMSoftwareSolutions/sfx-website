@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-fact",
+  "kind": "mark",
+  "label": "Titled fact",
+  "meaning": "One titled statement (a fact of the situation, a question and its answer): its glyph on a tinted disc, its title in its tone's ink and its words under it. The box is 66 units tall for one line of words and 29 more for each line after.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "navy"},
+  "faces": [{"id": "title", "holds": "words", "required": true}, {"id": "label", "holds": "words", "required": true}, {"id": "glyph", "holds": "glyph", "required": true}],
+  "parts": [
+    {"id": "disc", "joint": "lift", "circle": {"at": [19, 22], "r": 19}, "fill": "$feature.tones.{tone}.halo"},
+    {"id": "mark", "joint": "lift", "glyph": {"face": "glyph", "at": [7, 10], "size": 24, "color": "$feature.tones.{tone}.icon", "stroke": 2}},
+    {"id": "title", "joint": "lift", "text": {"face": "title", "at": [50, 27], "size": 24, "weight": 700, "color": "$feature.tones.{tone}.ink"}},
+    {"id": "label", "joint": "lift", "text": {"face": "label", "at": [50, "h / 2 + 23"], "size": 22, "weight": 500, "color": "$feature.text", "lineHeight": 29}},
+    {"id": "underline", "joint": "light", "layer": "overlay", "line": {"from": [50, "h - 1"], "to": ["w", "h - 1"]}, "stroke": "$feature.tones.{tone}.edge", "width": 2}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "lift", "label": "Lift", "type": "prismatic", "axis": "-y", "min": 0, "max": 16, "home": 0},
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "lift"}
+    ],
+    "actions": {
+      "run": {"label": "Highlight the fact", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]},
+      "pop": {"label": "Pop out", "seconds": 0.9, "keys": [{"at": 0, "joints": {"lift": 0, "light": 0}}, {"at": 0.3, "joints": {"lift": 6, "light": 0.9}}, {"at": 0.7, "joints": {"lift": 6, "light": 0.9}}, {"at": 1, "joints": {"lift": 0, "light": 0}}]}
+    }
+  }
+}

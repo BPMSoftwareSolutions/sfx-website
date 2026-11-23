@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-chamber",
+  "kind": "mark",
+  "label": "Verification chamber",
+  "meaning": "A glass test chamber that establishes one property of a change: its name, what it establishes, and a badge at its right that turns green with a tick when it passes or red with a cross when it fails, and stays.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "teal"},
+  "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "detail", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "glass", "rect": {"r": 14}, "fill": "$feature.signal.glass", "stroke": "$feature.tones.{tone}.edge", "width": 2},
+    {"id": "sheen", "rect": {"grow": [-3, -3, -3, "18 - h"], "r": 12}, "fill": "@sheen"},
+    {"id": "name", "text": {"face": "label", "at": [16, 29], "size": 22, "weight": 800, "color": "$feature.tones.{tone}.ink"}},
+    {"id": "detail", "text": {"face": "detail", "at": [16, 56], "size": 18, "weight": 500, "color": "$feature.wire"}},
+    {"id": "socket", "circle": {"at": ["w - 30", "h / 2"], "r": 17}, "fill": "$feature.white", "stroke": "$feature.hairline", "width": 2},
+    {"id": "pass-disc", "joint": "pass", "circle": {"at": ["w - 30", "h / 2"], "r": 17}, "fill": "$feature.signal.go"},
+    {"id": "pass-mark", "joint": "pass", "glyph": {"name": "tick", "at": ["w - 40", "h / 2 - 10"], "size": 20, "color": "$feature.white", "stroke": 3.6}},
+    {"id": "fail-disc", "joint": "fail", "circle": {"at": ["w - 30", "h / 2"], "r": 17}, "fill": "$feature.signal.stop"},
+    {"id": "fail-mark", "joint": "fail", "glyph": {"name": "cross-mark", "at": ["w - 40", "h / 2 - 10"], "size": 20, "color": "$feature.white", "stroke": 3.6}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 14}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 4}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "pass", "label": "Passed", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "fail", "label": "Failed", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {"label": "Examine", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]},
+      "pass": {"label": "Pass", "seconds": 0.5, "keys": [{"at": 0, "joints": {"pass": 0, "fail": 0}}, {"at": 0.4, "joints": {"pass": 1}}, {"at": 1, "joints": {"pass": 1}}]},
+      "fail": {"label": "Fail", "seconds": 0.5, "keys": [{"at": 0, "joints": {"pass": 0, "fail": 0}}, {"at": 0.4, "joints": {"fail": 1}}, {"at": 1, "joints": {"fail": 1}}]},
+      "reset": {"label": "Reset", "seconds": 0.3, "keys": [{"at": 0, "joints": {"pass": 1, "fail": 1}}, {"at": 1, "joints": {"pass": 0, "fail": 0}}]}
+    }
+  }
+}

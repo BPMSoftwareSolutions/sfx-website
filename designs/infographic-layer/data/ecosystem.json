@@ -1070,6 +1070,96 @@
         512,
         512
       ]
+    },
+    "mark-semgrep": {
+      "sha256": "4bfb6e04c0262698cfe901d7894015149958b0a4ec30358e2b366f1b67cbeae1",
+      "description": "Semgrep: its mark, for Semgrep, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-semgrep",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-argo": {
+      "sha256": "3855b04d8c60a52738273cc6c8345940de9088181c923853f9041f7d958fae0a",
+      "description": "Argo: its mark, for Argo, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-argo",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-opentelemetry": {
+      "sha256": "62682cbe0fdb0936e97bcb781a1dbe4405a1bb8d24caee7f0b00beace62db72b",
+      "description": "OpenTelemetry: its mark, for OpenTelemetry, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-opentelemetry",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-php": {
+      "sha256": "a1affa913f1add57d3f8ee7e93afe9416b1278d32f701653585b94442a0e7e41",
+      "description": "PHP: its mark, for PHP, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-php",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-kubernetes": {
+      "sha256": "ed31eda18c66f8db8e9e334f98be1aa24b680394074df91ac96621e2f049ec30",
+      "description": "Kubernetes: its mark, for Kubernetes, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-kubernetes",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-google-cloud": {
+      "sha256": "71e116b99a76e0d38166183a0924d7b26798cd28eea2c973b2d301fb1c3f3483",
+      "description": "Google Cloud: its mark, for Google Cloud, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-google-cloud",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-dotnet": {
+      "sha256": "563cd5e1a38a78c5f2dc87dbfce2c44092d6c77dd21e9c51f56d8b1a34c36f43",
+      "description": ".NET: its mark, for .NET, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-dotnet",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-openjdk": {
+      "sha256": "5c47874ebf9e8ee6c475753388e07b38ce97f7eff22eec91f03408514c847f8e",
+      "description": "OpenJDK: its mark, for OpenJDK, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-openjdk",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-aws-codedeploy": {
+      "sha256": "b91a4d853efcae80ecd3c7f56d7cf43ecc4961fb746900bcaf92612938ddcee3",
+      "description": "AWS CodeDeploy: its mark, for AWS CodeDeploy, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-aws-codedeploy",
+      "size": [
+        512,
+        512
+      ]
     }
   }
 }

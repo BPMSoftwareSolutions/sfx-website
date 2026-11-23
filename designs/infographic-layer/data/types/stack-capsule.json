@@ -1,0 +1,26 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-capsule",
+  "kind": "mark",
+  "label": "Change capsule",
+  "meaning": "The one change the story follows, as a glossy capsule: what it does in a line or two, and under it the records it carries by reference (baseline, candidate, target scope, evidence, recovery). It glows as the flow reaches it.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "purple"},
+  "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "detail", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "glow", "rect": {"r": 26}, "fill": "none", "stroke": "$feature.tones.{tone}.glow", "width": 8, "filter": "soft-glow", "opacity": 0.8},
+    {"id": "shell", "joint": "swell", "rect": {"r": 26}, "fill": "@badge", "stroke": "$feature.tones.{tone}.glint", "width": 2},
+    {"id": "sheen", "joint": "swell", "rect": {"grow": [-6, -4, -6, "26 - h"], "r": 22}, "fill": "@sheen"},
+    {"id": "label", "joint": "swell", "text": {"face": "label", "at": ["w / 2", "h / 2 - 6"], "size": 21, "weight": 700, "color": "$feature.white", "anchor": "middle", "lineHeight": 26}},
+    {"id": "detail", "joint": "swell", "text": {"face": "detail", "at": ["w / 2", "h - 18"], "size": 16, "weight": 700, "color": "$feature.tones.{tone}.glint", "anchor": "middle", "upper": true, "tracking": 1}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"grow": [4, 4, 4, 4], "r": 30}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 5}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "swell", "label": "Swell", "type": "scale", "at": ["w / 2", "h / 2"], "min": 0.96, "max": 1.08, "home": 1},
+      {"id": "light", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "swell"}
+    ],
+    "actions": {"run": {"label": "Glow as the change moves", "seconds": 0.9, "keys": [{"at": 0, "joints": {"swell": 1, "light": 0}}, {"at": 0.25, "joints": {"swell": 1.05, "light": 0.9}}, {"at": 0.6, "joints": {"swell": 0.99}}, {"at": 1, "joints": {"swell": 1, "light": 0}}]}}
+  }
+}

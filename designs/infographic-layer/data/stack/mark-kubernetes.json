@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-kubernetes",
+  "description": "Kubernetes: its mark, for Kubernetes, drawn from its vector (jsDelivr).",
+  "original": "a49c3b6a303f5da2ac87a8c0f920b7fc20cbc30580d437703b7b16531b3830a6.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

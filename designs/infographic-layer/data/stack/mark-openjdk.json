@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-openjdk",
+  "description": "OpenJDK: its mark, for OpenJDK, drawn from its vector (jsDelivr).",
+  "original": "9adb1dad70f5c78076ee1b73fa21242d9c65e8529ebdae34228ae718a8786ec0.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

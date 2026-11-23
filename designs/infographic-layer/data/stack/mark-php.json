@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-php",
+  "description": "PHP: its mark, for PHP, drawn from its vector (jsDelivr).",
+  "original": "8a7bd062c8b7e90ce76aa951e75771b2b2b4b3e27badb4b6827ffa00dea971fb.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

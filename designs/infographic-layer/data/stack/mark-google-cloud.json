@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-google-cloud",
+  "description": "Google Cloud: its mark, for Google Cloud, drawn from its vector (jsDelivr).",
+  "original": "02e64c8497ab186d2199caf029c87085ac3ef21ff79d79c3824ce0855d063075.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

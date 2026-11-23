@@ -24,7 +24,13 @@ import { figureOf } from '../../scene-layer/scripts/pages.mjs';
  * @param {any} L @param {any} X @param {any} time @param {Record<string, any>} catalog @param {Record<string, any>} artwork
  */
 export function sceneOf(L, X, time, catalog, artwork) {
-  const scene = standUp(L, X, time, catalog, artwork), face = L.layer.spatial.figure;
+  const scene = standUp(L, X, time, catalog, artwork), face = L.layer.spatial.figure, otherwise = L.layer.spatial.otherwise;
+  // A state a 2D type plays (a finding's glow, a cell's regression, a chamber's verdict) that the object its part stands as has no action for plays
+  // that object's own (data/layer.json spatial otherwise), so every change of state still shows in Spatial.
+  if (otherwise) {
+    const objectOf = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t.object]));
+    for (const x of scene.tracks) if (x.act !== undefined && !catalog[objectOf.get(x.act)]?.rig?.actions?.[x.action]) x.action = otherwise;
+  }
   if (!face) return scene;
   // A card that wears an artwork on the profile's face (a provider's emblem) stands as the type of the catalog that wears that same artwork: the
   // provider's own figure (the scene layer stands one up from each emblem's recipe). Else it stands as it did.

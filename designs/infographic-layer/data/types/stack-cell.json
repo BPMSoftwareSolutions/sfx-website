@@ -1,0 +1,33 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-cell",
+  "kind": "mark",
+  "label": "Deployment cell",
+  "meaning": "One bounded deployment cell: its name and load on a tile that turns violet while a candidate runs there, amber when it regresses, and green once the candidate is live, each state holding until the next.",
+  "layer": "things",
+  "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "detail", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "tile", "rect": {"r": 10}, "fill": "$feature.white", "stroke": "$feature.tones.slate.edge", "width": 2},
+    {"id": "canary", "joint": "canary", "rect": {"r": 10}, "fill": "$feature.tones.purple.halo", "stroke": "$feature.signal.canary", "width": 3},
+    {"id": "alarm", "joint": "alarm", "rect": {"r": 10}, "fill": "$feature.signal.warnHalo", "stroke": "$feature.signal.warn", "width": 4},
+    {"id": "live", "joint": "live", "rect": {"r": 10}, "fill": "$feature.signal.goHalo", "stroke": "$feature.signal.go", "width": 3},
+    {"id": "name", "text": {"face": "label", "at": ["w / 2", "h / 2 - 3"], "size": 19, "weight": 800, "color": "$feature.text", "anchor": "middle"}},
+    {"id": "detail", "text": {"face": "detail", "at": ["w / 2", "h / 2 + 19"], "size": 15, "weight": 600, "color": "$feature.wire", "anchor": "middle"}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"grow": [2, 2, 2, 2], "r": 12}, "fill": "none", "stroke": "$feature.tones.slate.edge", "width": 3}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "canary", "label": "Candidate running", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "alarm", "label": "Regressed", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "live", "label": "Candidate live", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {"label": "Highlight the cell", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]},
+      "canary": {"label": "Run the candidate", "seconds": 0.6, "keys": [{"at": 0, "joints": {"canary": 0, "alarm": 0, "live": 0}}, {"at": 0.4, "joints": {"canary": 1}}, {"at": 1, "joints": {"canary": 1}}]},
+      "alarm": {"label": "Regress", "seconds": 1.2, "keys": [{"at": 0, "joints": {"alarm": 0}}, {"at": 0.15, "joints": {"alarm": 1}}, {"at": 0.3, "joints": {"alarm": 0.4}}, {"at": 0.45, "joints": {"alarm": 1}}, {"at": 0.6, "joints": {"alarm": 0.4}}, {"at": 0.75, "joints": {"alarm": 1}}, {"at": 1, "joints": {"alarm": 1}}]},
+      "restore": {"label": "Restore the qualified version", "seconds": 0.8, "keys": [{"at": 0, "joints": {"canary": 1, "alarm": 1, "live": 0}}, {"at": 1, "joints": {"canary": 0, "alarm": 0, "live": 0}}]},
+      "live": {"label": "Go live", "seconds": 0.6, "keys": [{"at": 0, "joints": {"canary": 0, "alarm": 0, "live": 0}}, {"at": 0.4, "joints": {"live": 1}}, {"at": 1, "joints": {"live": 1}}]}
+    }
+  }
+}

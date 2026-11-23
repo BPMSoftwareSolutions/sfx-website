@@ -1,0 +1,23 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-branch",
+  "kind": "mark",
+  "label": "Situation and response",
+  "meaning": "One situation an engineer may find, at the left, and the response it calls for, at the right on a tint of its tone, a chevron between: different situations, different decisions. Each side takes a line or two.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "response", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "body", "rect": {"r": 14}, "fill": "$feature.white", "stroke": "$feature.hairline", "width": 2},
+    {"id": "tint", "rect": {"grow": ["0 - w * 0.53", -3, -3, -3], "r": 11}, "fill": "$feature.tones.{tone}.band"},
+    {"id": "chevron", "path": {"d": "M3 2L12 10L3 18", "units": 20, "box": ["w * 0.53 - 26", "h / 2 - 10", 20, 20]}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 3, "cap": "round", "join": "round"},
+    {"id": "label", "text": {"face": "label", "at": [18, "h / 2 + 7"], "size": 21, "weight": 500, "color": "$feature.text", "lineHeight": 27}},
+    {"id": "response", "text": {"face": "response", "at": ["w * 0.53 + 16", "h / 2 + 7"], "size": 21, "weight": 700, "color": "$feature.tones.{tone}.ink", "lineHeight": 27}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 14}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 3.5}
+  ],
+  "rig": {
+    "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
+    "actions": {"run": {"label": "Highlight the decision", "seconds": 0.9, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}
+  }
+}

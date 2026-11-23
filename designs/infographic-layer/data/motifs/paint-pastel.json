@@ -1,0 +1,71 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "paint-pastel",
+  "label": "Oil pastel stroke",
+  "description": "A thick, waxy oil-pastel stroke along a path, the one thing a sketch asks the eye to follow: its color catches unevenly on the paper and leaves small gaps.",
+  "params": {
+    "path": {
+      "about": "The stroke, as shape.create's path: its subpaths of knots."
+    },
+    "color": {},
+    "width": {
+      "default": 18
+    },
+    "opacity": {
+      "default": 0.92
+    },
+    "seed": {
+      "default": 4
+    }
+  },
+  "ops": [
+    [
+      "shape.create",
+      {
+        "kind": "path",
+        "path": "@path",
+        "fill": null,
+        "stroke": {
+          "width": "@width",
+          "color": "@color",
+          "cap": "round",
+          "join": "round"
+        },
+        "name": "pastel"
+      }
+    ],
+    [
+      "layer.rasterize.shape",
+      {}
+    ],
+    [
+      "filter.distort.ripple",
+      {
+        "amount": 30,
+        "size": "medium"
+      }
+    ],
+    [
+      "filter.stylize.diffuse",
+      {
+        "mode": "normal",
+        "seed": "@seed"
+      }
+    ],
+    [
+      "filter.noise.addNoise",
+      {
+        "amount": 28,
+        "distribution": "uniform",
+        "monochromatic": true,
+        "seed": "@seed"
+      }
+    ],
+    [
+      "layer.setProps",
+      {
+        "opacity": "@opacity"
+      }
+    ]
+  ]
+}

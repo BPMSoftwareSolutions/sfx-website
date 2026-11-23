@@ -350,6 +350,36 @@
         148,
         148
       ]
+    },
+    "sketch-airport-desk": {
+      "sha256": "6ffb95f52503d6ffbe34563f0d427e6dbc13276a5c3c0d476135129630dd74c5",
+      "description": "An airport service desk painted on warm paper: a traveler takes the right document from an agent, the next waits, a departure board glows; a cobalt pastel stroke carries the work on.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "sketch-airport-desk",
+      "size": [
+        1380,
+        480
+      ]
+    },
+    "sketch-workplace": {
+      "sha256": "b1ba60b6980fe487245d823d61cf1a233b35d598196aaa215423251cbb089da4",
+      "description": "A workplace painted on warm paper: an employee at a desk reads the message they need while a colleague brings the next task; a cobalt pastel stroke runs from the screen and on.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "sketch-workplace",
+      "size": [
+        1380,
+        480
+      ]
+    },
+    "sketch-operations-room": {
+      "sha256": "23caa8f5af9447df596b13c6825ef46de34963135e6fd9155020b8464e15b359",
+      "description": "An operations room painted on warm paper: an operator completes an authorized task at the console while one screen in the wall shows a degraded subsystem; a cobalt pastel stroke carries the task on.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "sketch-operations-room",
+      "size": [
+        1380,
+        480
+      ]
     }
   }
 }

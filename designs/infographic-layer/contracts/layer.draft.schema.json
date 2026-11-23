@@ -504,6 +504,10 @@
           "$ref": "#/$defs/name",
           "description": "The face of the note's object its words are printed on."
         },
+        "otherwise": {
+          "$ref": "#/$defs/name",
+          "description": "The action a part plays in Spatial when the object it stands as has none of the name its 2D type plays (a state its tile takes: a finding's glow, a cell's regression, a chamber's verdict): that object's own, so every change of state still shows. Absent: such a track is a finding."
+        },
         "figure": {
           "$ref": "#/$defs/name",
           "description": "The face whose artwork a card stands by: a card that wears an artwork there (a provider's emblem) stands as the scene layer's type that wears that same artwork (the provider's figure, stood up from the emblem's recipe). Absent: every card stands as its scene map or the fallback names."

@@ -559,3 +559,66 @@ node designs/infographic-layer/scripts/video.mjs givzey-agentic-stack <out.mp4> 
 The GIF runs all seven flows at once for the length of the longest, the donor cycle: 18.9 seconds and 1.4 MB at 1200 by 1520 (`givzey-agentic-stack-flows.gif` at the design's root, made in a minute). The MP4 plays each trace in turn, the camera following.
 
 **The next company.** By the two-pages rule this poster is built once and the owner tries it before any other. The second company's poster then makes these pieces the template: it places them by reference and gives each thing its own words and marks by id (as the flow edition rebinds its portraits), so the layout, links, flows and tracks live once and a company is its words, its marks and its posting's new products in `company-stacks.json`.
+
+## Scaling Change Safely: a story poster, with painted sketches
+
+The owner, 2026-11-23: “This was beautifully executed. Now, let's take this to another level.” The brief (the owner's Untitled-2) is *Change at Scale*, revised to **Scaling Change Safely: an AI-forward engineering approach to security, modernization and business continuity**. It shows an engineer understanding a company's situation, choosing among viable options, and making a consequential change while the business keeps running. Then, mid-build: “Let's also experiment with photocraft (or other tools if necessary) to generate some creative artwork.” The art direction (Untitled-3) is an engineer's sketchbook crossed with editorial painting:
+- graphite for relationships;
+- dry-brush gouache for people and places;
+- one oil-pastel stroke for what the eye follows;
+- warm paper.
+
+[Open the poster](http://127.0.0.1:4181/designs/infographic-layer/infographics/scaling-change-safely). It is six infographics placed by reference under a header (the title, the subtitle, the operating rule as four linked chips, the author's credit):
+
+| Piece | What it shows | Its traces |
+|---|---|---|
+| `change-situation` | Three sectors whose work must keep running (an airport service desk, a workplace, an operations room), each a painted sketch with its outcome readout and the conditions under it; the situation brief. | situation |
+| `change-decisions` | Five situations and the response each calls for; three paths compared on six criteria, the selected, the next and the deferred, with reasons. | decide |
+| `change-facility` | The governed change. One finding's reachable footprint; agents and engineers develop a bounded change; five chambers verify it; the admission gate; twelve deployment cells; the recovery route; the evidence rail. | discover, qualify, canary, correct |
+| `change-math` | Exposure 0.833%, evidence 29,956 trials, capacity 15 workers · 1 cell, each with its formula and assumptions; a 5% first wave ruled out; 8,572 tx/s per region. | measure |
+| `change-delivery` | Providers qualifying against the need, each by its own mark; modernization through capability boundaries. | qualify-providers, modernize |
+| `change-outcome` | The outcome as six questions answered; three lasting lessons. | outcome |
+
+Eleven traces, 91.7 seconds. The canary trace is the poster's dramatic moment:
+- Cell A1 runs the candidate beside its control, regresses, and turns amber.
+- The status reads EXPANSION HELD. EXPOSURE CONTAINED.
+- The gate holds, and the load chamber's verdict flips to failed while security stays passed.
+- Recovery runs, and the three sectors' outcomes pulse, holding.
+- The attempt returns to engineering, kept on the evidence rail.
+
+The correct trace then regenerates the evidence and takes the cells live in waves. Each trace opens where the one before it left the facility, so one at a time the story reads on. The brief's math was recomputed from its inputs before any number was printed.
+
+**The kit, grown for any story poster, all data.**
+- **People and places:** `stack-sector` (a painted scene, or a glyph without one), `stack-outcome`, `stack-indicator`.
+- **Reasoning:** `stack-fact` (a titled statement or a question answered), `stack-branch` (a situation and its response), `stack-rating` (good, fair or poor).
+- **The change:** `stack-part` (an estate part that glows with a finding or tints with its footprint), `stack-capsule`, `stack-chamber` (pass or fail, held), `stack-gate` (Admit, Hold or Refuse lamps), `stack-cell` (canary, alarm, live), `stack-status` (words printed as the story reaches them).
+- **Numbers and providers:** `stack-measure`, `stack-provider` (up to three marks), `stack-zone`.
+- **The look:** `stack-poster` gains levels and signals among its tokens, and `scene` and `steel` paints.
+
+**A state shows in Spatial too.** A 2D type may play states its Spatial object has no action for (a finding's glow, a cell's regression, a chamber's verdict). Such a track plays the object's own action instead (`data/layer.json` `spatial.otherwise`, `run`), in the design's `scripts/spatial.mjs`. The app's projection takes it when this is built.
+
+**Painted sketches, from data.** Four motifs are the painting techniques:
+- `paint-paper`: a seeded mottle, fibers and tooth.
+- `paint-gouache`: a mass dragged by the brush, its edge wobbling in long waves.
+- `paint-graphite`: a contour drawn twice a hair apart.
+- `paint-pastel`: a waxy stroke.
+
+`scripts/sketches.mjs` composes the three sector scenes from them and writes their recipes (`sketch-airport-desk`, `sketch-workplace`, `sketch-operations-room`). Shapes of one color share one gouache call, so each stays within the recipe contract's 200 commands. Each scene carries one cobalt pastel stroke, the work that must keep running, leaving the person's task and running off the page. The degraded subsystem in the operations room is an orange scribble among teal ones. PhotoCraft paints figures as faceless gouache silhouettes from bezier shapes. A photographic scene would need source images, which the recipes can then pin by digest.
+
+**Departures from the brief, and why.**
+- **Canvas:** 2400 × 4090, not 2400 × 3000. The revised brief adds the situation, the decisions, the options and the outcome to the original's facility, measurements and providers, and every word was measured to fit.
+- **The operating rule** reads “Models propose · Policy admits · Qualified providers execute · Evidence controls expansion”. The revision asks that no platform be presumed, so the rule names no product.
+- **The incidents** are not printed. The sectors are illustrative, and the footer says the poster reconstructs no organization's systems. A post that cites the incidents should verify each against its source first.
+- **The provider facts** are as each vendor documents them: CodeQL does not analyze PHP and Semgrep does; slots on one App Service plan share its resources.
+
+**What it costs.**
+
+| Piece | Size |
+|---|---|
+| The poster and its six pieces | 68 KB of JSON (the facility 31 KB) |
+| The fifteen new types | 35 KB |
+| The four painting motifs and `sketches.mjs` | 21 KB |
+| The three painted scenes, by digest | 2.47 MB (about 830 KB each; paper and pigment grain don't compress) |
+| Nine new marks (Semgrep, Argo, OpenTelemetry, PHP, Kubernetes, Google Cloud, .NET, OpenJDK, AWS CodeDeploy) | 130 KB |
+
+There are no estate reads or runs.

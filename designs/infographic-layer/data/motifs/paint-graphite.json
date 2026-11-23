@@ -1,0 +1,99 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "paint-graphite",
+  "label": "Graphite contour",
+  "description": "A pencil line along a path, drawn twice a hair apart as a hand redraws a contour: grainy where the lead skips the paper's tooth, darker where it presses.",
+  "params": {
+    "path": {
+      "about": "The line, as shape.create's path: its subpaths of knots."
+    },
+    "width": {
+      "default": 2.4
+    },
+    "ink": {
+      "default": "#34343C"
+    },
+    "opacity": {
+      "default": 0.85
+    },
+    "seed": {
+      "default": 2
+    }
+  },
+  "ops": [
+    [
+      "shape.create",
+      {
+        "kind": "path",
+        "path": "@path",
+        "fill": null,
+        "stroke": {
+          "width": "@width",
+          "color": "@ink",
+          "cap": "round",
+          "join": "round"
+        },
+        "name": "graphite"
+      }
+    ],
+    [
+      "layer.rasterize.shape",
+      {}
+    ],
+    [
+      "filter.distort.ripple",
+      {
+        "amount": 22,
+        "size": "large"
+      }
+    ],
+    [
+      "filter.stylize.diffuse",
+      {
+        "mode": "darkenOnly",
+        "seed": "@seed"
+      }
+    ],
+    [
+      "filter.noise.addNoise",
+      {
+        "amount": 30,
+        "distribution": "uniform",
+        "monochromatic": true,
+        "seed": "@seed"
+      }
+    ],
+    [
+      "layer.setProps",
+      {
+        "blend": "Multiply",
+        "opacity": "@opacity"
+      }
+    ],
+    [
+      "layer.duplicate",
+      {}
+    ],
+    [
+      "layer.translate",
+      {
+        "dx": 3,
+        "dy": -2
+      }
+    ],
+    [
+      "filter.distort.ripple",
+      {
+        "amount": 40,
+        "size": "large"
+      }
+    ],
+    [
+      "layer.setProps",
+      {
+        "blend": "Multiply",
+        "opacity": 0.32
+      }
+    ]
+  ]
+}

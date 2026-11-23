@@ -1,0 +1,59 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "scaling-change-safely",
+  "title": "Scaling Change Safely",
+  "about": "An AI-forward engineering approach to security, modernization and business continuity: what must keep running, the situation, how different situations change the decision, the governed change from a finding to a contained failure, the numbers that decide it, the providers that qualify, modernization by capability boundaries, and the outcome.",
+  "source": {
+    "description": "The owner's brief (Untitled-2, 2026-11-23), Change at Scale as revised for Scaling Change Safely, and the art direction (Untitled-3): an engineer's sketchbook crossed with editorial painting, here in the sector scenes. Sectors, telemetry, ratings and sizing are illustrative.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {"size": [2400, 4090]},
+  "opening": false,
+  "placed": [
+    {"infographic": "change-situation", "at": [36, 312], "as": "situation"},
+    {"infographic": "change-decisions", "at": [36, 856], "as": "decisions"},
+    {"infographic": "change-facility", "at": [36, 1400], "as": "facility"},
+    {"infographic": "change-math", "at": [36, 2484], "as": "math"},
+    {"infographic": "change-delivery", "at": [36, 3078], "as": "delivery"},
+    {"infographic": "change-outcome", "at": [36, 3602], "as": "outcome"}
+  ],
+  "things": [
+    {"id": "title", "role": "header", "object": "stack-title", "box": [0, 30, 2400, 130], "label": "SCALING CHANGE SAFELY"},
+    {"id": "subtitle", "role": "label", "object": "stack-subline", "box": [200, 170, 2000, 42], "label": "An AI-forward engineering approach to security, modernization and business continuity."},
+    {"id": "propose", "role": "node", "object": "stack-chip", "box": [482, 230, 254, 54], "label": "Models propose", "vars": {"tone": "orange"}},
+    {"id": "admit", "role": "node", "object": "stack-chip", "box": [788, 230, 225, 54], "label": "Policy admits", "vars": {"tone": "navy"}},
+    {"id": "execute", "role": "node", "object": "stack-chip", "box": [1065, 230, 394, 54], "label": "Qualified providers execute", "vars": {"tone": "teal"}},
+    {"id": "expand", "role": "node", "object": "stack-chip", "box": [1511, 230, 406, 54], "label": "Evidence controls expansion", "vars": {"tone": "purple"}},
+    {"id": "credit", "role": "note", "object": "author-credit", "box": [1980, 40, 400, 96], "boxes": {"photo": [1980, 40, 96, 96]}, "label": "Sidney Jones", "faces": {"role": "AI-Forward Principal Engineer"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}},
+    {"id": "source-note", "role": "label", "object": "stack-subline", "box": [200, 3984, 2000, 84], "label": "Proposed approach; illustrative sizing, telemetry and ratings; not a reconstruction of any organization's systems. Product marks are their owners' trademarks.", "lines": ["Proposed approach · Illustrative sizing, telemetry and ratings · Not a reconstruction of any organization's systems", "Product marks are their owners' trademarks. AWS service icons are AWS Architecture Icons. Sector scenes painted with PhotoCraft."]}
+  ],
+  "links": [
+    {"id": "propose--admit", "object": "flow-arrow", "from": "propose", "to": "admit", "route": [[736, 257], [788, 257]]},
+    {"id": "admit--execute", "object": "flow-arrow", "from": "admit", "to": "execute", "route": [[1013, 257], [1065, 257]]},
+    {"id": "execute--expand", "object": "flow-arrow", "from": "execute", "to": "expand", "route": [[1459, 257], [1511, 257]]}
+  ],
+  "flows": [
+    {"id": "rule", "label": "The rule: models propose, evidence controls expansion", "rest": 1.6, "steps": [
+      ["propose--admit"],
+      ["admit--execute"],
+      ["execute--expand"]
+    ]}
+  ],
+  "tracks": [
+    {"act": "situation-outcome-1", "action": "hold", "start": 2.3, "repeat": "once", "trace": "facility-canary"},
+    {"act": "situation-outcome-2", "action": "hold", "start": 2.3, "repeat": "once", "trace": "facility-canary"},
+    {"act": "situation-outcome-3", "action": "hold", "start": 2.3, "repeat": "once", "trace": "facility-canary"},
+    {"act": "situation-sector-1", "action": "work", "start": 2.3, "repeat": "once", "trace": "facility-canary"},
+    {"act": "situation-sector-2", "action": "work", "start": 2.3, "repeat": "once", "trace": "facility-canary"},
+    {"act": "situation-sector-3", "action": "work", "start": 2.3, "repeat": "once", "trace": "facility-canary"},
+    {"act": "situation-outcome-1", "action": "hold", "start": 12.2, "repeat": "once", "trace": "facility-canary"},
+    {"act": "situation-outcome-2", "action": "hold", "start": 12.2, "repeat": "once", "trace": "facility-canary"},
+    {"act": "situation-outcome-3", "action": "hold", "start": 12.2, "repeat": "once", "trace": "facility-canary"},
+    {"act": "situation-outcome-1", "action": "run", "start": 7.7, "repeat": "once", "trace": "facility-correct"},
+    {"act": "situation-outcome-2", "action": "run", "start": 7.7, "repeat": "once", "trace": "facility-correct"},
+    {"act": "situation-outcome-3", "action": "run", "start": 7.7, "repeat": "once", "trace": "facility-correct"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.6, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

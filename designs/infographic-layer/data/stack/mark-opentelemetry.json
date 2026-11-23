@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-opentelemetry",
+  "description": "OpenTelemetry: its mark, for OpenTelemetry, drawn from its vector (jsDelivr).",
+  "original": "3711ed203c095cdf206b4ce89ceb79e0dfa5ec33204e74130f68edad8e8b640f.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

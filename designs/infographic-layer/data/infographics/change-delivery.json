@@ -1,0 +1,55 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "change-delivery",
+  "title": "Providers and modernization · Scaling change safely",
+  "about": "How the plan is delivered: each role the change needs, the products that could fill it by their own marks and the qualification a candidate must meet; and modernization through capability boundaries, from observing a boundary to retiring the old realization, with the bridge a stateful system crosses. Placed on the Scaling Change Safely poster.",
+  "source": {
+    "description": "The owner's brief (Untitled-2, 2026-11-23): how the conclusions select providers, and modernization through capability boundaries. Product facts as each vendor documents them.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {"size": [2328, 500]},
+  "opening": false,
+  "things": [
+    {"id": "providers", "role": "group", "object": "stack-panel", "box": [0, 0, 1404, 500], "label": "Providers Qualify Against the Need", "faces": {"definition": "The requirements come first; a logo is a candidate until it meets them."}, "vars": {"tone": "teal"}},
+    {"id": "findings", "role": "node", "object": "stack-provider", "box": [24, 160, 1356, 60], "label": "Findings and source analysis", "faces": {"detail": "Coverage first: Semgrep reads PHP; GitHub CodeQL covers the Java and .NET services, not PHP."}, "artwork": {"logo1": {"asset": "mark-semgrep"}, "logo2": {"asset": "mark-github"}}, "vars": {"tone": "teal"}},
+    {"id": "build", "role": "node", "object": "stack-provider", "box": [24, 226, 1356, 60], "label": "Build and verification", "faces": {"detail": "GitHub Actions on isolated workers, each artifact's identity tied to its evidence."}, "artwork": {"logo1": {"asset": "mark-github-actions"}}, "vars": {"tone": "teal"}},
+    {"id": "rollout", "role": "node", "object": "stack-provider", "box": [24, 292, 1356, 60], "label": "Measured rollout", "faces": {"detail": "Argo Rollouts, AWS CodeDeploy or Google Cloud Deploy: precise cohorts, pause on inconclusive."}, "artwork": {"logo1": {"asset": "mark-argo"}, "logo2": {"asset": "mark-aws-codedeploy"}, "logo3": {"asset": "mark-google-cloud"}}, "vars": {"tone": "teal"}},
+    {"id": "observation", "role": "node", "object": "stack-provider", "box": [24, 358, 1356, 60], "label": "Observation", "faces": {"detail": "OpenTelemetry signals beside business outcomes, the candidate compared with its control."}, "artwork": {"logo1": {"asset": "mark-opentelemetry"}}, "vars": {"tone": "teal"}},
+    {"id": "isolation", "role": "node", "object": "stack-provider", "box": [24, 424, 1356, 60], "label": "Isolation, checked", "faces": {"detail": "Azure deployment slots on one App Service plan share its resources: not separate fault domains."}, "artwork": {"logo1": {"asset": "mark-azure-openai"}}, "vars": {"tone": "orange"}},
+
+    {"id": "modernize", "role": "group", "object": "stack-panel", "box": [1428, 0, 900, 500], "label": "Modernize Through Capability Boundaries", "vars": {"tone": "purple"}},
+    {"id": "observe", "role": "node", "object": "stack-node", "box": [1452, 100, 852, 60], "label": "Observe the boundary", "faces": {"detail": "Put the legacy service behind an explicit contract"}, "glyph": "eye", "vars": {"tone": "purple"}},
+    {"id": "qualify", "role": "node", "object": "stack-node", "box": [1452, 176, 852, 60], "label": "Qualify the replacement", "faces": {"detail": "Compare against agreed behavior; shadow only the safe reads"}, "glyph": "shield-check", "vars": {"tone": "purple"}},
+    {"id": "transfer", "role": "node", "object": "stack-node", "box": [1452, 252, 852, 60], "label": "Transfer responsibility", "faces": {"detail": "Writes follow a declared ownership and migration protocol"}, "glyph": "route", "vars": {"tone": "purple"}},
+    {"id": "retire", "role": "node", "object": "stack-node", "box": [1452, 328, 852, 60], "label": "Retire the old realization", "faces": {"detail": "Only once it is no longer a valid recovery target"}, "glyph": "x-circle", "vars": {"tone": "purple"}},
+    {"id": "bridge", "role": "note", "object": "stack-fact", "box": [1452, 410, 852, 66], "label": "Expand the schema, migrate, reconcile. The urgent patch ships first.", "faces": {"title": "Stateful systems cross a bridge"}, "glyph": "database", "vars": {"tone": "purple"}}
+  ],
+  "links": [
+    {"id": "findings--build", "object": "flow-path", "from": "findings", "to": "build", "route": [[40, 220], [40, 226]]},
+    {"id": "build--rollout", "object": "flow-path", "from": "build", "to": "rollout", "route": [[40, 286], [40, 292]]},
+    {"id": "rollout--observation", "object": "flow-path", "from": "rollout", "to": "observation", "route": [[40, 352], [40, 358]]},
+    {"id": "observation--isolation", "object": "flow-path", "from": "observation", "to": "isolation", "route": [[40, 418], [40, 424]]},
+    {"id": "observe--qualify", "object": "flow-arrow", "from": "observe", "to": "qualify", "route": [[1878, 160], [1878, 176]]},
+    {"id": "qualify--transfer", "object": "flow-arrow", "from": "qualify", "to": "transfer", "route": [[1878, 236], [1878, 252]]},
+    {"id": "transfer--retire", "object": "flow-arrow", "from": "transfer", "to": "retire", "route": [[1878, 312], [1878, 328]]}
+  ],
+  "flows": [
+    {"id": "qualify-providers", "label": "Qualify the providers: requirements first", "rest": 1.6, "steps": [
+      ["findings--build"],
+      ["build--rollout"],
+      ["rollout--observation"],
+      ["observation--isolation"]
+    ]},
+    {"id": "modernize", "label": "Modernize: one capability boundary at a time", "rest": 1.8, "steps": [
+      ["observe--qualify"],
+      ["qualify--transfer"],
+      ["transfer--retire"]
+    ]}
+  ],
+  "tracks": [
+    {"act": "bridge", "action": "run", "start": 3.5, "repeat": "once", "trace": "modernize"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.7, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

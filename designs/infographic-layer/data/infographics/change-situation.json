@@ -1,0 +1,71 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "change-situation",
+  "title": "The situation · Scaling change safely",
+  "about": "What must keep running while a change is made (a service desk, a workplace and an operations room, each with the outcome its people need and the conditions under it) and the situation brief an engineer starts from: the obligation, the exposure, the environment, the constraints and what is still uncertain. Placed on the Scaling Change Safely poster.",
+  "source": {
+    "description": "The owner's brief (Untitled-2, 2026-11-23): the upper region of Change at Scale and the situation brief of Scaling Change Safely. The sectors are illustrative, not reconstructions of any organization; the telemetry is illustrative.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {"size": [2328, 520]},
+  "opening": false,
+  "things": [
+    {"id": "world", "role": "group", "object": "stack-panel", "box": [0, 0, 1536, 520], "label": "The Work That Must Keep Running", "vars": {"tone": "navy"}},
+    {"id": "sector-1", "role": "node", "object": "stack-sector", "box": [24, 96, 480, 278], "label": "Airport service desk", "faces": {"detail": ["A traveler gets the right booking while", "an agent helps the next in line."]}, "artwork": {"picture": {"asset": "sketch-airport-desk"}}, "vars": {"tone": "blue"}},
+    {"id": "outcome-1", "role": "label", "object": "stack-outcome", "box": [24, 386, 360, 42], "label": "Correct record delivered"},
+    {"id": "i1-latency", "role": "label", "object": "stack-indicator", "box": [24, 440, 228, 28], "label": "Latency", "faces": {"value": "180 ms"}},
+    {"id": "i1-auth", "role": "label", "object": "stack-indicator", "box": [276, 440, 228, 28], "label": "Authorization", "faces": {"value": "OK"}},
+    {"id": "i1-queue", "role": "label", "object": "stack-indicator", "box": [24, 476, 228, 28], "label": "Queue age", "faces": {"value": "2 s"}},
+    {"id": "i1-deps", "role": "label", "object": "stack-indicator", "box": [276, 476, 228, 28], "label": "Dependencies", "faces": {"value": "Healthy"}},
+    {"id": "sector-2", "role": "node", "object": "stack-sector", "box": [528, 96, 480, 278], "label": "Business workplace", "faces": {"detail": ["An employee finds the message and", "keeps coordinating the team's work."]}, "vars": {"tone": "teal"}, "artwork": {"picture": {"asset": "sketch-workplace"}}},
+    {"id": "outcome-2", "role": "label", "object": "stack-outcome", "box": [528, 386, 360, 42], "label": "Message available"},
+    {"id": "i2-latency", "role": "label", "object": "stack-indicator", "box": [528, 440, 228, 28], "label": "Latency", "faces": {"value": "240 ms"}},
+    {"id": "i2-auth", "role": "label", "object": "stack-indicator", "box": [780, 440, 228, 28], "label": "Authorization", "faces": {"value": "OK"}},
+    {"id": "i2-queue", "role": "label", "object": "stack-indicator", "box": [528, 476, 228, 28], "label": "Queue age", "faces": {"value": "4 s"}},
+    {"id": "i2-deps", "role": "label", "object": "stack-indicator", "box": [780, 476, 228, 28], "label": "Dependencies", "faces": {"value": "Healthy"}},
+    {"id": "sector-3", "role": "node", "object": "stack-sector", "box": [1032, 96, 480, 278], "label": "Operations room", "faces": {"detail": ["An operator completes an authorized", "task beside a degraded subsystem."]}, "vars": {"tone": "purple"}, "artwork": {"picture": {"asset": "sketch-operations-room"}}},
+    {"id": "outcome-3", "role": "label", "object": "stack-outcome", "box": [1032, 386, 360, 42], "label": "Mission capability maintained"},
+    {"id": "i3-latency", "role": "label", "object": "stack-indicator", "box": [1032, 440, 228, 28], "label": "Latency", "faces": {"value": "95 ms"}},
+    {"id": "i3-auth", "role": "label", "object": "stack-indicator", "box": [1284, 440, 228, 28], "label": "Authorization", "faces": {"value": "OK"}},
+    {"id": "i3-queue", "role": "label", "object": "stack-indicator", "box": [1032, 476, 228, 28], "label": "Queue age", "faces": {"value": "1 s"}},
+    {"id": "i3-deps", "role": "label", "object": "stack-indicator", "box": [1284, 476, 228, 28], "label": "Dependencies", "faces": {"value": "1 degraded"}, "vars": {"level": "fair"}},
+    {"id": "brief", "role": "group", "object": "stack-panel", "box": [1560, 0, 768, 520], "label": "The Situation", "vars": {"tone": "slate"}},
+    {"id": "obligation", "role": "note", "object": "stack-fact", "box": [1588, 96, 712, 66], "label": "Travelers, staff and operators keep getting correct records.", "faces": {"title": "Business obligation"}, "glyph": "target", "vars": {"tone": "slate"}},
+    {"id": "exposure", "role": "note", "object": "stack-fact", "box": [1588, 180, 712, 66], "label": "A critical runtime flaw in a shared PHP service.", "faces": {"title": "Exposure"}, "glyph": "alert", "vars": {"tone": "orange"}},
+    {"id": "environment", "role": "note", "object": "stack-fact", "box": [1588, 264, 712, 66], "label": "PHP, Java and .NET; shared identity, queues and SaaS.", "faces": {"title": "Existing environment"}, "glyph": "layers", "vars": {"tone": "slate"}},
+    {"id": "constraints", "role": "note", "object": "stack-fact", "box": [1588, 348, 712, 66], "label": "Fix inside the advisory window, with today's team.", "faces": {"title": "Constraints"}, "glyph": "clock", "vars": {"tone": "slate"}},
+    {"id": "uncertainty", "role": "note", "object": "stack-fact", "box": [1588, 432, 712, 66], "label": "Is it reachable here? What else shares the runtime?", "faces": {"title": "Uncertainty"}, "glyph": "eye", "vars": {"tone": "slate"}}
+  ],
+  "links": [
+    {"id": "sector-1--sector-2", "object": "flow-path", "from": "sector-1", "to": "sector-2", "route": [[504, 235], [528, 235]]},
+    {"id": "sector-2--sector-3", "object": "flow-path", "from": "sector-2", "to": "sector-3", "route": [[1008, 235], [1032, 235]]},
+    {"id": "sector-3--obligation", "object": "flow-path", "from": "sector-3", "to": "obligation", "route": [[1512, 235], [1548, 235], [1548, 118], [1588, 118]]},
+    {"id": "obligation--exposure", "object": "flow-path", "from": "obligation", "to": "exposure", "route": [[1607, 137], [1607, 183]]},
+    {"id": "exposure--environment", "object": "flow-path", "from": "exposure", "to": "environment", "route": [[1607, 221], [1607, 267]]},
+    {"id": "environment--constraints", "object": "flow-path", "from": "environment", "to": "constraints", "route": [[1607, 305], [1607, 351]]},
+    {"id": "constraints--uncertainty", "object": "flow-path", "from": "constraints", "to": "uncertainty", "route": [[1607, 389], [1607, 435]]}
+  ],
+  "flows": [
+    {"id": "situation", "label": "Situation: what must hold, then what we know", "rest": 1.6, "steps": [
+      ["sector-1--sector-2"],
+      ["sector-2--sector-3"],
+      ["sector-3--obligation"],
+      ["obligation--exposure"],
+      ["exposure--environment"],
+      ["environment--constraints"],
+      ["constraints--uncertainty"]
+    ]}
+  ],
+  "tracks": [
+    {"act": "outcome-1", "action": "run", "start": 0.3, "repeat": "once", "trace": "situation"},
+    {"act": "sector-1", "action": "work", "start": 0.3, "repeat": "once", "trace": "situation"},
+    {"act": "outcome-2", "action": "run", "start": 0.85, "repeat": "once", "trace": "situation"},
+    {"act": "sector-2", "action": "work", "start": 0.85, "repeat": "once", "trace": "situation"},
+    {"act": "outcome-3", "action": "run", "start": 1.9, "repeat": "once", "trace": "situation"},
+    {"act": "sector-3", "action": "work", "start": 1.9, "repeat": "once", "trace": "situation"},
+    {"act": "i3-deps", "action": "run", "start": 2.2, "repeat": "once", "trace": "situation"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.7, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

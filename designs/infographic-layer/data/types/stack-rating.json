@@ -1,0 +1,24 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-rating",
+  "kind": "mark",
+  "label": "Rating",
+  "meaning": "How one option fares on one criterion: a word on a tint, led by a dot whose color says good, fair or poor.",
+  "layer": "things",
+  "vars": {"level": "feature.levels"},
+  "defaults": {"level": "fair"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "tint", "rect": {"r": 8}, "fill": "$feature.levels.{level}.band"},
+    {"id": "dot", "joint": "spring", "circle": {"at": [16, "h / 2"], "r": 7}, "fill": "$feature.levels.{level}.dot"},
+    {"id": "label", "text": {"face": "label", "at": [32, "h / 2 + 7"], "size": 20, "weight": 600, "color": "$feature.levels.{level}.ink"}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 8}, "fill": "none", "stroke": "$feature.levels.{level}.dot", "width": 2.5}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "spring", "label": "Dot spring", "type": "scale", "at": [16, "h / 2"], "min": 0.8, "max": 1.6, "home": 1}
+    ],
+    "actions": {"run": {"label": "Highlight the rating", "seconds": 0.7, "keys": [{"at": 0, "joints": {"light": 0, "spring": 1}}, {"at": 0.25, "joints": {"light": 0.9, "spring": 1.45}}, {"at": 0.55, "joints": {"spring": 0.95}}, {"at": 1, "joints": {"light": 0, "spring": 1}}]}}
+  }
+}

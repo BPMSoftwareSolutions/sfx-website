@@ -328,6 +328,7 @@
     "note": "sign",
     "noteFace": "name",
     "figure": "emblem",
+    "otherwise": "run",
     "fallback": "component",
     "view": "tilted",
     "art": {

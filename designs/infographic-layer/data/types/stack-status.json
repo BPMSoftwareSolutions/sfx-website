@@ -1,0 +1,29 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-status",
+  "kind": "mark",
+  "label": "Status banner",
+  "meaning": "A rollout's status as one large line on a dark banner, its words printed as the story reaches them; it turns amber when expansion is held and green when the change is live, and stays.",
+  "layer": "labels",
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "banner", "rect": {"r": 12}, "fill": "$feature.tones.slate.ink"},
+    {"id": "warn", "joint": "warn", "rect": {"r": 12}, "fill": "$feature.signal.warn"},
+    {"id": "go", "joint": "go", "rect": {"r": 12}, "fill": "$feature.signal.go"},
+    {"id": "words", "text": {"face": "label", "at": ["w / 2", "h / 2 + 8"], "size": 23, "weight": 800, "color": "$feature.white", "anchor": "middle", "upper": true, "tracking": 0.4}},
+    {"id": "glow", "joint": "light", "layer": "overlay", "rect": {"grow": [3, 3, 3, 3], "r": 14}, "fill": "none", "stroke": "$feature.signal.warn", "width": 5, "filter": "soft-glow"}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "warn", "label": "Held", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "go", "label": "Live", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {"label": "Glow", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]},
+      "warn": {"label": "Hold expansion", "seconds": 0.8, "keys": [{"at": 0, "joints": {"warn": 0, "go": 0, "light": 0}}, {"at": 0.3, "joints": {"warn": 1, "light": 1}}, {"at": 1, "joints": {"warn": 1, "light": 0.6}}]},
+      "go": {"label": "Go live", "seconds": 0.8, "keys": [{"at": 0, "joints": {"warn": 0, "go": 0, "light": 0}}, {"at": 0.3, "joints": {"go": 1}}, {"at": 1, "joints": {"go": 1}}]},
+      "clear": {"label": "Clear", "seconds": 0.4, "keys": [{"at": 0, "joints": {"warn": 1, "go": 1, "light": 0}}, {"at": 1, "joints": {"warn": 0, "go": 0}}]}
+    }
+  }
+}

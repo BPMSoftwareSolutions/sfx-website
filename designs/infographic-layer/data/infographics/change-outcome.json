@@ -1,0 +1,50 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "change-outcome",
+  "title": "The outcome · Scaling change safely",
+  "about": "The engineering outcome, as five questions answered (was the flaw fixed where it runs, did the business keep working, what improved, what the team learned, what is still on the roadmap) and the three lessons that hold for the next change. Placed on the Scaling Change Safely poster.",
+  "source": {
+    "description": "The owner's brief (Untitled-2, 2026-11-23): the outcome panel and the three durable lessons. The answers are illustrative, for the situation shown.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {"size": [2328, 360]},
+  "opening": false,
+  "things": [
+    {"id": "outcome", "role": "group", "object": "stack-panel", "box": [0, 0, 1500, 360], "label": "The Outcome", "vars": {"tone": "green"}},
+    {"id": "fixed", "role": "node", "object": "stack-fact", "box": [24, 96, 714, 66], "label": "Yes: the reproduced exploit fails in every cell.", "faces": {"title": "Was the flaw fixed where it runs?"}, "glyph": "check-circle", "vars": {"tone": "green"}},
+    {"id": "working", "role": "node", "object": "stack-fact", "box": [24, 180, 714, 66], "label": "Records, messages and tasks held through the regression.", "faces": {"title": "Did the business keep working?"}, "glyph": "users", "vars": {"tone": "green"}},
+    {"id": "improved", "role": "node", "object": "stack-fact", "box": [24, 264, 714, 66], "label": "Containment proven in 60 s; one-cell canaries by default.", "faces": {"title": "What improved?"}, "glyph": "gauge", "vars": {"tone": "green"}},
+    {"id": "learned", "role": "node", "object": "stack-fact", "box": [762, 96, 714, 66], "label": "Batch memory pressure now has a chamber of its own.", "faces": {"title": "What did the team learn?"}, "glyph": "document", "vars": {"tone": "green"}},
+    {"id": "roadmap", "role": "node", "object": "stack-fact", "box": [762, 180, 714, 66], "label": "Replace the PHP capability behind its contract.", "faces": {"title": "What is still on the roadmap?"}, "glyph": "route", "vars": {"tone": "green"}},
+    {"id": "conditional", "role": "node", "object": "stack-fact", "box": [762, 264, 714, 66], "label": "A different situation would have chosen a different path.", "faces": {"title": "Would it be the same elsewhere?"}, "glyph": "branch", "vars": {"tone": "green"}},
+
+    {"id": "lessons", "role": "group", "object": "stack-panel", "box": [1524, 0, 804, 360], "label": "Three Durable Lessons", "vars": {"tone": "purple"}},
+    {"id": "lesson-1", "role": "note", "object": "stack-point", "box": [1556, 112, 744, 40], "label": "Protection is verified in the running workload.", "glyph": "tick", "vars": {"tone": "purple"}},
+    {"id": "lesson-2", "role": "note", "object": "stack-point", "box": [1556, 180, 744, 40], "label": "Wider exposure requires fresh, relevant evidence.", "glyph": "tick", "vars": {"tone": "purple"}},
+    {"id": "lesson-3", "role": "note", "object": "stack-point", "box": [1556, 248, 744, 40], "label": "Recovery is engineered before deployment.", "glyph": "tick", "vars": {"tone": "purple"}}
+  ],
+  "links": [
+    {"id": "fixed--working", "object": "flow-path", "from": "fixed", "to": "working", "route": [[43, 137], [43, 183]]},
+    {"id": "working--improved", "object": "flow-path", "from": "working", "to": "improved", "route": [[43, 221], [43, 267]]},
+    {"id": "improved--learned", "object": "flow-path", "from": "improved", "to": "learned", "route": [[43, 330], [43, 342], [750, 342], [750, 84], [781, 84], [781, 99]]},
+    {"id": "learned--roadmap", "object": "flow-path", "from": "learned", "to": "roadmap", "route": [[781, 137], [781, 183]]},
+    {"id": "roadmap--conditional", "object": "flow-path", "from": "roadmap", "to": "conditional", "route": [[781, 221], [781, 267]]}
+  ],
+  "flows": [
+    {"id": "outcome", "label": "Outcome: what the change achieved", "rest": 3.2, "steps": [
+      ["fixed--working"],
+      ["working--improved"],
+      ["improved--learned"],
+      ["learned--roadmap"],
+      ["roadmap--conditional"]
+    ]}
+  ],
+  "tracks": [
+    {"act": "lesson-1", "action": "pop", "start": 6.4, "repeat": "once", "trace": "outcome"},
+    {"act": "lesson-2", "action": "pop", "start": 6.8, "repeat": "once", "trace": "outcome"},
+    {"act": "lesson-3", "action": "pop", "start": 7.2, "repeat": "once", "trace": "outcome"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.7, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

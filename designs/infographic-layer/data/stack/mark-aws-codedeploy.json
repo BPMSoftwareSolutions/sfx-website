@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-aws-codedeploy",
+  "description": "AWS CodeDeploy: its mark, for AWS CodeDeploy, drawn from its vector (jsDelivr).",
+  "original": "7819fd9d589878ab2e309ad24b65d87696c16d34848a58c8f9d048dab74a2e80.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

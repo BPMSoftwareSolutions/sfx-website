@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-semgrep",
+  "description": "Semgrep: its mark, for Semgrep, drawn from its vector (GitHub).",
+  "original": "63a8cd1b6fcd072789aa4662e52f91651c744719fa4aab5cd544910a7e26806a.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

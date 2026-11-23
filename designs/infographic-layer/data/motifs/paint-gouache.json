@@ -1,0 +1,81 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "paint-gouache",
+  "label": "Gouache mass",
+  "description": "One opaque dry-brush gouache mass from a path: flat color dragged along the brush (its pigment streaked and its edge feathered that way), its outline wavering and breaking into the paper's tooth.",
+  "params": {
+    "path": {
+      "about": "The shape, as shape.create's path: its subpaths of knots."
+    },
+    "color": {},
+    "rough": {
+      "default": 24,
+      "about": "How far its edge wobbles, in long gentle waves (ripple amount)."
+    },
+    "opacity": {
+      "default": 0.94
+    },
+    "seed": {
+      "default": 1
+    },
+    "streak": {
+      "default": 0,
+      "about": "The brush's direction, in degrees (motion blur angle)."
+    },
+    "drag": {
+      "default": 9,
+      "about": "How far the brush drags the pigment (motion blur distance)."
+    }
+  },
+  "ops": [
+    [
+      "shape.create",
+      {
+        "kind": "path",
+        "path": "@path",
+        "fill": "@color",
+        "name": "gouache"
+      }
+    ],
+    [
+      "layer.rasterize.shape",
+      {}
+    ],
+    [
+      "filter.noise.addNoise",
+      {
+        "amount": 15,
+        "distribution": "gaussian",
+        "monochromatic": true,
+        "seed": "@seed"
+      }
+    ],
+    [
+      "filter.blur.motionBlur",
+      {
+        "angle": "@streak",
+        "distance": "@drag"
+      }
+    ],
+    [
+      "filter.distort.ripple",
+      {
+        "amount": "@rough",
+        "size": "large"
+      }
+    ],
+    [
+      "filter.stylize.diffuse",
+      {
+        "mode": "normal",
+        "seed": "@seed"
+      }
+    ],
+    [
+      "layer.setProps",
+      {
+        "opacity": "@opacity"
+      }
+    ]
+  ]
+}

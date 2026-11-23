@@ -3,24 +3,120 @@
   "id": "stack-poster",
   "label": "Company stack poster",
   "theme": "light",
-  "about": "The company stack posters (LLM vs RAG vs AI Agents vs Agentic AI, built on one company's stack): the product poster's tones, faces and paints, plus slate for the platform underneath every tier.",
+  "about": "The company stack posters (LLM vs RAG vs AI Agents vs Agentic AI, built on one company's stack) and the change-at-scale poster: the product poster's tones, faces and paints, plus slate for the platform, levels for a rating (good, fair, poor) and signals for a change's state (go, warn, stop, canary).",
   "over": "poster",
   "tokens": [
     {
       "set": {
-        "motion": {"speed": 520},
+        "motion": {
+          "speed": 520
+        },
         "feature": {
           "tones": {
             "slate": {
-              "ink": "#1F2A3D", "icon": "#3B4A63", "edge": "#5B6B86", "glow": "#B8C4D6", "glint": "#D3DCE8", "halo": "#E6EBF2", "band": "#F7F9FB",
-              "ribbon": ["#1F2A3D", "#3B4A63", "#56677F", "#6F8099"], "tab": ["#56677F", "#3B4A63", "#1F2A3D"], "badge": ["#5B6B86", "#3B4A63", "#26334A"],
-              "tile": "#F1F4F8", "name": "#34435C", "pill": ["#1F2A3D", "#33425A", "#56677F"], "rule": "#C3CDDA"
+              "ink": "#1F2A3D",
+              "icon": "#3B4A63",
+              "edge": "#5B6B86",
+              "glow": "#B8C4D6",
+              "glint": "#D3DCE8",
+              "halo": "#E6EBF2",
+              "band": "#F7F9FB",
+              "ribbon": [
+                "#1F2A3D",
+                "#3B4A63",
+                "#56677F",
+                "#6F8099"
+              ],
+              "tab": [
+                "#56677F",
+                "#3B4A63",
+                "#1F2A3D"
+              ],
+              "badge": [
+                "#5B6B86",
+                "#3B4A63",
+                "#26334A"
+              ],
+              "tile": "#F1F4F8",
+              "name": "#34435C",
+              "pill": [
+                "#1F2A3D",
+                "#33425A",
+                "#56677F"
+              ],
+              "rule": "#C3CDDA"
             }
+          },
+          "levels": {
+            "good": {
+              "dot": "#1F9638",
+              "ink": "#0A6B14",
+              "band": "#EAF7EF"
+            },
+            "fair": {
+              "dot": "#E8892A",
+              "ink": "#8A4300",
+              "band": "#FFF4E6"
+            },
+            "poor": {
+              "dot": "#D3221B",
+              "ink": "#A8121A",
+              "band": "#FDEEF0"
+            }
+          },
+          "signal": {
+            "go": "#1F9638",
+            "goHalo": "#E3F7EA",
+            "warn": "#C76E00",
+            "warnHalo": "#FFF1D6",
+            "stop": "#C8191F",
+            "canary": "#6A35D8",
+            "lamp": "#2A3549",
+            "glass": "#F7FAFE"
           }
         }
       }
     }
   ],
   "font": "poster.font",
-  "metrics": "designs/infographic-layer/data/metrics/roboto-condensed.json"
+  "metrics": "designs/infographic-layer/data/metrics/roboto-condensed.json",
+  "paints": {
+    "scene": {
+      "linear": {
+        "from": [
+          0,
+          0
+        ],
+        "to": [
+          0,
+          1
+        ]
+      },
+      "stops": [
+        [
+          0,
+          "$feature.tones.{tone}.halo",
+          1
+        ],
+        [
+          1,
+          "$feature.tones.{tone}.band",
+          1
+        ]
+      ]
+    },
+    "steel": {
+      "linear": {
+        "from": [
+          0,
+          0
+        ],
+        "to": [
+          1,
+          1
+        ]
+      },
+      "stops": "$feature.tones.slate.tab"
+    }
+  }
 }

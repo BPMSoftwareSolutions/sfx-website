@@ -1,0 +1,32 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-sector",
+  "kind": "mark",
+  "label": "Sector",
+  "meaning": "A place where people's work must keep running (a service desk, a workplace, an operations room): its painted scene (or, with none, a person's glyph on a tint of its tone), its name, and what the people there are doing, in two lines.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "navy"},
+  "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "detail", "holds": "words", "required": true}, {"id": "picture", "holds": "artwork"}, {"id": "glyph", "holds": "glyph"}],
+  "parts": [
+    {"id": "shadow", "rect": {"r": 18}, "fill": "$feature.white", "filter": "drop"},
+    {"id": "body", "rect": {"r": 18}, "fill": "$feature.white", "stroke": "$feature.tones.{tone}.edge", "width": 2},
+    {"id": "scene", "rect": {"grow": [-10, -10, -10, "170 - h"], "r": 12}, "fill": "@scene"},
+    {"id": "picture", "when": "picture", "joint": "busy", "image": {"face": "picture", "fit": "cover", "grow": [-10, -10, -10, "170 - h"]}},
+    {"id": "person", "when": "glyph", "joint": "busy", "glyph": {"face": "glyph", "at": ["w / 2 - 46", 44], "size": 92, "color": "$feature.tones.{tone}.icon", "stroke": 1.7}},
+    {"id": "frame", "rect": {"grow": [-10, -10, -10, "170 - h"], "r": 12}, "fill": "none", "stroke": "$feature.tones.{tone}.rule", "width": 1.5},
+    {"id": "name", "text": {"face": "label", "at": [20, 206], "size": 26, "weight": 800, "color": "$feature.text"}},
+    {"id": "detail", "text": {"face": "detail", "at": [20, 248], "size": 20, "weight": 500, "color": "$feature.wire", "lineHeight": 25}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 18}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 4}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "busy", "label": "At work", "type": "scale", "at": ["w / 2", 90], "min": 1, "max": 1.03, "home": 1}
+    ],
+    "actions": {
+      "run": {"label": "Highlight the sector", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]},
+      "work": {"label": "The scene leans in: work goes on", "seconds": 1.6, "keys": [{"at": 0, "joints": {"busy": 1}}, {"at": 0.35, "joints": {"busy": 1.025}}, {"at": 0.7, "joints": {"busy": 1.025}}, {"at": 1, "joints": {"busy": 1}}]}
+    }
+  }
+}

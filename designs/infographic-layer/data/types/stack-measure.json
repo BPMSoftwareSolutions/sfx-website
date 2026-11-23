@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-measure",
+  "kind": "mark",
+  "label": "Measurement",
+  "meaning": "One number that decides something: its name on a band of its tone, the value large, what it counts, the formula that gives it on a tint, and in two lines the assumptions it rests on.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "navy"},
+  "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "value", "holds": "words", "required": true}, {"id": "unit", "holds": "words", "required": true}, {"id": "formula", "holds": "words", "required": true}, {"id": "caption", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "shadow", "rect": {"r": 20}, "fill": "$feature.white", "filter": "drop"},
+    {"id": "body", "rect": {"r": 20}, "fill": "$feature.white", "stroke": "$feature.tones.{tone}.edge", "width": 2.5},
+    {"id": "band", "rect": {"grow": [0, 0, 0, "54 - h"], "r": 20}, "fill": "@badge"},
+    {"id": "band-foot", "rect": {"grow": [0, -30, 0, "54 - h"]}, "fill": "@badge"},
+    {"id": "title", "text": {"face": "label", "at": [24, 37], "size": 24, "weight": 800, "color": "$feature.white", "upper": true, "tracking": 1.5}},
+    {"id": "value", "joint": "swell", "text": {"face": "value", "at": [24, 136], "size": 80, "weight": 800, "color": "$feature.tones.{tone}.name"}},
+    {"id": "unit", "text": {"face": "unit", "at": [24, 172], "size": 24, "weight": 700, "color": "$feature.text"}},
+    {"id": "formula-strip", "rect": {"grow": [-14, -190, -14, "232 - h"], "r": 8}, "fill": "$feature.tones.{tone}.band", "stroke": "$feature.tones.{tone}.rule", "width": 1.5},
+    {"id": "formula", "text": {"face": "formula", "at": [28, 219], "size": 21, "weight": 600, "color": "$feature.tones.{tone}.ink"}},
+    {"id": "caption", "text": {"face": "caption", "at": [24, 266], "size": 18, "weight": 500, "color": "$feature.wire", "lineHeight": 23}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 20}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 5}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "swell", "label": "Value swell", "type": "scale", "at": [24, 110], "min": 0.95, "max": 1.15, "home": 1}
+    ],
+    "actions": {"run": {"label": "Highlight the number", "seconds": 1, "keys": [{"at": 0, "joints": {"light": 0, "swell": 1}}, {"at": 0.25, "joints": {"light": 0.9, "swell": 1.08}}, {"at": 0.6, "joints": {"swell": 0.99}}, {"at": 1, "joints": {"light": 0, "swell": 1}}]}}
+  }
+}

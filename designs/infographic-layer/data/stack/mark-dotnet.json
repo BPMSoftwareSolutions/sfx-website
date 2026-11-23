@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-dotnet",
+  "description": ".NET: its mark, for .NET, drawn from its vector (jsDelivr).",
+  "original": "8dc78b0d5b34b1e630de299d0fbb6b80c07b0fd095b86d93372e1cf7782a4a62.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

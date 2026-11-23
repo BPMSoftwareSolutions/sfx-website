@@ -1,0 +1,96 @@
+{
+  "$schema": "../../contracts/motif.draft.schema.json",
+  "id": "paint-paper",
+  "label": "Warm paper",
+  "description": "A sheet of warm drawing paper for a painted sketch: a seeded mottle, faint fibers and a fine tooth, laid over the document's own ground.",
+  "params": {
+    "base": {
+      "default": "#F3EBDD",
+      "about": "The paper's own color, as the document's background."
+    },
+    "mottle": {
+      "default": "#E3D5BA"
+    },
+    "fiber": {
+      "default": "#D9C8A6"
+    },
+    "seed": {
+      "default": 3
+    }
+  },
+  "ops": [
+    [
+      "layer.new.layer",
+      {
+        "name": "mottle"
+      }
+    ],
+    [
+      "filter.render.clouds",
+      {
+        "seed": "@seed",
+        "foreground": "@mottle",
+        "background": "@base"
+      }
+    ],
+    [
+      "layer.setProps",
+      {
+        "blend": "Multiply",
+        "opacity": 0.5
+      }
+    ],
+    [
+      "layer.new.layer",
+      {
+        "name": "fibers"
+      }
+    ],
+    [
+      "filter.render.fibers",
+      {
+        "variance": 18,
+        "strength": 5,
+        "seed": "@seed",
+        "foreground": "@fiber",
+        "background": "@base"
+      }
+    ],
+    [
+      "layer.setProps",
+      {
+        "blend": "Multiply",
+        "opacity": 0.22
+      }
+    ],
+    [
+      "layer.new.layer",
+      {
+        "name": "tooth"
+      }
+    ],
+    [
+      "edit.fill",
+      {
+        "contents": "color",
+        "color": "@base"
+      }
+    ],
+    [
+      "filter.noise.addNoise",
+      {
+        "amount": 4,
+        "distribution": "gaussian",
+        "monochromatic": true,
+        "seed": "@seed"
+      }
+    ],
+    [
+      "layer.setProps",
+      {
+        "blend": "Multiply",
+        "opacity": 0.4
+      }
+    ]
+  ]
+}

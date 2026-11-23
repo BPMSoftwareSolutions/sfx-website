@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-argo",
+  "description": "Argo: its mark, for Argo, drawn from its vector (jsDelivr).",
+  "original": "1dc3800dcda236ef6c48fa429f4710111e655739fc288be90e9cf8f07e7d5dfa.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

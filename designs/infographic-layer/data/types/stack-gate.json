@@ -1,0 +1,44 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-gate",
+  "kind": "mark",
+  "label": "Admission gate",
+  "meaning": "The change admission boundary, a steel inspection station: its name, what it checks, its decision as words, and three lamps (Admit, Hold, Refuse) that light and stay lit as it decides.",
+  "layer": "things",
+  "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "checks", "holds": "words", "required": true}, {"id": "decision", "holds": "words", "required": true}, {"id": "admit", "holds": "words", "required": true}, {"id": "hold", "holds": "words", "required": true}, {"id": "refuse", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "shadow", "rect": {"r": 22}, "fill": "$feature.white", "filter": "drop"},
+    {"id": "housing", "rect": {"r": 22}, "fill": "@steel", "stroke": "$feature.tones.slate.ink", "width": 2},
+    {"id": "sheen", "rect": {"grow": [-4, -4, -4, "60 - h"], "r": 18}, "fill": "@sheen"},
+    {"id": "title", "text": {"face": "label", "at": ["w / 2", 46], "size": 25, "weight": 800, "color": "$feature.white", "anchor": "middle", "lineHeight": 29}},
+    {"id": "screen", "rect": {"grow": [-16, -92, -16, "330 - h"], "r": 10}, "fill": "$feature.tones.slate.ink"},
+    {"id": "checks", "text": {"face": "checks", "at": [30, 211], "size": 18, "weight": 500, "color": "$feature.tones.slate.glint", "lineHeight": 26}},
+    {"id": "decision-plate", "rect": {"grow": [-16, -346, -16, "392 - h"], "r": 8}, "fill": "$feature.signal.lamp"},
+    {"id": "decision", "text": {"face": "decision", "at": ["w / 2", 376], "size": 21, "weight": 800, "color": "$feature.white", "anchor": "middle"}},
+    {"id": "lamp-admit", "circle": {"at": ["w * 0.2", "h - 62"], "r": 21}, "fill": "$feature.signal.lamp", "stroke": "$feature.tones.slate.edge", "width": 2},
+    {"id": "lamp-hold", "circle": {"at": ["w * 0.5", "h - 62"], "r": 21}, "fill": "$feature.signal.lamp", "stroke": "$feature.tones.slate.edge", "width": 2},
+    {"id": "lamp-refuse", "circle": {"at": ["w * 0.8", "h - 62"], "r": 21}, "fill": "$feature.signal.lamp", "stroke": "$feature.tones.slate.edge", "width": 2},
+    {"id": "lit-admit", "joint": "admit", "circle": {"at": ["w * 0.2", "h - 62"], "r": 21}, "fill": "$feature.signal.go", "filter": "soft-glow"},
+    {"id": "lit-hold", "joint": "hold", "circle": {"at": ["w * 0.5", "h - 62"], "r": 21}, "fill": "$feature.signal.warn", "filter": "soft-glow"},
+    {"id": "lit-refuse", "joint": "refuse", "circle": {"at": ["w * 0.8", "h - 62"], "r": 21}, "fill": "$feature.signal.stop", "filter": "soft-glow"},
+    {"id": "admit", "text": {"face": "admit", "at": ["w * 0.2", "h - 18"], "size": 19, "weight": 700, "color": "$feature.white", "anchor": "middle"}},
+    {"id": "hold", "text": {"face": "hold", "at": ["w * 0.5", "h - 18"], "size": 19, "weight": 700, "color": "$feature.white", "anchor": "middle"}},
+    {"id": "refuse", "text": {"face": "refuse", "at": ["w * 0.8", "h - 18"], "size": 19, "weight": 700, "color": "$feature.white", "anchor": "middle"}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 22}, "fill": "none", "stroke": "$feature.tones.purple.edge", "width": 5}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "admit", "label": "Admit lamp", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "hold", "label": "Hold lamp", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "refuse", "label": "Refuse lamp", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {"label": "Inspect", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]},
+      "admit": {"label": "Admit", "seconds": 0.6, "keys": [{"at": 0, "joints": {"admit": 0, "hold": 0, "refuse": 0}}, {"at": 0.3, "joints": {"admit": 1}}, {"at": 1, "joints": {"admit": 1}}]},
+      "hold": {"label": "Hold", "seconds": 0.6, "keys": [{"at": 0, "joints": {"admit": 0, "hold": 0, "refuse": 0}}, {"at": 0.3, "joints": {"hold": 1}}, {"at": 1, "joints": {"hold": 1}}]},
+      "refuse": {"label": "Refuse", "seconds": 0.6, "keys": [{"at": 0, "joints": {"admit": 0, "hold": 0, "refuse": 0}}, {"at": 0.3, "joints": {"refuse": 1}}, {"at": 1, "joints": {"refuse": 1}}]},
+      "clear": {"label": "Clear", "seconds": 0.4, "keys": [{"at": 0, "joints": {"admit": 1, "hold": 1, "refuse": 1}}, {"at": 1, "joints": {"admit": 0, "hold": 0, "refuse": 0}}]}
+    }
+  }
+}

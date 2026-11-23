@@ -1,0 +1,79 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "change-decisions",
+  "title": "Situations and decisions · Scaling change safely",
+  "about": "Different situations call for different engineering decisions: five situations an engineer may find and the response each calls for; then, for this situation, three paths compared on six criteria, the one selected, the next and the one deferred, each with its reason. Placed on the Scaling Change Safely poster.",
+  "source": {
+    "description": "The owner's brief (Untitled-2, 2026-11-23): Scaling Change Safely, its conditional decisions and its tradeoffs. The ratings are illustrative, for the situation shown.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {"size": [2328, 520]},
+  "opening": false,
+  "things": [
+    {"id": "situations", "role": "group", "object": "stack-panel", "box": [0, 0, 1140, 520], "label": "Different Situations, Different Decisions", "vars": {"tone": "blue"}},
+    {"id": "branch-1", "role": "note", "object": "stack-branch", "box": [24, 96, 1092, 72], "label": "A supported patch closes it, and today's pipeline can ship it in time.", "lines": ["A supported patch closes it, and today's", "pipeline can ship it in time."], "faces": {"response": ["Patch the existing environment,", "then verify it in production."]}},
+    {"id": "branch-2", "role": "note", "object": "stack-branch", "box": [24, 178, 1092, 72], "label": "A shared dependency lets one small deployment reach the whole business.", "lines": ["A shared dependency lets one small deployment", "reach the whole business."], "faces": {"response": ["Contain or mitigate first, then qualify", "the change against that dependency."]}},
+    {"id": "branch-3", "role": "note", "object": "stack-branch", "box": [24, 260, 1092, 72], "label": "The system is costly to change, and replacing it is a risky migration.", "lines": ["The system is costly to change, and replacing", "it is a risky migration."], "faces": {"response": ["Modernize one testable capability; keep", "the contracts other teams depend on."]}},
+    {"id": "branch-4", "role": "note", "object": "stack-branch", "box": [24, 342, 1092, 72], "label": "The affected capability belongs to an external SaaS provider.", "lines": ["The affected capability belongs to an", "external SaaS provider."], "faces": {"response": ["Act within your authority: continuity,", "resilient integrations, the vendor."]}},
+    {"id": "branch-5", "role": "note", "object": "stack-branch", "box": [24, 424, 1092, 72], "label": "The team can't yet operate the proposed architecture.", "lines": ["The team can't yet operate the", "proposed architecture."], "faces": {"response": ["Simplify, and narrow the first scope to", "what the team can sustain."]}},
+
+    {"id": "path", "role": "group", "object": "stack-panel", "box": [1164, 0, 1164, 520], "label": "Choose the Path", "vars": {"tone": "navy"}},
+    {"id": "criteria", "role": "label", "object": "stack-heading", "box": [1188, 100, 282, 40], "label": "Illustrative criteria", "vars": {"tone": "navy"}},
+    {"id": "patch", "role": "node", "object": "stack-chip", "box": [1482, 98, 264, 44], "label": "Patch: selected", "vars": {"tone": "green"}},
+    {"id": "upgrade", "role": "node", "object": "stack-chip", "box": [1758, 98, 264, 44], "label": "Upgrade: next", "vars": {"tone": "navy"}},
+    {"id": "replace", "role": "node", "object": "stack-chip", "box": [2034, 98, 264, 44], "label": "Replace: deferred", "vars": {"tone": "slate"}},
+    {"id": "criterion-1", "role": "label", "object": "stack-text", "box": [1188, 160, 282, 40], "label": "Time to reduce exposure"},
+    {"id": "patch-1", "role": "label", "object": "stack-rating", "box": [1482, 162, 264, 36], "label": "Hours", "vars": {"level": "good"}},
+    {"id": "upgrade-1", "role": "label", "object": "stack-rating", "box": [1758, 162, 264, 36], "label": "Days", "vars": {"level": "fair"}},
+    {"id": "replace-1", "role": "label", "object": "stack-rating", "box": [2034, 162, 264, 36], "label": "Weeks", "vars": {"level": "poor"}},
+    {"id": "criterion-2", "role": "label", "object": "stack-text", "box": [1188, 206, 282, 40], "label": "Long-term debt reduced"},
+    {"id": "patch-2", "role": "label", "object": "stack-rating", "box": [1482, 208, 264, 36], "label": "Little", "vars": {"level": "poor"}},
+    {"id": "upgrade-2", "role": "label", "object": "stack-rating", "box": [1758, 208, 264, 36], "label": "Some", "vars": {"level": "fair"}},
+    {"id": "replace-2", "role": "label", "object": "stack-rating", "box": [2034, 208, 264, 36], "label": "Most", "vars": {"level": "good"}},
+    {"id": "criterion-3", "role": "label", "object": "stack-text", "box": [1188, 252, 282, 40], "label": "Operational disruption"},
+    {"id": "patch-3", "role": "label", "object": "stack-rating", "box": [1482, 254, 264, 36], "label": "Low", "vars": {"level": "good"}},
+    {"id": "upgrade-3", "role": "label", "object": "stack-rating", "box": [1758, 254, 264, 36], "label": "Moderate", "vars": {"level": "fair"}},
+    {"id": "replace-3", "role": "label", "object": "stack-rating", "box": [2034, 254, 264, 36], "label": "High", "vars": {"level": "poor"}},
+    {"id": "criterion-4", "role": "label", "object": "stack-text", "box": [1188, 298, 282, 40], "label": "Recovery feasibility"},
+    {"id": "patch-4", "role": "label", "object": "stack-rating", "box": [1482, 300, 264, 36], "label": "Proven rollback", "vars": {"level": "good"}},
+    {"id": "upgrade-4", "role": "label", "object": "stack-rating", "box": [1758, 300, 264, 36], "label": "Needs testing", "vars": {"level": "fair"}},
+    {"id": "replace-4", "role": "label", "object": "stack-rating", "box": [2034, 300, 264, 36], "label": "Data migration", "vars": {"level": "poor"}},
+    {"id": "criterion-5", "role": "label", "object": "stack-text", "box": [1188, 344, 282, 40], "label": "Cost"},
+    {"id": "patch-5", "role": "label", "object": "stack-rating", "box": [1482, 346, 264, 36], "label": "Low", "vars": {"level": "good"}},
+    {"id": "upgrade-5", "role": "label", "object": "stack-rating", "box": [1758, 346, 264, 36], "label": "Moderate", "vars": {"level": "fair"}},
+    {"id": "replace-5", "role": "label", "object": "stack-rating", "box": [2034, 346, 264, 36], "label": "High", "vars": {"level": "poor"}},
+    {"id": "criterion-6", "role": "label", "object": "stack-text", "box": [1188, 390, 282, 40], "label": "Team capacity"},
+    {"id": "patch-6", "role": "label", "object": "stack-rating", "box": [1482, 392, 264, 36], "label": "Fits today", "vars": {"level": "good"}},
+    {"id": "upgrade-6", "role": "label", "object": "stack-rating", "box": [1758, 392, 264, 36], "label": "Stretch", "vars": {"level": "fair"}},
+    {"id": "replace-6", "role": "label", "object": "stack-rating", "box": [2034, 392, 264, 36], "label": "Needs a squad", "vars": {"level": "poor"}},
+    {"id": "verdict", "role": "note", "object": "stack-text", "box": [1188, 442, 1116, 71], "label": "Selected: cuts the exposure inside the window and keeps the consumer contract. Deferred: replacement waits until data migration and mixed versions are qualified.", "lines": ["Selected: cuts the exposure inside the window and keeps the consumer contract.", "Deferred: replacement waits until data migration and mixed versions are qualified."]}
+  ],
+  "links": [
+    {"id": "branch-1--branch-2", "object": "flow-path", "from": "branch-1", "to": "branch-2", "route": [[40, 168], [40, 178]]},
+    {"id": "branch-2--branch-3", "object": "flow-path", "from": "branch-2", "to": "branch-3", "route": [[40, 250], [40, 260]]},
+    {"id": "branch-3--branch-4", "object": "flow-path", "from": "branch-3", "to": "branch-4", "route": [[40, 332], [40, 342]]},
+    {"id": "branch-4--branch-5", "object": "flow-path", "from": "branch-4", "to": "branch-5", "route": [[40, 414], [40, 424]]},
+    {"id": "branch-5--patch", "object": "flow-path", "from": "branch-5", "to": "patch", "route": [[1116, 460], [1152, 460], [1152, 88], [1614, 88], [1614, 98]]}
+  ],
+  "flows": [
+    {"id": "decide", "label": "Decide: the situation chooses the path", "rest": 2.6, "steps": [
+      ["branch-1--branch-2"],
+      ["branch-2--branch-3"],
+      ["branch-3--branch-4"],
+      ["branch-4--branch-5"],
+      ["branch-5--patch"]
+    ]}
+  ],
+  "tracks": [
+    {"act": "patch-1", "action": "run", "start": 6.25, "repeat": "once", "trace": "decide"},
+    {"act": "patch-2", "action": "run", "start": 6.4, "repeat": "once", "trace": "decide"},
+    {"act": "patch-3", "action": "run", "start": 6.55, "repeat": "once", "trace": "decide"},
+    {"act": "patch-4", "action": "run", "start": 6.7, "repeat": "once", "trace": "decide"},
+    {"act": "patch-5", "action": "run", "start": 6.85, "repeat": "once", "trace": "decide"},
+    {"act": "patch-6", "action": "run", "start": 7.0, "repeat": "once", "trace": "decide"},
+    {"act": "verdict", "action": "run", "start": 7.3, "repeat": "once", "trace": "decide"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.7, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

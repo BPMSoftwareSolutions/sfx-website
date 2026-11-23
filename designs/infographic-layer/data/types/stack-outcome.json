@@ -1,0 +1,26 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-outcome",
+  "kind": "mark",
+  "label": "Outcome readout",
+  "meaning": "What must stay true for people, as a readout: a check on a green disc and the outcome in bold on a pale green pill. While a change is contained elsewhere it pulses, holding.",
+  "layer": "things",
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "pill", "joint": "pulse", "rect": {"r": "h / 2"}, "fill": "$feature.signal.goHalo", "stroke": "$feature.signal.go", "width": 2},
+    {"id": "disc", "joint": "pulse", "circle": {"at": ["h / 2", "h / 2"], "r": "h / 2 - 7"}, "fill": "$feature.signal.go"},
+    {"id": "tick", "joint": "pulse", "glyph": {"name": "tick", "at": ["h / 2 - 10", "h / 2 - 10"], "size": 20, "color": "$feature.white", "stroke": 3.6}},
+    {"id": "label", "joint": "pulse", "text": {"face": "label", "at": ["h + 2", "h / 2 + 8"], "size": 23, "weight": 800, "color": "$feature.levels.good.ink"}},
+    {"id": "glow", "joint": "light", "layer": "overlay", "rect": {"grow": [3, 3, 3, 3], "r": "h / 2 + 3"}, "fill": "none", "stroke": "$feature.signal.go", "width": 4, "filter": "soft-glow"}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "pulse", "label": "Pulse", "type": "scale", "at": ["w / 2", "h / 2"], "min": 0.95, "max": 1.08, "home": 1},
+      {"id": "light", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "pulse"}
+    ],
+    "actions": {
+      "run": {"label": "Glow", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]},
+      "hold": {"label": "Pulse, holding", "seconds": 1.6, "keys": [{"at": 0, "joints": {"pulse": 1, "light": 0}}, {"at": 0.25, "joints": {"pulse": 1.05, "light": 1}}, {"at": 0.5, "joints": {"pulse": 1, "light": 0.5}}, {"at": 0.75, "joints": {"pulse": 1.05, "light": 1}}, {"at": 1, "joints": {"pulse": 1, "light": 0}}]}
+    }
+  }
+}

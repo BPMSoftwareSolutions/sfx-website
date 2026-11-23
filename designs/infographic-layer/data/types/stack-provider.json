@@ -1,0 +1,27 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-provider",
+  "kind": "mark",
+  "label": "Provider row",
+  "meaning": "One role a change needs filled, the candidates that could fill it by their own marks (up to three, at the row's right), and in a line the qualification a candidate must meet.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "navy"},
+  "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "detail", "holds": "words", "required": true}, {"id": "logo1", "holds": "artwork", "required": true}, {"id": "logo2", "holds": "artwork"}, {"id": "logo3", "holds": "artwork"}],
+  "parts": [
+    {"id": "body", "rect": {"r": 14}, "fill": "$feature.white", "stroke": "$feature.hairline", "width": 2},
+    {"id": "role", "text": {"face": "label", "at": [18, 27], "size": 23, "weight": 800, "color": "$feature.tones.{tone}.ink"}},
+    {"id": "detail", "text": {"face": "detail", "at": [18, 51], "size": 19, "weight": 500, "color": "$feature.text"}},
+    {"id": "logo1", "joint": "spring", "image": {"face": "logo1", "fit": "contain", "grow": ["176 - w", "24 - h / 2", -128, "24 - h / 2"]}},
+    {"id": "logo2", "when": "logo2", "joint": "spring", "image": {"face": "logo2", "fit": "contain", "grow": ["116 - w", "24 - h / 2", -68, "24 - h / 2"]}},
+    {"id": "logo3", "when": "logo3", "joint": "spring", "image": {"face": "logo3", "fit": "contain", "grow": ["56 - w", "24 - h / 2", -8, "24 - h / 2"]}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 14}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 3.5}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "spring", "label": "Marks spring", "type": "scale", "at": ["w - 92", "h / 2"], "min": 0.9, "max": 1.2, "home": 1}
+    ],
+    "actions": {"run": {"label": "Highlight the role", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0, "spring": 1}}, {"at": 0.2, "joints": {"light": 0.9, "spring": 1.12}}, {"at": 0.5, "joints": {"spring": 0.97}}, {"at": 1, "joints": {"light": 0, "spring": 1}}]}}
+  }
+}
