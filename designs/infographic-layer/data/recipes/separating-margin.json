@@ -1,0 +1,8 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "separating-margin",
+  "description": "Two clusters of cyan points separated by a glass plane.",
+  "crop": {"from": "openart-image_1795437356095_ce652367_1795437357798_725951fc.png", "sha256": "b58177a63f02266852d208701a7846d85aeddc75e9a2e0d4f42f426ffb4eee0d", "at": [2065,0], "size": [2031,1346]},
+  "document": {"width": 612, "height": 406, "background": "transparent"},
+  "ops": []
+}

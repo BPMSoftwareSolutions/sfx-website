@@ -1,0 +1,15 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "kind": "mark",
+  "id": "caption-panel",
+  "label": "Caption panel",
+  "meaning": "A rounded panel for an image caption, a statistic or a takeaway. Its look supplies the tone, gradient, opacity and outline.",
+  "layer": "outlines",
+  "vars": {"tone": "edition.panels"},
+  "defaults": {"tone": "score"},
+  "parts": [
+    {"id": "plate", "rect": {"r": "$edition.panels.{tone}.r"}, "fill": "@edition-panel", "fillOpacity": "$edition.panels.{tone}.alpha", "stroke": "$edition.panels.{tone}.edge", "width": 1.5},
+    {"id": "picked", "joint": "light", "rect": {"r": "$edition.panels.{tone}.r"}, "fill": "none", "stroke": "$print.ink.sky", "width": 3}
+  ],
+  "rig": {"joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}], "actions": {"run": {"label": "Highlight the panel", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}},{"at": 0.25, "joints": {"light": 0.9}},{"at": 1, "joints": {"light": 0}}]}}}
+}

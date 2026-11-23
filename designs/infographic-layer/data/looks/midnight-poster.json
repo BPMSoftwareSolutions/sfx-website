@@ -1,0 +1,267 @@
+{
+  "$schema": "../../contracts/look.draft.schema.json",
+  "id": "midnight-poster",
+  "label": "Midnight poster",
+  "theme": "dark",
+  "about": "A dark photographic poster with cool ink, coral evaluation figures and distinct ribbon colors for each alternative.",
+  "over": "print-atlas",
+  "font": "font.family",
+  "metrics": "src/policy/learning-diagram-metrics.json",
+  "dim": 1,
+  "tokens": [
+    {
+      "set": {
+        "canvas": {
+          "background": [
+            "#081C2D",
+            "#071827",
+            "#091B2C"
+          ],
+          "grid": {
+            "opacity": 0
+          }
+        },
+        "print": {
+          "ink": {
+            "white": "#EFF7FF",
+            "muted": "#AAC2D3",
+            "ice": "#CEE7FA",
+            "red": "#FF7665",
+            "sky": "#9BDCF9",
+            "ground": "#071827",
+            "panel": "#102337",
+            "ink": "#152638",
+            "line": "#30516B",
+            "cyan": "#49D7ED",
+            "black": "#040D18",
+            "soft": "#7F9FB7"
+          },
+          "type": {
+            "mast": {
+              "size": 28,
+              "weight": 700,
+              "leading": 33.6
+            },
+            "micro": {
+              "size": 18,
+              "weight": 600,
+              "leading": 21.599999999999998
+            },
+            "source": {
+              "size": 19.2,
+              "weight": 400,
+              "leading": 23.04
+            },
+            "credit": {
+              "size": 19.2,
+              "weight": 700,
+              "leading": 23.04
+            },
+            "title": {
+              "size": 79,
+              "weight": 700,
+              "leading": 99.6
+            },
+            "subtitle": {
+              "size": 62,
+              "weight": 700,
+              "leading": 74.39999999999999
+            },
+            "section": {
+              "size": 34,
+              "weight": 700,
+              "leading": 40.8
+            },
+            "flag": {
+              "size": 19.2,
+              "weight": 700,
+              "leading": 23.04
+            },
+            "quote": {
+              "size": 32,
+              "weight": 700,
+              "leading": 41
+            },
+            "number": {
+              "size": 86,
+              "weight": 700,
+              "leading": 103.2
+            },
+            "tickets": {
+              "size": 38,
+              "weight": 700,
+              "leading": 45.6
+            },
+            "label": {
+              "size": 26,
+              "weight": 600,
+              "leading": 31.2
+            },
+            "body": {
+              "size": 26,
+              "weight": 400,
+              "leading": 31.2
+            },
+            "closing": {
+              "size": 32,
+              "weight": 700,
+              "leading": 38.4
+            },
+            "fine": {
+              "size": 20.8,
+              "weight": 400,
+              "leading": 24.96
+            },
+            "outcome": {
+              "size": 22.4,
+              "weight": 600,
+              "leading": 28.4
+            },
+            "medium": {
+              "size": 64,
+              "weight": 700,
+              "leading": 76.8
+            },
+            "note": {
+              "size": 23,
+              "weight": 400,
+              "leading": 27.599999999999998
+            },
+            "smallbold": {
+              "size": 22,
+              "weight": 600,
+              "leading": 26.4
+            }
+          }
+        },
+        "edition": {
+          "tones": {
+            "blue": {
+              "band": [
+                "#408AE4",
+                "#132F4C"
+              ],
+              "accent": "#55A7FF"
+            },
+            "cyan": {
+              "band": [
+                "#1EBBCB",
+                "#103648"
+              ],
+              "accent": "#33DAEE"
+            },
+            "green": {
+              "band": [
+                "#40C09A",
+                "#153946"
+              ],
+              "accent": "#64DABA"
+            },
+            "violet": {
+              "band": [
+                "#A381EB",
+                "#20334E"
+              ],
+              "accent": "#C099FA"
+            },
+            "gold": {
+              "band": [
+                "#D9B166",
+                "#2C383F"
+              ],
+              "accent": "#F4C57E"
+            },
+            "coral": {
+              "band": [
+                "#F2776B",
+                "#2F3342"
+              ],
+              "accent": "#FF8575"
+            }
+          },
+          "panels": {
+            "divider": {"fill": ["#345167", "#345167"], "edge": "#345167", "alpha": 1, "r": 0},
+            "red-rule": {"fill": ["#FF7665", "#FF7665"], "edge": "#FF7665", "alpha": 1, "r": 0},
+            "blue-rule": {"fill": ["#49D7ED", "#49D7ED"], "edge": "#49D7ED", "alpha": 1, "r": 0},
+            "hero": {
+              "fill": [
+                "#071421",
+                "#071421"
+              ],
+              "edge": "#375770",
+              "alpha": 0.12,
+              "r": 16
+            },
+            "quote": {
+              "fill": [
+                "#271D2D",
+                "#0C1D30"
+              ],
+              "edge": "#895254",
+              "alpha": 0.94,
+              "r": 13
+            },
+            "outcome": {
+              "fill": [
+                "#07192A",
+                "#071523"
+              ],
+              "edge": "#375770",
+              "alpha": 0.94,
+              "r": 11
+            },
+            "score": {
+              "fill": [
+                "#152C41",
+                "#0C1D30"
+              ],
+              "edge": "#375770",
+              "alpha": 1,
+              "r": 17
+            },
+            "advice": {
+              "fill": [
+                "#12344D",
+                "#0E2D44"
+              ],
+              "edge": "#375E79",
+              "alpha": 1,
+              "r": 17
+            },
+            "shadow": {
+              "fill": [
+                "#030C15",
+                "#030C15"
+              ],
+              "edge": "#081827",
+              "alpha": 0.8,
+              "r": 17
+            }
+          }
+        },
+        "motion": {
+          "dot": {
+            "color": "#FF7665",
+            "core": "#FFFFFF"
+          },
+          "pulse": {
+            "color": "#FF7665"
+          }
+        }
+      }
+    }
+  ],
+  "paints": {
+    "edition-band": {
+      "linear": {
+        "from": [0, 0],
+        "to": [1, 0]
+      },
+      "stops": "$edition.tones.{tone}.band"
+    },
+    "edition-panel": {
+      "linear": {},
+      "stops": "$edition.panels.{tone}.fill"
+    }
+  }
+}

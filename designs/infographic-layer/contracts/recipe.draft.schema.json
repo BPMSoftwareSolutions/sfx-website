@@ -11,12 +11,13 @@
   ],
   "properties": {
     "crop": {
-      "description": "A native-resolution crop of an image supplied at the design root. The document's size and the source pixel at its top left define the rectangle. An optional polygon in crop pixels keeps only the visible artwork.",
+      "description": "A crop of an image supplied at the design root. The top left is in source pixels. The rectangle defaults to the document size. Give size to sample a larger source region into the document. An optional outline uses source-region pixels.",
       "type": "object", "additionalProperties": false, "required": ["from", "sha256", "at"],
       "properties": {
         "from": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]*\\.(png|jpg|jpeg)$" },
         "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
         "at": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 2, "maxItems": 2 },
+        "size": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2 },
         "outline": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/pair" } }
       }
     },

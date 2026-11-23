@@ -250,6 +250,76 @@
         1536,
         1024
       ]
+    },
+    "support-routing-hero": {
+      "sha256": "79f72b32e479c27d15ef69c2c51b1cc3bba8c7d1770ea05053da606a22398170",
+      "description": "A checkout operator, a stream of support tickets and the on-call team.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "support-routing-hero",
+      "size": [
+        2280,
+        967
+      ]
+    },
+    "word-evidence": {
+      "sha256": "bc214ec435a2db34d308bb635bf1e70dcf12069098f1e4becba5d119f83e81b3",
+      "description": "Three clusters of blue glass tiles for word counts by category.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "word-evidence",
+      "size": [
+        612,
+        406
+      ]
+    },
+    "separating-margin": {
+      "sha256": "5748c3a0265bcdc2e5f70fe4750896bfb7ed7497f32d5819b3cf293c1fbb40b2",
+      "description": "Two clusters of cyan points separated by a glass plane.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "separating-margin",
+      "size": [
+        612,
+        406
+      ]
+    },
+    "probability-threshold": {
+      "sha256": "d481ac592d648ad354f4ab362cb70b694dfc535dc8f930221812ff711a391a23",
+      "description": "A green calibration dial for the probability threshold.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "probability-threshold",
+      "size": [
+        612,
+        402
+      ]
+    },
+    "context-encoder": {
+      "sha256": "0abb3b5cd668002295862cf346d993043e1a76366febd8be2093741535fb2fd5",
+      "description": "Purple connected layers representing contextual encoding.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "context-encoder",
+      "size": [
+        612,
+        402
+      ]
+    },
+    "prompt-instructions": {
+      "sha256": "6427706469708d17863c697733de22d3e19fb6a952c54b1ed05c597c862e41f8",
+      "description": "Amber instruction cards representing a classifier prompt.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "prompt-instructions",
+      "size": [
+        612,
+        405
+      ]
+    },
+    "silent-pager": {
+      "sha256": "3afdcd2fdf3bc0223fa11c1ab8c350e24bca3f40b73af9ae9931cb9a2bae064b",
+      "description": "A quiet phone beside a laptop when an urgent ticket goes unpaged.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "silent-pager",
+      "size": [
+        612,
+        405
+      ]
     }
   }
 }

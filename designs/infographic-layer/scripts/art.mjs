@@ -58,11 +58,15 @@ try {
     const file = path.join(scratch, `${id}.png`), argv = ['run', '--no-gpu'];
     if (r.crop && original) {
       const [x, y] = r.crop.at, { width, height } = r.document;
-      argv.push(original, '--cmd', 'image.crop', '--params', JSON.stringify({ x, y, width, height }));
+      const [cropWidth, cropHeight] = r.crop.size ?? [width, height];
+      argv.push(original, '--cmd', 'image.crop', '--params', JSON.stringify({ x, y, width: cropWidth, height: cropHeight }));
       if (r.crop.outline) {
         argv.push('--cmd', 'layer.new.layerFromBackground', '--params', '{"ifPresent":true}',
           '--cmd', 'select.lasso', '--params', JSON.stringify({ points: r.crop.outline, polygonal: true, antiAlias: false }),
           '--cmd', 'layer.layerMask.revealSelection');
+      }
+      if (cropWidth !== width || cropHeight !== height) {
+        argv.push('--cmd', 'image.imageSize', '--params', JSON.stringify({ width, height }));
       }
     } else {
       argv.push('--new', JSON.stringify(r.document));

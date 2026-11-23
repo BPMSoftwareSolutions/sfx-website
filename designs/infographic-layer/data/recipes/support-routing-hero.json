@@ -1,0 +1,8 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "support-routing-hero",
+  "description": "A checkout operator, a stream of support tickets and the on-call team.",
+  "crop": {"from": "openart-image_1795437388824_61778632_1795437390255_564e7830.png", "sha256": "87fb866dc9197dd8cb7720bcd2cb6e572a6ad79265856710e800b99c4ebbf2a7", "at": [0,0], "size": [3168,1344]},
+  "document": {"width": 2280, "height": 967, "background": "transparent"},
+  "ops": []
+}
