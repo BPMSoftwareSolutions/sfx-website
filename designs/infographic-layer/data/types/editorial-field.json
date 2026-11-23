@@ -1,0 +1,67 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "editorial-field",
+  "kind": "mark",
+  "label": "Color field",
+  "meaning": "A field of ink behind a section, table cell or dividing rule.",
+  "layer": "canvas",
+  "vars": {
+    "tone": "print.ink"
+  },
+  "defaults": {
+    "tone": "ink"
+  },
+  "parts": [
+    {
+      "id": "ground",
+      "rect": {},
+      "fill": "$print.ink.{tone}"
+    },
+    {
+      "id": "outline",
+      "joint": "accent",
+      "rect": {},
+      "fill": "none",
+      "stroke": "$print.ink.sky",
+      "width": 2
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "accent",
+        "label": "Highlight",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Highlight color field",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "accent": 0
+            }
+          },
+          {
+            "at": 0.25,
+            "joints": {
+              "accent": 0.95
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "accent": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

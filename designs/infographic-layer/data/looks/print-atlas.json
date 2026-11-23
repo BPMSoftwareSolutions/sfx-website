@@ -1,0 +1,168 @@
+{
+  "$schema": "../../contracts/look.draft.schema.json",
+  "id": "print-atlas",
+  "label": "Print atlas",
+  "theme": "light",
+  "about": "An editorial poster printed in navy and vermilion on warm paper, with compact technical diagrams and a graded typographic scale.",
+  "over": "poster",
+  "tokens": [
+    {
+      "set": {
+        "canvas": {
+          "background": [
+            "#F8F6F0",
+            "#F8F6F0",
+            "#F8F6F0"
+          ],
+          "grid": {
+            "opacity": 0
+          }
+        },
+        "motion": {
+          "dot": {
+            "core": "#FFFFFF",
+            "color": "#FF9477"
+          },
+          "pulse": {
+            "color": "#FF9477"
+          }
+        },
+        "feature": {"tones": {"on-ink": {"icon": "#A8CBFE", "glow": "#FFFFFF"}}},
+        "print": {
+          "ink": {
+            "paper": "#F8F6F0",
+            "ink": "#152639",
+            "muted": "#445568",
+            "red": "#B53625",
+            "orange": "#FF9477",
+            "blue": "#254E91",
+            "sky": "#A8CBFE",
+            "white": "#FFFFFF",
+            "ice": "#DEEAF4",
+            "line": "#B5C0C0"
+          },
+          "type": {
+            "display": {
+              "size": 98,
+              "weight": 700,
+              "leading": 102
+            },
+            "section": {
+              "size": 43,
+              "weight": 700,
+              "leading": 50
+            },
+            "metric": {
+              "size": 69,
+              "weight": 700,
+              "leading": 74
+            },
+            "name": {
+              "size": 29,
+              "weight": 700,
+              "leading": 35
+            },
+            "deck": {
+              "size": 26,
+              "weight": 400,
+              "leading": 36
+            },
+            "body": {
+              "size": 22,
+              "weight": 400,
+              "leading": 31
+            },
+            "caption": {
+              "size": 18,
+              "weight": 400,
+              "leading": 26
+            },
+            "overline": {
+              "size": 17,
+              "weight": 700,
+              "leading": 23
+            },
+            "mast": {
+              "size": 20,
+              "weight": 700,
+              "leading": 26
+            },
+            "entry": {
+              "size": 24,
+              "weight": 600,
+              "leading": 32
+            }
+          }
+        },
+        "icons": {
+          "glyphs": {
+            "class-counts": {
+              "ink": [1, 23],
+              "shapes": [
+                {
+                  "path": "M2 21.5h20M3.5 19v-6h3v6zM9 19V5h3v14zM14.5 19V9h3v10zM20 19v-8h2v8z"
+                }
+              ]
+            },
+            "margin-plane": {
+              "ink": [1, 23],
+              "shapes": [
+                {
+                  "path": "M2 20L20 2M6 22L23 5M1 15L15 1"
+                },
+                {
+                  "circle": [4.5, 6.5, 1.7]
+                },
+                {
+                  "circle": [9, 3.6, 1.25]
+                },
+                {
+                  "path": "M14 15l1.6 2.7h-3.2zM18 12l1.6 2.7h-3.2zM18 19l1.6 2.7h-3.2z"
+                }
+              ]
+            },
+            "sigmoid": {
+              "ink": [1, 23],
+              "shapes": [
+                {
+                  "path": "M2 2.5v18.7h20.5M3.8 18.4C8.8 18.4 9.8 17 12.3 11.1S16.4 4.6 22 4.6"
+                },
+                {
+                  "circle": [12.3, 11.1, 1.4]
+                }
+              ]
+            },
+            "context-pair": {
+              "ink": [1, 23],
+              "shapes": [
+                {
+                  "rect": [1, 12, 5, 5, 0.7]
+                },
+                {
+                  "rect": [9.5, 12, 5, 5, 0.7]
+                },
+                {
+                  "rect": [18, 12, 5, 5, 0.7]
+                },
+                {
+                  "path": "M3.5 10q5-11 8.5 0M12 9q5-13 8.5 0M3.5 19q8.5 6 17 0"
+                }
+              ]
+            },
+            "prompt-label": {
+              "ink": [1, 23],
+              "shapes": [
+                {
+                  "path": "M2 3.5h16v10H8L4 17v-3.5H2zM5 7h10M5 10h7M12.5 18h8.5m-3-3 3 3-3 3"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "font": "font.family",
+  "metrics": "src/policy/learning-diagram-metrics.json",
+  "dim": 1
+}

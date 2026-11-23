@@ -1,0 +1,20 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "paper-ticket-sorter",
+  "description": "An original editorial illustration of a two-tray ticket sorter in blue enamel and brushed steel. A vermilion diverter directs paper tickets. Generated with ImageGen and graded in PhotoCraft.",
+  "original": "c92fae22f9ed0c044d0218c3c84106525000efd412a2ab0c1fac171a09738f82.jpg",
+  "document": {
+    "width": 1536,
+    "height": 1024,
+    "background": "white"
+  },
+  "ops": [
+    {
+      "motif": "photographic-finish",
+      "with": {
+        "frame": [0, 0, 1536, 1024],
+        "accent": "#DC8C70"
+      }
+    }
+  ]
+}

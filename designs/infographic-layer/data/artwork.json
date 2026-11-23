@@ -240,6 +240,16 @@
         262,
         231
       ]
+    },
+    "paper-ticket-sorter": {
+      "sha256": "986cc4cbd8d0f769934b320530277fb64aac607528e8883f776be4599e28012e",
+      "description": "An original editorial illustration of a two-tray ticket sorter in blue enamel and brushed steel. A vermilion diverter directs paper tickets. Generated with ImageGen and graded in PhotoCraft.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "paper-ticket-sorter",
+      "size": [
+        1536,
+        1024
+      ]
     }
   }
 }

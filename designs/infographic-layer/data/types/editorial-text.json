@@ -1,0 +1,93 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "editorial-text",
+  "kind": "mark",
+  "label": "Editorial text",
+  "meaning": "A block of display type or body copy. Its look supplies the measure, weight, leading and ink, and its label supplies the lines.",
+  "layer": "labels",
+  "vars": {
+    "tone": "print.ink",
+    "style": "print.type"
+  },
+  "defaults": {
+    "tone": "ink",
+    "style": "body"
+  },
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "copy",
+      "text": {
+        "face": "label",
+        "at": [
+          0,
+          "h / 2 + $print.type.{style}.size * 0.35"
+        ],
+        "size": "$print.type.{style}.size",
+        "weight": "$print.type.{style}.weight",
+        "lineHeight": "$print.type.{style}.leading",
+        "color": "$print.ink.{tone}"
+      }
+    },
+    {
+      "id": "underline",
+      "joint": "accent",
+      "line": {
+        "from": [
+          0,
+          "h - 1"
+        ],
+        "to": [
+          "w",
+          "h - 1"
+        ]
+      },
+      "stroke": "$print.ink.{tone}",
+      "width": 2
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "accent",
+        "label": "Highlight",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Highlight editorial text",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "accent": 0
+            }
+          },
+          {
+            "at": 0.25,
+            "joints": {
+              "accent": 0.95
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "accent": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

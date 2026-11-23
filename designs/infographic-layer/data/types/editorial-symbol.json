@@ -1,0 +1,87 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "editorial-symbol",
+  "kind": "mark",
+  "label": "Diagram symbol",
+  "meaning": "A diagram or pictogram drawn from the look’s glyph catalog at the height of its box.",
+  "layer": "things",
+  "vars": {
+    "tone": "print.ink"
+  },
+  "defaults": {
+    "tone": "ink"
+  },
+  "faces": [
+    {
+      "id": "glyph",
+      "holds": "glyph",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "symbol",
+      "glyph": {
+        "face": "glyph",
+        "at": [0, 0],
+        "size": "h",
+        "color": "$print.ink.{tone}",
+        "stroke": 1.35
+      }
+    },
+    {
+      "id": "underline",
+      "joint": "accent",
+      "line": {
+        "from": [
+          0,
+          "h - 1"
+        ],
+        "to": [
+          "w",
+          "h - 1"
+        ]
+      },
+      "stroke": "$print.ink.{tone}",
+      "width": 2
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "accent",
+        "label": "Highlight",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Highlight diagram symbol",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "accent": 0
+            }
+          },
+          {
+            "at": 0.25,
+            "joints": {
+              "accent": 0.95
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "accent": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

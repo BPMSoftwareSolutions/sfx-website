@@ -413,6 +413,8 @@ For classes, the pictured names identify products or families. The lease record 
 
 There are no estate reads or runs.
 
+**As a video.** `node designs/infographic-layer/scripts/video.mjs <infographic> <out.mp4> [--theme light|dark] [--width 1920] [--height 1080] [--fps 30]` films an infographic's traces in turn: the drawing alone fills the frame, opening and closing on the whole. The page's clock is stepped one frame at a time (its `performance.now` and `requestAnimationFrame`), so every frame is the exact moment however long a screenshot takes. ffmpeg encodes the frames to H.264 MP4. The owner, 2026-11-23: “Now, let's convert this into a video in light mode.” The branded poster in Light is 47.9 seconds: 2 on the whole poster, the six cards' 7.4 each, and 1.5 to close.
+
 **Recreating the next one.**
 1. Put the example at the design's root.
 2. Read it with `parity.mjs`: regions at 4× with a 5-pixel grid, and its colors with `--sample`.
