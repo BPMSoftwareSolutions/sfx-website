@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-voyage-ai-white",
+  "description": "Voyage AI: its mark drawn white, for a dark ground.",
+  "original": "a32b55b16be1c6c315d58658a8dca82e7f30b03265848ed1fe8e81d6479d4a32.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

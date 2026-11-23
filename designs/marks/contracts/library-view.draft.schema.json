@@ -1,0 +1,391 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/designs/marks/library-view.draft.json",
+  "title": "Logo library view (draft)",
+  "description": "What the logo library draws (Workbench › Library › Logos) and what the Insert a logo picker draws over an editor: the sets, the marks of the one shown, a selected mark's detail, and every word on the page. Built when asked for from the `marks` collection; nothing is written for it. A set of thousands is drawn a page at a time, each tile lazily.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "words",
+    "sets",
+    "set",
+    "categories",
+    "marks",
+    "page"
+  ],
+  "properties": {
+    "words": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "crumbs",
+        "about",
+        "search",
+        "searchHint",
+        "all",
+        "count",
+        "empty",
+        "emptyHint",
+        "clear",
+        "detail",
+        "picker",
+        "theme"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/line"
+        },
+        "crumbs": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        },
+        "about": {
+          "$ref": "#/$defs/text"
+        },
+        "search": {
+          "$ref": "#/$defs/line"
+        },
+        "searchHint": {
+          "$ref": "#/$defs/line"
+        },
+        "all": {
+          "$ref": "#/$defs/line"
+        },
+        "count": {
+          "$ref": "#/$defs/line",
+          "description": "{shown} of {total} logos; its placeholders filled from the view."
+        },
+        "empty": {
+          "$ref": "#/$defs/line",
+          "description": "No logos match “{query}”."
+        },
+        "emptyHint": {
+          "$ref": "#/$defs/line"
+        },
+        "clear": {
+          "$ref": "#/$defs/line"
+        },
+        "more": {
+          "$ref": "#/$defs/line"
+        },
+        "detail": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "standsFor",
+            "reference",
+            "copy",
+            "copied",
+            "source",
+            "terms",
+            "files",
+            "close",
+            "onDark",
+            "onDarkWhite",
+            "onDarkPlate"
+          ],
+          "properties": {
+            "standsFor": {
+              "$ref": "#/$defs/line"
+            },
+            "reference": {
+              "$ref": "#/$defs/line"
+            },
+            "copy": {
+              "$ref": "#/$defs/line"
+            },
+            "copied": {
+              "$ref": "#/$defs/line"
+            },
+            "source": {
+              "$ref": "#/$defs/line"
+            },
+            "terms": {
+              "$ref": "#/$defs/line"
+            },
+            "files": {
+              "$ref": "#/$defs/line"
+            },
+            "close": {
+              "$ref": "#/$defs/line"
+            },
+            "kinds": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "vector": {
+                  "$ref": "#/$defs/line"
+                },
+                "raster": {
+                  "$ref": "#/$defs/line"
+                },
+                "crop": {
+                  "$ref": "#/$defs/line"
+                }
+              }
+            },
+            "onDark": {
+              "$ref": "#/$defs/line"
+            },
+            "onDarkWhite": {
+              "$ref": "#/$defs/line"
+            },
+            "onDarkPlate": {
+              "$ref": "#/$defs/line"
+            }
+          }
+        },
+        "picker": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "open",
+            "title",
+            "insert",
+            "cancel",
+            "inserted"
+          ],
+          "properties": {
+            "open": {
+              "$ref": "#/$defs/line"
+            },
+            "title": {
+              "$ref": "#/$defs/line"
+            },
+            "insert": {
+              "$ref": "#/$defs/line"
+            },
+            "cancel": {
+              "$ref": "#/$defs/line"
+            },
+            "inserted": {
+              "$ref": "#/$defs/line"
+            }
+          }
+        },
+        "theme": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "dark",
+            "light"
+          ],
+          "properties": {
+            "dark": {
+              "$ref": "#/$defs/line"
+            },
+            "light": {
+              "$ref": "#/$defs/line"
+            }
+          }
+        }
+      }
+    },
+    "sets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "count",
+          "terms"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,47}$"
+          },
+          "title": {
+            "$ref": "#/$defs/line"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "page": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "terms": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "set": {
+      "type": "string",
+      "description": "The set shown: one of sets."
+    },
+    "query": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "category": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The category shown, or every one."
+    },
+    "categories": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "count"
+        ],
+        "properties": {
+          "label": {
+            "$ref": "#/$defs/line"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "marks": {
+      "type": "array",
+      "maxItems": 240,
+      "description": "The page of the set shown, in name order.",
+      "items": {
+        "$ref": "#/$defs/mark"
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size",
+        "index",
+        "total"
+      ],
+      "properties": {
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 240
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "selected": {
+      "$ref": "#/$defs/mark",
+      "description": "The mark whose detail is open."
+    }
+  },
+  "$defs": {
+    "line": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    },
+    "mark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "standsFor",
+        "tile",
+        "reference",
+        "kind",
+        "terms"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/line"
+        },
+        "standsFor": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        },
+        "category": {
+          "$ref": "#/$defs/line"
+        },
+        "tile": {
+          "type": "string",
+          "description": "The PNG tile's URL (/marks/<digest24>.png)."
+        },
+        "vector": {
+          "type": "string",
+          "description": "The SVG's URL, where there is one."
+        },
+        "reference": {
+          "type": "string",
+          "pattern": "^mark:[a-z][a-z0-9-]{0,47}\\.[a-z0-9][a-z0-9._-]{0,79}$",
+          "description": "What content writes to name it."
+        },
+        "kind": {
+          "enum": [
+            "vector",
+            "raster",
+            "crop"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://",
+          "description": "Where the file it was made from is published, pinned (absent for a crop: no file is published)."
+        },
+        "page": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "terms": {
+          "$ref": "#/$defs/text"
+        },
+        "onDark": {
+          "const": "white",
+          "description": "On a dark ground it is drawn white (its white tile); absent, it stands on a light plate there."
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "vector",
+              "raster"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "url"
+        ]
+      }
+    }
+  }
+}

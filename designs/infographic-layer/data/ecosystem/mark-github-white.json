@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-github-white",
+  "description": "GitHub: its mark drawn white, for a dark ground.",
+  "original": "a5099aeeeb2745a30f0e929d3f09673e432bb2b0cfedcbd3b85267beebd8c2a9.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

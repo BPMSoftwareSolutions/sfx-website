@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-mcp-white",
+  "description": "Model Context Protocol: its mark drawn white, for a dark ground.",
+  "original": "8bc127164f91fd64da126e8a7cd81cfa2a409299cc4f54679afd349086c98a1c.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

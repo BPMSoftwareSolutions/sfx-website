@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/designs/marks/mark.draft.json",
+  "title": "Mark (draft)",
+  "description": "One product's logo, kept once in the content store (collection `marks`, key: its id) so every presentation, lesson, scene and infographic names it instead of carrying it. Its files are stored once each by their SHA-256 and served at /marks/<first 24 hex digits of the digest><extension>, cached forever and sandboxed, as /media is. Content refers to it as `mark:<id>`, and the app turns that into the URL of the file it needs (the SVG on a page, the PNG on a slide, in a video or on a scene's surface). A mark is published by the tool that made it (the marks of a curated set, or a landscape's logos read by reference), never typed by hand.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "set",
+    "title",
+    "standsFor",
+    "source",
+    "files",
+    "publishedAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}\\.[a-z0-9][a-z0-9._-]{0,79}$",
+      "description": "<set>.<mark>: the set it was published from, then its name in that set (ai-ecosystem.openai, cncf.kubernetes)."
+    },
+    "set": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$",
+      "description": "The set it was published from: a curated set of marks, or a landscape read by reference."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Whose mark it is."
+    },
+    "standsFor": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "description": "The products or entries it names, as their set labels them (one mark may stand for several, as OpenAI's stands for GPT, its embeddings and its Agents SDK)."
+    },
+    "categories": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "subcategory": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      },
+      "description": "Where its set places it."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "terms"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "vector",
+            "raster",
+            "crop"
+          ],
+          "description": "Made from its owner's vector, from a raster its owner publishes, or cropped from an example where no file is published (soft)."
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://",
+          "description": "Where the file it was made from is published, pinned to a release or a commit (absent for a crop, which no published file stands behind)."
+        },
+        "page": {
+          "type": "string",
+          "pattern": "^https://",
+          "description": "Its owner's brand guidelines, or where the set is published."
+        },
+        "terms": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "What it is published under, and whose trademark it is: it is shown to name the product."
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "vector",
+              "raster"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "url"
+        ]
+      }
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "png"
+      ],
+      "properties": {
+        "svg": {
+          "$ref": "#/$defs/file",
+          "description": "The vector, sized and colored as PhotoCraft placed it (absent for a crop)."
+        },
+        "png": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/file"
+            },
+            {
+              "required": [
+                "width",
+                "height"
+              ]
+            }
+          ],
+          "description": "The transparent tile PhotoCraft made: the mark centred, its longer side 400 px of 512."
+        },
+        "svgWhite": {
+          "$ref": "#/$defs/file",
+          "description": "The vector drawn white, where onDark is white."
+        },
+        "pngWhite": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/file"
+            },
+            {
+              "required": [
+                "width",
+                "height"
+              ]
+            }
+          ],
+          "description": "The tile drawn white, where onDark is white."
+        }
+      }
+    },
+    "publishedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "publishedBy": {
+      "type": "string",
+      "maxLength": 120,
+      "description": "Who published it (their SideFX identity's name)."
+    },
+    "onDark": {
+      "const": "white",
+      "description": "A mark drawn in one dark color is drawn white on a dark ground (a dark slide, scene or theme): its files svgWhite and pngWhite, made by PhotoCraft from the same vector. Absent: on a dark ground the mark stands on a light plate."
+    }
+  },
+  "$defs": {
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2097152
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "id": "ai-ecosystem.openai",
+      "set": "ai-ecosystem",
+      "title": "OpenAI",
+      "standsFor": [
+        "OpenAI GPT",
+        "OpenAI Embeddings",
+        "OpenAI Agents SDK"
+      ],
+      "categories": [
+        {
+          "category": "LLM"
+        },
+        {
+          "category": "Embedding"
+        },
+        {
+          "category": "AI Agent"
+        }
+      ],
+      "source": {
+        "kind": "vector",
+        "url": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.102.0/icons/openai.svg",
+        "page": "https://github.com/lobehub/lobe-icons",
+        "terms": "MIT (LobeHub Icons 1.102.0); the mark is its owner's trademark."
+      },
+      "files": {
+        "svg": {
+          "sha256": "1f4c0b2a9e3d5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c",
+          "bytes": 1520
+        },
+        "png": {
+          "sha256": "8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a09f",
+          "bytes": 21844,
+          "width": 512,
+          "height": 512
+        }
+      },
+      "publishedAt": "2026-11-23T18:00:00Z",
+      "publishedBy": "Sidney Jones"
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "onDark"
+        ]
+      },
+      "then": {
+        "properties": {
+          "files": {
+            "required": [
+              "pngWhite"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

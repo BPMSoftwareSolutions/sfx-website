@@ -66,6 +66,23 @@ function itemsOf(yml) {
   return items;
 }
 
+const digest = (/** @type {string} */ file) => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+
+/** A prepared vector placed on a transparent tile by the PhotoCraft CLI, waited out where it refuses for memory. @param {string} svg @param {string} png */
+async function placed(svg, png) {
+  const file = path.join(scratch, `${createHash('sha256').update(svg).digest('hex').slice(0, 16)}.svg`);
+  fs.writeFileSync(file, svg);
+  const argv = ['run', '--no-gpu', '--new', JSON.stringify({ width: S.tile.size, height: S.tile.size, background: 'transparent' }),
+    '--cmd', 'file.placeEmbedded', '--params', JSON.stringify({ path: file, fit: true, smartObject: false }), '--out', png, '--metadata', 'none'];
+  for (let attempt = 1; ; attempt++) {
+    try { await run(cli, argv, { maxBuffer: 1 << 24 }); return; } catch (e) {
+      const said = String(/** @type {any} */ (e).stderr ?? e).trim().split(/\r?\n/).find((l) => l.startsWith('error')) ?? String(e);
+      if (!/not enough working memory/.test(said) || attempt > release.retries) throw new Error(said);
+      await new Promise((ok) => setTimeout(ok, release.wait * 1000));
+    }
+  }
+}
+
 /** @template T @param {T[]} list @param {number} n @param {(x: T) => Promise<void>} each */
 async function inTurn(list, n, each) {
   let next = 0;
@@ -97,21 +114,24 @@ await inTurn(logos, jobs, async (logo) => {
     // A logo the landscape keeps as a PNG is held in a vector document at its own size, as every other is placed.
     const body = /\.png$/i.test(logo) ? wrapped(Buffer.from(await r.arrayBuffer()), logo) : await r.text();
     const svg = prepared(body, S.tile.mark, undefined, logo), logoSha256 = createHash('sha256').update(svg).digest('hex');
-    const tile = `logos/${slug(logo)}.png`, png = path.join(out, tile), was = before.tiles?.[logo];
-    if (was && was.logoSha256 === logoSha256 && fs.existsSync(png)) { tiles[logo] = was; kept += 1; return; }
-    const file = path.join(scratch, `${slug(logo)}.svg`);
-    fs.writeFileSync(file, svg);
-    const argv = ['run', '--no-gpu', '--new', JSON.stringify({ width: S.tile.size, height: S.tile.size, background: 'transparent' }),
-      '--cmd', 'file.placeEmbedded', '--params', JSON.stringify({ path: file, fit: true, smartObject: false }), '--out', png, '--metadata', 'none'];
-    for (let attempt = 1; ; attempt++) {
-      try { await run(cli, argv, { maxBuffer: 1 << 24 }); break; } catch (e) {
-        const said = String(/** @type {any} */ (e).stderr ?? e).trim().split(/\r?\n/).find((l) => l.startsWith('error')) ?? String(e);
-        if (!/not enough working memory/.test(said) || attempt > release.retries) throw new Error(said);
-        await new Promise((ok) => setTimeout(ok, release.wait * 1000));
-      }
+    const name = slug(logo), tile = `logos/${name}.png`, vector = `logos/${name}.svg`, png = path.join(out, tile), was = before.tiles?.[logo];
+    const same = was && was.logoSha256 === logoSha256;
+    // The vector beside its tile; the tile made only where the logo changed or it is missing.
+    fs.writeFileSync(path.join(out, vector), svg);
+    const keep = same && fs.existsSync(png);
+    if (!keep) await placed(svg, png);
+    /** @type {any} */
+    const entry = { tile, sha256: keep ? was.sha256 : digest(png), vector, logoSha256 };
+    // A logo drawn in one dark color gets its white version for a dark ground, as a curated mark does.
+    if (darkOnly(svg)) {
+      const white = prepared(svg, S.tile.mark, '#FFFFFF', logo), wTile = `logos/${name}.white.png`, wPng = path.join(out, wTile);
+      fs.writeFileSync(path.join(out, `logos/${name}.white.svg`), white);
+      const keepWhite = same && was.white && fs.existsSync(wPng);
+      if (!keepWhite) await placed(white, wPng);
+      entry.white = { tile: wTile, sha256: keepWhite ? was.white.sha256 : digest(wPng), vector: `logos/${name}.white.svg` };
     }
-    tiles[logo] = { tile, sha256: createHash('sha256').update(fs.readFileSync(png)).digest('hex'), logoSha256 };
-    made += 1;
+    tiles[logo] = entry;
+    if (keep) kept += 1; else made += 1;
   } catch (e) {
     failed.push({ logo, why: /** @type {Error} */ (e).message.slice(0, 300) });
   } finally {

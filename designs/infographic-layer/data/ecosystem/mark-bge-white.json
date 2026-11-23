@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-bge-white",
+  "description": "BAAI (BGE): its mark drawn white, for a dark ground.",
+  "original": "a292cc287605dccbc75bff357117b110459daa6fea498b7c9f17cd1ec5e4bf26.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

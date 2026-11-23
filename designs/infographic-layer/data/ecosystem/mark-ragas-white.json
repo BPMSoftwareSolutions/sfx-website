@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-ragas-white",
+  "description": "Ragas: its mark drawn white, for a dark ground.",
+  "original": "51ef4a0b8d886aff2b170c8bec54aadcb1bf14b3e4b16ee483dd5e6723d61644.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

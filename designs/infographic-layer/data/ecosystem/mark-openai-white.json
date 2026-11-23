@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-openai-white",
+  "description": "OpenAI: its mark drawn white, for a dark ground.",
+  "original": "539b9c526c296ea30846195804a07ab8996938ca69b1497a39db8d13a32e4934.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

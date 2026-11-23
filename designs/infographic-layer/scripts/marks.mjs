@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { DESIGN, ROOT, loadLayer } from './layer.mjs';
-import { unzipped, wrapped, prepared } from './vectors.mjs';
+import { unzipped, wrapped, prepared, darkOnly } from './vectors.mjs';
 
 const [id] = process.argv.slice(2);
 if (!id) { console.error('usage: marks.mjs <marks-id>'); process.exit(2); }
@@ -45,7 +45,7 @@ const originals = path.join(DESIGN, 'data/originals'), recipes = path.join(ROOT,
 fs.mkdirSync(originals, { recursive: true });
 fs.mkdirSync(recipes, { recursive: true });
 
-const named = new Set();
+const named = new Set(), whites = new Set();
 const host = (/** @type {string} */ u) => new URL(u).hostname.replace(/^cdn\.jsdelivr\.net$/, 'jsDelivr').replace(/^raw\.githubusercontent\.com$/, 'GitHub');
 for (const m of M.marks) {
   /** @type {any} */
@@ -78,10 +78,21 @@ for (const m of M.marks) {
   recipe.ops ??= [];
   fs.writeFileSync(path.join(recipes, `${recipe.id}.json`), `${JSON.stringify(recipe, null, 2)}\n`);
   console.log(`${recipe.id}: ${recipe.original ? `vector ${recipe.original.slice(0, 12)}…` : 'cropped'}`);
+  // A mark drawn in one dark color gets its white version for a dark ground: the same vector with every color white, its own tile.
+  const original = recipe.original ? fs.readFileSync(path.join(originals, recipe.original), 'utf8') : '';
+  if (original && darkOnly(original)) {
+    const white = prepared(original, M.tile.mark, '#FFFFFF', m.id), sha = createHash('sha256').update(white).digest('hex');
+    fs.writeFileSync(path.join(originals, `${sha}.svg`), white);
+    named.add(`${sha}.svg`);
+    const w = { $schema: recipe.$schema, id: `mark-${m.id}-white`, description: `${m.title}: its mark drawn white, for a dark ground.`, original: `${sha}.svg`, document: recipe.document, ops: [] };
+    fs.writeFileSync(path.join(recipes, `${w.id}.json`), `${JSON.stringify(w, null, 2)}\n`);
+    whites.add(w.id);
+    console.log(`${w.id}: white ${sha.slice(0, 12)}…`);
+  }
 }
 
 // What the marks no longer name: their recipes and catalog entries, and any vector no recipe of any set names.
-const ids = new Set(M.marks.map((/** @type {any} */ m) => `mark-${m.id}`));
+const ids = new Set([...M.marks.map((/** @type {any} */ m) => `mark-${m.id}`), ...whites]);
 const catalogFile = path.join(ROOT, set.catalog), catalog = JSON.parse(fs.readFileSync(catalogFile, 'utf8'));
 for (const name of fs.readdirSync(recipes)) {
   const rid = path.basename(name, '.json');

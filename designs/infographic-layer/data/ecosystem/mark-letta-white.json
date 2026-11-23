@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-letta-white",
+  "description": "Letta: its mark drawn white, for a dark ground.",
+  "original": "73f41e319fdda4619a0273396743021dc417576c83d0834658c9a11c703f2d06.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

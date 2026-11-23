@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-pinecone-white",
+  "description": "Pinecone: its mark drawn white, for a dark ground.",
+  "original": "c5063c00e276bc95230cc70a2993b3020b025e1f03623121cc28e84eae2b761a.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

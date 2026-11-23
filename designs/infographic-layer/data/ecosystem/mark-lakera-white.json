@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-lakera-white",
+  "description": "Lakera: its mark drawn white, for a dark ground.",
+  "original": "4996fd8f9cf7473c642718d896bea4c604c4de29cdb97d43363cce9cd1cdbcdb.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

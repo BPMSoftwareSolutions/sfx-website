@@ -63,6 +63,23 @@ export function prepared(svg, mark, fill, where, box) {
   next = next.replace('<svg', `<svg width="${W}" height="${H}"`);
   if (fill && !/\sfill=["']/.test(next)) next = next.replace(/>$/, ` fill="${fill}">`);
   let out = svg.slice(0, root.index) + next + svg.slice(root.index + root[0].length);
-  if (fill) out = out.replace(/(fill="|fill:\s*)(#[0-9A-Fa-f]{3,8}|white|black|rgb\([^)]*\))/g, `$1${fill}`);
+  if (fill) out = out.replace(/((?:fill|stroke|stop-color)(?:="|:\s*))(#[0-9A-Fa-f]{3,8}|white|black|rgb\([^)]*\))/g, `$1${fill}`);
   return out.replace(/currentColor/g, fill ?? '#000000');
+}
+
+/**
+ * Whether a prepared vector draws in one dark color only: every color it names (fills, strokes, gradient stops, white and black included) darker
+ * than a fifth of white, and no image in it. Such a mark is drawn white on a dark ground; any other stands on a light plate there.
+ * @param {string} svg
+ */
+export function darkOnly(svg) {
+  const colors = [...svg.matchAll(/(?:fill|stroke|stop-color)(?:=["']|:\s*)(#[0-9a-fA-F]{3,6}\b|white|black)/gi)].map((m) => m[1].toLowerCase());
+  const lum = (/** @type {string} */ h) => {
+    if (h === 'white') return 1;
+    if (h === 'black') return 0;
+    const x = h.length === 4 ? h.slice(1).split('').map((c) => c + c).join('') : h.slice(1);
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16) / 255);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  return colors.length > 0 && colors.every((c) => lum(c) < 0.2) && !/<image\b/.test(svg);
 }

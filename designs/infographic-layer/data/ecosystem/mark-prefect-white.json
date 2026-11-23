@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-prefect-white",
+  "description": "Prefect: its mark drawn white, for a dark ground.",
+  "original": "cbcb0c5539f2686cb6966aa05bb685462691d0b8a7fea5fa14e127838d17618e.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

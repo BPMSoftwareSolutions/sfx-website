@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-ollama-white",
+  "description": "Ollama: its mark drawn white, for a dark ground.",
+  "original": "e6b89e0b3ef7a0b8e6ef310d01df6316a7e2f993c0c0c841a2bc56bb2acdb380.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

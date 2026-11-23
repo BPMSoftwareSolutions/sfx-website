@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-temporal-white",
+  "description": "Temporal: its mark drawn white, for a dark ground.",
+  "original": "770d7101e9d9f6cb9715d29db3b0f2ccea64cbc694beb9a1b3adb428ebba59c9.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

@@ -750,6 +750,126 @@
         512,
         512
       ]
+    },
+    "mark-bge-white": {
+      "sha256": "0d29f67d3e02c991f2dcd3a8ef0f1a39920777f03b3aade9e1cc9dd6e236fca6",
+      "description": "BAAI (BGE): its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-bge-white",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-github-white": {
+      "sha256": "8002bd2062afaab6caa3c3f75be6e329bb9d5444f2fd81767a78fbe67ecf0762",
+      "description": "GitHub: its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-github-white",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-lakera-white": {
+      "sha256": "5aa83722c2739bb97b00acae75fe36298fe770977a30b9d378d1a2f0f8607be8",
+      "description": "Lakera: its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-lakera-white",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-letta-white": {
+      "sha256": "dd0a14a42f8b606adac1b4ea80207f0d3b8b08eab73b78664282dbd5f4e9f053",
+      "description": "Letta: its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-letta-white",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-mcp-white": {
+      "sha256": "d008156c96c69cb2b69f1345e1a12fbefe2690215c286b1ef167943adec23fe6",
+      "description": "Model Context Protocol: its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-mcp-white",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-ollama-white": {
+      "sha256": "99a63fd287bde26dcf4e0a8541f0671a806186ff922392a0f6ae6249badd3629",
+      "description": "Ollama: its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-ollama-white",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-openai-white": {
+      "sha256": "6a4a40de21f458931f668948f004362cb956c9065275c4d1854235b90afedf82",
+      "description": "OpenAI: its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-openai-white",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-pinecone-white": {
+      "sha256": "42b2b27d6f5a1f6e92a2c290cf778e9c05086da85bd90eb174e2f6e25ced0635",
+      "description": "Pinecone: its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-pinecone-white",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-prefect-white": {
+      "sha256": "e40916e359fbdd6252eeee901e9d6f962e2c75e5966130339d597306e444c492",
+      "description": "Prefect: its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-prefect-white",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-ragas-white": {
+      "sha256": "7338e23d8a0c5cd43c353bbbcf5ec7fcacbafc862a7a38cadce515780d6e5255",
+      "description": "Ragas: its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-ragas-white",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-temporal-white": {
+      "sha256": "170fdb11053eb8b8adde9b4a64eebffc278017790f4f1c2dd7dc2289c4c63ff7",
+      "description": "Temporal: its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-temporal-white",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-voyage-ai-white": {
+      "sha256": "2daad632e22cd1fe6a718fe0e0747c96481c55d55ee6be519e66d2d3d39bad19",
+      "description": "Voyage AI: its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-voyage-ai-white",
+      "size": [
+        512,
+        512
+      ]
     }
   }
 }

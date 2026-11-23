@@ -43,6 +43,7 @@
         "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$", "description": "Its tile's recipe and asset are mark-<id>, in the ids every set and catalog share."},
         "title": {"type": "string", "minLength": 1, "maxLength": 80, "description": "Whose mark it is."},
         "tiles": {"type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 80}, "description": "The ecosystem's tiles it stands for, as they are labelled."},
+        "groups": {"type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 80}, "description": "The ecosystem's groups its tiles stand in, as the example labels them (LLM, RAG, Memory)."},
         "from": {
           "type": "object",
           "additionalProperties": false,

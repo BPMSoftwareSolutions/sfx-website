@@ -1,0 +1,46 @@
+{
+  "title": "Logos",
+  "crumbs": [
+    "Workbench",
+    "Library",
+    "Logos"
+  ],
+  "about": "Every product logo the studio can show, kept once and named by reference. Put one in a lesson, scene, infographic or slide by its reference; the app draws the file each needs.",
+  "search": "Search logos",
+  "searchHint": "/",
+  "all": "All",
+  "count": "{shown} of {total} logos",
+  "empty": "No logos match “{query}”",
+  "emptyHint": "Try another name, or look in all categories.",
+  "clear": "Clear search",
+  "more": "Show more",
+  "detail": {
+    "standsFor": "Stands for",
+    "reference": "Reference",
+    "copy": "Copy",
+    "copied": "Copied",
+    "source": "Made from",
+    "terms": "Terms",
+    "files": "Files",
+    "close": "Close",
+    "kinds": {
+      "vector": "its owner's vector",
+      "raster": "its owner's image",
+      "crop": "a crop of the example (no file published)"
+    },
+    "onDark": "On a dark ground",
+    "onDarkWhite": "Drawn white",
+    "onDarkPlate": "On a light plate"
+  },
+  "picker": {
+    "open": "Insert a logo",
+    "title": "Insert a logo",
+    "insert": "Insert",
+    "cancel": "Cancel",
+    "inserted": "Inserted {reference}"
+  },
+  "theme": {
+    "dark": "Dark",
+    "light": "Light"
+  }
+}
